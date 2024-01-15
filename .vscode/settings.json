@@ -1,0 +1,10 @@
+{
+    "eslint.validate": ["javascript", "typescript", "typescriptreact"],
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.codeActionsOnSave": {
+        "source.fixAll.eslint": "explicit"
+    },
+    "[typescriptreact]": {
+        "editor.formatOnSave": true
+    }
+}
