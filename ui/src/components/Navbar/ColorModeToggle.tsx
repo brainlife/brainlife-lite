@@ -3,7 +3,6 @@ import { Box, Switch, useColorMode } from '@chakra-ui/react';
 
 function ColorModeToggle() {
     const { colorMode, toggleColorMode } = useColorMode();
-    console.log(colorMode);
 
     return (
         <Box mx={3} height="100%" display="flex" alignItems="center">

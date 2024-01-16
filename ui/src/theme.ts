@@ -12,8 +12,31 @@ const config: ThemeConfig = {
 const theme = extendTheme({
     config,
     colors: {
+        primary: {
+            100: '#B5E3DD',
+            200: '#97D8CF',
+            300: '#79CDC1',
+            400: '#5BC2B3',
+            500: '#42B3A2',
+            600: '#379587',
+            700: '#2C776C',
+            800: '#205A4E',
+            900: '#153C35',
+        },
+        secondary: {
+            100: '#FFAF99',
+            200: '#FF8F70',
+            300: '#FF6F47',
+            400: '#FF4F1F',
+            500: '#F53500',
+            600: '#B82800',
+            700: '#A32300',
+            800: '#7A1B00',
+            900: '#521200',
+        },
         light: 'white',
         dark: '#212C30',
+        whitesmoke: '#F5F5F5',
     },
     styles: {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -45,14 +68,24 @@ const theme = extendTheme({
                 // TODO _light: ""
             },
             primary: {
-                default: '#205A4E',
-                _dark: '#F5F5F5',
-                _light: '#205A4E',
+                default: 'primary.800',
+                _dark: 'primary.100',
+                _light: 'primary.800',
+            },
+            primaryContrast: {
+                default: 'whitesmoke',
+                _dark: 'primary.800',
+                _light: 'whitesmoke',
             },
             secondary: {
-                default: '#B82800',
-                _dark: '#F5F5F5',
-                _light: '#B82800',
+                default: 'secondary.600',
+                _dark: 'whitesmoke',
+                _light: 'secondary.600',
+            },
+            secondaryContrast: {
+                default: 'whitesmoke',
+                _dark: 'secondary.600',
+                _light: 'whitesmoke',
             },
             muted: {
                 default: 'gray',

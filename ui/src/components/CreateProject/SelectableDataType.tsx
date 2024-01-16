@@ -1,20 +1,21 @@
 import { Box, Checkbox, Heading, Text } from '@chakra-ui/react';
 import './SelectableDataType.css';
+import { IDataType } from '../../hooks/useGetDataTypes';
 
 function SelectableDataType({
-    name,
-    description,
+    datatype,
     isSelected,
+    onSelected,
 }: {
-    name: string;
-    description: string;
+    datatype: IDataType;
     isSelected: boolean;
-    onSelected: (id: string) => void;
+    onSelected: (dataType: IDataType) => void;
 }) {
     const isPopular = false;
 
     return (
         <Box
+            onClick={() => onSelected(datatype)}
             _hover={{ backgroundColor: 'hover', borderRadius: 'sm', transition: 'all 0.2s', cursor: 'pointer' }}
             transition={'all 0.2s'}
             height="100%"
@@ -27,14 +28,19 @@ function SelectableDataType({
         >
             <Box display="flex">
                 <Box display="flex" mr={3}>
-                    <Checkbox isChecked={isSelected} borderColor={'primary'} color="secondary" />
+                    <Checkbox
+                        onChange={() => onSelected(datatype)}
+                        isChecked={isSelected}
+                        borderColor={'primary'}
+                        color="secondary"
+                    />
                 </Box>
                 <Box>
                     <Heading color="primary" size="sm">
-                        {name}
+                        {datatype.name}
                     </Heading>
                     <Text noOfLines={1} color="muted">
-                        {description}
+                        {datatype.desc || ''}
                     </Text>
                 </Box>
             </Box>

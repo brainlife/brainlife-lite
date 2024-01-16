@@ -1,5 +1,7 @@
 import { Box } from '@chakra-ui/react';
 import SelectableDataType from './SelectableDataType';
+import { useMemo } from 'react';
+import { IDataType } from '../../hooks/useGetDataTypes';
 
 const mockDataTypes = {
     datatypes: [
@@ -5263,21 +5265,52 @@ const mockDataTypes = {
     count: 116,
 };
 
-function DisplayDataTypes({ searchedText }: { searchedText: string }) {
+function SelectableDataTypesList({
+    searchedText,
+    selectedDataTypes,
+    onDataTypeSelected,
+}: {
+    searchedText: string;
+    selectedDataTypes: IDataType[];
+    onDataTypeSelected: (dataType: IDataType) => void;
+}) {
+    const filteredSearch = useMemo(() => {
+        if (searchedText === '') {
+            return mockDataTypes.datatypes;
+        } else {
+            return mockDataTypes.datatypes.filter((x) =>
+                x.name.toLocaleLowerCase().includes(searchedText.toLocaleLowerCase())
+            );
+        }
+    }, [searchedText]);
+
+    const selectedDataTypesSet = useMemo(() => {
+        return selectedDataTypes.reduce((acc, curr) => {
+            acc.add(curr._id);
+            return acc;
+        }, new Set<string>());
+    }, [selectedDataTypes]);
+
+    if (filteredSearch.length === 0) {
+        return (
+            <Box color="warning" mb={20}>
+                No data types found
+            </Box>
+        );
+    }
+
     return (
-        <Box>
-            FILTERING FOR: {searchedText}
-            {mockDataTypes.datatypes.map((mockDataType, index) => (
+        <Box mb={20}>
+            {filteredSearch.map((mockDataType) => (
                 <SelectableDataType
-                    onSelected={() => {}}
-                    isSelected={index === 0}
                     key={mockDataType._id}
-                    name={mockDataType.name}
-                    description={mockDataType.desc}
+                    datatype={mockDataType}
+                    onSelected={onDataTypeSelected}
+                    isSelected={selectedDataTypesSet.has(mockDataType._id)}
                 />
             ))}
         </Box>
     );
 }
 
-export default DisplayDataTypes;
+export default SelectableDataTypesList;

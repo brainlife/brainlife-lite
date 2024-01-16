@@ -1,7 +1,7 @@
 import { Input } from '@chakra-ui/react';
 import { ChangeEvent, useEffect, useState } from 'react';
 
-function Searchbar({ onSearchText }: { onSearchText: (text: string) => void }) {
+function Searchbar({ onSearchText, placeholder }: { placeholder: string; onSearchText: (text: string) => void }) {
     const [searchedText, setSearchedText] = useState('');
 
     const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -26,7 +26,7 @@ function Searchbar({ onSearchText }: { onSearchText: (text: string) => void }) {
             focusBorderColor="green.700"
             size="lg"
             my={5}
-            placeholder="Search for data type"
+            placeholder={placeholder}
         />
     );
 }

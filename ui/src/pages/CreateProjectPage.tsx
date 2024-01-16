@@ -12,13 +12,23 @@ import {
     Stepper,
     useSteps,
 } from '@chakra-ui/react';
-import SelectDataType from '../components/CreateProject/SelectDataType';
+import SelectDataTypes from '../components/CreateProject/SelectDataTypes';
+import { IDataType } from '../hooks/useGetDataTypes';
+import { useState } from 'react';
+import SelectAction from '../components/CreateProject/SelectAction';
 
 function CreateProjectPage() {
-    const { activeStep } = useSteps({
+    const [selectedDatatypes, setSelectedDatatypes] = useState<IDataType[]>([]);
+
+    const { activeStep, setActiveStep } = useSteps({
         index: 0,
         count: 3,
     });
+
+    const handleSelectDataTypesAndNext = (datatypes: IDataType[]) => {
+        setSelectedDatatypes(datatypes);
+        setActiveStep((x) => x + 1);
+    };
 
     return (
         <Box py={5}>
@@ -27,7 +37,7 @@ function CreateProjectPage() {
             </Heading>
 
             <Box>
-                <Stepper colorScheme="darkgreen" color="primary" index={activeStep}>
+                <Stepper colorScheme="primary" color="primary" index={activeStep}>
                     <Step>
                         <StepIndicator>
                             <StepStatus complete={<StepIcon />} incomplete={<StepNumber />} active={<StepNumber />} />
@@ -59,10 +69,16 @@ function CreateProjectPage() {
                     </Step>
                 </Stepper>
             </Box>
-
-            <Box>
-                <SelectDataType />
-            </Box>
+            {activeStep === 0 && (
+                <Box>
+                    <SelectDataTypes selectedDatatypes={selectedDatatypes} onNext={handleSelectDataTypesAndNext} />
+                </Box>
+            )}
+            {activeStep === 1 && (
+                <Box>
+                    <SelectAction onPrevious={() => setActiveStep((x) => x - 1)} />
+                </Box>
+            )}
         </Box>
     );
 }
