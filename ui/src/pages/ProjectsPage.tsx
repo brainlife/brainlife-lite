@@ -1,42 +1,15 @@
-import {
-    Button,
-    Card,
-    CardHeader,
-    CardBody,
-    Stat,
-    StatLabel,
-    StatNumber,
-    StatHelpText,
-    CardFooter,
-    Box,
-    useColorMode,
-    Text,
-} from '@chakra-ui/react';
+import { Box, Card, Heading, SkeletonCircle, SkeletonText } from '@chakra-ui/react';
 
 function Projects() {
-    const { colorMode, toggleColorMode } = useColorMode();
-
     return (
-        <Box padding={10}>
-            <Box>
-                <Text mb={5}>Color mode: {colorMode}</Text>
-                <Button color="primary" mb={5} onClick={() => toggleColorMode()}>
-                    Toggle color mode
-                </Button>
-            </Box>
+        <Box py={5}>
+            <Heading mb={4} fontWeight={600} size="xl" color="primary">
+                My Projects
+            </Heading>
 
-            <Card margin={4} padding={4} width={'md'}>
-                <CardHeader>Statistics</CardHeader>
-                <CardBody>
-                    <Stat>
-                        <StatLabel>Collected Fees</StatLabel>
-                        <StatNumber>£0.00</StatNumber>
-                        <StatHelpText>Feb 12 - Feb 28</StatHelpText>
-                    </Stat>
-                </CardBody>
-                <CardFooter>
-                    <Button>More Details</Button>
-                </CardFooter>
+            <Card padding={4} width={'md'}>
+                <SkeletonCircle size="10" mb={2} />
+                <SkeletonText noOfLines={5} spacing="4" />
             </Card>
         </Box>
     );

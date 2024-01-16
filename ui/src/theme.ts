@@ -1,5 +1,7 @@
 import { extendTheme, ThemeConfig, theme as baseTheme } from '@chakra-ui/react';
 import { mode } from '@chakra-ui/theme-tools';
+import '@fontsource/work-sans';
+import '@fontsource/roboto';
 
 // baseTheme.colors.yellow.700
 
@@ -22,6 +24,10 @@ const theme = extendTheme({
         }),
     },
     semanticTokens: {
+        fonts: {
+            heading: `'Work Sans', sans-serif`,
+            body: `'Roboto', sans-serif`,
+        },
         colors: {
             error: {
                 default: 'red.500',
@@ -39,19 +45,24 @@ const theme = extendTheme({
                 // TODO _light: ""
             },
             primary: {
-                default: 'red.900',
-                _dark: 'red.100',
-                _light: 'red.900',
+                default: '#205A4E',
+                _dark: '#F5F5F5',
+                _light: '#205A4E',
             },
             secondary: {
-                // default: ""
-                // TODO _dark: ""
-                // TODO _light: ""
+                default: '#B82800',
+                _dark: '#F5F5F5',
+                _light: '#B82800',
             },
             muted: {
-                // default: ""
-                // TODO _dark: ""
-                // TODO _light: ""
+                default: 'gray',
+                _dark: 'darkgray',
+                _light: 'gray',
+            },
+            hover: {
+                default: '#DDDDDD',
+                _dark: '#38454a',
+                _light: '#DDDDDD',
             },
             disabled: {
                 // default: ""
