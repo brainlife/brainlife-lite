@@ -58,7 +58,7 @@ function SelectDataTypes({
                         <Text marginRight={4} fontSize="xs">
                             Selected:
                             {dataTypesSelected.map((x) => (
-                                <Badge key={x._id} backgroundColor="primary" color="primaryContrast" m={1}>
+                                <Badge key={x._id} colorScheme="primary" m={1}>
                                     {x.name}
                                 </Badge>
                             ))}

@@ -1,4 +1,5 @@
 import {
+    Badge,
     Box,
     Heading,
     Step,
@@ -12,12 +13,13 @@ import {
     Stepper,
     useSteps,
 } from '@chakra-ui/react';
-import SelectDataTypes from '../components/CreateProject/SelectDataTypes';
-import { IDataType } from '../hooks/useGetDataTypes';
 import { useState } from 'react';
 import SelectAction from '../components/CreateProject/SelectAction';
+import SelectDataTypes from '../components/CreateProject/SelectDataTypes';
+import { IDataType } from '../hooks/useGetDataTypes';
 
 function CreateProjectPage() {
+    // first step
     const [selectedDatatypes, setSelectedDatatypes] = useState<IDataType[]>([]);
 
     const { activeStep, setActiveStep } = useSteps({
@@ -43,8 +45,20 @@ function CreateProjectPage() {
                             <StepStatus complete={<StepIcon />} incomplete={<StepNumber />} active={<StepNumber />} />
                         </StepIndicator>
                         <Box>
-                            <StepTitle>Data</StepTitle>
-                            <StepDescription>Select the data types you have</StepDescription>
+                            <StepTitle>Datatypes</StepTitle>
+                            <StepDescription>
+                                {selectedDatatypes.length === 0 ? (
+                                    <>Select datatypes of the data you are working with</>
+                                ) : (
+                                    <>
+                                        {selectedDatatypes.map((datatype) => (
+                                            <Badge colorScheme="primary" mr={1} mb={1} key={datatype._id}>
+                                                {datatype.name}
+                                            </Badge>
+                                        ))}
+                                    </>
+                                )}
+                            </StepDescription>
                         </Box>
                         <StepSeparator />
                     </Step>
@@ -63,8 +77,8 @@ function CreateProjectPage() {
                             <StepStatus complete={<StepIcon />} incomplete={<StepNumber />} active={<StepNumber />} />
                         </StepIndicator>
                         <Box>
-                            <StepTitle>Data</StepTitle>
-                            <StepDescription>Upload your data</StepDescription>
+                            <StepTitle>Upload</StepTitle>
+                            <StepDescription>Upload your data to brainlife for processing</StepDescription>
                         </Box>
                     </Step>
                 </Stepper>

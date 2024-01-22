@@ -1,5 +1,6 @@
 import { Box, Button, Text, useColorMode } from '@chakra-ui/react';
 import Searchbar from './Searchbar';
+import SelectableActionsList from './SelectableActionsList';
 
 function SelectAction({ onPrevious }: { onPrevious: () => void }) {
     const { colorMode } = useColorMode();
@@ -12,6 +13,9 @@ function SelectAction({ onPrevious }: { onPrevious: () => void }) {
     return (
         <Box width="100%">
             <Searchbar placeholder="Search actions" onSearchText={handleSearchText} />
+
+            <SelectableActionsList />
+
             <Box position="fixed" left={0} width="100%" px={20} backgroundColor={colorMode} bottom={0} py={2}>
                 <Box display="flex" justifyContent="space-between" alignItems="center">
                     <Box>
