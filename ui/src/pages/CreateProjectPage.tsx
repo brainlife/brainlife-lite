@@ -34,11 +34,11 @@ function CreateProjectPage() {
 
     return (
         <Box py={5}>
-            <Heading mb={4} size="xl" color="primary">
+            <Heading mb={8} size="xl" color="primary">
                 Create New Project
             </Heading>
 
-            <Box>
+            <Box mb={8}>
                 <Stepper colorScheme="primary" color="primary" index={activeStep}>
                     <Step>
                         <StepIndicator>

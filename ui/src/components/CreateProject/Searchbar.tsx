@@ -25,7 +25,8 @@ function Searchbar({ onSearchText, placeholder }: { placeholder: string; onSearc
             variant="outline"
             focusBorderColor="green.700"
             size="lg"
-            my={5}
+            mb={8}
+            mt={1}
             placeholder={placeholder}
         />
     );

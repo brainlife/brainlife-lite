@@ -37,7 +37,7 @@ function SelectDataTypes({
 
     return (
         <Box width="100%">
-            <Text mt={3} color="muted">
+            <Text color="muted">
                 Use the searchbar below to search for the data type that you want to work with. Select your data types
                 and then move on to the next step.
             </Text>
