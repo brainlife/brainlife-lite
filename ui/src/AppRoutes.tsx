@@ -1,13 +1,44 @@
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import CreateProjectPage from './pages/CreateProjectPage';
 import ErrorPage from './pages/ErrorPage';
 import ProjectsPage from './pages/ProjectsPage';
+import ProjectPage from './pages/ProjectPage';
+import ProjectOverview from './components/Project/ProjectOverview';
+import ProjectData from './components/Project/ProjectData/ProjectData';
+import ProjectDataDatabase from './components/Project/ProjectData/ProjectDataDatabase';
+import ProjectDataAutomations from './components/Project/ProjectData/ProjectDataAutomations';
+import ProjectDataJobStatuses from './components/Project/ProjectData/ProjectDataJobStatuses';
+import ProjectAnalysis from './components/Project/ProjectAnalysis';
+import ProjectPublication from './components/Project/ProjectPublication';
+import ProjectSettings from './components/Project/ProjectSettings';
 
 function AppRoutes() {
     return (
         <Routes>
             <Route path="/" element={<ProjectsPage />} />
             <Route path="/projects" element={<ProjectsPage />} />
+            <Route
+                path="/projects/:projectId"
+                element={<ProjectPage />}
+                children={[
+                    <Route key="overview" path="overview" element={<ProjectOverview />} />,
+                    <Route
+                        key="data"
+                        path="data"
+                        element={<ProjectData />}
+                        children={[
+                            <Route key="database" path="database" element={<ProjectDataDatabase />} />,
+                            <Route key="automations" path="automations" element={<ProjectDataAutomations />} />,
+                            <Route key="jobs" path="jobs" element={<ProjectDataJobStatuses />} />,
+                            <Route key="database-index" index element={<Navigate to="database" />} />,
+                        ]}
+                    />,
+                    <Route key="analysis" path="analysis" element={<ProjectAnalysis />} />,
+                    <Route key="publication" path="publication" element={<ProjectPublication />} />,
+                    <Route key="settings" path="settings" element={<ProjectSettings />} />,
+                    <Route key="overview-index" index element={<Navigate to="overview" />} />,
+                ]}
+            />
             <Route path="/projects/new" element={<CreateProjectPage />} />
             <Route path="*" element={<ErrorPage />} />
         </Routes>

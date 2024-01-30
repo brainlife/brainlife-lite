@@ -1,4 +1,5 @@
-import { Box, Card, Heading, SkeletonCircle, SkeletonText } from '@chakra-ui/react';
+import { Box, Card, CardBody, Heading, Text } from '@chakra-ui/react';
+import { Link } from 'react-router-dom';
 
 function Projects() {
     return (
@@ -7,10 +8,25 @@ function Projects() {
                 My Projects
             </Heading>
 
-            <Card padding={4} width={'md'}>
-                <SkeletonCircle size="10" mb={2} />
-                <SkeletonText noOfLines={5} spacing="4" />
-            </Card>
+            <Link to="/projects/1">
+                <Card
+                    _hover={{ cursor: 'pointer', backgroundColor: 'hover', transition: '0.2s' }}
+                    transition="0.2s"
+                    padding={4}
+                    width={'md'}
+                >
+                    <CardBody>
+                        <Heading size="md" mb={2}>
+                            My Project
+                        </Heading>
+                        <Text>
+                            Lorem ipsum dolor sit amet consectetur adipisicing elit. Eum eligendi, consequatur
+                            accusantium nesciunt similique impedit iusto saepe labore modi nam voluptate aperiam totam
+                            molestiae aliquid amet quo quos fugit dolore.
+                        </Text>
+                    </CardBody>
+                </Card>
+            </Link>
         </Box>
     );
 }

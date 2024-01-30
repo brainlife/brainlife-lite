@@ -23,7 +23,9 @@ function SelectAction({ onPrevious }: { onPrevious: () => void }) {
 
     return (
         <Box width="100%">
-            <Text mb={8}>Based on your selection of data types, here are some suggested actions:</Text>
+            <Text color="muted" mb={8}>
+                Based on your selection of data types, here are some suggested actions:
+            </Text>
             <SelectableActionsList onSelectAction={handleSelectAction} selectedAction={actionSelected} />
 
             <Box position="fixed" left={0} width="100%" px={20} backgroundColor={colorMode} bottom={0} py={2}>
