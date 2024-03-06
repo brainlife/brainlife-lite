@@ -8,7 +8,7 @@ function Navbar() {
 
     return (
         <Box
-            px={20}
+            px="10rem"
             width="100%"
             display="flex"
             justifyContent="space-between"

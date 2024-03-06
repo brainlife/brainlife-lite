@@ -1,34 +1,33 @@
-import { Box, Card, CardBody, Heading, Text } from '@chakra-ui/react';
-import { Link } from 'react-router-dom';
+import { Box, Tab, TabList, Tabs } from '@chakra-ui/react';
+import { useMemo } from 'react';
+import { Link, Outlet, matchPath, useLocation } from 'react-router-dom';
 
-function Projects() {
+function ProjectsPage() {
+    const { pathname } = useLocation();
+    const currentIndex = useMemo(() => {
+        if (matchPath('/projects/myprojects', pathname)) return 0;
+        if (matchPath('/projects/public', pathname)) return 1;
+        return -1;
+    }, [pathname]);
+
     return (
         <Box py={5}>
-            <Heading mb={4} fontWeight={600} size="xl" color="primary">
-                My Projects
-            </Heading>
+            <Tabs index={currentIndex} mb="6" colorScheme="primary" variant="enclosed" size="lg">
+                <TabList>
+                    <Tab as={Link} to="/projects/myprojects">
+                        My Projects
+                    </Tab>
+                    <Tab as={Link} to="/projects/public">
+                        Browse Public Projects
+                    </Tab>
+                </TabList>
+            </Tabs>
 
-            <Link to="/projects/1">
-                <Card
-                    _hover={{ cursor: 'pointer', backgroundColor: 'hover', transition: '0.2s' }}
-                    transition="0.2s"
-                    padding={4}
-                    width={'md'}
-                >
-                    <CardBody>
-                        <Heading size="md" mb={2}>
-                            My Project
-                        </Heading>
-                        <Text>
-                            Lorem ipsum dolor sit amet consectetur adipisicing elit. Eum eligendi, consequatur
-                            accusantium nesciunt similique impedit iusto saepe labore modi nam voluptate aperiam totam
-                            molestiae aliquid amet quo quos fugit dolore.
-                        </Text>
-                    </CardBody>
-                </Card>
-            </Link>
+            {pathname}
+
+            <Outlet />
         </Box>
     );
 }
 
-export default Projects;
+export default ProjectsPage;

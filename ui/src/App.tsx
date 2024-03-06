@@ -8,7 +8,7 @@ function App() {
     return (
         <BrowserRouter>
             <Navbar />
-            <Box mx={20}>
+            <Box mx="10rem">
                 <AppRoutes />
             </Box>
         </BrowserRouter>
