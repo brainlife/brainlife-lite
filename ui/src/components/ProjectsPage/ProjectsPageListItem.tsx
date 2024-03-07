@@ -79,7 +79,7 @@ function ProjectsPageListItem(project: IProject) {
             </Box>
             <Box flexGrow={1} display="flex" justifyContent="center" flexDirection="column">
                 <Heading color="primary" size="md" display="flex" alignItems="center">
-                    {isPrivate ? <LockKeyhole style={{ marginRight: '6px' }} /> : <></>}
+                    {isPrivate ? <LockKeyhole color="orange" style={{ marginRight: '6px' }} /> : <></>}
                     {name}
                 </Heading>
                 <Text color="primary" fontSize="sm">

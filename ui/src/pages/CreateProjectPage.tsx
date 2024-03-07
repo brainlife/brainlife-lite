@@ -34,7 +34,7 @@ function CreateProjectPage() {
 
     return (
         <Box py={5}>
-            <Heading mb={8} size="xl" color="primary">
+            <Heading mb={8} size="lg" color="primary">
                 Create New Project
             </Heading>
 

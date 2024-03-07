@@ -1,4 +1,4 @@
-import { Box, Tab, TabList, Tabs, Text } from '@chakra-ui/react';
+import { Box, Heading, Tab, TabList, Tabs, Text } from '@chakra-ui/react';
 import { useMemo } from 'react';
 import { Link, Outlet, matchPath, useLocation } from 'react-router-dom';
 
@@ -13,25 +13,25 @@ function ProjectData() {
 
     return (
         <Box>
-            <Box my={4}>
-                <Tabs index={currentIndex} isFitted colorScheme="primary" variant="soft-rounded">
+            <Box my={8}>
+                <Tabs index={currentIndex} isFitted colorScheme="primary" variant="solid-rounded">
                     <TabList>
                         <Tab as={Link} to="database" _hover={{ backgroundColor: 'hover' }}>
-                            Project Data
+                            <Heading size="md">Project Data</Heading>
                             <Text ml="4px" fontSize="xs">
                                 {' '}
                                 (archive)
                             </Text>
                         </Tab>
                         <Tab as={Link} to="automations" _hover={{ backgroundColor: 'hover' }}>
-                            Automations{' '}
+                            <Heading size="md">Automations</Heading>
                             <Text ml="4px" fontSize="xs">
                                 {' '}
                                 (pipeline)
                             </Text>
                         </Tab>
                         <Tab as={Link} to="jobs" _hover={{ backgroundColor: 'hover' }}>
-                            Job Status
+                            <Heading size="md">Job Status</Heading>
                             <Text ml="4px" fontSize="xs">
                                 {' '}
                                 (preprocess)

@@ -16,7 +16,7 @@ function ProjectTags() {
     }, [pathname]);
 
     return (
-        <Box overflow="hidden" minH="500px">
+        <Box minH="500px">
             <Tabs
                 index={currentIndex}
                 padding="1px 0"
@@ -63,16 +63,6 @@ function ProjectTags() {
                             </Heading>
                             <Text color="muted" fontSize="12px">
                                 share results
-                            </Text>
-                        </Box>
-                    </Tab>
-                    <Tab as={Link} to="settings">
-                        <Box display="flex" flexDirection="column" alignItems="start">
-                            <Heading display="flex" alignItems="center" size="sm">
-                                <SettingsIcon style={{ marginRight: '5px' }} /> Settings
-                            </Heading>
-                            <Text textAlign="left" color="muted" fontSize="12px">
-                                edit project details, user management
                             </Text>
                         </Box>
                     </Tab>

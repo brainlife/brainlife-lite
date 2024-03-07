@@ -23,8 +23,6 @@ function ProjectsPage() {
                 </TabList>
             </Tabs>
 
-            {pathname}
-
             <Outlet />
         </Box>
     );

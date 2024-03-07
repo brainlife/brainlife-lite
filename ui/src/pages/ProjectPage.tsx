@@ -12,7 +12,7 @@ function ProjectPage() {
                     </BreadcrumbLink>
                 </BreadcrumbItem>
                 <BreadcrumbItem>
-                    <Text color="secondary">My Project</Text>
+                    <Text color="orange">My Project</Text>
                 </BreadcrumbItem>
             </Breadcrumb>
             <ProjectTabs />

@@ -3,18 +3,25 @@ import { AddIcon } from '@chakra-ui/icons';
 import ColorModeToggle from './ColorModeToggle';
 import { Link } from 'react-router-dom';
 
+export const NAVBAR_HEIGHT = '56px';
+
 function Navbar() {
     const { colorMode } = useColorMode();
 
     return (
         <Box
-            px="10rem"
+            padding={{
+                base: '0 2rem',
+                md: '0 6rem',
+                lg: '0 8rem',
+                xl: '0 10rem',
+            }}
             width="100%"
             display="flex"
             justifyContent="space-between"
             alignItems="center"
             bgColor={colorMode}
-            height="56px"
+            height={NAVBAR_HEIGHT}
         >
             <Box>
                 <Heading fontWeight={600} color="primary" size="md">

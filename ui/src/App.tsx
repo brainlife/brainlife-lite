@@ -8,7 +8,14 @@ function App() {
     return (
         <BrowserRouter>
             <Navbar />
-            <Box mx="10rem">
+            <Box
+                margin={{
+                    base: '0 2rem',
+                    md: '0 6rem',
+                    lg: '0 8rem',
+                    xl: '0 10rem',
+                }}
+            >
                 <AppRoutes />
             </Box>
         </BrowserRouter>

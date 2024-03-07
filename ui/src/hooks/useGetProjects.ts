@@ -41,7 +41,7 @@ export interface IProject {
     }
 }
 
-const mockMyProjects: IProject[] = [
+export const mockMyProjects: IProject[] = [
     {
         "_id": "5941a225f876b000210c11e5",
         "name": "HCP 3T / Diffusion",
@@ -949,7 +949,7 @@ const mockMyProjects: IProject[] = [
             "146"
         ],
         "guests": [],
-        "access": "public",
+        "access": "private",
         "name": "DIPY workflows test project",
         "desc": "A project to test dipy workflows apps",
         "avatar": "https://raw.githubusercontent.com/brain-life/brainlife.github.io/master/images/project-logos/dipy.png",
@@ -1450,7 +1450,7 @@ const mockMyProjects: IProject[] = [
     }
 ]
 
-const mockPublicProjects: IProject[] = [
+export const mockPublicProjects: IProject[] = [
     {
         "_id": "5f299e1fbeafe973f362a972",
         "stats": {
