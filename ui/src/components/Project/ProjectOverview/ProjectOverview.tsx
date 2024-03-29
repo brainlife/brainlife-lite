@@ -1,9 +1,5 @@
 import {
     Accordion,
-    AccordionButton,
-    AccordionIcon,
-    AccordionItem,
-    AccordionPanel,
     Alert,
     AlertIcon,
     Avatar,
@@ -18,13 +14,15 @@ import {
     Text,
     Textarea,
 } from '@chakra-ui/react';
+import { EditIcon } from 'lucide-react';
 import { useRef } from 'react';
 import { useParams } from 'react-router-dom';
 import useGetProject from '../../../hooks/useGetProject';
 import TooltipAvatar from '../../TooltipAvatar';
 import ProjectOverviewAccordionItemParticipantInfo from './ProjectOverviewAccordionItemParticipantInfo';
+import ProjectOverviewAccordionItemReadMe from './ProjectOverviewAccordionItemReadMe';
+import ProjectOverviewAccordionItemRelatedArticles from './ProjectOverviewAccordionItemRelatedArticles';
 import ProjectOverviewAccordionItemResourceUsage from './ProjectOverviewAccordionItemResourceUsage';
-import { EditIcon, SettingsIcon } from 'lucide-react';
 
 function ProjectOverview() {
     const { projectId } = useParams<{ projectId: string }>();
@@ -102,8 +100,8 @@ function ProjectOverview() {
                         </Box>
                     </Box>
                 </Box>
-                <Button colorScheme="secondary">
-                    Edit Project <EditIcon style={{ marginLeft: '10px' }} />
+                <Button ml="4" minWidth="200px" colorScheme="secondary">
+                    Edit Project <EditIcon size={20} style={{ marginLeft: '10px' }} />
                 </Button>
             </Box>
 
@@ -112,36 +110,8 @@ function ProjectOverview() {
                     <Accordion defaultIndex={[0, 1, 2, 3, 4]} allowMultiple>
                         <ProjectOverviewAccordionItemResourceUsage ref={resourceUsageAccordionRef} />
                         <ProjectOverviewAccordionItemParticipantInfo />
-                        <AccordionItem>
-                            <AccordionButton>
-                                <Box flexGrow={1}>
-                                    <Heading size="md" color="primary" py={4} textAlign="left">
-                                        ReadMe
-                                    </Heading>
-                                </Box>
-                                <AccordionIcon />
-                            </AccordionButton>
-                            <AccordionPanel pb={4}>
-                                Lorem ipsum dolor sit, amet consectetur adipisicing elit. Error eveniet eligendi
-                                consequatur sapiente nostrum ex porro corrupti vero nisi ducimus nihil inventore
-                                similique ea odio laboriosam, sunt, tempora dicta impedit?
-                            </AccordionPanel>
-                        </AccordionItem>
-                        <AccordionItem>
-                            <AccordionButton>
-                                <Box flexGrow={1}>
-                                    <Heading size="md" color="primary" py={4} textAlign="left">
-                                        Related Articles
-                                    </Heading>
-                                </Box>
-                                <AccordionIcon />
-                            </AccordionButton>
-                            <AccordionPanel pb={4}>
-                                Lorem ipsum dolor sit, amet consectetur adipisicing elit. Error eveniet eligendi
-                                consequatur sapiente nostrum ex porro corrupti vero nisi ducimus nihil inventore
-                                similique ea odio laboriosam, sunt, tempora dicta impedit?
-                            </AccordionPanel>
-                        </AccordionItem>
+                        <ProjectOverviewAccordionItemReadMe />
+                        <ProjectOverviewAccordionItemRelatedArticles />
                     </Accordion>
                 </Box>
                 <Box w="238px" minW="240px" ml={4}>
@@ -251,7 +221,9 @@ function ProjectOverview() {
                                             name="Zoha Arif"
                                         />
                                     ) : (
-                                        <Text color="warning">No guests</Text>
+                                        <Text fontSize="sm" color="warning">
+                                            No guests
+                                        </Text>
                                     )}
                                 </Box>
                             </Box>

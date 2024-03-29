@@ -13,7 +13,7 @@ function ProjectData() {
 
     return (
         <Box>
-            <Box my={8}>
+            <Box my={8} mb={10}>
                 <Tabs index={currentIndex} isFitted colorScheme="primary" variant="solid-rounded">
                     <TabList>
                         <Tab as={Link} to="database" _hover={{ backgroundColor: 'hover' }}>
@@ -31,7 +31,7 @@ function ProjectData() {
                             </Text>
                         </Tab>
                         <Tab as={Link} to="jobs" _hover={{ backgroundColor: 'hover' }}>
-                            <Heading size="md">Job Status</Heading>
+                            <Heading size="md">Jobs</Heading>
                             <Text ml="4px" fontSize="xs">
                                 {' '}
                                 (preprocess)

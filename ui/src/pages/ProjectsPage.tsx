@@ -12,7 +12,7 @@ function ProjectsPage() {
 
     return (
         <Box py={5}>
-            <Tabs index={currentIndex} mb="6" colorScheme="primary" variant="enclosed" size="lg">
+            <Tabs index={currentIndex} colorScheme="primary" mb="6" variant="enclosed" size="lg">
                 <TabList>
                     <Tab as={Link} to="/projects/myprojects">
                         My Projects
@@ -22,7 +22,6 @@ function ProjectsPage() {
                     </Tab>
                 </TabList>
             </Tabs>
-
             <Outlet />
         </Box>
     );

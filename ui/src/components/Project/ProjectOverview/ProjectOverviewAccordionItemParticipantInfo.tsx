@@ -1,9 +1,25 @@
-import { AccordionItem, AccordionButton, AccordionIcon, AccordionPanel, Box, Heading } from '@chakra-ui/react';
+import {
+    AccordionItem,
+    AccordionButton,
+    AccordionIcon,
+    AccordionPanel,
+    Box,
+    Heading,
+    Text,
+    TableContainer,
+    Table,
+    Thead,
+    Tr,
+    Th,
+    Tbody,
+    Td,
+} from '@chakra-ui/react';
+import './ProjectOverview.styles.css';
 
 function ProjectOverviewAccordionItemParticipantInfo() {
     return (
         <AccordionItem>
-            <AccordionButton>
+            <AccordionButton className="accordion-button">
                 <Box flexGrow={1}>
                     <Heading size="md" color="primary" py={4} textAlign="left">
                         Participant Info (3)
@@ -12,9 +28,50 @@ function ProjectOverviewAccordionItemParticipantInfo() {
                 <AccordionIcon />
             </AccordionButton>
             <AccordionPanel pb={4}>
-                Lorem ipsum dolor sit, amet consectetur adipisicing elit. Error eveniet eligendi consequatur sapiente
-                nostrum ex porro corrupti vero nisi ducimus nihil inventore similique ea odio laboriosam, sunt, tempora
-                dicta impedit?
+                <Box mb={4}>
+                    <Text fontSize="sm" color="muted">
+                        The following apps were used to generate the data in this project. Please use the given
+                        citations to cite the Apps/Resources used.
+                    </Text>
+                    <Box>
+                        <TableContainer>
+                            <Table variant="striped" size="sm">
+                                <Thead>
+                                    <Tr>
+                                        <Th>Subject</Th>
+                                        <Th>Gender</Th>
+                                        <Th>Handedness</Th>
+                                        <Th>Age</Th>
+                                        <Th>Sex</Th>
+                                    </Tr>
+                                </Thead>
+                                <Tbody>
+                                    <Tr>
+                                        <Td>01</Td>
+                                        <Td></Td>
+                                        <Td></Td>
+                                        <Td>12</Td>
+                                        <Td>F</Td>
+                                    </Tr>
+                                    <Tr>
+                                        <Td>03</Td>
+                                        <Td></Td>
+                                        <Td></Td>
+                                        <Td>25</Td>
+                                        <Td>F</Td>
+                                    </Tr>
+                                    <Tr>
+                                        <Td>02</Td>
+                                        <Td></Td>
+                                        <Td></Td>
+                                        <Td>34</Td>
+                                        <Td>M</Td>
+                                    </Tr>
+                                </Tbody>
+                            </Table>
+                        </TableContainer>
+                    </Box>
+                </Box>
             </AccordionPanel>
         </AccordionItem>
     );

@@ -27,29 +27,19 @@ function ProjectDataJobStatuses() {
     return (
         <Box>
             <Box my={8} display="flex">
-                <Box width="24%">
-                    <Button width="100%" size="sm" colorScheme="green" rightIcon={<AddIcon />}>
-                        New job
-                    </Button>
-                    <Box my={4}>
-                        <Input placeholder="Search for job" />
-                    </Box>
-                    <Box></Box>
-                </Box>
-                <Box width="2%"></Box>
                 <Box width="74%">
-                    <Box mb={6} display="flex" justifyContent="flex-end">
-                        <Button colorScheme="blue" width="150px" size="sm" mr="4" rightIcon={<PlayCircle size="18" />}>
-                            Run app
-                        </Button>
+                    <Box mb={6} display="flex" justifyContent="flex-start">
                         <Button colorScheme="green" width="150px" size="sm" mr="4" rightIcon={<BrainCog size="18" />}>
                             Add data
+                        </Button>
+                        <Button colorScheme="blue" width="150px" size="sm" mr="4" rightIcon={<PlayCircle size="18" />}>
+                            Run app on data
                         </Button>
                         <Button size="sm" width="150px" colorScheme="red" rightIcon={<TrashIcon size="18" />}>
                             Delete this job
                         </Button>
                     </Box>
-                    <Box maxHeight="100vh" p={8} overflowY="auto">
+                    <Box maxHeight="100vh" overflowY="auto">
                         <Stepper index={0} orientation="vertical">
                             <Step style={{ marginBottom: '1rem', width: '100%' }}>
                                 <StepIndicator mr="4">
@@ -64,10 +54,6 @@ function ProjectDataJobStatuses() {
                                         <Heading size="sm">Stage from archive</Heading>
                                     </StepTitle>
                                     <StepDescription>
-                                        <Text fontSize="sm">
-                                            fsl_anat (https://fsl.fmrib.ox.ac.uk/fsl/fslwiki/fsl_anat) provides a
-                                            general pipeline for processing anatomical images (e.g. T1-weighted scans).
-                                        </Text>
                                         <Box
                                             borderRadius="md"
                                             mt="2"
@@ -215,12 +201,26 @@ function ProjectDataJobStatuses() {
                                         <Heading size="sm">FSL Anat (T1)</Heading>
                                     </StepTitle>
                                     <StepDescription>
+                                        <Text fontSize="sm">
+                                            fsl_anat (https://fsl.fmrib.ox.ac.uk/fsl/fslwiki/fsl_anat) provides a
+                                            general pipeline for processing anatomical images (e.g. T1-weighted scans).
+                                        </Text>
                                         <Text fontSize="sm"></Text>
                                     </StepDescription>
                                 </Box>
                             </Step>
                         </Stepper>
                     </Box>
+                </Box>
+                <Box width="2%"></Box>
+                <Box width="24%">
+                    <Button width="100%" size="sm" colorScheme="green" rightIcon={<AddIcon />}>
+                        New job
+                    </Button>
+                    <Box my={4}>
+                        <Input placeholder="Search for job" />
+                    </Box>
+                    <Box></Box>
                 </Box>
             </Box>
         </Box>

@@ -1,19 +1,20 @@
 import {
-    AccordionItem,
     AccordionButton,
     AccordionIcon,
+    AccordionItem,
     AccordionPanel,
-    Heading,
-    Box,
-    Text,
     Avatar,
-    Link as ChakraLink,
+    Box,
     Button,
+    Heading,
     IconButton,
+    Text,
+    Tooltip,
 } from '@chakra-ui/react';
 import { CopyIcon, DownloadIcon } from 'lucide-react';
 import { forwardRef } from 'react';
-import { Link } from 'react-router-dom';
+import ProjectOverviewAccordionItemReesourceUsageChart from './ProjectOverviewAccordionItemResourceUsageChart';
+import './ProjectOverview.styles.css';
 
 const ProjectOverviewAccordionItemResourceUsage = forwardRef(function ProjectOverviewAccordionItemResourceUsage(
     props,
@@ -21,7 +22,7 @@ const ProjectOverviewAccordionItemResourceUsage = forwardRef(function ProjectOve
 ) {
     return (
         <AccordionItem ref={ref}>
-            <AccordionButton>
+            <AccordionButton className="accordion-button">
                 <Box flexGrow={1}>
                     <Heading size="md" color="primary" py={4} textAlign="left">
                         App Resource Usage
@@ -30,110 +31,122 @@ const ProjectOverviewAccordionItemResourceUsage = forwardRef(function ProjectOve
                 <AccordionIcon />
             </AccordionButton>
             <AccordionPanel py={4}>
-                <Box my={4}>
+                <Box>
                     <Heading color="primary" size="sm">
                         Resource usage overview:
                     </Heading>
-                    <Box></Box>
+                    <Box>
+                        <ProjectOverviewAccordionItemReesourceUsageChart />
+                    </Box>
                 </Box>
-                <Box my={4}>
-                    <Heading color="primary" size="sm">
-                        Apps & Citations:
-                        <Button ml={4} colorScheme="secondary" my={2} size="xs" rightIcon={<DownloadIcon size="14" />}>
+                <Box>
+                    <Box display="flex" justifyContent="space-between" alignItems="center" my="2">
+                        <Heading color="primary" size="sm">
+                            Apps & Citations:
+                        </Heading>
+                        <Button colorScheme="secondary" size="xs" rightIcon={<DownloadIcon size="14" />}>
                             Download all citations
                         </Button>
-                    </Heading>
+                    </Box>
                     <Text fontSize="sm" color="muted">
                         The following apps were used to generate the data in this project. Please use the given
                         citations to cite the Apps/Resources used.
                     </Text>
-                    <Box my={2}>
+                    <Box maxH={`${70 * 5}px`} overflowY="auto" p="2">
                         <Box display="flex" my={3} alignItems="center">
                             <Avatar mr="4" size="sm" />
                             <Box flexGrow={1}>
-                                <ChakraLink as={Link} to={`/apps/some-app-id`} color="secondary">
+                                <Heading size="sm" color="secondary">
                                     Generate images of tensor
-                                </ChakraLink>
+                                </Heading>
                                 <Text fontSize="sm">
                                     Caron, B. (2020). Generate images of tensor. brainlife.io.
                                     https://doi.org/10.25663/BRAINLIFE.APP.302
                                 </Text>
                             </Box>
                             <Box ml={4}>
-                                <IconButton
-                                    variant="outline"
-                                    size="sm"
-                                    colorScheme="secondary"
-                                    aria-label="copy citation"
-                                >
-                                    <CopyIcon size="18" />
-                                </IconButton>
+                                <Tooltip label="Copy citation" placement="top">
+                                    <IconButton
+                                        variant="outline"
+                                        size="sm"
+                                        colorScheme="secondary"
+                                        aria-label="copy citation"
+                                    >
+                                        <CopyIcon size="18" />
+                                    </IconButton>
+                                </Tooltip>
                             </Box>
                         </Box>
                         <Box display="flex" my={3} alignItems="center">
                             <Avatar mr="4" size="sm" />
                             <Box flexGrow={1}>
-                                <ChakraLink as={Link} to={`/apps/some-app-id`} color="secondary">
+                                <Heading size="sm" color="secondary">
                                     Convert assignments from structural connectivity to wmc datatype
-                                </ChakraLink>
+                                </Heading>
                                 <Text fontSize="sm">
                                     Caron, B. (2023). Convert assignments from structural connectivity to wmc datatype.
                                     brainlife.io. https://doi.org/10.25663/BRAINLIFE.APP.766
                                 </Text>
                             </Box>
                             <Box ml={4}>
-                                <IconButton
-                                    variant="outline"
-                                    size="sm"
-                                    colorScheme="secondary"
-                                    aria-label="copy citation"
-                                >
-                                    <CopyIcon size="18" />
-                                </IconButton>
+                                <Tooltip label="Copy citation" placement="top">
+                                    <IconButton
+                                        variant="outline"
+                                        size="sm"
+                                        colorScheme="secondary"
+                                        aria-label="copy citation"
+                                    >
+                                        <CopyIcon size="18" />
+                                    </IconButton>
+                                </Tooltip>
                             </Box>
                         </Box>
                         <Box display="flex" my={3} alignItems="center">
                             <Avatar mr="4" size="sm" />
                             <Box flexGrow={1}>
-                                <ChakraLink as={Link} to={`/apps/some-app-id`} color="secondary">
+                                <Heading size="sm" color="secondary">
                                     Tractography quality check
-                                </ChakraLink>
+                                </Heading>
                                 <Text fontSize="sm">
                                     Caron, B., Pestilli, F., Berto, G., & Team, T. B. (2019). Tractography quality
                                     check. brainlife.io. https://doi.org/10.25663/BRAINLIFE.APP.189
                                 </Text>
                             </Box>
                             <Box ml={4}>
-                                <IconButton
-                                    variant="outline"
-                                    size="sm"
-                                    colorScheme="secondary"
-                                    aria-label="copy citation"
-                                >
-                                    <CopyIcon size="18" />
-                                </IconButton>
+                                <Tooltip label="Copy citation" placement="top">
+                                    <IconButton
+                                        variant="outline"
+                                        size="sm"
+                                        colorScheme="secondary"
+                                        aria-label="copy citation"
+                                    >
+                                        <CopyIcon size="18" />
+                                    </IconButton>
+                                </Tooltip>
                             </Box>
                         </Box>
                         <Box display="flex" my={3} alignItems="center">
                             <Avatar mr="4" size="sm" />
                             <Box flexGrow={1}>
-                                <ChakraLink as={Link} to={`/apps/some-app-id`} color="secondary">
+                                <Heading size="sm" color="secondary">
                                     Track Density Masks
-                                </ChakraLink>
+                                </Heading>
                                 <Text fontSize="sm">
                                     Bullock, D. (2021). Track Density Masks. brainlife.io.
                                     https://doi.org/10.25663/BRAINLIFE.APP.498
                                 </Text>
                             </Box>
                             <Box ml={4}>
-                                <IconButton
-                                    variant="outline"
-                                    size="sm"
-                                    colorScheme="secondary"
-                                    aria-label="copy citation"
-                                >
-                                    <CopyIcon size="18" />
-                                </IconButton>
+                                <Tooltip label="Copy citation" placement="top">
+                                    <IconButton
+                                        variant="outline"
+                                        size="sm"
+                                        colorScheme="secondary"
+                                        aria-label="copy citation"
+                                    >
+                                        <CopyIcon size="18" />
+                                    </IconButton>
+                                </Tooltip>
                             </Box>
                         </Box>
                     </Box>

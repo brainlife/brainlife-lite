@@ -38,6 +38,48 @@ const theme = extendTheme({
         dark: '#212C30',
         whitesmoke: '#F5F5F5',
     },
+    components: {
+        /**
+         * need to override tab styling as in dark mode, the tab shows a gray line instead of being the same
+         * as the background color
+         */
+        Tabs: {
+            variants: {
+                enclosed: {
+                    tab: {
+                        _selected: {
+                            borderBottomColor: 'currBgColor',
+                        },
+                    },
+                },
+            },
+        },
+        Accordion: {
+            _hover: {
+                background: 'orange',
+            },
+            accordionitem: {
+                _hover: {
+                    background: 'orange',
+                },
+                accordionbutton: {
+                    _hover: {
+                        background: 'orange',
+                    },
+                },
+            },
+            AccordionItem: {
+                AccordionButton: {
+                    _hover: {
+                        background: 'orange',
+                    },
+                },
+                _hover: {
+                    background: 'orange',
+                },
+            },
+        },
+    },
     styles: {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         global: (props: any) => ({
@@ -79,7 +121,7 @@ const theme = extendTheme({
             },
             secondary: {
                 default: 'secondary.600',
-                _dark: 'whitesmoke',
+                _dark: 'secondary.100',
                 _light: 'secondary.600',
             },
             secondaryContrast: {
@@ -106,6 +148,11 @@ const theme = extendTheme({
                 // default: ""
                 // TODO _dark: ""
                 // TODO _light: ""
+            },
+            currBgColor: {
+                default: 'light',
+                _dark: 'dark',
+                _light: 'light',
             },
         },
     },
