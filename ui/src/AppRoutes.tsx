@@ -13,6 +13,7 @@ import ProjectPublication from './components/Project/ProjectPublication';
 import ProjectSettings from './components/Project/ProjectSettings';
 import PublicProjects from './components/ProjectsPage/PublicProjects';
 import MyProjects from './components/ProjectsPage/MyProjects';
+import ProjectDataOverview from './components/Project/ProjectData/ProjectDataOverview';
 
 function AppRoutes() {
     return (
@@ -37,10 +38,11 @@ function AppRoutes() {
                         path="data"
                         element={<ProjectData />}
                         children={[
+                            <Route key="overview" path="overview" element={<ProjectDataOverview />} />,
                             <Route key="database" path="database" element={<ProjectDataDatabase />} />,
                             <Route key="automations" path="automations" element={<ProjectDataAutomations />} />,
                             <Route key="jobs" path="jobs" element={<ProjectDataJobStatuses />} />,
-                            <Route key="database-index" index element={<Navigate replace to="database" />} />, // index acts as the default route
+                            <Route key="database-index" index element={<Navigate replace to="overview" />} />, // index acts as the default route
                         ]}
                     />,
                     <Route key="analysis" path="analysis" element={<ProjectAnalysis />} />,

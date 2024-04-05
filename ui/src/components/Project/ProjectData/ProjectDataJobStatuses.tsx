@@ -27,7 +27,7 @@ function ProjectDataJobStatuses() {
     return (
         <Box>
             <Box my={8} display="flex">
-                <Box width="74%">
+                <Box width="70%">
                     <Box mb={6} display="flex" justifyContent="flex-start">
                         <Button colorScheme="green" width="150px" size="sm" mr="4" rightIcon={<BrainCog size="18" />}>
                             Add data
@@ -39,7 +39,7 @@ function ProjectDataJobStatuses() {
                             Delete this job
                         </Button>
                     </Box>
-                    <Box maxHeight="100vh" overflowY="auto">
+                    <Box>
                         <Stepper index={0} orientation="vertical">
                             <Step style={{ marginBottom: '1rem', width: '100%' }}>
                                 <StepIndicator mr="4">
@@ -213,14 +213,16 @@ function ProjectDataJobStatuses() {
                     </Box>
                 </Box>
                 <Box width="2%"></Box>
-                <Box width="24%">
-                    <Button width="100%" size="sm" colorScheme="green" rightIcon={<AddIcon />}>
-                        New job
-                    </Button>
-                    <Box my={4}>
-                        <Input placeholder="Search for job" />
+                <Box width="28%">
+                    <Box position="sticky" top="1rem">
+                        <Button width="100%" size="sm" colorScheme="green" rightIcon={<AddIcon />}>
+                            New job
+                        </Button>
+                        <Box my={4}>
+                            <Input placeholder="Search for job" />
+                        </Box>
+                        <Box></Box>
                     </Box>
-                    <Box></Box>
                 </Box>
             </Box>
         </Box>

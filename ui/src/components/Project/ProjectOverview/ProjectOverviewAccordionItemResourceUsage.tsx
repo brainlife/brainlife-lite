@@ -15,11 +15,15 @@ import { CopyIcon, DownloadIcon } from 'lucide-react';
 import { forwardRef } from 'react';
 import ProjectOverviewAccordionItemReesourceUsageChart from './ProjectOverviewAccordionItemResourceUsageChart';
 import './ProjectOverview.styles.css';
+import ProjectOverviewAccordionItemResourceUsageList from './ProjectOverviewAccordionItemResourceUsageList';
+import useGetResources from '../../../hooks/useGetResources';
 
 const ProjectOverviewAccordionItemResourceUsage = forwardRef(function ProjectOverviewAccordionItemResourceUsage(
     props,
     ref: React.ForwardedRef<HTMLDivElement>
 ) {
+    const { resources } = useGetResources();
+
     return (
         <AccordionItem ref={ref}>
             <AccordionButton className="accordion-button">
@@ -32,7 +36,18 @@ const ProjectOverviewAccordionItemResourceUsage = forwardRef(function ProjectOve
             </AccordionButton>
             <AccordionPanel py={4}>
                 <Box>
-                    <Heading color="primary" size="sm">
+                    <Heading color="primary.600" size="sm">
+                        Resources:
+                    </Heading>
+                    <Box mb="4">
+                        <Text fontSize="sm" color="muted" mt="4">
+                            The following resources will be used to run jobs submitted in this project.
+                        </Text>
+                        <ProjectOverviewAccordionItemResourceUsageList resources={resources} />
+                    </Box>
+                </Box>
+                <Box>
+                    <Heading color="primary.600" size="sm">
                         Resource usage overview:
                     </Heading>
                     <Box>
@@ -41,10 +56,10 @@ const ProjectOverviewAccordionItemResourceUsage = forwardRef(function ProjectOve
                 </Box>
                 <Box>
                     <Box display="flex" justifyContent="space-between" alignItems="center" my="2">
-                        <Heading color="primary" size="sm">
+                        <Heading color="primary.600" size="sm">
                             Apps & Citations:
                         </Heading>
-                        <Button colorScheme="secondary" size="xs" rightIcon={<DownloadIcon size="14" />}>
+                        <Button colorScheme="secondary" size="sm" rightIcon={<DownloadIcon size="16" />}>
                             Download all citations
                         </Button>
                     </Box>
@@ -52,7 +67,7 @@ const ProjectOverviewAccordionItemResourceUsage = forwardRef(function ProjectOve
                         The following apps were used to generate the data in this project. Please use the given
                         citations to cite the Apps/Resources used.
                     </Text>
-                    <Box maxH={`${70 * 5}px`} overflowY="auto" p="2">
+                    <Box maxH={`${70 * 5}px`} overflowY="auto">
                         <Box display="flex" my={3} alignItems="center">
                             <Avatar mr="4" size="sm" />
                             <Box flexGrow={1}>

@@ -13,7 +13,15 @@ const dataLabelFormatter = (_val: string | number | number[], opts?: any): strin
     return opts.w.config.series[opts.seriesIndex];
 };
 
-function PieChart({ segments }: { segments: IPieChartSegement[] }) {
+function PieChart({
+    segments,
+    height = '120px',
+    width = '120px',
+}: {
+    segments: IPieChartSegement[];
+    height?: string;
+    width?: string;
+}) {
     const [chartState, setChartState] = useState<{
         series: ApexNonAxisChartSeries;
         options: ApexOptions | undefined;
@@ -36,7 +44,7 @@ function PieChart({ segments }: { segments: IPieChartSegement[] }) {
                     formatter: dataLabelFormatter,
                 },
                 chart: {
-                    type: 'donut',
+                    type: 'pie',
                 },
                 legend: {
                     show: false,
@@ -55,9 +63,9 @@ function PieChart({ segments }: { segments: IPieChartSegement[] }) {
             <ReactApexChart
                 options={chartState.options}
                 series={chartState.series}
-                type="donut"
-                height="120px"
-                width="120px"
+                type="pie"
+                height={height}
+                width={width}
             />
         </div>
     );

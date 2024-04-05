@@ -15,7 +15,7 @@ import {
     Textarea,
 } from '@chakra-ui/react';
 import { EditIcon } from 'lucide-react';
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import useGetProject from '../../../hooks/useGetProject';
 import TooltipAvatar from '../../TooltipAvatar';
@@ -24,17 +24,92 @@ import ProjectOverviewAccordionItemReadMe from './ProjectOverviewAccordionItemRe
 import ProjectOverviewAccordionItemRelatedArticles from './ProjectOverviewAccordionItemRelatedArticles';
 import ProjectOverviewAccordionItemResourceUsage from './ProjectOverviewAccordionItemResourceUsage';
 
+enum ETab {
+    APP_RESOURCE_USAGE = 'APP_RESOURCE_USAGE',
+    PARTICIPANT_INFO = 'PARTICIPANT_INFO',
+    READ_ME = 'READ_ME',
+    RELATED_ARTICLES = 'RELATED_ARTICLES',
+    COMMENTS = 'COMMENTS',
+}
+
+let debounce: number;
+
 function ProjectOverview() {
     const { projectId } = useParams<{ projectId: string }>();
     const { data } = useGetProject(projectId || '');
+    const [currTabIndex, setCurrTabIndex] = useState(0);
 
     const resourceUsageAccordionRef = useRef<HTMLDivElement>(null);
+    const participantInfoAccordionRef = useRef<HTMLDivElement>(null);
+    const readMeAccordionRef = useRef<HTMLDivElement>(null);
+    const relatedArticlesAccordionRef = useRef<HTMLDivElement>(null);
+    const commentsAccordionRef = useRef<HTMLDivElement>(null);
 
-    const handleScrollTo = (tab: 'RESOURCE_USAGE') => {
+    useEffect(() => {
+        const onScroll = () => {
+            clearTimeout(debounce);
+            debounce = setTimeout(() => {
+                if (
+                    !resourceUsageAccordionRef.current ||
+                    !participantInfoAccordionRef.current ||
+                    !readMeAccordionRef.current ||
+                    !relatedArticlesAccordionRef.current ||
+                    !commentsAccordionRef.current
+                ) {
+                    return;
+                }
+                const fromTop = window.scrollY + 20; // add 20 so that we pass the offsetTop
+                if (relatedArticlesAccordionRef.current.offsetTop < fromTop) {
+                    setCurrTabIndex(3);
+                    return;
+                } else if (readMeAccordionRef.current.offsetTop < fromTop) {
+                    setCurrTabIndex(2);
+                    return;
+                } else if (participantInfoAccordionRef.current.offsetTop < fromTop) {
+                    setCurrTabIndex(1);
+                    return;
+                } else if (resourceUsageAccordionRef.current.offsetTop < fromTop) {
+                    setCurrTabIndex(0);
+                    return;
+                }
+            }, 50);
+        };
+
+        window.addEventListener('scroll', onScroll);
+        return () => {
+            window.removeEventListener('scroll', onScroll);
+        };
+    }, []);
+
+    const handleScrollTo = (tab: ETab) => {
         switch (tab) {
-            case 'RESOURCE_USAGE':
+            case ETab.APP_RESOURCE_USAGE:
                 if (!resourceUsageAccordionRef.current) return;
                 resourceUsageAccordionRef.current.scrollIntoView({
+                    behavior: 'smooth',
+                });
+                break;
+            case ETab.PARTICIPANT_INFO:
+                if (!participantInfoAccordionRef.current) return;
+                participantInfoAccordionRef.current.scrollIntoView({
+                    behavior: 'smooth',
+                });
+                break;
+            case ETab.READ_ME:
+                if (!readMeAccordionRef.current) return;
+                readMeAccordionRef.current.scrollIntoView({
+                    behavior: 'smooth',
+                });
+                break;
+            case ETab.RELATED_ARTICLES:
+                if (!relatedArticlesAccordionRef.current) return;
+                relatedArticlesAccordionRef.current.scrollIntoView({
+                    behavior: 'smooth',
+                });
+                break;
+            case ETab.COMMENTS:
+                if (!commentsAccordionRef.current) return;
+                commentsAccordionRef.current.scrollIntoView({
                     behavior: 'smooth',
                 });
                 break;
@@ -101,7 +176,7 @@ function ProjectOverview() {
                     </Box>
                 </Box>
                 <Button ml="4" minWidth="200px" colorScheme="secondary">
-                    Edit Project <EditIcon size={20} style={{ marginLeft: '10px' }} />
+                    Edit project details <EditIcon size={20} style={{ marginLeft: '10px' }} />
                 </Button>
             </Box>
 
@@ -109,17 +184,17 @@ function ProjectOverview() {
                 <Box mr={4} flexGrow={1}>
                     <Accordion defaultIndex={[0, 1, 2, 3, 4]} allowMultiple>
                         <ProjectOverviewAccordionItemResourceUsage ref={resourceUsageAccordionRef} />
-                        <ProjectOverviewAccordionItemParticipantInfo />
-                        <ProjectOverviewAccordionItemReadMe />
-                        <ProjectOverviewAccordionItemRelatedArticles />
+                        <ProjectOverviewAccordionItemParticipantInfo ref={participantInfoAccordionRef} />
+                        <ProjectOverviewAccordionItemReadMe ref={readMeAccordionRef} />
+                        <ProjectOverviewAccordionItemRelatedArticles ref={relatedArticlesAccordionRef} />
                     </Accordion>
                 </Box>
                 <Box w="238px" minW="240px" ml={4}>
                     <Box position="sticky" top={4}>
-                        <Tabs index={2} orientation="vertical" variant="line">
+                        <Tabs index={currTabIndex} orientation="vertical" variant="line">
                             <TabList>
                                 <Tab
-                                    onClick={() => handleScrollTo('RESOURCE_USAGE')}
+                                    onClick={() => handleScrollTo(ETab.APP_RESOURCE_USAGE)}
                                     display="flex"
                                     justifyContent="flex-start"
                                     py={4}
@@ -128,26 +203,44 @@ function ProjectOverview() {
                                         App Resource Usage
                                     </Heading>
                                 </Tab>
-
-                                <Tab display="flex" justifyContent="flex-start" py={4}>
-                                    <Heading size="sm" textAlign="start">
-                                        Project Users
-                                    </Heading>
-                                </Tab>
-
-                                <Tab display="flex" justifyContent="flex-start" py={4}>
+                                <Tab
+                                    onClick={() => handleScrollTo(ETab.PARTICIPANT_INFO)}
+                                    display="flex"
+                                    justifyContent="flex-start"
+                                    py={4}
+                                >
                                     <Heading size="sm" textAlign="start">
                                         Participant Info
                                     </Heading>
                                 </Tab>
-                                <Tab display="flex" justifyContent="flex-start" py={4}>
+                                <Tab
+                                    onClick={() => handleScrollTo(ETab.READ_ME)}
+                                    display="flex"
+                                    justifyContent="flex-start"
+                                    py={4}
+                                >
                                     <Heading size="sm" textAlign="start">
                                         ReadMe
                                     </Heading>
                                 </Tab>
-                                <Tab display="flex" justifyContent="flex-start" py={4}>
+                                <Tab
+                                    onClick={() => handleScrollTo(ETab.RELATED_ARTICLES)}
+                                    display="flex"
+                                    justifyContent="flex-start"
+                                    py={4}
+                                >
                                     <Heading size="sm" textAlign="start">
                                         Related Articles
+                                    </Heading>
+                                </Tab>
+                                <Tab
+                                    onClick={() => handleScrollTo(ETab.COMMENTS)}
+                                    display="flex"
+                                    justifyContent="flex-start"
+                                    py={4}
+                                >
+                                    <Heading size="sm" textAlign="start">
+                                        Comments
                                     </Heading>
                                 </Tab>
                             </TabList>
@@ -233,7 +326,7 @@ function ProjectOverview() {
             </Box>
 
             <Box my={10}>
-                <Heading size="md" my="4" textAlign="left">
+                <Heading ref={commentsAccordionRef} size="md" my="4" textAlign="left">
                     Comments
                 </Heading>
                 <Box>

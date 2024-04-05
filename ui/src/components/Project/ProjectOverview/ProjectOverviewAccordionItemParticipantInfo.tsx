@@ -15,10 +15,14 @@ import {
     Td,
 } from '@chakra-ui/react';
 import './ProjectOverview.styles.css';
+import { forwardRef } from 'react';
 
-function ProjectOverviewAccordionItemParticipantInfo() {
+const ProjectOverviewAccordionItemParticipantInfo = forwardRef(function ProjectOverviewAccordionItemParticipantInfo(
+    props,
+    ref: React.ForwardedRef<HTMLDivElement>
+) {
     return (
-        <AccordionItem>
+        <AccordionItem ref={ref}>
             <AccordionButton className="accordion-button">
                 <Box flexGrow={1}>
                     <Heading size="md" color="primary" py={4} textAlign="left">
@@ -29,9 +33,8 @@ function ProjectOverviewAccordionItemParticipantInfo() {
             </AccordionButton>
             <AccordionPanel pb={4}>
                 <Box mb={4}>
-                    <Text fontSize="sm" color="muted">
-                        The following apps were used to generate the data in this project. Please use the given
-                        citations to cite the Apps/Resources used.
+                    <Text fontSize="sm" color="muted" mb="2">
+                        This section provides information for each subject and can be used for group analysis.
                     </Text>
                     <Box>
                         <TableContainer>
@@ -75,6 +78,6 @@ function ProjectOverviewAccordionItemParticipantInfo() {
             </AccordionPanel>
         </AccordionItem>
     );
-}
+});
 
 export default ProjectOverviewAccordionItemParticipantInfo;

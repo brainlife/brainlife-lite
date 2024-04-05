@@ -1,13 +1,17 @@
 import { AccordionItem, AccordionButton, AccordionIcon, AccordionPanel, Box, Heading, Text } from '@chakra-ui/react';
 import './ProjectOverview.styles.css';
+import { forwardRef } from 'react';
 
-function ProjectOverviewAccordionItemReadMe() {
+const ProjectOverviewAccordionItemReadMe = forwardRef(function ProjectOverviewAccordionItemReadMe(
+    props,
+    ref: React.ForwardedRef<HTMLDivElement>
+) {
     return (
-        <AccordionItem>
+        <AccordionItem ref={ref}>
             <AccordionButton className="accordion-button">
                 <Box flexGrow={1}>
                     <Heading size="md" color="primary" py={4} textAlign="left">
-                        ReadMe (3)
+                        ReadMe
                     </Heading>
                 </Box>
                 <AccordionIcon />
@@ -21,6 +25,6 @@ function ProjectOverviewAccordionItemReadMe() {
             </AccordionPanel>
         </AccordionItem>
     );
-}
+});
 
 export default ProjectOverviewAccordionItemReadMe;

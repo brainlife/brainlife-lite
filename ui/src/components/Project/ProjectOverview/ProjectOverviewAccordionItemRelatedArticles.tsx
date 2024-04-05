@@ -6,10 +6,12 @@ import {
     Badge,
     Box,
     Heading,
+    Link,
     Text,
 } from '@chakra-ui/react';
 import './ProjectOverview.styles.css';
 import ExpandableText from '../../ExpandableText';
+import { forwardRef } from 'react';
 
 const fakePapers = [
     {
@@ -96,9 +98,12 @@ const fakePapers = [
     },
 ];
 
-function ProjectOverviewAccordionItemRelatedArticles() {
+const ProjectOverviewAccordionItemRelatedArticles = forwardRef(function ProjectOverviewAccordionItemRelatedArticles(
+    props,
+    ref: React.ForwardedRef<HTMLDivElement>
+) {
     return (
-        <AccordionItem>
+        <AccordionItem ref={ref}>
             <AccordionButton className="accordion-button">
                 <Box flexGrow={1}>
                     <Heading size="md" color="primary" py={4} textAlign="left">
@@ -116,16 +121,25 @@ function ProjectOverviewAccordionItemRelatedArticles() {
                     <Box>
                         {fakePapers.map((paper) => (
                             <Box mb="4" key={paper.doi}>
-                                {paper.doi && (
-                                    <Badge mb="1" mr="1" colorScheme="primary">
-                                        DOI: {paper.doi}
-                                    </Badge>
-                                )}
-                                {paper.publishDate && (
-                                    <Badge mb="1" mr="1" colorScheme="blue">
-                                        {paper.publishDate}
-                                    </Badge>
-                                )}
+                                <Box>
+                                    {paper.tags.map((tag) => (
+                                        <Badge mb="1" mr="1" key={tag} colorScheme="gray">
+                                            {tag}
+                                        </Badge>
+                                    ))}
+                                </Box>
+                                <Box my="1">
+                                    {paper.doi && (
+                                        <Badge as={Link} fontSize="sm" mb="1" mr="1" colorScheme="primary">
+                                            DOI: {paper.doi}
+                                        </Badge>
+                                    )}
+                                    {paper.publishDate && (
+                                        <Badge fontSize="sm" mb="1" mr="1" colorScheme="blue">
+                                            {paper.publishDate}
+                                        </Badge>
+                                    )}
+                                </Box>
 
                                 <Heading color="secondary" size="sm">
                                     {paper.title ? `[${paper.year}] ` : paper.year}
@@ -133,11 +147,6 @@ function ProjectOverviewAccordionItemRelatedArticles() {
                                 </Heading>
                                 <Text color="muted">{paper.authors.map((author) => author).join(', ')}</Text>
                                 <ExpandableText noOfLines={3} text={paper.abstract}></ExpandableText>
-                                {paper.tags.map((tag) => (
-                                    <Badge mb="1" mr="1" key={tag} colorScheme="gray">
-                                        {tag}
-                                    </Badge>
-                                ))}
                             </Box>
                         ))}
                     </Box>
@@ -145,6 +154,6 @@ function ProjectOverviewAccordionItemRelatedArticles() {
             </AccordionPanel>
         </AccordionItem>
     );
-}
+});
 
 export default ProjectOverviewAccordionItemRelatedArticles;

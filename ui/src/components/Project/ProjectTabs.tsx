@@ -1,5 +1,5 @@
 import { Box, Heading, Tab, TabList, Tabs, Text } from '@chakra-ui/react';
-import { BarChart3, BookOpenText, BrainCircuit, NotepadText, SettingsIcon } from 'lucide-react';
+import { BarChart3, BookOpenText, BrainCircuit, NotepadText } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link, Outlet, matchPath, useLocation } from 'react-router-dom';
 import './ProjectTabs.styles.css';
@@ -39,7 +39,7 @@ function ProjectTags() {
                     <Tab as={Link} to="data">
                         <Box display="flex" flexDirection="column" alignItems="start">
                             <Heading display="flex" alignItems="center" size="sm">
-                                <BrainCircuit style={{ marginRight: '5px' }} /> Data
+                                <BrainCircuit style={{ marginRight: '5px' }} /> Preprocess
                             </Heading>
                             <Text color="muted" fontSize="12px">
                                 jobs, automation, processing

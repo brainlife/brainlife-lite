@@ -4,6 +4,7 @@ import ColorModeToggle from './ColorModeToggle';
 import { Link } from 'react-router-dom';
 
 export const NAVBAR_HEIGHT = '56px';
+export const NAVBAR_HEIGHT_NUMBER = 56;
 
 function Navbar() {
     const { colorMode } = useColorMode();

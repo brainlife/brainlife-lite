@@ -16,7 +16,7 @@ function ProjectOverviewAccordionItemReesourceUsageChart() {
         setChartState({
             series: [
                 {
-                    data: [20.077, 7.126, 289.689, 1.227],
+                    data: [20.077, 7.126, 289.689, 1.227, 1535, 0.0067],
                 },
             ],
             options: {
@@ -50,10 +50,12 @@ function ProjectOverviewAccordionItemReesourceUsageChart() {
                     },
                 },
                 labels: [
-                    'Generate images of tensor',
-                    'Convert assignments from structural connectivity to wmc datatype',
-                    'Tractography quality check',
-                    'Track Density Masks',
+                    'Stampede2(skx) @ TACC/UT - Skylake',
+                    'stampede2(knl) @ TACC/UT',
+                    'Bridges2 @ PSC (RM-Shared)',
+                    'slurm24',
+                    'Lonestar6 @ TACC/UT',
+                    'Frontera @ TACC/UT (normal queue)',
                 ],
                 yaxis: {
                     labels: {

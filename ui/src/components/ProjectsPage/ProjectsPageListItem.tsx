@@ -1,9 +1,9 @@
-import { Avatar, Box, Heading, Text } from '@chakra-ui/react';
+import { Avatar, Badge, Box, Heading, Text } from '@chakra-ui/react';
 import { BrainCog, LockKeyhole, PersonStanding } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { IProject } from '../../hooks/useGetProjects';
-import PieChart, { IPieChartSegement } from '../PieChart';
+import DonutChart, { IDonutChartSegement } from '../DonutChart';
 import prettyBytes from 'pretty-bytes';
 
 function ProjectsPageListItem(project: IProject) {
@@ -19,7 +19,7 @@ function ProjectsPageListItem(project: IProject) {
     }, [stats?.datasets?.size]);
 
     const runProgress = useMemo(() => {
-        const statsAsList: IPieChartSegement[] = [];
+        const statsAsList: IDonutChartSegement[] = [];
         if (stats?.instances?.requested) {
             statsAsList.push({
                 label: 'Jobs Requested',
@@ -65,7 +65,7 @@ function ProjectsPageListItem(project: IProject) {
             display="flex"
             alignItems="center"
             mb="3"
-            p="1"
+            p="2"
             borderRadius="md"
             transition="ease-in-out 0.2s"
             _hover={{
@@ -74,18 +74,20 @@ function ProjectsPageListItem(project: IProject) {
             }}
         >
             <Box mr="2" display="flex" justifyContent="center" alignItems="center">
-                <PieChart segments={runProgress} />
+                <DonutChart segments={runProgress} />
                 <Avatar mb="2px" ml="2px" position="absolute" w="40px" h="40px" src={avatar} />
             </Box>
             <Box flexGrow={1} display="flex" justifyContent="center" flexDirection="column">
-                <Heading color="primary" size="md" display="flex" alignItems="center">
+                <Box mb="1">
+                    <Badge color="primary" p="3px" fontSize="sm">
+                        Created: {new Date(create_date).toLocaleDateString()}
+                    </Badge>
+                </Box>
+                <Heading color="primary" size="md" mb="1" display="flex" alignItems="center">
                     {isPrivate ? <LockKeyhole color="orange" style={{ marginRight: '6px' }} /> : <></>}
                     {name}
                 </Heading>
-                <Text color="primary" fontSize="sm">
-                    Created: {new Date(create_date).toLocaleDateString()}
-                </Text>
-                <Text fontSize="sm" color="primary" noOfLines={2}>
+                <Text fontSize="sm" mb="1" color="muted" noOfLines={2}>
                     {desc}
                 </Text>
                 <Box display="flex" color="primary">
