@@ -1,45 +1,30 @@
-import {
-    Button,
-    Card,
-    CardHeader,
-    CardBody,
-    Stat,
-    StatLabel,
-    StatNumber,
-    StatHelpText,
-    CardFooter,
-    Box,
-    useColorMode,
-    Text,
-} from '@chakra-ui/react';
+import { Box, Tab, TabList, Tabs } from '@chakra-ui/react';
+import { useMemo } from 'react';
+import { Link, Outlet, matchPath, useLocation } from 'react-router-dom';
 
-function Projects() {
-    const { colorMode, toggleColorMode } = useColorMode();
+function ProjectsPage() {
+    const { pathname } = useLocation();
+    const currentIndex = useMemo(() => {
+        if (matchPath('/projects/myprojects', pathname)) return 0;
+        if (matchPath('/projects/public', pathname)) return 1;
+        return -1;
+    }, [pathname]);
 
     return (
-        <Box padding={10}>
-            <Box>
-                <Text mb={5}>Color mode: {colorMode}</Text>
-                <Button color="primary" mb={5} onClick={() => toggleColorMode()}>
-                    Toggle color mode
-                </Button>
-            </Box>
-
-            <Card margin={4} padding={4} width={'md'}>
-                <CardHeader>Statistics</CardHeader>
-                <CardBody>
-                    <Stat>
-                        <StatLabel>Collected Fees</StatLabel>
-                        <StatNumber>£0.00</StatNumber>
-                        <StatHelpText>Feb 12 - Feb 28</StatHelpText>
-                    </Stat>
-                </CardBody>
-                <CardFooter>
-                    <Button>More Details</Button>
-                </CardFooter>
-            </Card>
+        <Box py={5}>
+            <Tabs index={currentIndex} colorScheme="primary" mb="6" variant="enclosed" size="lg">
+                <TabList>
+                    <Tab as={Link} to="/projects/myprojects">
+                        My Projects
+                    </Tab>
+                    <Tab as={Link} to="/projects/public">
+                        Browse Public Projects
+                    </Tab>
+                </TabList>
+            </Tabs>
+            <Outlet />
         </Box>
     );
 }
 
-export default Projects;
+export default ProjectsPage;
