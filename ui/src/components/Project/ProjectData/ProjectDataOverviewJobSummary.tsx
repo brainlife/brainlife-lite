@@ -76,7 +76,7 @@ function ProjectDataOverviewJobSummary({ stats }: { stats: any | undefined }) {
                     return `Filtering for ${selectedJobStatusFilter} jobs`;
                 }
             }
-            return 'Job Summary';
+            return 'Viewing all jobs';
         }
         if (viewOption === EPieViewOptions.SUBJECT) {
             return `Viewing Jobs for Subject ${viewOptionAssociatedItem ? `(${viewOptionAssociatedItem})` : ''}`;
@@ -114,7 +114,10 @@ function ProjectDataOverviewJobSummary({ stats }: { stats: any | undefined }) {
                         </Heading>
                     </Box>
                     <Box ml="50px" display="flex" alignItems="center">
-                        <Box>
+                        <Box height="165px">
+                            <Heading size="md" mb="5">
+                                Job summary
+                            </Heading>
                             <Stack direction="row">
                                 <FormControl>
                                     <Select

@@ -1,4 +1,4 @@
-import { Box, Card, CardBody, Skeleton } from '@chakra-ui/react';
+import { Box, Card, CardBody, Skeleton, Stat, StatHelpText, StatLabel, StatNumber } from '@chakra-ui/react';
 import { useParams } from 'react-router-dom';
 import useGetProject from '../../../hooks/useGetProject';
 import ProjectDataOverviewJobSummary from './ProjectDataOverviewJobSummary';
@@ -9,11 +9,14 @@ function ProjectDataOverview() {
 
     return (
         <Box display="flex" flexDirection="column">
-            <ProjectDataOverviewJobSummary stats={project.data?.stats} />
-            <Box display="flex" justifyContent="space-between" mt="4">
+            <Box display="flex" justifyContent="space-between" mb="4">
                 <Card width="49%">
                     <CardBody>
-                        <Skeleton height="100px" />
+                        <Stat>
+                            <StatLabel>Subjects</StatLabel>
+                            <StatNumber>23</StatNumber>
+                            <StatHelpText>72 data objects (23.32 GB)</StatHelpText>
+                        </Stat>
                     </CardBody>
                 </Card>
                 <Card width="49%">
@@ -22,6 +25,7 @@ function ProjectDataOverview() {
                     </CardBody>
                 </Card>
             </Box>
+            <ProjectDataOverviewJobSummary stats={project.data?.stats} />
         </Box>
     );
 }

@@ -14,13 +14,186 @@ import {
     Th,
     Thead,
     Tr,
+    Text,
 } from '@chakra-ui/react';
-import { ListFilter } from 'lucide-react';
+import { ArrowDown, BookCheck, ListFilter } from 'lucide-react';
+import ExpandableText from '../../ExpandableText';
+import { NAVBAR_HEIGHT } from '../../Navbar/Navbar';
+
+const dataSubjects: {
+    id: string;
+    subject: string;
+    datatype: {
+        name: string;
+        color: string;
+        supportsJupyterNotebook: boolean;
+        datatypeTags: string[];
+    };
+    description: string;
+    createDate: string;
+    size: string;
+    tags: string[];
+}[] = [
+    {
+        id: '1',
+        subject: '01 / 1',
+        datatype: {
+            name: 'tractmeasures',
+            supportsJupyterNotebook: true,
+            color: 'orange',
+            datatypeTags: [],
+        },
+        description: 'Tract Analysis Profiles',
+        createDate: '2/26/2024, 11:00:22 AM',
+        size: '17.38 MB',
+        tags: ['RUN 1', 'RUN 2'],
+    },
+    {
+        id: '2',
+        subject: '',
+        datatype: {
+            name: 'tractmeasures',
+            supportsJupyterNotebook: true,
+            color: 'orange',
+            datatypeTags: [],
+        },
+        description: 'Tract Analysis Profiles',
+        createDate: '2/26/2024, 11:00:22 AM',
+        size: '12.11 MB',
+        tags: ['RUN 1', 'RUN 2'],
+    },
+    {
+        id: '3',
+        subject: '',
+        datatype: {
+            name: 'tensor',
+            supportsJupyterNotebook: true,
+            color: 'darkred',
+            datatypeTags: ['fsl'],
+        },
+        description: 'FSL DTIFIT',
+        createDate: '3/5/2021, 5:26:09 AM',
+        size: '8.91 MB',
+        tags: ['sos__denoised__hu', 'good__mask'],
+    },
+    {
+        id: '4',
+        subject: '',
+        datatype: {
+            name: 'noddi',
+            supportsJupyterNotebook: false,
+            color: 'green',
+            datatypeTags: [],
+        },
+        description: 'Noddi Amico',
+        createDate: '3/4/2021, 3:10:28 PM',
+        size: '11.87 MB',
+        tags: ['sos__denoised__hu', 'good__mask'],
+    },
+    {
+        id: '5',
+        subject: '',
+        datatype: {
+            name: 'dwi',
+            supportsJupyterNotebook: false,
+            color: 'green',
+            datatypeTags: ['preprocessed', 'old__sequence'],
+        },
+        description: '___dtv',
+        createDate: '3/3/2021, 11:02:36 PM',
+        size: '458.11 MB',
+        tags: ['sos__denoised__hu', 'good__mask'],
+    },
+    {
+        id: '6',
+        subject: '',
+        datatype: {
+            name: 'mask',
+            supportsJupyterNotebook: true,
+            color: 'purple',
+            datatypeTags: ['preprocessed, dwi', 'brain', 'another another another'],
+        },
+        description: 'FSL Brain Extraction (BET) on DWI',
+        createDate: '3/3/2021, 1:42:30 PM',
+        size: '30.72 kB',
+        tags: ['old_sequence_topup_eddy', 'update'],
+    },
+    {
+        id: '7',
+        subject: '01 / 2',
+        datatype: {
+            name: 'noddi',
+            supportsJupyterNotebook: false,
+            color: 'green',
+            datatypeTags: [],
+        },
+        description: 'Tract Analysis Profiles',
+        createDate: '3/6/2021, 10:11:00 PM',
+        size: '12.19 MB',
+        tags: ['sos__denoised__hu', 'good__mask'],
+    },
+    {
+        id: '8',
+        subject: '',
+        datatype: {
+            name: 'raw',
+            supportsJupyterNotebook: false,
+            color: 'darkgreen',
+            datatypeTags: ['qa__image', 'noddi'],
+        },
+        description: 'Generate Images of tensor',
+        createDate: '2/9/2021, 3:42:55 AM',
+        size: '174.08 kB',
+        tags: ['sos__denoised__hu'],
+    },
+    {
+        id: '9',
+        subject: '',
+        datatype: {
+            name: 'anat/t1w',
+            supportsJupyterNotebook: false,
+            color: 'green',
+            datatypeTags: ['image 7', 'session 2'],
+        },
+        description: 'validation',
+        createDate: '5/30/2020, 4:38:08 PM',
+        size: '13.64 MB',
+        tags: ['session 2', 'image 3', 'image__3'],
+    },
+    {
+        id: '10',
+        subject: '',
+        datatype: {
+            name: 'anat/t2w',
+            supportsJupyterNotebook: false,
+            color: '#c2bc00',
+            datatypeTags: ['image__28', 'session__!'],
+        },
+        description: '___dtv',
+        createDate: '1/26/2021, 9:12:10 PM',
+        size: '10.84 MB',
+        tags: ['image__30', 'session__1', 'AP'],
+    },
+    {
+        id: '11',
+        subject: '',
+        datatype: {
+            name: 'anat/t2w',
+            supportsJupyterNotebook: false,
+            color: '#c2bc00',
+            datatypeTags: [],
+        },
+        description: '___dtv',
+        createDate: '1/26/2021, 9:12:10 PM',
+        size: '4.23 MB',
+        tags: [],
+    },
+];
 
 function ProjectDataDatabase() {
     return (
-        <Box mt="6">
-            <TableContainer>
+        <Box mt="6" mb={10} overflow="hidden">
+            <TableContainer overflowY="auto" overflow="auto" maxHeight={`calc(100vh`}>
                 <Table variant="striped" size="sm">
                     <Thead>
                         <Tr>
@@ -64,29 +237,21 @@ function ProjectDataDatabase() {
                                 </Box>
                             </Th>
                             <Th>
-                                <Box mb="2">
+                                <Box mb="10" display="flex">
                                     <Heading mb="2" size="xs">
                                         Create Date
                                     </Heading>
-                                    <InputGroup size="sm">
-                                        <InputRightElement>
-                                            <ListFilter size="18" />
-                                        </InputRightElement>
-                                        <Input />
-                                    </InputGroup>
+                                    <ArrowDown size={16} style={{ marginLeft: '10px' }} />
                                 </Box>
                             </Th>
                             <Th>
                                 <Box mb="2">
-                                    <Heading mb="2" size="xs">
-                                        Size
-                                    </Heading>
-                                    <InputGroup size="sm">
-                                        <InputRightElement>
-                                            <ListFilter size="18" />
-                                        </InputRightElement>
-                                        <Input />
-                                    </InputGroup>
+                                    <Box mb="10" display="flex">
+                                        <Heading mb="2" size="xs">
+                                            Size
+                                        </Heading>
+                                        <ArrowDown size={16} style={{ marginLeft: '10px' }} />
+                                    </Box>
                                 </Box>
                             </Th>
                             <Th>
@@ -102,77 +267,61 @@ function ProjectDataDatabase() {
                         </Tr>
                     </Thead>
                     <Tbody>
-                        <Tr>
-                            <Td>01</Td>
-                            <Td>tractmeasures</Td>
-                            <Td>Tract Analysis Profiles</Td>
-                            <Td>2/26/2024, 11:00:22 AM</Td>
-                            <Td>17.38 MB</Td>
-                            <Td>
-                                <Badge mr="1" variant="outline" color="gray">
-                                    Run 1
-                                </Badge>
-                                <Badge variant="outline" color="gray">
-                                    Run 2
-                                </Badge>
-                            </Td>
-                        </Tr>
-                        <Tr>
-                            <Td></Td>
-                            <Td>tractmeasures</Td>
-                            <Td>Tract Analysis Profiles</Td>
-                            <Td>2/26/2024, 11:00:22 AM</Td>
-                            <Td>16.33 MB</Td>
-                            <Td>
-                                <Box display="flex" flexWrap="wrap">
-                                    <Badge m="2px" variant="outline" color="gray">
-                                        Aligned
-                                    </Badge>
-                                    <Badge m="2px" variant="outline" color="gray">
-                                        Run 2
-                                    </Badge>
-                                    <Badge m="2px" variant="outline" color="gray">
-                                        11_22_2022
-                                    </Badge>
-                                    <Badge m="2px" variant="outline" color="gray">
-                                        round__2
-                                    </Badge>
-                                    <Badge m="2px" variant="outline" color="gray">
-                                        round__2
-                                    </Badge>
-                                    <Badge m="2px" variant="outline" color="gray">
-                                        round__2
-                                    </Badge>
-                                    <Badge m="2px" variant="outline" color="gray">
-                                        round__2
-                                    </Badge>
-                                    <Badge m="2px" variant="outline" color="gray">
-                                        round__2
-                                    </Badge>
-                                    <Badge m="2px" variant="outline" color="gray">
-                                        round__2
-                                    </Badge>
-                                    <Badge m="2px" variant="outline" color="gray">
-                                        round__2
-                                    </Badge>
-                                    <Badge m="2px" variant="outline" color="gray">
-                                        round__2
-                                    </Badge>
-                                </Box>
-                            </Td>
-                        </Tr>
-                        <Tr>
-                            <Td></Td>
-                            <Td>tractmeasures</Td>
-                            <Td>Tract Analysis Profiles</Td>
-                            <Td>2/26/2024, 11:00:22 AM</Td>
-                            <Td>12.93 MB</Td>
-                            <Td>
-                                <Badge mr="1" variant="outline" color="gray">
-                                    round__2
-                                </Badge>
-                            </Td>
-                        </Tr>
+                        {dataSubjects.map((dataSubject) => (
+                            <Tr key={dataSubject.id}>
+                                <Td whiteSpace="break-spaces" fontWeight="bold">
+                                    {dataSubject.subject}
+                                </Td>
+                                <Td>
+                                    <ExpandableText
+                                        noOfLines={2}
+                                        textProps={{ whiteSpace: 'break-spaces' }}
+                                        text={
+                                            <Box>
+                                                <Text color={dataSubject.datatype.color} display="inline" mr="2px">
+                                                    {dataSubject.datatype.supportsJupyterNotebook && (
+                                                        <BookCheck
+                                                            style={{ display: 'inline', marginRight: '2px' }}
+                                                            size={10}
+                                                        />
+                                                    )}
+                                                    {dataSubject.datatype.name}
+                                                </Text>
+                                                {dataSubject.datatype.datatypeTags.map((tag) => (
+                                                    <Badge key={tag} m="2px" variant="outline" color="gray">
+                                                        {tag}
+                                                    </Badge>
+                                                ))}
+                                            </Box>
+                                        }
+                                    />
+                                </Td>
+                                <Td>
+                                    <ExpandableText
+                                        noOfLines={2}
+                                        textProps={{ whiteSpace: 'break-spaces' }}
+                                        text={dataSubject.description}
+                                    />
+                                </Td>
+                                <Td>{dataSubject.createDate}</Td>
+                                <Td>{dataSubject.size}</Td>
+                                <Td>
+                                    <ExpandableText
+                                        noOfLines={2}
+                                        textProps={{ whiteSpace: 'break-spaces' }}
+                                        text={
+                                            <>
+                                                {dataSubject.tags.map((tag) => (
+                                                    <Badge key={tag} m="2px" variant="outline" color="gray">
+                                                        {tag}
+                                                    </Badge>
+                                                ))}
+                                            </>
+                                        }
+                                    />
+                                </Td>
+                            </Tr>
+                        ))}
                     </Tbody>
                 </Table>
             </TableContainer>
