@@ -11,7 +11,7 @@ export interface IPipeline {
     }[];
 }
 
-const mockPipelines = {
+export const mockPipelines = {
     pipelines: [
         {
             _id: 'eorigno43in3goin',

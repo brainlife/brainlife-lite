@@ -20,7 +20,8 @@ enum EPieJobStatusOptions {
     STOPPED = 'STOPPED',
 }
 
-function ProjectDataOverviewJobSummary({ stats }: { stats: any | undefined }) {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function ProjectPreprocessOverviewJobSummary({ stats }: { stats: any | undefined }) {
     const [viewOption, setViewOption] = useState(EPieViewOptions.ALL);
     const [viewOptionAssociatedItem, setViewOptionAssociatedItem] = useState<string>('');
     const [selectedJobStatusFilter, setSelectedJobStatusFilter] = useState(EPieJobStatusOptions.ALL);
@@ -241,4 +242,4 @@ function ProjectDataOverviewJobSummary({ stats }: { stats: any | undefined }) {
     );
 }
 
-export default ProjectDataOverviewJobSummary;
+export default ProjectPreprocessOverviewJobSummary;

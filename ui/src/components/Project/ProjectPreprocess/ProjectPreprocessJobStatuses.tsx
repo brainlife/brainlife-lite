@@ -23,7 +23,7 @@ import {
 } from '@chakra-ui/react';
 import { BrainCog, PlayCircle, TrashIcon } from 'lucide-react';
 
-function ProjectDataJobStatuses() {
+function ProjectPreprocessJobStatuses() {
     return (
         <Box>
             <Box my={8} display="flex">
@@ -229,4 +229,4 @@ function ProjectDataJobStatuses() {
     );
 }
 
-export default ProjectDataJobStatuses;
+export default ProjectPreprocessJobStatuses;

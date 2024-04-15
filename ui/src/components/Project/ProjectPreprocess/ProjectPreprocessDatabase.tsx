@@ -18,7 +18,6 @@ import {
 } from '@chakra-ui/react';
 import { ArrowDown, BookCheck, ListFilter } from 'lucide-react';
 import ExpandableText from '../../ExpandableText';
-import { NAVBAR_HEIGHT } from '../../Navbar/Navbar';
 
 const dataSubjects: {
     id: string;
@@ -190,7 +189,7 @@ const dataSubjects: {
     },
 ];
 
-function ProjectDataDatabase() {
+function ProjectPreprocessDatabase() {
     return (
         <Box mt="6" mb={10} overflow="hidden">
             <TableContainer overflowY="auto" overflow="auto" maxHeight={`calc(100vh`}>
@@ -329,4 +328,4 @@ function ProjectDataDatabase() {
     );
 }
 
-export default ProjectDataDatabase;
+export default ProjectPreprocessDatabase;

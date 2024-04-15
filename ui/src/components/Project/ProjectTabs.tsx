@@ -7,8 +7,8 @@ import './ProjectTabs.styles.css';
 function ProjectTags() {
     const { pathname } = useLocation();
     const currentIndex = useMemo(() => {
-        if (matchPath('/projects/:projectId/overview', pathname)) return 0;
-        if (matchPath('/projects/:projectId/data/*', pathname)) return 1;
+        if (matchPath('/projects/:projectId', pathname)) return 0;
+        if (matchPath('/projects/:projectId/preprocess/*', pathname)) return 1;
         if (matchPath('/projects/:projectId/analysis', pathname)) return 2;
         if (matchPath('/projects/:projectId/publication', pathname)) return 3;
         if (matchPath('/projects/:projectId/settings', pathname)) return 4;
@@ -26,17 +26,17 @@ function ProjectTags() {
                 colorScheme="primary"
             >
                 <TabList>
-                    <Tab as={Link} to="overview">
+                    <Tab as={Link} to="">
                         <Box display="flex" flexDirection="column" alignItems="start">
                             <Heading display="flex" alignItems="center" size="sm">
-                                <NotepadText style={{ marginRight: '5px' }} /> Overview
+                                <NotepadText style={{ marginRight: '5px' }} /> Project
                             </Heading>
                             <Text color="muted" fontSize="12px">
-                                project summary
+                                summary and details
                             </Text>
                         </Box>
                     </Tab>
-                    <Tab as={Link} to="data">
+                    <Tab as={Link} to="preprocess">
                         <Box display="flex" flexDirection="column" alignItems="start">
                             <Heading display="flex" alignItems="center" size="sm">
                                 <BrainCircuit style={{ marginRight: '5px' }} /> Preprocess
