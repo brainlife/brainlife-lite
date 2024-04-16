@@ -3,7 +3,7 @@ import { Outlet } from 'react-router-dom';
 
 function ProjectPreprocessAutomations() {
     return (
-        <Box>
+        <Box mb="8">
             <Outlet />
         </Box>
     );

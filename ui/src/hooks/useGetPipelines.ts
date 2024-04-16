@@ -5074,6 +5074,12 @@ export const mockPipelines = {
             description: 'lorem ipsum dolor set',
             apps: [],
         },
+        {
+            _id: 'untitled',
+            name: 'Untitled',
+            description: '',
+            apps: [],
+        },
     ],
     count: 1,
 };

@@ -26,6 +26,7 @@
         "react-apexcharts": "^1.4.1",
         "react-dom": "^18.2.0",
         "react-router-dom": "^6.21.2",
+        "reactflow": "^11.11.1",
         "sort-by": "^1.2.0"
     },
     "devDependencies": {

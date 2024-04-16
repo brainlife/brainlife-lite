@@ -1,7 +1,7 @@
-import { Box, Heading, Text } from '@chakra-ui/react';
-import { IPipeline } from '../../../hooks/useGetPipelines';
-import { useParams } from 'react-router-dom';
+import { Box, Link as ChakraLink, Heading, Text } from '@chakra-ui/react';
+import { Link, useParams } from 'react-router-dom';
 import useGetPipelineById from '../../../hooks/useGetPipelineById';
+import ProjectPreprocessAutomationFlowchart from './ProjectPreprocessAutomationFlowchart';
 
 function ProjectPreprocessAutomation() {
     const { automationId } = useParams<{ automationId: string }>();
@@ -16,8 +16,16 @@ function ProjectPreprocessAutomation() {
     }
 
     return (
-        <Box mt="6">
-            <Heading size="md">{pipeline.name}</Heading>
+        <Box>
+            <Box mb="4">
+                <ChakraLink as={Link} to="../automations" color="primary">
+                    Go back to automations
+                </ChakraLink>
+            </Box>
+            <Heading mb="4" size="md">
+                {pipeline.name}
+            </Heading>
+            <ProjectPreprocessAutomationFlowchart {...pipeline} />
         </Box>
     );
 }
