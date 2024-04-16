@@ -36,11 +36,11 @@ function ExpandableText({
                 <Link
                     color="#0c6cc8"
                     mt="1"
-                    size="sm"
+                    fontSize="xs"
                     colorScheme="secondary"
                     onClick={() => setIsExpanded((prev) => !prev)}
                 >
-                    {isExpanded ? 'Show less' : 'Show more'}
+                    {isExpanded ? 'show less' : 'show more'}
                 </Link>
             )}
         </Box>

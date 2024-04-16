@@ -29,19 +29,17 @@ function ProjectPreprocessAutomationsListItem({ _id, name, description, apps }: 
                             {name}
                         </Heading>
                     </ChakraLink>
-                    <div>TODO: put jobs statuses here</div>
                 </Box>
                 <Text color="muted">{description}</Text>
             </CardHeader>
             <CardBody>
-                <Box>TOOD: initial input (DWI) ==={'>'} output(s) (Processed ABCXYZ)</Box>
                 <Box>
-                    <Accordion allowToggle>
+                    <Accordion defaultIndex={0} allowToggle>
                         <AccordionItem>
                             <Heading size="sm">
                                 <AccordionButton py="3">
-                                    Apps
-                                    <AccordionIcon />
+                                    Apps ({apps.length})
+                                    <AccordionIcon marginLeft="auto" />
                                 </AccordionButton>
                             </Heading>
                             <AccordionPanel>
@@ -49,8 +47,8 @@ function ProjectPreprocessAutomationsListItem({ _id, name, description, apps }: 
                                     {apps.length === 0 && <Text color="warning">No apps</Text>}
                                     {apps.map((app) => (
                                         <ListItem mb="1">
-                                            <ListIcon as={LayoutGrid} />
-                                            {app.name}
+                                            <ListIcon color="primary" as={LayoutGrid} />
+                                            <ChakraLink color="primary">{app.name}</ChakraLink>
                                         </ListItem>
                                     ))}
                                 </List>

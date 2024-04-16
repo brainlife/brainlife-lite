@@ -273,7 +273,7 @@ function ProjectPreprocessDatabase() {
                                 </Td>
                                 <Td>
                                     <ExpandableText
-                                        noOfLines={2}
+                                        noOfLines={1}
                                         textProps={{ whiteSpace: 'break-spaces' }}
                                         text={
                                             <Box>

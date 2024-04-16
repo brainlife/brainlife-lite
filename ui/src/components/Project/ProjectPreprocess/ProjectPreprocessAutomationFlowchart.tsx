@@ -1,18 +1,20 @@
-import ReactFlow, { Background, BackgroundVariant, MiniMap, Panel } from 'reactflow';
+import { useMemo } from 'react';
+import ReactFlow, { Background, BackgroundVariant, MiniMap } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { IPipeline } from '../../../hooks/useGetPipelines';
+import FlowchartAppNode from '../../Flowchart/FlowchartAppNode';
+import { constructAppNodesFromPipeline } from '../../Flowchart/utils';
+import FlowchartDatatypeNode from '../../Flowchart/FlowchartDatatypeNode';
 
-function ProjectPreprocessAutomationFlowchart({ name, apps }: IPipeline) {
-    const initialNodes = [
-        { id: '1', position: { x: 0, y: 0 }, data: { label: '1' } },
-        { id: '2', position: { x: 0, y: 100 }, data: { label: '2' } },
-    ];
+function ProjectPreprocessAutomationFlowchart(pipeline: IPipeline) {
+    const nodeTypes = useMemo(() => ({ AppNode: FlowchartAppNode, DatatypeNode: FlowchartDatatypeNode }), []);
+    const initialNodes = constructAppNodesFromPipeline(pipeline);
 
     const initialEdges = [{ id: 'el-2', source: '1', target: '2' }];
 
     return (
-        <div style={{ width: '100%', height: '100vh' }}>
-            <ReactFlow nodes={initialNodes} edges={initialEdges}>
+        <div style={{ width: '100%', height: '100vh', marginBottom: '2rem' }}>
+            <ReactFlow nodeTypes={nodeTypes} nodes={initialNodes} edges={initialEdges}>
                 <MiniMap />
                 <Background variant={BackgroundVariant.Dots} gap={12} size={2} />
             </ReactFlow>

@@ -1,14 +1,16 @@
+export interface IApp {
+    _id: string;
+    name: string;
+    desc: string;
+    inputs: unknown[];
+    outputs: unknown[];
+}
+
 export interface IPipeline {
     _id: string;
     name: string;
     description: string;
-    apps: {
-        _id: string;
-        name: string;
-        desc: string;
-        inputs: unknown[];
-        outputs: unknown[];
-    }[];
+    apps: IApp[];
 }
 
 export const mockPipelines = {
