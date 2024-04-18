@@ -1,9 +1,143 @@
+import { IDataType } from './useGetDataTypes';
+
+export interface IInputOutput {
+    id: string;
+    desc: string;
+    datatype: IDataType;
+    datatype_tags: string[];
+    optional: false;
+    multi: false;
+    advanced: false;
+    _id: '5dc1c2e57f55b8d0b9bd3023';
+}
+
 export interface IApp {
     _id: string;
     name: string;
     desc: string;
-    inputs: unknown[];
-    outputs: unknown[];
+    stats?: {
+        stars?: number;
+        serviceinfo?: {
+            _id?: string;
+            counts?: {
+                _id: string;
+                failed: number;
+                finished: number;
+                removed: number;
+                requested: number;
+                running: number;
+                running_sync: number;
+                stop_requested: number;
+            };
+            success_rate?: number;
+            users?: number;
+            readme_status?: string;
+            runtime_mean?: number;
+            runtime_std?: number;
+            service?: string;
+            __v?: number;
+        };
+        success_rate: number;
+        users: number;
+        runtime_mean: number;
+        runtime_std: number;
+        requested: number;
+        resources: {
+            _id: string;
+            resource_id: string;
+            name: string;
+        }[];
+        examples: number;
+        groups: number;
+        gitinfo?: {
+            desc?: string | null;
+            tags?: string[];
+            stats?: { stars?: number };
+            contributors?: {
+                name?: string;
+                email?: string | null;
+            }[];
+        };
+    };
+    admins?: string[];
+    projects?: unknown[];
+    tags?: string[];
+    removed?: boolean;
+    avatar?: string;
+    config?: {
+        [key: string]: {
+            id?: string;
+            type?: string;
+            placeholder?: string;
+            advanced?: boolean;
+            desc?: string;
+            default?: string | boolean | number | null;
+            _order?: number;
+            pid?: number;
+            optional?: boolean;
+            file_id?: string;
+            input_id?: string;
+            options?: {
+                desc: string;
+                label: string;
+                value: string;
+            }[];
+            readonly?: boolean;
+            multiline?: boolean;
+            min?: number;
+            max?: number;
+        };
+    };
+    github_branch?: string;
+    github?: string;
+    desc_override?: string;
+    user_id?: string;
+    config_id?: string;
+    _canedit?: boolean;
+    contributors?: {
+        name: string;
+        email: null | string;
+        _id: string;
+    }[];
+    create_date?: string;
+    doi?: string;
+    __v?: number;
+    inputs: {
+        id?: string;
+        desc?: string;
+        datatype?: IDataType | string;
+        datatype_tags?: string[];
+        optional?: boolean;
+        multi?: boolean;
+        advanced?: boolean;
+        _id?: string;
+    }[];
+    outputs: {
+        id?: string;
+        _id?: string;
+        desc?: string;
+        datatype?: IDataType | string;
+        datatype_tags?: string[];
+        optional?: boolean;
+        multi?: boolean;
+        advanced?: boolean;
+        datatype_tags_pass?: string | null;
+        output_on_root?: boolean;
+        name?: string;
+        files?:
+            | null
+            | {
+                  _id?: string;
+                  id?: string;
+                  filename?: string;
+                  ext?: string;
+                  required?: boolean;
+              }[]
+            | {
+                  tensors?: string;
+              };
+        archive?: boolean;
+    }[];
 }
 
 export interface IPipeline {
@@ -13,7 +147,7 @@ export interface IPipeline {
     apps: IApp[];
 }
 
-export const mockPipelines = {
+export const mockPipelines: { pipelines: IPipeline[]; count: number } = {
     pipelines: [
         {
             _id: 'eorigno43in3goin',
@@ -5072,9 +5206,338 @@ export const mockPipelines = {
         },
         {
             _id: 'oaibnaebro',
-            name: 'some other pipeline',
+            name: 'Testing',
             description: 'lorem ipsum dolor set',
-            apps: [],
+            apps: [
+                {
+                    _id: '5e76ea90de643b5e7c2a9404',
+                    stats: {
+                        success_rate: 94.12234042553192,
+                        users: 36,
+                        runtime_mean: 1526438.17,
+                        runtime_std: 2193724.5696360157,
+                        requested: 8130,
+                        resources: [
+                            {
+                                resource_id: '61005350b5554234facf0cec',
+                                name: 'quartz @ IU',
+                                _id: '661b5c18c7cd89884d64dcc7',
+                            },
+                        ],
+                        examples: 5,
+                        groups: 48,
+                    },
+                    projects: [],
+                    admins: ['704'],
+                    tags: ['network'],
+                    removed: false,
+                    config: {
+                        network: {
+                            type: 'input',
+                            file_id: 'network',
+                            input_id: 'network',
+                        },
+                        transform: {
+                            id: 'transform',
+                            type: 'enum',
+                            placeholder: '',
+                            advanced: false,
+                            desc: 'Choose how to handle the sign of the weights. \nAbsolute: Uses the absolute value of entries as weights.\nPositive: Uses only positive weights.\nNegative: Set all negative weights to positive, and positive to zero weight.\nLayered: Keep weights unchanged but adds separated layers for negative and positive.\nNone : Makes no changes to the signs of entries.\n',
+                            default: 'absolute',
+                            _order: 2,
+                            pid: 0.3705095428848618,
+                            options: [
+                                {
+                                    desc: 'Uses the absolute value of entries as weights.',
+                                    label: 'Absolute Values',
+                                    value: 'absolute',
+                                },
+                                {
+                                    desc: 'Uses only positive weights',
+                                    label: 'Positive',
+                                    value: 'positive',
+                                },
+                                {
+                                    desc: 'Set all negative weights to positive, and positive to zero weight.',
+                                    label: 'Negative',
+                                    value: 'negative',
+                                },
+                                {
+                                    desc: 'Keep weights unchanged but adds separated layers for negative and positive',
+                                    label: 'Layered',
+                                    value: 'layered',
+                                },
+                                {
+                                    desc: 'Makes no changes to the signs of entries.',
+                                    label: 'No transformation',
+                                    value: 'none',
+                                },
+                            ],
+                        },
+                        'retain-weights': {
+                            id: 'retain-weights',
+                            type: 'boolean',
+                            placeholder: '',
+                            advanced: false,
+                            desc: 'Retain weights values after filtering (If not enabled, the resulting networks are unweighed.)',
+                            default: false,
+                            _order: 3,
+                            pid: 0.016309950550874364,
+                        },
+                        threshold: {
+                            id: 'threshold',
+                            type: 'number',
+                            placeholder: '',
+                            advanced: false,
+                            desc: 'If a value is provided, all edges weighting less than threshold are removed.',
+                            default: null,
+                            _order: 4,
+                            pid: 0.3971778996809747,
+                            optional: true,
+                        },
+                        percentile: {
+                            id: 'percentile',
+                            type: 'number',
+                            placeholder: '',
+                            advanced: false,
+                            desc: 'Percentile of top edges to be kept in the network after thresholding edges.',
+                            default: '',
+                            _order: 5,
+                            pid: 0.163566576866519,
+                            optional: true,
+                            min: 0,
+                            max: 1,
+                        },
+                        'selection-transform': {
+                            id: 'selection-transform',
+                            type: 'enum',
+                            placeholder: '',
+                            advanced: true,
+                            desc: '. \nAbsolute: Uses the absolute value of entries as weights.\nPositive: Uses only positive weights.\nNegative: Set all negative weights to positive, and positive to zero weight.\nNone : Makes no changes to the signs of entries.\nSame: Use same transformation as transform.',
+                            default: 'same',
+                            _order: 6,
+                            pid: 0.3104982640473942,
+                            options: [
+                                {
+                                    desc: 'Uses the absolute value of entries as weights.',
+                                    label: 'Absolute',
+                                    value: 'absolute',
+                                },
+                                {
+                                    desc: 'Uses only positive weights',
+                                    label: 'Positive',
+                                    value: 'positive',
+                                },
+                                {
+                                    desc: 'Set all negative weights to positive, and positive to zero weight.',
+                                    label: 'Negative',
+                                    value: 'negative',
+                                },
+                                {
+                                    desc: 'Makes no changes to the signs of entries.',
+                                    label: 'None',
+                                    value: 'none',
+                                },
+                                {
+                                    desc: 'Use same transformation as transform.',
+                                    label: 'Same',
+                                    value: 'same',
+                                },
+                            ],
+                            optional: true,
+                        },
+                        'strict-percentile': {
+                            id: 'strict-percentile',
+                            type: 'boolean',
+                            placeholder: '',
+                            advanced: true,
+                            desc: 'Apply the percentile filter based on the order of weights.',
+                            default: false,
+                            _order: 7,
+                            pid: 0.6309600416241641,
+                        },
+                        'keep-zero-weights': {
+                            id: 'keep-zero-weights',
+                            type: 'boolean',
+                            placeholder: '',
+                            advanced: true,
+                            desc: 'Keep edges with weight zero before threshold and percentile filtering.',
+                            default: false,
+                            _order: 8,
+                            pid: 0.09564960534015576,
+                        },
+                    },
+                    inputs: [
+                        {
+                            datatype_tags: [],
+                            optional: false,
+                            multi: false,
+                            advanced: false,
+                            _id: '5e76ea90de643b37942a9405',
+                            id: 'network',
+                            datatype: {
+                                _id: '5ed0352de3f453b13b267dae',
+                                admins: ['19', '704', '146', '239', '1'],
+                                uis: [
+                                    {
+                                        docker: false,
+                                        _id: '5be75b31e15a02914a4be8f0',
+                                        ui: 'raw',
+                                        name: 'File Viewer',
+                                        desc: "Browse / download files via Brain-Life's File Browser",
+                                        avatar: 'https://brainlife.io/images/ui-logos/raw.png',
+                                    },
+                                ],
+                                samples: [],
+                                name: 'generic/network',
+                                desc: 'Generic network data structure containing nodes and edges with various metadata using JGF v2 format. This datatype will replace the existing "conmat" datatype eventually.',
+                                datatype_tags: [
+                                    {
+                                        _id: '5fa415cae138ec977a4e996e',
+                                        datatype_tag: 'networkneuro',
+                                        desc: 'For this datatype we should have the following metadata attributes\n\n# graph\n\nsomekey: this is for xyz\nanotherkye: this is for another things (it should be float)\n\n# nodes\n\nsomekey: this is for xyz\nanotherkye: this is for another things (it should be float)\n\n# edges \n\nsomekey: this is for xyz\nanotherkye: this is for another things (it should be float)\n\n# example json\n\n```\n{\n  "graph": {\n    "directed": false,\n    "type": "graph type",\n    "label": "graph label",\n    "metadata": {\n      "somekey": "values",\n      "anotherkey": "values"\n    },\n    "nodes": {\n      "0": {\n        "type": "node type",\n        "label": "node label(0)",\n        "metadata": {\n      "somekey": "values",\n      "anotherkey": "values"\n        }\n      },\n      "1": {\n        "type": "node type",\n        "label": "node label(1)",\n        "metadata": {\n      "somekey": "values",\n      "anotherkey": "values"\n        }\n      }\n    },\n    "edges": [\n      {\n        "source": "0",\n        "relation": "edge relationship",\n        "target": "1",\n        "directed": false,\n        "label": "edge label",\n        "metadata": {\n          "user-defined": "values"\n        }\n      }\n    ]\n  }\n}\n\n```',
+                                    },
+                                ],
+                                files: [
+                                    {
+                                        _id: '5ed0352de3f4530680267daf',
+                                        id: 'network',
+                                        desc: '',
+                                        required: true,
+                                        filename: 'network.json.gz',
+                                    },
+                                ],
+                                readme: 'This datatype uses gzipped JSON structured in "v2 JSON graph format" (https://github.com/jsongraph/json-graph-specification) used by companies such as BioDati, ADSWorks, etc.\n\nHere is an example JSON structure\n\n```json\n{\n  "graph": {\n    "directed": false,\n    "type": "graph type",\n    "label": "graph label",\n    "metadata": {\n      "user-defined": "values"\n    },\n    "nodes": {\n      "0": {\n        "type": "node type",\n        "label": "node label(0)",\n        "metadata": {\n          "user-defined": "values"\n        }\n      },\n      "1": {\n        "type": "node type",\n        "label": "node label(1)",\n        "metadata": {\n          "user-defined": "values"\n        }\n      }\n    },\n    "edges": [\n      {\n        "source": "0",\n        "relation": "edge relationship",\n        "target": "1",\n        "directed": false,\n        "label": "edge label",\n        "metadata": {\n          "user-defined": "values"\n        }\n      }\n    ]\n  }\n}\n\n```\n\n# Notes\n\nAlthough JGF allow for multiple graphs object by storing an array of objects under "graph" key, we ask that we only store one graph for this json as not all Apps are designed to handle multiple graphs. On the other hand, all Apps that uses this datatype should check to make sure that the object under "graph" key is no an array.\n',
+                                create_date: '2020-05-28T22:03:25.508Z',
+                                __v: 28,
+                                validator: 'brainlife/validator-network',
+                                validator_branch: '',
+                                _datatype_tags: [
+                                    'EMD',
+                                    'SOE_mn',
+                                    'SOE_sd',
+                                    'SOE_th',
+                                    'bold',
+                                    'communities',
+                                    'count',
+                                    'denlen',
+                                    'density',
+                                    'fmriprep',
+                                    'identification',
+                                    'length',
+                                    'letter2backtask',
+                                    'measurements',
+                                    'network-preprocess',
+                                    'networkmatrices',
+                                    'null-model',
+                                    'preprocessed',
+                                    'rest',
+                                    'rmse_mn',
+                                    'rmse_sd',
+                                    'satellite',
+                                    'time series',
+                                    'volume',
+                                ],
+                                groupAnalysis: true,
+                            },
+                            desc: 'Input network files to preprocess.',
+                        },
+                    ],
+                    outputs: [
+                        {
+                            datatype_tags: ['network-preprocess'],
+                            output_on_root: false,
+                            archive: true,
+                            _id: '5e76ea90de643b6eb22a9406',
+                            id: 'output',
+                            datatype: {
+                                _id: '5ed0352de3f453b13b267dae',
+                                admins: ['19', '704', '146', '239', '1'],
+                                uis: [
+                                    {
+                                        docker: false,
+                                        _id: '5be75b31e15a02914a4be8f0',
+                                        ui: 'raw',
+                                        name: 'File Viewer',
+                                        desc: "Browse / download files via Brain-Life's File Browser",
+                                        avatar: 'https://brainlife.io/images/ui-logos/raw.png',
+                                    },
+                                ],
+                                samples: [],
+                                name: 'generic/network',
+                                desc: 'Generic network data structure containing nodes and edges with various metadata using JGF v2 format. This datatype will replace the existing "conmat" datatype eventually.',
+                                datatype_tags: [
+                                    {
+                                        _id: '5fa415cae138ec977a4e996e',
+                                        datatype_tag: 'networkneuro',
+                                        desc: 'For this datatype we should have the following metadata attributes\n\n# graph\n\nsomekey: this is for xyz\nanotherkye: this is for another things (it should be float)\n\n# nodes\n\nsomekey: this is for xyz\nanotherkye: this is for another things (it should be float)\n\n# edges \n\nsomekey: this is for xyz\nanotherkye: this is for another things (it should be float)\n\n# example json\n\n```\n{\n  "graph": {\n    "directed": false,\n    "type": "graph type",\n    "label": "graph label",\n    "metadata": {\n      "somekey": "values",\n      "anotherkey": "values"\n    },\n    "nodes": {\n      "0": {\n        "type": "node type",\n        "label": "node label(0)",\n        "metadata": {\n      "somekey": "values",\n      "anotherkey": "values"\n        }\n      },\n      "1": {\n        "type": "node type",\n        "label": "node label(1)",\n        "metadata": {\n      "somekey": "values",\n      "anotherkey": "values"\n        }\n      }\n    },\n    "edges": [\n      {\n        "source": "0",\n        "relation": "edge relationship",\n        "target": "1",\n        "directed": false,\n        "label": "edge label",\n        "metadata": {\n          "user-defined": "values"\n        }\n      }\n    ]\n  }\n}\n\n```',
+                                    },
+                                ],
+                                files: [
+                                    {
+                                        _id: '5ed0352de3f4530680267daf',
+                                        id: 'network',
+                                        desc: '',
+                                        required: true,
+                                        filename: 'network.json.gz',
+                                    },
+                                ],
+                                readme: 'This datatype uses gzipped JSON structured in "v2 JSON graph format" (https://github.com/jsongraph/json-graph-specification) used by companies such as BioDati, ADSWorks, etc.\n\nHere is an example JSON structure\n\n```json\n{\n  "graph": {\n    "directed": false,\n    "type": "graph type",\n    "label": "graph label",\n    "metadata": {\n      "user-defined": "values"\n    },\n    "nodes": {\n      "0": {\n        "type": "node type",\n        "label": "node label(0)",\n        "metadata": {\n          "user-defined": "values"\n        }\n      },\n      "1": {\n        "type": "node type",\n        "label": "node label(1)",\n        "metadata": {\n          "user-defined": "values"\n        }\n      }\n    },\n    "edges": [\n      {\n        "source": "0",\n        "relation": "edge relationship",\n        "target": "1",\n        "directed": false,\n        "label": "edge label",\n        "metadata": {\n          "user-defined": "values"\n        }\n      }\n    ]\n  }\n}\n\n```\n\n# Notes\n\nAlthough JGF allow for multiple graphs object by storing an array of objects under "graph" key, we ask that we only store one graph for this json as not all Apps are designed to handle multiple graphs. On the other hand, all Apps that uses this datatype should check to make sure that the object under "graph" key is no an array.\n',
+                                create_date: '2020-05-28T22:03:25.508Z',
+                                __v: 28,
+                                validator: 'brainlife/validator-network',
+                                validator_branch: '',
+                                _datatype_tags: [
+                                    'EMD',
+                                    'SOE_mn',
+                                    'SOE_sd',
+                                    'SOE_th',
+                                    'bold',
+                                    'communities',
+                                    'count',
+                                    'denlen',
+                                    'density',
+                                    'fmriprep',
+                                    'identification',
+                                    'length',
+                                    'letter2backtask',
+                                    'measurements',
+                                    'network-preprocess',
+                                    'networkmatrices',
+                                    'null-model',
+                                    'preprocessed',
+                                    'rest',
+                                    'rmse_mn',
+                                    'rmse_sd',
+                                    'satellite',
+                                    'time series',
+                                    'volume',
+                                ],
+                                groupAnalysis: true,
+                            },
+                            datatype_tags_pass: 'network',
+                            files: null,
+                            desc: 'Resulting preprocessed networks.',
+                        },
+                    ],
+                    github_branch: '0.2',
+                    github: 'filipinascimento/bl-network-preprocess',
+                    name: 'Network Preprocess',
+                    avatar: 'https://raw.githubusercontent.com/filipinascimento/bl-network-preprocess/master/Media/Icon.png',
+                    user_id: '704',
+                    contributors: [
+                        {
+                            name: 'Filipi Nascimento Silva',
+                            email: 'filipinascimento@gmail.com',
+                            _id: '661b5c19c7cd89884d64dcc8',
+                        },
+                    ],
+                    create_date: '2020-03-22T04:33:20.362Z',
+                    desc: 'App to preprocess connectivity/similarity matrices (conmat) and generate a filtered version of the network, which can be directed or undirected, weighted or unweighted.',
+                    doi: '10.25663/brainlife.app.289',
+                    __v: 5809,
+                },
+            ],
         },
         {
             _id: 'untitled',

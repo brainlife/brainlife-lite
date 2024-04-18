@@ -7,7 +7,8 @@ import { useMemo } from 'react';
  * Most common hashcode implementations multiply by 31 for mathematical reasons as it is odd, prime, and provides an acceptable distribution with minimal collisions:
  * https://stackoverflow.com/questions/299304/why-does-javas-hashcode-in-string-use-31-as-a-multiplier
  */
-const stringToColor = (stringArg: string) => {
+export const stringToColor = (stringArg: string) => {
+    if (!stringArg) return 'black';
     // first step: create binary hashcode from string
     let hash = 0;
     for (let i = 0; i < stringArg.length; i++) {

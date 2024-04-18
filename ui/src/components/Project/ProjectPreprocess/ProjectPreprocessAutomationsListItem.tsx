@@ -62,17 +62,3 @@ function ProjectPreprocessAutomationsListItem({ _id, name, description, apps }: 
 }
 
 export default ProjectPreprocessAutomationsListItem;
-
-// description: string;
-// apps: {
-//     _id: string;
-//     name: string;
-//     desc: string;
-//     inputs: unknown[];
-//     outputs: unknown[];
-// }[];
-
-/**
- * 1） PUT A SUMMARY OF THE OVERALL PIPELINES AS A FLOWCHART IN THE AUTOMATIONS PAGE SO WE CAN SEE HOW THE PIPELINES INTERACT WITH EACH OTHER
- * 2） FINISH THE FLOWCHART FOR THE AUTOMATION. USE DAGRE FOR LAYOUT
- */
