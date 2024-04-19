@@ -7,7 +7,7 @@ function FlowchartDatatypeOutputNode({ data }: NodeProps<IDataType>) {
     return (
         <>
             <FlowchartDatatype {...data} />
-            <Handle type="source" position={Position.Right} />
+            <Handle type="source" id={data._id} position={Position.Right} />
         </>
     );
 }

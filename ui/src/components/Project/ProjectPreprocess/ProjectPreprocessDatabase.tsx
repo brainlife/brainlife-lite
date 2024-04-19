@@ -15,8 +15,9 @@ import {
     Thead,
     Tr,
     Text,
+    Checkbox,
 } from '@chakra-ui/react';
-import { ArrowDown, BookCheck, ListFilter } from 'lucide-react';
+import { ArrowDown, BookCheck, ListFilter, UploadIcon } from 'lucide-react';
 import ExpandableText from '../../ExpandableText';
 
 const dataSubjects: {
@@ -191,11 +192,19 @@ const dataSubjects: {
 
 function ProjectPreprocessDatabase() {
     return (
-        <Box mt="6" mb={10} overflow="hidden">
+        <Box mt="6" mb={10}>
+            <Box>
+                <Button mb="4" leftIcon={<UploadIcon size="18" />} colorScheme="green">
+                    Upload data
+                </Button>
+            </Box>
             <TableContainer overflowY="auto" overflow="auto" maxHeight={`calc(100vh`}>
                 <Table variant="striped" size="sm">
                     <Thead>
                         <Tr>
+                            <Th>
+                                <Checkbox borderColor="gray" />
+                            </Th>
                             <Th>
                                 <Box mb="2">
                                     <Heading mb="2" size="xs">
@@ -268,6 +277,9 @@ function ProjectPreprocessDatabase() {
                     <Tbody>
                         {dataSubjects.map((dataSubject) => (
                             <Tr key={dataSubject.id}>
+                                <Td>
+                                    <Checkbox borderColor="gray" />
+                                </Td>
                                 <Td whiteSpace="break-spaces" fontWeight="bold">
                                     {dataSubject.subject}
                                 </Td>
@@ -281,7 +293,7 @@ function ProjectPreprocessDatabase() {
                                                     {dataSubject.datatype.supportsJupyterNotebook && (
                                                         <BookCheck
                                                             style={{ display: 'inline', marginRight: '2px' }}
-                                                            size={10}
+                                                            size={14}
                                                         />
                                                     )}
                                                     {dataSubject.datatype.name}

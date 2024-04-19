@@ -2,7 +2,7 @@ export interface IDataType {
     _id: string;
     name: string;
     desc?: string;
-    files: {
+    files?: {
         _id: string;
         id: string;
         filename?: string;
@@ -13,7 +13,7 @@ export interface IDataType {
     }[];
     admins?: string[];
     validator_branch?: string;
-    uis: (
+    uis?: (
         | {
               docker?: boolean;
               _id: string;
@@ -24,7 +24,7 @@ export interface IDataType {
           }
         | string
     )[];
-    groupAnalysis: boolean;
+    groupAnalysis?: boolean;
     bids?: {
         _id: string;
         maps: {
@@ -47,7 +47,7 @@ export interface IDataType {
           }
     )[];
     readme?: string;
-    _datatype_tags: string[];
+    _datatype_tags?: string[];
     meta?: {
         id: string;
         type: string;

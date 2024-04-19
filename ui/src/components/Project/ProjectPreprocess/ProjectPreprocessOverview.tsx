@@ -9,13 +9,13 @@ function ProjectPreprocessOverview() {
 
     return (
         <Box display="flex" flexDirection="column">
-            <Box display="flex" justifyContent="space-between" mb="4">
+            <Box display="flex" justifyContent="space-between" mb="4" alignItems="center">
                 <Card width="49%">
                     <CardBody>
-                        <Stat>
+                        <Stat size="md">
                             <StatLabel>Subjects</StatLabel>
                             <StatNumber>23</StatNumber>
-                            <StatHelpText>72 data objects (23.32 GB)</StatHelpText>
+                            <StatHelpText>72 data objects (23.32 GB) | 123 CPU hours</StatHelpText>
                         </Stat>
                     </CardBody>
                 </Card>

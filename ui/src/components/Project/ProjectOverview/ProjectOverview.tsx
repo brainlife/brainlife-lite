@@ -155,9 +155,6 @@ function ProjectOverview() {
                                     Created: {new Date(data.create_date).toLocaleDateString()}
                                 </Badge>
                             )}
-                            <Badge ml="2" p="1" px="2" colorScheme="teal" variant="subtle">
-                                123 CPU Hours
-                            </Badge>
                             {Math.random() > 0.5 ? (
                                 <Badge ml="2" p="1" px="2" colorScheme="green" variant="subtle">
                                     Using public resources

@@ -8,8 +8,10 @@ import {
     Avatar,
     Box,
     Button,
+    FormControl,
     Heading,
     Input,
+    Select,
     Step,
     StepDescription,
     StepIcon,
@@ -19,7 +21,14 @@ import {
     StepStatus,
     StepTitle,
     Stepper,
+    Table,
+    TableContainer,
+    Tbody,
+    Td,
     Text,
+    Th,
+    Thead,
+    Tr,
 } from '@chakra-ui/react';
 import { BrainCog, PlayCircle, TrashIcon } from 'lucide-react';
 
@@ -27,13 +36,13 @@ function ProjectPreprocessJobStatuses() {
     return (
         <Box>
             <Box my={8} display="flex">
-                <Box width="70%">
+                <Box flexGrow={1}>
                     <Box mb={6} display="flex" justifyContent="flex-start">
                         <Button colorScheme="green" width="150px" size="sm" mr="4" rightIcon={<BrainCog size="18" />}>
-                            Add data
+                            Add data to job
                         </Button>
                         <Button colorScheme="blue" width="150px" size="sm" mr="4" rightIcon={<PlayCircle size="18" />}>
-                            Run app on data
+                            Run app in job
                         </Button>
                         <Button size="sm" width="150px" colorScheme="red" rightIcon={<TrashIcon size="18" />}>
                             Delete this job
@@ -212,16 +221,138 @@ function ProjectPreprocessJobStatuses() {
                         </Stepper>
                     </Box>
                 </Box>
-                <Box width="2%"></Box>
-                <Box width="28%">
-                    <Box position="sticky" top="1rem">
+                <Box width="60px"></Box>
+                <Box minW="450px">
+                    <Box position="sticky" top="1rem" width="100%">
                         <Button width="100%" size="sm" colorScheme="green" rightIcon={<AddIcon />}>
                             New job
                         </Button>
-                        <Box my={4}>
-                            <Input placeholder="Search for job" />
+                        <Box my={2} display="flex">
+                            <FormControl size="sm">
+                                <Input placeholder="Search for job" />
+                            </FormControl>
                         </Box>
-                        <Box></Box>
+                        <Box my="2" display="flex" justifyContent="space-between">
+                            <FormControl width="48%">
+                                <Select placeholder="Status" size="sm">
+                                    <option>All</option>
+                                    <option>Requested</option>
+                                    <option>Running</option>
+                                    <option>Complete</option>
+                                    <option>Failed</option>
+                                </Select>
+                            </FormControl>
+                            <FormControl width="48%">
+                                <Select placeholder="Sort by" size="sm">
+                                    <option>Date Created</option>
+                                    <option>Last Modified</option>
+                                </Select>
+                            </FormControl>
+                        </Box>
+                        <Box>
+                            <TableContainer>
+                                <Table size="sm" variant="striped">
+                                    <Thead>
+                                        <Tr>
+                                            <Th padding="6px">Job</Th>
+                                            <Th padding="6px">Automation</Th>
+                                            <Th padding="6px">Create Date</Th>
+                                            <Th padding="6px">Last Updated</Th>
+                                        </Tr>
+                                    </Thead>
+                                    <Tbody>
+                                        <Tr>
+                                            <Td padding="6px" wordBreak="break-word" whiteSpace="break-spaces">
+                                                <Text noOfLines={1}>3q498h938gq9843q4</Text>
+                                            </Td>
+                                            <Td padding="6px">DWI Pipeline</Td>
+                                            <Td padding="6px">2021-01-01</Td>
+                                            <Td padding="6px">2024-04-13</Td>
+                                        </Tr>
+                                        <Tr>
+                                            <Td padding="6px" wordBreak="break-word" whiteSpace="break-spaces">
+                                                <Text noOfLines={1}>2378r23g87shi</Text>
+                                            </Td>
+                                            <Td padding="6px">DWI Pipeline</Td>
+                                            <Td padding="6px">2023-04-21</Td>
+                                            <Td padding="6px">2024-04-13</Td>
+                                        </Tr>
+                                        <Tr>
+                                            <Td padding="6px" wordBreak="break-word" whiteSpace="break-spaces">
+                                                <Text noOfLines={1}>aer903gu99ubgn</Text>
+                                            </Td>
+                                            <Td padding="6px">DWI Pipeline</Td>
+                                            <Td padding="6px">2023-08-01</Td>
+                                            <Td padding="6px">2024-04-28</Td>
+                                        </Tr>
+                                        <Tr>
+                                            <Td padding="6px" wordBreak="break-word" whiteSpace="break-spaces">
+                                                <Text noOfLines={1}>a98h3a9g8g</Text>
+                                            </Td>
+                                            <Td padding="6px">DWI Pipeline</Td>
+                                            <Td padding="6px">2023-08-01</Td>
+                                            <Td padding="6px">2024-04-28</Td>
+                                        </Tr>
+                                        <Tr>
+                                            <Td padding="6px" wordBreak="break-word" whiteSpace="break-spaces">
+                                                <Text noOfLines={1}>3498g398bb</Text>
+                                            </Td>
+                                            <Td padding="6px">DWI Pipeline</Td>
+                                            <Td padding="6px">2023-08-01</Td>
+                                            <Td padding="6px">2024-04-28</Td>
+                                        </Tr>
+                                        <Tr>
+                                            <Td padding="6px" wordBreak="break-word" whiteSpace="break-spaces">
+                                                <Text noOfLines={1}>3498g398bb</Text>
+                                            </Td>
+                                            <Td padding="6px">DWI Pipeline</Td>
+                                            <Td padding="6px">2023-08-01</Td>
+                                            <Td padding="6px">2024-04-28</Td>
+                                        </Tr>
+                                        <Tr>
+                                            <Td padding="6px" wordBreak="break-word" whiteSpace="break-spaces">
+                                                <Text noOfLines={1}>3498g398bb</Text>
+                                            </Td>
+                                            <Td padding="6px">DWI Pipeline</Td>
+                                            <Td padding="6px">2023-08-01</Td>
+                                            <Td padding="6px">2024-04-28</Td>
+                                        </Tr>
+                                        <Tr>
+                                            <Td padding="6px" wordBreak="break-word" whiteSpace="break-spaces">
+                                                <Text noOfLines={1}>3498g398bb</Text>
+                                            </Td>
+                                            <Td padding="6px">DWI Pipeline</Td>
+                                            <Td padding="6px">2023-08-01</Td>
+                                            <Td padding="6px">2024-04-28</Td>
+                                        </Tr>
+                                        <Tr>
+                                            <Td padding="6px" wordBreak="break-word" whiteSpace="break-spaces">
+                                                <Text noOfLines={1}>3498g398bb</Text>
+                                            </Td>
+                                            <Td padding="6px">DWI Pipeline</Td>
+                                            <Td padding="6px">2023-08-01</Td>
+                                            <Td padding="6px">2024-04-28</Td>
+                                        </Tr>
+                                        <Tr>
+                                            <Td padding="6px" wordBreak="break-word" whiteSpace="break-spaces">
+                                                <Text noOfLines={1}>3498g398bb</Text>
+                                            </Td>
+                                            <Td padding="6px">DWI Pipeline</Td>
+                                            <Td padding="6px">2023-08-01</Td>
+                                            <Td padding="6px">2024-04-28</Td>
+                                        </Tr>
+                                        <Tr>
+                                            <Td padding="6px" wordBreak="break-word" whiteSpace="break-spaces">
+                                                <Text noOfLines={1}>3498g398bb</Text>
+                                            </Td>
+                                            <Td padding="6px">DWI Pipeline</Td>
+                                            <Td padding="6px">2023-08-01</Td>
+                                            <Td padding="6px">2024-04-28</Td>
+                                        </Tr>
+                                    </Tbody>
+                                </Table>
+                            </TableContainer>
+                        </Box>
                     </Box>
                 </Box>
             </Box>

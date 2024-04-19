@@ -3,7 +3,7 @@
     color: var(--chakra-colors-primaryContrast);
     white-space: wrap;
     border-radius: var(--chakra-radii-md);
-    padding: 16px;
+    /* padding: 16px; */
 }
 
 .datatype-node-container {
@@ -11,5 +11,4 @@
     color: var(--chakra-colors-secondaryContrast);
     white-space: wrap;
     border-radius: var(--chakra-radii-md);
-    padding: 4px;
 }
