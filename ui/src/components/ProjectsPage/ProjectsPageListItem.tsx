@@ -3,7 +3,7 @@ import { BrainCog, LockKeyhole, PersonStanding } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { IProject } from '../../hooks/useGetProjects';
-import DonutChart, { IDonutChartSegement } from '../DonutChart';
+import DonutChart, { IDonutChartSegment } from '../DonutChart';
 import prettyBytes from 'pretty-bytes';
 
 function ProjectsPageListItem(project: IProject) {
@@ -19,7 +19,7 @@ function ProjectsPageListItem(project: IProject) {
     }, [stats?.datasets?.size]);
 
     const runProgress = useMemo(() => {
-        const statsAsList: IDonutChartSegement[] = [];
+        const statsAsList: IDonutChartSegment[] = [];
         if (stats?.instances?.requested) {
             statsAsList.push({
                 label: 'Jobs Requested',

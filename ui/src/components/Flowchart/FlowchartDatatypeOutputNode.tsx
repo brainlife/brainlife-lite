@@ -1,6 +1,6 @@
 import { Handle, NodeProps, Position } from 'reactflow';
 import { IDataType } from '../../hooks/useGetDataTypes';
-import './FlowchartAppNodes.styles.css';
+import './FlowchartAppNode.styles.css';
 import FlowchartDatatype from './FlowchartDatatype';
 
 function FlowchartDatatypeOutputNode({ data }: NodeProps<IDataType>) {

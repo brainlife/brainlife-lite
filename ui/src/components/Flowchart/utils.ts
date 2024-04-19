@@ -1,45 +1,46 @@
-import { Edge, Node, Position } from 'reactflow';
+/* eslint-disable no-case-declarations */
+
+import { Edge, Node } from 'reactflow';
 import { IDataType } from '../../hooks/useGetDataTypes';
 import { IApp, IPipeline } from '../../hooks/useGetPipelines';
 import * as dagre from '@dagrejs/dagre';
 
-export const NODE_WIDTH = 400;
-export const APP_NODE_HEIGHT = 250;
-
-export const DATATYPE_NODE_HEIGHT = 80;
-export const DATATYPE_NODE_WIDTH = 190;
-
-export const APP_NODE_TITLE = 40;
-export const APP_NODE_INPUT_OUTPUT_TITLE = 30;
-export const APP_NODE_GAP = 20;
-export const APP_INPUT_OUTPUT_HORIZONTAL_MARGIN = 15;
-export const APP_INPUT_OUTPUT_MARGIN_BOTTOM = 5;
+export const DATATYPE_NODE_HEIGHT = 100;
+export const DATATYPE_NODE_HEIGHT_HALF = DATATYPE_NODE_HEIGHT / 2;
+export const DATATYPE_NODE_WIDTH = 180;
+export const DATATYPE_NODE_PADDING = 20;
+export const DATATYPE_NODE_PADDING_HALF = DATATYPE_NODE_PADDING / 2;
 
 export enum FlowchartNodeType {
     AppNode = 'AppNode',
-    DatatypeInputNode = 'DatatypeInputNode',
     DatatypeOutputNode = 'DatatypeOutputNode',
 }
 
-// export const getWidth = () => {
-//     return DATATYPE_NODE_WIDTH * 2 + APP_INPUT_OUTPUT_HORIZONTAL_MARGIN * 2 + APP_NODE_GAP;
-// };
+export const getWidth = (type: FlowchartNodeType) => {
+    switch (type) {
+        case FlowchartNodeType.AppNode:
+            return DATATYPE_NODE_WIDTH * 2 + DATATYPE_NODE_PADDING * 2 + DATATYPE_NODE_PADDING_HALF;
+        case FlowchartNodeType.DatatypeOutputNode:
+        default:
+            return DATATYPE_NODE_WIDTH;
+    }
+};
 
-// export const getHeight = ({ data, type }: { data: IApp | IDataType; type: FlowchartNodeType }) => {
-//     if (type === FlowchartNodeType.AppNode) {
-//         const appData = data as IApp;
-//         const maxOfInputsAndOutputs =
-//             appData.inputs.length > appData.outputs.length ? appData.inputs.length : appData.outputs.length;
-//         return (
-//             (DATATYPE_NODE_HEIGHT + APP_INPUT_OUTPUT_MARGIN_BOTTOM) * maxOfInputsAndOutputs +
-//             APP_NODE_TITLE +
-//             APP_NODE_INPUT_OUTPUT_TITLE +
-//             APP_INPUT_OUTPUT_MARGIN_BOTTOM * 2 // for bottom padding
-//         );
-//     } else {
-//         return DATATYPE_NODE_HEIGHT;
-//     }
-// };
+export const getHeight = (type: FlowchartNodeType, data: IApp | IDataType) => {
+    switch (type) {
+        case FlowchartNodeType.AppNode:
+            const appData = data as IApp;
+            const defaultInputOutputs = 3;
+            const maxOfInputsAndOutputs =
+                appData.inputs.length > appData.outputs.length ? appData.inputs.length : appData.outputs.length;
+            const numInputsOutputs =
+                maxOfInputsAndOutputs < defaultInputOutputs ? defaultInputOutputs : maxOfInputsAndOutputs;
+            return (numInputsOutputs + 1) * DATATYPE_NODE_HEIGHT + numInputsOutputs * DATATYPE_NODE_PADDING_HALF;
+        case FlowchartNodeType.DatatypeOutputNode:
+        default:
+            return DATATYPE_NODE_HEIGHT;
+    }
+};
 
 export const constructAppNodesFromPipeline = (dagreGraph: dagre.graphlib.Graph, pipeline: IPipeline) => {
     const nodes: Node<IApp | IDataType>[] = [];
@@ -91,6 +92,19 @@ export const constructAppNodesFromPipeline = (dagreGraph: dagre.graphlib.Graph, 
             _id: 'app-1',
             name: 'App 1',
             desc: '',
+            stats: {
+                serviceinfo: {
+                    counts: {
+                        _id: 'app-1-service-count',
+                        failed: 3,
+                        requested: 3,
+                        finished: 2,
+                        stop_requested: 21,
+                        removed: 0,
+                        running: 3,
+                    },
+                },
+            },
             inputs: [
                 {
                     _id: 'app-1-input-1',
@@ -184,7 +198,7 @@ export const constructAppNodesFromPipeline = (dagreGraph: dagre.graphlib.Graph, 
         type: FlowchartNodeType.AppNode,
         data: {
             _id: 'app-3',
-            name: 'App 3 blah blagha oeignaeoirg naoigneaiorg ',
+            name: 'App 3',
             desc: '',
             inputs: [
                 {
@@ -443,7 +457,7 @@ export const constructAppNodesFromPipeline = (dagreGraph: dagre.graphlib.Graph, 
         animated: false,
         style: {
             strokeWidth: '10px',
-            stroke: 'red',
+            stroke: '#ff3200',
         },
     };
 
@@ -454,7 +468,7 @@ export const constructAppNodesFromPipeline = (dagreGraph: dagre.graphlib.Graph, 
         target: 'app-4',
         targetHandle: 'app-4-input-1',
         type: 'bezier',
-        animated: true,
+        animated: false,
         style: {
             strokeWidth: '10px',
         },

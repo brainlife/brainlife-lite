@@ -8,7 +8,7 @@ function ProjectPreProcessAutomationsList() {
     return (
         <Box>
             <Box display="flex" mb="4">
-                <Button colorScheme="green" leftIcon={<AddIcon />}>
+                <Button w="222px" colorScheme="green" leftIcon={<AddIcon />}>
                     Create new automation
                 </Button>
             </Box>

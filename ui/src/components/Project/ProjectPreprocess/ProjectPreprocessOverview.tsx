@@ -1,4 +1,4 @@
-import { Box, Card, CardBody, Skeleton, Stat, StatHelpText, StatLabel, StatNumber } from '@chakra-ui/react';
+import { Badge, Box, Card, CardBody, Skeleton, Stat, StatHelpText, StatLabel, StatNumber } from '@chakra-ui/react';
 import { useParams } from 'react-router-dom';
 import useGetProject from '../../../hooks/useGetProject';
 import ProjectPreprocessOverviewJobSummary from './ProjectPreprocessOverviewJobSummary';
@@ -15,7 +15,14 @@ function ProjectPreprocessOverview() {
                         <Stat size="md">
                             <StatLabel>Subjects</StatLabel>
                             <StatNumber>23</StatNumber>
-                            <StatHelpText>72 data objects (23.32 GB) | 123 CPU hours</StatHelpText>
+                            <StatHelpText>
+                                <Badge p="1" colorScheme="primary" mr="1">
+                                    72 data objects (23.32 GB)
+                                </Badge>
+                                <Badge p="1" colorScheme="blue">
+                                    123 CPU hours
+                                </Badge>
+                            </StatHelpText>
                         </Stat>
                     </CardBody>
                 </Card>

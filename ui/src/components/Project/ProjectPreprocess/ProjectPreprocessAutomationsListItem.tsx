@@ -23,7 +23,7 @@ function ProjectPreprocessAutomationsListItem({ _id, name, description, apps }: 
     return (
         <Card mb="2">
             <CardHeader paddingBottom="0">
-                <Box display="flex" justifyContent="space-between">
+                <Box>
                     <ChakraLink as={Link} to={_id}>
                         <Heading color="primary" size="md">
                             {name}
@@ -46,7 +46,7 @@ function ProjectPreprocessAutomationsListItem({ _id, name, description, apps }: 
                                 <List>
                                     {apps.length === 0 && <Text color="warning">No apps</Text>}
                                     {apps.map((app) => (
-                                        <ListItem mb="1">
+                                        <ListItem key={app._id} mb="1">
                                             <ListIcon color="primary" as={LayoutGrid} />
                                             <ChakraLink color="primary">{app.name}</ChakraLink>
                                         </ListItem>

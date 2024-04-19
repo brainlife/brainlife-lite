@@ -188,13 +188,111 @@ const dataSubjects: {
         size: '4.23 MB',
         tags: [],
     },
+    {
+        id: '12',
+        subject: '',
+        datatype: {
+            name: 'anat/t2w',
+            supportsJupyterNotebook: false,
+            color: '#c2bc00',
+            datatypeTags: [],
+        },
+        description: '___dtv',
+        createDate: '1/26/2021, 9:12:10 PM',
+        size: '4.23 MB',
+        tags: [],
+    },
+    {
+        id: '13',
+        subject: '',
+        datatype: {
+            name: 'anat/t2w',
+            supportsJupyterNotebook: false,
+            color: '#c2bc00',
+            datatypeTags: [],
+        },
+        description: '___dtv',
+        createDate: '1/26/2021, 9:12:10 PM',
+        size: '4.23 MB',
+        tags: [],
+    },
+    {
+        id: '14',
+        subject: '',
+        datatype: {
+            name: 'anat/t2w',
+            supportsJupyterNotebook: false,
+            color: '#c2bc00',
+            datatypeTags: [],
+        },
+        description: '___dtv',
+        createDate: '1/26/2021, 9:12:10 PM',
+        size: '4.23 MB',
+        tags: [],
+    },
+    {
+        id: '15',
+        subject: '',
+        datatype: {
+            name: 'anat/t2w',
+            supportsJupyterNotebook: false,
+            color: '#c2bc00',
+            datatypeTags: [],
+        },
+        description: '___dtv',
+        createDate: '1/26/2021, 9:12:10 PM',
+        size: '4.23 MB',
+        tags: [],
+    },
+    {
+        id: '16',
+        subject: '',
+        datatype: {
+            name: 'anat/t2w',
+            supportsJupyterNotebook: false,
+            color: '#c2bc00',
+            datatypeTags: [],
+        },
+        description: '___dtv',
+        createDate: '1/26/2021, 9:12:10 PM',
+        size: '4.23 MB',
+        tags: [],
+    },
+    {
+        id: '17',
+        subject: '',
+        datatype: {
+            name: 'anat/t2w',
+            supportsJupyterNotebook: false,
+            color: '#c2bc00',
+            datatypeTags: [],
+        },
+        description: '___dtv',
+        createDate: '1/26/2021, 9:12:10 PM',
+        size: '4.23 MB',
+        tags: [],
+    },
+    {
+        id: '18',
+        subject: '',
+        datatype: {
+            name: 'anat/t2w',
+            supportsJupyterNotebook: false,
+            color: '#c2bc00',
+            datatypeTags: [],
+        },
+        description: '___dtv',
+        createDate: '1/26/2021, 9:12:10 PM',
+        size: '4.23 MB',
+        tags: [],
+    },
 ];
 
 function ProjectPreprocessDatabase() {
     return (
-        <Box mt="6" mb={10}>
+        <Box mt="4" mb={10}>
             <Box>
-                <Button mb="4" leftIcon={<UploadIcon size="18" />} colorScheme="green">
+                <Button w="222px" mb="4" leftIcon={<UploadIcon size="18" />} colorScheme="green">
                     Upload data
                 </Button>
             </Box>

@@ -1,6 +1,6 @@
 import { Box, Card, CardBody, FormControl, Heading, Select, Stack } from '@chakra-ui/react';
 import { useMemo, useState } from 'react';
-import { IDonutChartSegement } from '../../DonutChart';
+import { IDonutChartSegment } from '../../DonutChart';
 import PieChart from '../../PieChart';
 
 enum EPieViewOptions {
@@ -28,7 +28,7 @@ function ProjectPreprocessOverviewJobSummary({ stats }: { stats: any | undefined
     const [groupBy, setGroupBy] = useState(EPieViewOptions.ALL);
 
     const runProgress = useMemo(() => {
-        const statsAsList: IDonutChartSegement[] = [];
+        const statsAsList: IDonutChartSegment[] = [];
         if (!stats) return statsAsList;
         if (stats?.instances?.requested) {
             statsAsList.push({

@@ -1,13 +1,12 @@
 .app-node-container {
-    background-color: #00659c;
+    background-color: var(--chakra-colors-primary-600);
     color: var(--chakra-colors-primaryContrast);
     white-space: wrap;
     border-radius: var(--chakra-radii-md);
-    /* padding: 16px; */
 }
 
 .datatype-node-container {
-    background-color: var(--chakra-colors-secondary);
+    background-color: var(--chakra-colors-secondary-600);
     color: var(--chakra-colors-secondaryContrast);
     white-space: wrap;
     border-radius: var(--chakra-radii-md);
