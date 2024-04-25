@@ -28,7 +28,7 @@ function ProjectPreprocess() {
                             </Text>
                         </Tab>
                         <Tab as={Link} to="automations" _hover={{ backgroundColor: 'primary.500', color: 'white' }}>
-                            <Heading size="md">Automations</Heading>
+                            <Heading size="md">Automation</Heading>
                             <Text ml="4px" fontSize="xs">
                                 {' '}
                                 (pipeline)

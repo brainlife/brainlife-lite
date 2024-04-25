@@ -1,8 +1,9 @@
-import { Box, Button, Heading, IconButton, Text } from '@chakra-ui/react';
+import { Box, Heading, Link } from '@chakra-ui/react';
 import { useMemo } from 'react';
 import { Handle, NodeProps, Position, useStore } from 'reactflow';
 import { IDataType } from '../../hooks/useGetDataTypes';
 import { IApp } from '../../hooks/useGetPipelines';
+import FlowchartAppNodeZoomedOutView from './FlowChartAppNodeZoomedOutView';
 import './FlowchartAppNode.styles.css';
 import FlowchartDatatype from './FlowchartDatatype';
 import {
@@ -14,8 +15,6 @@ import {
     getHeight,
     getWidth,
 } from './utils';
-import FlowchartAppNodeZoomedOutView from './FlowChartAppNodeZoomedOutView';
-import { Edit } from 'lucide-react';
 
 const WIDTH = getWidth(FlowchartNodeType.AppNode);
 
@@ -40,12 +39,11 @@ function FlowchartAppNode(node: NodeProps<IApp>) {
                     display="flex"
                     alignItems="center"
                 >
-                    <Heading marginRight="auto" noOfLines={1} size="md">
-                        {data._id} {data.name}
-                    </Heading>
-                    <Button colorScheme="blue" leftIcon={<Edit />} size="sm">
-                        Edit
-                    </Button>
+                    <Link>
+                        <Heading marginRight="auto" noOfLines={1} size="md">
+                            {data.name}
+                        </Heading>
+                    </Link>
                 </Box>
                 <Box
                     display="flex"

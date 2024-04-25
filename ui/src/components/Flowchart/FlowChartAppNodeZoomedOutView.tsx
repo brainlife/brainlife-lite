@@ -1,4 +1,4 @@
-import { Avatar, Box, Button, Heading } from '@chakra-ui/react';
+import { Avatar, Box, Heading, Link } from '@chakra-ui/react';
 import { useMemo } from 'react';
 import { IApp } from '../../hooks/useGetPipelines';
 import DonutChart, { IDonutChartSegment } from '../DonutChart';
@@ -10,7 +10,6 @@ import {
     getHeight,
     getWidth,
 } from './utils';
-import { Edit } from 'lucide-react';
 
 const WIDTH = getWidth(FlowchartNodeType.AppNode);
 
@@ -87,11 +86,11 @@ function FlowchartAppNodeZoomedOutView(props: IApp) {
                 className="app-node-container"
             >
                 <Box height={`${DATATYPE_NODE_HEIGHT}px`} display="flex" justifyContent="space-between">
-                    <Box>
+                    <Link>
                         <Heading size="xl" noOfLines={2}>
                             {name}
                         </Heading>
-                    </Box>
+                    </Link>
                 </Box>
                 <Box
                     height={`${DATATYPE_NODE_HEIGHT * 3}px`}

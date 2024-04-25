@@ -18,7 +18,7 @@ function UploadData({ onPrevious, onNext }: { onPrevious: () => void; onNext: ()
             </Box>
             <Box flexGrow="1" display="flex" justifyContent="center" alignItems="center">
                 <Button size="lg" leftIcon={<List />} colorScheme="blue">
-                    Select existing dataset
+                    Import dataset
                 </Button>
             </Box>{' '}
             <Box

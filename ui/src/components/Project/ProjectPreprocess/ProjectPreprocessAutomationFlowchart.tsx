@@ -7,6 +7,7 @@ import { IApp, IPipeline } from '../../../hooks/useGetPipelines';
 import FlowchartAppNode from '../../Flowchart/FlowchartAppNode';
 import FlowchartDatatypeOutputNode from '../../Flowchart/FlowchartDatatypeOutputNode';
 import { DATATYPE_NODE_WIDTH, FlowchartNodeType, constructAppNodesFromPipeline } from '../../Flowchart/utils';
+import FLowchartDatatypeInputNode from '../../Flowchart/FlowchartDatatypeInputNode';
 
 const dagreGraph = new dagre.graphlib.Graph({ compound: true });
 dagreGraph.setDefaultEdgeLabel(() => ({}));
@@ -17,6 +18,7 @@ function ProjectPreprocessAutomationFlowchart(pipeline: IPipeline) {
         () => ({
             [FlowchartNodeType.AppNode]: FlowchartAppNode,
             [FlowchartNodeType.DatatypeOutputNode]: FlowchartDatatypeOutputNode,
+            [FlowchartNodeType.DatatypeInputNode]: FLowchartDatatypeInputNode,
         }),
         []
     );

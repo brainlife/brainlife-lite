@@ -85,6 +85,19 @@ export const constructAppNodesFromPipeline = (dagreGraph: dagre.graphlib.Graph, 
         height: DATATYPE_NODE_HEIGHT * 5,
     };
 
+    const datatype4Node = {
+        id: 'datatype-4-tractmeasures',
+        type: FlowchartNodeType.DatatypeOutputNode,
+        data: {
+            _id: 'datatype-4-tractmeasures',
+            name: 'tractmeasures',
+            datatype_tags: [] as string[],
+        },
+        position: { x: 0, y: 0 },
+        width: DATATYPE_NODE_WIDTH * 2,
+        height: DATATYPE_NODE_HEIGHT * 5,
+    };
+
     const app1Node = {
         id: 'app-1',
         type: FlowchartNodeType.AppNode,
@@ -163,6 +176,18 @@ export const constructAppNodesFromPipeline = (dagreGraph: dagre.graphlib.Graph, 
             _id: 'app-2',
             name: 'App 2',
             desc: '',
+            stats: {
+                serviceinfo: {
+                    counts: {
+                        requested: 3,
+                        finished: 2,
+                        removed: 3,
+                        failed: 9,
+                        stop_requested: 14,
+                        running: 3,
+                    },
+                },
+            },
             inputs: [
                 {
                     _id: 'app-2-input-1',
@@ -200,6 +225,15 @@ export const constructAppNodesFromPipeline = (dagreGraph: dagre.graphlib.Graph, 
             _id: 'app-3',
             name: 'App 3',
             desc: '',
+            stats: {
+                serviceinfo: {
+                    counts: {
+                        requested: 21,
+                        finished: 923,
+                        failed: 14,
+                    },
+                },
+            },
             inputs: [
                 {
                     _id: 'app-3-input-1',
@@ -237,6 +271,16 @@ export const constructAppNodesFromPipeline = (dagreGraph: dagre.graphlib.Graph, 
             _id: 'app-4',
             name: 'App 4',
             desc: '',
+            stats: {
+                serviceinfo: {
+                    counts: {
+                        requested: 92,
+                        running: 2,
+                        finished: 83,
+                        failed: 2378,
+                    },
+                },
+            },
             inputs: [
                 {
                     _id: 'app-4-input-1',
