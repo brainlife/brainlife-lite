@@ -250,7 +250,7 @@ function ProjectPreprocessJobStatuses() {
                             </FormControl>
                         </Box>
                         <Box>
-                            <TableContainer maxHeight="calc(100vh - (72px + 32px + 32px) - 1rem)" overflowY="auto">
+                            <TableContainer maxHeight="calc(100vh - (72px + 32px + 32px) - 1.5rem)" overflowY="auto">
                                 <Table size="sm" variant="striped">
                                     <Thead position="sticky" top="0" bgColor="white">
                                         <Tr>

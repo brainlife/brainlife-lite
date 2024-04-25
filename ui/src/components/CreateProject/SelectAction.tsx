@@ -3,11 +3,13 @@ import SelectableActionsList from './SelectableActionsList';
 import { useState } from 'react';
 import { IPipeline } from '../../hooks/useGetPipelines';
 
-function SelectAction({ onPrevious }: { onPrevious: () => void }) {
+function SelectAction({ onPrevious, onNext }: { onPrevious: () => void; onNext: () => void }) {
     const { colorMode } = useColorMode();
     const [actionSelected, setActionSelected] = useState<IPipeline>();
 
-    const handleNext = () => {};
+    const handleNext = () => {
+        onNext();
+    };
 
     const handleSelectAction = (action: IPipeline | undefined) => {
         setActionSelected((prevActionSelected) => {
@@ -28,7 +30,19 @@ function SelectAction({ onPrevious }: { onPrevious: () => void }) {
             </Text>
             <SelectableActionsList onSelectAction={handleSelectAction} selectedAction={actionSelected} />
 
-            <Box position="fixed" left={0} width="100%" px={20} backgroundColor={colorMode} bottom={0} py={2}>
+            <Box
+                position="fixed"
+                left={0}
+                width="100%"
+                backgroundColor={colorMode}
+                bottom={0}
+                padding={{
+                    base: '0.5rem 2rem',
+                    md: '0.5rem 6rem',
+                    lg: '0.5rem 8rem',
+                    xl: '0.5rem 10rem',
+                }}
+            >
                 <Box display="flex" justifyContent="space-between" alignItems="center">
                     <Box>
                         <Button width="200px" colorScheme="orange" onClick={() => onPrevious()}>
@@ -38,7 +52,7 @@ function SelectAction({ onPrevious }: { onPrevious: () => void }) {
                     <Box display="flex" alignItems="center">
                         {shouldDisable ? (
                             <Text color="warning" marginRight={4} fontSize="xs">
-                                Please select an action to continue
+                                Please select an action to continue or skip this step for now
                             </Text>
                         ) : (
                             <Text marginRight={4} fontSize="xs">
@@ -48,15 +62,8 @@ function SelectAction({ onPrevious }: { onPrevious: () => void }) {
                                 </Badge>
                             </Text>
                         )}
-                        <Button
-                            onClick={handleNext}
-                            isDisabled={shouldDisable}
-                            size="md"
-                            variant="solid"
-                            width="200px"
-                            colorScheme="green"
-                        >
-                            NEXT
+                        <Button onClick={handleNext} size="md" variant="solid" width="200px" colorScheme="green">
+                            {actionSelected ? 'NEXT' : 'SKIP'}
                         </Button>
                     </Box>
                 </Box>

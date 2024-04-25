@@ -48,7 +48,19 @@ function SelectDataTypes({
                 selectedDataTypes={dataTypesSelected}
                 searchedText={searchedText}
             />
-            <Box position="fixed" left={0} width="100%" px={20} backgroundColor={colorMode} bottom={0} py={2}>
+            <Box
+                position="fixed"
+                left={0}
+                width="100%"
+                backgroundColor={colorMode}
+                bottom={0}
+                padding={{
+                    base: '0.5rem 2rem',
+                    md: '0.5rem 6rem',
+                    lg: '0.5rem 8rem',
+                    xl: '0.5rem 10rem',
+                }}
+            >
                 <Box display="flex" justifyContent="flex-end" alignItems="center">
                     {shouldDisable ? (
                         <Text color="warning" marginRight={4} fontSize="xs">

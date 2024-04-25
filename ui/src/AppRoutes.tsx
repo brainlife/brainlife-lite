@@ -1,5 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
-import ProjectAnalysis from './components/Project/ProjectAnalysis';
+import ProjectAnalysis from './components/Project/ProjectAnalyses/ProjectAnalysis';
 import ProjectOverview from './components/Project/ProjectOverview/ProjectOverview';
 import ProjectPreprocess from './components/Project/ProjectPreprocess/ProjectPreprocess';
 import ProjectPreprocessAutomation from './components/Project/ProjectPreprocess/ProjectPreprocessAutomation';
@@ -8,7 +8,7 @@ import ProjectPreprocessAutomationsList from './components/Project/ProjectPrepro
 import ProjectPreprocessDatabase from './components/Project/ProjectPreprocess/ProjectPreprocessDatabase';
 import ProjectPreprocessJobStatuses from './components/Project/ProjectPreprocess/ProjectPreprocessJobStatuses';
 import ProjectPreprocessOverview from './components/Project/ProjectPreprocess/ProjectPreprocessOverview';
-import ProjectPublication from './components/Project/ProjectPublication';
+import BaseProjectPublication from './components/Project/ProjectPublication/BaseProjectPublication';
 import ProjectSettings from './components/Project/ProjectSettings';
 import MyProjects from './components/ProjectsPage/MyProjects';
 import PublicProjects from './components/ProjectsPage/PublicProjects';
@@ -16,6 +16,8 @@ import CreateProjectPage from './pages/CreateProjectPage';
 import ErrorPage from './pages/ErrorPage';
 import ProjectPage from './pages/ProjectPage';
 import ProjectsPage from './pages/ProjectsPage';
+import ProjectPublications from './components/Project/ProjectPublication/ProjectPublications';
+import ProjectPublication from './components/Project/ProjectPublication/ProjectPublication';
 
 function AppRoutes() {
     return (
@@ -64,7 +66,15 @@ function AppRoutes() {
                         ]}
                     />,
                     <Route key="analysis" path="analysis" element={<ProjectAnalysis />} />,
-                    <Route key="publication" path="publication" element={<ProjectPublication />} />,
+                    <Route
+                        key="base-publication"
+                        path="publications"
+                        element={<BaseProjectPublication />}
+                        children={[
+                            <Route key="publications-list" index element={<ProjectPublications />} />,
+                            <Route key="publication" path=":publicationId" element={<ProjectPublication />} />,
+                        ]}
+                    />,
                     <Route key="settings" path="settings" element={<ProjectSettings />} />,
                 ]}
             />

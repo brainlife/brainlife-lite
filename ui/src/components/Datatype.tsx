@@ -31,35 +31,44 @@ function Datatype({
     supportsJupyterNotebook,
     name,
     datatypeTags,
+    description = '',
 }: {
     supportsJupyterNotebook: boolean;
     name: string;
     datatypeTags: string[];
+    description?: string;
 }) {
     const computedColor = useMemo(() => {
         return stringToColor(name);
     }, [name]);
 
     return (
-        <ExpandableText
-            noOfLines={1}
-            textProps={{ whiteSpace: 'break-spaces' }}
-            text={
-                <Box>
-                    <Text color={computedColor} display="inline" mr="2px">
-                        {supportsJupyterNotebook && (
-                            <BookCheck style={{ display: 'inline', marginRight: '2px' }} size={10} />
-                        )}
-                        {name}
-                    </Text>
-                    {datatypeTags.map((tag) => (
-                        <Badge key={tag} m="2px" variant="outline" color="gray">
-                            {tag}
-                        </Badge>
-                    ))}
-                </Box>
-            }
-        />
+        <>
+            <ExpandableText
+                noOfLines={1}
+                textProps={{ whiteSpace: 'break-spaces' }}
+                text={
+                    <Box>
+                        <Text color={computedColor} display="inline" mr="2px">
+                            {supportsJupyterNotebook && (
+                                <BookCheck style={{ display: 'inline', marginRight: '2px' }} size={12} />
+                            )}
+                            {name}
+                        </Text>
+                        {datatypeTags.map((tag) => (
+                            <Badge key={tag} m="2px" variant="outline" color="gray">
+                                {tag}
+                            </Badge>
+                        ))}
+                    </Box>
+                }
+            />
+            {description && (
+                <Text fontSize="sm" color="muted">
+                    {description}
+                </Text>
+            )}
+        </>
     );
 }
 

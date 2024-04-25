@@ -10,7 +10,7 @@ function ProjectTags() {
         if (matchPath('/projects/:projectId', pathname)) return 0;
         if (matchPath('/projects/:projectId/preprocess/*', pathname)) return 1;
         if (matchPath('/projects/:projectId/analysis', pathname)) return 2;
-        if (matchPath('/projects/:projectId/publication', pathname)) return 3;
+        if (matchPath('/projects/:projectId/publications/*', pathname)) return 3;
         if (matchPath('/projects/:projectId/settings', pathname)) return 4;
         return -1;
     }, [pathname]);
@@ -56,7 +56,7 @@ function ProjectTags() {
                             </Text>
                         </Box>
                     </Tab>
-                    <Tab as={Link} to="publication">
+                    <Tab as={Link} to="publications">
                         <Box display="flex" flexDirection="column" alignItems="start">
                             <Heading display="flex" alignItems="center" size="sm">
                                 <BookOpenText style={{ marginRight: '5px' }} /> Publication

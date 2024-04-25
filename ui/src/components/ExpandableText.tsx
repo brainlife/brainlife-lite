@@ -15,11 +15,15 @@ function ExpandableText({
     const [shouldShowExpandButton, setShouldShowExpandButton] = useState(false);
 
     useEffect(() => {
-        const shouldShowExpandButton = textRef.current
-            ? textRef.current.scrollHeight > textRef.current.clientHeight
-            : false;
+        // ugh...i need the setTimeout because without it, the useEffect will run before everything is rendered correctly.
+        // useLayoutEffect does not have any impact
+        setTimeout(() => {
+            const shouldShowExpandButton = textRef.current
+                ? textRef.current.scrollHeight > textRef.current.clientHeight
+                : false;
 
-        setShouldShowExpandButton(shouldShowExpandButton);
+            setShouldShowExpandButton(shouldShowExpandButton);
+        }, 5);
 
         /**
          * this will not track textRef.current changes, but we are guaranteed that
@@ -28,7 +32,7 @@ function ExpandableText({
     }, [textRef.current]);
 
     return (
-        <Box>
+        <Box lineHeight="normal">
             <Box {...textProps} ref={textRef} noOfLines={isExpanded ? undefined : noOfLines}>
                 {text}
             </Box>

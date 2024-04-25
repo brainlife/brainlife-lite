@@ -1,7 +1,6 @@
 import {
     Badge,
     Box,
-    Heading,
     Step,
     StepDescription,
     StepIcon,
@@ -16,11 +15,14 @@ import {
 import { useState } from 'react';
 import SelectAction from '../components/CreateProject/SelectAction';
 import SelectDataTypes from '../components/CreateProject/SelectDataTypes';
+import UploadData from '../components/CreateProject/UploadData';
 import { IDataType } from '../hooks/useGetDataTypes';
+import { useNavigate } from 'react-router-dom';
 
 function CreateProjectPage() {
     // first step
     const [selectedDatatypes, setSelectedDatatypes] = useState<IDataType[]>([]);
+    const navigate = useNavigate();
 
     const { activeStep, setActiveStep } = useSteps({
         index: 0,
@@ -32,12 +34,16 @@ function CreateProjectPage() {
         setActiveStep((x) => x + 1);
     };
 
-    return (
-        <Box py={5}>
-            <Heading mb={8} size="lg" color="primary">
-                Create New Project
-            </Heading>
+    const handleSelectPipelineAndNext = () => {
+        setActiveStep((x) => x + 1);
+    };
 
+    const handleComplete = () => {
+        navigate('/projects');
+    };
+
+    return (
+        <Box mt="6">
             <Box mb={8}>
                 <Stepper colorScheme="primary" color="primary" index={activeStep}>
                     <Step>
@@ -90,7 +96,12 @@ function CreateProjectPage() {
             )}
             {activeStep === 1 && (
                 <Box>
-                    <SelectAction onPrevious={() => setActiveStep((x) => x - 1)} />
+                    <SelectAction onPrevious={() => setActiveStep((x) => x - 1)} onNext={handleSelectPipelineAndNext} />
+                </Box>
+            )}
+            {activeStep === 2 && (
+                <Box>
+                    <UploadData onPrevious={() => setActiveStep((x) => x - 1)} onNext={handleComplete} />
                 </Box>
             )}
         </Box>

@@ -172,8 +172,13 @@ function ProjectOverview() {
                         </Box>
                     </Box>
                 </Box>
-                <Button ml="4" minWidth="200px" colorScheme="secondary">
-                    Edit project details <EditIcon size={20} style={{ marginLeft: '10px' }} />
+                <Button
+                    leftIcon={<EditIcon size={20} style={{ marginLeft: '10px' }} />}
+                    ml="4"
+                    minWidth="200px"
+                    colorScheme="secondary"
+                >
+                    Edit project details
                 </Button>
             </Box>
 

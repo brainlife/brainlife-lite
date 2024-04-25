@@ -11,7 +11,7 @@ function MyProjects() {
                 My Projects
             </Heading>
 
-            <Input my="3" py="6" placeholder="Search my projects" />
+            <Input py="6" placeholder="Search my projects" />
 
             {data.map((project) => (
                 <ProjectsPageListItem key={project._id} {...project} />

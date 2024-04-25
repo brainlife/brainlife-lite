@@ -11,7 +11,7 @@ function PublicProjects() {
                 Public Projects
             </Heading>
 
-            <Input my="3" py="6" placeholder="Search all public projects" />
+            <Input py="6" placeholder="Search all public projects" />
 
             {data.map((project) => (
                 <ProjectsPageListItem key={project._id} {...project} />
