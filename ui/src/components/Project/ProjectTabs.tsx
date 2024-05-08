@@ -8,7 +8,7 @@ function ProjectTags() {
     const { pathname } = useLocation();
     const currentIndex = useMemo(() => {
         if (matchPath('/projects/:projectId', pathname)) return 0;
-        if (matchPath('/projects/:projectId/preprocess/*', pathname)) return 1;
+        if (matchPath('/projects/:projectId/workflow/*', pathname)) return 1;
         if (matchPath('/projects/:projectId/analysis', pathname)) return 2;
         if (matchPath('/projects/:projectId/publications/*', pathname)) return 3;
         if (matchPath('/projects/:projectId/settings', pathname)) return 4;
@@ -36,13 +36,13 @@ function ProjectTags() {
                             </Text>
                         </Box>
                     </Tab>
-                    <Tab as={Link} to="preprocess">
+                    <Tab as={Link} to="workflow">
                         <Box display="flex" flexDirection="column" alignItems="start">
                             <Heading display="flex" alignItems="center" size="sm">
-                                <BrainCircuit style={{ marginRight: '5px' }} /> Preprocess
+                                <BrainCircuit style={{ marginRight: '5px' }} /> Workflow
                             </Heading>
                             <Text color="muted" fontSize="12px">
-                                jobs, automation, processing
+                                data, automations, jobs
                             </Text>
                         </Box>
                     </Tab>

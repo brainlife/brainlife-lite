@@ -1,9 +1,9 @@
 import { AddIcon } from '@chakra-ui/icons';
 import { Box, Button } from '@chakra-ui/react';
 import useGetPipelines from '../../../hooks/useGetPipelines';
-import ProjectPreprocessAutomationsListItem from './ProjectPreprocessAutomationsListItem';
+import ProjectWorkflowAutomationsListItem from './ProjectWorkflowAutomationsListItem';
 
-function ProjectPreProcessAutomationsList() {
+function ProjectWorkflowAutomationsList() {
     const { pipelines } = useGetPipelines();
     return (
         <Box>
@@ -13,10 +13,10 @@ function ProjectPreProcessAutomationsList() {
                 </Button>
             </Box>
             {pipelines.map((pipeline) => (
-                <ProjectPreprocessAutomationsListItem key={pipeline._id} {...pipeline} />
+                <ProjectWorkflowAutomationsListItem key={pipeline._id} {...pipeline} />
             ))}
         </Box>
     );
 }
 
-export default ProjectPreProcessAutomationsList;
+export default ProjectWorkflowAutomationsList;

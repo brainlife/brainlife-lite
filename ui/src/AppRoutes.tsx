@@ -1,13 +1,12 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import ProjectAnalysis from './components/Project/ProjectAnalyses/ProjectAnalysis';
 import ProjectOverview from './components/Project/ProjectOverview/ProjectOverview';
-import ProjectPreprocess from './components/Project/ProjectPreprocess/ProjectPreprocess';
-import ProjectPreprocessAutomation from './components/Project/ProjectPreprocess/ProjectPreprocessAutomation';
-import ProjectPreprocessAutomations from './components/Project/ProjectPreprocess/ProjectPreprocessAutomations';
-import ProjectPreprocessAutomationsList from './components/Project/ProjectPreprocess/ProjectPreprocessAutomationsList';
-import ProjectPreprocessDatabase from './components/Project/ProjectPreprocess/ProjectPreprocessDatabase';
-import ProjectPreprocessJobStatuses from './components/Project/ProjectPreprocess/ProjectPreprocessJobStatuses';
-import ProjectPreprocessOverview from './components/Project/ProjectPreprocess/ProjectPreprocessOverview';
+import ProjectWorkflow from './components/Project/ProjectWorkflow/ProjectWorkflow';
+import ProjectWorkflowAutomation from './components/Project/ProjectWorkflow/ProjectWorkflowAutomation';
+import ProjectWorkflowAutomations from './components/Project/ProjectWorkflow/ProjectWorkflowAutomations';
+import ProjectWorkflowDatabase from './components/Project/ProjectWorkflow/ProjectWorkflowDatabase';
+import ProjectWorkflowJobStatuses from './components/Project/ProjectWorkflow/ProjectWorkflowJobStatuses';
+import ProjectWorkflowOverview from './components/Project/ProjectWorkflow/ProjectWorkflowOverview';
 import BaseProjectPublication from './components/Project/ProjectPublication/BaseProjectPublication';
 import ProjectSettings from './components/Project/ProjectSettings';
 import MyProjects from './components/ProjectsPage/MyProjects';
@@ -18,6 +17,8 @@ import ProjectPage from './pages/ProjectPage';
 import ProjectsPage from './pages/ProjectsPage';
 import ProjectPublications from './components/Project/ProjectPublication/ProjectPublications';
 import ProjectPublication from './components/Project/ProjectPublication/ProjectPublication';
+import ProjectWorkflowAutomationsList from './components/Project/ProjectWorkflow/ProjectWorkflowAutomationsList';
+import ProjectPlayground from './components/Project/ProjectPlayground/ProjectPlayground';
 
 function AppRoutes() {
     return (
@@ -32,37 +33,34 @@ function AppRoutes() {
                     <Route key="projects-index" index element={<Navigate replace to="/projects/myprojects" />} />,
                 ]}
             />
+            <Route path="/projects/:projectId/playground" element={<ProjectPlayground />} />
             <Route
                 path="/projects/:projectId"
                 element={<ProjectPage />}
                 children={[
                     <Route key="overview" index path="" element={<ProjectOverview />} />,
                     <Route
-                        key="preprocess"
-                        path="preprocess"
-                        element={<ProjectPreprocess />}
+                        key="workflow"
+                        path="workflow"
+                        element={<ProjectWorkflow />}
                         children={[
-                            <Route key="data-overview" index element={<ProjectPreprocessOverview />} />,
-                            <Route key="database" path="database" element={<ProjectPreprocessDatabase />} />,
+                            <Route key="data-overview" index element={<ProjectWorkflowOverview />} />,
+                            <Route key="database" path="database" element={<ProjectWorkflowDatabase />} />,
                             <Route
                                 key="automations"
                                 path="automations"
-                                element={<ProjectPreprocessAutomations />}
+                                element={<ProjectWorkflowAutomations />}
                                 children={[
-                                    <Route
-                                        key="automations-list"
-                                        index
-                                        element={<ProjectPreprocessAutomationsList />}
-                                    />,
-                                    <Route key="automations-id" element={<ProjectPreprocessAutomation />} />,
+                                    <Route key="automations-list" index element={<ProjectWorkflowAutomationsList />} />,
+                                    <Route key="automations-id" element={<ProjectWorkflowAutomation />} />,
                                 ]}
                             />,
                             <Route
                                 key="automations-id"
                                 path="automations/:automationId"
-                                element={<ProjectPreprocessAutomation />}
+                                element={<ProjectWorkflowAutomation />}
                             />,
-                            <Route key="jobs" path="jobs" element={<ProjectPreprocessJobStatuses />} />,
+                            <Route key="jobs" path="jobs" element={<ProjectWorkflowJobStatuses />} />,
                         ]}
                     />,
                     <Route key="analysis" path="analysis" element={<ProjectAnalysis />} />,

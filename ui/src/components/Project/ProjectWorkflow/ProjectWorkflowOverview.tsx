@@ -1,9 +1,9 @@
 import { Badge, Box, Card, CardBody, Skeleton, Stat, StatHelpText, StatLabel, StatNumber } from '@chakra-ui/react';
 import { useParams } from 'react-router-dom';
 import useGetProject from '../../../hooks/useGetProject';
-import ProjectPreprocessOverviewJobSummary from './ProjectPreprocessOverviewJobSummary';
+import ProjectWorkflowOverviewJobSummary from './ProjectWorkflowOverviewJobSummary';
 
-function ProjectPreprocessOverview() {
+function ProjectWorkflowOverview() {
     const { projectId } = useParams<{ projectId: string }>();
     const project = useGetProject(projectId);
 
@@ -32,9 +32,9 @@ function ProjectPreprocessOverview() {
                     </CardBody>
                 </Card>
             </Box>
-            <ProjectPreprocessOverviewJobSummary stats={project.data?.stats} />
+            <ProjectWorkflowOverviewJobSummary stats={project.data?.stats} />
         </Box>
     );
 }
 
-export default ProjectPreprocessOverview;
+export default ProjectWorkflowOverview;

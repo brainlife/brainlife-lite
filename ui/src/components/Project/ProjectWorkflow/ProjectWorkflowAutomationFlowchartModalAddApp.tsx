@@ -18,13 +18,7 @@ import {
     Stepper,
 } from '@chakra-ui/react';
 
-function ProjectPreprocessAutomationFlowchartModalAddApp({
-    isOpen,
-    onClose,
-}: {
-    isOpen: boolean;
-    onClose: () => void;
-}) {
+function ProjectWorkflowAutomationFlowchartModalAddApp({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
     return (
         <Modal isOpen={isOpen} onClose={onClose} size="xl">
             <ModalOverlay />
@@ -88,4 +82,4 @@ function ProjectPreprocessAutomationFlowchartModalAddApp({
     );
 }
 
-export default ProjectPreprocessAutomationFlowchartModalAddApp;
+export default ProjectWorkflowAutomationFlowchartModalAddApp;

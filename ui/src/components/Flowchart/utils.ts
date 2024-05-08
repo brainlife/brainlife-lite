@@ -14,6 +14,7 @@ export const DATATYPE_NODE_PADDING_HALF = DATATYPE_NODE_PADDING / 2;
 export enum FlowchartNodeType {
     AppNode = 'AppNode',
     DatatypeOutputNode = 'DatatypeOutputNode',
+    DatatypeInputNode = 'DatatypeInputNode',
 }
 
 export const getWidth = (type: FlowchartNodeType) => {

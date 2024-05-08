@@ -1,7 +1,7 @@
 import { Box } from '@chakra-ui/react';
 import { Outlet } from 'react-router-dom';
 
-function ProjectPreprocessAutomations() {
+function ProjectWorkflowAutomations() {
     return (
         <Box mb="8">
             <Outlet />
@@ -9,4 +9,4 @@ function ProjectPreprocessAutomations() {
     );
 }
 
-export default ProjectPreprocessAutomations;
+export default ProjectWorkflowAutomations;

@@ -19,7 +19,7 @@ import { IPipeline } from '../../../hooks/useGetPipelines';
 import { LayoutGrid } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-function ProjectPreprocessAutomationsListItem({ _id, name, description, apps }: IPipeline) {
+function ProjectWorkflowAutomationsListItem({ _id, name, description, apps }: IPipeline) {
     return (
         <Card mb="2">
             <CardHeader paddingBottom="0">
@@ -61,4 +61,4 @@ function ProjectPreprocessAutomationsListItem({ _id, name, description, apps }: 
     );
 }
 
-export default ProjectPreprocessAutomationsListItem;
+export default ProjectWorkflowAutomationsListItem;

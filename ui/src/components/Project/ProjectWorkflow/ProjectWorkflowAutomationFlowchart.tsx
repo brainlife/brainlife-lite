@@ -13,7 +13,7 @@ const dagreGraph = new dagre.graphlib.Graph({ compound: true });
 dagreGraph.setDefaultEdgeLabel(() => ({}));
 dagreGraph.setGraph({ rankdir: 'LR', ranksep: DATATYPE_NODE_WIDTH - 70, align: 'UL' });
 
-function ProjectPreprocessAutomationFlowchart(pipeline: IPipeline) {
+function ProjectWorkflowAutomationFlowchart(pipeline: IPipeline) {
     const nodeTypes = useMemo(
         () => ({
             [FlowchartNodeType.AppNode]: FlowchartAppNode,
@@ -59,4 +59,4 @@ function ProjectPreprocessAutomationFlowchart(pipeline: IPipeline) {
     );
 }
 
-export default ProjectPreprocessAutomationFlowchart;
+export default ProjectWorkflowAutomationFlowchart;

@@ -3,6 +3,8 @@ import {
     Badge,
     Box,
     Button,
+    Link as ChakraLink,
+    Checkbox,
     Heading,
     Input,
     InputGroup,
@@ -11,13 +13,13 @@ import {
     TableContainer,
     Tbody,
     Td,
+    Text,
     Th,
     Thead,
     Tr,
-    Text,
-    Checkbox,
 } from '@chakra-ui/react';
 import { ArrowDown, BookCheck, ListFilter, UploadIcon } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import ExpandableText from '../../ExpandableText';
 
 const dataSubjects: {
@@ -288,13 +290,19 @@ const dataSubjects: {
     },
 ];
 
-function ProjectPreprocessDatabase() {
+function ProjectWorkflowDatabase() {
     return (
         <Box mt="4" mb={10}>
-            <Box>
-                <Button w="222px" mb="4" leftIcon={<UploadIcon size="18" />} colorScheme="green">
+            <Box display="flex" alignItems="center" mb="4" justifyContent="space-between">
+                <Button w="222px" leftIcon={<UploadIcon size="18" />} colorScheme="green">
                     Upload data
                 </Button>
+                <Text>
+                    Want to play with the data?{' '}
+                    <ChakraLink as={Link} to="../../playground" color="blue">
+                        Open the Playground
+                    </ChakraLink>
+                </Text>
             </Box>
             <TableContainer overflowY="auto" overflow="auto" maxHeight={`calc(100vh`}>
                 <Table variant="striped" size="sm">
@@ -438,4 +446,4 @@ function ProjectPreprocessDatabase() {
     );
 }
 
-export default ProjectPreprocessDatabase;
+export default ProjectWorkflowDatabase;
