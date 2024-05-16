@@ -1,0 +1,17 @@
+.react-flow {
+    .react-flow__node-AppNode.selected {
+        background-color: transparent;
+        .flowchart-node {
+            border-color: var(--chakra-colors-secondary-500);
+        }
+        /* background-color: gray !important;
+            padding: 4px !important; */
+    }
+
+    .react-flow__node-DatatypeOutputNode.selected {
+        background-color: transparent;
+        .datatype-node {
+            border-color: var(--chakra-colors-secondary-500) !important;
+        }
+    }
+}

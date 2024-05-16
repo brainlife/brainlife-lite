@@ -5,11 +5,13 @@ import { IDataType } from '../../hooks/useGetDataTypes';
 import { IApp, IPipeline } from '../../hooks/useGetPipelines';
 import * as dagre from '@dagrejs/dagre';
 
-export const DATATYPE_NODE_HEIGHT = 100;
+export const DATATYPE_NODE_HEIGHT = 40;
 export const DATATYPE_NODE_HEIGHT_HALF = DATATYPE_NODE_HEIGHT / 2;
-export const DATATYPE_NODE_WIDTH = 180;
-export const DATATYPE_NODE_PADDING = 20;
+export const DATATYPE_NODE_WIDTH = 70;
+export const DATATYPE_NODE_PADDING = 10;
 export const DATATYPE_NODE_PADDING_HALF = DATATYPE_NODE_PADDING / 2;
+
+export const ZOOM_THRESHOLD = 0.9;
 
 export enum FlowchartNodeType {
     AppNode = 'AppNode',
@@ -36,7 +38,7 @@ export const getHeight = (type: FlowchartNodeType, data: IApp | IDataType) => {
                 appData.inputs.length > appData.outputs.length ? appData.inputs.length : appData.outputs.length;
             const numInputsOutputs =
                 maxOfInputsAndOutputs < defaultInputOutputs ? defaultInputOutputs : maxOfInputsAndOutputs;
-            return (numInputsOutputs + 1) * DATATYPE_NODE_HEIGHT + numInputsOutputs * DATATYPE_NODE_PADDING_HALF;
+            return (numInputsOutputs + 1) * DATATYPE_NODE_HEIGHT + numInputsOutputs * DATATYPE_NODE_PADDING_HALF + 8;
         case FlowchartNodeType.DatatypeOutputNode:
         default:
             return DATATYPE_NODE_HEIGHT;
@@ -434,7 +436,6 @@ export const constructAppNodesFromPipeline = (dagreGraph: dagre.graphlib.Graph, 
         sourceHandle: 'datatype-1-raw',
         target: 'app-1',
         targetHandle: 'app-1-input-1',
-        type: 'bezier',
         animated: true,
         style: {
             strokeWidth: '10px',
@@ -446,7 +447,6 @@ export const constructAppNodesFromPipeline = (dagreGraph: dagre.graphlib.Graph, 
         sourceHandle: 'datatype-1-raw',
         target: 'app-2',
         targetHandle: 'app-2-input-1',
-        type: 'bezier',
         animated: true,
         style: {
             strokeWidth: '10px',
@@ -459,7 +459,6 @@ export const constructAppNodesFromPipeline = (dagreGraph: dagre.graphlib.Graph, 
         sourceHandle: 'datatype-2-dwi',
         target: 'app-1',
         targetHandle: 'app-1-input-3',
-        type: 'bezier',
         animated: true,
         style: {
             strokeWidth: '10px',
@@ -472,7 +471,6 @@ export const constructAppNodesFromPipeline = (dagreGraph: dagre.graphlib.Graph, 
         sourceHandle: 'datatype-3-anat/t1w',
         target: 'app-1',
         targetHandle: 'app-1-input-3',
-        type: 'bezier',
         animated: true,
         style: {
             strokeWidth: '10px',
@@ -485,7 +483,6 @@ export const constructAppNodesFromPipeline = (dagreGraph: dagre.graphlib.Graph, 
         sourceHandle: 'app-1-output-2',
         target: 'app-3',
         targetHandle: 'app-3-input-1',
-        type: 'bezier',
         animated: true,
         style: {
             strokeWidth: '10px',
@@ -498,7 +495,6 @@ export const constructAppNodesFromPipeline = (dagreGraph: dagre.graphlib.Graph, 
         sourceHandle: 'app-2-output-1',
         target: 'app-3',
         targetHandle: 'app-3-input-2',
-        type: 'bezier',
         animated: false,
         style: {
             strokeWidth: '10px',
@@ -512,7 +508,6 @@ export const constructAppNodesFromPipeline = (dagreGraph: dagre.graphlib.Graph, 
         sourceHandle: 'app-3-output-1',
         target: 'app-4',
         targetHandle: 'app-4-input-1',
-        type: 'bezier',
         animated: false,
         style: {
             strokeWidth: '10px',
@@ -524,7 +519,6 @@ export const constructAppNodesFromPipeline = (dagreGraph: dagre.graphlib.Graph, 
         sourceHandle: 'app-2-output-1',
         target: 'app-4',
         targetHandle: 'app-4-input-1',
-        type: 'bezier',
         animated: true,
         style: {
             strokeWidth: '10px',

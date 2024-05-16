@@ -1,6 +1,7 @@
 import { Box, Tab, TabList, Tabs } from '@chakra-ui/react';
 import { useMemo } from 'react';
 import { Link, Outlet, matchPath, useLocation } from 'react-router-dom';
+import AppRoutesStyles from '../AppRoutes.styles';
 
 function ProjectsPage() {
     const { pathname } = useLocation();
@@ -11,7 +12,7 @@ function ProjectsPage() {
     }, [pathname]);
 
     return (
-        <Box py={5}>
+        <Box margin={AppRoutesStyles.margin}>
             <Tabs index={currentIndex} colorScheme="primary" mb="6" variant="enclosed" size="lg">
                 <TabList>
                     <Tab as={Link} to="/projects/myprojects">

@@ -1,14 +1,24 @@
-import { Box, Heading } from '@chakra-ui/react';
+import { Box, Text } from '@chakra-ui/react';
 import { useMemo } from 'react';
+import { useStore } from 'reactflow';
 import { IDataType } from '../../hooks/useGetDataTypes';
 import { stringToColor } from '../Datatype';
 import FlowchartDatatypeNodeDatatypeTags from './FlowchartDatatypeNodeDatatypeTags';
-import { DATATYPE_NODE_HEIGHT, DATATYPE_NODE_PADDING_HALF, DATATYPE_NODE_WIDTH } from './utils';
-import { useStore } from 'reactflow';
+import {
+    DATATYPE_NODE_HEIGHT,
+    DATATYPE_NODE_PADDING_HALF,
+    DATATYPE_NODE_WIDTH,
+    FlowchartNodeType,
+    ZOOM_THRESHOLD,
+    getWidth,
+} from './utils';
+
+const WIDTH = getWidth(FlowchartNodeType.AppNode);
 
 function FlowchartDatatype(props: IDataType & { styleProps?: React.CSSProperties }) {
     const { styleProps = {}, ...datatype } = props;
-    const showZoomedOutView = useStore((s) => s.transform[2] < 0.55);
+    console.log('render datatype');
+    const showZoomedOutView = useStore((s) => s.transform[2] < ZOOM_THRESHOLD);
 
     const computedColor = useMemo(() => {
         return stringToColor(datatype.name);
@@ -21,13 +31,15 @@ function FlowchartDatatype(props: IDataType & { styleProps?: React.CSSProperties
                     height: DATATYPE_NODE_HEIGHT,
                     width: DATATYPE_NODE_WIDTH,
                     padding: DATATYPE_NODE_PADDING_HALF,
+                    borderTop: '6px solid',
+                    borderColor: stringToColor(datatype.name),
                     ...styleProps,
                 }}
                 className="datatype-node-container"
             >
-                <Heading noOfLines={showZoomedOutView ? 2 : 1} size={showZoomedOutView ? 'lg' : 'sm'}>
+                <Text noOfLines={2} fontSize={showZoomedOutView ? 'lg' : '8px'}>
                     {datatype.name}
-                </Heading>
+                </Text>
                 <Box
                     display={showZoomedOutView ? 'none' : 'block'}
                     overflowY="auto"

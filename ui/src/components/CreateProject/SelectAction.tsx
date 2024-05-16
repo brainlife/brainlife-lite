@@ -52,7 +52,7 @@ function SelectAction({ onPrevious, onNext }: { onPrevious: () => void; onNext: 
                     <Box display="flex" alignItems="center">
                         {shouldDisable ? (
                             <Text color="warning" marginRight={4} fontSize="xs">
-                                Please select an action to continue or skip this step for now
+                                Select an action or skip this step for now
                             </Text>
                         ) : (
                             <Text marginRight={4} fontSize="xs">
@@ -63,7 +63,7 @@ function SelectAction({ onPrevious, onNext }: { onPrevious: () => void; onNext: 
                             </Text>
                         )}
                         <Button onClick={handleNext} size="md" variant="solid" width="200px" colorScheme="green">
-                            {actionSelected ? 'NEXT' : 'SKIP'}
+                            {actionSelected ? 'FINISH' : 'SKIP AND FINISH'}
                         </Button>
                     </Box>
                 </Box>

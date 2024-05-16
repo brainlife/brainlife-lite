@@ -3,7 +3,6 @@ import {
     Badge,
     Box,
     Button,
-    Link as ChakraLink,
     Checkbox,
     Heading,
     Input,
@@ -19,7 +18,6 @@ import {
     Tr,
 } from '@chakra-ui/react';
 import { ArrowDown, BookCheck, ListFilter, UploadIcon } from 'lucide-react';
-import { Link } from 'react-router-dom';
 import ExpandableText from '../../ExpandableText';
 
 const dataSubjects: {
@@ -297,12 +295,6 @@ function ProjectWorkflowDatabase() {
                 <Button w="222px" leftIcon={<UploadIcon size="18" />} colorScheme="green">
                     Upload data
                 </Button>
-                <Text>
-                    Want to play with the data?{' '}
-                    <ChakraLink as={Link} to="../../playground" color="blue">
-                        Open the Playground
-                    </ChakraLink>
-                </Text>
             </Box>
             <TableContainer overflowY="auto" overflow="auto" maxHeight={`calc(100vh`}>
                 <Table variant="striped" size="sm">

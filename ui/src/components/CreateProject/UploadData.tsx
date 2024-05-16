@@ -1,26 +1,49 @@
-import { Box, Button, Divider } from '@chakra-ui/react';
+import { Box, Button, Divider, RadioGroup, Stack, Radio, Heading, Text } from '@chakra-ui/react';
 import { List, Upload } from 'lucide-react';
 
 function UploadData({ onPrevious, onNext }: { onPrevious: () => void; onNext: () => void }) {
     return (
         <Box my={6} display="flex" justifyContent="space-between" height="50vh">
-            <Box flexGrow="1" display="flex" justifyContent="center" alignItems="center">
-                <Button colorScheme="green" size="lg" leftIcon={<Upload />}>
-                    Upload your data
-                </Button>
-            </Box>
-            <Box width="20px" height="100%" display="flex" flexDirection="column" alignItems="center">
-                <Divider orientation="vertical" />
-                <Box fontSize="xl" my="4">
-                    or
-                </Box>
-                <Divider orientation="vertical" />
-            </Box>
-            <Box flexGrow="1" display="flex" justifyContent="center" alignItems="center">
-                <Button size="lg" leftIcon={<List />} colorScheme="blue">
-                    Import dataset
-                </Button>
-            </Box>{' '}
+            <RadioGroup defaultValue="1">
+                <Stack>
+                    <Radio mb="2" size="lg" value="1">
+                        <Box ml="4">
+                            <Heading mb="2" size="md" color="primary">
+                                Upload data via ezBIDS
+                            </Heading>
+                            <Text fontSize="sm">
+                                Lorem ipsum dolor sit amet consectetur adipisicing elit. Reiciendis quidem beatae eum
+                                accusamus fugit? Dolore vel provident nulla sapiente nobis autem ex numquam voluptatem
+                                quae sunt, nihil accusantium porro asperiores.
+                            </Text>
+                        </Box>
+                    </Radio>
+                    <Radio mb="2" size="lg" value="2">
+                        <Box ml="4">
+                            <Heading mb="2" size="md" color="primary">
+                                Upload data directly from files
+                            </Heading>
+                            <Text fontSize="sm">
+                                Lorem ipsum dolor sit amet consectetur adipisicing elit. Reiciendis quidem beatae eum
+                                accusamus fugit? Dolore vel provident nulla sapiente nobis autem ex numquam voluptatem
+                                quae sunt, nihil accusantium porro asperiores.
+                            </Text>
+                        </Box>
+                    </Radio>
+                    <Radio mb="2" size="lg" value="3">
+                        <Box ml="4">
+                            <Heading mb="2" size="md" color="primary">
+                                Import existing dataset
+                            </Heading>
+                            <Text fontSize="sm">
+                                Lorem ipsum dolor sit amet consectetur adipisicing elit. Reiciendis quidem beatae eum
+                                accusamus fugit? Dolore vel provident nulla sapiente nobis autem ex numquam voluptatem
+                                quae sunt, nihil accusantium porro asperiores.
+                            </Text>
+                        </Box>
+                    </Radio>
+                </Stack>
+            </RadioGroup>
             <Box
                 position="fixed"
                 left={0}
@@ -42,7 +65,7 @@ function UploadData({ onPrevious, onNext }: { onPrevious: () => void; onNext: ()
                     </Box>
                     <Box display="flex" alignItems="center">
                         <Button onClick={() => onNext()} size="md" variant="solid" width="200px" colorScheme="green">
-                            FINISH
+                            NEXT
                         </Button>
                     </Box>
                 </Box>

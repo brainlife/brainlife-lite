@@ -25,7 +25,7 @@ function Navbar() {
             height={NAVBAR_HEIGHT}
         >
             <Box>
-                <Heading fontWeight={600} color="primary" size="md">
+                <Heading color="primary" size="md">
                     Brainlife Lite
                 </Heading>
             </Box>

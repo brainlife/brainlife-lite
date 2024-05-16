@@ -1,4 +1,4 @@
-import { Box, Heading, Link } from '@chakra-ui/react';
+import { Box, Heading, Link, Text } from '@chakra-ui/react';
 import { useMemo } from 'react';
 import { Handle, NodeProps, Position, useStore } from 'reactflow';
 import { IDataType } from '../../hooks/useGetDataTypes';
@@ -12,6 +12,7 @@ import {
     DATATYPE_NODE_PADDING_HALF,
     DATATYPE_NODE_WIDTH,
     FlowchartNodeType,
+    ZOOM_THRESHOLD,
     getHeight,
     getWidth,
 } from './utils';
@@ -20,7 +21,7 @@ const WIDTH = getWidth(FlowchartNodeType.AppNode);
 
 function FlowchartAppNode(node: NodeProps<IApp>) {
     const { data } = node;
-    const showZoomedOutView = useStore((s) => s.transform[2] < 0.55);
+    const showZoomedOutView = useStore((s) => s.transform[2] < ZOOM_THRESHOLD);
 
     const height = useMemo(() => {
         return getHeight(FlowchartNodeType.AppNode, data);
@@ -40,7 +41,7 @@ function FlowchartAppNode(node: NodeProps<IApp>) {
                     alignItems="center"
                 >
                     <Link>
-                        <Heading marginRight="auto" noOfLines={1} size="md">
+                        <Heading marginRight="auto" noOfLines={1} size="sm">
                             {data.name}
                         </Heading>
                     </Link>
@@ -52,15 +53,15 @@ function FlowchartAppNode(node: NodeProps<IApp>) {
                     height={`${DATATYPE_NODE_HEIGHT_HALF}px`}
                 >
                     <Box width="50%">
-                        <Heading paddingX={`${DATATYPE_NODE_PADDING_HALF}px`} size="xs">
+                        <Text paddingX={`${DATATYPE_NODE_PADDING_HALF}px`} fontSize="xs">
                             Input(s)
-                        </Heading>
+                        </Text>
                     </Box>
                     <Box width={`${DATATYPE_NODE_PADDING * 2 + DATATYPE_NODE_PADDING_HALF}px`}></Box>
                     <Box width="50%">
-                        <Heading paddingX={`${DATATYPE_NODE_PADDING_HALF}px`} size="xs">
+                        <Text paddingX={`${DATATYPE_NODE_PADDING_HALF}px`} fontSize="xs">
                             Output(s)
-                        </Heading>
+                        </Text>
                     </Box>
                 </Box>
                 <Box display="flex">

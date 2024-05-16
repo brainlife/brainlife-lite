@@ -74,15 +74,10 @@ function ProjectsPageListItem(project: IProject) {
             }}
         >
             <Box mr="2" display="flex" justifyContent="center" alignItems="center">
-                <DonutChart segments={runProgress} />
-                <Avatar mb="2px" ml="2px" position="absolute" w="40px" h="40px" src={avatar} />
+                <DonutChart height="100px" width="100px" segments={runProgress} />
+                <Avatar mb="2px" ml="2px" position="absolute" w="30px" h="30px" src={avatar} />
             </Box>
             <Box flexGrow={1} display="flex" justifyContent="center" flexDirection="column">
-                <Box mb="1">
-                    <Badge color="primary" p="3px" fontSize="sm">
-                        Created: {new Date(create_date).toLocaleDateString()}
-                    </Badge>
-                </Box>
                 <Heading color="primary" size="md" mb="1" display="flex" alignItems="center">
                     {isPrivate ? <LockKeyhole color="orange" style={{ marginRight: '6px' }} /> : <></>}
                     {name}

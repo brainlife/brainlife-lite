@@ -19,6 +19,7 @@ import ProjectPublications from './components/Project/ProjectPublication/Project
 import ProjectPublication from './components/Project/ProjectPublication/ProjectPublication';
 import ProjectWorkflowAutomationsList from './components/Project/ProjectWorkflow/ProjectWorkflowAutomationsList';
 import ProjectPlayground from './components/Project/ProjectPlayground/ProjectPlayground';
+import { Box } from '@chakra-ui/react';
 
 function AppRoutes() {
     return (
@@ -34,6 +35,14 @@ function AppRoutes() {
                 ]}
             />
             <Route path="/projects/:projectId/playground" element={<ProjectPlayground />} />
+            <Route
+                path="/projects/:projectId/workflow/automations/:automationId"
+                element={
+                    <Box style={{}}>
+                        <ProjectWorkflowAutomation />
+                    </Box>
+                }
+            />
             <Route
                 path="/projects/:projectId"
                 element={<ProjectPage />}

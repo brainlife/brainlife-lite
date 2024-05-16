@@ -1,110 +1,49 @@
-import { Avatar, Box, Heading, Link } from '@chakra-ui/react';
+import { Box, Heading } from '@chakra-ui/react';
 import { useMemo } from 'react';
+import { Handle, Position } from 'reactflow';
 import { IApp } from '../../hooks/useGetPipelines';
-import DonutChart, { IDonutChartSegment } from '../DonutChart';
-import {
-    DATATYPE_NODE_HEIGHT,
-    DATATYPE_NODE_PADDING,
-    DATATYPE_NODE_PADDING_HALF,
-    FlowchartNodeType,
-    getHeight,
-    getWidth,
-} from './utils';
+import { FlowchartNodeType, getHeight, getWidth } from './utils';
 
 const WIDTH = getWidth(FlowchartNodeType.AppNode);
 
 function FlowchartAppNodeZoomedOutView(props: IApp) {
-    const { name, stats, avatar } = props;
+    const { name, stats, avatar, _id } = props;
 
     const height = useMemo(() => {
         return getHeight(FlowchartNodeType.AppNode, props);
     }, [props]);
 
-    const segments: IDonutChartSegment[] = useMemo(() => {
-        const statsAsList: IDonutChartSegment[] = [];
-        const jobCounts = stats?.serviceinfo?.counts;
-        if (jobCounts?.requested) {
-            statsAsList.push({
-                label: 'Jobs Requested',
-                value: jobCounts?.requested || 0,
-                color: '#50bfff',
-            });
-        }
-        if (jobCounts?.running) {
-            statsAsList.push({
-                label: 'Jobs Running',
-                value: jobCounts?.running || 0,
-                color: '#007bff',
-            });
-        }
-        if (jobCounts?.failed) {
-            statsAsList.push({
-                label: 'Jobs Failed',
-                value: jobCounts?.failed || 0,
-                color: '#dc3545',
-            });
-        }
-        if (jobCounts?.finished) {
-            statsAsList.push({
-                label: 'Jobs Finished',
-                value: jobCounts?.finished || 0,
-                color: '#28a745',
-            });
-        }
-        if (jobCounts?.removed) {
-            statsAsList.push({
-                label: 'Jobs Stopped',
-                value: jobCounts?.removed || 0,
-                color: '#ffa200',
-            });
-        }
-        if (jobCounts?.stop_requested) {
-            statsAsList.push({
-                label: 'Jobs Stopped',
-                value: jobCounts?.stop_requested || 0,
-                color: '#f01fff',
-            });
-        }
-
-        if (statsAsList.length === 0) {
-            statsAsList.push({
-                label: 'Jobs',
-                value: 0,
-                color: 'orange',
-            });
-        }
-        return statsAsList;
-    }, [stats?.serviceinfo?.counts]);
-
     return (
         <>
-            <Box
-                paddingX={`${DATATYPE_NODE_PADDING + DATATYPE_NODE_PADDING_HALF}px`}
-                paddingY={`${DATATYPE_NODE_PADDING_HALF}px`}
-                width={`${WIDTH}px`}
-                height={`${height}px`}
-                className="app-node-container"
-            >
-                <Box height={`${DATATYPE_NODE_HEIGHT}px`} display="flex" justifyContent="space-between">
-                    <Link>
-                        <Heading size="xl" noOfLines={2}>
-                            {name}
-                        </Heading>
-                    </Link>
+            <Heading width="180px" textAlign="center" size="lg" marginBottom="10px">
+                {name}
+            </Heading>
+            <Box display="flex" alignItems="center" justifyContent="center">
+                <Handle
+                    style={{ position: 'relative', left: '4px' }}
+                    type="target"
+                    id={_id + 'input'}
+                    position={Position.Left}
+                />{' '}
+                <Box display="flex" flexDirection="column">
+                    <Box
+                        className="flowchart-node"
+                        backgroundColor="primary.200"
+                        border="6px solid"
+                        borderColor="primary"
+                        style={{
+                            height: WIDTH / 1.2,
+                            width: WIDTH / 1.2,
+                            borderRadius: '20%',
+                        }}
+                    ></Box>
                 </Box>
-                <Box
-                    height={`${DATATYPE_NODE_HEIGHT * 3}px`}
-                    display="flex"
-                    justifyContent="center"
-                    alignItems="center"
-                >
-                    <DonutChart
-                        width={`${DATATYPE_NODE_HEIGHT * 3}px`}
-                        height={`${DATATYPE_NODE_HEIGHT * 3}px`}
-                        segments={segments}
-                    />
-                    <Avatar mb="2px" ml="2px" position="absolute" w="100px" h="100px" src={avatar} />
-                </Box>
+                <Handle
+                    style={{ position: 'relative', right: '4px' }}
+                    type="source"
+                    id={_id + 'output'}
+                    position={Position.Right}
+                />
             </Box>
         </>
     );

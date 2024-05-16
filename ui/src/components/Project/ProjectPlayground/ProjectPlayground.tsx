@@ -5,13 +5,14 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ProjectPlaygroundFlowchart from './ProjectPlaygroundFlowchart';
 import ProjectPlaygroundDetailed from './ProjectPlaygroundDetailed';
+import AppRoutesStyles from '../../../AppRoutes.styles';
 
 function ProjectPlayground() {
     const navigate = useNavigate();
     const [isFlowchartMode, setIsFlowchartMode] = useState(false);
 
     return (
-        <Box>
+        <Box margin={AppRoutesStyles.margin}>
             <Box display="flex" justifyContent="space-between" alignItems="center">
                 <ChakraLink onClick={() => navigate(-1)} color="primary">
                     Go back to previous page
@@ -23,7 +24,7 @@ function ProjectPlayground() {
             </Box>
             <Box my="2" display="flex" justifyContent="space-between">
                 <Box display="flex" alignItems="center">
-                    <Text mr="4">Viewing:</Text>
+                    <Text mr="4">Switching playground:</Text>
                     <Select width="400px" size="md">
                         <option>My test playground</option>
                         <option>Untitled</option>
@@ -35,7 +36,7 @@ function ProjectPlayground() {
                 </Box>
                 <Box>
                     <Button leftIcon={<AddIcon />} colorScheme="primary" width="200px">
-                        Add new playground
+                        New Playground
                     </Button>
                     <Button ml="2" leftIcon={<EditIcon />} colorScheme="orange" width="200px">
                         Edit name
