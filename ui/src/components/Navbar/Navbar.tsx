@@ -1,4 +1,4 @@
-import { Box, Button, Heading, useColorMode } from '@chakra-ui/react';
+import { Avatar, Box, Button, Heading, IconButton, useColorMode } from '@chakra-ui/react';
 import { AddIcon } from '@chakra-ui/icons';
 import ColorModeToggle from './ColorModeToggle';
 import { Link } from 'react-router-dom';
@@ -25,7 +25,7 @@ function Navbar() {
             height={NAVBAR_HEIGHT}
         >
             <Box>
-                <Heading fontWeight={600} color="primary" size="md">
+                <Heading color="primary" size="md">
                     Brainlife Lite
                 </Heading>
             </Box>
@@ -41,6 +41,11 @@ function Navbar() {
                             My Projects
                         </Heading>
                     </Button>
+                </Link>
+                <Link to="#">
+                    <IconButton ml="0.5rem" borderRadius="50%" aria-label="profile">
+                        <Avatar size="sm" />
+                    </IconButton>
                 </Link>
                 <ColorModeToggle />
             </Box>

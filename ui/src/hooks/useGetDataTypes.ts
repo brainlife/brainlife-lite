@@ -2,7 +2,7 @@ export interface IDataType {
     _id: string;
     name: string;
     desc?: string;
-    files: {
+    files?: {
         _id: string;
         id: string;
         filename?: string;
@@ -11,16 +11,48 @@ export interface IDataType {
         desc?: string;
         dirname?: string;
     }[];
-    admins: string[];
-    uis: {
-        docker?: boolean;
+    admins?: string[];
+    validator_branch?: string;
+    uis?: (
+        | {
+              docker?: boolean;
+              _id: string;
+              ui?: string;
+              name?: string;
+              desc?: string;
+              avatar?: string;
+          }
+        | string
+    )[];
+    groupAnalysis?: boolean;
+    bids?: {
         _id: string;
-        ui?: string;
-        name?: string;
-        desc?: string;
-        avatar?: string;
+        maps: {
+            _id: string;
+            src: string;
+            dest: string;
+        }[];
+        derivatives: string;
+    };
+    validator?: string;
+    samples?: string[];
+    __v?: number;
+    create_date?: string;
+    datatype_tags?: (
+        | string
+        | {
+              _id: string;
+              desc: string;
+              datatype_tag: string;
+          }
+    )[];
+    readme?: string;
+    _datatype_tags?: string[];
+    meta?: {
+        id: string;
+        type: string;
+        required: boolean;
     }[];
-    groupAnalysis: boolean;
 }
 
 const mockDataTypes = {

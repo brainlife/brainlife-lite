@@ -7,10 +7,10 @@ import './ProjectTabs.styles.css';
 function ProjectTags() {
     const { pathname } = useLocation();
     const currentIndex = useMemo(() => {
-        if (matchPath('/projects/:projectId/overview', pathname)) return 0;
-        if (matchPath('/projects/:projectId/data/*', pathname)) return 1;
+        if (matchPath('/projects/:projectId', pathname)) return 0;
+        if (matchPath('/projects/:projectId/workflow/*', pathname)) return 1;
         if (matchPath('/projects/:projectId/analysis', pathname)) return 2;
-        if (matchPath('/projects/:projectId/publication', pathname)) return 3;
+        if (matchPath('/projects/:projectId/publications/*', pathname)) return 3;
         if (matchPath('/projects/:projectId/settings', pathname)) return 4;
         return -1;
     }, [pathname]);
@@ -26,23 +26,23 @@ function ProjectTags() {
                 colorScheme="primary"
             >
                 <TabList>
-                    <Tab as={Link} to="overview">
+                    <Tab as={Link} to="">
                         <Box display="flex" flexDirection="column" alignItems="start">
                             <Heading display="flex" alignItems="center" size="sm">
-                                <NotepadText style={{ marginRight: '5px' }} /> Overview
+                                <NotepadText style={{ marginRight: '5px' }} /> Project
                             </Heading>
                             <Text color="muted" fontSize="12px">
-                                project summary
+                                summary and details
                             </Text>
                         </Box>
                     </Tab>
-                    <Tab as={Link} to="data">
+                    <Tab as={Link} to="workflow">
                         <Box display="flex" flexDirection="column" alignItems="start">
                             <Heading display="flex" alignItems="center" size="sm">
-                                <BrainCircuit style={{ marginRight: '5px' }} /> Preprocess
+                                <BrainCircuit style={{ marginRight: '5px' }} /> Workflow
                             </Heading>
                             <Text color="muted" fontSize="12px">
-                                jobs, automation, processing
+                                data, automations, jobs
                             </Text>
                         </Box>
                     </Tab>
@@ -56,7 +56,7 @@ function ProjectTags() {
                             </Text>
                         </Box>
                     </Tab>
-                    <Tab as={Link} to="publication">
+                    <Tab as={Link} to="publications">
                         <Box display="flex" flexDirection="column" alignItems="start">
                             <Heading display="flex" alignItems="center" size="sm">
                                 <BookOpenText style={{ marginRight: '5px' }} /> Publication

@@ -1,17 +1,153 @@
+import { IDataType } from './useGetDataTypes';
+
+export interface IInputOutput {
+    id: string;
+    desc: string;
+    datatype: IDataType;
+    datatype_tags: string[];
+    optional: false;
+    multi: false;
+    advanced: false;
+    _id: '5dc1c2e57f55b8d0b9bd3023';
+}
+
+export interface IApp {
+    _id: string;
+    name: string;
+    desc: string;
+    stats?: {
+        stars?: number;
+        serviceinfo?: {
+            _id?: string;
+            counts?: {
+                _id: string;
+                failed: number;
+                finished: number;
+                removed: number;
+                requested: number;
+                running: number;
+                running_sync: number;
+                stop_requested: number;
+            };
+            success_rate?: number;
+            users?: number;
+            readme_status?: string;
+            runtime_mean?: number;
+            runtime_std?: number;
+            service?: string;
+            __v?: number;
+        };
+        success_rate: number;
+        users: number;
+        runtime_mean: number;
+        runtime_std: number;
+        requested: number;
+        resources: {
+            _id: string;
+            resource_id: string;
+            name: string;
+        }[];
+        examples: number;
+        groups: number;
+        gitinfo?: {
+            desc?: string | null;
+            tags?: string[];
+            stats?: { stars?: number };
+            contributors?: {
+                name?: string;
+                email?: string | null;
+            }[];
+        };
+    };
+    admins?: string[];
+    projects?: unknown[];
+    tags?: string[];
+    removed?: boolean;
+    avatar?: string;
+    config?: {
+        [key: string]: {
+            id?: string;
+            type?: string;
+            placeholder?: string;
+            advanced?: boolean;
+            desc?: string;
+            default?: string | boolean | number | null;
+            _order?: number;
+            pid?: number;
+            optional?: boolean;
+            file_id?: string;
+            input_id?: string;
+            options?: {
+                desc: string;
+                label: string;
+                value: string;
+            }[];
+            readonly?: boolean;
+            multiline?: boolean;
+            min?: number;
+            max?: number;
+        };
+    };
+    github_branch?: string;
+    github?: string;
+    desc_override?: string;
+    user_id?: string;
+    config_id?: string;
+    _canedit?: boolean;
+    contributors?: {
+        name: string;
+        email: null | string;
+        _id: string;
+    }[];
+    create_date?: string;
+    doi?: string;
+    __v?: number;
+    inputs: {
+        id?: string;
+        desc?: string;
+        datatype?: IDataType | string;
+        datatype_tags?: string[];
+        optional?: boolean;
+        multi?: boolean;
+        advanced?: boolean;
+        _id?: string;
+    }[];
+    outputs: {
+        id?: string;
+        _id?: string;
+        desc?: string;
+        datatype?: IDataType | string;
+        datatype_tags?: string[];
+        optional?: boolean;
+        multi?: boolean;
+        advanced?: boolean;
+        datatype_tags_pass?: string | null;
+        output_on_root?: boolean;
+        name?: string;
+        files?:
+            | null
+            | {
+                  _id?: string;
+                  id?: string;
+                  filename?: string;
+                  ext?: string;
+                  required?: boolean;
+              }[]
+            | {
+                  tensors?: string;
+              };
+        archive?: boolean;
+    }[];
+}
+
 export interface IPipeline {
     _id: string;
     name: string;
     description: string;
-    apps: {
-        _id: string;
-        name: string;
-        desc: string;
-        inputs: unknown[];
-        outputs: unknown[];
-    }[];
+    apps: IApp[];
 }
 
-const mockPipelines = {
+export const mockPipelines: { pipelines: IPipeline[]; count: number } = {
     pipelines: [
         {
             _id: 'eorigno43in3goin',
@@ -5069,9 +5205,896 @@ const mockPipelines = {
             ],
         },
         {
+            _id: 'ACPC Align',
+            name: 'ACPC Align',
+            description:
+                'This app will align a T1w image to the ACPC plane (specifically, the MNI152_T1_1mm template from FSL using a 6 DOF alignment via FSL commands. This protocol was adapted from the HCP Preprocessing Pipeline (https://github.com/Washington-University/HCPpipelines.git). Requires a T1w image input and outputs an acpc_aligned T1w image.',
+            apps: [
+                {
+                    _id: '6542962db094062da61f1221',
+                    user_id: '16',
+                    projects: [],
+                    admins: ['1', '19', '16'],
+                    name: 'Align T1 to ACPC Plane (HCP-based)',
+                    github: 'brainlife/app-hcp-acpc-alignment',
+                    github_branch: '1.5',
+                    desc: 'This app will align a T1w image to the ACPC plane (specifically, the MNI152_T1_1mm template from FSL using a 6 DOF alignment via FSL commands. This protocol was adapted from the HCP Preprocessing Pipeline (https://github.com/Washington-University/HCPpipelines.git). Requires a T1w image input and outputs an acpc_aligned T1w image.',
+                    desc_override: '',
+                    tags: ['anatomy-preprocessing'],
+                    contributors: [
+                        {
+                            name: 'Brad Caron',
+                            email: null,
+                            _id: '66444d4a49d618fb27e5dfd2',
+                        },
+                        {
+                            name: 'Soichi Hayashi',
+                            email: 'hayashis@iu.edu',
+                            _id: '66444d4a49d618fb27e5dfd3',
+                        },
+                        {
+                            name: 'Franco Pestilli',
+                            email: null,
+                            _id: '66444d4a49d618fb27e5dfd4',
+                        },
+                        {
+                            name: 'Josh Faskowitz',
+                            email: null,
+                            _id: '66444d4a49d618fb27e5dfd5',
+                        },
+                    ],
+                    config: {
+                        input: {
+                            type: 'input',
+                            file_id: 't1',
+                            input_id: 't1',
+                        },
+                        type: {
+                            id: 'type',
+                            type: 'string',
+                            placeholder: '',
+                            desc: 'This controls whether the datatype of the app is T1 or T2. Not to be changed, used in order to keep the code same between T1 and T2',
+                            default: 'T1',
+                            _order: 2,
+                            pid: 0.457781352662172,
+                            optional: false,
+                            readonly: true,
+                            advanced: true,
+                        },
+                        template: {
+                            id: 'template',
+                            type: 'enum',
+                            placeholder: '',
+                            advanced: false,
+                            desc: 'This template is used to align the input image to standard MNI orientation (acpc aligned). For adult brain, MNI152 should work fine, however, if you have pediatric images please select a template with correct age group in order to ensure that your input image will better align with the template. Otherwise, flirt will fail to correctly align your image.',
+                            default: 'MNI152_1mm',
+                            _order: 3,
+                            pid: 0.6146312144119005,
+                            options: [
+                                {
+                                    desc: 'The 1mm MNI_152 template',
+                                    label: 'MNI152_1mm',
+                                    value: 'MNI152_1mm',
+                                },
+                                {
+                                    desc: '4.5–8.5 y.o Asymmetric (natural) templates',
+                                    label: '4.5–8.5 y.o Asymmetric (natural) templates',
+                                    value: 'nihpd_asym_04.5-08.5',
+                                },
+                                {
+                                    desc: '4.5-18.5 y.o Asymmetric (natural) templates',
+                                    label: '4.5-18.5 y.o Asymmetric (natural) templates',
+                                    value: 'nihpd_asym_04.5-18.5',
+                                },
+                                {
+                                    desc: '7.0-11.0 y.o Asymmetric (natural) templates',
+                                    label: '7.0-11.0 y.o Asymmetric (natural) templates',
+                                    value: 'nihpd_asym_07.0-11.0',
+                                },
+                                {
+                                    desc: '7.5-13.5 y.o Asymmetric (natural) templates',
+                                    label: '7.5-13.5 y.o Asymmetric (natural) templates',
+                                    value: 'nihpd_asym_07.5-13.5',
+                                },
+                                {
+                                    desc: '10.0-14.0 y.o Asymmetric (natural) templates',
+                                    label: '10.0-14.0 y.o Asymmetric (natural) templates',
+                                    value: 'nihpd_asym_10.0-14.0',
+                                },
+                                {
+                                    desc: '13.0-18.5 y.o Asymmetric (natural) templates',
+                                    label: '13.0-18.5 y.o Asymmetric (natural) templates',
+                                    value: 'nihpd_asym_13.0-18.5',
+                                },
+                            ],
+                        },
+                        reorient: {
+                            id: 'reorient',
+                            type: 'boolean',
+                            placeholder: '',
+                            advanced: false,
+                            desc: 'If true, will reorient image to FSL standard using fslreorient2std',
+                            default: false,
+                            _order: 4,
+                            pid: 0.8422670425075777,
+                        },
+                        crop: {
+                            id: 'crop',
+                            type: 'boolean',
+                            placeholder: '',
+                            advanced: false,
+                            desc: 'If true, will crop using FSL robustfov',
+                            default: false,
+                            _order: 5,
+                            pid: 0.5326423567531587,
+                        },
+                        mask: {
+                            id: 'mask',
+                            type: 'boolean',
+                            placeholder: '',
+                            advanced: false,
+                            desc: 'if input data is already brain masked, set this to true to mask out the template',
+                            default: false,
+                            _order: 6,
+                            pid: 0.5137069485104842,
+                        },
+                    },
+                    inputs: [
+                        {
+                            id: 't1',
+                            desc: 'The path to the anat/t1w datatype to be aligned',
+                            datatype: {
+                                _id: '58c33bcee13a50849b25879a',
+                                name: 'neuro/anat/t1w',
+                                desc: 'T1-weighted magnetic resonance data (MRI), saved in NIfTI-1 format.',
+                                files: [
+                                    {
+                                        _id: '5e3ad2d19362b722a0f966b9',
+                                        id: 't1',
+                                        filename: 't1.nii.gz',
+                                        ext: '.gz',
+                                        required: true,
+                                    },
+                                ],
+                                bids: {
+                                    _id: '5e3ad2cd9362b7d887f966b7',
+                                    maps: [
+                                        {
+                                            _id: '5e3ad2d19362b71b99f966ba',
+                                            src: 't1.nii.gz',
+                                            dest: 'T1w.nii.gz',
+                                        },
+                                        {
+                                            _id: '5e3ad2d19362b70bb5f966bb',
+                                            src: '_meta_',
+                                            dest: 'T1w.json',
+                                        },
+                                    ],
+                                    derivatives: 'anat',
+                                },
+                                validator: 'brainlife/validator-neuro-anat',
+                                uis: [
+                                    '5be75b31e15a02914a4be8f0',
+                                    '5bf755c8e15a02914af8f084',
+                                    '5bf755e5e15a02914af8f194',
+                                    '5bf755f4e15a02914af8f22b',
+                                    '5bf75608e15a02914af8f2e3',
+                                    '5bf75623e15a02914af8f3d8',
+                                    '5bf75630e15a02914af8f44e',
+                                    '5bf7563de15a02914af8f4c5',
+                                    '60da96878c1f96ddd4318b19',
+                                ],
+                                samples: ['5d796fd303e8c916d5eaed4d', '5d796fd303e8c9853feaed51'],
+                                admins: ['1'],
+                                __v: 48,
+                                create_date: '2020-02-05T14:36:01.608Z',
+                                datatype_tags: [],
+                                validator_branch: '',
+                                _datatype_tags: [
+                                    '1.25mm_brain',
+                                    '3dSkullStrip',
+                                    '7t',
+                                    'AC-PC aligned',
+                                    'ACPC',
+                                    'ANTs',
+                                    'CHM',
+                                    'Control',
+                                    'MNI152',
+                                    'MR',
+                                    'STGD',
+                                    'T1',
+                                    'T1WI',
+                                    'T1w',
+                                    'acpc_aligned',
+                                    'anat',
+                                    'baseline',
+                                    'bias_corrected',
+                                    'brain',
+                                    'brain_extracted',
+                                    'crop_reorient',
+                                    'debiased',
+                                    'defaced',
+                                    'deleteme',
+                                    'desc-preproc_T1w',
+                                    'dtag1',
+                                    'fmriprep',
+                                    'image 3',
+                                    'image 4',
+                                    'image 5',
+                                    'image 6',
+                                    'image 7',
+                                    'image 8',
+                                    'image_10',
+                                    'image_11',
+                                    'image_2',
+                                    'image_3',
+                                    'image_30',
+                                    'image_32',
+                                    'image_34',
+                                    'image_35',
+                                    'image_37',
+                                    'image_4',
+                                    'image_5',
+                                    'image_6',
+                                    'image_7',
+                                    'image_9',
+                                    'mni_space',
+                                    'mp2rage',
+                                    'norm',
+                                    'org-t1w',
+                                    'preprocessed',
+                                    'qsiprep',
+                                    'registered',
+                                    'second 1',
+                                    'session 1',
+                                    'session 2',
+                                    'session_1',
+                                    'session_2',
+                                    'standard',
+                                    't1w',
+                                    'warped',
+                                ],
+                                groupAnalysis: false,
+                            },
+                            datatype_tags: [],
+                            optional: false,
+                            multi: false,
+                            advanced: false,
+                            _id: '5b96d5ed059cf9002719250c',
+                        },
+                    ],
+                    outputs: [
+                        {
+                            id: 'output',
+                            desc: 'The ACPC aligned anat/t1w datatype',
+                            datatype: {
+                                _id: '58c33bcee13a50849b25879a',
+                                name: 'neuro/anat/t1w',
+                                desc: 'T1-weighted magnetic resonance data (MRI), saved in NIfTI-1 format.',
+                                files: [
+                                    {
+                                        _id: '5e3ad2d19362b722a0f966b9',
+                                        id: 't1',
+                                        filename: 't1.nii.gz',
+                                        ext: '.gz',
+                                        required: true,
+                                    },
+                                ],
+                                bids: {
+                                    _id: '5e3ad2cd9362b7d887f966b7',
+                                    maps: [
+                                        {
+                                            _id: '5e3ad2d19362b71b99f966ba',
+                                            src: 't1.nii.gz',
+                                            dest: 'T1w.nii.gz',
+                                        },
+                                        {
+                                            _id: '5e3ad2d19362b70bb5f966bb',
+                                            src: '_meta_',
+                                            dest: 'T1w.json',
+                                        },
+                                    ],
+                                    derivatives: 'anat',
+                                },
+                                validator: 'brainlife/validator-neuro-anat',
+                                uis: [
+                                    '5be75b31e15a02914a4be8f0',
+                                    '5bf755c8e15a02914af8f084',
+                                    '5bf755e5e15a02914af8f194',
+                                    '5bf755f4e15a02914af8f22b',
+                                    '5bf75608e15a02914af8f2e3',
+                                    '5bf75623e15a02914af8f3d8',
+                                    '5bf75630e15a02914af8f44e',
+                                    '5bf7563de15a02914af8f4c5',
+                                    '60da96878c1f96ddd4318b19',
+                                ],
+                                samples: ['5d796fd303e8c916d5eaed4d', '5d796fd303e8c9853feaed51'],
+                                admins: ['1'],
+                                __v: 48,
+                                create_date: '2020-02-05T14:36:01.608Z',
+                                datatype_tags: [],
+                                validator_branch: '',
+                                _datatype_tags: [
+                                    '1.25mm_brain',
+                                    '3dSkullStrip',
+                                    '7t',
+                                    'AC-PC aligned',
+                                    'ACPC',
+                                    'ANTs',
+                                    'CHM',
+                                    'Control',
+                                    'MNI152',
+                                    'MR',
+                                    'STGD',
+                                    'T1',
+                                    'T1WI',
+                                    'T1w',
+                                    'acpc_aligned',
+                                    'anat',
+                                    'baseline',
+                                    'bias_corrected',
+                                    'brain',
+                                    'brain_extracted',
+                                    'crop_reorient',
+                                    'debiased',
+                                    'defaced',
+                                    'deleteme',
+                                    'desc-preproc_T1w',
+                                    'dtag1',
+                                    'fmriprep',
+                                    'image 3',
+                                    'image 4',
+                                    'image 5',
+                                    'image 6',
+                                    'image 7',
+                                    'image 8',
+                                    'image_10',
+                                    'image_11',
+                                    'image_2',
+                                    'image_3',
+                                    'image_30',
+                                    'image_32',
+                                    'image_34',
+                                    'image_35',
+                                    'image_37',
+                                    'image_4',
+                                    'image_5',
+                                    'image_6',
+                                    'image_7',
+                                    'image_9',
+                                    'mni_space',
+                                    'mp2rage',
+                                    'norm',
+                                    'org-t1w',
+                                    'preprocessed',
+                                    'qsiprep',
+                                    'registered',
+                                    'second 1',
+                                    'session 1',
+                                    'session 2',
+                                    'session_1',
+                                    'session_2',
+                                    'standard',
+                                    't1w',
+                                    'warped',
+                                ],
+                                groupAnalysis: false,
+                            },
+                            datatype_tags: ['acpc_aligned', 'preprocessed'],
+                            datatype_tags_pass: 't1',
+                            output_on_root: false,
+                            files: {
+                                t1: 'out.nii.gz',
+                            },
+                            archive: true,
+                            _id: '5b96d5ed059cf9002719250d',
+                        },
+                        {
+                            id: 'transform',
+                            datatype: {
+                                _id: '5bbfb28071454db2a890fbce',
+                                name: 'neuro/transform/nifti',
+                                desc: 'Linear & Non-Linear Image Warping in FSL format (warp.nii.gz / inverse-warp.nii.gz)',
+                                files: [
+                                    {
+                                        id: 'warp',
+                                        filename: 'warp.nii.gz',
+                                        required: false,
+                                        _id: '5fa9555dafcdcc44d3c40495',
+                                    },
+                                    {
+                                        id: 'inverse-warp',
+                                        filename: 'inverse-warp.nii.gz',
+                                        required: false,
+                                        _id: '5fa9555dafcdcc79a3c40496',
+                                    },
+                                    {
+                                        id: 'affine',
+                                        filename: 'affine.txt',
+                                        desc: 'Both linear and non-linear transform should at least have affine.txt. We are currently setting this optional for older Apps that are yet to generate affine.txt. In the future, affine.txt will be the only required file.',
+                                        required: false,
+                                        _id: '5fa9555dafcdcc5abcc40497',
+                                    },
+                                ],
+                                uis: ['5be75b31e15a02914a4be8f0'],
+                                admins: ['1'],
+                                __v: 28,
+                                _datatype_tags: [
+                                    'ANTs',
+                                    'CHM',
+                                    'Control',
+                                    'MNI152',
+                                    'STGD',
+                                    'acpc_aligned',
+                                    'affine',
+                                    'anat',
+                                    'baseline',
+                                    'brain_extracted',
+                                    'crop_reorient',
+                                    'debiased',
+                                    'dwi-to-t1',
+                                    'fa_warping',
+                                    'image 3',
+                                    'image 4',
+                                    'image 5',
+                                    'image 6',
+                                    'image 7',
+                                    'image 8',
+                                    'image_10',
+                                    'image_11',
+                                    'image_22',
+                                    'image_28',
+                                    'image_28a',
+                                    'image_3',
+                                    'image_30',
+                                    'image_31',
+                                    'image_32',
+                                    'image_33',
+                                    'image_34',
+                                    'image_5',
+                                    'image_7',
+                                    'image_9',
+                                    'linear',
+                                    'preprocessed',
+                                    'second 1',
+                                    'session 1',
+                                    'session 2',
+                                    'session_1',
+                                    'session_2',
+                                    'standard',
+                                    't1_to_acpc',
+                                    't1_warping_mni152',
+                                    't2_to_acpc',
+                                    'warp',
+                                ],
+                                create_date: '2020-09-08T15:43:02.953Z',
+                                datatype_tags: [
+                                    {
+                                        datatype_tag: 'linear',
+                                        desc: 'By default, neuro/transform should have both linear (affine.txt) and non-linear (warp.nii.gz) components. For a simple linear transformation, you should set this tag to indicate that the this object only contains affine.txt. Some App can only work on linear transform, and some can only work on non-linear transform.',
+                                        _id: '60de0ea14cb70497f703f5f9',
+                                    },
+                                    {
+                                        datatype_tag: 'image',
+                                        desc: 'Indicates how the from and to labels should be interpreted as a coordinates mapping internal to a resampling process (image).',
+                                        _id: '6261913ffdf0b815e4ba5cfd',
+                                    },
+                                    {
+                                        datatype_tag: 'sphere',
+                                        desc: 'Indicates how the from and to labels should be interpreted as a coordinates mapping internal to a resampling process (sphere).',
+                                        _id: '6261913ffdf0b815e4ba5cfe',
+                                    },
+                                    {
+                                        datatype_tag: 'points',
+                                        desc: 'Indicates how the from and to labels should be interpreted as pure coordinates mapping (points)',
+                                        _id: '6261913ffdf0b815e4ba5cff',
+                                    },
+                                    {
+                                        datatype_tag: 'surface',
+                                        desc: 'Indicates how the from and to labels should be interpreted as pure coordinates mapping (surface)',
+                                        _id: '6261913ffdf0b815e4ba5d00',
+                                    },
+                                ],
+                                samples: [],
+                                validator: '',
+                                groupAnalysis: false,
+                                readme: 'Roughly based on https://docs.google.com/document/d/11gCzXOPUbYyuQx8fErtMO9tnOKC3kTWiL9axWkkILNE/edit',
+                            },
+                            datatype_tags: ['affine', 't1_to_acpc'],
+                            datatype_tags_pass: null,
+                            output_on_root: false,
+                            files: null,
+                            archive: true,
+                            _id: '60e4c7ab4cb7045ccd069096',
+                        },
+                    ],
+                    stats: {
+                        success_rate: 85.48425290078143,
+                        groups: 348,
+                        users: 172,
+                        runtime_mean: 241692.64,
+                        runtime_std: 1021408.6450243655,
+                        requested: 112569,
+                        gitinfo: {
+                            desc: 'This app will align a T1w image to the ACPC plane (specifically, the MNI152_T1_1mm template from FSL using a 6 DOF alignment via FSL commands. This protocol was adapted from the HCP Preprocessing Pipeline (https://github.com/Washington-University/HCPpipelines.git). Requires a T1w image input and outputs an acpc_aligned T1w image.',
+                            tags: ['anatomy-preprocessing'],
+                            stats: {
+                                stars: 0,
+                            },
+                            contributors: [
+                                {
+                                    name: 'Brad Caron',
+                                    email: null,
+                                },
+                                {
+                                    name: 'Soichi Hayashi',
+                                    email: 'hayashis@iu.edu',
+                                },
+                                {
+                                    name: 'Franco Pestilli',
+                                    email: null,
+                                },
+                                {
+                                    name: 'Josh Faskowitz',
+                                    email: null,
+                                },
+                            ],
+                        },
+                        resources: [
+                            {
+                                resource_id: '61005350b5554234facf0cec',
+                                name: 'quartz @ IU',
+                                _id: '66444d4949d618fb27e5dfd1',
+                            },
+                        ],
+                        examples: 1,
+                    },
+                    removed: false,
+                    __v: 175,
+                    create_date: '2023-11-01T18:17:17.163Z',
+                    doi: '10.25663/brainlife.app.800',
+                },
+            ],
+        },
+        {
             _id: 'oaibnaebro',
-            name: 'some other pipeline',
+            name: 'Testing',
             description: 'lorem ipsum dolor set',
+            apps: [
+                {
+                    _id: '5e76ea90de643b5e7c2a9404',
+                    stats: {
+                        success_rate: 94.12234042553192,
+                        users: 36,
+                        runtime_mean: 1526438.17,
+                        runtime_std: 2193724.5696360157,
+                        requested: 8130,
+                        resources: [
+                            {
+                                resource_id: '61005350b5554234facf0cec',
+                                name: 'quartz @ IU',
+                                _id: '661b5c18c7cd89884d64dcc7',
+                            },
+                        ],
+                        examples: 5,
+                        groups: 48,
+                    },
+                    projects: [],
+                    admins: ['704'],
+                    tags: ['network'],
+                    removed: false,
+                    config: {
+                        network: {
+                            type: 'input',
+                            file_id: 'network',
+                            input_id: 'network',
+                        },
+                        transform: {
+                            id: 'transform',
+                            type: 'enum',
+                            placeholder: '',
+                            advanced: false,
+                            desc: 'Choose how to handle the sign of the weights. \nAbsolute: Uses the absolute value of entries as weights.\nPositive: Uses only positive weights.\nNegative: Set all negative weights to positive, and positive to zero weight.\nLayered: Keep weights unchanged but adds separated layers for negative and positive.\nNone : Makes no changes to the signs of entries.\n',
+                            default: 'absolute',
+                            _order: 2,
+                            pid: 0.3705095428848618,
+                            options: [
+                                {
+                                    desc: 'Uses the absolute value of entries as weights.',
+                                    label: 'Absolute Values',
+                                    value: 'absolute',
+                                },
+                                {
+                                    desc: 'Uses only positive weights',
+                                    label: 'Positive',
+                                    value: 'positive',
+                                },
+                                {
+                                    desc: 'Set all negative weights to positive, and positive to zero weight.',
+                                    label: 'Negative',
+                                    value: 'negative',
+                                },
+                                {
+                                    desc: 'Keep weights unchanged but adds separated layers for negative and positive',
+                                    label: 'Layered',
+                                    value: 'layered',
+                                },
+                                {
+                                    desc: 'Makes no changes to the signs of entries.',
+                                    label: 'No transformation',
+                                    value: 'none',
+                                },
+                            ],
+                        },
+                        'retain-weights': {
+                            id: 'retain-weights',
+                            type: 'boolean',
+                            placeholder: '',
+                            advanced: false,
+                            desc: 'Retain weights values after filtering (If not enabled, the resulting networks are unweighed.)',
+                            default: false,
+                            _order: 3,
+                            pid: 0.016309950550874364,
+                        },
+                        threshold: {
+                            id: 'threshold',
+                            type: 'number',
+                            placeholder: '',
+                            advanced: false,
+                            desc: 'If a value is provided, all edges weighting less than threshold are removed.',
+                            default: null,
+                            _order: 4,
+                            pid: 0.3971778996809747,
+                            optional: true,
+                        },
+                        percentile: {
+                            id: 'percentile',
+                            type: 'number',
+                            placeholder: '',
+                            advanced: false,
+                            desc: 'Percentile of top edges to be kept in the network after thresholding edges.',
+                            default: '',
+                            _order: 5,
+                            pid: 0.163566576866519,
+                            optional: true,
+                            min: 0,
+                            max: 1,
+                        },
+                        'selection-transform': {
+                            id: 'selection-transform',
+                            type: 'enum',
+                            placeholder: '',
+                            advanced: true,
+                            desc: '. \nAbsolute: Uses the absolute value of entries as weights.\nPositive: Uses only positive weights.\nNegative: Set all negative weights to positive, and positive to zero weight.\nNone : Makes no changes to the signs of entries.\nSame: Use same transformation as transform.',
+                            default: 'same',
+                            _order: 6,
+                            pid: 0.3104982640473942,
+                            options: [
+                                {
+                                    desc: 'Uses the absolute value of entries as weights.',
+                                    label: 'Absolute',
+                                    value: 'absolute',
+                                },
+                                {
+                                    desc: 'Uses only positive weights',
+                                    label: 'Positive',
+                                    value: 'positive',
+                                },
+                                {
+                                    desc: 'Set all negative weights to positive, and positive to zero weight.',
+                                    label: 'Negative',
+                                    value: 'negative',
+                                },
+                                {
+                                    desc: 'Makes no changes to the signs of entries.',
+                                    label: 'None',
+                                    value: 'none',
+                                },
+                                {
+                                    desc: 'Use same transformation as transform.',
+                                    label: 'Same',
+                                    value: 'same',
+                                },
+                            ],
+                            optional: true,
+                        },
+                        'strict-percentile': {
+                            id: 'strict-percentile',
+                            type: 'boolean',
+                            placeholder: '',
+                            advanced: true,
+                            desc: 'Apply the percentile filter based on the order of weights.',
+                            default: false,
+                            _order: 7,
+                            pid: 0.6309600416241641,
+                        },
+                        'keep-zero-weights': {
+                            id: 'keep-zero-weights',
+                            type: 'boolean',
+                            placeholder: '',
+                            advanced: true,
+                            desc: 'Keep edges with weight zero before threshold and percentile filtering.',
+                            default: false,
+                            _order: 8,
+                            pid: 0.09564960534015576,
+                        },
+                    },
+                    inputs: [
+                        {
+                            datatype_tags: [],
+                            optional: false,
+                            multi: false,
+                            advanced: false,
+                            _id: '5e76ea90de643b37942a9405',
+                            id: 'network',
+                            datatype: {
+                                _id: '5ed0352de3f453b13b267dae',
+                                admins: ['19', '704', '146', '239', '1'],
+                                uis: [
+                                    {
+                                        docker: false,
+                                        _id: '5be75b31e15a02914a4be8f0',
+                                        ui: 'raw',
+                                        name: 'File Viewer',
+                                        desc: "Browse / download files via Brain-Life's File Browser",
+                                        avatar: 'https://brainlife.io/images/ui-logos/raw.png',
+                                    },
+                                ],
+                                samples: [],
+                                name: 'generic/network',
+                                desc: 'Generic network data structure containing nodes and edges with various metadata using JGF v2 format. This datatype will replace the existing "conmat" datatype eventually.',
+                                datatype_tags: [
+                                    {
+                                        _id: '5fa415cae138ec977a4e996e',
+                                        datatype_tag: 'networkneuro',
+                                        desc: 'For this datatype we should have the following metadata attributes\n\n# graph\n\nsomekey: this is for xyz\nanotherkye: this is for another things (it should be float)\n\n# nodes\n\nsomekey: this is for xyz\nanotherkye: this is for another things (it should be float)\n\n# edges \n\nsomekey: this is for xyz\nanotherkye: this is for another things (it should be float)\n\n# example json\n\n```\n{\n  "graph": {\n    "directed": false,\n    "type": "graph type",\n    "label": "graph label",\n    "metadata": {\n      "somekey": "values",\n      "anotherkey": "values"\n    },\n    "nodes": {\n      "0": {\n        "type": "node type",\n        "label": "node label(0)",\n        "metadata": {\n      "somekey": "values",\n      "anotherkey": "values"\n        }\n      },\n      "1": {\n        "type": "node type",\n        "label": "node label(1)",\n        "metadata": {\n      "somekey": "values",\n      "anotherkey": "values"\n        }\n      }\n    },\n    "edges": [\n      {\n        "source": "0",\n        "relation": "edge relationship",\n        "target": "1",\n        "directed": false,\n        "label": "edge label",\n        "metadata": {\n          "user-defined": "values"\n        }\n      }\n    ]\n  }\n}\n\n```',
+                                    },
+                                ],
+                                files: [
+                                    {
+                                        _id: '5ed0352de3f4530680267daf',
+                                        id: 'network',
+                                        desc: '',
+                                        required: true,
+                                        filename: 'network.json.gz',
+                                    },
+                                ],
+                                readme: 'This datatype uses gzipped JSON structured in "v2 JSON graph format" (https://github.com/jsongraph/json-graph-specification) used by companies such as BioDati, ADSWorks, etc.\n\nHere is an example JSON structure\n\n```json\n{\n  "graph": {\n    "directed": false,\n    "type": "graph type",\n    "label": "graph label",\n    "metadata": {\n      "user-defined": "values"\n    },\n    "nodes": {\n      "0": {\n        "type": "node type",\n        "label": "node label(0)",\n        "metadata": {\n          "user-defined": "values"\n        }\n      },\n      "1": {\n        "type": "node type",\n        "label": "node label(1)",\n        "metadata": {\n          "user-defined": "values"\n        }\n      }\n    },\n    "edges": [\n      {\n        "source": "0",\n        "relation": "edge relationship",\n        "target": "1",\n        "directed": false,\n        "label": "edge label",\n        "metadata": {\n          "user-defined": "values"\n        }\n      }\n    ]\n  }\n}\n\n```\n\n# Notes\n\nAlthough JGF allow for multiple graphs object by storing an array of objects under "graph" key, we ask that we only store one graph for this json as not all Apps are designed to handle multiple graphs. On the other hand, all Apps that uses this datatype should check to make sure that the object under "graph" key is no an array.\n',
+                                create_date: '2020-05-28T22:03:25.508Z',
+                                __v: 28,
+                                validator: 'brainlife/validator-network',
+                                validator_branch: '',
+                                _datatype_tags: [
+                                    'EMD',
+                                    'SOE_mn',
+                                    'SOE_sd',
+                                    'SOE_th',
+                                    'bold',
+                                    'communities',
+                                    'count',
+                                    'denlen',
+                                    'density',
+                                    'fmriprep',
+                                    'identification',
+                                    'length',
+                                    'letter2backtask',
+                                    'measurements',
+                                    'network-preprocess',
+                                    'networkmatrices',
+                                    'null-model',
+                                    'preprocessed',
+                                    'rest',
+                                    'rmse_mn',
+                                    'rmse_sd',
+                                    'satellite',
+                                    'time series',
+                                    'volume',
+                                ],
+                                groupAnalysis: true,
+                            },
+                            desc: 'Input network files to preprocess.',
+                        },
+                    ],
+                    outputs: [
+                        {
+                            datatype_tags: ['network-preprocess'],
+                            output_on_root: false,
+                            archive: true,
+                            _id: '5e76ea90de643b6eb22a9406',
+                            id: 'output',
+                            datatype: {
+                                _id: '5ed0352de3f453b13b267dae',
+                                admins: ['19', '704', '146', '239', '1'],
+                                uis: [
+                                    {
+                                        docker: false,
+                                        _id: '5be75b31e15a02914a4be8f0',
+                                        ui: 'raw',
+                                        name: 'File Viewer',
+                                        desc: "Browse / download files via Brain-Life's File Browser",
+                                        avatar: 'https://brainlife.io/images/ui-logos/raw.png',
+                                    },
+                                ],
+                                samples: [],
+                                name: 'generic/network',
+                                desc: 'Generic network data structure containing nodes and edges with various metadata using JGF v2 format. This datatype will replace the existing "conmat" datatype eventually.',
+                                datatype_tags: [
+                                    {
+                                        _id: '5fa415cae138ec977a4e996e',
+                                        datatype_tag: 'networkneuro',
+                                        desc: 'For this datatype we should have the following metadata attributes\n\n# graph\n\nsomekey: this is for xyz\nanotherkye: this is for another things (it should be float)\n\n# nodes\n\nsomekey: this is for xyz\nanotherkye: this is for another things (it should be float)\n\n# edges \n\nsomekey: this is for xyz\nanotherkye: this is for another things (it should be float)\n\n# example json\n\n```\n{\n  "graph": {\n    "directed": false,\n    "type": "graph type",\n    "label": "graph label",\n    "metadata": {\n      "somekey": "values",\n      "anotherkey": "values"\n    },\n    "nodes": {\n      "0": {\n        "type": "node type",\n        "label": "node label(0)",\n        "metadata": {\n      "somekey": "values",\n      "anotherkey": "values"\n        }\n      },\n      "1": {\n        "type": "node type",\n        "label": "node label(1)",\n        "metadata": {\n      "somekey": "values",\n      "anotherkey": "values"\n        }\n      }\n    },\n    "edges": [\n      {\n        "source": "0",\n        "relation": "edge relationship",\n        "target": "1",\n        "directed": false,\n        "label": "edge label",\n        "metadata": {\n          "user-defined": "values"\n        }\n      }\n    ]\n  }\n}\n\n```',
+                                    },
+                                ],
+                                files: [
+                                    {
+                                        _id: '5ed0352de3f4530680267daf',
+                                        id: 'network',
+                                        desc: '',
+                                        required: true,
+                                        filename: 'network.json.gz',
+                                    },
+                                ],
+                                readme: 'This datatype uses gzipped JSON structured in "v2 JSON graph format" (https://github.com/jsongraph/json-graph-specification) used by companies such as BioDati, ADSWorks, etc.\n\nHere is an example JSON structure\n\n```json\n{\n  "graph": {\n    "directed": false,\n    "type": "graph type",\n    "label": "graph label",\n    "metadata": {\n      "user-defined": "values"\n    },\n    "nodes": {\n      "0": {\n        "type": "node type",\n        "label": "node label(0)",\n        "metadata": {\n          "user-defined": "values"\n        }\n      },\n      "1": {\n        "type": "node type",\n        "label": "node label(1)",\n        "metadata": {\n          "user-defined": "values"\n        }\n      }\n    },\n    "edges": [\n      {\n        "source": "0",\n        "relation": "edge relationship",\n        "target": "1",\n        "directed": false,\n        "label": "edge label",\n        "metadata": {\n          "user-defined": "values"\n        }\n      }\n    ]\n  }\n}\n\n```\n\n# Notes\n\nAlthough JGF allow for multiple graphs object by storing an array of objects under "graph" key, we ask that we only store one graph for this json as not all Apps are designed to handle multiple graphs. On the other hand, all Apps that uses this datatype should check to make sure that the object under "graph" key is no an array.\n',
+                                create_date: '2020-05-28T22:03:25.508Z',
+                                __v: 28,
+                                validator: 'brainlife/validator-network',
+                                validator_branch: '',
+                                _datatype_tags: [
+                                    'EMD',
+                                    'SOE_mn',
+                                    'SOE_sd',
+                                    'SOE_th',
+                                    'bold',
+                                    'communities',
+                                    'count',
+                                    'denlen',
+                                    'density',
+                                    'fmriprep',
+                                    'identification',
+                                    'length',
+                                    'letter2backtask',
+                                    'measurements',
+                                    'network-preprocess',
+                                    'networkmatrices',
+                                    'null-model',
+                                    'preprocessed',
+                                    'rest',
+                                    'rmse_mn',
+                                    'rmse_sd',
+                                    'satellite',
+                                    'time series',
+                                    'volume',
+                                ],
+                                groupAnalysis: true,
+                            },
+                            datatype_tags_pass: 'network',
+                            files: null,
+                            desc: 'Resulting preprocessed networks.',
+                        },
+                    ],
+                    github_branch: '0.2',
+                    github: 'filipinascimento/bl-network-preprocess',
+                    name: 'Network Preprocess',
+                    avatar: 'https://raw.githubusercontent.com/filipinascimento/bl-network-preprocess/master/Media/Icon.png',
+                    user_id: '704',
+                    contributors: [
+                        {
+                            name: 'Filipi Nascimento Silva',
+                            email: 'filipinascimento@gmail.com',
+                            _id: '661b5c19c7cd89884d64dcc8',
+                        },
+                    ],
+                    create_date: '2020-03-22T04:33:20.362Z',
+                    desc: 'App to preprocess connectivity/similarity matrices (conmat) and generate a filtered version of the network, which can be directed or undirected, weighted or unweighted.',
+                    doi: '10.25663/brainlife.app.289',
+                    __v: 5809,
+                },
+            ],
+        },
+        {
+            _id: 'untitled',
+            name: 'Untitled',
+            description: '',
             apps: [],
         },
     ],

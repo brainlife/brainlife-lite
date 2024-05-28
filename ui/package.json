@@ -12,6 +12,7 @@
     "dependencies": {
         "@chakra-ui/icons": "^2.1.1",
         "@chakra-ui/react": "^2.8.2",
+        "@dagrejs/dagre": "^1.1.2",
         "@emotion/react": "^11.11.3",
         "@emotion/styled": "^11.11.0",
         "@fontsource/roboto": "^5.0.8",
@@ -26,6 +27,7 @@
         "react-apexcharts": "^1.4.1",
         "react-dom": "^18.2.0",
         "react-router-dom": "^6.21.2",
+        "reactflow": "^11.11.1",
         "sort-by": "^1.2.0"
     },
     "devDependencies": {

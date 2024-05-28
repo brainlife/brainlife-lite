@@ -8,7 +8,7 @@ function ProjectOverviewAccordionItemResourceUsageList({ resources }: { resource
         <Box display="flex" flexWrap="wrap">
             {resources.map((resource) => (
                 <Card
-                    bgColor="success"
+                    bgColor="primary.400"
                     key={resource._id}
                     m="1%"
                     width={{
@@ -18,7 +18,7 @@ function ProjectOverviewAccordionItemResourceUsageList({ resources }: { resource
                 >
                     <CardHeader p="3" pb="1">
                         <Box display="flex" justifyContent="space-between">
-                            <Heading as={Link} color="primary.800" size="sm">
+                            <Heading as={Link} color="white" size="sm">
                                 {resource.name}
                             </Heading>
                             <Box>

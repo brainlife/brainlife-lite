@@ -1,6 +1,6 @@
-import { Input, Box, Heading } from '@chakra-ui/react';
-import ProjectsPageListItem from './ProjectsPageListItem';
+import { Box, Heading, Input } from '@chakra-ui/react';
 import useGetProjects from '../../hooks/useGetProjects';
+import ProjectsPageListItem from './ProjectsPageListItem';
 
 function MyProjects() {
     const { data } = useGetProjects('mock-user-id');
@@ -11,7 +11,7 @@ function MyProjects() {
                 My Projects
             </Heading>
 
-            <Input my="3" py="6" placeholder="Search my projects" />
+            <Input mb="2" py="6" placeholder="Search my projects" />
 
             {data.map((project) => (
                 <ProjectsPageListItem key={project._id} {...project} />

@@ -1,6 +1,6 @@
 import { Box, Heading, Input } from '@chakra-ui/react';
-import ProjectsPageListItem from './ProjectsPageListItem';
 import useGetProjects from '../../hooks/useGetProjects';
+import ProjectsPageListItem from './ProjectsPageListItem';
 
 function PublicProjects() {
     const { data } = useGetProjects(undefined);
@@ -11,7 +11,7 @@ function PublicProjects() {
                 Public Projects
             </Heading>
 
-            <Input my="3" py="6" placeholder="Search all public projects" />
+            <Input mb="2" py="6" placeholder="Search all public projects" />
 
             {data.map((project) => (
                 <ProjectsPageListItem key={project._id} {...project} />

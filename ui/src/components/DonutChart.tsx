@@ -2,7 +2,7 @@ import { ApexOptions } from 'apexcharts';
 import { useEffect, useState } from 'react';
 import ReactApexChart from 'react-apexcharts';
 
-export interface IDonutChartSegement {
+export interface IDonutChartSegment {
     value: number;
     label: string;
     color: string; // hexcolor
@@ -19,7 +19,7 @@ function DonutChart({
     height = '120px',
     width = '120px',
 }: {
-    segments: IDonutChartSegement[];
+    segments: IDonutChartSegment[];
     height?: string;
     width?: string;
 }) {

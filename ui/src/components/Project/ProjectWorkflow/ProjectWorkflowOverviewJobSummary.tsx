@@ -1,6 +1,6 @@
 import { Box, Card, CardBody, FormControl, Heading, Select, Stack } from '@chakra-ui/react';
 import { useMemo, useState } from 'react';
-import { IDonutChartSegement } from '../../DonutChart';
+import { IDonutChartSegment } from '../../DonutChart';
 import PieChart from '../../PieChart';
 
 enum EPieViewOptions {
@@ -20,14 +20,15 @@ enum EPieJobStatusOptions {
     STOPPED = 'STOPPED',
 }
 
-function ProjectDataOverviewJobSummary({ stats }: { stats: any | undefined }) {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function ProjectWorkflowOverviewJobSummary({ stats }: { stats: any | undefined }) {
     const [viewOption, setViewOption] = useState(EPieViewOptions.ALL);
     const [viewOptionAssociatedItem, setViewOptionAssociatedItem] = useState<string>('');
     const [selectedJobStatusFilter, setSelectedJobStatusFilter] = useState(EPieJobStatusOptions.ALL);
     const [groupBy, setGroupBy] = useState(EPieViewOptions.ALL);
 
     const runProgress = useMemo(() => {
-        const statsAsList: IDonutChartSegement[] = [];
+        const statsAsList: IDonutChartSegment[] = [];
         if (!stats) return statsAsList;
         if (stats?.instances?.requested) {
             statsAsList.push({
@@ -76,7 +77,7 @@ function ProjectDataOverviewJobSummary({ stats }: { stats: any | undefined }) {
                     return `Filtering for ${selectedJobStatusFilter} jobs`;
                 }
             }
-            return 'Job Summary';
+            return 'Viewing all jobs';
         }
         if (viewOption === EPieViewOptions.SUBJECT) {
             return `Viewing Jobs for Subject ${viewOptionAssociatedItem ? `(${viewOptionAssociatedItem})` : ''}`;
@@ -114,7 +115,10 @@ function ProjectDataOverviewJobSummary({ stats }: { stats: any | undefined }) {
                         </Heading>
                     </Box>
                     <Box ml="50px" display="flex" alignItems="center">
-                        <Box>
+                        <Box height="165px">
+                            <Heading size="md" mb="5">
+                                Job summary
+                            </Heading>
                             <Stack direction="row">
                                 <FormControl>
                                     <Select
@@ -238,4 +242,4 @@ function ProjectDataOverviewJobSummary({ stats }: { stats: any | undefined }) {
     );
 }
 
-export default ProjectDataOverviewJobSummary;
+export default ProjectWorkflowOverviewJobSummary;
