@@ -1,25 +1,25 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
-import ProjectAnalysis from './components/Project/ProjectAnalyses/ProjectAnalysis';
-import ProjectOverview from './components/Project/ProjectOverview/ProjectOverview';
-import ProjectWorkflow from './components/Project/ProjectWorkflow/ProjectWorkflow';
-import ProjectWorkflowAutomation from './components/Project/ProjectWorkflow/ProjectWorkflowAutomation';
-import ProjectWorkflowAutomations from './components/Project/ProjectWorkflow/ProjectWorkflowAutomations';
-import ProjectWorkflowDatabase from './components/Project/ProjectWorkflow/ProjectWorkflowDatabase';
-import ProjectWorkflowJobStatuses from './components/Project/ProjectWorkflow/ProjectWorkflowJobStatuses';
-import ProjectWorkflowOverview from './components/Project/ProjectWorkflow/ProjectWorkflowOverview';
-import BaseProjectPublication from './components/Project/ProjectPublication/BaseProjectPublication';
-import ProjectSettings from './components/Project/ProjectSettings';
-import MyProjects from './components/ProjectsPage/MyProjects';
-import PublicProjects from './components/ProjectsPage/PublicProjects';
-import CreateProjectPage from './pages/CreateProjectPage';
-import ErrorPage from './pages/ErrorPage';
-import ProjectPage from './pages/ProjectPage';
-import ProjectsPage from './pages/ProjectsPage';
-import ProjectPublications from './components/Project/ProjectPublication/ProjectPublications';
-import ProjectPublication from './components/Project/ProjectPublication/ProjectPublication';
-import ProjectWorkflowAutomationsList from './components/Project/ProjectWorkflow/ProjectWorkflowAutomationsList';
-import ProjectPlayground from './components/Project/ProjectPlayground/ProjectPlayground';
+import ProjectAnalysis from './Project/ProjectAnalyses/ProjectAnalysis';
+import ProjectOverview from './Project/ProjectOverview/ProjectOverview';
+import ProjectWorkflow from './Project/ProjectWorkflow/ProjectWorkflow';
+import ProjectWorkflowAutomation from './Project/ProjectWorkflow/ProjectWorkflowAutomation';
+import ProjectWorkflowAutomations from './Project/ProjectWorkflow/ProjectWorkflowAutomations';
+import ProjectWorkflowDatabase from './Project/ProjectWorkflow/ProjectWorkflowDatabase';
+import ProjectWorkflowJobStatuses from './Project/ProjectWorkflow/ProjectWorkflowJobStatuses';
+import ProjectWorkflowOverview from './Project/ProjectWorkflow/ProjectWorkflowOverview';
+import BaseProjectPublication from './Project/ProjectPublication/BaseProjectPublication';
+import ProjectSettings from './Project/ProjectSettings';
+import CreateProjectPage from './CreateProject/CreateProjectPage';
+import ProjectPage from './Project/ProjectPage';
+import ProjectsPage from './Projects/ProjectsPage';
+import ProjectPublications from './Project/ProjectPublication/ProjectPublications';
+import ProjectPublication from './Project/ProjectPublication/ProjectPublication';
+import ProjectWorkflowAutomationsList from './Project/ProjectWorkflow/ProjectWorkflowAutomationsList';
+import ProjectPlayground from './Project/ProjectPlayground/ProjectPlayground';
 import { Box } from '@chakra-ui/react';
+import MyProjects from './Projects/MyProjects';
+import PublicProjects from './Projects/PublicProjects';
+import ErrorPage from './ErrorPage';
 
 function AppRoutes() {
     return (
