@@ -17,12 +17,12 @@ import {
 import { EditIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import useGetProject from '../../hooks/useGetProject';
 import TooltipAvatar from '../../components/TooltipAvatar';
 import ProjectOverviewAccordionItemParticipantInfo from './ProjectOverviewAccordionItemParticipantInfo';
 import ProjectOverviewAccordionItemReadMe from './ProjectOverviewAccordionItemReadMe';
 import ProjectOverviewAccordionItemRelatedArticles from './ProjectOverviewAccordionItemRelatedArticles';
 import ProjectOverviewAccordionItemResourceUsage from './ProjectOverviewAccordionItemResourceUsage';
+import useGetProjectById from '../../hooks/useGetProjectById';
 
 enum ETab {
     APP_RESOURCE_USAGE = 'APP_RESOURCE_USAGE',
@@ -32,11 +32,11 @@ enum ETab {
     COMMENTS = 'COMMENTS',
 }
 
-let debounce: number;
+let debounce: NodeJS.Timeout;
 
 function ProjectOverview() {
     const { projectId } = useParams<{ projectId: string }>();
-    const { data } = useGetProject(projectId || '');
+    const { data } = useGetProjectById(projectId);
     const [currTabIndex, setCurrTabIndex] = useState(0);
 
     const resourceUsageAccordionRef = useRef<HTMLDivElement>(null);

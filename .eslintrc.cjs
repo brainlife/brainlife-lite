@@ -7,6 +7,6 @@ module.exports = {
     plugins: ['react-refresh'],
     rules: {
         'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
-        indent: ['error', 4],
+        indent: ['error', 4, { SwitchCase: 1 }],
     },
 };

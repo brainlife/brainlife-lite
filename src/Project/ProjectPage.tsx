@@ -2,9 +2,28 @@ import { Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, Button, Text } from '@
 import { Link, useParams } from 'react-router-dom';
 import AppRoutesStyles from '../AppRoutes.styles';
 import ProjectTabs from './ProjectTabs';
+import useGetProjectById from '../hooks/useGetProjectById';
+import ProjectTabsLoadingSkeleton from './ProjectTabsLoadingSkeleton';
 
 function ProjectPage() {
     const { projectId } = useParams<{ projectId: string }>();
+    const { data, isLoading, isError } = useGetProjectById(projectId);
+
+    if (isLoading) {
+        return (
+            <Box margin={AppRoutesStyles.margin}>
+                <ProjectTabsLoadingSkeleton />
+            </Box>
+        );
+    }
+
+    if (isError) {
+        return (
+            <Box>
+                <Text color="error">There was an error. Please refresh the page.</Text>
+            </Box>
+        );
+    }
 
     return (
         <Box margin={AppRoutesStyles.margin}>
@@ -29,6 +48,7 @@ function ProjectPage() {
                     Open playground
                 </Button>
             </Box>
+
             <ProjectTabs />
         </Box>
     );

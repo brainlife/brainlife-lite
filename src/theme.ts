@@ -105,7 +105,7 @@ const theme = extendTheme({
         },
         colors: {
             error: {
-                default: 'red.500',
+                default: 'red.300',
                 // TODO _dark: ""
                 // TODO _light: ""
             },

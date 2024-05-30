@@ -4,14 +4,46 @@ import { useMemo } from 'react';
 import { Link, Outlet, matchPath, useLocation } from 'react-router-dom';
 import './ProjectTabs.styles.css';
 
+export const PROJECT_TABS = [
+    {
+        name: 'Project',
+        link: '',
+        icon: <NotepadText style={{ marginRight: '5px' }} />,
+        description: 'summary and details',
+        matchPath: '/projects/:projectId',
+    },
+    {
+        name: 'Workflow',
+        link: 'workflow',
+        icon: <BrainCircuit style={{ marginRight: '5px' }} />,
+        description: 'data, automations, jobs',
+        matchPath: '/projects/:projectId/workflow/*',
+    },
+    {
+        name: 'Analysis',
+        link: 'analysis',
+        icon: <BarChart3 style={{ marginRight: '5px' }} />,
+        description: 'jupyter notebooks for analyzing data',
+        matchPath: '/projects/:projectId/analysis',
+    },
+    {
+        name: 'Publication',
+        link: 'publications',
+        icon: <BookOpenText style={{ marginRight: '5px' }} />,
+        description: 'share results',
+        matchPath: '/projects/:projectId/publications/*',
+    },
+];
+
 function ProjectTags() {
     const { pathname } = useLocation();
     const currentIndex = useMemo(() => {
-        if (matchPath('/projects/:projectId', pathname)) return 0;
-        if (matchPath('/projects/:projectId/workflow/*', pathname)) return 1;
-        if (matchPath('/projects/:projectId/analysis', pathname)) return 2;
-        if (matchPath('/projects/:projectId/publications/*', pathname)) return 3;
-        if (matchPath('/projects/:projectId/settings', pathname)) return 4;
+        let index = 0;
+        for (const tab of PROJECT_TABS) {
+            if (matchPath(tab.matchPath, pathname)) return index;
+            index++;
+        }
+
         return -1;
     }, [pathname]);
 
@@ -26,46 +58,18 @@ function ProjectTags() {
                 colorScheme="primary"
             >
                 <TabList>
-                    <Tab as={Link} to="">
-                        <Box display="flex" flexDirection="column" alignItems="start">
-                            <Heading display="flex" alignItems="center" size="sm">
-                                <NotepadText style={{ marginRight: '5px' }} /> Project
-                            </Heading>
-                            <Text color="muted" fontSize="12px">
-                                summary and details
-                            </Text>
-                        </Box>
-                    </Tab>
-                    <Tab as={Link} to="workflow">
-                        <Box display="flex" flexDirection="column" alignItems="start">
-                            <Heading display="flex" alignItems="center" size="sm">
-                                <BrainCircuit style={{ marginRight: '5px' }} /> Workflow
-                            </Heading>
-                            <Text color="muted" fontSize="12px">
-                                data, automations, jobs
-                            </Text>
-                        </Box>
-                    </Tab>
-                    <Tab as={Link} to="analysis">
-                        <Box display="flex" flexDirection="column" alignItems="start">
-                            <Heading display="flex" alignItems="center" size="sm">
-                                <BarChart3 style={{ marginRight: '5px' }} /> Analysis
-                            </Heading>
-                            <Text textAlign="left" color="muted" fontSize="12px">
-                                jupyter notebooks for analyzing data
-                            </Text>
-                        </Box>
-                    </Tab>
-                    <Tab as={Link} to="publications">
-                        <Box display="flex" flexDirection="column" alignItems="start">
-                            <Heading display="flex" alignItems="center" size="sm">
-                                <BookOpenText style={{ marginRight: '5px' }} /> Publication
-                            </Heading>
-                            <Text color="muted" fontSize="12px">
-                                share results
-                            </Text>
-                        </Box>
-                    </Tab>
+                    {PROJECT_TABS.map((tab) => (
+                        <Tab key={tab.name} as={Link} to={tab.link}>
+                            <Box display="flex" flexDirection="column" alignItems="start">
+                                <Heading display="flex" alignItems="center" size="sm">
+                                    {tab.icon} {tab.name}
+                                </Heading>
+                                <Text color="muted" fontSize="12px">
+                                    {tab.description}
+                                </Text>
+                            </Box>
+                        </Tab>
+                    ))}
                 </TabList>
             </Tabs>
 
