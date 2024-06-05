@@ -20,7 +20,7 @@ function useGetUserProjects() {
         queryFn: () => {
             return axiosInstance.get(`${import.meta.env.VITE_WAREHOUSE_URL}project`, {
                 params: {
-                    find: JSON.stringify({ user_id: payload?.sub?.toString() }),
+                    find: JSON.stringify({ user_id: payload?.sub?.toString(), removed: false }),
                     limit: 0,
                 },
             });

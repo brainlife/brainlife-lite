@@ -1,3 +1,5 @@
+import { IApp, ITask } from './App.model';
+
 export interface IDatatypeDetail {
     _id: string;
     type: {
@@ -18,6 +20,15 @@ export interface IInstance {
     stopped: number;
 }
 
+export interface IResource {
+    resource_id?: string;
+    name?: string;
+    services?: string[];
+    count?: number;
+    total_walltime?: number;
+    _id?: string;
+}
+
 export interface IProject {
     _id: string;
     __v?: number;
@@ -25,19 +36,36 @@ export interface IProject {
     user_id: string;
     update_date?: string;
     removed?: boolean;
-    relatedPapers?: any[];
+    relatedPapers?: {
+        abstract?: string;
+        authors?: {
+            institution?: string;
+            name?: string;
+        }[];
+        citationCount?: number;
+        doi?: string;
+        fields: string[];
+        publicationDate?: string;
+        title?: string;
+        venue?: string;
+        _id?: string;
+    }[];
     publishParticipantsInfo?: boolean;
     noPublicResource?: boolean;
     listed?: boolean;
     limitResource?: boolean;
     importedDLDatasets?: any[];
-    agreements?: any[];
+    agreements?: {
+        agreement?: string;
+        _id: string;
+    }[];
     admins: string[];
     members: string[];
     guests: string[];
     access: string;
     name: string;
     desc: string;
+    readme?: string;
     create_date: string;
     group_id: number;
     avatar?: string;
@@ -50,5 +78,34 @@ export interface IProject {
             datatypes_detail?: IDatatypeDetail[];
             datatypes?: string[];
         };
+        resources?: IResource[];
+        apps: { count: number; app: IApp; task: ITask }[];
+        rules?: {
+            active?: number;
+            inactive?: number;
+        };
+        publications?: number;
+        groupanalysis?: {
+            sessions: any[];
+        };
+        comments?: number;
+    };
+    pipelines?: {
+        type?: string;
+        name?: string;
+        open?: boolean;
+        color?: string;
+        items?: {
+            type?: string;
+            name?: string;
+            items?: {
+                type?: string;
+                ruleId?: string;
+                id: string;
+            }[];
+            open?: boolean;
+            color?: string;
+            id?: string;
+        }[];
     };
 }

@@ -45,7 +45,7 @@ function CreateProjectPage() {
         toast({
             title: 'Project created',
             isClosable: true,
-            position: 'bottom-right',
+            position: 'top-right',
             status: 'success',
         });
     };

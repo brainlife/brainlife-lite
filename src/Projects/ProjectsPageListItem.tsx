@@ -79,9 +79,6 @@ function ProjectsPageListItem(project: IProject) {
                         <Avatar mb="2px" ml="2px" position="absolute" w="30px" h="30px" src={avatar} />
                     </Box>
                     <Box flexGrow={1} display="flex" justifyContent="center" flexDirection="column">
-                        <Box>
-                            <Badge>Owner: {user_id}</Badge>
-                        </Box>
                         <Heading color="primary" size="md" mb="1" display="flex" alignItems="center">
                             {isPrivate ? <LockKeyhole color="orange" style={{ marginRight: '6px' }} /> : <></>}
                             {name}
@@ -97,6 +94,9 @@ function ProjectsPageListItem(project: IProject) {
                                 <BrainCog style={{ marginRight: '4px' }} /> {stats?.datasets?.count || 0} data objects
                                 {prettyFileSize}
                             </Text>
+                        </Box>
+                        <Box mt="1">
+                            <Badge>Owner: {user_id}</Badge>
                         </Box>
                     </Box>
                 </Box>

@@ -1,79 +1,49 @@
-import {
-    AccordionItem,
-    AccordionButton,
-    AccordionIcon,
-    AccordionPanel,
-    Box,
-    Heading,
-    Text,
-    TableContainer,
-    Table,
-    Thead,
-    Tr,
-    Th,
-    Tbody,
-    Td,
-} from '@chakra-ui/react';
+import { AccordionButton, AccordionIcon, AccordionItem, AccordionPanel, Box, Heading, Text } from '@chakra-ui/react';
+import { forwardRef, useMemo } from 'react';
+import { useParams } from 'react-router-dom';
+import useGetParticipantsByProjectId from '../../hooks/useGetParticipantsByProjectId';
 import './ProjectOverview.styles.css';
-import { forwardRef } from 'react';
+import ProjectOverviewAccordionItemParticipantInfoTable from './ProjectOverviewAccordionItemParticipantInfoTable';
+import Guard from '../../components/Guard';
+import useGetProjectById from '../../hooks/useGetProjectById';
 
 const ProjectOverviewAccordionItemParticipantInfo = forwardRef(function ProjectOverviewAccordionItemParticipantInfo(
     props,
     ref: React.ForwardedRef<HTMLDivElement>
 ) {
+    const { projectId } = useParams<{ projectId: string }>();
+    const { data: projectData } = useGetProjectById(projectId);
+
+    // TODO: implement if !isAdmin || !isMember then prevent access
+    const { data } = useGetParticipantsByProjectId(projectId, projectData.);
+
+    // const isAllowed = projectData.
+
+    const subjects = useMemo(() => {
+        if (!data?.subjects) return [];
+        return data?.subjects;
+    }, [data?.subjects]);
+
     return (
         <AccordionItem ref={ref}>
             <AccordionButton className="accordion-button">
-                <Box flexGrow={1}>
-                    <Heading size="md" color="primary" py={4} textAlign="left">
-                        Participant Info (3)
+                <Box flexGrow={1} py="2">
+                    <Heading size="md" color="primary" textAlign="left" mb="1">
+                        Participant Info {data?.subjects && `(${data?.subjects?.length})`}
                     </Heading>
+                    <Text fontSize="sm" color={subjects.length > 0 ? 'muted' : 'warning'} textAlign="left">
+                        {subjects.length > 0
+                            ? 'This section provides information for each subject and can be used for group analysis.'
+                            : 'No participant data'}
+                    </Text>
                 </Box>
                 <AccordionIcon />
             </AccordionButton>
             <AccordionPanel pb={4}>
                 <Box mb={4}>
-                    <Text fontSize="sm" color="muted" mb="2">
-                        This section provides information for each subject and can be used for group analysis.
-                    </Text>
-                    <Box>
-                        <TableContainer>
-                            <Table variant="striped" size="sm">
-                                <Thead>
-                                    <Tr>
-                                        <Th>Subject</Th>
-                                        <Th>Gender</Th>
-                                        <Th>Handedness</Th>
-                                        <Th>Age</Th>
-                                        <Th>Sex</Th>
-                                    </Tr>
-                                </Thead>
-                                <Tbody>
-                                    <Tr>
-                                        <Td>01</Td>
-                                        <Td></Td>
-                                        <Td></Td>
-                                        <Td>12</Td>
-                                        <Td>F</Td>
-                                    </Tr>
-                                    <Tr>
-                                        <Td>03</Td>
-                                        <Td></Td>
-                                        <Td></Td>
-                                        <Td>25</Td>
-                                        <Td>F</Td>
-                                    </Tr>
-                                    <Tr>
-                                        <Td>02</Td>
-                                        <Td></Td>
-                                        <Td></Td>
-                                        <Td>34</Td>
-                                        <Td>M</Td>
-                                    </Tr>
-                                </Tbody>
-                            </Table>
-                        </TableContainer>
-                    </Box>
+                    <Guard renderInstead={<>hello</>} isAllowed={false}>
+                        <ProjectOverviewAccordionItemParticipantInfoTable participants={data?.subjects} />
+                    </Guard>
                 </Box>
             </AccordionPanel>
         </AccordionItem>

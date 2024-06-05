@@ -1,8 +1,8 @@
 import { Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, Button, Text } from '@chakra-ui/react';
 import { Link, useParams } from 'react-router-dom';
 import AppRoutesStyles from '../AppRoutes.styles';
-import ProjectTabs from './ProjectTabs';
 import useGetProjectById from '../hooks/useGetProjectById';
+import ProjectTabs from './ProjectTabs';
 import ProjectTabsLoadingSkeleton from './ProjectTabsLoadingSkeleton';
 
 function ProjectPage() {
@@ -19,7 +19,7 @@ function ProjectPage() {
 
     if (isError) {
         return (
-            <Box>
+            <Box margin={AppRoutesStyles.margin}>
                 <Text color="error">There was an error. Please refresh the page.</Text>
             </Box>
         );
@@ -35,7 +35,7 @@ function ProjectPage() {
                         </BreadcrumbLink>
                     </BreadcrumbItem>
                     <BreadcrumbItem>
-                        <Text color="orange">My Project</Text>
+                        <Text color="secondary">{data?.name}</Text>
                     </BreadcrumbItem>
                 </Breadcrumb>
                 <Button

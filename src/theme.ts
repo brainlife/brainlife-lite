@@ -109,6 +109,11 @@ const theme = extendTheme({
                 // TODO _dark: ""
                 // TODO _light: ""
             },
+            errorContrast: {
+                default: 'whitesmoke',
+                _dark: 'whitesmoke',
+                _light: 'whitesmoke',
+            },
             warning: {
                 default: 'yellow.500',
                 // TODO _dark: ""
