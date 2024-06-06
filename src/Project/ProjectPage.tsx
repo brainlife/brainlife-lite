@@ -4,12 +4,20 @@ import AppRoutesStyles from '../AppRoutes.styles';
 import useGetProjectById from '../hooks/useGetProjectById';
 import ProjectTabs from './ProjectTabs';
 import ProjectTabsLoadingSkeleton from './ProjectTabsLoadingSkeleton';
+import useProjectPrivileges from '../hooks/useProjectPrivileges';
+import useGetParticipantsByProjectId from '../hooks/useGetParticipantsByProjectId';
 
 function ProjectPage() {
     const { projectId } = useParams<{ projectId: string }>();
-    const { data, isLoading, isError } = useGetProjectById(projectId);
+    const { data, isLoading: projectIsLoading, isError } = useGetProjectById(projectId);
 
-    if (isLoading) {
+    const { isAdmin, isLoading: projectPrivilegesIsLoading, isMember } = useProjectPrivileges(projectId);
+    const canAccess = !projectIsLoading && (isAdmin || isMember);
+    // preload this so that when we access the project page, we can detect if the accordion should be default open or not
+    // if canAccess = false, then isLoading will be false
+    const { isLoading: participantsIsLoading } = useGetParticipantsByProjectId(projectId, canAccess);
+
+    if (projectIsLoading || projectPrivilegesIsLoading || participantsIsLoading) {
         return (
             <Box margin={AppRoutesStyles.margin}>
                 <ProjectTabsLoadingSkeleton />

@@ -1,9 +1,7 @@
-import { Tabs, TabList, Tab, Box, Heading, Text, Skeleton } from '@chakra-ui/react';
-import TooltipAvatar from '../../components/TooltipAvatar';
+import { Box, Heading, Skeleton, Tab, TabList, Tabs, Text } from '@chakra-ui/react';
 import { useParams } from 'react-router-dom';
 import useGetProjectById from '../../hooks/useGetProjectById';
-import { useMemo } from 'react';
-import ProjectOverviewSidePanelUser from './ProjectOverviewSidePanelUsers';
+import AvatarProfileProjectUser from '../../components/AvatarProfileProjectUser';
 
 export enum ETab {
     APP_RESOURCE_USAGE = 'APP_RESOURCE_USAGE',
@@ -78,16 +76,6 @@ function ProjectOverviewSidePanel({
                                 Related Articles
                             </Heading>
                         </Tab>
-                        <Tab
-                            onClick={() => onScrollTo(ETab.COMMENTS)}
-                            display="flex"
-                            justifyContent="flex-start"
-                            py={4}
-                        >
-                            <Heading size="sm" textAlign="start">
-                                Comments
-                            </Heading>
-                        </Tab>
                     </TabList>
                 </Tabs>
                 <Box my={5}>
@@ -102,7 +90,7 @@ function ProjectOverviewSidePanel({
                                 </Text>
                             )}
                             {(data?.admins || []).map((adminId) => (
-                                <ProjectOverviewSidePanelUser key={adminId} userId={adminId} />
+                                <AvatarProfileProjectUser key={adminId} userId={adminId} />
                             ))}
                         </Box>
                     </Box>
@@ -117,7 +105,7 @@ function ProjectOverviewSidePanel({
                                 </Text>
                             )}
                             {(data?.members || []).map((memberId) => (
-                                <ProjectOverviewSidePanelUser key={memberId} userId={memberId} />
+                                <AvatarProfileProjectUser key={memberId} userId={memberId} />
                             ))}
                         </Box>
                     </Box>
@@ -132,7 +120,7 @@ function ProjectOverviewSidePanel({
                                 </Text>
                             )}
                             {(data?.guests || []).map((guestId) => (
-                                <ProjectOverviewSidePanelUser key={guestId} userId={guestId} />
+                                <AvatarProfileProjectUser key={guestId} userId={guestId} />
                             ))}
                         </Box>
                     </Box>

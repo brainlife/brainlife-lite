@@ -1,23 +1,20 @@
 import { AccordionButton, AccordionIcon, AccordionItem, AccordionPanel, Box, Heading, Text } from '@chakra-ui/react';
 import { forwardRef, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
+import Guard from '../../components/Guard';
 import useGetParticipantsByProjectId from '../../hooks/useGetParticipantsByProjectId';
+import useProjectPrivileges from '../../hooks/useProjectPrivileges';
 import './ProjectOverview.styles.css';
 import ProjectOverviewAccordionItemParticipantInfoTable from './ProjectOverviewAccordionItemParticipantInfoTable';
-import Guard from '../../components/Guard';
-import useGetProjectById from '../../hooks/useGetProjectById';
 
 const ProjectOverviewAccordionItemParticipantInfo = forwardRef(function ProjectOverviewAccordionItemParticipantInfo(
     props,
     ref: React.ForwardedRef<HTMLDivElement>
 ) {
     const { projectId } = useParams<{ projectId: string }>();
-    const { data: projectData } = useGetProjectById(projectId);
-
-    // TODO: implement if !isAdmin || !isMember then prevent access
-    const { data } = useGetParticipantsByProjectId(projectId, projectData.);
-
-    // const isAllowed = projectData.
+    const { isAdmin, isLoading, isMember } = useProjectPrivileges(projectId);
+    const canAccess = !isLoading && (isAdmin || isMember);
+    const { data } = useGetParticipantsByProjectId(projectId, canAccess);
 
     const subjects = useMemo(() => {
         if (!data?.subjects) return [];
@@ -31,17 +28,28 @@ const ProjectOverviewAccordionItemParticipantInfo = forwardRef(function ProjectO
                     <Heading size="md" color="primary" textAlign="left" mb="1">
                         Participant Info {data?.subjects && `(${data?.subjects?.length})`}
                     </Heading>
-                    <Text fontSize="sm" color={subjects.length > 0 ? 'muted' : 'warning'} textAlign="left">
-                        {subjects.length > 0
-                            ? 'This section provides information for each subject and can be used for group analysis.'
-                            : 'No participant data'}
-                    </Text>
+                    {canAccess ? (
+                        <Text fontSize="sm" color={subjects.length > 0 ? 'muted' : 'warning'} textAlign="left">
+                            {subjects.length > 0
+                                ? 'This section provides information for each subject and can be used for group analysis.'
+                                : 'No participant data has been added yet'}
+                        </Text>
+                    ) : (
+                        <></>
+                    )}
                 </Box>
                 <AccordionIcon />
             </AccordionButton>
-            <AccordionPanel pb={4}>
+            <AccordionPanel pb={4} mt="4">
                 <Box mb={4}>
-                    <Guard renderInstead={<>hello</>} isAllowed={false}>
+                    <Guard
+                        renderInstead={
+                            <Text fontSize="sm" color="error">
+                                Please contact one of the admins of this project to gain access.
+                            </Text>
+                        }
+                        isAllowed={canAccess}
+                    >
                         <ProjectOverviewAccordionItemParticipantInfoTable participants={data?.subjects} />
                     </Guard>
                 </Box>

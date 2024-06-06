@@ -1,9 +1,8 @@
-import { Avatar, Box, Heading, IconButton, Skeleton, Text, Tooltip } from '@chakra-ui/react';
-import { CopyIcon } from 'lucide-react';
+import { Avatar, Box, Heading, Skeleton, Text } from '@chakra-ui/react';
 import { useParams } from 'react-router-dom';
+import CopyButton from '../../components/CopyButton';
 import useGetProjectById from '../../hooks/useGetProjectById';
 import useGetResourcesByIds from '../../hooks/useGetResourcesByIds';
-import CopyButton from '../../components/CopyButton';
 
 function ProjectOverviewAccordionItemResourceUsageApps() {
     const { projectId } = useParams<{ projectId: string }>();
@@ -33,8 +32,6 @@ function ProjectOverviewAccordionItemResourceUsageApps() {
             </Text>
         );
     }
-
-    console.log({ resourceData });
 
     return (
         <Box>

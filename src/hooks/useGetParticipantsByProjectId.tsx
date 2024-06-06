@@ -26,7 +26,7 @@ function useGetParticipantsByProjectId(projectId: string | undefined, enabled: b
             return axiosInstance.get(`${import.meta.env.VITE_WAREHOUSE_URL}participant/${projectId}`);
         },
         select: (data) => data.data,
-        enabled: !!projectId || enabled,
+        enabled: !!projectId && enabled,
     });
 }
 

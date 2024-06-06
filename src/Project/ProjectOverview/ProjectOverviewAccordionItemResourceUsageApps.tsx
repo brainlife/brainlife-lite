@@ -28,7 +28,7 @@ function ProjectOverviewAccordionItemResourceUsageApps() {
             </Heading>
             <Box maxH={`${70 * 5}px`} overflowY="auto">
                 {appsUsedToGenerateData.map(({ app }) => (
-                    <Box key={app._id} display="flex" my={3} alignItems="center">
+                    <Box key={app._id} display="flex" my={3} alignItems="center" justifyContent="space-between">
                         <Avatar mr="4" size="sm" src={app.avatar} />
                         <Box flexGrow={1}>
                             <Heading size="sm" color="secondary">
@@ -37,7 +37,7 @@ function ProjectOverviewAccordionItemResourceUsageApps() {
                             <Citation doi={app?.doi} />
                         </Box>
                         {/* this width is needed to stop overflow */}
-                        <Box w="40px">
+                        <Box w="40px" minW="40px">
                             <CitationCopyButton doi={app?.doi} />
                         </Box>
                     </Box>

@@ -48,7 +48,7 @@ const ProjectOverviewAccordionItemRelatedArticles = forwardRef(function ProjectO
             <AccordionPanel pb={4}>
                 <Box>
                     {relatedArticles.length === 0 && (
-                        <Text fontSize="sm" color="warning" textAlign="left">
+                        <Text fontSize="sm" color="warning" textAlign="left" mt="4">
                             No related articles
                         </Text>
                     )}

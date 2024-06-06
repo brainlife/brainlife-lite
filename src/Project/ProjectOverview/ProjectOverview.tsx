@@ -1,8 +1,9 @@
-import { Accordion, Avatar, Badge, Box, Button, Heading, Text, Textarea } from '@chakra-ui/react';
+import { Accordion, Avatar, Badge, Box, Button, Heading, Text } from '@chakra-ui/react';
 import { EditIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import useGetProjectById from '../../hooks/useGetProjectById';
+import useProjectPrivileges from '../../hooks/useProjectPrivileges';
 import ProjectOverviewAccordionItemParticipantInfo from './ProjectOverviewAccordionItemParticipantInfo';
 import ProjectOverviewAccordionItemReadMe from './ProjectOverviewAccordionItemReadMe';
 import ProjectOverviewAccordionItemRelatedArticles from './ProjectOverviewAccordionItemRelatedArticles';
@@ -16,11 +17,13 @@ function ProjectOverview() {
     const { data: projectData } = useGetProjectById(projectId);
     const [currTabIndex, setCurrTabIndex] = useState(0);
 
+    const { isAdmin, isLoading, isMember } = useProjectPrivileges(projectId);
+    const canAccess = !isLoading && (isAdmin || isMember);
+
     const resourceUsageAccordionRef = useRef<HTMLDivElement>(null);
     const participantInfoAccordionRef = useRef<HTMLDivElement>(null);
     const readMeAccordionRef = useRef<HTMLDivElement>(null);
     const relatedArticlesAccordionRef = useRef<HTMLDivElement>(null);
-    const commentsAccordionRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         const onScroll = () => {
@@ -30,8 +33,7 @@ function ProjectOverview() {
                     !resourceUsageAccordionRef.current ||
                     !participantInfoAccordionRef.current ||
                     !readMeAccordionRef.current ||
-                    !relatedArticlesAccordionRef.current ||
-                    !commentsAccordionRef.current
+                    !relatedArticlesAccordionRef.current
                 ) {
                     return;
                 }
@@ -85,12 +87,6 @@ function ProjectOverview() {
                     behavior: 'smooth',
                 });
                 break;
-            case ETab.COMMENTS:
-                if (!commentsAccordionRef.current) return;
-                commentsAccordionRef.current.scrollIntoView({
-                    behavior: 'smooth',
-                });
-                break;
             default:
                 break;
         }
@@ -103,15 +99,17 @@ function ProjectOverview() {
             defaultIndex.push(0);
         }
         defaultIndex.push(1); // always expand resource usage
-        defaultIndex.push(2); // always expand participant info
+        if (canAccess) {
+            defaultIndex.push(2); // always expand participant info
+        }
         if (projectData?.relatedPapers?.length && projectData.relatedPapers.length > 0) {
             defaultIndex.push(3);
         }
         return defaultIndex;
-    }, [projectData]);
+    }, [projectData, canAccess]);
 
     return (
-        <Box>
+        <Box mb={20}>
             <Box my={6} mb={8} display="flex">
                 <Box mr="8" display="flex" alignItems="center">
                     <Avatar src={projectData?.avatar} />
@@ -174,15 +172,6 @@ function ProjectOverview() {
                     </Accordion>
                 </Box>
                 <ProjectOverviewSidePanel currTabIndex={currTabIndex} onScrollTo={handleScrollTo} />
-            </Box>
-
-            <Box my={10}>
-                <Heading ref={commentsAccordionRef} size="md" my="4" textAlign="left">
-                    Comments
-                </Heading>
-                <Box>
-                    <Textarea placeholder="leave a comment" />
-                </Box>
             </Box>
         </Box>
     );
