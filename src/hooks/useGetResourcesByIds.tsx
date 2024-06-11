@@ -12,7 +12,7 @@ function useGetResourcesByIds(resourceIds: string[] | undefined) {
     >({
         queryKey: ['resources', ...(resourceIds || [])],
         queryFn: () => {
-            return axiosInstance.get(`${import.meta.env.VITE_AMARETTI_URL}resource`, {
+            return axiosInstance.get(`${import.meta.env.VITE_AMARETTI_API_URL}resource`, {
                 params: {
                     find: JSON.stringify({ _id: { $in: resourceIds } }),
                     select: 'name config.desc citation',

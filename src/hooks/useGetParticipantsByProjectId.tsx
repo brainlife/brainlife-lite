@@ -23,7 +23,7 @@ function useGetParticipantsByProjectId(projectId: string | undefined, enabled: b
     return useQuery<AxiosResponse<IParticipants>, AxiosError, IParticipants, [string, string | undefined]>({
         queryKey: ['participants', projectId],
         queryFn: () => {
-            return axiosInstance.get(`${import.meta.env.VITE_WAREHOUSE_URL}participant/${projectId}`);
+            return axiosInstance.get(`${import.meta.env.VITE_WAREHOUSE_API_URL}participant/${projectId}`);
         },
         select: (data) => data.data,
         enabled: !!projectId && enabled,

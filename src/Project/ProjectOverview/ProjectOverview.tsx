@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import useGetProjectById from '../../hooks/useGetProjectById';
 import useProjectPrivileges from '../../hooks/useProjectPrivileges';
-import ProjectOverviewAccordionItemParticipantInfo from './ProjectOverviewAccordionItemParticipantInfo';
 import ProjectOverviewAccordionItemReadMe from './ProjectOverviewAccordionItemReadMe';
 import ProjectOverviewAccordionItemRelatedArticles from './ProjectOverviewAccordionItemRelatedArticles';
 import ProjectOverviewAccordionItemResourceUsage from './ProjectOverviewAccordionItemResourceUsage';
@@ -21,7 +20,6 @@ function ProjectOverview() {
     const canAccess = !isLoading && (isAdmin || isMember);
 
     const resourceUsageAccordionRef = useRef<HTMLDivElement>(null);
-    const participantInfoAccordionRef = useRef<HTMLDivElement>(null);
     const readMeAccordionRef = useRef<HTMLDivElement>(null);
     const relatedArticlesAccordionRef = useRef<HTMLDivElement>(null);
 
@@ -31,7 +29,6 @@ function ProjectOverview() {
             debounce = setTimeout(() => {
                 if (
                     !resourceUsageAccordionRef.current ||
-                    !participantInfoAccordionRef.current ||
                     !readMeAccordionRef.current ||
                     !relatedArticlesAccordionRef.current
                 ) {
@@ -39,9 +36,6 @@ function ProjectOverview() {
                 }
                 const fromTop = window.scrollY + 20; // add 20 so that we pass the offsetTop
                 if (relatedArticlesAccordionRef.current.offsetTop < fromTop) {
-                    setCurrTabIndex(3);
-                    return;
-                } else if (participantInfoAccordionRef.current.offsetTop < fromTop) {
                     setCurrTabIndex(2);
                     return;
                 } else if (resourceUsageAccordionRef.current.offsetTop < fromTop) {
@@ -66,12 +60,6 @@ function ProjectOverview() {
             case ETab.APP_RESOURCE_USAGE:
                 if (!resourceUsageAccordionRef.current) return;
                 resourceUsageAccordionRef.current.scrollIntoView({
-                    behavior: 'smooth',
-                });
-                break;
-            case ETab.PARTICIPANT_INFO:
-                if (!participantInfoAccordionRef.current) return;
-                participantInfoAccordionRef.current.scrollIntoView({
                     behavior: 'smooth',
                 });
                 break;
@@ -167,7 +155,6 @@ function ProjectOverview() {
                             projectGroupId={projectData?.group_id}
                             ref={resourceUsageAccordionRef}
                         />
-                        <ProjectOverviewAccordionItemParticipantInfo ref={participantInfoAccordionRef} />
                         <ProjectOverviewAccordionItemRelatedArticles ref={relatedArticlesAccordionRef} />
                     </Accordion>
                 </Box>

@@ -31,7 +31,7 @@
 
     p {
         font-size: var(--chakra-fontSizes-md);
-        margin: 0.6rem 0;
+        margin: 0.5rem 0;
     }
 
     a {
@@ -40,5 +40,13 @@
 
     li {
         margin-left: 2rem;
+    }
+
+    code {
+        background-color: #f6f8fa;
+        display: block;
+        padding: 14px;
+        font-size: var(--chakra-fontSizes-sm);
+        border-radius: var(--chakra-radii-md);
     }
 }

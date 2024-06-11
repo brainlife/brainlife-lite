@@ -11,7 +11,6 @@ const queryClient = new QueryClient();
 
 const JWT = localStorage.getItem('jwt');
 setJWTInAxios(JWT || undefined);
-console.log('hello');
 
 function App() {
     return (

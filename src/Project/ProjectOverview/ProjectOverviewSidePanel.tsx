@@ -5,7 +5,6 @@ import AvatarProfileProjectUser from '../../components/AvatarProfileProjectUser'
 
 export enum ETab {
     APP_RESOURCE_USAGE = 'APP_RESOURCE_USAGE',
-    PARTICIPANT_INFO = 'PARTICIPANT_INFO',
     READ_ME = 'READ_ME',
     RELATED_ARTICLES = 'RELATED_ARTICLES',
     COMMENTS = 'COMMENTS',
@@ -24,7 +23,6 @@ function ProjectOverviewSidePanel({
     if (isLoading) {
         return (
             <Box w="238px" minW="240px" ml={4}>
-                <Skeleton h="40px" mb="2" />
                 <Skeleton h="40px" mb="2" />
                 <Skeleton h="40px" mb="2" />
                 <Skeleton h="40px" mb="2" />
@@ -54,16 +52,6 @@ function ProjectOverviewSidePanel({
                         >
                             <Heading size="sm" textAlign="start">
                                 App Resource Usage
-                            </Heading>
-                        </Tab>
-                        <Tab
-                            onClick={() => onScrollTo(ETab.PARTICIPANT_INFO)}
-                            display="flex"
-                            justifyContent="flex-start"
-                            py={4}
-                        >
-                            <Heading size="sm" textAlign="start">
-                                Participant Info
                             </Heading>
                         </Tab>
                         <Tab

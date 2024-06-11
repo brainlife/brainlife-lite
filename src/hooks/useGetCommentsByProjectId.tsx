@@ -17,7 +17,7 @@ function useGetCommentsByProjectId(projectId: string | undefined) {
     return useQuery<AxiosResponse<IComment[]>, AxiosError, IComment[], [string, string | undefined]>({
         queryKey: ['comments', projectId],
         queryFn: () => {
-            return axiosInstance.get(`${import.meta.env.VITE_WAREHOUSE_URL}comment/project/${projectId}`);
+            return axiosInstance.get(`${import.meta.env.VITE_WAREHOUSE_API_URL}comment/project/${projectId}`);
         },
         enabled: !!projectId,
         select: (data) => data.data,

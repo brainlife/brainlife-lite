@@ -12,7 +12,7 @@ function useGetProjectById(projectId: string | undefined) {
     >({
         queryKey: ['project', projectId],
         queryFn: () => {
-            return axiosInstance.get(`${import.meta.env.VITE_WAREHOUSE_URL}project`, {
+            return axiosInstance.get(`${import.meta.env.VITE_WAREHOUSE_API_URL}project`, {
                 params: {
                     find: JSON.stringify({ _id: projectId }),
                     populate: 'stats.apps.app',

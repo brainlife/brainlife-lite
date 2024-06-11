@@ -15,7 +15,7 @@ function useGetResourcesByGroupId(groupId: string | undefined) {
     >({
         queryKey: ['resources', groupId],
         queryFn: () =>
-            axiosInstance.get(`${import.meta.env.VITE_AMARETTI_URL}resource`, {
+            axiosInstance.get(`${import.meta.env.VITE_AMARETTI_API_URL}resource`, {
                 params: {
                     find: JSON.stringify({ gids: groupId, status: { $ne: 'removed' } }),
                 },

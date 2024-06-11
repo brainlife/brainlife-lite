@@ -46,13 +46,7 @@ function ProjectPage() {
                         <Text color="secondary">{data?.name}</Text>
                     </BreadcrumbItem>
                 </Breadcrumb>
-                <Button
-                    width="200px"
-                    size="sm"
-                    colorScheme="primary"
-                    as={Link}
-                    to={`/projects/${projectId}/playground`}
-                >
+                <Button width="200px" colorScheme="primary" as={Link} to={`/projects/${projectId}/playground`}>
                     Open playground
                 </Button>
             </Box>

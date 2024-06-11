@@ -56,13 +56,13 @@ export interface IProject {
     limitResource?: boolean;
     importedDLDatasets?: any[];
     agreements?: {
-        agreement?: string;
-        _id: string;
+        agreement?: string | undefined;
+        _id?: string | undefined;
     }[];
     admins: string[];
     members: string[];
     guests: string[];
-    access: string;
+    access: 'public' | 'private';
     name: string;
     desc: string;
     readme?: string;
