@@ -22,7 +22,13 @@ function ProjectWorkflowJobStatuses() {
     return (
         <Box>
             <Box my={8} display="flex">
-                <Box width="650px" minW="7 650px">
+                <Box
+                    width={{
+                        base: '650px',
+                        md: '1000px',
+                        lg: '1200px',
+                    }}
+                >
                     <Box mb={6} display="flex" justifyContent="flex-start">
                         <Button size="md" width="150px" colorScheme="red" rightIcon={<TrashIcon size="18" />}>
                             Delete this job

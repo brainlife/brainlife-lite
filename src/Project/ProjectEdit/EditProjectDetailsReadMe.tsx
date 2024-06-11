@@ -53,7 +53,7 @@ function EditProjectDetailsReadMe() {
     return (
         <Box mb="10">
             <Box mb="4s">
-                <Heading size="sm" mb="1" color="primary.500">
+                <Heading size="sm" mb="1" color="primary.400">
                     Project ReadMe
                 </Heading>
                 <Text fontSize="sm" color="muted">

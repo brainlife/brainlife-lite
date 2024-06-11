@@ -52,7 +52,7 @@ function EditProjectDetailsName() {
 
     return (
         <Box mb="10">
-            <Heading size="sm" mb="2" color="primary.500">
+            <Heading size="sm" mb="2" color="primary.400">
                 Project name <span style={{ color: 'salmon' }}>*</span>
             </Heading>
             <EditableText

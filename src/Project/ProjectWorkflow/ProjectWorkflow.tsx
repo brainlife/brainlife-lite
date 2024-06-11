@@ -1,12 +1,14 @@
-import { Box, Heading, Tab, TabList, Tabs, Text } from '@chakra-ui/react';
+import { Box, Button, Heading, Tab, TabList, Tabs, Text } from '@chakra-ui/react';
+import { Shapes } from 'lucide-react';
 import { useMemo } from 'react';
-import { Link, Outlet, matchPath, useLocation } from 'react-router-dom';
+import { Link, Outlet, matchPath, useLocation, useParams } from 'react-router-dom';
 
 function ProjectWorkflow() {
+    const { projectId } = useParams<{ projectId: string }>();
     const { pathname } = useLocation();
     const currentIndex = useMemo(() => {
         if (matchPath('/projects/:projectId/Workflow', pathname)) return 0;
-        if (matchPath('/projects/:projectId/participantinfo', pathname)) return 1;
+        if (matchPath('/projects/:projectId/workflow/participantinfo', pathname)) return 1;
         if (matchPath('/projects/:projectId/Workflow/database', pathname)) return 2;
         if (matchPath('/projects/:projectId/Workflow/automations*', pathname)) return 3;
         if (matchPath('/projects/:projectId/Workflow/jobs', pathname)) return 4;
@@ -15,18 +17,29 @@ function ProjectWorkflow() {
 
     return (
         <Box>
-            <Box my={6} mb={4}>
+            <Box my={4}>
+                <Box textAlign="end" mb="4">
+                    <Button
+                        width="calc(100% / 5)"
+                        colorScheme="primary"
+                        as={Link}
+                        to={`/projects/${projectId}/playground`}
+                        leftIcon={<Shapes />}
+                    >
+                        Open playground
+                    </Button>
+                </Box>
                 <Tabs index={currentIndex} isFitted colorScheme="primary" variant="solid-rounded">
                     <TabList>
                         <Tab as={Link} to="" _hover={{ backgroundColor: 'primary.100', color: 'primary.800' }}>
-                            <Heading size="md">Overview</Heading>
+                            <Heading size="sm">Overview</Heading>
                         </Tab>
                         <Tab
                             as={Link}
                             to="participantinfo"
                             _hover={{ backgroundColor: 'primary.100', color: 'primary.800' }}
                         >
-                            <Heading size="md">Participant Info</Heading>
+                            <Heading size="sm">Participant Info</Heading>
                         </Tab>
                         <Tab
                             as={Link}
@@ -35,8 +48,8 @@ function ProjectWorkflow() {
                             alignItems="flex-end"
                             _hover={{ backgroundColor: 'primary.100', color: 'primary.800' }}
                         >
-                            <Heading size="md">Data</Heading>
-                            <Text ml="4px" mb="2px" fontSize="xs">
+                            <Heading size="sm">Data</Heading>
+                            <Text ml="4px" fontSize="xs">
                                 {' '}
                                 (archive)
                             </Text>
@@ -48,8 +61,8 @@ function ProjectWorkflow() {
                             to="automations"
                             _hover={{ backgroundColor: 'primary.100', color: 'primary.800' }}
                         >
-                            <Heading size="md">Pipelines</Heading>
-                            <Text ml="4px" mb="2px" fontSize="xs">
+                            <Heading size="sm">Pipelines</Heading>
+                            <Text ml="4px" fontSize="xs">
                                 {' '}
                                 (automation)
                             </Text>
@@ -61,8 +74,8 @@ function ProjectWorkflow() {
                             alignItems="flex-end"
                             _hover={{ backgroundColor: 'primary.100', color: 'primary.800' }}
                         >
-                            <Heading size="md">Processes</Heading>
-                            <Text ml="4px" mb="2px" fontSize="xs">
+                            <Heading size="sm">Processes</Heading>
+                            <Text ml="4px" fontSize="xs">
                                 {' '}
                                 (jobs)
                             </Text>

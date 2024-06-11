@@ -150,9 +150,9 @@ const theme = extendTheme({
                 _light: 'gray',
             },
             hover: {
-                default: '#DDDDDD',
+                default: '#eeeeee',
                 _dark: '#38454a',
-                _light: '#DDDDDD',
+                _light: '#eeeeee',
             },
             disabled: {
                 // default: ""

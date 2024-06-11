@@ -3,9 +3,56 @@ import useGetUserProjects from '../hooks/useGetUserProjects';
 import ProjectsLoadingSkeleton from './ProjectsLoadingSkeleton';
 import ProjectsPageListItem from './ProjectsPageListItem';
 import { Link } from 'react-router-dom';
+import { ChangeEvent, useEffect, useMemo, useState } from 'react';
+
+let debounce: NodeJS.Timeout;
 
 function MyProjects() {
     const { data, isLoading, isError } = useGetUserProjects();
+    const ownedProjects = useMemo(() => {
+        return data?.owns?.projects || [];
+    }, [data]);
+    const memberOfProjects = useMemo(() => {
+        return data?.memberOf?.projects || [];
+    }, [data]);
+    const guestOfProjects = useMemo(() => {
+        return data?.guestOf?.projects || [];
+    }, [data]);
+
+    const [searchTerm, setSearchTerm] = useState('');
+    const [filteredProjects, setFilteredProjects] = useState({
+        owned: ownedProjects,
+        memberOf: memberOfProjects,
+        guestOf: guestOfProjects,
+    });
+
+    const handleSearchInput = (event: ChangeEvent<HTMLInputElement>) => {
+        setSearchTerm(event.target.value);
+    };
+
+    useEffect(() => {
+        if (searchTerm === '') {
+            setFilteredProjects({ owned: ownedProjects, memberOf: memberOfProjects, guestOf: guestOfProjects });
+        } else {
+            debounce = setTimeout(() => {
+                setFilteredProjects({
+                    owned: ownedProjects.filter((project) =>
+                        project.name.toLowerCase().includes(searchTerm.toLowerCase())
+                    ),
+                    memberOf: memberOfProjects.filter((project) =>
+                        project.name.toLowerCase().includes(searchTerm.toLowerCase())
+                    ),
+                    guestOf: guestOfProjects.filter((project) =>
+                        project.name.toLowerCase().includes(searchTerm.toLowerCase())
+                    ),
+                });
+            }, 300);
+        }
+
+        return () => {
+            clearTimeout(debounce);
+        };
+    }, [guestOfProjects, memberOfProjects, ownedProjects, searchTerm]);
 
     if (isLoading) {
         return (
@@ -26,7 +73,7 @@ function MyProjects() {
         );
     }
 
-    if ((data?.projects || []).length === 0) {
+    if ((data?.owns?.projects || []).length === 0) {
         return (
             <>
                 <Text display="inline" color="warning">
@@ -44,8 +91,59 @@ function MyProjects() {
             <Heading mb={4} fontWeight={600} size="lg" color="primary">
                 My Projects
             </Heading>
-            <Input mb="2" py="6" placeholder="Search my projects" />
-            {(data?.projects || []).map((project) => (
+            <Input value={searchTerm} mb="4" py="6" placeholder="Search my projects" onChange={handleSearchInput} />
+
+            {/* owned projects */}
+            <Heading mb="4" size="sm" color="muted">
+                Projects you own
+            </Heading>
+            {searchTerm === '' && ownedProjects.length === 0 && (
+                <Text color="warning" mb="4">
+                    You do not own any projects.
+                </Text>
+            )}
+            {searchTerm !== '' && filteredProjects.owned.length === 0 && (
+                <Text color="warning" mb="4">
+                    No projects found.
+                </Text>
+            )}
+            {filteredProjects.owned.map((project) => (
+                <ProjectsPageListItem key={project._id} {...project} />
+            ))}
+
+            {/* member projects */}
+            <Heading mb="4" size="sm" color="muted">
+                Projects you are a member of
+            </Heading>
+            {searchTerm === '' && memberOfProjects.length === 0 && (
+                <Text color="warning" mb="4">
+                    You are not a member of any projects
+                </Text>
+            )}
+            {searchTerm !== '' && filteredProjects.memberOf.length === 0 && (
+                <Text color="warning" mb="4">
+                    No projects found.
+                </Text>
+            )}
+            {filteredProjects.memberOf.map((project) => (
+                <ProjectsPageListItem key={project._id} {...project} />
+            ))}
+
+            {/* guest projects */}
+            <Heading mb="4" size="sm" color="muted">
+                Projects you are a guest of
+            </Heading>
+            {searchTerm === '' && guestOfProjects.length === 0 && (
+                <Text color="warning" mb="4">
+                    You are not a guest of any projects
+                </Text>
+            )}
+            {searchTerm !== '' && filteredProjects.guestOf.length === 0 && (
+                <Text color="warning" mb="4">
+                    No projects found.
+                </Text>
+            )}
+            {filteredProjects.guestOf.map((project) => (
                 <ProjectsPageListItem key={project._id} {...project} />
             ))}
         </Box>

@@ -52,7 +52,7 @@ function EditProjectDetailsAvatar() {
 
     return (
         <Box mb="10">
-            <Heading size="sm" mb="2" color="primary.500">
+            <Heading size="sm" mb="2" color="primary.400">
                 Project Avatar
             </Heading>
             {data?.avatar && (

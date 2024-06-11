@@ -66,7 +66,8 @@ function ProjectsPageListItem(project: IProject) {
                     to={`/projects/${_id}`}
                     display="flex"
                     alignItems="center"
-                    py="4"
+                    py="1"
+                    px="6"
                     borderRadius="md"
                     transition="ease-in-out 0.2s"
                     _hover={{
@@ -76,28 +77,28 @@ function ProjectsPageListItem(project: IProject) {
                 >
                     <Box mr="2" display="flex" justifyContent="center" alignItems="center">
                         <DonutChart height="100px" width="100px" segments={runProgress} />
-                        <Avatar mb="2px" ml="2px" position="absolute" w="30px" h="30px" src={avatar} />
+                        <Avatar mb="2px" ml="2px" position="absolute" w="35px" h="35px" src={avatar} />
                     </Box>
                     <Box flexGrow={1} display="flex" justifyContent="center" flexDirection="column">
                         <Heading color="primary" size="md" mb="1" display="flex" alignItems="center">
                             {isPrivate ? <LockKeyhole color="orange" style={{ marginRight: '6px' }} /> : <></>}
                             {name}
                         </Heading>
-                        <Text fontSize="sm" mb="1" color="muted" noOfLines={2}>
+                        <Text fontSize="sm" color="muted" noOfLines={2}>
                             {desc}
                         </Text>
-                        <Box display="flex" color="primary">
-                            <Text display="flex" fontSize="sm" w="150px">
-                                <PersonStanding /> {stats?.datasets?.subject_count || 0} subjects
-                            </Text>
-                            <Text display="flex" fontSize="sm" w="260px">
-                                <BrainCog style={{ marginRight: '4px' }} /> {stats?.datasets?.count || 0} data objects
-                                {prettyFileSize}
-                            </Text>
-                        </Box>
-                        <Box mt="1">
+                        <Box>
                             <Badge>Owner: {user_id}</Badge>
                         </Box>
+                    </Box>
+                    <Box display="flex" flexDirection="column" color="primary" width="180px">
+                        <Text mb="2" display="flex" fontSize="sm">
+                            <PersonStanding /> {stats?.datasets?.subject_count || 0} subjects
+                        </Text>
+                        <Text display="flex" fontSize="sm">
+                            <BrainCog style={{ marginRight: '4px' }} /> {stats?.datasets?.count || 0} data objects
+                            {prettyFileSize}
+                        </Text>
                     </Box>
                 </Box>
             </CardBody>

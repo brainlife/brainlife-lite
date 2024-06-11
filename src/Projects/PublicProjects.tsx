@@ -2,9 +2,36 @@ import { Box, Heading, Input, Text } from '@chakra-ui/react';
 import useGetPublicProjects from '../hooks/useGetPublicProject';
 import ProjectsLoadingSkeleton from './ProjectsLoadingSkeleton';
 import ProjectsPageListItem from './ProjectsPageListItem';
+import { ChangeEvent, useEffect, useState } from 'react';
+import { IProject } from '../models/Project.model';
+
+let debounce: NodeJS.Timeout;
 
 function PublicProjects() {
     const { data, isLoading, isError } = useGetPublicProjects();
+    const [filteredProjects, setFilteredProjects] = useState<IProject[]>([]);
+    const [searchTerm, setSearchTerm] = useState('');
+    const handleSearchInput = (event: ChangeEvent<HTMLInputElement>) => {
+        setSearchTerm(event.target.value);
+    };
+
+    useEffect(() => {
+        if (searchTerm === '') {
+            setFilteredProjects(data?.projects || []);
+        } else {
+            debounce = setTimeout(() => {
+                setFilteredProjects(
+                    (data?.projects || []).filter((project) =>
+                        (project?.name || '').toLocaleLowerCase().includes(searchTerm.toLocaleLowerCase())
+                    )
+                );
+            }, 300);
+        }
+
+        return () => {
+            clearTimeout(debounce);
+        };
+    }, [searchTerm, data?.projects]);
 
     if (isLoading) {
         return (
@@ -40,8 +67,8 @@ function PublicProjects() {
             <Heading mb={4} fontWeight={600} size="lg" color="primary">
                 Public Projects
             </Heading>
-            <Input mb="2" py="6" placeholder="Search my projects" />
-            {(data?.projects || []).map((project) => (
+            <Input onChange={handleSearchInput} mb="4" py="6" placeholder="Search my projects" />
+            {filteredProjects.map((project) => (
                 <ProjectsPageListItem key={project._id} {...project} />
             ))}
         </Box>

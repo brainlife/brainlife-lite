@@ -26,7 +26,7 @@ const ProjectOverviewAccordionItemResourceUsage = forwardRef(function ProjectOve
             </AccordionButton>
             <AccordionPanel py={4} mt="4">
                 <Box>
-                    <Heading color="primary.500" size="md" mb="1">
+                    <Heading color="primary.400" size="md" mb="1">
                         Resources:
                     </Heading>
                     <Box mb="4">
@@ -37,7 +37,7 @@ const ProjectOverviewAccordionItemResourceUsage = forwardRef(function ProjectOve
                     </Box>
                 </Box>
                 <Box>
-                    <Heading color="primary.500" size="md" mb="4">
+                    <Heading color="primary.400" size="md" mb="4">
                         Resource usage overview:
                     </Heading>
                     <Box width="100%" mb="4">
@@ -47,7 +47,7 @@ const ProjectOverviewAccordionItemResourceUsage = forwardRef(function ProjectOve
                 <Box>
                     <Box display="flex" justifyContent="space-between" mb="4">
                         <Box>
-                            <Heading color="primary.500" size="md" mb="1">
+                            <Heading color="primary.400" size="md" mb="1">
                                 Apps & Citations:
                             </Heading>
                             <Text fontSize="sm" color="muted">

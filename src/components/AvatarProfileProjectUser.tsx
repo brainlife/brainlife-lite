@@ -4,7 +4,7 @@ import useGetUserById from '../hooks/useGetUserById';
 import AvatarProfile from './AvatarProfile';
 import styles from '../components/AvatarProfile.module.css';
 
-function AvatarProfileProjectUser({ userId }: { userId: string }) {
+function AvatarProfileProjectUser({ userId, showUsername = true }: { userId: string; showUsername?: boolean }) {
     const { data, isLoading, isError } = useGetUserById(userId);
     if (isLoading) {
         return (
@@ -30,7 +30,7 @@ function AvatarProfileProjectUser({ userId }: { userId: string }) {
         );
     }
 
-    return <AvatarProfile {...(data || {})} />;
+    return <AvatarProfile {...(data || {})} showUsername={showUsername} />;
 }
 
 export default AvatarProfileProjectUser;

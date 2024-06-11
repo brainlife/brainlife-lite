@@ -11,21 +11,52 @@ function useGetUserProjects() {
         AxiosResponse<{
             count: number;
             projects: IProject[];
-        }>,
+        }>[],
         AxiosError,
-        { count: number; projects: IProject[] },
+        {
+            owns: { count: number; projects: IProject[] };
+            memberOf: { count: number; projects: IProject[] };
+            guestOf: { count: number; projects: IProject[] };
+        },
         [string, string | undefined]
     >({
         queryKey: ['projects', 'user'],
         queryFn: () => {
-            return axiosInstance.get(`${import.meta.env.VITE_WAREHOUSE_API_URL}project`, {
-                params: {
-                    find: JSON.stringify({ user_id: payload?.sub?.toString(), removed: false }),
-                    limit: 0,
-                },
-            });
+            return Promise.all([
+                axiosInstance.get(`${import.meta.env.VITE_WAREHOUSE_API_URL}project`, {
+                    params: {
+                        find: JSON.stringify({ user_id: payload?.sub?.toString(), removed: false }),
+                        limit: 0,
+                    },
+                }),
+                axiosInstance.get(`${import.meta.env.VITE_WAREHOUSE_API_URL}project`, {
+                    params: {
+                        find: JSON.stringify({
+                            members: [payload?.sub?.toString()],
+                            removed: false,
+                        }),
+                        limit: 0,
+                    },
+                }),
+                axiosInstance.get(`${import.meta.env.VITE_WAREHOUSE_API_URL}project`, {
+                    params: {
+                        find: JSON.stringify({
+                            guests: [payload?.sub?.toString()],
+                            removed: false,
+                        }),
+                        limit: 0,
+                    },
+                }),
+            ]);
         },
-        select: (data) => data.data,
+        select: (data) => {
+            console.log({ data });
+            return {
+                owns: data[0].data,
+                memberOf: data[1].data,
+                guestOf: data[2].data,
+            };
+        },
         enabled: isAuthenticated && isInitialized,
     });
 }

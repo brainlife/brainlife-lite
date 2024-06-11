@@ -1,11 +1,11 @@
-import { Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, Button, Text } from '@chakra-ui/react';
+import { Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, Text } from '@chakra-ui/react';
 import { Link, useParams } from 'react-router-dom';
 import AppRoutesStyles from '../AppRoutes.styles';
+import useGetParticipantsByProjectId from '../hooks/useGetParticipantsByProjectId';
 import useGetProjectById from '../hooks/useGetProjectById';
+import useProjectPrivileges from '../hooks/useProjectPrivileges';
 import ProjectTabs from './ProjectTabs';
 import ProjectTabsLoadingSkeleton from './ProjectTabsLoadingSkeleton';
-import useProjectPrivileges from '../hooks/useProjectPrivileges';
-import useGetParticipantsByProjectId from '../hooks/useGetParticipantsByProjectId';
 
 function ProjectPage() {
     const { projectId } = useParams<{ projectId: string }>();
@@ -35,8 +35,8 @@ function ProjectPage() {
 
     return (
         <Box margin={AppRoutesStyles.margin}>
-            <Box display="flex" justifyContent="space-between" my="2">
-                <Breadcrumb mb={4}>
+            <Box display="flex" justifyContent="space-between" mb="2">
+                <Breadcrumb>
                     <BreadcrumbItem>
                         <BreadcrumbLink color="primary" as={Link} to="/projects">
                             Home
@@ -46,9 +46,6 @@ function ProjectPage() {
                         <Text color="secondary">{data?.name}</Text>
                     </BreadcrumbItem>
                 </Breadcrumb>
-                <Button width="200px" colorScheme="primary" as={Link} to={`/projects/${projectId}/playground`}>
-                    Open playground
-                </Button>
             </Box>
 
             <ProjectTabs />
