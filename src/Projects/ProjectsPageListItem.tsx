@@ -75,9 +75,9 @@ function ProjectsPageListItem(project: IProject) {
                         transition: 'ease-in-out 0.2s',
                     }}
                 >
-                    <Box mr="2" display="flex" justifyContent="center" alignItems="center">
+                    <Box mr="2" display="flex" justifyContent="center" alignItems="center" minH="100px" minW="100px">
                         <DonutChart height="100px" width="100px" segments={runProgress} />
-                        <Avatar mb="2px" ml="2px" position="absolute" w="35px" h="35px" src={avatar} />
+                        <Avatar mb="3px" ml="2px" position="absolute" w="36px" h="36px" src={avatar} />
                     </Box>
                     <Box flexGrow={1} display="flex" justifyContent="center" flexDirection="column">
                         <Heading color="primary" size="md" mb="1" display="flex" alignItems="center">
@@ -91,7 +91,7 @@ function ProjectsPageListItem(project: IProject) {
                             <Badge>Owner: {user_id}</Badge>
                         </Box>
                     </Box>
-                    <Box display="flex" flexDirection="column" color="primary" width="180px">
+                    <Box display="flex" flexDirection="column" color="primary" width="200px">
                         <Text mb="2" display="flex" fontSize="sm">
                             <PersonStanding /> {stats?.datasets?.subject_count || 0} subjects
                         </Text>

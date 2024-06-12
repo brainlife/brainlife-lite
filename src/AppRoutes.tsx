@@ -1,6 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import CreateProjectPage from './CreateProject/CreateProjectPage';
-import ErrorPage from './ErrorPage';
 import ProjectAnalysis from './Project/ProjectAnalyses/ProjectAnalysis';
 import ProjectEdit from './Project/ProjectEdit/ProjectEdit';
 import ProjectOverview from './Project/ProjectOverview/ProjectOverview';
@@ -21,6 +20,8 @@ import MyProjects from './Projects/MyProjects';
 import ProjectsPage from './Projects/ProjectsPage';
 import PublicProjects from './Projects/PublicProjects';
 import ProjectWorkflowParticipantInfo from './Project/ProjectWorkflow/ProjectWorkflowParticipantInfo';
+import ErrorPageNotFound from './ErrorPageNotFound';
+import ErrorPageNotAllowed from './ErrorPageNotAllowed';
 
 function AppRoutes() {
     return (
@@ -89,7 +90,9 @@ function AppRoutes() {
                 ]}
             />
             <Route path="/projects/new" element={<CreateProjectPage />} />
-            <Route path="*" element={<ErrorPage />} />
+            <Route path="/notallowed" element={<ErrorPageNotAllowed />} />
+            <Route path="/notfound" element={<ErrorPageNotFound />} />
+            <Route path="*" element={<ErrorPageNotFound />} />
         </Routes>
     );
 }

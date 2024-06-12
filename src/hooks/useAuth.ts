@@ -1,5 +1,6 @@
 import { jwtDecode } from 'jwt-decode';
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 export interface IAuth {
     isInitialized: boolean;
@@ -28,6 +29,7 @@ export interface IAuth {
 }
 
 function useAuth() {
+    const router = useNavigate();
     const [payload, setPayload] = useState<IAuth>({
         isInitialized: false,
         isAuthenticated: false,
@@ -44,15 +46,20 @@ function useAuth() {
     });
 
     useEffect(() => {
-        const jwt = localStorage.getItem('jwt');
-        const decoded = jwtDecode(jwt || '');
-        setPayload({
-            isInitialized: true,
-            isAuthenticated: !!jwt,
-            jwt: jwt || undefined,
-            payload: decoded as IAuth['payload'],
-        });
-    }, []);
+        try {
+            const jwt = localStorage.getItem('jwt');
+            const decoded = jwtDecode(jwt || '');
+            setPayload({
+                isInitialized: true,
+                isAuthenticated: !!jwt,
+                jwt: jwt || undefined,
+                payload: decoded as IAuth['payload'],
+            });
+        } catch (e) {
+            console.error('Could not parse JWT');
+            router('/notallowed');
+        }
+    }, [router]);
 
     return payload;
 }

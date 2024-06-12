@@ -125,7 +125,8 @@ function EditProjectPermissionsAccessPolicy() {
                         <Checkbox colorScheme="primary" isChecked={data?.listed} onChange={handleSaveListed}>
                             <Heading size="xs">Publicly list this private project</Heading>
                             <Text color="muted" fontSize="sm">
-                                This will do something... TODO: figure out what this will do
+                                This will make the project details (name, description, readme) publicly
+                                available/searchable, but will hide all project data.
                             </Text>
                         </Checkbox>
                     )}

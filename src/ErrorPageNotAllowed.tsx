@@ -1,7 +1,7 @@
 import { Box, Heading } from '@chakra-ui/react';
 import AppRoutesStyles from './AppRoutes.styles';
 
-function ErrorPage() {
+function ErrorPageNotAllowed() {
     return (
         <Box
             margin={AppRoutesStyles.margin}
@@ -11,9 +11,9 @@ function ErrorPage() {
             alignItems="center"
             justifyContent="center"
         >
-            <Heading>404: Not found</Heading>
+            <Heading>401: Forbidden</Heading>
         </Box>
     );
 }
 
-export default ErrorPage;
+export default ErrorPageNotAllowed;

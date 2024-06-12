@@ -1,5 +1,12 @@
 import { Box, FormControl } from '@chakra-ui/react';
-import { ActionMeta, FormatOptionLabelMeta, MultiValue, Select } from 'chakra-react-select';
+import {
+    ActionMeta,
+    FormatOptionLabelMeta,
+    GroupBase,
+    MultiValue,
+    Select,
+    SelectComponentsConfig,
+} from 'chakra-react-select';
 
 export interface IAutocompleteBaseOption<T> {
     value: T;
@@ -16,6 +23,7 @@ function Autocomplete<T>({
     formatLabel,
     isLoading,
     isDisabled,
+    components,
 }: {
     options: IAutocompleteBaseOption<T>[];
     selectedOptions: IAutocompleteBaseOption<T>[];
@@ -24,6 +32,9 @@ function Autocomplete<T>({
         actionMeta: ActionMeta<IAutocompleteBaseOption<T>>
     ) => void;
     isLoading?: boolean;
+    components?: Partial<
+        SelectComponentsConfig<IAutocompleteBaseOption<T>, true, GroupBase<IAutocompleteBaseOption<T>>>
+    >;
     isDisabled?: boolean;
     formatLabel?:
         | ((
@@ -38,6 +49,7 @@ function Autocomplete<T>({
             <FormControl>
                 <Select
                     isMulti
+                    menuPortalTarget={document.body}
                     placeholder={placeholder}
                     value={selectedOptions}
                     isClearable={false}
@@ -47,6 +59,7 @@ function Autocomplete<T>({
                     isLoading={isLoading}
                     isDisabled={isDisabled}
                     formatOptionLabel={formatLabel}
+                    components={components}
                 />
             </FormControl>
         </Box>

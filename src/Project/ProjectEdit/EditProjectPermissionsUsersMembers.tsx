@@ -1,4 +1,4 @@
-import { Box, Heading, Text, useToast } from '@chakra-ui/react';
+import { Box, Heading, Tag, TagCloseButton, TagLabel, Text, useToast } from '@chakra-ui/react';
 import { ActionMeta, MultiValue } from 'chakra-react-select';
 import { useParams } from 'react-router-dom';
 import Autocomplete, { IAutocompleteBaseOption } from '../../components/Autocomplete';
@@ -79,8 +79,8 @@ function EditProjectPermissionsUsersMembers() {
     }
 
     return (
-        <Box mb="4">
-            <Box mb="2">
+        <Box>
+            {/* <Box mb="2">
                 <Heading size="sm" mb="1">
                     Members{' '}
                 </Heading>
@@ -88,7 +88,7 @@ function EditProjectPermissionsUsersMembers() {
                     Can update datasets in the project. Can run apps registered to this project (if the project is
                     private)
                 </Text>
-            </Box>
+            </Box> */}
             <Box>
                 <Box>
                     <Autocomplete
@@ -98,6 +98,22 @@ function EditProjectPermissionsUsersMembers() {
                         selectedOptions={mappedMembers}
                         options={options}
                         formatLabel={(data) => `${data.value.fullname || ''} <${data.value.email || ''}>`}
+                        components={{
+                            MultiValue: (props) => {
+                                console.log(props);
+                                return (
+                                    <Tag borderRadius="full" m="1px" size="md" fontWeight="normal" textTransform="none">
+                                        <TagLabel>{props.data.value.fullname}</TagLabel>
+                                        <TagCloseButton
+                                            as="div"
+                                            onClick={(e) => {
+                                                if (props.removeProps?.onClick) props.removeProps.onClick(e as any);
+                                            }}
+                                        />
+                                    </Tag>
+                                );
+                            },
+                        }}
                     />
                 </Box>
             </Box>

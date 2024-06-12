@@ -1,0 +1,12 @@
+.permissions-table-sticky-col {
+    position: sticky;
+    position: -webkit-sticky;
+    left: 0;
+    background-color: var(--chakra-colors-currBgColor);
+}
+
+.permissions-table-second-col {
+    min-width: 400px;
+    width: 400px;
+    left: 104px !important;
+}

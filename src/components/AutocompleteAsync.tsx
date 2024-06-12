@@ -20,6 +20,7 @@ function AutocompleteAsync<T>({
                     name="colors"
                     placeholder="Select some colors..."
                     value={selectedOptions}
+                    menuPortalTarget={document.body}
                     onChange={onChange}
                     loadOptions={promiseOptions}
                 />
