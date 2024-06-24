@@ -4,27 +4,25 @@ import {
     AccordionIcon,
     AccordionItem,
     AccordionPanel,
+    Avatar,
     Badge,
     Box,
     Button,
+    Card,
+    CardBody,
+    CardHeader,
+    Link as ChakraLink,
+    Code,
     Heading,
     Tab,
     TabList,
     Tabs,
     Text,
-    Link as ChakraLink,
-    CardHeader,
-    CardBody,
-    Card,
-    Avatar,
-    Code,
-    Skeleton,
 } from '@chakra-ui/react';
-import useGetPublicationById from '../../hooks/useGetPublicationById';
-import { Link, useParams } from 'react-router-dom';
 import { Edit } from 'lucide-react';
-import TooltipAvatar from '../../components/TooltipAvatar';
+import { Link, useParams } from 'react-router-dom';
 import Datatype from '../../components/Datatype';
+import useGetPublicationById from '../../hooks/useGetPublicationById';
 
 function ProjectPublication() {
     const { publicationId } = useParams<{ publicationId: string }>();
@@ -288,7 +286,7 @@ function ProjectPublication() {
                                         Admins
                                     </Heading>
                                     <Box>
-                                        <TooltipAvatar
+                                        {/* <TooltipAvatar
                                             size="xs"
                                             margin="2px"
                                             tooltipTitle="Brad Caron"
@@ -305,7 +303,7 @@ function ProjectPublication() {
                                             margin="2px"
                                             tooltipTitle="Franco Pestilli"
                                             name="Franco Pestilli"
-                                        />
+                                        /> */}
                                     </Box>
                                 </Box>
                                 <Box>
@@ -314,12 +312,13 @@ function ProjectPublication() {
                                     </Heading>
                                     <Box>
                                         {false ? (
-                                            <TooltipAvatar
-                                                size="xs"
-                                                margin="2px"
-                                                tooltipTitle="Zoha Arif"
-                                                name="Zoha Arif"
-                                            />
+                                            // <TooltipAvatar
+                                            //     size="xs"
+                                            //     margin="2px"
+                                            //     tooltipTitle="Zoha Arif"
+                                            //     name="Zoha Arif"
+                                            // />
+                                            <></>
                                         ) : (
                                             <Text fontSize="sm" color="warning">
                                                 No members
@@ -333,13 +332,14 @@ function ProjectPublication() {
                                     </Heading>
                                     <Box>
                                         {false ? (
-                                            <TooltipAvatar
-                                                size="xs"
-                                                margin="2px"
-                                                tooltipTitle="Zoha Arif"
-                                                name="Zoha Arif"
-                                            />
+                                            <></>
                                         ) : (
+                                            // <TooltipAvatar
+                                            //     size="xs"
+                                            //     margin="2px"
+                                            //     tooltipTitle="Zoha Arif"
+                                            //     name="Zoha Arif"
+                                            // />
                                             <Text fontSize="sm" color="warning">
                                                 No guests
                                             </Text>

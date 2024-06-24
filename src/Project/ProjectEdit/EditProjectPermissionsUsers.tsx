@@ -1,0 +1,156 @@
+import { Box, Heading, Table, TableContainer, Tbody, Td, Th, Thead, Tr, Text } from '@chakra-ui/react';
+import EditProjectPermissionsUsersAdmins from './EditProjectPermissionsUsersAdmins';
+import EditProjectPermissionsUsersGuests from './EditProjectPermissionsUsersGuests';
+import EditProjectPermissionsUsersMembers from './EditProjectPermissionsUsersMembers';
+import styles from './EditProjectPermissionsUsers.module.css';
+import EditProjectPermissionsUsersCellAllowed from './EditProjectPermissionsUsersCellAllowed';
+import EditProjectPermissionsUsersCellNotAllowed from './EditProjectPermissionsUsersCellNotAllowed';
+import EditProjectPermissionsUsersCellMaybeAllowed from './EditProjectPermissionsUsersCellMaybeAllowed';
+
+function EditProjectPermissionsUsers() {
+    return (
+        <Box mb="10">
+            <Box mb="4">
+                <Heading size="md" mb="2" color="primary.400">
+                    User permissions
+                </Heading>
+            </Box>
+            <Box width="100%">
+                <Box position="relative">
+                    <TableContainer>
+                        <Table size="sm">
+                            <Thead>
+                                <Tr>
+                                    <Th className={`${styles['permissions-table-sticky-col']}`}>Roles</Th>
+                                    <Th
+                                        className={`${styles['permissions-table-sticky-col']} ${styles['permissions-table-second-col']}`}
+                                    ></Th>
+                                    <Th maxW="150px" whiteSpace="wrap">
+                                        View project details
+                                    </Th>
+                                    <Th maxW="150px" whiteSpace="wrap">
+                                        Update project details and permissions
+                                    </Th>
+                                    <Th maxW="150px" whiteSpace="wrap">
+                                        View project data
+                                    </Th>
+                                    <Th maxW="150px" whiteSpace="wrap">
+                                        Update project data
+                                    </Th>
+                                    <Th maxW="150px" whiteSpace="wrap">
+                                        View participant info
+                                    </Th>
+                                </Tr>
+                                <Tr>
+                                    <Th className={`${styles['permissions-table-sticky-col']}`}></Th>
+                                    <Th
+                                        className={`${styles['permissions-table-sticky-col']} ${styles['permissions-table-second-col']}`}
+                                    ></Th>
+                                    <Td>
+                                        <Text color="muted" whiteSpace="wrap" maxW="150px">
+                                            see project name, description, readme
+                                        </Text>
+                                    </Td>
+                                    <Td>
+                                        <Text color="muted" whiteSpace="wrap" maxW="150px">
+                                            update name, description, readme, project access, data agreements, and user
+                                            permissions
+                                        </Text>
+                                    </Td>
+                                    <Td>
+                                        <Text color="muted" whiteSpace="wrap" maxW="150px">
+                                            view data objects pipelines, and completed jobs
+                                        </Text>
+                                    </Td>
+                                    <Td>
+                                        <Text color="muted" whiteSpace="wrap" maxW="150px">
+                                            run proceses, upload data, create pipelines, interact with the playground
+                                        </Text>
+                                    </Td>
+                                    <Td>
+                                        <Text color="muted" whiteSpace="wrap" maxW="150px">
+                                            view uploaded participant data
+                                        </Text>
+                                    </Td>
+                                </Tr>
+                            </Thead>
+                            <Tbody>
+                                <Tr>
+                                    <Td className={`${styles['permissions-table-sticky-col']}`}>
+                                        <Heading size="sm">Admins</Heading>
+                                    </Td>
+                                    <Td
+                                        className={`${styles['permissions-table-sticky-col']} ${styles['permissions-table-second-col']}`}
+                                    >
+                                        <EditProjectPermissionsUsersAdmins />
+                                    </Td>
+                                    <EditProjectPermissionsUsersCellAllowed />
+                                    <EditProjectPermissionsUsersCellAllowed />
+                                    <EditProjectPermissionsUsersCellAllowed />
+                                    <EditProjectPermissionsUsersCellAllowed />
+                                    <EditProjectPermissionsUsersCellAllowed />
+                                </Tr>
+                                <Tr>
+                                    <Td className={`${styles['permissions-table-sticky-col']}`}>
+                                        <Heading size="sm">Members</Heading>
+                                    </Td>
+                                    <Td
+                                        className={`${styles['permissions-table-sticky-col']} ${styles['permissions-table-second-col']}`}
+                                    >
+                                        <EditProjectPermissionsUsersMembers />
+                                    </Td>
+                                    <EditProjectPermissionsUsersCellAllowed />
+                                    <EditProjectPermissionsUsersCellNotAllowed />
+                                    <EditProjectPermissionsUsersCellAllowed />
+                                    <EditProjectPermissionsUsersCellAllowed />
+                                    <EditProjectPermissionsUsersCellAllowed />
+                                </Tr>
+                                <Tr>
+                                    <Td className={`${styles['permissions-table-sticky-col']}`}>
+                                        <Heading size="sm">Guests</Heading>
+                                    </Td>
+                                    <Td
+                                        className={`${styles['permissions-table-sticky-col']} ${styles['permissions-table-second-col']}`}
+                                    >
+                                        <EditProjectPermissionsUsersGuests />
+                                    </Td>
+                                    <EditProjectPermissionsUsersCellAllowed />
+                                    <EditProjectPermissionsUsersCellNotAllowed />
+                                    <EditProjectPermissionsUsersCellAllowed />
+                                    <EditProjectPermissionsUsersCellNotAllowed />
+                                    <EditProjectPermissionsUsersCellNotAllowed />
+                                </Tr>
+                                <Tr>
+                                    <Td py="4" className={`${styles['permissions-table-sticky-col']}`}>
+                                        <Heading size="sm">Public</Heading>
+                                    </Td>
+                                    <Td
+                                        className={`${styles['permissions-table-sticky-col']} ${styles['permissions-table-second-col']}`}
+                                    ></Td>
+                                    <EditProjectPermissionsUsersCellMaybeAllowed text="allowed if project is public or set as listed" />
+                                    <EditProjectPermissionsUsersCellNotAllowed />
+                                    <EditProjectPermissionsUsersCellMaybeAllowed text="allowed if project is public" />
+                                    <EditProjectPermissionsUsersCellNotAllowed />
+                                    <EditProjectPermissionsUsersCellMaybeAllowed text="allowed if participant data is public" />
+                                </Tr>
+                            </Tbody>
+                        </Table>
+                    </TableContainer>
+                </Box>
+                {/* <Box minW="250px">
+                    <EditProjectPermissionsUsersAdmins />
+                </Box>
+                <Box minW="250px">
+                    <EditProjectPermissionsUsersMembers />
+                </Box>
+                <Box minW="250px">
+                    <EditProjectPermissionsUsersGuests />
+                </Box> */}
+                {/* <EditProjectPermissionsUsersMembers />
+                <EditProjectPermissionsUsersGuests /> */}
+            </Box>
+        </Box>
+    );
+}
+
+export default EditProjectPermissionsUsers;

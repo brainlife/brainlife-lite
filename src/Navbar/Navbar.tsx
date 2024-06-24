@@ -1,12 +1,15 @@
-import { Avatar, Box, Button, Heading, IconButton, useColorMode } from '@chakra-ui/react';
 import { AddIcon } from '@chakra-ui/icons';
-import ColorModeToggle from './ColorModeToggle';
+import { Box, Button, Heading, useColorMode } from '@chakra-ui/react';
 import { Link } from 'react-router-dom';
+import AvatarProfileProjectUser from '../components/AvatarProfileProjectUser';
+import useAuth from '../hooks/useAuth';
+import ColorModeToggle from './ColorModeToggle';
 
 export const NAVBAR_HEIGHT = '56px';
 export const NAVBAR_HEIGHT_NUMBER = 56;
 
 function Navbar() {
+    const { payload } = useAuth();
     const { colorMode } = useColorMode();
 
     return (
@@ -43,9 +46,7 @@ function Navbar() {
                     </Button>
                 </Link>
                 <Link to="#">
-                    <IconButton ml="0.5rem" borderRadius="50%" aria-label="profile">
-                        <Avatar size="sm" />
-                    </IconButton>
+                    <AvatarProfileProjectUser userId={payload?.sub?.toString() || ''} showUsername={false} />
                 </Link>
                 <ColorModeToggle />
             </Box>

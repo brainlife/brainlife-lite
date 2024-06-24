@@ -1,0 +1,28 @@
+.profile-container {
+    width: 50px;
+    height: 45px;
+    display: inline-block;
+
+    .inner-profile-container {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .avatar {
+        width: 25px;
+        height: 25px;
+    }
+
+    .profile-text {
+        margin-top: var(--chakra-space-1);
+        max-width: 100%;
+        text-overflow: ellipsis;
+        font-size: 8px;
+        overflow: hidden;
+        white-space: nowrap;
+    }
+}

@@ -1,24 +1,89 @@
-import { Box, Heading, Input } from '@chakra-ui/react';
-import ProjectsPageListItem from './ProjectsPageListItem';
-import { useEffect } from 'react';
-import axios from 'axios';
+import { Box, Heading, Input, Link as ChakraLink, Text } from '@chakra-ui/react';
 import useGetUserProjects from '../hooks/useGetUserProjects';
+import ProjectsLoadingSkeleton from './ProjectsLoadingSkeleton';
+import ProjectsPageListItem from './ProjectsPageListItem';
+import { Link } from 'react-router-dom';
+import { ChangeEvent, useEffect, useMemo, useState } from 'react';
+
+let debounce: NodeJS.Timeout;
 
 function MyProjects() {
-    const { data, isLoading } = useGetUserProjects();
-    console.log({ data });
+    const { data, isLoading, isError } = useGetUserProjects();
+    const ownedProjects = useMemo(() => {
+        return data?.owns?.projects || [];
+    }, [data]);
+    const memberOfProjects = useMemo(() => {
+        return data?.memberOf?.projects || [];
+    }, [data]);
+    const guestOfProjects = useMemo(() => {
+        return data?.guestOf?.projects || [];
+    }, [data]);
+
+    const [searchTerm, setSearchTerm] = useState('');
+    const [filteredProjects, setFilteredProjects] = useState({
+        owned: ownedProjects,
+        memberOf: memberOfProjects,
+        guestOf: guestOfProjects,
+    });
+
+    const handleSearchInput = (event: ChangeEvent<HTMLInputElement>) => {
+        setSearchTerm(event.target.value);
+    };
 
     useEffect(() => {
-        console.log(import.meta.env.VITE_WAREHOUSE_URL);
-        const warehouseURL = import.meta.env.VITE_WAREHOUSE_URL;
+        if (searchTerm === '') {
+            setFilteredProjects({ owned: ownedProjects, memberOf: memberOfProjects, guestOf: guestOfProjects });
+        } else {
+            debounce = setTimeout(() => {
+                setFilteredProjects({
+                    owned: ownedProjects.filter((project) =>
+                        project.name.toLowerCase().includes(searchTerm.toLowerCase())
+                    ),
+                    memberOf: memberOfProjects.filter((project) =>
+                        project.name.toLowerCase().includes(searchTerm.toLowerCase())
+                    ),
+                    guestOf: guestOfProjects.filter((project) =>
+                        project.name.toLowerCase().includes(searchTerm.toLowerCase())
+                    ),
+                });
+            }, 300);
+        }
 
-        axios.get(`${warehouseURL}app/query?q=`).then((res) => {
-            console.log(res.data);
-        });
-    }, []);
+        return () => {
+            clearTimeout(debounce);
+        };
+    }, [guestOfProjects, memberOfProjects, ownedProjects, searchTerm]);
 
     if (isLoading) {
-        return <></>;
+        return (
+            <>
+                <ProjectsLoadingSkeleton />
+                <ProjectsLoadingSkeleton />
+                <ProjectsLoadingSkeleton />
+                <ProjectsLoadingSkeleton />
+            </>
+        );
+    }
+
+    if (isError) {
+        return (
+            <Text color="error">
+                There was an error, please refresh the page. If the issue persists, please contact the brainlife team.
+            </Text>
+        );
+    }
+
+    if ((data?.owns?.projects || []).length === 0) {
+        return (
+            <>
+                <Text display="inline" color="warning">
+                    You don't have any projects yet.
+                </Text>{' '}
+                <ChakraLink color="primary" as={Link} to="/projects/new">
+                    Click here to get started.
+                </ChakraLink>
+            </>
+        );
     }
 
     return (
@@ -26,10 +91,59 @@ function MyProjects() {
             <Heading mb={4} fontWeight={600} size="lg" color="primary">
                 My Projects
             </Heading>
+            <Input value={searchTerm} mb="4" py="6" placeholder="Search my projects" onChange={handleSearchInput} />
 
-            <Input mb="2" py="6" placeholder="Search my projects" />
+            {/* owned projects */}
+            <Heading mb="4" size="sm" color="muted">
+                Projects you own
+            </Heading>
+            {searchTerm === '' && ownedProjects.length === 0 && (
+                <Text color="warning" mb="4">
+                    You do not own any projects.
+                </Text>
+            )}
+            {searchTerm !== '' && filteredProjects.owned.length === 0 && (
+                <Text color="warning" mb="4">
+                    No projects found.
+                </Text>
+            )}
+            {filteredProjects.owned.map((project) => (
+                <ProjectsPageListItem key={project._id} {...project} />
+            ))}
 
-            {data?.projects.map((project) => (
+            {/* member projects */}
+            <Heading mb="4" size="sm" color="muted">
+                Projects you are a member of
+            </Heading>
+            {searchTerm === '' && memberOfProjects.length === 0 && (
+                <Text color="warning" mb="4">
+                    You are not a member of any projects
+                </Text>
+            )}
+            {searchTerm !== '' && filteredProjects.memberOf.length === 0 && (
+                <Text color="warning" mb="4">
+                    No projects found.
+                </Text>
+            )}
+            {filteredProjects.memberOf.map((project) => (
+                <ProjectsPageListItem key={project._id} {...project} />
+            ))}
+
+            {/* guest projects */}
+            <Heading mb="4" size="sm" color="muted">
+                Projects you are a guest of
+            </Heading>
+            {searchTerm === '' && guestOfProjects.length === 0 && (
+                <Text color="warning" mb="4">
+                    You are not a guest of any projects
+                </Text>
+            )}
+            {searchTerm !== '' && filteredProjects.guestOf.length === 0 && (
+                <Text color="warning" mb="4">
+                    No projects found.
+                </Text>
+            )}
+            {filteredProjects.guestOf.map((project) => (
                 <ProjectsPageListItem key={project._id} {...project} />
             ))}
         </Box>

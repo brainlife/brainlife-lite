@@ -8,7 +8,7 @@ axiosInstance.interceptors.response.use(
     (response) => response,
     (err) => {
         if (err.response && err.response.status === 401) {
-            alert('LOGOUT');
+            console.log('nope not allowed');
         }
     }
 );

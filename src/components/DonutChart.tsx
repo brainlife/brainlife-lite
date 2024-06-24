@@ -60,7 +60,7 @@ function DonutChart({
     }, [segments]);
 
     return (
-        <div id="chart">
+        <div id="chart" style={{ zIndex: 999 }}>
             <ReactApexChart
                 options={chartState.options}
                 series={chartState.series}

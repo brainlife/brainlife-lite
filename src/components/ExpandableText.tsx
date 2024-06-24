@@ -10,9 +10,11 @@ function ExpandableText({
     text,
     noOfLines,
     textProps = {},
+    showMoreColor = '#0c6cc8',
 }: {
     text: string | React.ReactNode;
     noOfLines: number;
+    showMoreColor?: string;
     textProps?: TextProps;
 }) {
     const textRef = useRef<HTMLDivElement>(null);
@@ -38,13 +40,13 @@ function ExpandableText({
     });
 
     return (
-        <Box lineHeight="12px">
+        <Box lineHeight="18px">
             <Box lineHeight="normal" {...textProps} ref={textRef} noOfLines={isExpanded ? undefined : noOfLines}>
                 {text}
             </Box>
             {shouldShowExpandButton && (
                 <Link
-                    color="#0c6cc8"
+                    color={showMoreColor}
                     fontSize="xs"
                     colorScheme="secondary"
                     onClick={() => setIsExpanded((prev) => !prev)}

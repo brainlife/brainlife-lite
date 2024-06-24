@@ -1,13 +1,13 @@
-import { Avatar, Box, Heading, Text } from '@chakra-ui/react';
+import { Avatar, Badge, Box, Card, CardBody, Heading, Text } from '@chakra-ui/react';
 import { BrainCog, LockKeyhole, PersonStanding } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import DonutChart, { IDonutChartSegment } from '../components/DonutChart';
-import { IProject } from '../hooks/useGetUserProjects';
+import { IProject } from '../models/Project.model';
 
 function ProjectsPageListItem(project: IProject) {
-    const { name, desc, avatar, stats, access, _id } = project;
+    const { name, desc, avatar, stats, access, _id, user_id } = project;
 
     const isPrivate = useMemo(() => {
         return access === 'private';
@@ -59,43 +59,50 @@ function ProjectsPageListItem(project: IProject) {
     }, [stats]);
 
     return (
-        <Box
-            as={Link}
-            to={`/projects/${_id}`}
-            display="flex"
-            alignItems="center"
-            mb="3"
-            p="2"
-            borderRadius="md"
-            transition="ease-in-out 0.2s"
-            _hover={{
-                bgColor: 'hover',
-                transition: 'ease-in-out 0.2s',
-            }}
-        >
-            <Box mr="2" display="flex" justifyContent="center" alignItems="center">
-                <DonutChart height="100px" width="100px" segments={runProgress} />
-                <Avatar mb="2px" ml="2px" position="absolute" w="30px" h="30px" src={avatar} />
-            </Box>
-            <Box flexGrow={1} display="flex" justifyContent="center" flexDirection="column">
-                <Heading color="primary" size="md" mb="1" display="flex" alignItems="center">
-                    {isPrivate ? <LockKeyhole color="orange" style={{ marginRight: '6px' }} /> : <></>}
-                    {name}
-                </Heading>
-                <Text fontSize="sm" mb="1" color="muted" noOfLines={2}>
-                    {desc}
-                </Text>
-                <Box display="flex" color="primary">
-                    <Text display="flex" fontSize="sm" w="150px">
-                        <PersonStanding /> {stats?.datasets?.subject_count || 0} subjects
-                    </Text>
-                    <Text display="flex" fontSize="sm" w="260px">
-                        <BrainCog style={{ marginRight: '4px' }} /> {stats?.datasets?.count || 0} data objects
-                        {prettyFileSize}
-                    </Text>
+        <Card mb="4">
+            <CardBody p="0">
+                <Box
+                    as={Link}
+                    to={`/projects/${_id}`}
+                    display="flex"
+                    alignItems="center"
+                    py="1"
+                    px="6"
+                    borderRadius="md"
+                    transition="ease-in-out 0.2s"
+                    _hover={{
+                        bgColor: 'hover',
+                        transition: 'ease-in-out 0.2s',
+                    }}
+                >
+                    <Box mr="2" display="flex" justifyContent="center" alignItems="center" minH="100px" minW="100px">
+                        <DonutChart height="100px" width="100px" segments={runProgress} />
+                        <Avatar mb="3px" ml="2px" position="absolute" w="36px" h="36px" src={avatar} />
+                    </Box>
+                    <Box flexGrow={1} display="flex" justifyContent="center" flexDirection="column">
+                        <Heading color="primary" size="md" mb="1" display="flex" alignItems="center">
+                            {isPrivate ? <LockKeyhole color="orange" style={{ marginRight: '6px' }} /> : <></>}
+                            {name}
+                        </Heading>
+                        <Text fontSize="sm" color="muted" noOfLines={2}>
+                            {desc}
+                        </Text>
+                        <Box>
+                            <Badge>Owner: {user_id}</Badge>
+                        </Box>
+                    </Box>
+                    <Box display="flex" flexDirection="column" color="primary" width="200px">
+                        <Text mb="2" display="flex" fontSize="sm">
+                            <PersonStanding /> {stats?.datasets?.subject_count || 0} subjects
+                        </Text>
+                        <Text display="flex" fontSize="sm">
+                            <BrainCog style={{ marginRight: '4px' }} /> {stats?.datasets?.count || 0} data objects
+                            {prettyFileSize}
+                        </Text>
+                    </Box>
                 </Box>
-            </Box>
-        </Box>
+            </CardBody>
+        </Card>
     );
 }
 

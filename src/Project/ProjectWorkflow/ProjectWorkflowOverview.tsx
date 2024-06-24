@@ -1,11 +1,11 @@
 import { Badge, Box, Card, CardBody, Skeleton, Stat, StatHelpText, StatLabel, StatNumber } from '@chakra-ui/react';
 import { useParams } from 'react-router-dom';
-import useGetProject from '../../hooks/useGetProject';
+import useGetPublicProjects from '../../hooks/useGetPublicProject';
 import ProjectWorkflowOverviewJobSummary from './ProjectWorkflowOverviewJobSummary';
 
 function ProjectWorkflowOverview() {
     const { projectId } = useParams<{ projectId: string }>();
-    const project = useGetProject(projectId);
+    const project = useGetPublicProjects(projectId);
 
     return (
         <Box display="flex" flexDirection="column">

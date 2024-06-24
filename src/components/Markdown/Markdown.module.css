@@ -1,0 +1,52 @@
+.markdown {
+    h1 {
+        font-size: 1.2rem;
+        font-weight: bold;
+    }
+
+    h2 {
+        font-size: 1.1rem;
+        font-weight: bold;
+    }
+
+    h3 {
+        font-size: 1rem;
+        font-weight: bold;
+    }
+
+    h4 {
+        font-size: 0.9rem;
+        font-weight: bold;
+    }
+
+    h5 {
+        font-size: 0.8rem;
+        font-weight: bold;
+    }
+
+    h6 {
+        font-size: var(--chakra-fontSizes-md);
+        font-weight: bold;
+    }
+
+    p {
+        font-size: var(--chakra-fontSizes-md);
+        margin: 0.5rem 0;
+    }
+
+    a {
+        color: var(--chakra-colors-primary-600);
+    }
+
+    li {
+        margin-left: 2rem;
+    }
+
+    code {
+        background-color: #f6f8fa;
+        display: block;
+        padding: 14px;
+        font-size: var(--chakra-fontSizes-sm);
+        border-radius: var(--chakra-radii-md);
+    }
+}

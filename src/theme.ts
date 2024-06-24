@@ -105,9 +105,14 @@ const theme = extendTheme({
         },
         colors: {
             error: {
-                default: 'red.500',
+                default: 'red.300',
                 // TODO _dark: ""
                 // TODO _light: ""
+            },
+            errorContrast: {
+                default: 'whitesmoke',
+                _dark: 'whitesmoke',
+                _light: 'whitesmoke',
             },
             warning: {
                 default: 'yellow.500',
@@ -145,9 +150,9 @@ const theme = extendTheme({
                 _light: 'gray',
             },
             hover: {
-                default: '#DDDDDD',
+                default: '#eeeeee',
                 _dark: '#38454a',
-                _light: '#DDDDDD',
+                _light: '#eeeeee',
             },
             disabled: {
                 // default: ""

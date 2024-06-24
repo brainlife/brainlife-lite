@@ -5,7 +5,7 @@ function ProjectDetailsForm({ onNext }: { onNext: () => void }) {
         <Box>
             <FormControl>
                 <FormLabel>Name</FormLabel>
-                <Input placeholder="Untitled" />
+                <Input placeholder="Your new project name" />
             </FormControl>
             <FormControl my="4">
                 <FormLabel>Organization</FormLabel>
@@ -19,7 +19,7 @@ function ProjectDetailsForm({ onNext }: { onNext: () => void }) {
             </FormControl>
             <FormControl my="4">
                 <FormLabel>Description</FormLabel>
-                <Textarea placeholder="No description" />
+                <Textarea placeholder="Your new project description" />
             </FormControl>
             <Box
                 position="fixed"

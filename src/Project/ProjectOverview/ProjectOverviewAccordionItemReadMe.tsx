@@ -1,9 +1,21 @@
-import { AccordionItem, AccordionButton, AccordionIcon, AccordionPanel, Box, Heading, Text } from '@chakra-ui/react';
+import {
+    AccordionItem,
+    AccordionButton,
+    AccordionIcon,
+    AccordionPanel,
+    Box,
+    Heading,
+    Text,
+    Divider,
+} from '@chakra-ui/react';
 import './ProjectOverview.styles.css';
 import { forwardRef } from 'react';
+import Markdown from '../../components/Markdown/Markdown';
 
 const ProjectOverviewAccordionItemReadMe = forwardRef(function ProjectOverviewAccordionItemReadMe(
-    props,
+    props: {
+        readme: string | undefined;
+    },
     ref: React.ForwardedRef<HTMLDivElement>
 ) {
     return (
@@ -16,11 +28,10 @@ const ProjectOverviewAccordionItemReadMe = forwardRef(function ProjectOverviewAc
                 </Box>
                 <AccordionIcon />
             </AccordionButton>
-            <AccordionPanel pb={4}>
+            <AccordionPanel pb={4} mt="4">
                 <Box mb={4}>
-                    <Text color="warning" fontSize="sm">
-                        No README entered
-                    </Text>
+                    {!props.readme && <Text color="warning">No ReadMe</Text>}
+                    <Markdown markdown={props?.readme} />
                 </Box>
             </AccordionPanel>
         </AccordionItem>
