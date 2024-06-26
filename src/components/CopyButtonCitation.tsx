@@ -3,7 +3,7 @@ import useGetCitation from '../hooks/useGetCitation';
 import { AlertCircle } from 'lucide-react';
 import CopyButton from './CopyButton';
 
-function CitationCopyButton({ doi }: { doi: string | undefined }) {
+function CopyButtonCitation({ doi }: { doi: string | undefined }) {
     const { data, isLoading, isError } = useGetCitation(doi, 'application/x-bibtex');
 
     if (isLoading) {
@@ -21,4 +21,4 @@ function CitationCopyButton({ doi }: { doi: string | undefined }) {
     return <CopyButton tooltip="Copy bibtext citation" textToCopy={data || ''} />;
 }
 
-export default CitationCopyButton;
+export default CopyButtonCitation;

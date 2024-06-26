@@ -37,17 +37,18 @@ export interface IFunding {
     _id?: string;
 }
 
+export type IPublicationRequest = Omit<IPublication, 'project'> & { project?: string };
 export interface IPublication {
-    _id: string;
+    _id?: string;
     __v?: number;
     authors?: string[];
     contributors?: string[];
     create_date?: string;
     desc?: string;
-    fundings: IFunding[];
+    fundings?: IFunding[];
     license?: string;
     name?: string;
-    project?: IProject;
+    project?: IProject | string;
     readme?: string;
     relatedPapers?: IRelatedPaper[];
     doi?: string;

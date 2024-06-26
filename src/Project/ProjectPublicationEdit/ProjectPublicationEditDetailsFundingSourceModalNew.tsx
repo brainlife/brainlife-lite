@@ -14,12 +14,18 @@ import {
     useToast,
 } from '@chakra-ui/react';
 import { useState } from 'react';
-import { FUNDING_SOURCES } from './ProjectPublicationEditFundingSources';
+import { FUNDING_SOURCES } from './ProjectPublicationEditDetailsFundingSources';
 import { useParams } from 'react-router-dom';
 import useUpdatePublicationById from '../../hooks/useUpdatePublicationById';
 import useGetPublicationById from '../../hooks/useGetPublicationById';
 
-function ProjectPublicationEditFundingSourceModalNew({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+function ProjectPublicationEditDetailsFundingSourceModalNew({
+    isOpen,
+    onClose,
+}: {
+    isOpen: boolean;
+    onClose: () => void;
+}) {
     const toast = useToast();
     const { publicationId } = useParams<{ projectId: string; publicationId: string }>();
     const { data } = useGetPublicationById(publicationId);
@@ -80,9 +86,11 @@ function ProjectPublicationEditFundingSourceModalNew({ isOpen, onClose }: { isOp
                         <FormControl mb="2">
                             <FormLabel color="primary">Funding Source</FormLabel>
                             <Select onChange={(e) => setFunder(e.target.value)} variant="outline" value={funder}>
-                                <option>Select a funding source</option>
+                                <option value="">Select a funding source</option>
                                 {FUNDING_SOURCES.map((fundingSource) => (
-                                    <option key={fundingSource}>{fundingSource}</option>
+                                    <option key={fundingSource} value={fundingSource}>
+                                        {fundingSource}
+                                    </option>
                                 ))}
                             </Select>
                         </FormControl>
@@ -116,4 +124,4 @@ function ProjectPublicationEditFundingSourceModalNew({ isOpen, onClose }: { isOp
     );
 }
 
-export default ProjectPublicationEditFundingSourceModalNew;
+export default ProjectPublicationEditDetailsFundingSourceModalNew;

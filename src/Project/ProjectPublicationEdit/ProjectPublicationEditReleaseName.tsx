@@ -80,7 +80,7 @@ function ProjectPublicationEditReleaseName({ name, _id }: { name: string; _id: s
     };
 
     return (
-        <Box>
+        <Box mb="2">
             <Heading size="sm" mb="2" color="primary.400">
                 Release Name
             </Heading>

@@ -11,8 +11,6 @@ function useUpdatePublicationById() {
         },
         mutationKey: ['publication'],
         onSuccess: (res) => {
-            console.log({ res });
-            console.log(queryClient.getQueryData(['publication', res.data._id]));
             const newQueryData = {
                 ...res,
                 data: {

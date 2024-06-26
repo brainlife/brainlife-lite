@@ -2,7 +2,7 @@ import { Avatar, Box, Heading, Text } from '@chakra-ui/react';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import Citation from '../../components/Citation';
-import CitationCopyButton from '../../components/CitationCopyButton';
+import CitationCopyButton from '../../components/CopyButtonCitation';
 import useGetProjectById from '../../hooks/useGetProjectById';
 
 function ProjectOverviewAccordionItemResourceUsageApps() {

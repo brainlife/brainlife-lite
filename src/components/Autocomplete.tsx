@@ -24,6 +24,7 @@ function Autocomplete<T>({
     isLoading,
     isDisabled,
     components,
+    isInvalid,
 }: {
     options: IAutocompleteBaseOption<T>[];
     selectedOptions: IAutocompleteBaseOption<T>[];
@@ -36,6 +37,7 @@ function Autocomplete<T>({
         SelectComponentsConfig<IAutocompleteBaseOption<T>, true, GroupBase<IAutocompleteBaseOption<T>>>
     >;
     isDisabled?: boolean;
+    isInvalid?: boolean;
     formatLabel?:
         | ((
               data: IAutocompleteBaseOption<T>,
@@ -49,6 +51,7 @@ function Autocomplete<T>({
             <FormControl>
                 <Select
                     isMulti
+                    isInvalid={isInvalid}
                     menuPortalTarget={document.body}
                     placeholder={placeholder}
                     value={selectedOptions}
@@ -67,7 +70,3 @@ function Autocomplete<T>({
 }
 
 export default Autocomplete;
-
-/**
- *
- */

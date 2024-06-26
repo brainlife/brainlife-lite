@@ -15,7 +15,7 @@ import {
 import { Link, useParams } from 'react-router-dom';
 import useGetProjectById from '../../hooks/useGetProjectById';
 import useGetPublicationById from '../../hooks/useGetPublicationById';
-import ProjectPublicationDetailsEdit from './ProjectPublicationDetailsEdit';
+import ProjectPublicationEditDetails from './ProjectPublicationEditDetails';
 import ProjectPublicationEditReleases from './ProjectPublicationEditReleases';
 
 function ProjectPublicationEdit() {
@@ -60,6 +60,11 @@ function ProjectPublicationEdit() {
                     </BreadcrumbItem>
                 </Breadcrumb>
             </Box>
+            <Box>
+                <Heading color="primary" size="md" mb="4">
+                    Edit Publication
+                </Heading>
+            </Box>
 
             <Box mb="16">
                 <Accordion allowMultiple defaultIndex={[1]}>
@@ -77,7 +82,7 @@ function ProjectPublicationEdit() {
                             <AccordionIcon />
                         </AccordionButton>
                         <AccordionPanel bgColor="gray.50">
-                            <ProjectPublicationDetailsEdit />
+                            <ProjectPublicationEditDetails />
                         </AccordionPanel>
                     </AccordionItem>
                     <AccordionItem>

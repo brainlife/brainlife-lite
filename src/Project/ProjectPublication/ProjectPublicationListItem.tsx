@@ -6,7 +6,7 @@ import ProjectPublicationReleaseListItem from './ProjectPublicationReleaseListIt
 
 function ProjectPublicationListItem({ _id, name, desc = '', releases = [], removed, tags = [] }: IPublication) {
     return (
-        <Card bgColor={removed ? '#fff0ee' : 'white'} variant="outline" borderRadius="sm" mb="2">
+        <Card bgColor={removed ? '#fff0ee' : 'white'} variant="outline" borderRadius="sm" mb="4">
             <CardHeader>
                 <Box display="flex" justifyContent="space-between">
                     <Heading
@@ -50,7 +50,11 @@ function ProjectPublicationListItem({ _id, name, desc = '', releases = [], remov
             <CardBody padding={0}>
                 <Box>
                     <Accordion allowMultiple defaultIndex={removed ? [] : [releases.length - 1]}>
-                        {releases.length === 0 && <Text color="warning">No releases have been added yet</Text>}
+                        {releases.length === 0 && (
+                            <Text px="5" pb="4" fontSize="sm" color="warning">
+                                No releases have been added yet
+                            </Text>
+                        )}
                         {releases.map((release, index) => (
                             <ProjectPublicationReleaseListItem key={index} {...release} />
                         ))}

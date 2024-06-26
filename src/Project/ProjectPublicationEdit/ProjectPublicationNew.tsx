@@ -1,5 +1,60 @@
+import { Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, Heading, Skeleton, Text } from '@chakra-ui/react';
+import { Link, useParams } from 'react-router-dom';
+import useAuth from '../../hooks/useAuth';
+import useGetProjectById from '../../hooks/useGetProjectById';
+import ProjectPublicationNewForm from './ProjectPublicationNewForm';
+
 function ProjectPublicationNew() {
-    return <div />;
+    const { projectId } = useParams<{ projectId: string }>();
+    const { data, isLoading: isLoadingProject, isError: isErrorProject } = useGetProjectById(projectId);
+    const { payload, isInitialized } = useAuth();
+
+    if (isLoadingProject || !isInitialized) {
+        return (
+            <Box>
+                <Skeleton mb="10" w="50%" h="20px" />
+                <Skeleton mb="8" h="40px" />
+                <Skeleton mb="8" h="40px" />
+                <Skeleton mb="8" h="40px" />
+                <Skeleton mb="8" h="40px" />
+                <Skeleton mb="8" h="40px" />
+                <Skeleton mb="8" h="40px" />
+            </Box>
+        );
+    }
+
+    if (isErrorProject) {
+        return <Text color="error">There was an error, please try again</Text>;
+    }
+
+    return (
+        <Box>
+            <Box position="sticky" top="0" bgColor="currBgColor" py="4" zIndex="999">
+                <Breadcrumb>
+                    <BreadcrumbItem>
+                        <BreadcrumbLink color="primary" as={Link} to="/projects">
+                            Projects
+                        </BreadcrumbLink>
+                    </BreadcrumbItem>
+                    <BreadcrumbItem>
+                        <BreadcrumbLink color="primary" as={Link} to={`/projects/${projectId}/publications`}>
+                            <Text color="primary">{data?.name}</Text>
+                        </BreadcrumbLink>
+                    </BreadcrumbItem>
+                    <BreadcrumbItem>
+                        <Text color="secondary">New</Text>
+                    </BreadcrumbItem>
+                </Breadcrumb>
+            </Box>
+            <Box>
+                <Heading size="md" color="primary" mb="4">
+                    New Publication
+                </Heading>
+
+                <ProjectPublicationNewForm userSub={payload?.sub?.toString() || ''} />
+            </Box>
+        </Box>
+    );
 }
 
 export default ProjectPublicationNew;

@@ -2,7 +2,7 @@ import { AddIcon } from '@chakra-ui/icons';
 import { Box, Button, Heading, Text } from '@chakra-ui/react';
 import { IPublicationRelease } from '../../models/Publication.model';
 
-function ProjectPublicationEditReleaseGroupAnalysis({
+function ProjectPublicationEditReleaseGroupAnalyses({
     _id,
     analyses,
 }: {
@@ -13,7 +13,7 @@ function ProjectPublicationEditReleaseGroupAnalysis({
         <Box mb="4">
             <Box display="flex" justifyContent="space-between" alignItems="center">
                 <Heading size="sm" color="primary.400">
-                    Group Analysis
+                    Group Analyses
                 </Heading>
                 <Button colorScheme="primary" w="170px" leftIcon={<AddIcon />} size="sm">
                     Add Group Analysis
@@ -38,4 +38,4 @@ function ProjectPublicationEditReleaseGroupAnalysis({
     );
 }
 
-export default ProjectPublicationEditReleaseGroupAnalysis;
+export default ProjectPublicationEditReleaseGroupAnalyses;

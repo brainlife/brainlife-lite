@@ -29,7 +29,7 @@ function ProjectPublicationReleaseListItem({
                 <Heading display="flex" alignItems="center" mr="2" size="sm" color="primary">
                     Release {name}
                 </Heading>
-                <Box>
+                <Box marginLeft="auto">
                     <Badge colorScheme="primary" mr="1">
                         Released: {releasedDate}
                     </Badge>
@@ -38,7 +38,7 @@ function ProjectPublicationReleaseListItem({
                     </Badge>
                     <Badge colorScheme="teal">{sessions} sessions</Badge>
                 </Box>
-                <AccordionIcon marginLeft="auto" />
+                <AccordionIcon />
             </AccordionButton>
             <AccordionPanel>
                 <Box ml="1">

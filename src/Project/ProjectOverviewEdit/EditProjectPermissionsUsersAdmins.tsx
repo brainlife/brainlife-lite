@@ -1,11 +1,10 @@
-import { Box, Tag, TagCloseButton, TagLabel, Text, useToast } from '@chakra-ui/react';
+import { Box, useToast } from '@chakra-ui/react';
 import { MultiValue } from 'chakra-react-select';
-import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
-import Autocomplete, { IAutocompleteBaseOption } from '../../components/Autocomplete';
+import { IAutocompleteBaseOption } from '../../components/Autocomplete';
+import AutocompleteSelectUsers from '../../components/AutocompleteSelectUsers';
 import useGetProjectById from '../../hooks/useGetProjectById';
 import { IBrainlifeLiteProfile } from '../../hooks/useGetUserById';
-import useGetUsersById from '../../hooks/useGetUsersById';
 import useProjectPrivileges from '../../hooks/useProjectPrivileges';
 import useUpdateProjectById from '../../hooks/useUpdateProjectById';
 
@@ -15,35 +14,37 @@ function EditProjectPermissionsUsersAdmins() {
     const toast = useToast();
     const { projectId } = useParams<{ projectId: string }>();
     const { data } = useGetProjectById(projectId);
-    const { data: users, isLoading, isError } = useGetUsersById([], true);
     const { mutate, isPending } = useUpdateProjectById();
     const { isAdmin } = useProjectPrivileges(projectId);
 
-    const options: IAutocompleteBaseOption<IBrainlifeLiteProfile>[] = useMemo(() => {
-        if (!users?.profiles) return [];
-        return users.profiles.map((user) => ({
-            label: user.fullname || '',
-            value: user,
-            isFixed: false,
-            isDisabled: false,
-        }));
-    }, [users?.profiles]);
-
-    const mappedAdmins: IAutocompleteBaseOption<IBrainlifeLiteProfile>[] = useMemo(() => {
-        if (!data?.admins) return [];
-        const selectedUsers = (users?.profiles || []).filter((user) =>
-            data?.admins.includes(user?.sub?.toString() || '')
-        );
-        return selectedUsers.map((user) => ({
-            label: user.fullname || '',
-            value: user,
-            isFixed: false,
-            isDisabled: false,
-        }));
-    }, [data?.admins, users?.profiles]);
-
     const handleChange = (newValue: MultiValue<IAutocompleteBaseOption<IBrainlifeLiteProfile>>) => {
         const newIds = newValue.map((user) => user.value.sub?.toString() || '');
+
+        const projectOwner = data?.user_id;
+        if (!projectOwner) return;
+
+        // error condition
+        if (!newIds.includes(projectOwner)) {
+            toast({
+                title: 'The project owner cannot be removed as an admin',
+                status: 'error',
+                position: 'top-right',
+                isClosable: true,
+            });
+            return;
+        }
+
+        // error condition
+        if (newIds.length === 0) {
+            toast({
+                title: 'A project must have at least one admin',
+                status: 'error',
+                position: 'top-right',
+                isClosable: true,
+            });
+            return;
+        }
+
         mutate(
             { _id: projectId, admins: newIds },
             {
@@ -67,39 +68,13 @@ function EditProjectPermissionsUsersAdmins() {
         );
     };
 
-    if (isError) {
-        return (
-            <Box>
-                <Text color="error">There was an error fetching users</Text>
-            </Box>
-        );
-    }
-
     return (
         <Box mb="0">
-            <Autocomplete
-                isLoading={isLoading || isPending}
-                isDisabled={isLoading || isPending || !isAdmin}
+            <AutocompleteSelectUsers
+                isLoading={isPending}
+                isDisabled={isPending || !isAdmin}
+                selectedOptions={data?.admins || []}
                 onChange={handleChange}
-                selectedOptions={mappedAdmins}
-                options={options}
-                formatLabel={(data) => `${data.value.fullname || ''} <${data.value.email || ''}>`}
-                components={{
-                    MultiValue: (props) => {
-                        return (
-                            <Tag borderRadius="full" m="1px" size="md" fontWeight="normal" textTransform="none">
-                                <TagLabel>{props.data.value.fullname}</TagLabel>
-                                <TagCloseButton
-                                    as="div"
-                                    onClick={(e) => {
-                                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                                        if (props.removeProps?.onClick) props.removeProps.onClick(e as any);
-                                    }}
-                                />
-                            </Tag>
-                        );
-                    },
-                }}
             />
         </Box>
     );

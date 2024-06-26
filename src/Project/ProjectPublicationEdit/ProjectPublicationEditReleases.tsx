@@ -1,6 +1,6 @@
 import { AddIcon } from '@chakra-ui/icons';
-import { Box, Button, Text, useToast } from '@chakra-ui/react';
-import { useMemo } from 'react';
+import { Accordion, Box, Button, Text, useToast } from '@chakra-ui/react';
+import { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import useGetPublicationById from '../../hooks/useGetPublicationById';
 import useUpdatePublicationById from '../../hooks/useUpdatePublicationById';
@@ -11,9 +11,11 @@ function ProjectPublicationEditReleases() {
     const { publicationId } = useParams<{ publicationId: string }>();
     const { data } = useGetPublicationById(publicationId);
     const { mutate, isPending } = useUpdatePublicationById();
+    const [indices, setIndices] = useState<number[]>([]);
 
     const releases = useMemo(() => {
         if (!data?.releases) return [];
+        setIndices([data.releases.length - 1]);
         return data.releases;
     }, [data?.releases]);
 
@@ -22,6 +24,7 @@ function ProjectPublicationEditReleases() {
             {
                 ...data,
                 releases: [
+                    ...releases,
                     {
                         name: `Release ${releases.length + 1}`,
                         desc: '',
@@ -30,7 +33,6 @@ function ProjectPublicationEditReleases() {
                         removed: false,
                         sets: [],
                     },
-                    ...releases,
                 ],
             },
             {
@@ -41,6 +43,7 @@ function ProjectPublicationEditReleases() {
                         position: 'top-right',
                         isClosable: true,
                     });
+                    setIndices([releases.length - 1]);
                 },
                 onError: () => {
                     toast({
@@ -70,13 +73,20 @@ function ProjectPublicationEditReleases() {
                 </Button>
             </Box>
             {releases.length === 0 && (
-                <Text color="warning" size="sm">
+                <Text color="warning" fontSize="sm">
                     No releases
                 </Text>
             )}
-            {releases.map((release, index) => (
-                <ProjectPublicationEditRelease key={release?._id} index={index} {...release} />
-            ))}
+
+            <Accordion onChange={(e) => setIndices(e as number[])} allowMultiple index={indices} w="100%">
+                {releases.map((release, index) => (
+                    <ProjectPublicationEditRelease
+                        key={release?._id}
+                        isLatest={index === releases.length - 1}
+                        {...release}
+                    />
+                ))}
+            </Accordion>
         </Box>
     );
 }

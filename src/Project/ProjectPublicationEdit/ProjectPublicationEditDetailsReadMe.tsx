@@ -6,7 +6,7 @@ import Markdown from '../../components/Markdown/Markdown';
 import useGetPublicationById from '../../hooks/useGetPublicationById';
 import useUpdatePublicationById from '../../hooks/useUpdatePublicationById';
 
-function ProjectPublicationEditReadMe() {
+function ProjectPublicationEditDetailsReadMe() {
     const toast = useToast();
     const { publicationId } = useParams<{ publicationId: string }>();
     const { data } = useGetPublicationById(publicationId);
@@ -72,7 +72,7 @@ function ProjectPublicationEditReadMe() {
             <BLEditableText
                 placeholder="My readme..."
                 isTextArea={true}
-                textAreaRows={12}
+                textAreaRows={8}
                 valueToEdit={publicationReadMe}
                 isLoading={isPending}
                 CustomPreview={
@@ -95,4 +95,4 @@ function ProjectPublicationEditReadMe() {
     );
 }
 
-export default ProjectPublicationEditReadMe;
+export default ProjectPublicationEditDetailsReadMe;

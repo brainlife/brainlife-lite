@@ -15,18 +15,23 @@ function BlEditableFundingSourcePreview({ isLoading, valueToPreview, onIsEditing
                 onClick={onIsEditing}
                 h="32px"
             >
+                <Box w="86px" bgColor="gray.50" mr="1" display="flex" alignItems="center" justifyContent="center">
+                    Funder
+                </Box>
                 <Box
                     transition="ease-out 200ms"
                     bgColor="gray.50"
                     p="2"
                     width="220px"
-                    borderLeftRadius="md"
                     h="100%"
                     display="flex"
                     alignItems="center"
                     justifyContent="center"
                 >
                     {valueToPreview.funder}
+                </Box>
+                <Box w="100px" bgColor="gray.50" ml="1" display="flex" alignItems="center" justifyContent="center">
+                    Identifier
                 </Box>
                 <Box
                     transition="ease-out 200ms"

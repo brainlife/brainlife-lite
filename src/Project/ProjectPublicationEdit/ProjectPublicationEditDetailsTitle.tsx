@@ -1,44 +1,31 @@
-import { useToast, Box, Heading, Text } from '@chakra-ui/react';
-import { useState, useEffect } from 'react';
+import { Box, Heading, useToast, Text } from '@chakra-ui/react';
+import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import useGetPublicationById from '../../hooks/useGetPublicationById';
 import useUpdatePublicationById from '../../hooks/useUpdatePublicationById';
 import BLEditableText from '../../components/BLEditable/BLEditableText';
 
-const publicationDescriptionValidationFunc = (newVal: string) => {
-    if (!newVal) {
-        return {
-            isValid: false,
-            errorMessage: 'Publication description is required',
-        };
-    } else if (newVal.length > 50) {
-        return {
-            isValid: false,
-            errorMessage:
-                'Publication description must be less than 700 characters. Please use the ReadMe section below to add more details to this project.',
-        };
-    } else {
-        return {
-            isValid: true,
-            errorMessage: '',
-        };
-    }
+const publicationNameValidationFunc = (newVal: string) => {
+    return newVal
+        ? { isValid: true, errorMessage: '' }
+        : { isValid: false, errorMessage: 'Publication name is required' };
 };
 
-function ProjectPublicationEditDescription() {
+function ProjectPublicationEditDetailsTitle() {
     const toast = useToast();
     const { publicationId } = useParams<{ publicationId: string }>();
     const { data } = useGetPublicationById(publicationId);
     const { mutate, isPending } = useUpdatePublicationById();
-    const [publicationDescription, setPublicationDescription] = useState('');
+
+    const [publicationName, setPublicationName] = useState('');
 
     useEffect(() => {
         if (!data) return;
-        setPublicationDescription(data.desc || '');
+        setPublicationName(data.name || '');
     }, [data]);
 
     const handleChange = (text: string) => {
-        setPublicationDescription(text);
+        setPublicationName(text);
     };
 
     const handleSave = () => {
@@ -46,13 +33,13 @@ function ProjectPublicationEditDescription() {
         mutate(
             {
                 _id: publicationId,
-                desc: publicationDescription || '',
+                name: publicationName || '',
             },
             {
                 onSuccess: () => {
                     toast({
                         status: 'success',
-                        title: 'Publication description updated',
+                        title: 'Publication name updated',
                         position: 'top-right',
                         isClosable: true,
                     });
@@ -72,22 +59,22 @@ function ProjectPublicationEditDescription() {
     return (
         <Box>
             <Heading size="md" color="primary.400">
-                Description <span style={{ color: 'salmon' }}>*</span>
+                Name <span style={{ color: 'salmon' }}>*</span>
             </Heading>
             <Text mb="2" color="muted" fontSize="sm">
-                A short description of this publication.
+                Name of the publication
             </Text>
             <BLEditableText
                 isLoading={isPending}
-                valueToEdit={publicationDescription}
+                valueToEdit={publicationName}
                 onSave={handleSave}
                 onChange={handleChange}
                 inputProps={{ fontSize: 'md' }}
                 previewProps={{ fontSize: 'md' }}
-                validationFunction={publicationDescriptionValidationFunc}
+                validationFunction={publicationNameValidationFunc}
             />
         </Box>
     );
 }
 
-export default ProjectPublicationEditDescription;
+export default ProjectPublicationEditDetailsTitle;

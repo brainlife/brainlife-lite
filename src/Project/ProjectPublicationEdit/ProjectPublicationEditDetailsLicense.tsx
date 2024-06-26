@@ -1,8 +1,9 @@
-import { Box, Heading, useToast, Select, Spinner, Text, Image, Link } from '@chakra-ui/react';
-import useUpdatePublicationById from '../../hooks/useUpdatePublicationById';
-import useGetPublicationById from '../../hooks/useGetPublicationById';
+import { Box, Heading, Select, Spinner, useToast } from '@chakra-ui/react';
+import { ChangeEvent, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { ChangeEvent, useEffect, useMemo, useState } from 'react';
+import useGetPublicationById from '../../hooks/useGetPublicationById';
+import useUpdatePublicationById from '../../hooks/useUpdatePublicationById';
+import ProjectPublicationShowLicenseInfo from './ProjectPublicationShowLicenseInfo';
 
 export interface ILicenseOption {
     id: string;
@@ -63,7 +64,7 @@ export const LICENSE_OPTIONS: ILicenseOption[] = [
     },
 ];
 
-function ProjectPublicationEditLicense() {
+function ProjectPublicationEditDetailsLicense() {
     const toast = useToast();
     const { publicationId } = useParams<{ publicationId: string }>();
     const { data } = useGetPublicationById(publicationId);
@@ -105,22 +106,6 @@ function ProjectPublicationEditLicense() {
         );
     };
 
-    const selectedLicense: ILicenseOption | undefined = useMemo(() => {
-        if (!license) return undefined;
-        const foundLicense = LICENSE_OPTIONS.find((licenseOption) => licenseOption.id === license);
-        if (!foundLicense) {
-            return {
-                id: license,
-                label: `Unknown License - ${license}`,
-                description: '',
-                imageURL: '',
-                link: '',
-            };
-        } else {
-            return foundLicense;
-        }
-    }, [license]);
-
     return (
         <Box>
             <Heading size="md" mb="2" color="primary.400">
@@ -137,26 +122,9 @@ function ProjectPublicationEditLicense() {
                     ))}
                 </Select>
             )}
-            {selectedLicense && (
-                <Box my="4" borderLeft="10px solid" borderColor="gray.100" pl="4">
-                    <Box display="flex" alignItems="center" mb="1">
-                        {selectedLicense.imageURL && (
-                            <Image alt="license image" mr="2" src={selectedLicense.imageURL} />
-                        )}
-                        <Heading size="sm">{selectedLicense.label}</Heading>
-                    </Box>
-                    <Text color="muted" fontSize="sm">
-                        {selectedLicense.description}
-                    </Text>
-                    {selectedLicense.link && (
-                        <Link fontSize="sm" color="blue" href={selectedLicense.link} target="_blank">
-                            Read More about this license
-                        </Link>
-                    )}
-                </Box>
-            )}
+            <ProjectPublicationShowLicenseInfo licenseId={license} />
         </Box>
     );
 }
 
-export default ProjectPublicationEditLicense;
+export default ProjectPublicationEditDetailsLicense;

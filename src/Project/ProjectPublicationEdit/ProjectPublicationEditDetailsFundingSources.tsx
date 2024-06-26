@@ -7,7 +7,7 @@ import useGetPublicationById from '../../hooks/useGetPublicationById';
 import { IFunding } from '../../models/Publication.model';
 import useUpdatePublicationById from '../../hooks/useUpdatePublicationById';
 import { TrashIcon } from 'lucide-react';
-import ProjectPublicationEditFundingSourceModalNew from './ProjectPublicationEditFundingSourceModalNew';
+import ProjectPublicationEditDetailsFundingSourceModalNew from './ProjectPublicationEditDetailsFundingSourceModalNew';
 
 export const FUNDING_SOURCES = ['NSF', 'NIH', 'DOE', 'DOD'];
 const fundingSourceValidationFunction = (fundingSource: IFunding) => {
@@ -24,7 +24,7 @@ const fundingSourceValidationFunction = (fundingSource: IFunding) => {
     }
 };
 
-function ProjectPublicationEditFundingSources() {
+function ProjectPublicationEditDetailsFundingSources() {
     const toast = useToast();
     const { publicationId } = useParams<{ projectId: string; publicationId: string }>();
     const { mutate, isPending } = useUpdatePublicationById();
@@ -125,7 +125,7 @@ function ProjectPublicationEditFundingSources() {
                 <Heading size="md" color="primary.400">
                     Funding Sources
                 </Heading>
-                <ProjectPublicationEditFundingSourceModalNew
+                <ProjectPublicationEditDetailsFundingSourceModalNew
                     isOpen={fundingSourceModalIsOpen}
                     onClose={() => setOpenFundingSourceModal(false)}
                 />
@@ -139,7 +139,7 @@ function ProjectPublicationEditFundingSources() {
                     Add funding source
                 </Button>
             </Box>
-            <Text mb="2" color="muted" fontSize="sm">
+            <Text mb="4" color="muted" fontSize="sm">
                 A list of funding sources for this publication
             </Text>
             <Box>
@@ -176,4 +176,4 @@ function ProjectPublicationEditFundingSources() {
     );
 }
 
-export default ProjectPublicationEditFundingSources;
+export default ProjectPublicationEditDetailsFundingSources;

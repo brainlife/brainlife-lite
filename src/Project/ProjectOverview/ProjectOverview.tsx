@@ -8,6 +8,7 @@ import ProjectOverviewAccordionItemReadMe from './ProjectOverviewAccordionItemRe
 import ProjectOverviewAccordionItemRelatedArticles from './ProjectOverviewAccordionItemRelatedArticles';
 import ProjectOverviewAccordionItemResourceUsage from './ProjectOverviewAccordionItemResourceUsage';
 import ProjectOverviewSidePanel, { ETab } from './ProjectOverviewSidePanel';
+import ExpandableText from '../../components/ExpandableText';
 
 let debounce: NodeJS.Timeout;
 
@@ -107,10 +108,15 @@ function ProjectOverview() {
                         <Heading size="lg" color="primary">
                             {projectData?.name || ''}
                         </Heading>
-                        <Text my={2} color="muted">
-                            {projectData?.desc || 'No description'}
-                        </Text>
-                        <Box>
+                        <ExpandableText
+                            noOfLines={3}
+                            text={
+                                <Text my={2} color="muted">
+                                    {projectData?.desc || 'No description'}
+                                </Text>
+                            }
+                        />
+                        <Box mt="1">
                             {projectData?.create_date && (
                                 <Badge p="1" px="2" colorScheme="primary" variant="subtle">
                                     Created: {new Date(projectData.create_date).toLocaleDateString()}
@@ -140,6 +146,7 @@ function ProjectOverview() {
                         leftIcon={<EditIcon size={20} />}
                         ml="4"
                         width="260px"
+                        minW="260px"
                         colorScheme="secondary"
                         as={Link}
                         to="edit"
