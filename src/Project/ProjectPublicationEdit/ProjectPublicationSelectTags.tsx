@@ -18,14 +18,17 @@ function ProjectPublicationSelectTags({
 }) {
     const { data, isLoading: getAllPublicationIsLoading } = useGetPublications();
     const allTags = useMemo(() => {
-        return (data?.pubs || [])
-            .reduce((acc, curr) => {
-                return [...acc, ...(curr?.tags || [])];
-            }, [] as string[])
-            .map((tag) => ({
-                label: tag,
-                value: tag,
-            }));
+        const tagsSet = new Set<string>();
+        (data?.pubs || []).forEach((pub) => {
+            (pub.tags || []).forEach((tag) => {
+                tagsSet.add(tag);
+            });
+        });
+
+        return Array.from(tagsSet).map((tag) => ({
+            label: tag,
+            value: tag,
+        }));
     }, [data]);
 
     const mappedTags = useMemo(() => {

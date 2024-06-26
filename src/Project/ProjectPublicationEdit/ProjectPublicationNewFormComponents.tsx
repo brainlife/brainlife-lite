@@ -127,6 +127,7 @@ function ProjectPublicationNewFormComponents({
                             </Icon>
                             A publication cannot be removed once created!
                         </Text>
+
                         <Button type="submit" colorScheme="primary" w="220px">
                             Create
                         </Button>

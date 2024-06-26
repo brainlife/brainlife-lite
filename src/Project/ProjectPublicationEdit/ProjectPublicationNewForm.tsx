@@ -1,9 +1,8 @@
 import { Formik } from 'formik';
+import { useState } from 'react';
 import { IPublication } from '../../models/Publication.model';
 import ProjectPublicationNewFormComponents from './ProjectPublicationNewFormComponents';
-import useCreatePublication from '../../hooks/useCreatePublication';
-import { useToast } from '@chakra-ui/react';
-import { useNavigate, useParams } from 'react-router-dom';
+import ProjectPublicationNewFormModal from './ProjectPublicationNewFormModal';
 
 const newPublicationValidationFunction = (values: IPublication) => {
     const errors: {
@@ -30,55 +29,39 @@ const newPublicationValidationFunction = (values: IPublication) => {
 };
 
 function ProjectPublicationNewForm({ userSub }: { userSub: string }) {
-    const { projectId } = useParams<{ projectId: string }>();
-    const toast = useToast();
-    const { mutate } = useCreatePublication();
-    const navigate = useNavigate();
-    const handleSubmit = (publication: IPublication) => {
-        if (!projectId) return;
+    const [formValues, setFormValues] = useState<IPublication>();
+    const [showModal, setShowModal] = useState(false);
 
-        mutate(
-            { ...publication, project: projectId },
-            {
-                onSuccess: (res) => {
-                    toast({
-                        status: 'success',
-                        title: 'Publication created successfully',
-                        position: 'top-right',
-                        isClosable: true,
-                    });
-                    navigate(`/projects/${projectId}/publications/${res.data._id}`);
-                },
-                onError: () => {
-                    toast({
-                        status: 'error',
-                        title: 'There was an error creating the publication',
-                        position: 'top-right',
-                        isClosable: true,
-                    });
-                },
-            }
-        );
+    const handleSubmit = (values: IPublication) => {
+        setFormValues(values);
+        setShowModal(true);
     };
 
     return (
-        <Formik
-            initialValues={{
-                _id: undefined,
-                name: '',
-                desc: '',
-                license: 'ccby.40',
-                fundings: [],
-                tags: [] as string[],
-                authors: userSub ? [userSub] : [],
-                contributors: [],
-                readme: '',
-            }}
-            validate={newPublicationValidationFunction}
-            onSubmit={handleSubmit}
-        >
-            {(props) => <ProjectPublicationNewFormComponents {...props} />}
-        </Formik>
+        <>
+            <ProjectPublicationNewFormModal
+                isOpen={showModal}
+                onClose={() => setShowModal(false)}
+                formValues={formValues}
+            />
+            <Formik
+                initialValues={{
+                    _id: undefined,
+                    name: '',
+                    desc: '',
+                    license: 'ccby.40',
+                    fundings: [],
+                    tags: [] as string[],
+                    authors: userSub ? [userSub] : [],
+                    contributors: [],
+                    readme: '',
+                }}
+                validate={newPublicationValidationFunction}
+                onSubmit={handleSubmit}
+            >
+                {(props) => <ProjectPublicationNewFormComponents {...props} />}
+            </Formik>
+        </>
     );
 }
 
