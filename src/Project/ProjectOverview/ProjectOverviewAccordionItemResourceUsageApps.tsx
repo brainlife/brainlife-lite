@@ -23,9 +23,11 @@ function ProjectOverviewAccordionItemResourceUsageApps() {
 
     return (
         <Box>
-            <Heading size="xs" color="muted">
-                Apps
-            </Heading>
+            <Box display="flex" p="3" bgColor="primary.50">
+                <Heading size="xs" color="muted">
+                    Apps
+                </Heading>
+            </Box>
             <Box maxH={`${70 * 5}px`} overflowY="auto">
                 {appsUsedToGenerateData.map(({ app }) => (
                     <Box key={app._id} display="flex" my={3} alignItems="center" justifyContent="space-between">

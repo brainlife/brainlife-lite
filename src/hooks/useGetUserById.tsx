@@ -54,7 +54,7 @@ function useGetUserById(userId: string | undefined) {
         queryKey: ['user', userId],
         queryFn: async () => {
             const response = await axiosInstance.get<{ count: number; profiles: IProfile[] }>(
-                `${import.meta.env.VITE_AUTH_API_URL}/profile/list`,
+                `${import.meta.env.VITE_AUTH_API_URL}profile/list`,
                 {
                     params: {
                         find: JSON.stringify({ sub: userId }),

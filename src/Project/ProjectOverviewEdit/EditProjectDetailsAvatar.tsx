@@ -1,10 +1,10 @@
 import { Avatar, Box, Heading, IconButton, useToast } from '@chakra-ui/react';
+import { X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import EditableText from '../../components/EditableText';
+import BLEditableText from '../../components/BLEditable/BLEditableText';
 import useGetProjectById from '../../hooks/useGetProjectById';
 import useUpdateProjectById from '../../hooks/useUpdateProjectById';
-import { X } from 'lucide-react';
 
 function EditProjectDetailsAvatar() {
     const toast = useToast();
@@ -51,8 +51,8 @@ function EditProjectDetailsAvatar() {
     };
 
     return (
-        <Box mb="10">
-            <Heading size="sm" mb="2" color="primary.400">
+        <Box>
+            <Heading size="md" mb="2" color="primary.400">
                 Project Avatar
             </Heading>
             {data?.avatar && (
@@ -69,14 +69,14 @@ function EditProjectDetailsAvatar() {
                     ></IconButton>
                 </Box>
             )}
-            <EditableText
-                placeholder="No avatar"
-                textToEdit={avatar}
+            <BLEditableText
                 isLoading={isPending}
-                editableProps={{ fontSize: 'md', whiteSpace: 'pre' }}
-                editableInputProps={{ fontSize: 'md' }}
-                onChange={handleChange}
+                placeholder="No avatar"
+                valueToEdit={avatar}
                 onSave={() => handleSave(avatar)}
+                onChange={handleChange}
+                inputProps={{ fontSize: 'md' }}
+                previewProps={{ fontSize: 'md', whiteSpace: 'break-spaces' }}
             />
         </Box>
     );

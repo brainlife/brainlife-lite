@@ -98,7 +98,7 @@ function ProjectOverview() {
 
     return (
         <Box mb={20}>
-            <Box my={6} mb={8} display="flex">
+            <Box my={4} mb={8} display="flex">
                 <Box mr="8" display="flex" alignItems="center">
                     <Avatar src={projectData?.avatar} />
                 </Box>
@@ -112,7 +112,7 @@ function ProjectOverview() {
                         </Text>
                         <Box>
                             {projectData?.create_date && (
-                                <Badge p="1" px="2" colorScheme="blue" variant="subtle">
+                                <Badge p="1" px="2" colorScheme="primary" variant="subtle">
                                     Created: {new Date(projectData.create_date).toLocaleDateString()}
                                 </Badge>
                             )}
@@ -135,16 +135,18 @@ function ProjectOverview() {
                         </Box>
                     </Box>
                 </Box>
-                <Button
-                    leftIcon={<EditIcon size={20} style={{ marginLeft: '10px' }} />}
-                    ml="4"
-                    minWidth="200px"
-                    colorScheme="secondary"
-                    as={Link}
-                    to="edit"
-                >
-                    Edit project details
-                </Button>
+                {isAdmin && (
+                    <Button
+                        leftIcon={<EditIcon size={20} />}
+                        ml="4"
+                        width="260px"
+                        colorScheme="secondary"
+                        as={Link}
+                        to="edit"
+                    >
+                        Edit project details
+                    </Button>
+                )}
             </Box>
 
             <Box display="flex" width="100%">

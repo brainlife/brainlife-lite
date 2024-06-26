@@ -44,10 +44,10 @@ function ProjectEdit() {
 
     return (
         <Box margin={AppRoutesStyles.margin}>
-            <Breadcrumb mb={4}>
+            <Breadcrumb position="sticky" top="0" bgColor="currBgColor" py="4" mb={2} zIndex={999}>
                 <BreadcrumbItem>
                     <BreadcrumbLink color="primary" as={Link} to="/projects">
-                        Home
+                        Projects
                     </BreadcrumbLink>
                 </BreadcrumbItem>
                 <BreadcrumbItem>
@@ -71,7 +71,7 @@ function ProjectEdit() {
                             </Box>
                             <AccordionIcon />
                         </AccordionButton>
-                        <AccordionPanel>
+                        <AccordionPanel bgColor="gray.50">
                             <EditProjectDetails />
                         </AccordionPanel>
                     </AccordionItem>
@@ -87,7 +87,7 @@ function ProjectEdit() {
                             </Box>
                             <AccordionIcon />
                         </AccordionButton>
-                        <AccordionPanel>
+                        <AccordionPanel bgColor="gray.50">
                             <EditProjectPermissions />
                         </AccordionPanel>
                     </AccordionItem>

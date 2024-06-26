@@ -13,9 +13,11 @@ function ProjectOverviewAccordionItemResourceUsageApps() {
     if (isLoading) {
         return (
             <Box>
-                <Heading size="xs" color="muted">
-                    Resources
-                </Heading>
+                <Box display="flex" p="3" bgColor="primary.50">
+                    <Heading size="xs" color="muted">
+                        Resources
+                    </Heading>
+                </Box>
                 <Skeleton h="20px" />
             </Box>
         );
@@ -35,9 +37,11 @@ function ProjectOverviewAccordionItemResourceUsageApps() {
 
     return (
         <Box>
-            <Heading size="xs" color="muted">
-                Resources
-            </Heading>
+            <Box display="flex" p="3" bgColor="primary.50">
+                <Heading size="xs" color="muted">
+                    Resources
+                </Heading>
+            </Box>
             <Box maxH={`${70 * 5}px`} overflowY="auto">
                 {(resourceData?.resources || []).map((resource) => (
                     <Box key={resource._id} display="flex" my={3} alignItems="center">

@@ -1,7 +1,7 @@
 import { Box, Heading, useToast } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import EditableText from '../../components/EditableText';
+import BLEditableText from '../../components/BLEditable/BLEditableText';
 import useGetProjectById from '../../hooks/useGetProjectById';
 import useUpdateProjectById from '../../hooks/useUpdateProjectById';
 
@@ -18,7 +18,6 @@ function EditProjectDetailsName() {
     }, [data]);
 
     const handleChange = (text: string) => {
-        console.log({ text });
         setProjectName(text);
     };
 
@@ -51,18 +50,22 @@ function EditProjectDetailsName() {
     };
 
     return (
-        <Box mb="10">
-            <Heading size="sm" mb="2" color="primary.400">
+        <Box>
+            <Heading size="md" mb="2" color="primary.400">
                 Project name <span style={{ color: 'salmon' }}>*</span>
             </Heading>
-            <EditableText
-                required={true}
-                textToEdit={projectName}
+            <BLEditableText
                 isLoading={isPending}
-                editableProps={{ fontSize: 'md' }}
-                editableInputProps={{ fontSize: 'md' }}
-                onChange={handleChange}
+                valueToEdit={projectName}
                 onSave={handleSave}
+                onChange={handleChange}
+                inputProps={{ fontSize: 'md' }}
+                previewProps={{ fontSize: 'md' }}
+                validationFunction={(text: string) =>
+                    text.length > 0
+                        ? { isValid: true, errorMessage: '' }
+                        : { isValid: false, errorMessage: 'Project name is required' }
+                }
             />
         </Box>
     );

@@ -42,7 +42,7 @@ function EditProjectPermissionsParticipantsInfo() {
     };
 
     return (
-        <Box mb="10">
+        <Box>
             <Box mb="4" display="flex" justifyContent="space-between">
                 <Box>
                     <Heading size="md" mb="1" color="primary.400">

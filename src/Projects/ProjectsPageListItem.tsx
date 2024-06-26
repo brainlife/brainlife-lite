@@ -59,7 +59,7 @@ function ProjectsPageListItem(project: IProject) {
     }, [stats]);
 
     return (
-        <Card mb="4">
+        <Card borderRadius={0} variant="outline">
             <CardBody p="0">
                 <Box
                     as={Link}
@@ -68,7 +68,6 @@ function ProjectsPageListItem(project: IProject) {
                     alignItems="center"
                     py="1"
                     px="6"
-                    borderRadius="md"
                     transition="ease-in-out 0.2s"
                     _hover={{
                         bgColor: 'hover',

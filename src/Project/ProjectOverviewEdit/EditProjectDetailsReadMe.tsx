@@ -1,10 +1,10 @@
-import { Box, Heading, useToast, Text, Link as ChakraLink } from '@chakra-ui/react';
+import { Box, Link as ChakraLink, Heading, Text, useToast } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import EditableText from '../../components/EditableText';
+import BLEditableText from '../../components/BLEditable/BLEditableText';
+import Markdown from '../../components/Markdown/Markdown';
 import useGetProjectById from '../../hooks/useGetProjectById';
 import useUpdateProjectById from '../../hooks/useUpdateProjectById';
-import Markdown from '../../components/Markdown/Markdown';
 
 function EditProjectDetailsReadMe() {
     const toast = useToast();
@@ -51,9 +51,9 @@ function EditProjectDetailsReadMe() {
     };
 
     return (
-        <Box mb="10">
-            <Box mb="4s">
-                <Heading size="sm" mb="1" color="primary.400">
+        <Box>
+            <Box mb="6">
+                <Heading size="md" mb="1" color="primary.400">
                     Project ReadMe
                 </Heading>
                 <Text fontSize="sm" color="muted">
@@ -68,22 +68,25 @@ function EditProjectDetailsReadMe() {
                     </ChakraLink>
                 </Text>
             </Box>
-            <EditableText
+            <BLEditableText
                 placeholder="My readme..."
                 isTextArea={true}
-                textToEdit={projectReadMe}
+                textAreaRows={12}
+                valueToEdit={projectReadMe}
                 isLoading={isPending}
                 CustomPreview={
-                    projectReadMe ? (
-                        <Box border="2px solid" borderColor="primary.50" padding={4} borderRadius={6}>
-                            <Markdown markdown={projectReadMe} />
-                        </Box>
-                    ) : (
-                        <Text color="warning">No readme</Text>
-                    )
+                    <Box mr={4}>
+                        {projectReadMe ? (
+                            <Box>
+                                <Markdown markdown={projectReadMe} />
+                            </Box>
+                        ) : (
+                            <Text color="warning">No readme</Text>
+                        )}
+                    </Box>
                 }
-                editableProps={{ fontSize: 'md', whiteSpace: 'break-spaces' }}
-                editableInputProps={{ fontSize: 'md' }}
+                previewProps={{ fontSize: 'md', whiteSpace: 'break-spaces' }}
+                inputProps={{ fontSize: 'md' }}
                 onChange={handleChange}
                 onSave={handleSave}
             />

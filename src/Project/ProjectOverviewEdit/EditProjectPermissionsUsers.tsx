@@ -9,7 +9,7 @@ import EditProjectPermissionsUsersCellMaybeAllowed from './EditProjectPermission
 
 function EditProjectPermissionsUsers() {
     return (
-        <Box mb="10">
+        <Box>
             <Box mb="4">
                 <Heading size="md" mb="2" color="primary.400">
                     User permissions
@@ -39,6 +39,9 @@ function EditProjectPermissionsUsers() {
                                     </Th>
                                     <Th maxW="150px" whiteSpace="wrap">
                                         View participant info
+                                    </Th>
+                                    <Th maxW="150px" whiteSpace="wrap">
+                                        Update project publications
                                     </Th>
                                 </Tr>
                                 <Tr>
@@ -72,6 +75,11 @@ function EditProjectPermissionsUsers() {
                                             view uploaded participant data
                                         </Text>
                                     </Td>
+                                    <Td>
+                                        <Text color="muted" whiteSpace="wrap" maxW="150px">
+                                            create a publication or update a current publication
+                                        </Text>
+                                    </Td>
                                 </Tr>
                             </Thead>
                             <Tbody>
@@ -84,6 +92,7 @@ function EditProjectPermissionsUsers() {
                                     >
                                         <EditProjectPermissionsUsersAdmins />
                                     </Td>
+                                    <EditProjectPermissionsUsersCellAllowed />
                                     <EditProjectPermissionsUsersCellAllowed />
                                     <EditProjectPermissionsUsersCellAllowed />
                                     <EditProjectPermissionsUsersCellAllowed />
@@ -104,6 +113,7 @@ function EditProjectPermissionsUsers() {
                                     <EditProjectPermissionsUsersCellAllowed />
                                     <EditProjectPermissionsUsersCellAllowed />
                                     <EditProjectPermissionsUsersCellAllowed />
+                                    <EditProjectPermissionsUsersCellAllowed />
                                 </Tr>
                                 <Tr>
                                     <Td className={`${styles['permissions-table-sticky-col']}`}>
@@ -119,6 +129,7 @@ function EditProjectPermissionsUsers() {
                                     <EditProjectPermissionsUsersCellAllowed />
                                     <EditProjectPermissionsUsersCellNotAllowed />
                                     <EditProjectPermissionsUsersCellNotAllowed />
+                                    <EditProjectPermissionsUsersCellNotAllowed />
                                 </Tr>
                                 <Tr>
                                     <Td py="4" className={`${styles['permissions-table-sticky-col']}`}>
@@ -132,6 +143,7 @@ function EditProjectPermissionsUsers() {
                                     <EditProjectPermissionsUsersCellMaybeAllowed text="allowed if project is public" />
                                     <EditProjectPermissionsUsersCellNotAllowed />
                                     <EditProjectPermissionsUsersCellMaybeAllowed text="allowed if participant data is public" />
+                                    <EditProjectPermissionsUsersCellNotAllowed />
                                 </Tr>
                             </Tbody>
                         </Table>

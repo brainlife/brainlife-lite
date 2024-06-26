@@ -54,7 +54,6 @@ function EditableText({
                 position: 'top-right',
             });
             handleOnCancel();
-            return;
         } else {
             onSave();
         }

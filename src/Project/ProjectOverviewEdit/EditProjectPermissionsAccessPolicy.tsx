@@ -87,7 +87,7 @@ function EditProjectPermissionsAccessPolicy() {
     }
 
     return (
-        <Box mb="10">
+        <Box>
             <Box mb="4">
                 <Heading size="md" mb="2" color="primary.400">
                     Project Access
