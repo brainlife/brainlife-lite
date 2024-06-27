@@ -78,7 +78,7 @@ function ProjectPublicationEditDetailsReadMe() {
                 CustomPreview={
                     <Box mr={4}>
                         {publicationReadMe ? (
-                            <Box>
+                            <Box maxH="400px" overflowY="auto">
                                 <Markdown markdown={publicationReadMe} />
                             </Box>
                         ) : (

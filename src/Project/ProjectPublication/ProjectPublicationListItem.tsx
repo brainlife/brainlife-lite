@@ -12,6 +12,7 @@ function ProjectPublicationListItem({ _id, name, desc = '', releases = [], remov
                     <Heading
                         as={Link}
                         to={_id}
+                        w="100%"
                         color={removed ? 'error' : 'primary'}
                         size="md"
                         _hover={{ textDecoration: 'underline' }}
@@ -31,6 +32,7 @@ function ProjectPublicationListItem({ _id, name, desc = '', releases = [], remov
                             colorScheme="secondary"
                             size="sm"
                             leftIcon={<Edit size={20} />}
+                            ml="2"
                         >
                             Edit Publication
                         </Button>

@@ -1,8 +1,8 @@
-import { IDataType, ITask } from './App.model';
+import { IApp, IDataType, ITask } from './App.model';
 import { IProject, IRelatedPaper } from './Project.model';
 
 export interface IPublicationReleaseApp {
-    app?: string; // app Id
+    app?: string | IApp;
     count?: number;
     task?: ITask;
     _id?: string;

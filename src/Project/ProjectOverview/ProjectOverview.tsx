@@ -7,7 +7,7 @@ import useProjectPrivileges from '../../hooks/useProjectPrivileges';
 import ProjectOverviewAccordionItemReadMe from './ProjectOverviewAccordionItemReadMe';
 import ProjectOverviewAccordionItemRelatedArticles from './ProjectOverviewAccordionItemRelatedArticles';
 import ProjectOverviewAccordionItemResourceUsage from './ProjectOverviewAccordionItemResourceUsage';
-import ProjectOverviewSidePanel, { ETab } from './ProjectOverviewSidePanel';
+import ProjectOverviewSidePanel, { EProjectTab } from './ProjectOverviewSidePanel';
 import ExpandableText from '../../components/ExpandableText';
 
 let debounce: NodeJS.Timeout;
@@ -56,21 +56,21 @@ function ProjectOverview() {
         };
     }, []);
 
-    const handleScrollTo = (tab: ETab) => {
+    const handleScrollTo = (tab: EProjectTab) => {
         switch (tab) {
-            case ETab.APP_RESOURCE_USAGE:
+            case EProjectTab.APP_RESOURCE_USAGE:
                 if (!resourceUsageAccordionRef.current) return;
                 resourceUsageAccordionRef.current.scrollIntoView({
                     behavior: 'smooth',
                 });
                 break;
-            case ETab.READ_ME:
+            case EProjectTab.READ_ME:
                 if (!readMeAccordionRef.current) return;
                 readMeAccordionRef.current.scrollIntoView({
                     behavior: 'smooth',
                 });
                 break;
-            case ETab.RELATED_ARTICLES:
+            case EProjectTab.RELATED_ARTICLES:
                 if (!relatedArticlesAccordionRef.current) return;
                 relatedArticlesAccordionRef.current.scrollIntoView({
                     behavior: 'smooth',

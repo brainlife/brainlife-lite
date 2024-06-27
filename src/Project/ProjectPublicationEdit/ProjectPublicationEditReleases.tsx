@@ -64,7 +64,8 @@ function ProjectPublicationEditReleases() {
                     isLoading={isPending}
                     onClick={handleAddRelease}
                     colorScheme="primary"
-                    my="4"
+                    my="2"
+                    mt="5"
                     w="180px"
                     size="md"
                     leftIcon={<AddIcon />}
@@ -72,11 +73,6 @@ function ProjectPublicationEditReleases() {
                     New release
                 </Button>
             </Box>
-            {releases.length === 0 && (
-                <Text color="warning" fontSize="sm">
-                    No releases
-                </Text>
-            )}
 
             <Accordion onChange={(e) => setIndices(e as number[])} allowMultiple index={indices} w="100%">
                 {releases.map((release, index) => (

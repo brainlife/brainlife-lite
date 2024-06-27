@@ -18,7 +18,7 @@ function useGetPublicationById(publicationId: string | undefined) {
             return axiosInstance.get(`${import.meta.env.VITE_WAREHOUSE_API_URL}pub`, {
                 params: {
                     find: JSON.stringify({ _id: publicationId }),
-                    populate: 'project releases',
+                    populate: 'releases.apps.app',
                 },
             });
         },

@@ -51,7 +51,11 @@ function ProjectPublicationEdit() {
                         </BreadcrumbLink>
                     </BreadcrumbItem>
                     <BreadcrumbItem>
-                        <BreadcrumbLink color="primary" as={Link} to={`/projects/${projectId}/publications`}>
+                        <BreadcrumbLink
+                            color="primary"
+                            as={Link}
+                            to={`/projects/${projectId}/publications/${publication?._id}`}
+                        >
                             <Text color="primary">{publication?.name}</Text>
                         </BreadcrumbLink>
                     </BreadcrumbItem>

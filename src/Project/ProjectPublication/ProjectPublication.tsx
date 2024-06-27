@@ -1,353 +1,355 @@
 import {
     Accordion,
-    AccordionButton,
-    AccordionIcon,
-    AccordionItem,
-    AccordionPanel,
-    Avatar,
     Badge,
     Box,
+    Breadcrumb,
+    BreadcrumbItem,
+    BreadcrumbLink,
     Button,
     Card,
-    CardBody,
-    CardHeader,
-    Link as ChakraLink,
-    Code,
     Heading,
-    Tab,
-    TabList,
-    Tabs,
+    Input,
+    InputGroup,
+    InputLeftAddon,
+    Skeleton,
     Text,
 } from '@chakra-ui/react';
 import { Edit } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import Datatype from '../../components/Datatype';
+import AvatarProfileProjectUser from '../../components/AvatarProfileProjectUser';
+import ExpandableText from '../../components/ExpandableText';
+import Markdown from '../../components/Markdown/Markdown';
+import useGetProjectById from '../../hooks/useGetProjectById';
 import useGetPublicationById from '../../hooks/useGetPublicationById';
+import ProjectPublicationRelease from './ProjectPublicationRelease';
+import ProjectPublicationSidePanel, { EPublicationTab } from './ProjectPublicationSidePanel';
+import Citation from '../../components/Citation';
+import CopyButtonCitation from '../../components/CopyButtonCitation';
+import ProjectPublicationShowLicenseInfo from '../ProjectPublicationEdit/ProjectPublicationShowLicenseInfo';
+
+let debounce: NodeJS.Timeout;
 
 function ProjectPublication() {
-    const { publicationId } = useParams<{ publicationId: string }>();
-    const publication = useGetPublicationById(publicationId);
+    const { publicationId, projectId } = useParams<{ publicationId: string; projectId: string }>();
+    const {
+        data: publication,
+        isLoading: getPublicationIsLoading,
+        isError: getPublicationIsError,
+    } = useGetPublicationById(publicationId);
+    const { data: project, isLoading: getProjectIsLoading, isError: getProjectIsError } = useGetProjectById(projectId);
+    const [currentIndex, setCurrentIndex] = useState(0);
+
+    const ref = useRef<
+        {
+            titleRef: HTMLDivElement | null;
+            dataRef: HTMLHeadingElement | null;
+            preprocessingRef: HTMLHeadingElement | null;
+            analysisRef: HTMLHeadingElement | null;
+        }[]
+    >([]);
+    const publicationTitleRef = useRef<HTMLHeadingElement>(null);
+
+    useMemo(() => {
+        if (!publication?.releases) return;
+        ref.current = [];
+        publication.releases.forEach(() => {
+            ref.current.push({
+                titleRef: null,
+                dataRef: null,
+                preprocessingRef: null,
+                analysisRef: null,
+            });
+        });
+    }, [publication?.releases]);
+
+    const date = useMemo(() => {
+        return new Date(publication?.create_date || '').toLocaleDateString();
+    }, [publication?.create_date]);
+
+    useEffect(() => {
+        const onScroll = () => {
+            clearTimeout(debounce);
+            debounce = setTimeout(() => {
+                const fromTop = window.scrollY + 20; // add 20 so that we pass the offsetTop
+
+                let indexWasSetFlag = false;
+                for (let i = ref.current.length - 1; i >= 0; i--) {
+                    const scrollToSection = ref.current[i];
+                    if (scrollToSection.analysisRef && scrollToSection.analysisRef.offsetTop < fromTop) {
+                        indexWasSetFlag = true;
+                        setCurrentIndex(i * 4 + 4);
+                        return;
+                    } else if (
+                        scrollToSection.preprocessingRef &&
+                        scrollToSection.preprocessingRef.offsetTop < fromTop
+                    ) {
+                        indexWasSetFlag = true;
+                        setCurrentIndex(i * 4 + 3);
+                        return;
+                    } else if (scrollToSection.dataRef && scrollToSection.dataRef.offsetTop < fromTop) {
+                        indexWasSetFlag = true;
+                        setCurrentIndex(i * 4 + 2);
+                        return;
+                    } else if (scrollToSection.titleRef && scrollToSection.titleRef.offsetTop < fromTop) {
+                        indexWasSetFlag = true;
+                        setCurrentIndex(i * 4 + 1);
+                        return;
+                    }
+                }
+
+                if (!indexWasSetFlag) setCurrentIndex(0);
+            }, 50);
+        };
+
+        window.addEventListener('scroll', onScroll);
+        return () => {
+            window.removeEventListener('scroll', onScroll);
+        };
+    }, []);
+
+    const handleScroll = (index: number, tab: EPublicationTab) => {
+        if (publicationTitleRef.current && tab === EPublicationTab.PUBLICATION) {
+            publicationTitleRef.current.scrollIntoView({ behavior: 'smooth' });
+            return;
+        }
+        if (!ref.current || ref.current.length === 0) return;
+        const scrollToSection = ref.current[index];
+
+        switch (tab) {
+            case EPublicationTab.TITLE:
+                if (!scrollToSection.titleRef) return;
+                scrollToSection.titleRef.scrollIntoView({ behavior: 'smooth' });
+                break;
+            case EPublicationTab.DATA:
+                if (!scrollToSection.dataRef) {
+                    scrollToSection.titleRef?.scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    scrollToSection.dataRef.scrollIntoView({ behavior: 'smooth' });
+                }
+                break;
+            case EPublicationTab.PREPROCESSING:
+                if (!scrollToSection.preprocessingRef) {
+                    scrollToSection.titleRef?.scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    scrollToSection.preprocessingRef.scrollIntoView({ behavior: 'smooth' });
+                }
+                break;
+            case EPublicationTab.ANALYSIS:
+                if (!scrollToSection.analysisRef) {
+                    scrollToSection.titleRef?.scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    console.log('HELLO');
+                    scrollToSection.analysisRef.scrollIntoView({ behavior: 'smooth' });
+                }
+                break;
+            default:
+                break;
+        }
+    };
+
+    if (getProjectIsLoading || getPublicationIsLoading) {
+        return (
+            <Box>
+                <Skeleton mb="4" h="20px" />
+                <Skeleton mb="4" h="40px" />
+                <Skeleton mb="4" h="20px" />
+                <Skeleton mb="4" h="30px" w="100px" />
+                <Skeleton mb="4" h="20px" />
+                <Skeleton mb="4" h="60px" />
+                <Skeleton mb="4" h="60px" />
+                <Skeleton mb="4" h="200px" />
+            </Box>
+        );
+    }
+
+    if (getProjectIsError || getPublicationIsError) {
+        return (
+            <Text color="error" my="4">
+                There was an error loading the publication, please try again
+            </Text>
+        );
+    }
 
     return (
-        <Box>
-            <Box mb="4">
-                <ChakraLink as={Link} to=".." color="primary">
-                    Go back to publications
-                </ChakraLink>
+        <Box mb="20">
+            <Box mb="2">
+                <Breadcrumb>
+                    <BreadcrumbItem>
+                        <BreadcrumbLink as={Link} to="/projects" color="primary">
+                            Projects
+                        </BreadcrumbLink>
+                    </BreadcrumbItem>
+                    <BreadcrumbItem>
+                        <BreadcrumbLink as={Link} to={`/projects/${projectId}/publications`} color="primary">
+                            {project?.name}
+                        </BreadcrumbLink>
+                    </BreadcrumbItem>
+                    <BreadcrumbItem>
+                        <BreadcrumbLink color="secondary">{publication?.name}</BreadcrumbLink>
+                    </BreadcrumbItem>
+                </Breadcrumb>
             </Box>
-            <Box display="flex">
+            <Box display="flex" alignItems="center">
                 <Box flexGrow="1">
-                    <Heading size="lg" color="primary">
+                    <Heading size="lg" color="primary" ref={publicationTitleRef}>
                         {publication?.name}
                     </Heading>
                 </Box>
-                <Button colorScheme="secondary" leftIcon={<Edit />}>
+                <Button
+                    colorScheme="secondary"
+                    w="240px"
+                    minW="240px"
+                    size="md"
+                    leftIcon={<Edit />}
+                    as={Link}
+                    to={`/projects/${projectId}/publications/${publicationId}/edit`}
+                >
                     Edit Publication
                 </Button>
             </Box>
-            <Text color="muted">{publication?.description}</Text>
-            <Box mt="1">
-                <Badge p="1" mr="1" colorScheme="teal">
-                    Created: {publication?.create_date}
-                </Badge>
-                <Badge p="1" colorScheme="primary">
-                    DOI: {publication?.doi}
-                </Badge>
-            </Box>
-            <Box mt="6">
+            <Box>
                 <Box display="flex">
                     <Box mr={4} flexGrow={1}>
-                        <Accordion defaultIndex={[(publication?.releases?.length || 1) - 1]} allowMultiple>
-                            {(publication?.releases || []).map((release, index) => (
-                                <AccordionItem key={release.id}>
-                                    <AccordionButton p="1rem">
-                                        <Heading color="primary" size="md">
-                                            RELEASE {index + 1}
-                                        </Heading>
-                                        <AccordionIcon marginLeft="auto" />
-                                    </AccordionButton>
-                                    <AccordionPanel>
-                                        <Box>
-                                            <Box mb="6">
-                                                <Heading color="primary" size="md">
-                                                    Data
-                                                </Heading>
-                                                <Text color="muted">
-                                                    The following data objects are published as part of this release.
-                                                </Text>
-                                                <Box mt="2">
-                                                    {release.datatypes.map((datatype) => (
-                                                        <Box key={datatype._id} mb="3">
-                                                            <Datatype
-                                                                key={datatype._id}
-                                                                supportsJupyterNotebook={Math.random() > 0.5}
-                                                                datatypeTags={datatype._datatype_tags || []}
-                                                                name={datatype.name}
-                                                                description={datatype.desc}
-                                                            />
-                                                        </Box>
-                                                    ))}
-                                                </Box>
-                                            </Box>
-                                            <Box mb="6">
-                                                <Heading color="primary" size="md">
-                                                    Preprocessing
-                                                </Heading>
-                                                <Text color="muted">
-                                                    The following Apps were used to generate the data in this release.
-                                                </Text>
-                                                <Box mt="2">
-                                                    <Card mb="4">
-                                                        <CardHeader p="4">
-                                                            <Box display="flex" alignItems="center">
-                                                                <Avatar size="sm" mr="4" />
-                                                                <Box flexGrow="1">
-                                                                    <Heading color="orange" size="sm">
-                                                                        Generate images of tensor
-                                                                    </Heading>
-                                                                    <Text color="muted" wordBreak="break-all">
-                                                                        Caron, B. (2020). Generate images of tensor.
-                                                                        brainlife.io.
-                                                                        https://doi.org/10.25663/BRAINLIFE.APP.302
-                                                                    </Text>
-                                                                </Box>
-                                                            </Box>
-                                                        </CardHeader>
-                                                        <CardBody p="0"></CardBody>
-                                                    </Card>
-                                                    <Card mb="4">
-                                                        <CardHeader p="4">
-                                                            <Box display="flex" alignItems="center">
-                                                                <Avatar size="sm" mr="4" />
-                                                                <Box flexGrow="1">
-                                                                    <Heading color="orange" size="sm">
-                                                                        Convert assignments from structural connectivity
-                                                                        to wmc datatype
-                                                                    </Heading>
-                                                                    <Text color="muted" wordBreak="break-all">
-                                                                        Caron, B. (2023). Convert assignments from
-                                                                        structural connectivity to wmc datatype.
-                                                                        brainlife.io.
-                                                                        https://doi.org/10.25663/BRAINLIFE.APP.766
-                                                                    </Text>
-                                                                </Box>
-                                                            </Box>
-                                                        </CardHeader>
-                                                        <CardBody p="0"></CardBody>
-                                                    </Card>
-                                                    <Card mb="4">
-                                                        <CardHeader p="4">
-                                                            <Box display="flex" alignItems="center">
-                                                                <Avatar size="sm" mr="4" />
-                                                                <Box flexGrow="1">
-                                                                    <Heading color="orange" size="sm">
-                                                                        Tractography quality check
-                                                                    </Heading>
-                                                                    <Text color="muted" wordBreak="break-all">
-                                                                        Caron, B., Pestilli, F., Berto, G., & Team, T.
-                                                                        B. (2019). Tractography quality check.
-                                                                        brainlife.io.
-                                                                        https://doi.org/10.25663/BRAINLIFE.APP.189
-                                                                    </Text>
-                                                                </Box>
-                                                            </Box>
-                                                        </CardHeader>
-                                                        <CardBody p="0"></CardBody>
-                                                    </Card>
-                                                    <Card mb="4">
-                                                        <CardHeader p="4">
-                                                            <Box display="flex" alignItems="center">
-                                                                <Avatar size="sm" mr="4" />
-                                                                <Box flexGrow="1">
-                                                                    <Heading color="orange" size="sm">
-                                                                        Track Density Masks
-                                                                    </Heading>
-                                                                    <Text color="muted" wordBreak="break-all">
-                                                                        Bullock, D. (2021). Track Density Masks.
-                                                                        brainlife.io.
-                                                                        https://doi.org/10.25663/BRAINLIFE.APP.498
-                                                                    </Text>
-                                                                </Box>
-                                                            </Box>
-                                                        </CardHeader>
-                                                        <CardBody p="0"></CardBody>
-                                                    </Card>
-                                                </Box>
-                                            </Box>
-                                            <Box mb="6">
-                                                <Heading color="primary" size="md">
-                                                    Analysis
-                                                </Heading>
-                                                <Text color="muted">
-                                                    The following jupyter notebook implements the post-processing and
-                                                    analysis step.
-                                                </Text>
-                                                <Box mt="2">
-                                                    <Card>
-                                                        {/* <CardHeader>
-                                                            <Heading></Heading>
-                                                        </CardHeader> */}
-                                                        <CardBody>
-                                                            <Box>
-                                                                <Code w="100%" p="4" mb="4">
-                                                                    import warnings
-                                                                    <br />
-                                                                    warnings.filterwarnings('ignore')
-                                                                </Code>
-                                                                <Code p="4" w="100%" mb="4">
-                                                                    import os,sys
-                                                                    <br />
-                                                                    import pandas as pd
-                                                                    <br />
-                                                                    import pybrainlife as pbl
-                                                                    <br />
-                                                                    from pybrainlife.data.collect import collect_data
-                                                                    <br />
-                                                                    from pybrainlife.data.collect import
-                                                                    collect_subject_data import
-                                                                    pybrainlife.data.manipulate as pybldm
-                                                                    <br />
-                                                                    import pybrainlife.vis.plots as pyblvp
-                                                                    <br />
-                                                                    import matplotlib.pyplot as plt
-                                                                    <br />
-                                                                    import matplotlib.colors as mcolors
-                                                                    <br />
-                                                                    import seaborn as sns
-                                                                    <br />
-                                                                    import numpy as np
-                                                                    <br />
-                                                                    import random from scipy.stats import ttest_ind
-                                                                    <br />
-                                                                </Code>
-                                                                <Code w="100%" h="10vh" p="4">
-                                                                    ...more embedded jupyter notebook stuff
-                                                                </Code>
-                                                            </Box>
-                                                        </CardBody>
-                                                    </Card>
-                                                </Box>
-                                            </Box>
-                                        </Box>
-                                    </AccordionPanel>
-                                </AccordionItem>
+                        <ExpandableText
+                            noOfLines={3}
+                            text={publication?.desc}
+                            textProps={{ color: 'muted', my: '2' }}
+                        />
+                        <Box>
+                            <Badge p="1" mr="1" colorScheme="primary">
+                                Created: {date}
+                            </Badge>
+                            {publication?.doi && (
+                                <Badge p="1" colorScheme="primary">
+                                    DOI: {publication?.doi}
+                                </Badge>
+                            )}
+                        </Box>
+                        <Box mt="2">
+                            {(publication?.tags || []).map((tag, index) => (
+                                <Badge mr="1" key={index}>
+                                    {tag}
+                                </Badge>
                             ))}
-                        </Accordion>
-                    </Box>
-                    <Box w="238px" minW="240px" ml={4}>
-                        <Box position="sticky" top={4}>
-                            <Tabs index={1} orientation="vertical" variant="line">
-                                <TabList>
-                                    <Tab display="flex" justifyContent="flex-start" py={4}>
-                                        <Heading size="sm" textAlign="start">
-                                            RELEASE 1
-                                        </Heading>
-                                    </Tab>
-                                    <Tab display="flex" justifyContent="flex-start">
-                                        <Heading ml="6" size="xs" textAlign="start">
-                                            Data
-                                        </Heading>
-                                    </Tab>
-                                    <Tab display="flex" justifyContent="flex-start">
-                                        <Heading ml="6" size="xs" textAlign="start">
-                                            Preprocessing
-                                        </Heading>
-                                    </Tab>
-                                    <Tab display="flex" justifyContent="flex-start">
-                                        <Heading ml="6" size="xs" textAlign="start">
-                                            Analysis
-                                        </Heading>
-                                    </Tab>
-                                    <Tab display="flex" justifyContent="flex-start" py={4}>
-                                        <Heading size="sm" textAlign="start">
-                                            RELEASE 2
-                                        </Heading>
-                                    </Tab>
-                                    <Tab display="flex" justifyContent="flex-start">
-                                        <Heading ml="6" size="xs" textAlign="start">
-                                            Data
-                                        </Heading>
-                                    </Tab>
-                                    <Tab display="flex" justifyContent="flex-start">
-                                        <Heading ml="6" size="xs" textAlign="start">
-                                            Preprocessing
-                                        </Heading>
-                                    </Tab>
-                                    <Tab display="flex" justifyContent="flex-start">
-                                        <Heading ml="6" size="xs" textAlign="start">
-                                            Analysis
-                                        </Heading>
-                                    </Tab>
-                                </TabList>
-                            </Tabs>
-                            <Box my={5}>
-                                <Box>
-                                    <Heading size="xs" mb={2}>
-                                        Admins
-                                    </Heading>
-                                    <Box>
-                                        {/* <TooltipAvatar
-                                            size="xs"
-                                            margin="2px"
-                                            tooltipTitle="Brad Caron"
-                                            name="Brad caron"
-                                        />
-                                        <TooltipAvatar
-                                            size="xs"
-                                            margin="2px"
-                                            tooltipTitle="Anibal Solon Heinsfeld"
-                                            name="Anibal Solon Heinsfeld"
-                                        />
-                                        <TooltipAvatar
-                                            size="xs"
-                                            margin="2px"
-                                            tooltipTitle="Franco Pestilli"
-                                            name="Franco Pestilli"
-                                        /> */}
+                        </Box>
+                        <Box mt="4">
+                            <Heading size="md" color="primary.400">
+                                Citations
+                            </Heading>
+                            <Box mt="2">
+                                {publication?.doi ? (
+                                    <Box display="flex" justifyContent="space-between" alignItems="start">
+                                        <Citation doi={publication?.doi || ''} />
+                                        <CopyButtonCitation doi={publication?.doi} />
                                     </Box>
-                                </Box>
-                                <Box>
-                                    <Heading size="xs" my={2}>
-                                        Members
-                                    </Heading>
-                                    <Box>
-                                        {false ? (
-                                            // <TooltipAvatar
-                                            //     size="xs"
-                                            //     margin="2px"
-                                            //     tooltipTitle="Zoha Arif"
-                                            //     name="Zoha Arif"
-                                            // />
-                                            <></>
-                                        ) : (
-                                            <Text fontSize="sm" color="warning">
-                                                No members
-                                            </Text>
-                                        )}
-                                    </Box>
-                                </Box>
-                                <Box>
-                                    <Heading size="xs" my={2}>
-                                        Guests
-                                    </Heading>
-                                    <Box>
-                                        {false ? (
-                                            <></>
-                                        ) : (
-                                            // <TooltipAvatar
-                                            //     size="xs"
-                                            //     margin="2px"
-                                            //     tooltipTitle="Zoha Arif"
-                                            //     name="Zoha Arif"
-                                            // />
-                                            <Text fontSize="sm" color="warning">
-                                                No guests
-                                            </Text>
-                                        )}
-                                    </Box>
-                                </Box>
+                                ) : (
+                                    <Text color="warning" fontSize="sm">
+                                        No citation
+                                    </Text>
+                                )}
                             </Box>
                         </Box>
+                        <Box mt="4">
+                            <Heading size="md" mb="2" color="primary.400">
+                                Authors
+                            </Heading>
+                            {(publication?.authors || []).length === 0 && (
+                                <Text color="warning" fontSize="sm">
+                                    No authors
+                                </Text>
+                            )}
+                            {(publication?.authors || []).map((author) => (
+                                <AvatarProfileProjectUser showUsername userId={author} key={author} />
+                            ))}
+                        </Box>
+                        <Box mt="4">
+                            <Heading size="md" mb="2" color="primary.400">
+                                Contributors
+                            </Heading>
+                            {(publication?.contributors || []).length === 0 && (
+                                <Text color="warning" fontSize="sm">
+                                    No contributors
+                                </Text>
+                            )}
+                            {(publication?.contributors || []).map((contributor) => (
+                                <AvatarProfileProjectUser showUsername userId={contributor} key={contributor} />
+                            ))}
+                        </Box>
+                        <Box mt="4">
+                            <Heading size="md" color="primary.400">
+                                Funding Sources
+                            </Heading>
+                            <Text color="muted" mb="2" fontSize="sm">
+                                This publication is funded by the following sources
+                            </Text>
+                            <Box>
+                                {(publication?.fundings || []).length === 0 && (
+                                    <Text color="warning" fontSize="sm">
+                                        No funding sources
+                                    </Text>
+                                )}
+                                {(publication?.fundings || []).map(({ id, _id, funder }) => (
+                                    <InputGroup mb="1" size="sm" key={_id}>
+                                        <InputLeftAddon w="200px" display="flex" justifyContent="center">
+                                            {funder}
+                                        </InputLeftAddon>
+                                        <Input readOnly value={id} />
+                                    </InputGroup>
+                                ))}
+                            </Box>
+                        </Box>
+                        <Box mt="4">
+                            <Heading size="md" mb="2" color="primary.400">
+                                ReadMe
+                            </Heading>
+                            {publication?.readme === '' && (
+                                <Text color="warning" fontSize="sm">
+                                    No readme
+                                </Text>
+                            )}
+                            {publication?.readme && (
+                                <Card mt="4" p="4" borderRadius="md" variant="outline">
+                                    <Markdown markdown={publication?.readme || ''} />
+                                </Card>
+                            )}
+                        </Box>
+                        <Box mt="8">
+                            <Heading size="md" color="primary.400">
+                                Releases
+                            </Heading>
+                            <Accordion
+                                mt="2"
+                                defaultIndex={
+                                    publication?.releases && publication.releases.length > 0
+                                        ? [publication?.releases?.length - 1]
+                                        : []
+                                }
+                                allowMultiple
+                            >
+                                {(publication?.releases || []).length === 0 && (
+                                    <Text color="warning" fontSize="sm">
+                                        No releases
+                                    </Text>
+                                )}
+                                {(publication?.releases || []).map((release, index) => (
+                                    <ProjectPublicationRelease key={release._id} ref={ref} {...release} index={index} />
+                                ))}
+                            </Accordion>
+                        </Box>
+                    </Box>
+                    <ProjectPublicationSidePanel
+                        onScroll={handleScroll}
+                        currentTabIndex={currentIndex}
+                        releases={publication?.releases || []}
+                    />
+                </Box>
+                <Box mt="4">
+                    <Heading size="md" color="primary.400">
+                        License
+                    </Heading>
+                    <Box>
+                        <ProjectPublicationShowLicenseInfo licenseId={publication?.license || ''} />
                     </Box>
                 </Box>
             </Box>

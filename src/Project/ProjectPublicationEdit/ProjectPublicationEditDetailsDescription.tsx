@@ -11,7 +11,7 @@ const publicationDescriptionValidationFunc = (newVal: string) => {
             isValid: false,
             errorMessage: 'Publication description is required',
         };
-    } else if (newVal.length > 50) {
+    } else if (newVal.length > 700) {
         return {
             isValid: false,
             errorMessage:

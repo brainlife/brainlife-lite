@@ -74,9 +74,14 @@ function Datatype({
                 }
             />
             {description && (
-                <Text fontSize="sm" color="muted">
-                    {description}
-                </Text>
+                <ExpandableText
+                    noOfLines={1}
+                    text={
+                        <Text fontSize="sm" color="muted">
+                            {description}
+                        </Text>
+                    }
+                />
             )}
         </>
     );

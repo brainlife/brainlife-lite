@@ -2,8 +2,8 @@ import { Avatar, Box, Heading, Text } from '@chakra-ui/react';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import Citation from '../../components/Citation';
-import CitationCopyButton from '../../components/CopyButtonCitation';
 import useGetProjectById from '../../hooks/useGetProjectById';
+import CopyButtonCitation from '../../components/CopyButtonCitation';
 
 function ProjectOverviewAccordionItemResourceUsageApps() {
     const { projectId } = useParams<{ projectId: string }>();
@@ -40,7 +40,7 @@ function ProjectOverviewAccordionItemResourceUsageApps() {
                         </Box>
                         {/* this width is needed to stop overflow */}
                         <Box w="40px" minW="40px">
-                            <CitationCopyButton doi={app?.doi} />
+                            <CopyButtonCitation doi={app?.doi} />
                         </Box>
                     </Box>
                 ))}
