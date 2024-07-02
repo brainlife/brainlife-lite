@@ -54,9 +54,19 @@ const ProjectOverviewAccordionItemRelatedArticles = forwardRef(function ProjectO
                     )}
                     {relatedArticles.map((article) => {
                         const paperYear = new Date(article.publicationDate || '').getFullYear();
+                        const publishDate = new Date(article.publicationDate || '').toLocaleDateString();
 
                         return (
-                            <Box mb="4" key={article.doi}>
+                            <Box mb="6" key={article.doi}>
+                                <Heading color="primary" size="sm">
+                                    {article?.publicationDate ? `[${paperYear}] ` : ''}
+                                    {article?.title}
+                                </Heading>
+                                <Text color="muted" fontSize="sm">
+                                    {(article?.authors || []).map((author) => author.name).join(', ')}
+                                </Text>
+                                <ExpandableText noOfLines={3} text={article?.abstract || ''}></ExpandableText>
+
                                 <Box my="1">
                                     {article?.venue && (
                                         <Badge fontSize="sm" mb="1" mr="1" colorScheme="secondary">
@@ -78,19 +88,10 @@ const ProjectOverviewAccordionItemRelatedArticles = forwardRef(function ProjectO
                                     )}
                                     {article?.publicationDate && (
                                         <Badge fontSize="sm" mb="1" mr="1" colorScheme="blue">
-                                            Published: {article.publicationDate}
+                                            Published: {publishDate}
                                         </Badge>
                                     )}
                                 </Box>
-
-                                <Heading color="primary" size="sm">
-                                    {article?.publicationDate ? `[${paperYear}] ` : ''}
-                                    {article?.title}
-                                </Heading>
-                                <Text color="muted">
-                                    {(article?.authors || []).map((author) => author.name).join(', ')}
-                                </Text>
-                                <ExpandableText noOfLines={3} text={article?.abstract || ''}></ExpandableText>
 
                                 <Box mt="1">
                                     {(article?.fields || []).map((tag) => (

@@ -2,7 +2,7 @@ import { Box } from '@chakra-ui/react';
 import useGetAnalyses from '../../hooks/useGetAnalyses';
 import ProjectAnalysisListItem from './ProjectAnalysisListItem';
 
-function ProjectAnalysis() {
+function ProjectAnalyses() {
     const analyses = useGetAnalyses();
 
     return (
@@ -14,4 +14,4 @@ function ProjectAnalysis() {
     );
 }
 
-export default ProjectAnalysis;
+export default ProjectAnalyses;

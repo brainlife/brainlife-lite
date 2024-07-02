@@ -8,7 +8,7 @@ import { IProject } from '../models/Project.model';
 let debounce: NodeJS.Timeout;
 
 function PublicProjects() {
-    const { data, isLoading, isError } = useGetPublicProjects();
+    const { data, isLoading, isRefetching, isError } = useGetPublicProjects();
     const [filteredProjects, setFilteredProjects] = useState<IProject[]>([]);
     const [searchTerm, setSearchTerm] = useState('');
     const handleSearchInput = (event: ChangeEvent<HTMLInputElement>) => {
@@ -33,7 +33,7 @@ function PublicProjects() {
         };
     }, [searchTerm, data?.projects]);
 
-    if (isLoading) {
+    if (isLoading || isRefetching) {
         return (
             <>
                 <ProjectsLoadingSkeleton />
@@ -63,11 +63,12 @@ function PublicProjects() {
     }
 
     return (
-        <Box>
+        <Box mb="20">
             <Heading mb={4} fontWeight={600} size="lg" color="primary">
                 Public Projects
             </Heading>
             <Input onChange={handleSearchInput} mb="4" py="6" placeholder="Search my projects" />
+            {filteredProjects.length === 0 && <Text color="warning">No projects found</Text>}
             {filteredProjects.map((project) => (
                 <ProjectsPageListItem key={project._id} {...project} />
             ))}

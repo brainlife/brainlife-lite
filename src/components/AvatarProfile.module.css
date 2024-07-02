@@ -1,6 +1,6 @@
 .profile-container {
     width: 50px;
-    height: 45px;
+    height: 55px;
     display: inline-block;
 
     .inner-profile-container {
@@ -13,12 +13,11 @@
     }
 
     .avatar {
-        width: 25px;
-        height: 25px;
+        width: 30px;
+        height: 30px;
     }
 
     .profile-text {
-        margin-top: var(--chakra-space-1);
         max-width: 100%;
         text-overflow: ellipsis;
         font-size: 8px;

@@ -12,7 +12,7 @@ function ProjectPublications() {
     if (isLoading) {
         return (
             <Box my="4">
-                <ProjectPublicationsSkeleton />;
+                <ProjectPublicationsSkeleton />
             </Box>
         );
     }

@@ -107,7 +107,7 @@ function ProjectOverviewSidePanel({
                             Guests
                         </Heading>
                         <Box>
-                            {(data?.members || []).length === 0 && (
+                            {(data?.guests || []).length === 0 && (
                                 <Text fontSize="sm" color="warning">
                                     No guests
                                 </Text>

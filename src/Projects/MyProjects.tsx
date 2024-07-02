@@ -87,7 +87,7 @@ function MyProjects() {
     }
 
     return (
-        <Box>
+        <Box mb="20">
             <Heading mb={4} fontWeight={600} size="lg" color="primary">
                 My Projects
             </Heading>

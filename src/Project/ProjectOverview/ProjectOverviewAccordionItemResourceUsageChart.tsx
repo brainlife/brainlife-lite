@@ -49,10 +49,11 @@ function ProjectOverviewAccordionItemResourceUsageChart() {
                 margin: {
                     t: 40,
                     pad: 10,
+                    l: 220,
                 },
                 height: 18 * resourceNames.length + 150,
                 font: {
-                    size: 11,
+                    size: 10,
                 },
                 autosize: true,
             },

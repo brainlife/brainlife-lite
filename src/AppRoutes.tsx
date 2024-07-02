@@ -4,7 +4,7 @@ import AppRoutesStyles from './AppRoutes.styles';
 import CreateProjectPage from './CreateProject/CreateProjectPage';
 import ErrorPageNotAllowed from './ErrorPageNotAllowed';
 import ErrorPageNotFound from './ErrorPageNotFound';
-import ProjectAnalysis from './Project/ProjectAnalyses/ProjectAnalysis';
+import ProjectAnalyses from './Project/ProjectAnalyses/ProjectAnalyses';
 import ProjectOverview from './Project/ProjectOverview/ProjectOverview';
 import ProjectEdit from './Project/ProjectOverviewEdit/ProjectEdit';
 import ProjectPage from './Project/ProjectPage';
@@ -25,6 +25,7 @@ import MyProjects from './Projects/MyProjects';
 import ProjectsPage from './Projects/ProjectsPage';
 import PublicProjects from './Projects/PublicProjects';
 import ProjectPublicationNew from './Project/ProjectPublicationEdit/ProjectPublicationNew';
+import Guard from './components/Guard';
 
 function AppRoutes() {
     return (
@@ -103,7 +104,7 @@ function AppRoutes() {
                             <Route key="jobs" path="jobs" element={<ProjectWorkflowJobStatuses />} />,
                         ]}
                     />,
-                    <Route key="analysis" path="analysis" element={<ProjectAnalysis />} />,
+                    <Route key="analysis" path="analysis" element={<ProjectAnalyses />} />,
                     <Route key="publications" path="publications" element={<ProjectPublications />} />,
                     <Route key="settings" path="settings" element={<ProjectSettings />} />,
                 ]}
