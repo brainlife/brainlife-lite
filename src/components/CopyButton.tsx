@@ -1,8 +1,16 @@
-import { IconButton, Tooltip, useToast } from '@chakra-ui/react';
+import { IconButton, ResponsiveValue, Tooltip, useToast } from '@chakra-ui/react';
 import { CheckIcon, CopyIcon } from 'lucide-react';
 import { useState } from 'react';
 
-function CopyButton({ tooltip, textToCopy }: { textToCopy: string; tooltip?: string }) {
+function CopyButton({
+    tooltip,
+    textToCopy,
+    size = 'sm',
+}: {
+    textToCopy: string;
+    tooltip?: string;
+    size?: ResponsiveValue<string>;
+}) {
     const [showIsCopied, setShowIsCopied] = useState(false);
     const toast = useToast();
 
@@ -35,12 +43,12 @@ function CopyButton({ tooltip, textToCopy }: { textToCopy: string; tooltip?: str
         <Tooltip label={tooltip} placement="left">
             <IconButton
                 onClick={handleCopy}
-                size="sm"
+                size={size}
                 variant={showIsCopied ? 'solid' : 'outline'}
                 colorScheme={showIsCopied ? 'green' : 'secondary'}
                 aria-label={tooltip || 'copy'}
             >
-                {showIsCopied ? <CheckIcon size="18" /> : <CopyIcon size="18" />}
+                {showIsCopied ? <CheckIcon size="18" /> : <CopyIcon size="16" />}
             </IconButton>
         </Tooltip>
     );

@@ -96,7 +96,7 @@ function MyProjects() {
             {/* owned projects */}
             <Box py="2" display="flex" alignItems="center" bgColor="gray.100">
                 <Heading p="0.4rem 1rem" size="sm" color="muted">
-                    Projects you own
+                    Projects you are an admin of
                 </Heading>
             </Box>
             {searchTerm === '' && ownedProjects.length === 0 && (

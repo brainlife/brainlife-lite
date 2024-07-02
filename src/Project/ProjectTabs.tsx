@@ -99,8 +99,8 @@ function ProjectTags() {
                 renderInstead={
                     <Box my="4">
                         <Text color="warning">
-                            You do not have permission to access this page. To request permission, please contact one of
-                            the admins of this project:
+                            You do not have permission to access publications for this project. To request permission,
+                            please contact one of the admins of this project:
                         </Text>
                         <Box>
                             <Box>

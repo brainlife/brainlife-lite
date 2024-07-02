@@ -3,70 +3,123 @@ import {
     AlertIcon,
     Badge,
     Box,
+    Button,
     Card,
     CardBody,
     CardHeader,
     Code,
     Heading,
     IconButton,
-    Link,
     Spinner,
     Text,
 } from '@chakra-ui/react';
 import { Edit, PlayCircleIcon, StopCircleIcon, Trash } from 'lucide-react';
-import { useMemo } from 'react';
-import { IAnalysis } from '../../hooks/useGetAnalyses';
+import { useMemo, useState } from 'react';
+import { ITask } from '../../models/Analysis.model';
+import ProjectAnalysisListItemModalEdit from './ProjectAnalysisListItemModalEdit';
 
-function ProjectAnalysisListItem({ id, name, description, status, statusString, create_date }: IAnalysis) {
+function ProjectAnalysisListItem(props: ITask & { onOpenJupyterNotebook: (task: ITask) => void }) {
+    const { onOpenJupyterNotebook, ...rest } = props;
+    const { _id, create_date, name, desc, status, status_msg } = rest;
+
+    const [showEditModal, setShowEditModal] = useState(false);
     const alertStatus = useMemo(() => {
         switch (status) {
-            case 'ERROR':
+            case 'failed':
                 return 'error';
-            case 'RUNNING':
+            case 'running':
                 return 'success';
-            case 'STARTED':
-                return 'info';
-            case 'STOPPED':
+            case 'requested':
+            case 'stopped':
+            case 'stop_requested':
             default:
                 return 'info';
         }
     }, [status]);
 
+    const color = useMemo(() => {
+        switch (status) {
+            case 'failed':
+                return 'red';
+            case 'running':
+                return 'green';
+            case 'requested':
+                return 'blue';
+            case 'stopped':
+                return 'green';
+            default:
+                return 'blue';
+        }
+    }, [status]);
+
+    const buttonText = useMemo(() => {
+        switch (status) {
+            case 'failed':
+                return 'Retry';
+            case 'running':
+                return 'Open';
+            case 'requested':
+            case 'stopped':
+            case 'stop_requested':
+            default:
+                return 'Start';
+        }
+    }, [status]);
+
     const createdString = useMemo(() => {
-        return new Date(create_date).toLocaleDateString();
+        return new Date(create_date || '').toLocaleDateString();
     }, [create_date]);
 
     return (
-        <Card mb={4}>
+        <Card mb={4} variant="outline">
             <CardHeader>
                 <Box display="flex" justifyContent="space-between" alignItems="center">
                     <Box display="flex" alignItems="center" mr="4">
-                        <IconButton isRound colorScheme="white" mr="4" aria-label="start/stop">
-                            {status === 'RUNNING' ? (
-                                <StopCircleIcon color="red" size={40} />
-                            ) : status === 'ERROR' || status === 'STOPPED' ? (
-                                <PlayCircleIcon color="green" size={40} />
-                            ) : (
-                                <Spinner color="blue" size="lg" />
-                            )}
-                        </IconButton>
+                        {status === 'stop_requested' || status === 'requested' ? (
+                            <Box w="120px" color="blue" display="flex" justifyContent="center">
+                                <Spinner size="lg" />
+                            </Box>
+                        ) : (
+                            <Box display="flex" flexDirection="column">
+                                <Button
+                                    onClick={() => onOpenJupyterNotebook(rest)}
+                                    mr="4"
+                                    colorScheme={color}
+                                    w="120px"
+                                >
+                                    {buttonText}
+                                </Button>
+                                {status === 'running' && (
+                                    <Button w="120px" mt="2" colorScheme="red">
+                                        Stop
+                                    </Button>
+                                )}
+                            </Box>
+                        )}
                         <Box>
-                            <Heading as={Link} color="primary" size="md">
-                                {name}
-                            </Heading>
+                            <Heading size="sm">{name}</Heading>
                             <Text fontSize="md" color="muted">
-                                {description}
+                                {desc}
                             </Text>
-                            <Badge padding={1} mt="1" mr="1" colorScheme="primary">
-                                ID: {id}
-                            </Badge>
                             <Badge mt="1" padding={1}>
                                 Created: {createdString}
                             </Badge>
                         </Box>
                     </Box>
                     <Box display="flex">
-                        <IconButton colorScheme="orange" mr="1" aria-label="Edit">
+                        {showEditModal && (
+                            <ProjectAnalysisListItemModalEdit
+                                isOpen={showEditModal}
+                                taskId={_id}
+                                onClose={() => setShowEditModal(false)}
+                            />
+                        )}
+                        <IconButton
+                            onClick={() => setShowEditModal(true)}
+                            colorScheme="orange"
+                            mr="1"
+                            aria-label="Edit"
+                        >
                             <Edit />
                         </IconButton>
                         <IconButton colorScheme="red" aria-label="Delete">
@@ -77,10 +130,10 @@ function ProjectAnalysisListItem({ id, name, description, status, statusString, 
             </CardHeader>
             <CardBody padding="0">
                 <Box>
-                    {status !== 'STOPPED' && (
+                    {status !== 'stopped' && (
                         <Alert status={alertStatus}>
                             <AlertIcon />
-                            {status === 'ERROR' ? <Code>{statusString}</Code> : <>{statusString}</>}
+                            {status === 'ERROR' ? <Code>{status_msg}</Code> : <>{status_msg}</>}
                         </Alert>
                     )}
                 </Box>

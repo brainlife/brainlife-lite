@@ -1,8 +1,8 @@
 import { ActionMeta, MultiValue } from 'chakra-react-select';
 import { useMemo } from 'react';
-import { IAutocompleteBaseOption } from '../../components/Autocomplete';
-import AutocompleteCreatable from '../../components/AutocompleteCreatable';
 import useGetPublications from '../../hooks/useGetPublications';
+import AutocompleteCreatable from '../../components/Autocomplete/AutocompleteCreatable';
+import { IAutocompleteBaseOption } from '../../components/Autocomplete/Autocomplete';
 
 function ProjectPublicationSelectTags({
     isLoading,

@@ -46,11 +46,7 @@ function Navbar() {
                     </Button>
                 </Link>
                 <Link to="#">
-                    <AvatarProfileProjectUser
-                        userId={payload?.sub?.toString() || ''}
-                        showUsername={false}
-                        enableCopyEmail={false}
-                    />
+                    <AvatarProfileProjectUser userId={payload?.sub?.toString() || ''} showUsername={false} />
                 </Link>
                 <ColorModeToggle />
             </Box>

@@ -69,7 +69,7 @@ function useGetUserById(userId: string | undefined) {
                 if (!profile.email) {
                     return { ...profile, avatar: undefined };
                 } else {
-                    return { ...profile, avatar: `//www.gravatar.com/avatar/${md5(profile.email)}?s=25&d=mp` };
+                    return { ...profile, avatar: `//www.gravatar.com/avatar/${md5(profile.email)}?s=3000&d=mp` };
                 }
             });
             response.data.profiles = profilesWithAvatar;

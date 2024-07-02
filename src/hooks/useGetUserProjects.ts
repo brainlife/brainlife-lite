@@ -25,14 +25,8 @@ function useGetUserProjects() {
             return Promise.all([
                 axiosInstance.get(`${import.meta.env.VITE_WAREHOUSE_API_URL}project`, {
                     params: {
-                        find: JSON.stringify({ user_id: payload?.sub?.toString(), removed: false }),
-                        limit: 0,
-                    },
-                }),
-                axiosInstance.get(`${import.meta.env.VITE_WAREHOUSE_API_URL}project`, {
-                    params: {
                         find: JSON.stringify({
-                            members: [payload?.sub?.toString()],
+                            admins: payload?.sub?.toString(),
                             removed: false,
                         }),
                         limit: 0,
@@ -41,7 +35,16 @@ function useGetUserProjects() {
                 axiosInstance.get(`${import.meta.env.VITE_WAREHOUSE_API_URL}project`, {
                     params: {
                         find: JSON.stringify({
-                            guests: [payload?.sub?.toString()],
+                            members: payload?.sub?.toString(),
+                            removed: false,
+                        }),
+                        limit: 0,
+                    },
+                }),
+                axiosInstance.get(`${import.meta.env.VITE_WAREHOUSE_API_URL}project`, {
+                    params: {
+                        find: JSON.stringify({
+                            guests: payload?.sub?.toString(),
                             removed: false,
                         }),
                         limit: 0,
@@ -50,7 +53,18 @@ function useGetUserProjects() {
             ]);
         },
         select: (data) => {
-            console.log({ data });
+            // remove duplication
+            const ownedProjects = data[0].data.projects;
+            data[1].data.projects = data[1].data.projects.filter(
+                (x) => !ownedProjects.some((ownedProject) => ownedProject._id === x._id)
+            );
+            const memberProjects = data[1].data.projects;
+            data[2].data.projects = data[2].data.projects.filter(
+                (x) =>
+                    !ownedProjects.some((ownedProject) => ownedProject._id === x._id) &&
+                    !memberProjects.some((memberProject) => memberProject._id === x._id)
+            );
+
             return {
                 owns: data[0].data,
                 memberOf: data[1].data,

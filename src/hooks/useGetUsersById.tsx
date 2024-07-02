@@ -36,7 +36,7 @@ function useGetUsersById(userIds: string[], retrieveAll: boolean) {
     >({
         queryKey: ['user', ...userIds],
         queryFn: async () => {
-            const query = retrieveAll ? {} : { find: JSON.stringify({ sub: { $in: userIds } }) };
+            const query = retrieveAll ? { limit: 0 } : { find: JSON.stringify({ sub: { $in: userIds } }) };
 
             return queryUsers(query);
         },

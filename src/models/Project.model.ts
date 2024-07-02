@@ -1,4 +1,5 @@
-import { IApp, ITask } from './App.model';
+import { ITask } from './Analysis.model';
+import { IApp } from './App.model';
 
 export interface IDatatypeDetail {
     _id: string;
@@ -41,6 +42,29 @@ export interface IRelatedPaper {
     publicationDate?: string;
     title?: string;
     venue?: string;
+    _id?: string;
+}
+
+export interface IImportedDLDataset {
+    dataset_id?: string;
+    path?: string;
+    dataset_description?: {
+        Authors?: any[];
+        Acknowledgements?: any[];
+        Funding?: any[];
+        ReferencesAndLinks?: any[];
+        Name?: string;
+        BIDSVersion?: string;
+        License?: string;
+        HowToAcknowledge?: string;
+    };
+    stats?: {
+        subjects?: number;
+        sessions?: number;
+        datatypes?: {
+            [key: string]: number;
+        };
+    };
     _id?: string;
 }
 

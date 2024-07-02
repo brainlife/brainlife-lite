@@ -4,15 +4,7 @@ import useGetUserById from '../hooks/useGetUserById';
 import AvatarProfile from './AvatarProfile';
 import styles from '../components/AvatarProfile.module.css';
 
-function AvatarProfileProjectUser({
-    userId,
-    showUsername = true,
-    enableCopyEmail = true,
-}: {
-    userId: string;
-    showUsername?: boolean;
-    enableCopyEmail?: boolean;
-}) {
+function AvatarProfileProjectUser({ userId, showUsername = true }: { userId: string; showUsername?: boolean }) {
     const { data, isLoading, isError } = useGetUserById(userId);
     if (isLoading) {
         return (
@@ -38,7 +30,7 @@ function AvatarProfileProjectUser({
         );
     }
 
-    return <AvatarProfile {...(data || {})} showUsername={showUsername} enableCopyEmail={enableCopyEmail} />;
+    return <AvatarProfile {...(data || {})} showUsername={showUsername} />;
 }
 
 export default AvatarProfileProjectUser;
