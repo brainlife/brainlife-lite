@@ -1,5 +1,5 @@
 import { Box, FormControl } from '@chakra-ui/react';
-import { ActionMeta, AsyncSelect, GroupBase, MultiValue, OptionBase } from 'chakra-react-select';
+import { ActionMeta, AsyncSelect, GroupBase, MultiValue } from 'chakra-react-select';
 
 function AutocompleteAsync<T>({
     onChange,
@@ -30,7 +30,3 @@ function AutocompleteAsync<T>({
 }
 
 export default AutocompleteAsync;
-
-/**
- *
- */

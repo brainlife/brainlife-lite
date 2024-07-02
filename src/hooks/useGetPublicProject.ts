@@ -18,7 +18,7 @@ function useGetPublicProjects() {
     >({
         queryKey: ['projects', 'public'],
         queryFn: () => {
-            return axiosInstance.get(`http://localhost:8080/api/warehouse/project`, {
+            return axiosInstance.get(`${import.meta.env.VITE_WAREHOUSE_API_URL}project`, {
                 params: {
                     find: JSON.stringify({ access: 'public' }),
                     limit: 0,

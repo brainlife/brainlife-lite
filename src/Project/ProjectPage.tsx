@@ -39,7 +39,7 @@ function ProjectPage() {
                 <Breadcrumb>
                     <BreadcrumbItem>
                         <BreadcrumbLink color="primary" as={Link} to="/projects">
-                            Home
+                            Projects
                         </BreadcrumbLink>
                     </BreadcrumbItem>
                     <BreadcrumbItem>

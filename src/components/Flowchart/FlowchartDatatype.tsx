@@ -1,7 +1,6 @@
 import { Box, Text } from '@chakra-ui/react';
 import { useMemo } from 'react';
 import { useStore } from 'reactflow';
-import { IDataType } from '../../hooks/useGetDataTypes';
 import { stringToColor } from '../Datatype';
 import FlowchartDatatypeNodeDatatypeTags from './FlowchartDatatypeNodeDatatypeTags';
 import {
@@ -12,6 +11,7 @@ import {
     ZOOM_THRESHOLD,
     getWidth,
 } from './utils';
+import { IDataType } from '../../models/App.model';
 
 const WIDTH = getWidth(FlowchartNodeType.AppNode);
 

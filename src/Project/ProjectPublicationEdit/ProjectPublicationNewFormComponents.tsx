@@ -1,0 +1,141 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { WarningIcon } from '@chakra-ui/icons';
+import { Box, Button, Icon, Text } from '@chakra-ui/react';
+import { FormikProps } from 'formik';
+import { useCallback } from 'react';
+import { IFunding, IPublication } from '../../models/Publication.model';
+import ProjectPublicationNewFormAuthors from './ProjectPublicationNewFormComponentAuthors';
+import ProjectPublicationNewFormComponentContributors from './ProjectPublicationNewFormComponentContributors';
+import ProjectPublicationNewFormDescription from './ProjectPublicationNewFormComponentDescription';
+import ProjectPublicationNewFormComponentFundingSources from './ProjectPublicationNewFormComponentFundingSources';
+import ProjectPublicationNewFormLicense from './ProjectPublicationNewFormComponentLicense';
+import ProjectPublicationNewFormName from './ProjectPublicationNewFormComponentName';
+import ProjectPublicationNewFormReadMe from './ProjectPublicationNewFormComponentReadMe';
+import ProjectPublicationNewFormTags from './ProjectPublicationNewFormComponentTags';
+
+function ProjectPublicationNewFormComponents({
+    handleChange,
+    handleBlur,
+    handleSubmit,
+    setFieldValue,
+    values,
+    errors,
+    touched,
+}: FormikProps<IPublication>) {
+    const updateTags = useCallback(
+        (tags: string[]) => {
+            setFieldValue('tags', tags);
+        },
+        [setFieldValue]
+    );
+
+    const updateAuthors = useCallback(
+        (authors: string[]) => {
+            setFieldValue('authors', authors);
+        },
+        [setFieldValue]
+    );
+
+    const updateContributors = useCallback(
+        (authors: string[]) => {
+            setFieldValue('contributors', authors);
+        },
+        [setFieldValue]
+    );
+
+    const updateFundings = useCallback(
+        (fundings: IFunding[]) => {
+            setFieldValue('fundings', fundings);
+        },
+        [setFieldValue]
+    );
+
+    return (
+        <form onSubmit={handleSubmit}>
+            <Box mb="20" bgColor="gray.50" p="4">
+                <Box mb="8" bgColor="currBgColor" borderRadius="md" p="4">
+                    <ProjectPublicationNewFormName
+                        value={values.name || ''}
+                        onBlur={handleBlur}
+                        isInvalid={!!touched.name && !!errors.name}
+                        errorMessage={errors.name}
+                        onChange={handleChange}
+                    />
+                </Box>
+
+                <Box mb="8" bgColor="currBgColor" borderRadius="md" p="4">
+                    <ProjectPublicationNewFormDescription
+                        value={values.desc || ''}
+                        onBlur={handleBlur}
+                        isInvalid={!!touched.desc && !!errors.desc}
+                        errorMessage={errors.desc}
+                        onChange={handleChange}
+                    />
+                </Box>
+
+                <Box mb="8" bgColor="currBgColor" borderRadius="md" p="4">
+                    <ProjectPublicationNewFormAuthors
+                        onChange={updateAuthors}
+                        value={values.authors || []}
+                        isInvalid={!!errors.authors}
+                        errorMessage={errors.authors}
+                    />
+                </Box>
+
+                <Box mb="8" bgColor="currBgColor" borderRadius="md" p="4">
+                    <ProjectPublicationNewFormComponentContributors
+                        onChange={updateContributors}
+                        value={values.contributors || []}
+                    />
+                </Box>
+
+                <Box mb="8" bgColor="currBgColor" borderRadius="md" p="4">
+                    <ProjectPublicationNewFormComponentFundingSources
+                        onChange={updateFundings}
+                        value={values.fundings || []}
+                    />
+                </Box>
+
+                <Box mb="8" bgColor="currBgColor" borderRadius="md" p="4">
+                    <ProjectPublicationNewFormReadMe onChange={handleChange} value={values.readme || ''} />
+                </Box>
+
+                <Box mb="8" bgColor="currBgColor" borderRadius="md" p="4">
+                    <ProjectPublicationNewFormTags value={values.tags || []} onChange={updateTags} />
+                </Box>
+
+                <Box mb="8" bgColor="currBgColor" borderRadius="md" p="4">
+                    <ProjectPublicationNewFormLicense
+                        value={values.license || ''}
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                        isInvalid={!!touched.license && !!errors.license}
+                        errorMessage={errors.license}
+                    />
+                </Box>
+            </Box>
+
+            <Box position="sticky" w="100%" bottom={0} bgColor="currBgColor" zIndex={999}>
+                <Box py="4" width="100%" display="flex" justifyContent="space-between">
+                    <Button colorScheme="red" w="220px">
+                        Cancel
+                    </Button>
+                    <Box display="flex" alignItems="center">
+                        <Text mr="4" fontSize="sm" color="warning">
+                            <Icon mr="2" fontSize="large">
+                                <WarningIcon />
+                            </Icon>
+                            A publication cannot be removed once created!
+                        </Text>
+
+                        <Button type="submit" colorScheme="primary" w="220px">
+                            Create
+                        </Button>
+                    </Box>
+                </Box>
+            </Box>
+        </form>
+    );
+}
+
+export default ProjectPublicationNewFormComponents;

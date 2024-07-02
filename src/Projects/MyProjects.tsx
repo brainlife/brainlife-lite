@@ -87,23 +87,25 @@ function MyProjects() {
     }
 
     return (
-        <Box>
+        <Box mb="20">
             <Heading mb={4} fontWeight={600} size="lg" color="primary">
                 My Projects
             </Heading>
-            <Input value={searchTerm} mb="4" py="6" placeholder="Search my projects" onChange={handleSearchInput} />
+            <Input value={searchTerm} mb="3" py="6" placeholder="Search my projects" onChange={handleSearchInput} />
 
             {/* owned projects */}
-            <Heading mb="4" size="sm" color="muted">
-                Projects you own
-            </Heading>
+            <Box py="2" display="flex" alignItems="center" bgColor="gray.100">
+                <Heading p="0.4rem 1rem" size="sm" color="muted">
+                    Projects you own
+                </Heading>
+            </Box>
             {searchTerm === '' && ownedProjects.length === 0 && (
-                <Text color="warning" mb="4">
+                <Text color="warning" my="4" px="4">
                     You do not own any projects.
                 </Text>
             )}
             {searchTerm !== '' && filteredProjects.owned.length === 0 && (
-                <Text color="warning" mb="4">
+                <Text color="warning" my="4" px="4">
                     No projects found.
                 </Text>
             )}
@@ -112,16 +114,18 @@ function MyProjects() {
             ))}
 
             {/* member projects */}
-            <Heading mb="4" size="sm" color="muted">
-                Projects you are a member of
-            </Heading>
+            <Box py="2" display="flex" alignItems="center" bgColor="gray.100">
+                <Heading p="0.4rem 1rem" size="sm" color="muted">
+                    Projects you are a member of
+                </Heading>
+            </Box>
             {searchTerm === '' && memberOfProjects.length === 0 && (
-                <Text color="warning" mb="4">
+                <Text color="warning" my="4" px="4">
                     You are not a member of any projects
                 </Text>
             )}
             {searchTerm !== '' && filteredProjects.memberOf.length === 0 && (
-                <Text color="warning" mb="4">
+                <Text color="warning" my="4" px="4">
                     No projects found.
                 </Text>
             )}
@@ -130,16 +134,18 @@ function MyProjects() {
             ))}
 
             {/* guest projects */}
-            <Heading mb="4" size="sm" color="muted">
-                Projects you are a guest of
-            </Heading>
+            <Box py="2" display="flex" alignItems="center" bgColor="gray.100">
+                <Heading p="0.4rem 1rem" size="sm" color="muted">
+                    Projects you are a guest of
+                </Heading>
+            </Box>
             {searchTerm === '' && guestOfProjects.length === 0 && (
-                <Text color="warning" mb="4">
+                <Text color="warning" my="4" px="4">
                     You are not a guest of any projects
                 </Text>
             )}
             {searchTerm !== '' && filteredProjects.guestOf.length === 0 && (
-                <Text color="warning" mb="4">
+                <Text color="warning" my="4" px="4">
                     No projects found.
                 </Text>
             )}

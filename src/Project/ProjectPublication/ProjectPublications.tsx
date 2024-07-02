@@ -1,13 +1,43 @@
-import { Box } from '@chakra-ui/react';
-import useGetPublications from '../../hooks/useGetPublications';
+import { Box, Button, Heading, Text } from '@chakra-ui/react';
+import useGetPublicationsByProjectId from '../../hooks/useGetPublicationsByProjectId';
 import ProjectPublicationListItem from './ProjectPublicationListItem';
+import { Link, useParams } from 'react-router-dom';
+import ProjectPublicationsSkeleton from './ProjectPublicationsSkeleton';
+import { AddIcon } from '@chakra-ui/icons';
 
 function ProjectPublications() {
-    const publications = useGetPublications();
+    const { projectId } = useParams<{ projectId: string }>();
+    const { data, isLoading, isError } = useGetPublicationsByProjectId(projectId);
+
+    if (isLoading) {
+        return (
+            <Box my="4">
+                <ProjectPublicationsSkeleton />
+            </Box>
+        );
+    }
+
+    if (isError) {
+        return (
+            <Text my="4" color="error">
+                There was an error, please try again later
+            </Text>
+        );
+    }
+
     return (
-        <Box>
-            {publications.map((publication) => (
-                <ProjectPublicationListItem key={publication.id} {...publication} />
+        <Box my="4" mb="14">
+            <Box mb="4" display="flex" justifyContent="space-between" alignItems="center">
+                <Heading size="md" color="primary">
+                    Publications for this project
+                </Heading>
+                <Button as={Link} to="new" width="calc(100% / 5)" colorScheme="primary" leftIcon={<AddIcon />}>
+                    New Publication
+                </Button>
+            </Box>
+            {data?.count === 0 && <Text color="warning">No publications have been added yet</Text>}
+            {(data?.pubs || []).map((publication) => (
+                <ProjectPublicationListItem key={publication._id} {...publication} />
             ))}
         </Box>
     );

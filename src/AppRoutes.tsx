@@ -1,13 +1,17 @@
+import { Box } from '@chakra-ui/react';
 import { Navigate, Route, Routes } from 'react-router-dom';
+import AppRoutesStyles from './AppRoutes.styles';
 import CreateProjectPage from './CreateProject/CreateProjectPage';
-import ProjectAnalysis from './Project/ProjectAnalyses/ProjectAnalysis';
-import ProjectEdit from './Project/ProjectEdit/ProjectEdit';
+import ErrorPageNotAllowed from './ErrorPageNotAllowed';
+import ErrorPageNotFound from './ErrorPageNotFound';
+import ProjectAnalyses from './Project/ProjectAnalyses/ProjectAnalyses';
 import ProjectOverview from './Project/ProjectOverview/ProjectOverview';
+import ProjectEdit from './Project/ProjectOverviewEdit/ProjectEdit';
 import ProjectPage from './Project/ProjectPage';
 import ProjectPlayground from './Project/ProjectPlayground/ProjectPlayground';
-import BaseProjectPublication from './Project/ProjectPublication/BaseProjectPublication';
 import ProjectPublication from './Project/ProjectPublication/ProjectPublication';
 import ProjectPublications from './Project/ProjectPublication/ProjectPublications';
+import ProjectPublicationEdit from './Project/ProjectPublicationEdit/ProjectPublicationEdit';
 import ProjectSettings from './Project/ProjectSettings';
 import ProjectWorkflow from './Project/ProjectWorkflow/ProjectWorkflow';
 import ProjectWorkflowAutomation from './Project/ProjectWorkflow/ProjectWorkflowAutomation';
@@ -16,12 +20,12 @@ import ProjectWorkflowAutomationsList from './Project/ProjectWorkflow/ProjectWor
 import ProjectWorkflowDatabase from './Project/ProjectWorkflow/ProjectWorkflowDatabase';
 import ProjectWorkflowJobStatuses from './Project/ProjectWorkflow/ProjectWorkflowJobStatuses';
 import ProjectWorkflowOverview from './Project/ProjectWorkflow/ProjectWorkflowOverview';
+import ProjectWorkflowParticipantInfo from './Project/ProjectWorkflow/ProjectWorkflowParticipantInfo';
 import MyProjects from './Projects/MyProjects';
 import ProjectsPage from './Projects/ProjectsPage';
 import PublicProjects from './Projects/PublicProjects';
-import ProjectWorkflowParticipantInfo from './Project/ProjectWorkflow/ProjectWorkflowParticipantInfo';
-import ErrorPageNotFound from './ErrorPageNotFound';
-import ErrorPageNotAllowed from './ErrorPageNotAllowed';
+import ProjectPublicationNew from './Project/ProjectPublicationEdit/ProjectPublicationNew';
+import Guard from './components/Guard';
 
 function AppRoutes() {
     return (
@@ -38,10 +42,34 @@ function AppRoutes() {
             />
             <Route path="/projects/:projectId/playground" element={<ProjectPlayground />} />
             <Route
+                path="/projects/:projectId/publications/:publicationId"
+                element={
+                    <Box margin={AppRoutesStyles.margin}>
+                        <ProjectPublication />
+                    </Box>
+                }
+            />
+            <Route
                 path="/projects/:projectId/workflow/automations/:automationId"
                 element={<ProjectWorkflowAutomation />}
             />
             <Route path="/projects/:projectId/edit" element={<ProjectEdit />} />
+            <Route
+                path="/projects/:projectId/publications/:publicationId/edit"
+                element={
+                    <Box margin={AppRoutesStyles.margin}>
+                        <ProjectPublicationEdit />
+                    </Box>
+                }
+            />
+            <Route
+                path="/projects/:projectId/publications/new"
+                element={
+                    <Box margin={AppRoutesStyles.margin}>
+                        <ProjectPublicationNew />
+                    </Box>
+                }
+            />
             <Route
                 path="/projects/:projectId"
                 element={<ProjectPage />}
@@ -76,16 +104,8 @@ function AppRoutes() {
                             <Route key="jobs" path="jobs" element={<ProjectWorkflowJobStatuses />} />,
                         ]}
                     />,
-                    <Route key="analysis" path="analysis" element={<ProjectAnalysis />} />,
-                    <Route
-                        key="base-publication"
-                        path="publications"
-                        element={<BaseProjectPublication />}
-                        children={[
-                            <Route key="publications-list" index element={<ProjectPublications />} />,
-                            <Route key="publication" path=":publicationId" element={<ProjectPublication />} />,
-                        ]}
-                    />,
+                    <Route key="analysis" path="analysis" element={<ProjectAnalyses />} />,
+                    <Route key="publications" path="publications" element={<ProjectPublications />} />,
                     <Route key="settings" path="settings" element={<ProjectSettings />} />,
                 ]}
             />

@@ -13,9 +13,11 @@ function ProjectOverviewAccordionItemResourceUsageApps() {
     if (isLoading) {
         return (
             <Box>
-                <Heading size="xs" color="muted">
-                    Resources
-                </Heading>
+                <Box display="flex" p="3" bgColor="primary.50">
+                    <Heading size="xs" color="muted">
+                        Resources
+                    </Heading>
+                </Box>
                 <Skeleton h="20px" />
             </Box>
         );
@@ -35,12 +37,14 @@ function ProjectOverviewAccordionItemResourceUsageApps() {
 
     return (
         <Box>
-            <Heading size="xs" color="muted">
-                Resources
-            </Heading>
-            <Box maxH={`${70 * 5}px`} overflowY="auto">
+            <Box display="flex" p="3" bgColor="primary.50">
+                <Heading size="xs" color="muted">
+                    Resources
+                </Heading>
+            </Box>
+            <Box maxH="300px" overflowY="auto">
                 {(resourceData?.resources || []).map((resource) => (
-                    <Box key={resource._id} display="flex" my={3} alignItems="center">
+                    <Box key={resource._id} display="flex" my={3} alignItems="center" width="100%">
                         <Avatar mr="4" size="sm" src={resource.avatar} />
                         <Box flexGrow={1}>
                             <Heading size="sm" color="secondary">
@@ -49,7 +53,7 @@ function ProjectOverviewAccordionItemResourceUsageApps() {
                             <Text>{resource?.citation}</Text>
                         </Box>
                         {/* this width is needed to stop overflow */}
-                        <Box w="40px">
+                        <Box mx="4">
                             <CopyButton tooltip="Copy citation" textToCopy={resource?.citation || ''} />
                         </Box>
                     </Box>

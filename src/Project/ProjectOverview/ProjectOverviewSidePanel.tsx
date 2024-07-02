@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom';
 import useGetProjectById from '../../hooks/useGetProjectById';
 import AvatarProfileProjectUser from '../../components/AvatarProfileProjectUser';
 
-export enum ETab {
+export enum EProjectTab {
     APP_RESOURCE_USAGE = 'APP_RESOURCE_USAGE',
     READ_ME = 'READ_ME',
     RELATED_ARTICLES = 'RELATED_ARTICLES',
@@ -15,7 +15,7 @@ function ProjectOverviewSidePanel({
     onScrollTo,
 }: {
     currTabIndex: number;
-    onScrollTo: (tab: ETab) => void;
+    onScrollTo: (tab: EProjectTab) => void;
 }) {
     const { projectId } = useParams<{ projectId: string }>();
     const { data, isLoading, isError } = useGetProjectById(projectId);
@@ -39,13 +39,18 @@ function ProjectOverviewSidePanel({
             <Box position="sticky" top={4}>
                 <Tabs index={currTabIndex} orientation="vertical" variant="line">
                     <TabList>
-                        <Tab onClick={() => onScrollTo(ETab.READ_ME)} display="flex" justifyContent="flex-start" py={4}>
+                        <Tab
+                            onClick={() => onScrollTo(EProjectTab.READ_ME)}
+                            display="flex"
+                            justifyContent="flex-start"
+                            py={4}
+                        >
                             <Heading size="sm" textAlign="start">
                                 ReadMe
                             </Heading>
                         </Tab>
                         <Tab
-                            onClick={() => onScrollTo(ETab.APP_RESOURCE_USAGE)}
+                            onClick={() => onScrollTo(EProjectTab.APP_RESOURCE_USAGE)}
                             display="flex"
                             justifyContent="flex-start"
                             py={4}
@@ -55,7 +60,7 @@ function ProjectOverviewSidePanel({
                             </Heading>
                         </Tab>
                         <Tab
-                            onClick={() => onScrollTo(ETab.RELATED_ARTICLES)}
+                            onClick={() => onScrollTo(EProjectTab.RELATED_ARTICLES)}
                             display="flex"
                             justifyContent="flex-start"
                             py={4}
@@ -102,7 +107,7 @@ function ProjectOverviewSidePanel({
                             Guests
                         </Heading>
                         <Box>
-                            {(data?.members || []).length === 0 && (
+                            {(data?.guests || []).length === 0 && (
                                 <Text fontSize="sm" color="warning">
                                     No guests
                                 </Text>

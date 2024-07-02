@@ -29,6 +29,21 @@ export interface IResource {
     _id?: string;
 }
 
+export interface IRelatedPaper {
+    abstract?: string;
+    authors?: {
+        institution?: string;
+        name?: string;
+    }[];
+    citationCount?: number;
+    doi?: string;
+    fields: string[];
+    publicationDate?: string;
+    title?: string;
+    venue?: string;
+    _id?: string;
+}
+
 export interface IProject {
     _id: string;
     __v?: number;
@@ -36,20 +51,7 @@ export interface IProject {
     user_id: string;
     update_date?: string;
     removed?: boolean;
-    relatedPapers?: {
-        abstract?: string;
-        authors?: {
-            institution?: string;
-            name?: string;
-        }[];
-        citationCount?: number;
-        doi?: string;
-        fields: string[];
-        publicationDate?: string;
-        title?: string;
-        venue?: string;
-        _id?: string;
-    }[];
+    relatedPapers?: IRelatedPaper[];
     publishParticipantsInfo?: boolean;
     noPublicResource?: boolean;
     listed?: boolean;

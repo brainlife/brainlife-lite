@@ -1,4 +1,6 @@
 .markdown {
+    white-space: break-spaces;
+
     h1 {
         font-size: 1.2rem;
         font-weight: bold;
@@ -31,7 +33,6 @@
 
     p {
         font-size: var(--chakra-fontSizes-md);
-        margin: 0.5rem 0;
     }
 
     a {

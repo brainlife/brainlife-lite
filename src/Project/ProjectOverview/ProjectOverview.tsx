@@ -7,7 +7,8 @@ import useProjectPrivileges from '../../hooks/useProjectPrivileges';
 import ProjectOverviewAccordionItemReadMe from './ProjectOverviewAccordionItemReadMe';
 import ProjectOverviewAccordionItemRelatedArticles from './ProjectOverviewAccordionItemRelatedArticles';
 import ProjectOverviewAccordionItemResourceUsage from './ProjectOverviewAccordionItemResourceUsage';
-import ProjectOverviewSidePanel, { ETab } from './ProjectOverviewSidePanel';
+import ProjectOverviewSidePanel, { EProjectTab } from './ProjectOverviewSidePanel';
+import ExpandableText from '../../components/ExpandableText';
 
 let debounce: NodeJS.Timeout;
 
@@ -55,21 +56,21 @@ function ProjectOverview() {
         };
     }, []);
 
-    const handleScrollTo = (tab: ETab) => {
+    const handleScrollTo = (tab: EProjectTab) => {
         switch (tab) {
-            case ETab.APP_RESOURCE_USAGE:
+            case EProjectTab.APP_RESOURCE_USAGE:
                 if (!resourceUsageAccordionRef.current) return;
                 resourceUsageAccordionRef.current.scrollIntoView({
                     behavior: 'smooth',
                 });
                 break;
-            case ETab.READ_ME:
+            case EProjectTab.READ_ME:
                 if (!readMeAccordionRef.current) return;
                 readMeAccordionRef.current.scrollIntoView({
                     behavior: 'smooth',
                 });
                 break;
-            case ETab.RELATED_ARTICLES:
+            case EProjectTab.RELATED_ARTICLES:
                 if (!relatedArticlesAccordionRef.current) return;
                 relatedArticlesAccordionRef.current.scrollIntoView({
                     behavior: 'smooth',
@@ -98,7 +99,7 @@ function ProjectOverview() {
 
     return (
         <Box mb={20}>
-            <Box my={6} mb={8} display="flex">
+            <Box my={4} mb={8} display="flex">
                 <Box mr="8" display="flex" alignItems="center">
                     <Avatar src={projectData?.avatar} />
                 </Box>
@@ -107,12 +108,17 @@ function ProjectOverview() {
                         <Heading size="lg" color="primary">
                             {projectData?.name || ''}
                         </Heading>
-                        <Text my={2} color="muted">
-                            {projectData?.desc || 'No description'}
-                        </Text>
-                        <Box>
+                        <ExpandableText
+                            noOfLines={3}
+                            text={
+                                <Text my={2} color="muted">
+                                    {projectData?.desc || 'No description'}
+                                </Text>
+                            }
+                        />
+                        <Box mt="1">
                             {projectData?.create_date && (
-                                <Badge p="1" px="2" colorScheme="blue" variant="subtle">
+                                <Badge p="1" px="2" colorScheme="primary" variant="subtle">
                                     Created: {new Date(projectData.create_date).toLocaleDateString()}
                                 </Badge>
                             )}
@@ -135,16 +141,19 @@ function ProjectOverview() {
                         </Box>
                     </Box>
                 </Box>
-                <Button
-                    leftIcon={<EditIcon size={20} style={{ marginLeft: '10px' }} />}
-                    ml="4"
-                    minWidth="200px"
-                    colorScheme="secondary"
-                    as={Link}
-                    to="edit"
-                >
-                    Edit project details
-                </Button>
+                {isAdmin && (
+                    <Button
+                        leftIcon={<EditIcon size={20} />}
+                        ml="4"
+                        width="260px"
+                        minW="260px"
+                        colorScheme="secondary"
+                        as={Link}
+                        to="edit"
+                    >
+                        Edit project details
+                    </Button>
+                )}
             </Box>
 
             <Box display="flex" width="100%">

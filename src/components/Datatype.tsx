@@ -27,6 +27,16 @@ export const stringToColor = (stringArg: string) => {
     return color;
 };
 
+// create a hash from the given string and return a color on the HSL color wheel
+export const legacyBrainlifeStringToColor = (stringArg: string) => {
+    const hash = stringArg.split('').reduce((a, b) => {
+        a = (a << 5) - a + b.charCodeAt(0);
+        return a & a;
+    }, 0);
+    const numhash = Math.abs(hash + 120) % 360;
+    return `hsl(${numhash}, 50%, 55%)`;
+};
+
 function Datatype({
     supportsJupyterNotebook,
     name,
@@ -39,7 +49,7 @@ function Datatype({
     description?: string;
 }) {
     const computedColor = useMemo(() => {
-        return stringToColor(name);
+        return legacyBrainlifeStringToColor(name);
     }, [name]);
 
     return (
@@ -64,9 +74,14 @@ function Datatype({
                 }
             />
             {description && (
-                <Text fontSize="sm" color="muted">
-                    {description}
-                </Text>
+                <ExpandableText
+                    noOfLines={1}
+                    text={
+                        <Text fontSize="sm" color="muted">
+                            {description}
+                        </Text>
+                    }
+                />
             )}
         </>
     );

@@ -59,7 +59,7 @@ function ProjectsPageListItem(project: IProject) {
     }, [stats]);
 
     return (
-        <Card mb="4">
+        <Card borderRadius={0} variant="outline">
             <CardBody p="0">
                 <Box
                     as={Link}
@@ -68,7 +68,6 @@ function ProjectsPageListItem(project: IProject) {
                     alignItems="center"
                     py="1"
                     px="6"
-                    borderRadius="md"
                     transition="ease-in-out 0.2s"
                     _hover={{
                         bgColor: 'hover',
@@ -91,7 +90,7 @@ function ProjectsPageListItem(project: IProject) {
                             <Badge>Owner: {user_id}</Badge>
                         </Box>
                     </Box>
-                    <Box display="flex" flexDirection="column" color="primary" width="200px">
+                    <Box display="flex" flexDirection="column" color="primary" width="200px" ml="2" minW="200px">
                         <Text mb="2" display="flex" fontSize="sm">
                             <PersonStanding /> {stats?.datasets?.subject_count || 0} subjects
                         </Text>

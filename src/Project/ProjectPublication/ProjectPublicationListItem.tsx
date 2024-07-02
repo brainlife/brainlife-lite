@@ -1,117 +1,64 @@
-import {
-    Accordion,
-    AccordionButton,
-    AccordionIcon,
-    AccordionItem,
-    AccordionPanel,
-    Badge,
-    Box,
-    Card,
-    CardBody,
-    CardHeader,
-    Heading,
-    Link as ChakraLink,
-    Text,
-} from '@chakra-ui/react';
-import { useMemo } from 'react';
-import { IPublication } from '../../hooks/useGetPublications';
-import Datatype from '../../components/Datatype';
+import { Accordion, Badge, Box, Button, Card, CardBody, CardHeader, Heading, Text } from '@chakra-ui/react';
+import { Edit } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { IPublication } from '../../models/Publication.model';
+import ProjectPublicationReleaseListItem from './ProjectPublicationReleaseListItem';
 
-function ProjectPublicationListItem({ id, name, doi, create_date, description, releases, isRemoved }: IPublication) {
-    const createdString = useMemo(() => {
-        return new Date(create_date).toLocaleDateString();
-    }, [create_date]);
-
+function ProjectPublicationListItem({ _id, name, desc = '', releases = [], removed, tags = [] }: IPublication) {
     return (
-        <Card mb="6" bgColor={isRemoved ? '#ffdeda' : 'white'}>
+        <Card bgColor={removed ? '#fff0ee' : 'white'} variant="outline" borderRadius="sm" mb="4">
             <CardHeader>
-                <Link to={id}>
-                    <Heading as={ChakraLink} color={isRemoved ? 'darkred' : 'primary'} size="md">
-                        {isRemoved && (
+                <Box display="flex" justifyContent="space-between">
+                    <Heading
+                        as={Link}
+                        to={_id}
+                        w="100%"
+                        color={removed ? 'error' : 'primary'}
+                        size="md"
+                        _hover={{ textDecoration: 'underline' }}
+                    >
+                        {removed && (
                             <Badge colorScheme="secondary" mr="2" p="2">
                                 Removed
                             </Badge>
                         )}
                         {name}
                     </Heading>
-                </Link>
-                <Text my="1" color="muted">
-                    {description}
+                    {!removed && (
+                        <Button
+                            as={Link}
+                            to={`${_id}/edit`}
+                            minW="150px"
+                            colorScheme="secondary"
+                            size="sm"
+                            leftIcon={<Edit size={20} />}
+                            ml="2"
+                        >
+                            Edit Publication
+                        </Button>
+                    )}
+                </Box>
+                <Text mb="1" color="muted">
+                    {desc}
                 </Text>
                 <Box mt="1">
-                    <Badge mr="1" colorScheme="primary" padding="1">
-                        DOI: {doi}
-                    </Badge>
-                    <Badge padding="1">Created: {createdString}</Badge>
+                    {tags.map((tag) => (
+                        <Badge fontSize="xs" mr="1" mb="1" key={tag} colorScheme="gray">
+                            {tag}
+                        </Badge>
+                    ))}
                 </Box>
             </CardHeader>
             <CardBody padding={0}>
                 <Box>
-                    <Accordion allowMultiple defaultIndex={[releases.length - 1]}>
+                    <Accordion allowMultiple defaultIndex={removed ? [] : [releases.length - 1]}>
+                        {releases.length === 0 && (
+                            <Text px="5" pb="4" fontSize="sm" color="warning">
+                                No releases have been added yet
+                            </Text>
+                        )}
                         {releases.map((release, index) => (
-                            <AccordionItem key={release.id}>
-                                <AccordionButton padding="0.5rem 1.2rem">
-                                    <Heading display="flex" alignItems="center" mr="2" size="md">
-                                        Release {index + 1}
-                                    </Heading>
-                                    <Box>
-                                        <Badge colorScheme="teal" p="1" m="1">
-                                            {release.numSubjects} subjects
-                                        </Badge>
-                                        <Badge colorScheme="blue" m="1" p="1">
-                                            {release.size}
-                                        </Badge>
-                                    </Box>
-                                    <AccordionIcon marginLeft="auto" />
-                                </AccordionButton>
-                                <AccordionPanel>
-                                    <Box>
-                                        {release.notebook && (
-                                            <Box>
-                                                <Heading size="sm" mb="1">
-                                                    Analysis
-                                                </Heading>
-                                                <Card bgColor="#f0f0f0" my="2" mb="4">
-                                                    <CardBody>
-                                                        <ChakraLink>
-                                                            <Heading color="primary" mb="1" size="sm">
-                                                                {release.notebook?.name}
-                                                            </Heading>
-                                                        </ChakraLink>
-                                                        <Text mb="1" color="muted">
-                                                            {release.notebook?.description}
-                                                        </Text>
-                                                        <Badge p="1" mr="2" colorScheme="orange">
-                                                            Notebook
-                                                        </Badge>
-                                                        <Badge p="1" mr="2" colorScheme="cyan">
-                                                            brainlife/ga-python:lab328-dipy141-pybrainlife-1.0
-                                                        </Badge>
-                                                        <Badge p="1" colorScheme="teal">
-                                                            Created: {release.notebook?.create_date}
-                                                        </Badge>
-                                                    </CardBody>
-                                                </Card>
-                                            </Box>
-                                        )}
-                                        <Box>
-                                            <Heading size="sm" mb="1">
-                                                Datatypes
-                                            </Heading>
-                                            {release.datatypes.map((dataType) => (
-                                                <Box key={dataType._id}>
-                                                    <Datatype
-                                                        supportsJupyterNotebook={Math.random() > 0.5}
-                                                        name={dataType.name}
-                                                        datatypeTags={dataType._datatype_tags || []}
-                                                    />
-                                                </Box>
-                                            ))}
-                                        </Box>
-                                    </Box>
-                                </AccordionPanel>
-                            </AccordionItem>
+                            <ProjectPublicationReleaseListItem key={index} {...release} />
                         ))}
                     </Accordion>
                 </Box>

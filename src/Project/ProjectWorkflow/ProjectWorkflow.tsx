@@ -17,8 +17,11 @@ function ProjectWorkflow() {
 
     return (
         <Box>
-            <Box my={4}>
-                <Box textAlign="end" mb="4">
+            <Box my="4">
+                <Box textAlign="end" mb="4" display="flex" alignItems="center" justifyContent="space-between">
+                    <Heading size="md" color="primary">
+                        Workflow for this project
+                    </Heading>
                     <Button
                         width="calc(100% / 5)"
                         colorScheme="primary"

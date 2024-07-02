@@ -1,16 +1,7 @@
-import {
-    AccordionItem,
-    AccordionButton,
-    AccordionIcon,
-    AccordionPanel,
-    Box,
-    Heading,
-    Text,
-    Divider,
-} from '@chakra-ui/react';
-import './ProjectOverview.styles.css';
+import { AccordionButton, AccordionIcon, AccordionItem, AccordionPanel, Box, Heading, Text } from '@chakra-ui/react';
 import { forwardRef } from 'react';
 import Markdown from '../../components/Markdown/Markdown';
+import './ProjectOverview.styles.css';
 
 const ProjectOverviewAccordionItemReadMe = forwardRef(function ProjectOverviewAccordionItemReadMe(
     props: {

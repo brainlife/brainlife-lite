@@ -11,7 +11,6 @@ function useUpdateProjectById() {
         },
         mutationKey: ['project'],
         onSuccess: (res) => {
-            console.log(queryClient.getQueryData(['project', res.data._id]));
             const newQueryData = {
                 ...res,
                 data: {

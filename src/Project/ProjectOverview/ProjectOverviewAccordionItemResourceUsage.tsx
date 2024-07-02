@@ -56,8 +56,12 @@ const ProjectOverviewAccordionItemResourceUsage = forwardRef(function ProjectOve
                             </Text>
                         </Box>
                     </Box>
-                    <ProjectOverviewAccordionItemResourceUsageApps />
-                    <ProjectOverviewAccordionItemResourceUsageResources />
+                    <Box mb="4">
+                        <ProjectOverviewAccordionItemResourceUsageApps />
+                    </Box>
+                    <Box>
+                        <ProjectOverviewAccordionItemResourceUsageResources />
+                    </Box>
                 </Box>
             </AccordionPanel>
         </AccordionItem>
