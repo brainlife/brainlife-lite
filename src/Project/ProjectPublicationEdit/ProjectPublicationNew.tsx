@@ -1,13 +1,13 @@
 import { Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, Heading, Skeleton, Text } from '@chakra-ui/react';
 import { Link, useParams } from 'react-router-dom';
-import useAuth from '../../hooks/useAuth';
+import { getAuth } from '../../Auth';
 import useGetProjectById from '../../hooks/useGetProjectById';
 import ProjectPublicationNewForm from './ProjectPublicationNewForm';
 
 function ProjectPublicationNew() {
     const { projectId } = useParams<{ projectId: string }>();
     const { data, isLoading: isLoadingProject, isError: isErrorProject } = useGetProjectById(projectId);
-    const { payload, isInitialized } = useAuth();
+    const { payload, isInitialized } = getAuth();
 
     if (isLoadingProject || !isInitialized) {
         return (

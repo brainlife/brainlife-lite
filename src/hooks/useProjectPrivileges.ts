@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
+import { getAuth } from '../Auth';
 import useGetProjectById from './useGetProjectById';
-import useAuth from './useAuth';
 
 function useProjectPrivileges(projectId: string | undefined) {
-    const { payload, isInitialized } = useAuth();
+    const { payload, isInitialized } = getAuth();
     const { data, isLoading } = useGetProjectById(projectId);
 
     const isAdmin = useMemo(() => {

@@ -31,7 +31,7 @@ function ProjectPublications() {
                 <Heading size="md" color="primary">
                     Publications for this project
                 </Heading>
-                <Button as={Link} to="new" width="calc(100% / 5)" colorScheme="primary" leftIcon={<AddIcon />}>
+                <Button as={Link} to="new" width="200px" colorScheme="primary" leftIcon={<AddIcon />}>
                     New Publication
                 </Button>
             </Box>

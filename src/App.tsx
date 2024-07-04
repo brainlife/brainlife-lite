@@ -3,14 +3,13 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter } from 'react-router-dom';
 import './App.css';
 import AppRoutes from './AppRoutes';
+import { updateAuth } from './Auth.ts';
 import Navbar from './Navbar/Navbar';
-import { setJWTInAxios } from './axios.config';
 import theme from './theme.ts';
 
 const queryClient = new QueryClient();
 
-const JWT = localStorage.getItem('jwt');
-setJWTInAxios(JWT || undefined);
+updateAuth();
 
 function App() {
     return (

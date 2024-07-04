@@ -1,12 +1,12 @@
 import { Box, useToast } from '@chakra-ui/react';
 import { MultiValue } from 'chakra-react-select';
 import { useParams } from 'react-router-dom';
-import { IAutocompleteBaseOption } from '../../components/Autocomplete';
-import AutocompleteSelectUsers from '../../components/AutocompleteSelectUsers';
 import useGetProjectById from '../../hooks/useGetProjectById';
 import { IBrainlifeLiteProfile } from '../../hooks/useGetUserById';
 import useProjectPrivileges from '../../hooks/useProjectPrivileges';
 import useUpdateProjectById from '../../hooks/useUpdateProjectById';
+import AutocompleteSelectUsers from '../../components/Autocomplete/AutocompleteSelectUsers';
+import { IAutocompleteBaseOption } from '../../components/Autocomplete/Autocomplete';
 
 // export type BrainlifeProfileOption = IBrainlifeLiteProfile & { label: string; value:  }
 

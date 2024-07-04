@@ -1,6 +1,6 @@
 import { FormControl, Heading } from '@chakra-ui/react';
 import { memo } from 'react';
-import AutocompleteSelectUsers from '../../components/AutocompleteSelectUsers';
+import AutocompleteSelectUsers from '../../components/Autocomplete/AutocompleteSelectUsers';
 
 function ProjectPublicationNewFormComponentContributors({
     value,

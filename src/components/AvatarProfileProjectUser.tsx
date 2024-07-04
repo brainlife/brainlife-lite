@@ -7,11 +7,11 @@ import styles from '../components/AvatarProfile.module.css';
 function AvatarProfileProjectUser({
     userId,
     showUsername = true,
-    enableCopyEmail = true,
+    containerRef = undefined,
 }: {
     userId: string;
     showUsername?: boolean;
-    enableCopyEmail?: boolean;
+    containerRef?: React.RefObject<HTMLElement>;
 }) {
     const { data, isLoading, isError } = useGetUserById(userId);
     if (isLoading) {
@@ -38,7 +38,7 @@ function AvatarProfileProjectUser({
         );
     }
 
-    return <AvatarProfile {...(data || {})} showUsername={showUsername} enableCopyEmail={enableCopyEmail} />;
+    return <AvatarProfile {...(data || {})} showUsername={showUsername} containerRef={containerRef} />;
 }
 
 export default AvatarProfileProjectUser;

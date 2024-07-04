@@ -1,7 +1,7 @@
 import { Avatar, Badge, Box, Card, CardBody, Heading, Text } from '@chakra-ui/react';
 import { BrainCog, LockKeyhole, PersonStanding } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import DonutChart, { IDonutChartSegment } from '../components/DonutChart';
 import { IProject } from '../models/Project.model';
@@ -76,10 +76,10 @@ function ProjectsPageListItem(project: IProject) {
                 >
                     <Box mr="2" display="flex" justifyContent="center" alignItems="center" minH="100px" minW="100px">
                         <DonutChart height="100px" width="100px" segments={runProgress} />
-                        <Avatar mb="3px" ml="2px" position="absolute" w="36px" h="36px" src={avatar} />
+                        <Avatar mb="3px" ml="2px" mt="1px" position="absolute" w="36px" h="36px" src={avatar} />
                     </Box>
                     <Box flexGrow={1} display="flex" justifyContent="center" flexDirection="column">
-                        <Heading color="primary" size="md" mb="1" display="flex" alignItems="center">
+                        <Heading color="primary" size="sm" mb="1" display="flex" alignItems="center">
                             {isPrivate ? <LockKeyhole color="orange" style={{ marginRight: '6px' }} /> : <></>}
                             {name}
                         </Heading>
@@ -90,7 +90,7 @@ function ProjectsPageListItem(project: IProject) {
                             <Badge>Owner: {user_id}</Badge>
                         </Box>
                     </Box>
-                    <Box display="flex" flexDirection="column" color="primary" width="200px" ml="2" minW="200px">
+                    <Box display="flex" flexDirection="column" color="primary" minWidth="220px" width="220px" ml="2">
                         <Text mb="2" display="flex" fontSize="sm">
                             <PersonStanding /> {stats?.datasets?.subject_count || 0} subjects
                         </Text>
@@ -105,4 +105,6 @@ function ProjectsPageListItem(project: IProject) {
     );
 }
 
-export default ProjectsPageListItem;
+const Memoized = memo(ProjectsPageListItem);
+
+export default Memoized;

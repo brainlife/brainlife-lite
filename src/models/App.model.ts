@@ -66,32 +66,6 @@ export interface IInputOutput {
     _id: '5dc1c2e57f55b8d0b9bd3023';
 }
 
-export interface ITask {
-    commit_id?: string;
-    config?: {
-        bvals?: string;
-        bvecs?: string;
-        input?: string;
-        volume?: string;
-        _app?: string;
-    };
-    create_date?: string;
-    deps_config?: {
-        subdirs?: string[];
-        task?: string;
-        _id?: string;
-    }[];
-    finish_date?: string;
-    instance_id?: string;
-    name?: string;
-    resource_id?: string;
-    service?: string;
-    service_branch?: string;
-    start_date?: string;
-    user_id?: string;
-    _id?: string;
-}
-
 export interface IApp {
     _id: string;
     name: string;
