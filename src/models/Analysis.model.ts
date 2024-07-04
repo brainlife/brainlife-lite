@@ -3,6 +3,7 @@ export interface ITask {
     config?: {
         app?: string;
         container?: string;
+        notebook?: string;
         group?: number;
         project?: {
             name?: string;
@@ -10,10 +11,10 @@ export interface ITask {
         };
     };
     create_date?: string;
-    deps: any[];
-    deps_config: any[];
+    deps?: any[];
+    deps_config?: { [key: string]: string }[];
     desc?: string;
-    gids: number[];
+    gids?: number[];
     handle_date?: string;
     instance_id?: string;
     max_runtime?: number;
@@ -32,7 +33,7 @@ export interface ITask {
     update_date?: string;
     user_id?: string;
     __v?: number;
-    _envs: { [key: string]: string | number };
+    _envs?: { [key: string]: string | number };
     _group_id?: number;
     _id?: string;
 }

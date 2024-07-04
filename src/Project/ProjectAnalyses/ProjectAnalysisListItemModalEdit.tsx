@@ -33,7 +33,7 @@ function ProjectAnalysisListItemModalEdit({
     const { data, isLoading, isError } = useGetTaskById(taskId);
     const toast = useToast();
     const { mutate, isPending } = useUpdateTaskById();
-    const [name, setName] = useState('');
+    const [name, setName] = useState(data?.name);
     const [descriptionm, setDescription] = useState('');
 
     useEffect(() => {
@@ -67,6 +67,37 @@ function ProjectAnalysisListItemModalEdit({
         );
     };
 
+    if (isLoading) {
+        return (
+            <Modal isOpen={isOpen} onClose={onClose}>
+                <ModalOverlay />
+                <ModalContent>
+                    <ModalHeader>Edit Analysis Name/Description</ModalHeader>
+                    <ModalBody>
+                        <Skeleton mb="4" height="30px" />
+                        <Skeleton height="30px" />
+                    </ModalBody>
+                </ModalContent>
+            </Modal>
+        );
+    }
+
+    if (isError) {
+        return (
+            <Modal isOpen={isOpen} onClose={onClose}>
+                <ModalOverlay />
+                <ModalContent>
+                    <ModalHeader>Edit Analysis Name/Description</ModalHeader>
+                    <ModalBody>
+                        <Text py="4" color="error">
+                            There was an error
+                        </Text>
+                    </ModalBody>
+                </ModalContent>
+            </Modal>
+        );
+    }
+
     return (
         <Modal isOpen={isOpen} onClose={onClose} size="md">
             <ModalOverlay />
@@ -74,12 +105,6 @@ function ProjectAnalysisListItemModalEdit({
                 <ModalHeader>Edit Analysis Name/Description</ModalHeader>
                 <ModalCloseButton />
                 <ModalBody>
-                    {isLoading && (
-                        <>
-                            <Skeleton mb="4" height="30px" />
-                            <Skeleton height="30px" />
-                        </>
-                    )}
                     {isError && <Text color="error">There was an error</Text>}
                     {!isLoading && !isError && (
                         <Box>

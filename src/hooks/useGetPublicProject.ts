@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError, AxiosResponse } from 'axios';
 import axiosInstance from '../axios.config';
-import useAuth from './useAuth';
 import { IProject } from '../models/Project.model';
+import { getAuth } from '../Auth';
 
 function useGetPublicProjects() {
-    const { isAuthenticated, isInitialized, payload } = useAuth();
+    const { isAuthenticated, isInitialized, payload } = getAuth();
 
     return useQuery<
         AxiosResponse<{
@@ -29,7 +29,7 @@ function useGetPublicProjects() {
             const filteredData = {
                 ...data.data,
                 projects: data.data.projects.filter((project) => {
-                    return project.user_id !== payload?.sub?.toString();
+                    return project.user_id !== payload.sub?.toString();
                 }),
             };
 

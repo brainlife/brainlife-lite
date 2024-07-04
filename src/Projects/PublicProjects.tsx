@@ -1,9 +1,10 @@
-import { Box, Heading, Input, Text } from '@chakra-ui/react';
+import { Box, Heading, Text } from '@chakra-ui/react';
+import { useEffect, useState } from 'react';
+import InputDebounced from '../components/InputDebounced';
 import useGetPublicProjects from '../hooks/useGetPublicProject';
+import { IProject } from '../models/Project.model';
 import ProjectsLoadingSkeleton from './ProjectsLoadingSkeleton';
 import ProjectsPageListItem from './ProjectsPageListItem';
-import { ChangeEvent, useEffect, useState } from 'react';
-import { IProject } from '../models/Project.model';
 
 let debounce: NodeJS.Timeout;
 
@@ -11,9 +12,6 @@ function PublicProjects() {
     const { data, isLoading, isRefetching, isError } = useGetPublicProjects();
     const [filteredProjects, setFilteredProjects] = useState<IProject[]>([]);
     const [searchTerm, setSearchTerm] = useState('');
-    const handleSearchInput = (event: ChangeEvent<HTMLInputElement>) => {
-        setSearchTerm(event.target.value);
-    };
 
     useEffect(() => {
         if (searchTerm === '') {
@@ -67,7 +65,7 @@ function PublicProjects() {
             <Heading mb={4} fontWeight={600} size="lg" color="primary">
                 Public Projects
             </Heading>
-            <Input onChange={handleSearchInput} mb="4" py="6" placeholder="Search my projects" />
+            <InputDebounced mb="4" py="6" placeholder="Search my projects" onDebouncedChange={setSearchTerm} />
             {filteredProjects.length === 0 && <Text color="warning">No projects found</Text>}
             {filteredProjects.map((project) => (
                 <ProjectsPageListItem key={project._id} {...project} />

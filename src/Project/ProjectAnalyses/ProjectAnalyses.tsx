@@ -1,17 +1,70 @@
-import { Box, Skeleton, Text } from '@chakra-ui/react';
-import useGetTasks from '../../hooks/useGetTasks';
-import ProjectAnalysisListItem from './ProjectAnalysisListItem';
+import { AddIcon } from '@chakra-ui/icons';
+import { Box, Button, Heading, Skeleton, Text } from '@chakra-ui/react';
+import { useCallback, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import useGetTasksByGroupId from '../../hooks/useGetAnalysisTasksByInstanceId';
+import useGetInstance from '../../hooks/useGetInstance';
 import useGetProjectById from '../../hooks/useGetProjectById';
-import JupyterNotebook from './JupyterNotebook';
+import ProjectAnalysesModalNew from './ProjectAnalysesModalNew';
+import ProjectAnalysisListItem from './ProjectAnalysisListItem';
+import useWebSocket, { IWebSocketMessage } from '../../hooks/useWebSocket';
+import { useQueryClient } from '@tanstack/react-query';
+import { AxiosResponse } from 'axios';
 import { ITask } from '../../models/Analysis.model';
-import { useState } from 'react';
 
 function ProjectAnalyses() {
+    const queryClient = useQueryClient();
     const { projectId } = useParams<{ projectId: string }>();
     const { data: project, isLoading: getProjectIsLoading, isError: getProjectIsError } = useGetProjectById(projectId);
-    const { data, isLoading: getAnalysesIsLoading, isError: getAnalysesIsError } = useGetTasks(project?.group_id);
-    const [currentJupyterNotebook, setCurrentJupyterNotebook] = useState<ITask>();
+    const { data: instance } = useGetInstance(project?.group_id);
+    const { data, isLoading: getAnalysesIsLoading, isError: getAnalysesIsError } = useGetTasksByGroupId(instance?._id);
+    const [newTaskIsOpen, setNewTaskIsOpen] = useState(false);
+
+    const handleMessage = useCallback(
+        (e: IWebSocketMessage) => {
+            if (!instance?._id) return;
+            const taskUpdate = e.msg;
+            const taskQueryData = queryClient.getQueryData(['task', taskUpdate._id]) as AxiosResponse<ITask>;
+            queryClient.setQueryData(['task', taskUpdate._id], { ...taskQueryData, data: taskUpdate });
+
+            const tasksQueryData = queryClient.getQueryData(['tasks', instance._id]) as AxiosResponse<{
+                tasks: ITask[];
+            }>;
+            if (!tasksQueryData || !tasksQueryData.data) return;
+
+            const tasksUpdate = [...tasksQueryData.data.tasks];
+            const indexToUpdate = tasksUpdate.findIndex((task) => task._id === taskUpdate._id);
+            if (indexToUpdate < 0) return;
+
+            tasksUpdate[indexToUpdate] = { ...taskUpdate };
+
+            queryClient.setQueryData(['tasks', instance._id], {
+                ...tasksQueryData,
+                data: { tasks: tasksUpdate },
+            });
+        },
+        [instance?._id, queryClient]
+    );
+
+    const handleClose = useCallback((e?: CloseEvent) => {
+        console.log('ONCLOSE', e);
+    }, []);
+
+    const handleError = useCallback((e: Event) => {
+        console.log('ONERROR', e);
+    }, []);
+
+    const handleOpen = useCallback((e: Event) => {
+        console.log('ONOPEN', e);
+    }, []);
+
+    useWebSocket({
+        instanceId: instance?._id,
+        onMessage: handleMessage,
+        onOpen: handleOpen,
+        onClose: handleClose,
+        onError: handleError,
+    });
 
     if (getProjectIsLoading || getAnalysesIsLoading) {
         return (
@@ -32,19 +85,20 @@ function ProjectAnalyses() {
         );
     }
 
-    const handleOpenJupyterNotebook = (task: ITask) => {
-        setCurrentJupyterNotebook(task);
-    };
-
     return (
-        <Box my="6" mb="12">
-            <JupyterNotebook
-                analysis={currentJupyterNotebook}
-                isOpen={!!currentJupyterNotebook}
-                onClose={() => setCurrentJupyterNotebook(undefined)}
-            />
+        <Box mt="4" mb="12">
+            <Box display="flex" justifyContent="space-between" mb="4" alignItems="center">
+                <Heading color="primary" size="md">
+                    Analyses for this Project
+                </Heading>
+                <ProjectAnalysesModalNew isOpen={newTaskIsOpen} onClose={() => setNewTaskIsOpen(false)} />
+                <Button onClick={() => setNewTaskIsOpen(true)} leftIcon={<AddIcon />} w="200px" colorScheme="primary">
+                    New analysis
+                </Button>
+            </Box>
+            {(data?.tasks || []).length === 0 && <Text color="warning">No analyses have been added yet</Text>}
             {(data?.tasks || []).map((task) => (
-                <ProjectAnalysisListItem key={task._id} {...task} onOpenJupyterNotebook={handleOpenJupyterNotebook} />
+                <ProjectAnalysisListItem key={task._id} {...task} />
             ))}
         </Box>
     );

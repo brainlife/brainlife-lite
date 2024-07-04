@@ -12,10 +12,9 @@ function useUpdateTaskById() {
         mutationKey: ['task'],
         onSuccess: (res) => {
             queryClient.setQueryData(['task', res.data._id], res);
-            const tasksQueryData = queryClient.getQueryData(['tasks', res.data._group_id]) as AxiosResponse<{
+            const tasksQueryData = queryClient.getQueryData(['tasks', res.data.instance_id]) as AxiosResponse<{
                 tasks: ITask[];
             }>;
-            console.log({ tasksQueryData, res: res.data });
             if (!tasksQueryData || !tasksQueryData.data) return;
 
             const tasksUpdate = [...tasksQueryData.data.tasks];
@@ -24,11 +23,10 @@ function useUpdateTaskById() {
 
             tasksUpdate[indexToUpdate] = { ...res.data };
 
-            queryClient.setQueryData(['tasks', res.data._group_id], {
+            queryClient.setQueryData(['tasks', res.data.instance_id], {
                 ...tasksQueryData,
                 data: { tasks: tasksUpdate },
             });
-            console.log({ tasksQueryData: queryClient.getQueryData(['tasks', res.data._group_id]), res: res.data });
         },
     });
 }

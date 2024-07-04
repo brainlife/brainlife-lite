@@ -24,8 +24,9 @@ function AvatarProfile({
     username = '',
     email = '',
     profile,
+    containerRef = undefined,
     showUsername,
-}: IBrainlifeLiteProfile & { showUsername: boolean }) {
+}: IBrainlifeLiteProfile & { showUsername: boolean; containerRef?: React.RefObject<HTMLElement> }) {
     const toast = useToast();
 
     const handleClick = () => {
@@ -55,7 +56,7 @@ function AvatarProfile({
                             icon={<Avatar src={avatar} className={styles.avatar} />}
                         />
                     </PopoverTrigger>
-                    <Portal>
+                    <Portal containerRef={containerRef}>
                         <PopoverContent>
                             <PopoverArrow />
                             <Box>
@@ -63,7 +64,7 @@ function AvatarProfile({
                                     padding="4"
                                     className={styles['profile-card']}
                                     whiteSpace="break-spaces"
-                                    wordBreak="break-all"
+                                    wordBreak="break-word"
                                 >
                                     <Box display="flex" alignItems="center">
                                         <Avatar mr="4" src={avatar} className={styles['avatar']} />
@@ -72,19 +73,17 @@ function AvatarProfile({
                                                 {fullname}
                                             </Heading>
                                             {username && (
-                                                <Text fontSize="xs" color="muted" mt="1">
+                                                <Text fontSize="xs" color="muted" my="2px">
                                                     {username}
                                                 </Text>
                                             )}
                                             {institution && (
-                                                <>
-                                                    <Icon color="muted">
-                                                        <School size={20} />
+                                                <Text color="muted" fontSize="xs" wordBreak="break-word">
+                                                    <Icon color="muted" fontSize="sm" mr="1" mb="2px">
+                                                        <School />
                                                     </Icon>
-                                                    <Text color="muted" fontSize="xs" display="inline">
-                                                        {institution}
-                                                    </Text>
-                                                </>
+                                                    {institution}
+                                                </Text>
                                             )}
                                         </Box>
                                     </Box>

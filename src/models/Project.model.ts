@@ -13,7 +13,7 @@ export interface IDatatypeDetail {
     subject_count: number;
 }
 
-export interface IInstance {
+export interface IProjectInstance {
     requested: number;
     running: number;
     failed: number;
@@ -96,7 +96,7 @@ export interface IProject {
     group_id: number;
     avatar?: string;
     stats: {
-        instances?: IInstance | null;
+        instances?: IProjectInstance | null;
         datasets: {
             subject_count?: number;
             count?: number;

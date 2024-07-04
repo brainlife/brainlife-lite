@@ -4,7 +4,15 @@ import useGetUserById from '../hooks/useGetUserById';
 import AvatarProfile from './AvatarProfile';
 import styles from '../components/AvatarProfile.module.css';
 
-function AvatarProfileProjectUser({ userId, showUsername = true }: { userId: string; showUsername?: boolean }) {
+function AvatarProfileProjectUser({
+    userId,
+    showUsername = true,
+    containerRef = undefined,
+}: {
+    userId: string;
+    showUsername?: boolean;
+    containerRef?: React.RefObject<HTMLElement>;
+}) {
     const { data, isLoading, isError } = useGetUserById(userId);
     if (isLoading) {
         return (
@@ -30,7 +38,7 @@ function AvatarProfileProjectUser({ userId, showUsername = true }: { userId: str
         );
     }
 
-    return <AvatarProfile {...(data || {})} showUsername={showUsername} />;
+    return <AvatarProfile {...(data || {})} showUsername={showUsername} containerRef={containerRef} />;
 }
 
 export default AvatarProfileProjectUser;

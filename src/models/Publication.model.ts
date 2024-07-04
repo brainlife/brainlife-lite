@@ -1,4 +1,5 @@
-import { IApp, IDataType, ITask } from './App.model';
+import { ITask } from './Analysis.model';
+import { IApp, IDataType } from './App.model';
 import { IProject, IRelatedPaper } from './Project.model';
 
 export interface IPublicationReleaseApp {
@@ -13,15 +14,24 @@ export interface IPublicationReleaseSet {
     datatype?: Pick<IDataType, 'desc' | 'groupAnalysis' | 'name' | '_id'>;
     datatype_tags?: string[];
     size?: number;
-    subjects?: any[];
+    subjects?: string[];
     tags?: string[];
     _id?: string;
+}
+
+export interface IGAArchive {
+    _id?: string;
+    sectask_id?: string;
+    notebook?: string;
+    name?: string;
+    dataset_id?: string;
+    container?: string;
 }
 
 export interface IPublicationRelease {
     apps?: IPublicationReleaseApp[];
     create_date?: string;
-    gaarchives?: any[]; // notebooks archived for group analyses
+    gaarchives?: IGAArchive[]; // notebooks archived for group analyses
     name?: string;
     desc?: string;
     removed?: boolean;

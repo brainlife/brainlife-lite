@@ -1,14 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
-import { AxiosError, AxiosResponse } from 'axios';
+import { AxiosError } from 'axios';
 import axiosInstance from '../axios.config';
-import { ITask, IInstance } from '../models/Analysis.model';
+import { IInstance } from '../models/Analysis.model';
 
-function useGetTasks(projectGroupId: number | undefined) {
-    return useQuery<AxiosResponse<{ tasks: ITask[] }>, AxiosError, { tasks: ITask[] }, [string, number | undefined]>({
-        queryKey: ['tasks', projectGroupId],
+function useGetInstance(groupId: number | undefined) {
+    return useQuery<IInstance, AxiosError, IInstance, [string, number | undefined]>({
+        queryKey: ['instance', groupId],
         queryFn: async () => {
             const instanceArgs = {
-                group_id: projectGroupId,
+                group_id: groupId,
                 name: 'ga-launchers',
             };
 
@@ -31,20 +31,10 @@ function useGetTasks(projectGroupId: number | undefined) {
                 );
                 instance = createdInstance.data;
             }
-
-            return axiosInstance.get(`${import.meta.env.VITE_AMARETTI_API_URL}task`, {
-                params: {
-                    find: JSON.stringify({
-                        status: { $ne: 'removed' },
-                        instance_id: instance._id,
-                        service: 'brainlife/ga-launcher',
-                    }),
-                },
-            });
+            return instance;
         },
-        enabled: !!projectGroupId,
-        select: (data) => data.data,
+        enabled: !!groupId,
     });
 }
 
-export default useGetTasks;
+export default useGetInstance;

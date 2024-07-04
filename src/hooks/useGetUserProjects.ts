@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError, AxiosResponse } from 'axios';
+import { getAuth } from '../Auth';
 import axiosInstance from '../axios.config';
-import useAuth from './useAuth';
 import { IProject } from '../models/Project.model';
 
 function useGetUserProjects() {
-    const { isAuthenticated, isInitialized, payload } = useAuth();
+    const { isAuthenticated, isInitialized, payload } = getAuth();
 
     return useQuery<
         AxiosResponse<{
