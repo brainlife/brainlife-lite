@@ -1,4 +1,4 @@
-import { Box, Heading, Text } from '@chakra-ui/react';
+import { Box, filter, Heading, Text } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
 import InputDebounced from '../components/InputDebounced';
 import useGetPublicProjects from '../hooks/useGetPublicProject';
@@ -10,7 +10,7 @@ let debounce: NodeJS.Timeout;
 
 function PublicProjects() {
     const { data, isLoading, isRefetching, isError } = useGetPublicProjects();
-    const [filteredProjects, setFilteredProjects] = useState<IProject[]>([]);
+    const [filteredProjects, setFilteredProjects] = useState<IProject[]>();
     const [searchTerm, setSearchTerm] = useState('');
 
     useEffect(() => {
@@ -31,7 +31,7 @@ function PublicProjects() {
         };
     }, [searchTerm, data?.projects]);
 
-    if (isLoading || isRefetching) {
+    if (isLoading || isRefetching || !filteredProjects) {
         return (
             <>
                 <ProjectsLoadingSkeleton />

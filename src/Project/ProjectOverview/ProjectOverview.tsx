@@ -2,13 +2,13 @@ import { Accordion, Avatar, Badge, Box, Button, Heading, Text } from '@chakra-ui
 import { EditIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import ExpandableText from '../../components/ExpandableText';
 import useGetProjectById from '../../hooks/useGetProjectById';
 import useProjectPrivileges from '../../hooks/useProjectPrivileges';
 import ProjectOverviewAccordionItemReadMe from './ProjectOverviewAccordionItemReadMe';
 import ProjectOverviewAccordionItemRelatedArticles from './ProjectOverviewAccordionItemRelatedArticles';
 import ProjectOverviewAccordionItemResourceUsage from './ProjectOverviewAccordionItemResourceUsage';
 import ProjectOverviewSidePanel, { EProjectTab } from './ProjectOverviewSidePanel';
-import ExpandableText from '../../components/ExpandableText';
 
 let debounce: NodeJS.Timeout;
 
@@ -17,8 +17,7 @@ function ProjectOverview() {
     const { data: projectData } = useGetProjectById(projectId);
     const [currTabIndex, setCurrTabIndex] = useState(0);
 
-    const { isAdmin, isLoading, isMember } = useProjectPrivileges(projectId);
-    const canAccess = !isLoading && (isAdmin || isMember);
+    const { isAdmin } = useProjectPrivileges(projectId);
 
     const resourceUsageAccordionRef = useRef<HTMLDivElement>(null);
     const readMeAccordionRef = useRef<HTMLDivElement>(null);
@@ -88,14 +87,12 @@ function ProjectOverview() {
             defaultIndex.push(0);
         }
         defaultIndex.push(1); // always expand resource usage
-        if (canAccess) {
-            defaultIndex.push(2); // always expand participant info
-        }
         if (projectData?.relatedPapers?.length && projectData.relatedPapers.length > 0) {
-            defaultIndex.push(3);
+            console.log({ data: projectData?.relatedPapers });
+            defaultIndex.push(2); // expand related papers if it exists
         }
         return defaultIndex;
-    }, [projectData, canAccess]);
+    }, [projectData]);
 
     return (
         <Box mb={20}>
