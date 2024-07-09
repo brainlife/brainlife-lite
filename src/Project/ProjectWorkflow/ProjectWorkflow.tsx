@@ -23,7 +23,7 @@ function ProjectWorkflow() {
                         Workflow for this project
                     </Heading>
                     <Button
-                        width="calc(100% / 5)"
+                        width="200px"
                         colorScheme="primary"
                         as={Link}
                         to={`/projects/${projectId}/playground`}

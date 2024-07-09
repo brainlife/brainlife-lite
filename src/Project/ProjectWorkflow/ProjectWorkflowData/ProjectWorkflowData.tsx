@@ -8,9 +8,13 @@ import ProjectWorkflowDataTableSkeleton from './ProjectWorkflowDataTableSkeleton
 function ProjectWorkflowData() {
     const { projectId } = useParams<{ projectId: string }>();
     const { data: project, isLoading: getProjectIsLoading } = useGetProjectById(projectId);
-    const { data: dataset, isLoading: getDatasetIsLoading } = useGetDatasetForProject(project?._id, undefined);
+    const {
+        data: dataset,
+        isLoading: getDatasetIsLoading,
+        isRefetching,
+    } = useGetDatasetForProject(project?._id, undefined);
 
-    if (getProjectIsLoading || getDatasetIsLoading) {
+    if (getProjectIsLoading || getDatasetIsLoading || isRefetching) {
         return <ProjectWorkflowDataTableSkeleton />;
     }
 
@@ -24,7 +28,11 @@ function ProjectWorkflowData() {
 
     return (
         <Box mt="4" mb={10}>
-            <ProjectWorkflowDataTable datasets={dataset?.datasets || []} />
+            <ProjectWorkflowDataTable
+                numTotalItems={dataset?.count || 0}
+                sizeTotalItems={dataset?.size || 0}
+                datasets={dataset?.datasets || []}
+            />
         </Box>
     );
 }

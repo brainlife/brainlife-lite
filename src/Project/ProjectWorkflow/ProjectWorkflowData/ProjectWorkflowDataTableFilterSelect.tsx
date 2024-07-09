@@ -1,0 +1,71 @@
+import { Box } from '@chakra-ui/react';
+import { MultiValue } from 'chakra-react-select';
+import { useMemo } from 'react';
+import { useParams } from 'react-router-dom';
+import Autocomplete, { IAutocompleteBaseOption } from '../../../components/Autocomplete/Autocomplete';
+import useGetDatasetForProject from '../../../hooks/useGetDatasetForProject';
+
+function ProjectWorkflowDataTableFilterSelect({
+    value,
+    onChange,
+}: {
+    value: string[];
+    onChange: (vals: string[]) => void;
+}) {
+    const { projectId } = useParams<{ projectId: string }>();
+    const { data } = useGetDatasetForProject(projectId, undefined);
+
+    const allTags = useMemo(() => {
+        if (!data?.datasets) return [];
+
+        const distinctTags = new Set<string>();
+
+        for (const dataset of data.datasets) {
+            for (const tag of dataset.tags ?? []) {
+                if (distinctTags.has(tag)) continue;
+                distinctTags.add(tag);
+            }
+        }
+        return Array.from(distinctTags).map((x) => ({ value: x, label: x }));
+    }, [data?.datasets]);
+
+    const selectedOptions = useMemo(() => {
+        if (!value) return [];
+        return value.map((x) => ({
+            value: x,
+            label: x,
+        }));
+    }, [value]);
+
+    const handleChange = (newValue: MultiValue<IAutocompleteBaseOption<string>>) => {
+        onChange(newValue.map((x) => x.value));
+    };
+
+    return (
+        <Box bgColor="currBgColor" fontSize="sm">
+            <Autocomplete
+                placeholder="select tags..."
+                chakraStyles={{
+                    placeholder: (provided) => ({
+                        ...provided,
+                        fontSize: 'sm',
+                        fontWeight: 'normal',
+                        textTransform: 'none',
+                    }),
+                    container: (provided) => ({ ...provided, width: '100%' }),
+                    option: (provided) => ({
+                        ...provided,
+                        fontSize: 'sm',
+                        wordBreak: 'break-all',
+                        textOverflow: 'wrap',
+                    }),
+                }}
+                onChange={handleChange}
+                selectedOptions={selectedOptions}
+                options={allTags}
+            />
+        </Box>
+    );
+}
+
+export default ProjectWorkflowDataTableFilterSelect;

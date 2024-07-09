@@ -51,6 +51,7 @@ function Datatype({
     description?: string;
 }) {
     const computedColor = useMemo(() => {
+        if (!name) return '#000000';
         return legacyBrainlifeStringToColor(name);
     }, [name]);
 

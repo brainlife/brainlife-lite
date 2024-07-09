@@ -15,7 +15,7 @@ function PublicProjects() {
 
     useEffect(() => {
         if (searchTerm === '') {
-            setFilteredProjects(data?.projects || []);
+            setFilteredProjects(data?.projects);
         } else {
             debounce = setTimeout(() => {
                 setFilteredProjects(
@@ -31,7 +31,7 @@ function PublicProjects() {
         };
     }, [searchTerm, data?.projects]);
 
-    if (isLoading || isRefetching || !filteredProjects) {
+    if (isLoading || isRefetching || !data?.projects || !filteredProjects) {
         return (
             <>
                 <ProjectsLoadingSkeleton />
@@ -50,7 +50,7 @@ function PublicProjects() {
         );
     }
 
-    if ((data?.projects || []).length === 0) {
+    if (data.projects && data.projects.length === 0) {
         return (
             <>
                 <Text display="inline" color="warning">
