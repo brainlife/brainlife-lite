@@ -1,5 +1,5 @@
 import { Box } from '@chakra-ui/react';
-import useGetPipelines, { IPipeline } from '../hooks/useGetPipelines';
+import useGetPipelines, { IPipeline } from '@/hooks/useGetPipelines';
 import SelectableAction from './SelectableAction';
 
 function SelectableActionsList({

@@ -36,6 +36,12 @@ function AutocompleteAsync<T>({
             <AsyncSelect<T, true, GroupBase<T>>
                 isMulti
                 isDisabled={isDisabled}
+                chakraStyles={{
+                    container: (provided) => ({
+                        ...provided,
+                        backgroundColor: 'currBgColor',
+                    }),
+                }}
                 isLoading={isLoading}
                 isClearable={isClearable}
                 name="users"

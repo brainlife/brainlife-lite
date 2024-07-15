@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError, AxiosResponse } from 'axios';
-import axiosInstance from '../axios.config';
-import { IResource } from '../models/Resource.model';
+import axiosInstance from '@/axios.config';
+import { IResource } from '@models/Resource.model';
 
 function useGetResourcesByIds(resourceIds: string[] | undefined) {
     return useQuery<

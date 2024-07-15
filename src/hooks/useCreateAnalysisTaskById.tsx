@@ -3,10 +3,10 @@ import { AxiosError, AxiosResponse } from 'axios';
 import {
     ProjectAnalysesModalNewNotebookListItemTemplate,
     ProjectAnalysesModalNewNotebookListItemTemplateApp,
-} from '../Project/ProjectAnalyses/ProjectAnalysesModalNew';
-import axiosInstance from '../axios.config';
-import { ITask } from '../models/Analysis.model';
-import { IGAArchive } from '../models/Publication.model';
+} from '../features/ProjectAnalyses/components/ProjectAnalysesModalNew';
+import axiosInstance from '@/axios.config';
+import { ITask } from '@models/Analysis.model';
+import { IGAArchive } from '@models/Publication.model';
 
 /**
  * This will create a new task and launch it in amaretti

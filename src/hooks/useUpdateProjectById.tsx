@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import axiosInstance from '../axios.config';
-import { IProject } from '../models/Project.model';
+import axiosInstance from '@/axios.config';
+import { IProject } from '@models/Project.model';
 import { AxiosError, AxiosResponse } from 'axios';
 
 function useUpdateProjectById() {

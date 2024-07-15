@@ -20,7 +20,7 @@ function BlEditableTextPreview({
 
     return (
         <Tooltip placement="top-end" label="click to edit">
-            <Box overflowY="auto" maxH="200px" mr="4">
+            <Box overflowY="auto" maxH="200px" mr="4" bgColor="currBgColor">
                 <Text
                     {...previewProps}
                     minH="32px"
@@ -29,10 +29,11 @@ function BlEditableTextPreview({
                     py="1"
                     display="flex"
                     alignItems="center"
+                    pl="2"
                     _hover={{
                         bgColor: 'hover',
                         transition: 'ease-in 200ms',
-                        pl: 2,
+                        pl: 4,
                         cursor: 'pointer',
                         borderRadius: 'sm',
                     }}

@@ -1,4 +1,4 @@
-import { IApp } from '../models/App.model';
+import { IApp } from '@models/App.model';
 
 export interface IPipeline {
     _id: string;

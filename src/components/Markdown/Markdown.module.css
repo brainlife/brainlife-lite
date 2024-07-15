@@ -1,53 +1,70 @@
 .markdown {
-    white-space: break-spaces;
+    white-space: pre-wrap;
+    line-height: 1.2;
 
     h1 {
-        font-size: 1.2rem;
+        font-size: 1.4rem;
         font-weight: bold;
     }
 
     h2 {
-        font-size: 1.1rem;
+        font-size: 1.3rem;
         font-weight: bold;
     }
 
     h3 {
-        font-size: 1rem;
+        font-size: 1.2rem;
         font-weight: bold;
     }
 
     h4 {
-        font-size: 0.9rem;
+        font-size: 1.1rem;
         font-weight: bold;
     }
 
     h5 {
-        font-size: 0.8rem;
+        font-size: 1rem;
         font-weight: bold;
     }
 
     h6 {
-        font-size: var(--chakra-fontSizes-md);
+        font-size: 0.9rem;
         font-weight: bold;
     }
 
     p {
-        font-size: var(--chakra-fontSizes-md);
+        font-size: var(--chakra-fontSizes-sm,);
     }
 
     a {
         color: var(--chakra-colors-primary-600);
     }
 
+    ul {
+        font-size: var(--chakra-fontSizes-sm);
+        white-space: normal !important;
+    }
+
     li {
         margin-left: 2rem;
+        margin-top: 0;
+        margin-bottom: 0;
+        padding-top: 0;
+        padding-bottom: 0;
     }
 
     code {
         background-color: #f6f8fa;
         display: block;
-        padding: 14px;
-        font-size: var(--chakra-fontSizes-sm);
+        padding: 10px;
+        font-size: var(--chakra-fontSizes-xs);
         border-radius: var(--chakra-radii-md);
+    }
+
+    blockquote {
+        display: flex;
+        padding: 6px 0;
+        padding-left: 1rem;
+        border-left: 4px solid lightgray;
     }
 }

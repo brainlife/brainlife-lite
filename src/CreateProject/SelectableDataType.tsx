@@ -1,6 +1,6 @@
 import { Badge, Box, Checkbox, Heading, Text } from '@chakra-ui/react';
 import './SelectableDataType.css';
-import { IDataType } from '../hooks/useGetDataTypes';
+import { IDataType } from '@/hooks/useGetDataTypes';
 
 function SelectableDataType({
     datatype,

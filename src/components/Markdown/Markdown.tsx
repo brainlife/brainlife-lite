@@ -4,9 +4,23 @@ import styles from './Markdown.module.css';
 
 function Markdown({ markdown = '' }: { markdown: string | undefined }) {
     return (
-        <div className={styles.markdown}>
-            <ReactMarkdown children={markdown} remarkPlugins={[remarkGfm]} />
-        </div>
+        <ReactMarkdown
+            children={markdown}
+            remarkPlugins={[remarkGfm]}
+            className={styles.markdown}
+            components={{
+                li: (props) => {
+                    return <li {...props}>{props.children}</li>;
+                },
+                blockquote: (props) => {
+                    return (
+                        <blockquote {...props} style={{ margin: '0 !important', padding: '0 !important' }}>
+                            {props.children}
+                        </blockquote>
+                    );
+                },
+            }}
+        />
     );
 }
 

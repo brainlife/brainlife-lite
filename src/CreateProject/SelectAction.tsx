@@ -1,7 +1,7 @@
 import { Badge, Box, Button, Text, useColorMode } from '@chakra-ui/react';
 import SelectableActionsList from './SelectableActionsList';
 import { useState } from 'react';
-import { IPipeline } from '../hooks/useGetPipelines';
+import { IPipeline } from '@/hooks/useGetPipelines';
 
 function SelectAction({ onPrevious, onNext }: { onPrevious: () => void; onNext: () => void }) {
     const { colorMode } = useColorMode();

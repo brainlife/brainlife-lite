@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError, AxiosResponse } from 'axios';
-import { IBrainlifeLiteProfile, IProfile } from './useGetUserById';
-import axiosInstance from '../axios.config';
+import { IBrainlifeLiteProfile, IProfile } from '@hooks/useGetUserById';
+import axiosInstance from '@/axios.config';
 import md5 from 'md5';
 
 export const queryUsers: (
