@@ -1,8 +1,8 @@
 import { AddIcon } from '@chakra-ui/icons';
 import { Box, Button, Heading, useColorMode } from '@chakra-ui/react';
 import { Link } from 'react-router-dom';
-import { getAuth } from '../Auth';
-import AvatarProfileProjectUser from '@components/AvatarProfileProjectUser';
+import { getAuth } from '@/Auth';
+import AvatarProfileProjectUser from '@components/AvatarProfile/AvatarProfileProjectUser';
 import ColorModeToggle from './ColorModeToggle';
 
 export const NAVBAR_HEIGHT = '56px';

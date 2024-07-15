@@ -52,12 +52,9 @@ function EditProjectDetailsAvatar() {
 
     return (
         <Box>
-            <Heading size="md" mb="2" color="primary.400">
-                Project Avatar
-            </Heading>
             {data?.avatar && (
                 <Box>
-                    <Avatar src={data?.avatar || ''} mb="2" />
+                    <Avatar size="md" src={data?.avatar || ''} mb="2" />
                     <IconButton
                         onClick={() => {
                             handleSave('');
@@ -65,7 +62,7 @@ function EditProjectDetailsAvatar() {
                         aria-label="remove"
                         size="xs"
                         colorScheme="red"
-                        icon={<X size="18" />}
+                        icon={<X size="16" />}
                     ></IconButton>
                 </Box>
             )}

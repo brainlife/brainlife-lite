@@ -122,7 +122,7 @@ function ProjectPublicationEditDetailsFundingSources() {
     return (
         <Box>
             <Box display="flex" alignItems="center" justifyContent="space-between">
-                <Heading size="md" color="primary.400">
+                <Heading size="sm" color="primary.500">
                     Funding Sources
                 </Heading>
                 <ProjectPublicationEditDetailsFundingSourceModalNew

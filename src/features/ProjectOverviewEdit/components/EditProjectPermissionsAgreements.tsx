@@ -1,9 +1,9 @@
+import { brainlifeDataUserAgreement } from '@assets/consents/brainlifeDataUserAgreement';
+import { AddIcon } from '@chakra-ui/icons';
 import {
     Box,
     Button,
     ButtonGroup,
-    Link as ChakraLink,
-    Heading,
     IconButton,
     Menu,
     MenuButton,
@@ -12,13 +12,11 @@ import {
     Text,
     useToast,
 } from '@chakra-ui/react';
-import { Link, useParams } from 'react-router-dom';
+import EditProjectPermissionsAgreement from '@features/ProjectOverviewEdit/components/EditProjectPermissionsAgreement';
 import useGetProjectById from '@hooks/useGetProjectById';
 import useUpdateProjectById from '@hooks/useUpdateProjectById';
-import EditProjectPermissionsAgreement from '@features/ProjectOverviewEdit/components/EditProjectPermissionsAgreement';
 import { ChevronDown } from 'lucide-react';
-import { brainlifeDataUserAgreement } from '@assets/consents/brainlifeDataUserAgreement';
-import { AddIcon } from '@chakra-ui/icons';
+import { useParams } from 'react-router-dom';
 
 function EditProjectPermissionsAgreements() {
     const toast = useToast();
@@ -90,24 +88,7 @@ function EditProjectPermissionsAgreements() {
 
     return (
         <Box>
-            <Box mb="4" display="flex" justifyContent="space-between">
-                <Box>
-                    <Heading size="md" mb="1" color="primary.400">
-                        Project Agreements
-                    </Heading>
-                    <Text fontSize="sm" color="muted">
-                        Users will have to agree to the terms below in order to access data in this project. Project
-                        agreements support{' '}
-                        <ChakraLink
-                            color="primary"
-                            as={Link}
-                            to="https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax"
-                            target="_blank"
-                        >
-                            markdown format
-                        </ChakraLink>
-                    </Text>
-                </Box>
+            <Box mb="4" display="flex" justifyContent="flex-end">
                 <Menu>
                     {({ isOpen }) => (
                         <>

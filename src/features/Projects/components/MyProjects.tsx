@@ -88,7 +88,7 @@ function MyProjects() {
 
     return (
         <Box mb="20">
-            <Heading mb={4} fontWeight={600} size="lg" color="primary">
+            <Heading mb={4} fontWeight={600} size="md" color="primary">
                 My Projects
             </Heading>
             <Input value={searchTerm} mb="3" py="6" placeholder="Search my projects" onChange={handleSearchInput} />

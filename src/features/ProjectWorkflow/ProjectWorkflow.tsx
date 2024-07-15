@@ -19,13 +19,13 @@ function ProjectWorkflow() {
         <Box>
             <Box my="4">
                 <Box textAlign="end" mb="4" display="flex" alignItems="center" justifyContent="space-between">
-                    <Heading size="md" color="primary">
+                    <Heading size="md" color="primary.500">
                         Workflow for this project
                     </Heading>
                     <Button
-                        width="calc(100% / 5)"
                         colorScheme="primary"
                         as={Link}
+                        width="200px"
                         to={`/projects/${projectId}/playground`}
                         leftIcon={<Shapes />}
                     >

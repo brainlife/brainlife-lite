@@ -71,7 +71,7 @@ function ProjectOverviewEdit() {
                             </Box>
                             <AccordionIcon />
                         </AccordionButton>
-                        <AccordionPanel bgColor="gray.50">
+                        <AccordionPanel bgColor="currBgColor">
                             <EditProjectDetails />
                         </AccordionPanel>
                     </AccordionItem>
@@ -87,7 +87,7 @@ function ProjectOverviewEdit() {
                             </Box>
                             <AccordionIcon />
                         </AccordionButton>
-                        <AccordionPanel bgColor="gray.50">
+                        <AccordionPanel>
                             <EditProjectPermissions />
                         </AccordionPanel>
                     </AccordionItem>

@@ -42,13 +42,6 @@ function ProjectPublicationEditDetailsContributors() {
 
     return (
         <Box>
-            <Heading size="md" color="primary.400">
-                Contributors
-            </Heading>
-            <Text color="muted" mb="4" fontSize="sm">
-                Contributors of this publication
-            </Text>
-
             <AutocompleteSelectUsers
                 isLoading={isPending}
                 selectedOptions={data?.contributors || []}

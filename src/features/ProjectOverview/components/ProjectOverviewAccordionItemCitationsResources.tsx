@@ -4,7 +4,7 @@ import CopyButton from '@components/CopyButton/CopyButton';
 import useGetProjectById from '@hooks/useGetProjectById';
 import useGetResourcesByIds from '@hooks/useGetResourcesByIds';
 
-function ProjectOverviewAccordionItemResourceUsageApps() {
+function ProjectOverviewAccordionItemCitationsResources() {
     const { projectId } = useParams<{ projectId: string }>();
     const { data: project } = useGetProjectById(projectId);
     const resourceIds = (project?.stats?.resources || []).map((resource) => resource.resource_id || '');
@@ -63,4 +63,4 @@ function ProjectOverviewAccordionItemResourceUsageApps() {
     );
 }
 
-export default ProjectOverviewAccordionItemResourceUsageApps;
+export default ProjectOverviewAccordionItemCitationsResources;

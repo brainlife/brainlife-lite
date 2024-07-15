@@ -1,4 +1,4 @@
-import { Box } from '@chakra-ui/react';
+import { Box, Text, Link as ChakraLink } from '@chakra-ui/react';
 import ProjectPublicationEditDetailsAuthors from '@features/ProjectPublicationEdit/components/ProjectPublicationEditDetailsAuthors';
 import ProjectPublicationEditDetailsContributors from '@features/ProjectPublicationEdit/components/ProjectPublicationEditDetailsContributors';
 import ProjectPublicationEditDetailsDescription from '@features/ProjectPublicationEdit/components/ProjectPublicationEditDetailsDescription';
@@ -7,34 +7,66 @@ import ProjectPublicationEditDetailsLicense from '@features/ProjectPublicationEd
 import ProjectPublicationDetailsEditTags from '@features/ProjectPublicationEdit/components/ProjectPublicationEditDetailsTags';
 import ProjectPublicationEditDetailsTitle from '@features/ProjectPublicationEdit/components/ProjectPublicationEditDetailsTitle';
 import ProjectPublicationEditDetailsReadMe from '@features/ProjectPublicationEdit/components/ProjectPublicationEditDetailsReadMe';
+import FormField from '@/components/FormField';
+import { Link } from 'react-router-dom';
 
 function ProjectPublicationEditDetails() {
     return (
         <Box my="4">
-            <Box bgColor="currBgColor" p="6" borderRadius="lg" mb="10">
+            <FormField
+                formLabel="Name"
+                isRequired
+                subText={
+                    <Text mb="2" color="muted" fontSize="sm">
+                        Name of the publication
+                    </Text>
+                }
+            >
                 <ProjectPublicationEditDetailsTitle />
-            </Box>
-            <Box bgColor="currBgColor" p="6" borderRadius="lg" mb="10">
+            </FormField>
+
+            <FormField formLabel="Description" isRequired>
                 <ProjectPublicationEditDetailsDescription />
-            </Box>
-            <Box bgColor="currBgColor" p="6" borderRadius="lg" mb="10">
+            </FormField>
+
+            <FormField formLabel="Authors">
                 <ProjectPublicationEditDetailsAuthors />
-            </Box>
-            <Box bgColor="currBgColor" p="6" borderRadius="lg" mb="10">
+            </FormField>
+
+            <FormField formLabel="Contributors">
                 <ProjectPublicationEditDetailsContributors />
-            </Box>
-            <Box bgColor="currBgColor" p="6" borderRadius="lg" mb="10">
+            </FormField>
+
+            <FormField formLabel="">
                 <ProjectPublicationEditDetailsFundingSources />
-            </Box>
-            <Box bgColor="currBgColor" p="6" borderRadius="lg" mb="10">
+            </FormField>
+
+            <FormField
+                formLabel="ReadMe"
+                subText={
+                    <Text fontSize="sm" color="muted">
+                        The readme supports{' '}
+                        <ChakraLink
+                            color="primary"
+                            as={Link}
+                            to="https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax"
+                            target="_blank"
+                        >
+                            markdown format
+                        </ChakraLink>
+                    </Text>
+                }
+            >
                 <ProjectPublicationEditDetailsReadMe />
-            </Box>
-            <Box bgColor="currBgColor" p="6" borderRadius="lg" mb="10">
+            </FormField>
+
+            <FormField formLabel="Publication Tags">
                 <ProjectPublicationDetailsEditTags />
-            </Box>
-            <Box bgColor="currBgColor" p="6" borderRadius="lg" mb="10">
+            </FormField>
+
+            <FormField formLabel="License">
                 <ProjectPublicationEditDetailsLicense />
-            </Box>
+            </FormField>
         </Box>
     );
 }

@@ -50,13 +50,10 @@ function ProjectPublicationEditDetailsLicense() {
 
     return (
         <Box>
-            <Heading size="md" mb="2" color="primary.400">
-                License <span style={{ color: 'salmon' }}>*</span>
-            </Heading>
             {isPending ? (
                 <Spinner color="primary" size="md" />
             ) : (
-                <Select onChange={handleSave} value={license}>
+                <Select bgColor="currBgColor" onChange={handleSave} value={license}>
                     {LICENSE_OPTIONS.map((option) => (
                         <option key={option?.id} value={option.id}>
                             {option.label}

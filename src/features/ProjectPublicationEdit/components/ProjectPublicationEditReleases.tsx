@@ -64,10 +64,10 @@ function ProjectPublicationEditReleases() {
                     isLoading={isPending}
                     onClick={handleAddRelease}
                     colorScheme="primary"
-                    my="2"
-                    mt="5"
                     w="180px"
                     size="md"
+                    mt="1"
+                    mb="3"
                     leftIcon={<AddIcon />}
                 >
                     New release

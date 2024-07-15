@@ -25,7 +25,7 @@ function BLEditableTextInput({
         <Box mr="4">
             <form onSubmit={handleSubmit}>
                 {isTextArea ? (
-                    <FormControl isInvalid={!isValid}>
+                    <FormControl isInvalid={!isValid} bgColor="currBgColor">
                         <Textarea
                             {...(inputProps as TextareaProps)}
                             placeholder={placeholder}
@@ -37,7 +37,7 @@ function BLEditableTextInput({
                         {errorMessage && <FormHelperText color="error">{errorMessage}</FormHelperText>}
                     </FormControl>
                 ) : (
-                    <FormControl isInvalid={!isValid}>
+                    <FormControl isInvalid={!isValid} bgColor="currBgColor">
                         <Input
                             {...(inputProps as InputProps)}
                             placeholder={placeholder}

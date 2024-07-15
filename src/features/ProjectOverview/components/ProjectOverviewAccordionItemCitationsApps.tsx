@@ -5,7 +5,7 @@ import Citation from '@components/Citation';
 import useGetProjectById from '@hooks/useGetProjectById';
 import CopyButtonCitation from '@/components/CopyButton/CopyButtonCitation';
 
-function ProjectOverviewAccordionItemResourceUsageApps() {
+function ProjectOverviewAccordionItemCitationsApps() {
     const { projectId } = useParams<{ projectId: string }>();
     const { data } = useGetProjectById(projectId);
 
@@ -25,7 +25,7 @@ function ProjectOverviewAccordionItemResourceUsageApps() {
         <Box>
             <Box display="flex" p="3" bgColor="primary.50">
                 <Heading size="xs" color="muted">
-                    Apps
+                    App citations
                 </Heading>
             </Box>
             <Box maxH="300px" overflowY="auto">
@@ -49,4 +49,4 @@ function ProjectOverviewAccordionItemResourceUsageApps() {
     );
 }
 
-export default ProjectOverviewAccordionItemResourceUsageApps;
+export default ProjectOverviewAccordionItemCitationsApps;

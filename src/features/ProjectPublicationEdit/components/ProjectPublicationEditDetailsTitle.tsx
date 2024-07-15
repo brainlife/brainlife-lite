@@ -58,12 +58,6 @@ function ProjectPublicationEditDetailsTitle() {
 
     return (
         <Box>
-            <Heading size="md" color="primary.400">
-                Name <span style={{ color: 'salmon' }}>*</span>
-            </Heading>
-            <Text mb="2" color="muted" fontSize="sm">
-                Name of the publication
-            </Text>
             <BLEditableText
                 isLoading={isPending}
                 valueToEdit={publicationName}

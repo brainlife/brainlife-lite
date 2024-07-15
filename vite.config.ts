@@ -19,6 +19,7 @@ export default defineConfig(({ mode }) => {
                 '@components': '/src/components',
                 '@features': '/src/features',
                 '@models': '/src/models',
+                '@assets': '/src/assets',
             },
         },
     };

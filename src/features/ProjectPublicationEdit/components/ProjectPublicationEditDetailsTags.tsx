@@ -45,9 +45,6 @@ function ProjectPublicationDetailsEditTags() {
     };
     return (
         <Box>
-            <Heading size="md" mb="2" color="primary.400">
-                Publication Tags
-            </Heading>
             <Text mb="2" fontSize="sm" color="muted">
                 Add tags to organize your publications, and help others find them.
             </Text>

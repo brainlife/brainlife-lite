@@ -52,8 +52,8 @@ function ProjectPublicationNewFormComponents({
 
     return (
         <form onSubmit={handleSubmit}>
-            <Box mb="20" bgColor="gray.50" p="4">
-                <Box mb="8" bgColor="currBgColor" borderRadius="md" p="4">
+            <Box py="4">
+                <Box mb="8" bgColor="currBgColor" borderRadius="md">
                     <ProjectPublicationNewFormName
                         value={values.name || ''}
                         onBlur={handleBlur}
@@ -63,7 +63,7 @@ function ProjectPublicationNewFormComponents({
                     />
                 </Box>
 
-                <Box mb="8" bgColor="currBgColor" borderRadius="md" p="4">
+                <Box mb="8" bgColor="currBgColor" borderRadius="md">
                     <ProjectPublicationNewFormDescription
                         value={values.desc || ''}
                         onBlur={handleBlur}
@@ -73,7 +73,7 @@ function ProjectPublicationNewFormComponents({
                     />
                 </Box>
 
-                <Box mb="8" bgColor="currBgColor" borderRadius="md" p="4">
+                <Box mb="8" bgColor="currBgColor" borderRadius="md">
                     <ProjectPublicationNewFormAuthors
                         onChange={updateAuthors}
                         value={values.authors || []}
@@ -82,29 +82,29 @@ function ProjectPublicationNewFormComponents({
                     />
                 </Box>
 
-                <Box mb="8" bgColor="currBgColor" borderRadius="md" p="4">
+                <Box mb="8" bgColor="currBgColor" borderRadius="md">
                     <ProjectPublicationNewFormComponentContributors
                         onChange={updateContributors}
                         value={values.contributors || []}
                     />
                 </Box>
 
-                <Box mb="8" bgColor="currBgColor" borderRadius="md" p="4">
+                <Box mb="8" bgColor="currBgColor" borderRadius="md">
                     <ProjectPublicationNewFormComponentFundingSources
                         onChange={updateFundings}
                         value={values.fundings || []}
                     />
                 </Box>
 
-                <Box mb="8" bgColor="currBgColor" borderRadius="md" p="4">
+                <Box mb="8" bgColor="currBgColor" borderRadius="md">
                     <ProjectPublicationNewFormReadMe onChange={handleChange} value={values.readme || ''} />
                 </Box>
 
-                <Box mb="8" bgColor="currBgColor" borderRadius="md" p="4">
+                <Box mb="8" bgColor="currBgColor" borderRadius="md">
                     <ProjectPublicationNewFormTags value={values.tags || []} onChange={updateTags} />
                 </Box>
 
-                <Box mb="8" bgColor="currBgColor" borderRadius="md" p="4">
+                <Box mb="8" bgColor="currBgColor" borderRadius="md">
                     <ProjectPublicationNewFormLicense
                         value={values.license || ''}
                         onChange={handleChange}

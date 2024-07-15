@@ -16,7 +16,7 @@ import {
 import { School } from 'lucide-react';
 import { IBrainlifeLiteProfile } from '@/hooks/useGetUserById';
 import styles from './AvatarProfile.module.css';
-import CopyButton from './CopyButton';
+import CopyButton from '@components/CopyButton/CopyButton';
 
 function AvatarProfile({
     avatar = undefined,

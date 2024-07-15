@@ -13,7 +13,7 @@ import { forwardRef, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import ExpandableText from '@components/ExpandableText';
 import useGetProjectById from '@hooks/useGetProjectById';
-import '@features/ProjectOverfview/ProjectOverview.styles.css';
+import '@features/ProjectOverview/ProjectOverview.styles.css';
 
 const ProjectOverviewAccordionItemRelatedArticles = forwardRef(function ProjectOverviewAccordionItemRelatedArticles(
     props,
@@ -32,7 +32,7 @@ const ProjectOverviewAccordionItemRelatedArticles = forwardRef(function ProjectO
         <AccordionItem ref={ref}>
             <AccordionButton className="accordion-button">
                 <Box flexGrow={1} py="2">
-                    <Heading size="md" color="primary" textAlign="left" mb="1">
+                    <Heading size="md" color="primary.500" textAlign="left" mb="1">
                         Related Articles ({relatedArticles.length})
                     </Heading>
                     <Text fontSize="sm" color={relatedArticles.length > 0 ? 'muted' : 'warning'} textAlign="left">
@@ -45,7 +45,7 @@ const ProjectOverviewAccordionItemRelatedArticles = forwardRef(function ProjectO
                 </Box>
                 <AccordionIcon />
             </AccordionButton>
-            <AccordionPanel pb={4}>
+            <AccordionPanel pb={8}>
                 <Box>
                     {relatedArticles.length === 0 && (
                         <Text fontSize="sm" color="warning" textAlign="left" mt="4">
@@ -57,7 +57,7 @@ const ProjectOverviewAccordionItemRelatedArticles = forwardRef(function ProjectO
                         const publishDate = new Date(article.publicationDate || '').toLocaleDateString();
 
                         return (
-                            <Box mb="6" key={article.doi}>
+                            <Box key={article.doi}>
                                 <Heading color="primary" size="sm">
                                     {article?.publicationDate ? `[${paperYear}] ` : ''}
                                     {article?.title}
@@ -65,7 +65,7 @@ const ProjectOverviewAccordionItemRelatedArticles = forwardRef(function ProjectO
                                 <Text color="muted" fontSize="sm">
                                     {(article?.authors || []).map((author) => author.name).join(', ')}
                                 </Text>
-                                <ExpandableText noOfLines={3} text={article?.abstract || ''}></ExpandableText>
+                                <ExpandableText noOfLines={1} text={article?.abstract || ''}></ExpandableText>
 
                                 <Box my="1">
                                     {article?.venue && (

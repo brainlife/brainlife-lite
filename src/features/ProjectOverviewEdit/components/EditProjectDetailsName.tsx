@@ -51,9 +51,6 @@ function EditProjectDetailsName() {
 
     return (
         <Box>
-            <Heading size="md" mb="2" color="primary.400">
-                Project name <span style={{ color: 'salmon' }}>*</span>
-            </Heading>
             <BLEditableText
                 isLoading={isPending}
                 valueToEdit={projectName}

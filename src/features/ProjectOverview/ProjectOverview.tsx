@@ -6,9 +6,9 @@ import useGetProjectById from '@hooks/useGetProjectById';
 import useProjectPrivileges from '@hooks/useProjectPrivileges';
 import ProjectOverviewAccordionItemReadMe from '@features/ProjectOverview/components/ProjectOverviewAccordionItemReadMe';
 import ProjectOverviewAccordionItemRelatedArticles from '@features/ProjectOverview/components/ProjectOverviewAccordionItemRelatedArticles';
-import ProjectOverviewAccordionItemResourceUsage from '@features/ProjectOverview/components/ProjectOverviewAccordionItemResourceUsage';
 import ProjectOverviewSidePanel, { EProjectTab } from '@features/ProjectOverview/components/ProjectOverviewSidePanel';
 import ExpandableText from '@components/ExpandableText';
+import ProjectOverviewAccordionItemResourceUsage from '@features/ProjectOverview/components/ProjectOverviewAccordionItemCitations';
 
 let debounce: NodeJS.Timeout;
 
@@ -20,7 +20,7 @@ function ProjectOverview() {
     const { isAdmin, isLoading, isMember } = useProjectPrivileges(projectId);
     const canAccess = !isLoading && (isAdmin || isMember);
 
-    const resourceUsageAccordionRef = useRef<HTMLDivElement>(null);
+    const citationsAccordionRef = useRef<HTMLDivElement>(null);
     const readMeAccordionRef = useRef<HTMLDivElement>(null);
     const relatedArticlesAccordionRef = useRef<HTMLDivElement>(null);
 
@@ -29,7 +29,7 @@ function ProjectOverview() {
             clearTimeout(debounce);
             debounce = setTimeout(() => {
                 if (
-                    !resourceUsageAccordionRef.current ||
+                    !citationsAccordionRef.current ||
                     !readMeAccordionRef.current ||
                     !relatedArticlesAccordionRef.current
                 ) {
@@ -39,7 +39,7 @@ function ProjectOverview() {
                 if (relatedArticlesAccordionRef.current.offsetTop < fromTop) {
                     setCurrTabIndex(2);
                     return;
-                } else if (resourceUsageAccordionRef.current.offsetTop < fromTop) {
+                } else if (citationsAccordionRef.current.offsetTop < fromTop) {
                     setCurrTabIndex(1);
                     return;
                 } else {
@@ -58,9 +58,9 @@ function ProjectOverview() {
 
     const handleScrollTo = (tab: EProjectTab) => {
         switch (tab) {
-            case EProjectTab.APP_RESOURCE_USAGE:
-                if (!resourceUsageAccordionRef.current) return;
-                resourceUsageAccordionRef.current.scrollIntoView({
+            case EProjectTab.CITATIONS:
+                if (!citationsAccordionRef.current) return;
+                citationsAccordionRef.current.scrollIntoView({
                     behavior: 'smooth',
                 });
                 break;
@@ -105,7 +105,7 @@ function ProjectOverview() {
                 </Box>
                 <Box flexGrow={1}>
                     <Box>
-                        <Heading size="lg" color="primary">
+                        <Heading size="md" color="primary">
                             {projectData?.name || ''}
                         </Heading>
                         <ExpandableText
@@ -145,11 +145,12 @@ function ProjectOverview() {
                     <Button
                         leftIcon={<EditIcon size={20} />}
                         ml="4"
-                        width="260px"
-                        minW="260px"
+                        width="200px"
+                        minW="200px"
                         colorScheme="secondary"
                         as={Link}
                         to="edit"
+                        size="md"
                     >
                         Edit project details
                     </Button>
@@ -162,7 +163,7 @@ function ProjectOverview() {
                         <ProjectOverviewAccordionItemReadMe readme={projectData?.readme} ref={readMeAccordionRef} />
                         <ProjectOverviewAccordionItemResourceUsage
                             projectGroupId={projectData?.group_id}
-                            ref={resourceUsageAccordionRef}
+                            ref={citationsAccordionRef}
                         />
                         <ProjectOverviewAccordionItemRelatedArticles ref={relatedArticlesAccordionRef} />
                     </Accordion>

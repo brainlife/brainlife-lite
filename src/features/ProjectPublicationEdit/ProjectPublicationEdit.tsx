@@ -85,7 +85,7 @@ function ProjectPublicationEdit() {
                             </Box>
                             <AccordionIcon />
                         </AccordionButton>
-                        <AccordionPanel bgColor="gray.50">
+                        <AccordionPanel>
                             <ProjectPublicationEditDetails />
                         </AccordionPanel>
                     </AccordionItem>
@@ -102,7 +102,7 @@ function ProjectPublicationEdit() {
                             </Box>
                             <AccordionIcon />
                         </AccordionButton>
-                        <AccordionPanel bgColor="gray.50">
+                        <AccordionPanel>
                             <ProjectPublicationEditReleases />
                         </AccordionPanel>
                     </AccordionItem>

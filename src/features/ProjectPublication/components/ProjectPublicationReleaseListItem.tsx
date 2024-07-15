@@ -26,7 +26,7 @@ function ProjectPublicationReleaseListItem({
     return (
         <AccordionItem>
             <AccordionButton padding="0.5rem 1.2rem">
-                <Heading display="flex" alignItems="center" mr="2" size="sm" color="primary">
+                <Heading display="flex" alignItems="center" mr="2" size="sm" color="primary.600">
                     Release {name}
                 </Heading>
                 <Box marginLeft="auto">

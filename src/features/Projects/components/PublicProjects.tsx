@@ -62,7 +62,7 @@ function PublicProjects() {
 
     return (
         <Box mb="20">
-            <Heading mb={4} fontWeight={600} size="lg" color="primary">
+            <Heading mb={4} fontWeight={600} size="md" color="primary">
                 Public Projects
             </Heading>
             <InputDebounced mb="4" py="6" placeholder="Search my projects" onDebouncedChange={setSearchTerm} />

@@ -51,13 +51,6 @@ function ProjectPublicationEditDetailsAuthors() {
 
     return (
         <Box>
-            <Heading size="md" color="primary.400">
-                Authors
-            </Heading>
-            <Text color="muted" mb="4" fontSize="sm">
-                Authors of this publication
-            </Text>
-
             <AutocompleteSelectUsers
                 isLoading={isPending}
                 selectedOptions={data?.authors || []}

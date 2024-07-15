@@ -2,7 +2,7 @@ import { Box, Skeleton, SkeletonCircle, Text } from '@chakra-ui/react';
 import { LucideAlertCircle } from 'lucide-react';
 import useGetUserById from '@/hooks/useGetUserById';
 import AvatarProfile from './AvatarProfile';
-import styles from '@components/AvatarProfile.module.css';
+import styles from '@components/AvatarProfile/AvatarProfile.module.css';
 
 function AvatarProfileProjectUser({
     userId,

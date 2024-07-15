@@ -1,7 +1,7 @@
 import { Spinner, Tooltip } from '@chakra-ui/react';
 import useGetCitation from '@/hooks/useGetCitation';
 import { AlertCircle } from 'lucide-react';
-import CopyButton from './CopyButton';
+import CopyButton from '@components/CopyButton/CopyButton';
 
 function CopyButtonCitation({ doi }: { doi: string | undefined }) {
     const { data, isLoading, isError } = useGetCitation(doi, 'application/x-bibtex');

@@ -51,9 +51,6 @@ function EditProjectDetailsDescription() {
 
     return (
         <Box>
-            <Heading size="md" mb="2" color="primary.400">
-                Project Description <span style={{ color: 'salmon' }}>*</span>
-            </Heading>
             <BLEditableText
                 isLoading={isPending}
                 valueToEdit={projectDescription}

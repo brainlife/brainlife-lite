@@ -29,6 +29,7 @@ function BLEditableFundingSourceInput({
                     </InputLeftAddon>
                     <InputLeftAddon w="225px" h="32px" bgColor="inherit" p="0">
                         <Select
+                            bgColor="currBgColor"
                             required
                             onChange={handleFunderChange}
                             h="32px"
@@ -51,6 +52,7 @@ function BLEditableFundingSourceInput({
                     <Input
                         h="32px"
                         autoFocus
+                        bgColor="currBgColor"
                         variant="outline"
                         required
                         placeholder="Funding source identifier (e.g. 5R01MH1928371-22)"

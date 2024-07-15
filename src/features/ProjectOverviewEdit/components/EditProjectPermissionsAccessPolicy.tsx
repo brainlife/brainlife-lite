@@ -74,11 +74,6 @@ function EditProjectPermissionsAccessPolicy() {
     if (updateAccessPolicyIsPending) {
         return (
             <Box mb="4">
-                <Box mb="4">
-                    <Heading size="sm" mb="2" color="primary.400">
-                        Project Access
-                    </Heading>
-                </Box>
                 <Box>
                     <Spinner color="primary" />
                 </Box>
@@ -87,12 +82,7 @@ function EditProjectPermissionsAccessPolicy() {
     }
 
     return (
-        <Box>
-            <Box mb="4">
-                <Heading size="md" mb="2" color="primary.400">
-                    Project Access
-                </Heading>
-            </Box>
+        <Box bgColor="currBgColor" p="6">
             <Box>
                 <RadioGroup value={access} onChange={handleSaveAccess}>
                     <Stack>

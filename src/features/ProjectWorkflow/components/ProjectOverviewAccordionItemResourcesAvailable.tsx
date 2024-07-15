@@ -2,7 +2,7 @@ import { Box, Card, CardBody, CardHeader, Heading, Link, Text, Tooltip } from '@
 import { AlertTriangle, CheckIcon } from 'lucide-react';
 import ExpandableText from '@components/ExpandableText';
 import useGetResourcesByGroupId from '@hooks/useGetResources';
-import ProjectOverviewAccordionItemResourcesAvailableSkeleton from '@features/ProjectOverview/components/ProjectOverviewAccordionItemResourcesAvailableSkeleton';
+import ProjectOverviewAccordionItemResourcesAvailableSkeleton from '@/features/ProjectWorkflow/components/ProjectOverviewAccordionItemResourcesAvailableSkeleton';
 
 function ProjectOverviewAccordionItemResourcesAvailable({ projectGroupId }: { projectGroupId: string | undefined }) {
     const { data, isLoading, isError } = useGetResourcesByGroupId(projectGroupId?.toString());

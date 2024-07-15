@@ -10,14 +10,9 @@ import EditProjectPermissionsUsersCellMaybeAllowed from '@features/ProjectOvervi
 function EditProjectPermissionsUsers() {
     return (
         <Box>
-            <Box mb="4">
-                <Heading size="md" mb="2" color="primary.400">
-                    User permissions
-                </Heading>
-            </Box>
             <Box width="100%">
                 <Box position="relative">
-                    <TableContainer>
+                    <TableContainer bgColor="currBgColor" p="4">
                         <Table size="sm">
                             <Thead>
                                 <Tr>

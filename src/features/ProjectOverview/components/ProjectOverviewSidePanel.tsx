@@ -4,7 +4,7 @@ import useGetProjectById from '@hooks/useGetProjectById';
 import AvatarProfileProjectUser from '@components/AvatarProfile/AvatarProfileProjectUser';
 
 export enum EProjectTab {
-    APP_RESOURCE_USAGE = 'APP_RESOURCE_USAGE',
+    CITATIONS = 'CITATIONS',
     READ_ME = 'READ_ME',
     RELATED_ARTICLES = 'RELATED_ARTICLES',
     COMMENTS = 'COMMENTS',
@@ -50,13 +50,13 @@ function ProjectOverviewSidePanel({
                             </Heading>
                         </Tab>
                         <Tab
-                            onClick={() => onScrollTo(EProjectTab.APP_RESOURCE_USAGE)}
+                            onClick={() => onScrollTo(EProjectTab.CITATIONS)}
                             display="flex"
                             justifyContent="flex-start"
                             py={4}
                         >
                             <Heading size="sm" textAlign="start">
-                                App Resource Usage
+                                Citations
                             </Heading>
                         </Tab>
                         <Tab
