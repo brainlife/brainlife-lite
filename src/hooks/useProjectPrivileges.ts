@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import { getAuth } from '../Auth';
-import useGetProjectById from './useGetProjectById';
+import { getAuth } from '@/Auth';
+import useGetProjectById from '@hooks/useGetProjectById';
 
 function useProjectPrivileges(projectId: string | undefined) {
     const { payload, isInitialized } = getAuth();

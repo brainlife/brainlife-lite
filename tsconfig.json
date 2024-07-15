@@ -1,5 +1,15 @@
 {
     "compilerOptions": {
+        "baseUrl": "./",
+        "paths": {
+            "@/*": ["src/*"],
+            "@components/*": ["./src/components/*"],
+            "@hooks/*": ["./src/hooks/*"],
+            "@features/*": ["./src/features/*"],
+            "@assets/*": ["./src/assets/*"],
+            "@models/*": ["./src/models/*"]
+        },
+
         "target": "ES2020",
         "useDefineForClassFields": true,
         "lib": ["ES2020", "DOM", "DOM.Iterable"],

@@ -1,6 +1,6 @@
 import { Box, FormControl, FormHelperText, Input, InputGroup, InputLeftAddon, Select } from '@chakra-ui/react';
-import { FUNDING_SOURCES } from '../../Project/ProjectPublicationEdit/ProjectPublicationEditDetailsFundingSources';
-import { IFunding } from '../../models/Publication.model';
+import { FUNDING_SOURCES } from '../../features/ProjectPublicationEdit/components/ProjectPublicationEditDetailsFundingSources';
+import { IFunding } from '@models/Publication.model';
 import { IBLEditableInput } from './BLEditable.models';
 
 function BLEditableFundingSourceInput({

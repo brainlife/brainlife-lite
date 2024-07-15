@@ -19,9 +19,9 @@ import { useState } from 'react';
 import SelectAction from './SelectAction';
 import SelectDataTypes from './SelectDataTypes';
 import UploadData from './UploadData';
-import { IDataType } from '../hooks/useGetDataTypes';
+import { IDataType } from '@/hooks/useGetDataTypes';
 import { useNavigate } from 'react-router-dom';
-import AppRoutesStyles from '../AppRoutes.styles';
+import AppRoutesStyles from '@/AppRoutes.styles';
 import ProjectDetailsForm from './ProjectDetailsForm';
 
 function CreateProjectPage() {

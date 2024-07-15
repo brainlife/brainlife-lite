@@ -1,8 +1,8 @@
 import { Box, Heading, Link, Text } from '@chakra-ui/react';
 import { useMemo } from 'react';
 import { Handle, NodeProps, Position, useStore } from 'reactflow';
-import { IDataType } from '../../hooks/useGetDataTypes';
-import { IApp } from '../../hooks/useGetPipelines';
+import { IDataType } from '@hooks/useGetDataTypes';
+import { IApp } from '@hooks/useGetPipelines';
 import FlowchartAppNodeZoomedOutView from './FlowChartAppNodeZoomedOutView';
 import './FlowchartAppNode.styles.css';
 import FlowchartDatatype from './FlowchartDatatype';

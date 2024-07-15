@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError, AxiosResponse } from 'axios';
-import axiosInstance from '../axios.config';
-import { IProject } from '../models/Project.model';
-import { getAuth } from '../Auth';
+import axiosInstance from '@/axios.config';
+import { IProject } from '@models/Project.model';
+import { getAuth } from '@/Auth';
 
 function useGetPublicProjects() {
     const { isAuthenticated, isInitialized, payload } = getAuth();

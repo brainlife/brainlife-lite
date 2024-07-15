@@ -3,8 +3,8 @@ import { ActionMeta, MultiValue } from 'chakra-react-select';
 import { useMemo } from 'react';
 import { IAutocompleteBaseOption } from './Autocomplete';
 import AutocompleteAsync from './AutocompleteAsync';
-import { IBrainlifeLiteProfile } from '../../hooks/useGetUserById';
-import useGetUsersById, { queryUsers } from '../../hooks/useGetUsersById';
+import { IBrainlifeLiteProfile } from '@hooks/useGetUserById';
+import useGetUsersById, { queryUsers } from '@hooks/useGetUsersById';
 
 let debounce: NodeJS.Timeout;
 

@@ -1,5 +1,5 @@
 import { Box, Spinner, Tooltip } from '@chakra-ui/react';
-import { IFunding } from '../../models/Publication.model';
+import { IFunding } from '@models/Publication.model';
 import { IBLEditablePreview } from './BLEditable.models';
 
 function BlEditableFundingSourcePreview({ isLoading, valueToPreview, onIsEditing }: IBLEditablePreview<IFunding>) {

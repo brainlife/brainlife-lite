@@ -1,6 +1,6 @@
 import { AxiosError, AxiosResponse } from 'axios';
-import axiosInstance from '../axios.config';
-import { IPublication } from '../models/Publication.model';
+import axiosInstance from '@/axios.config';
+import { IPublication } from '@models/Publication.model';
 import { useQuery } from '@tanstack/react-query';
 
 /**

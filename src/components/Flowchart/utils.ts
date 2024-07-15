@@ -1,8 +1,8 @@
 /* eslint-disable no-case-declarations */
 
 import { Edge, Node } from 'reactflow';
-import { IDataType } from '../../hooks/useGetDataTypes';
-import { IApp, IPipeline } from '../../hooks/useGetPipelines';
+import { IDataType } from '@hooks/useGetDataTypes';
+import { IApp, IPipeline } from '@hooks/useGetPipelines';
 import * as dagre from '@dagrejs/dagre';
 
 export const DATATYPE_NODE_HEIGHT = 40;

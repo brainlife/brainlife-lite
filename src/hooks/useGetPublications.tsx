@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
-import axiosInstance from '../axios.config';
+import axiosInstance from '@/axios.config';
 import { AxiosError, AxiosResponse } from 'axios';
-import { IPublication } from '../models/Publication.model';
+import { IPublication } from '@models/Publication.model';
 
 function useGetPublications() {
     return useQuery<

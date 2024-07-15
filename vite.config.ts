@@ -12,5 +12,14 @@ export default defineConfig(({ mode }) => {
             host: true,
             strictPort: true,
         },
+        resolve: {
+            alias: {
+                '@': '/src',
+                '@hooks': '/src/hooks',
+                '@components': '/src/components',
+                '@features': '/src/features',
+                '@models': '/src/models',
+            },
+        },
     };
 });

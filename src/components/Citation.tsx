@@ -1,5 +1,5 @@
 import { Skeleton, Text } from '@chakra-ui/react';
-import useGetCitation from '../hooks/useGetCitation';
+import useGetCitation from '@/hooks/useGetCitation';
 import SafeRenderHTML from './SafeRenderHTML';
 
 function Citation({ doi }: { doi: string | undefined }) {

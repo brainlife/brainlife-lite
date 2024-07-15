@@ -1,6 +1,6 @@
 import { Badge, Box, Button, Text, useColorMode } from '@chakra-ui/react';
 import { useState } from 'react';
-import { IDataType } from '../hooks/useGetDataTypes';
+import { IDataType } from '@/hooks/useGetDataTypes';
 import Searchbar from './Searchbar';
 import SelectableDataTypesList from './SelectableDataTypesList';
 
