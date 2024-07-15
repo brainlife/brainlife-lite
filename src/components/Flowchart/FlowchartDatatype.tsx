@@ -11,7 +11,7 @@ import {
     ZOOM_THRESHOLD,
     getWidth,
 } from './utils';
-import { IDataType } from '../../models/App.model';
+import { IDataType } from '@models/App.model';
 
 const WIDTH = getWidth(FlowchartNodeType.AppNode);
 

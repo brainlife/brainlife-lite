@@ -1,7 +1,7 @@
 import { Box } from '@chakra-ui/react';
 import SelectableDataType from './SelectableDataType';
 import { useMemo } from 'react';
-import useGetDataTypes, { IDataType } from '../hooks/useGetDataTypes';
+import useGetDataTypes, { IDataType } from '@/hooks/useGetDataTypes';
 
 function SelectableDataTypesList({
     searchedText,

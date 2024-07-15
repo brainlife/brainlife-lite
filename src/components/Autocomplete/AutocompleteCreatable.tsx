@@ -46,6 +46,12 @@ function AutocompleteCreatable<T>({
             menuPortalTarget={document.body}
             placeholder={placeholder}
             value={selectedOptions}
+            chakraStyles={{
+                container: (provided) => ({
+                    ...provided,
+                    bgColor: 'currBgColor',
+                }),
+            }}
             isClearable={false}
             onChange={onChange}
             options={options}

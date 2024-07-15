@@ -1,5 +1,5 @@
 import { Badge, Box, Checkbox, Heading, Text } from '@chakra-ui/react';
-import { IPipeline } from '../hooks/useGetPipelines';
+import { IPipeline } from '@/hooks/useGetPipelines';
 
 function SelectableAction({
     action,

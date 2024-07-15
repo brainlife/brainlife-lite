@@ -1,4 +1,4 @@
-import { IFunding } from '../../models/Publication.model';
+import { IFunding } from '@models/Publication.model';
 import BLEditable from './BLEditable';
 import { IBLEditable } from './BLEditable.models';
 import BLEditableFundingSourceInput from './BLEditableFundingSourceInput';

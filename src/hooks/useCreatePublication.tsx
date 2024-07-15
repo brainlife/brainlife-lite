@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError, AxiosResponse } from 'axios';
-import axiosInstance from '../axios.config';
-import { IPublicationRequest } from '../models/Publication.model';
+import axiosInstance from '@/axios.config';
+import { IPublicationRequest } from '@models/Publication.model';
 
 function useCreatePublication() {
     const queryClient = useQueryClient();

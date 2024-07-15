@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError, AxiosResponse } from 'axios';
-import axiosInstance from '../axios.config';
+import axiosInstance from '@/axios.config';
 
 function useGetCitation(doi: string | undefined, citationFormat: string) {
     return useQuery<AxiosResponse<string>, AxiosError, string, [string, string | undefined, string]>({

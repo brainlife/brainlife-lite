@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import axiosInstance from '../axios.config';
-import { IInstance } from '../models/Analysis.model';
+import axiosInstance from '@/axios.config';
+import { IInstance } from '@models/Analysis.model';
 
 function useGetInstance(groupId: number | undefined) {
     return useQuery<IInstance, AxiosError, IInstance, [string, number | undefined]>({

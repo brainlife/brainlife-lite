@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError, AxiosResponse } from 'axios';
-import axiosInstance from '../axios.config';
+import axiosInstance from '@/axios.config';
 import md5 from 'md5';
 
 export interface IProfile {

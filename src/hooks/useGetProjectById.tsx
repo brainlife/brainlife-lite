@@ -1,6 +1,6 @@
 import { AxiosError, AxiosResponse } from 'axios';
-import axiosInstance from '../axios.config';
-import { IProject } from '../models/Project.model';
+import axiosInstance from '@/axios.config';
+import { IProject } from '@models/Project.model';
 import { useQuery } from '@tanstack/react-query';
 
 function useGetProjectById(projectId: string | undefined) {

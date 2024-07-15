@@ -1,5 +1,5 @@
 import { Handle, NodeProps, Position, useStore } from 'reactflow';
-import { IDataType } from '../../hooks/useGetDataTypes';
+import { IDataType } from '@hooks/useGetDataTypes';
 import './FlowchartAppNode.styles.css';
 import FlowchartDatatype from './FlowchartDatatype';
 import { Box, Heading } from '@chakra-ui/react';
