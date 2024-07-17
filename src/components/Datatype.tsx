@@ -1,8 +1,7 @@
 import { BookCheck } from 'lucide-react';
-import ExpandableText from './ExpandableText';
+import ExpandableText from '@components/ExpandableText';
 import { Badge, Box, Text } from '@chakra-ui/react';
 import { useMemo } from 'react';
-import prettyBytes from 'pretty-bytes';
 
 /**
  * Most common hashcode implementations multiply by 31 for mathematical reasons as it is odd, prime, and provides an acceptable distribution with minimal collisions:
@@ -43,21 +42,24 @@ function Datatype({
     name,
     datatypeTags,
     description = '',
+    noOfLines = 1,
 }: {
     supportsJupyterNotebook: boolean;
     name: string;
     datatypeTags: string[];
+    noOfLines?: number;
     size?: number;
     description?: string;
 }) {
     const computedColor = useMemo(() => {
+        if (!name) return '#000000';
         return legacyBrainlifeStringToColor(name);
     }, [name]);
 
     return (
         <>
             <ExpandableText
-                noOfLines={1}
+                noOfLines={noOfLines}
                 textProps={{ whiteSpace: 'break-spaces' }}
                 text={
                     <Box>

@@ -1,6 +1,7 @@
-import { Box, FormControl } from '@chakra-ui/react';
+import { Box, chakra, FormControl } from '@chakra-ui/react';
 import {
     ActionMeta,
+    ChakraStylesConfig,
     FormatOptionLabelMeta,
     GroupBase,
     MultiValue,
@@ -15,17 +16,7 @@ export interface IAutocompleteBaseOption<T> {
     isDisabled?: boolean;
 }
 
-function Autocomplete<T>({
-    onChange,
-    selectedOptions,
-    options,
-    placeholder = 'select',
-    formatLabel,
-    isLoading,
-    isDisabled,
-    components,
-    isInvalid,
-}: {
+export interface IAutocomplete<T> {
     options: IAutocompleteBaseOption<T>[];
     selectedOptions: IAutocompleteBaseOption<T>[];
     onChange: (
@@ -45,11 +36,26 @@ function Autocomplete<T>({
           ) => React.ReactNode)
         | undefined;
     placeholder?: string;
-}) {
+    chakraStyles?: ChakraStylesConfig<IAutocompleteBaseOption<T>, true, GroupBase<IAutocompleteBaseOption<T>>>;
+}
+
+function Autocomplete<T>({
+    onChange,
+    selectedOptions,
+    options,
+    placeholder = 'select',
+    formatLabel,
+    isLoading,
+    isDisabled,
+    components,
+    isInvalid,
+    chakraStyles,
+}: IAutocomplete<T>) {
     return (
         <Box>
             <FormControl>
                 <Select
+                    chakraStyles={chakraStyles}
                     isMulti
                     isInvalid={isInvalid}
                     menuPortalTarget={document.body}

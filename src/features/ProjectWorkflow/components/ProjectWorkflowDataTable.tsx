@@ -1,0 +1,250 @@
+import { Box, IconButton, Table, TableContainer, Tbody, Td, Text, Th, Thead, Tr } from '@chakra-ui/react';
+import { IDataset } from '@models/Dataset.model';
+import ProjectWorkflowDataTablePagination from '@features/ProjectWorkflow/components//ProjectWorkflowDataTablePagination';
+import ProjectWorkflowDataTableFilterInput from '@features/ProjectWorkflow/components/ProjectWorkflowDataTableFilterInput';
+import {
+    ProjectWorkflowDataTableSelectCell,
+    ProjectWorkflowDataTableSelectHeader,
+} from '@features/ProjectWorkflow/components/ProjectWorkflowDataTableSelect';
+import {
+    ColumnFiltersState,
+    createColumnHelper,
+    flexRender,
+    getCoreRowModel,
+    getExpandedRowModel,
+    getFilteredRowModel,
+    getGroupedRowModel,
+    getPaginationRowModel,
+    getSortedRowModel,
+    GroupingState,
+    PaginationState,
+    RowData,
+    useReactTable,
+} from '@tanstack/react-table';
+import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import {
+    ProjectWorkflowDataTableCreateDateCell,
+    ProjectWorkflowDataTableCreateDateHeader,
+} from '@features/ProjectWorkflow/components/ProjectWorkflowDataTableCreateDate';
+import {
+    ProjectWorkflowDataTableDatatypeHeader,
+    ProjectWorkflowDataTableDatypeCell,
+} from '@features/ProjectWorkflow/components/ProjectWorkflowDataTableDatatype';
+import { ProjectWorkflowDescriptionCell } from '@features/ProjectWorkflow/components/ProjectWorkflowDataTableDescription';
+import { ProjectWorkflowDataTableSizeCell } from '@features/ProjectWorkflow/components/ProjectWorkflowDataTableSize';
+import {
+    ProjectWorkflowDataTableSubjectCell,
+    ProjectWorkflowDataTableSubjectHeader,
+} from '@features/ProjectWorkflow/components/ProjectWorkflowDataTableSubject';
+import { ProjectWorkflowDataTableTagsCell } from '@features/ProjectWorkflow/components/ProjectWorkflowDataTableTags';
+
+export interface IProjectWorkflowDataTableNavigation {
+    rowsPerPage?: number;
+    pageIndex?: number;
+}
+
+//allows us to define custom properties for our columns
+declare module '@tanstack/react-table' {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    interface ColumnMeta<TData extends RowData, TValue> {
+        filterVariant?: 'text' | 'range' | 'select';
+    }
+}
+
+const columnHelper = createColumnHelper<IDataset>();
+
+function ProjectWorkflowDataTable({
+    datasets,
+    numTotalItems,
+    sizeTotalItems,
+}: {
+    datasets: IDataset[];
+    numTotalItems: number;
+    sizeTotalItems: number;
+}) {
+    const [pagination, setPagination] = useState<PaginationState>({
+        pageIndex: 0,
+        pageSize: 10,
+    });
+    const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
+    const [grouping, setGrouping] = useState<GroupingState>([]);
+
+    const columns = useMemo(() => {
+        return [
+            columnHelper.display({
+                id: 'select',
+                size: 20,
+                header: ProjectWorkflowDataTableSelectHeader,
+                cell: ProjectWorkflowDataTableSelectCell,
+            }),
+            columnHelper.accessor('meta.subject', {
+                id: 'subject',
+                size: 130,
+                cell: ProjectWorkflowDataTableSubjectCell,
+                header: ProjectWorkflowDataTableSubjectHeader,
+            }),
+            columnHelper.accessor('datatype.name', {
+                id: 'datatype',
+                size: 180,
+                cell: ProjectWorkflowDataTableDatypeCell,
+                header: ProjectWorkflowDataTableDatatypeHeader,
+            }),
+            columnHelper.accessor((val) => val.prov?.task?.name ?? '', {
+                id: 'description',
+                size: 260,
+                enableGrouping: false,
+                cell: ProjectWorkflowDescriptionCell,
+                filterFn: 'includesString',
+                header: () => 'Source',
+            }),
+            columnHelper.accessor('create_date', {
+                id: 'date created',
+                size: 120,
+                cell: ProjectWorkflowDataTableCreateDateCell,
+                enableColumnFilter: false,
+                header: ProjectWorkflowDataTableCreateDateHeader,
+            }),
+            columnHelper.accessor('size', {
+                id: 'size',
+                size: 60,
+                enableGrouping: false,
+                cell: ProjectWorkflowDataTableSizeCell,
+                aggregationFn: 'sum',
+                enableColumnFilter: false,
+                header: () => 'Size',
+            }),
+            columnHelper.accessor('tags', {
+                id: 'tags',
+                size: 250,
+                enableGrouping: false,
+                filterFn: 'arrIncludesAll',
+                meta: {
+                    filterVariant: 'select',
+                },
+                cell: ProjectWorkflowDataTableTagsCell,
+            }),
+        ];
+    }, []);
+
+    const data = useMemo(() => {
+        return [...datasets];
+    }, [datasets]);
+
+    const table = useReactTable({
+        data: data,
+        columns: columns,
+        onGroupingChange: setGrouping,
+        onPaginationChange: setPagination,
+        getCoreRowModel: getCoreRowModel(),
+        getSortedRowModel: getSortedRowModel(),
+        getPaginationRowModel: getPaginationRowModel(),
+        getFilteredRowModel: getFilteredRowModel(),
+        getGroupedRowModel: getGroupedRowModel(),
+        getExpandedRowModel: getExpandedRowModel(),
+        onColumnFiltersChange: setColumnFilters,
+        groupedColumnMode: false,
+        enableSubRowSelection: true,
+        debugTable: true,
+        state: {
+            pagination: pagination,
+            columnFilters: columnFilters,
+            grouping: grouping,
+        },
+        initialState: {
+            expanded: true,
+        },
+    });
+
+    useEffect(() => {
+        table.setGrouping(['subject']);
+    }, [table]);
+
+    return (
+        <ProjectWorkflowDataTablePagination
+            rowsPerPage={table.getState().pagination.pageSize}
+            pageIndex={table.getState().pagination.pageIndex}
+            totalPages={table.getPageCount()}
+            numTotalItems={numTotalItems}
+            sizeTotalItems={sizeTotalItems}
+            onPaginate={(index) => {
+                table.setPageIndex(index);
+            }}
+            onRowsPerPageChange={(rowsPerPage) => {
+                table.setPageSize(rowsPerPage);
+            }}
+            table={table}
+        >
+            <TableContainer bgColor="gray.50" borderRadius="md">
+                <Table size="sm">
+                    <Thead>
+                        {table.getHeaderGroups().map((headerGroup) => (
+                            <Tr key={headerGroup.id}>
+                                {headerGroup.headers.map((header) => (
+                                    <Th fontSize="md" key={header.id}>
+                                        <Box
+                                            py="4"
+                                            display="flex"
+                                            flexDirection="column"
+                                            width={`${header.column.getSize()}px`}
+                                        >
+                                            {flexRender(header.column.columnDef.header, header.getContext())}
+                                            {header.column.getCanFilter() ? (
+                                                <ProjectWorkflowDataTableFilterInput column={header.column} />
+                                            ) : (
+                                                <Box h="56px" w="100%"></Box>
+                                            )}
+                                        </Box>
+                                    </Th>
+                                ))}
+                            </Tr>
+                        ))}
+                    </Thead>
+                    <Tbody>
+                        {table.getRowModel().rows.map((row) => (
+                            <Tr key={row.id}>
+                                {row.getVisibleCells().map((cell) => (
+                                    <Td key={cell.id} bgColor={row.getIsGrouped() ? 'gray.100' : 'gray.50'}>
+                                        <Box width={`${cell.column.getSize()}px`} display="flex" alignItems="center">
+                                            {cell.getIsGrouped() ? (
+                                                <>
+                                                    {row.getIsExpanded() ? (
+                                                        <IconButton
+                                                            onClick={row.getToggleExpandedHandler()}
+                                                            aria-label="collapse"
+                                                            size="xs"
+                                                            mr="2"
+                                                            color="secondary"
+                                                            icon={<ChevronUpIcon />}
+                                                        />
+                                                    ) : (
+                                                        <IconButton
+                                                            onClick={row.getToggleExpandedHandler()}
+                                                            aria-label="expand"
+                                                            size="xs"
+                                                            color="secondary"
+                                                            mr="2"
+                                                            icon={<ChevronDownIcon />}
+                                                        />
+                                                    )}
+                                                    <Text mr="2" color="secondary">
+                                                        ({row.subRows.length})
+                                                    </Text>
+                                                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                                                </>
+                                            ) : (
+                                                flexRender(cell.column.columnDef.cell, cell.getContext())
+                                            )}
+                                        </Box>
+                                    </Td>
+                                ))}
+                            </Tr>
+                        ))}
+                    </Tbody>
+                </Table>
+            </TableContainer>
+        </ProjectWorkflowDataTablePagination>
+    );
+}
+
+export default ProjectWorkflowDataTable;

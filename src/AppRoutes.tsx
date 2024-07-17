@@ -16,7 +16,7 @@ import ProjectWorkflow from '@features/ProjectWorkflow/ProjectWorkflow';
 import ProjectWorkflowAutomation from '@/features/ProjectWorkflow/components/ProjectWorkflowAutomation';
 import ProjectWorkflowAutomations from '@/features/ProjectWorkflow/components/ProjectWorkflowAutomations';
 import ProjectWorkflowAutomationsList from '@/features/ProjectWorkflow/components/ProjectWorkflowAutomationsList';
-import ProjectWorkflowDatabase from '@/features/ProjectWorkflow/components/ProjectWorkflowDatabase';
+import ProjectWorkflowData from '@/features/ProjectWorkflow/components/ProjectWorkflowData';
 import ProjectWorkflowJobStatuses from '@/features/ProjectWorkflow/components/ProjectWorkflowJobStatuses';
 import ProjectWorkflowOverview from '@/features/ProjectWorkflow/components/ProjectWorkflowOverview';
 import ProjectWorkflowParticipantInfo from '@/features/ProjectWorkflow/components/ProjectWorkflowParticipantInfo';
@@ -84,7 +84,7 @@ function AppRoutes() {
                                 path="participantinfo"
                                 element={<ProjectWorkflowParticipantInfo />}
                             />,
-                            <Route key="database" path="database" element={<ProjectWorkflowDatabase />} />,
+                            <Route key="database" path="database" element={<ProjectWorkflowData />} />,
                             <Route
                                 key="automations"
                                 path="automations"
