@@ -62,7 +62,7 @@ function EditProjectPermissionsUsers() {
                                     </Td>
                                     <Td>
                                         <Text color="muted" whiteSpace="wrap" maxW="150px">
-                                            run proceses, upload data, create pipelines, interact with the playground
+                                            run processes, upload data, create pipelines, interact with the playground
                                         </Text>
                                     </Td>
                                     <Td>

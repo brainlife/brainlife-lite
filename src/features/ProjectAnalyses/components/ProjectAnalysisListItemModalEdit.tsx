@@ -34,7 +34,7 @@ function ProjectAnalysisListItemModalEdit({
     const toast = useToast();
     const { mutate, isPending } = useUpdateTaskById();
     const [name, setName] = useState(data?.name);
-    const [descriptionm, setDescription] = useState('');
+    const [description, setDescription] = useState('');
 
     useEffect(() => {
         if (data?.name) setName(data.name);
@@ -44,7 +44,7 @@ function ProjectAnalysisListItemModalEdit({
     const handleSave = () => {
         if (!taskId) return;
         mutate(
-            { _id: taskId, name, desc: descriptionm },
+            { _id: taskId, name, desc: description },
             {
                 onSuccess: () => {
                     toast({
@@ -125,7 +125,7 @@ function ProjectAnalysisListItemModalEdit({
                                 </Heading>
                                 <Textarea
                                     onChange={(e) => setDescription(e.target.value)}
-                                    value={descriptionm}
+                                    value={description}
                                     placeholder="analysis description..."
                                 />
                             </FormControl>

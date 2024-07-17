@@ -50,7 +50,7 @@ function ProjectPublicationNewFormComponentFundingSources({
                                 onChange(fundings);
                             }}
                             onSubmit={() => {}}
-                            errorMessage="Misisng funder or funding identifier"
+                            errorMessage="Missing funder or funding identifier"
                         />
                     </Box>
                     <IconButton
