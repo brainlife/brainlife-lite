@@ -50,14 +50,20 @@ test('should show the correct number of admin projects', async ({ page }) => {
     );
 });
 
-// test('should show the correct number of member projects', async ({ page }) => {
-//     await page.goto('/projects');
-//     // await page.waitForLoadState('load');
-//     // await page.waitForLoadState('networkidle');
-//     expect((await page.getByRole('link', { name: 'MEMBER PROJECT' }).all()).length).toEqual(
-//         projectsMembersApiResponse.projects.length
-//     );
-// });
+test('should show the correct number of member projects', async ({ page }) => {
+    await page.goto('/projects');
+    await Promise.all([
+        page.waitForResponse(`*/**/api/warehouse/project?find=%7B%22admins*`),
+        page.waitForResponse(`*/**/api/warehouse/project?find=%7B%22members*`),
+        page.waitForResponse(`*/**/api/warehouse/project?find=%7B%22guests*`),
+        page.waitForResponse(`*/**/api/auth/profile/list?find=%7B%22sub*`),
+    ]);
+    await page.waitForLoadState('load');
+    await page.waitForLoadState('networkidle');
+    expect((await page.getByRole('link', { name: 'MEMBER PROJECT' }).all()).length).toEqual(
+        projectsMembersApiResponse.projects.length
+    );
+});
 
 // test('should show the correct number of guest projects', async ({ page }) => {
 //     await page.goto('/projects');
