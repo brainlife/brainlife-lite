@@ -55,7 +55,7 @@ function MyProjects() {
     }, [guestOfProjects, memberOfProjects, ownedProjects, searchTerm]);
 
     console.log({
-        data,
+        data: JSON.stringify(data),
         isLoading,
         isError,
     });
