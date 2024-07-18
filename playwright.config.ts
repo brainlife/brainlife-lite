@@ -47,7 +47,7 @@ export default defineConfig({
 
         {
             name: 'webkit',
-            use: { ...devices['Desktop Safari'] },
+            use: { ...devices['Desktop Safari'], storageState: './tests/setup/storageState.json' },
         },
 
         /* Test against mobile viewports. */
