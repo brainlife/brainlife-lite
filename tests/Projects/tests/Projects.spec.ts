@@ -30,8 +30,6 @@ test.beforeEach(async ({ page }) => {
     });
 });
 
-test.use({ storageState: '../../setup/storageState.json' });
-
 test('should render', async ({ page }) => {
     await page.goto('/projects');
     await expect(page.getByText(/Brainlife Lite/)).toBeVisible();
