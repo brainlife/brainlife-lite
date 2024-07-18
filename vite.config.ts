@@ -1,3 +1,4 @@
+/// <reference types="vitest" />
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 
@@ -21,6 +22,12 @@ export default defineConfig(({ mode }) => {
                 '@models': '/src/models',
                 '@assets': '/src/assets',
             },
+        },
+        test: {
+            globals: true,
+            include: ['src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
+            environment: 'jsdom',
+            setupFiles: './tests/setup/setupVitest.ts',
         },
     };
 });

@@ -88,7 +88,6 @@ function ProjectOverview() {
         }
         defaultIndex.push(1); // always expand resource usage
         if (projectData?.relatedPapers?.length && projectData.relatedPapers.length > 0) {
-            console.log({ data: projectData?.relatedPapers });
             defaultIndex.push(2); // expand related papers if it exists
         }
         return defaultIndex;

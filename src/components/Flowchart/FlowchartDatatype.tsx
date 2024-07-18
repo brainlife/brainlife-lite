@@ -17,7 +17,6 @@ const WIDTH = getWidth(FlowchartNodeType.AppNode);
 
 function FlowchartDatatype(props: IDataType & { styleProps?: React.CSSProperties }) {
     const { styleProps = {}, ...datatype } = props;
-    console.log('render datatype');
     const showZoomedOutView = useStore((s) => s.transform[2] < ZOOM_THRESHOLD);
 
     const computedColor = useMemo(() => {

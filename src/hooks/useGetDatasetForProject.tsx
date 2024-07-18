@@ -9,7 +9,7 @@ function useGetDatasetForProject(projectId: string | undefined, subjectId: strin
         AxiosError,
         { count: number; size: number; datasets: IDataset[] }
     >({
-        queryKey: ['dataset'],
+        queryKey: ['dataset', projectId, subjectId],
         queryFn: () => {
             const find: { [key: string]: boolean | string } = {
                 removed: false,

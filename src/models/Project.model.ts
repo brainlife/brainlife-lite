@@ -3,11 +3,13 @@ import { IApp } from './App.model';
 
 export interface IDatatypeDetail {
     _id: string;
-    type: {
-        _id: string;
-        name: string;
-        desc: string;
-    };
+    type:
+        | {
+              _id: string;
+              name: string;
+              desc: string;
+          }
+        | string;
     count: number;
     size: number;
     subject_count: number;
@@ -105,7 +107,7 @@ export interface IProject {
             datatypes?: string[];
         };
         resources?: IResource[];
-        apps: { count: number; app: IApp; task: ITask }[];
+        apps: { count: number; app: IApp | string; task: ITask; _id?: string }[];
         rules?: {
             active?: number;
             inactive?: number;
@@ -124,11 +126,7 @@ export interface IProject {
         items?: {
             type?: string;
             name?: string;
-            items?: {
-                type?: string;
-                ruleId?: string;
-                id: string;
-            }[];
+            ruleId?: string;
             open?: boolean;
             color?: string;
             id?: string;
