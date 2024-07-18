@@ -42,12 +42,12 @@ export default defineConfig({
 
         {
             name: 'firefox',
-            use: { ...devices['Desktop Firefox'] },
+            use: { ...devices['Desktop Firefox'], storageState: './tests/setup/storageState.json' },
         },
 
         {
             name: 'webkit',
-            use: { ...devices['Desktop Safari'] },
+            use: { ...devices['Desktop Safari'], storageState: './tests/setup/storageState.json' },
         },
 
         /* Test against mobile viewports. */
