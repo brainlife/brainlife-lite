@@ -62,6 +62,9 @@ test('should show the correct number of member projects', async ({ page }) => {
     ]);
     await page.waitForLoadState('load');
     await page.waitForLoadState('networkidle');
+    await new Promise((res) => {
+        setTimeout(res, 7000);
+    });
     expect((await page.getByRole('link', { name: 'MEMBER PROJECT' }).all()).length).toEqual(
         projectsMembersApiResponse.projects.length
     );
