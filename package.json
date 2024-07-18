@@ -11,7 +11,7 @@
         "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
         "preview": "vite preview",
         "e2e-dev": "NODE_ENV=development playwright test",
-        "d2d-ui-dev": "NODE_ENV=development playwright test --ui",
+        "e2e-ui-dev": "NODE_ENV=development playwright test --ui",
         "unit-test": "vitest"
     },
     "dependencies": {

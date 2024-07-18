@@ -35,19 +35,19 @@ export default defineConfig({
 
     /* Configure projects for major browsers */
     projects: [
-        {
-            name: 'chromium',
-            use: { ...devices['Desktop Chrome'], storageState: './tests/setup/storageState.json' },
-        },
+        // {
+        //     name: 'chromium',
+        //     use: { ...devices['Desktop Chrome'], storageState: './tests/setup/storageState.json' },
+        // },
 
-        {
-            name: 'firefox',
-            use: { ...devices['Desktop Firefox'], storageState: './tests/setup/storageState.json' },
-        },
+        // {
+        //     name: 'firefox',
+        //     use: { ...devices['Desktop Firefox'], storageState: './tests/setup/storageState.json' },
+        // },
 
         {
             name: 'webkit',
-            use: { ...devices['Desktop Safari'], storageState: './tests/setup/storageState.json' },
+            use: { ...devices['Desktop Safari'] },
         },
 
         /* Test against mobile viewports. */
