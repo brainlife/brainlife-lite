@@ -3,7 +3,7 @@ import { Box, Link as ChakraLink, IconButton, Text, useDisclosure } from '@chakr
 import useGetPipelineById from '@hooks/useGetPipelineById';
 import { useNavigate, useParams } from 'react-router-dom';
 import AppRoutesStyles from '../../../AppRoutes.styles';
-import ProjectWorkflowAutomationFlowchart from '@features/ProjectWorkflow/components/ProjectWorkflowAutomationFlowchart';
+import ProjectWorkflowAutomationFlowchart from '@features/ProjectWorkflowPipelines/components/ProjectWorkflowAutomationFlowchart';
 
 function ProjectWorkflowAutomation() {
     const { onToggle } = useDisclosure();

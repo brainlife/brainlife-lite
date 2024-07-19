@@ -1,7 +1,7 @@
 import { AddIcon } from '@chakra-ui/icons';
-import { Box, Button, Heading, Skeleton, Text } from '@chakra-ui/react';
+import { Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, Button, Heading, Skeleton, Text } from '@chakra-ui/react';
 import { useCallback, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import useGetTasksByGroupId from '@hooks/useGetAnalysisTasksByInstanceId';
 import useGetInstance from '@hooks/useGetInstance';
 import useGetProjectById from '@hooks/useGetProjectById';
@@ -87,7 +87,22 @@ function ProjectAnalyses() {
 
     return (
         <Box mb="12">
-            <Box display="flex" justifyContent="space-between" my="3" alignItems="center">
+            <Breadcrumb mb="4">
+                <BreadcrumbItem>
+                    <BreadcrumbLink color="primary" as={Link} to="/projects">
+                        Projects
+                    </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbItem>
+                    <BreadcrumbLink color="primary" as={Link} to={`/projects/${projectId}`}>
+                        {project?.name}
+                    </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbItem>
+                    <Text color="secondary">Analyses</Text>
+                </BreadcrumbItem>
+            </Breadcrumb>
+            <Box display="flex" justifyContent="space-between" mb="4" alignItems="start">
                 <Heading color="primary" size="md">
                     Analyses for this Project
                 </Heading>

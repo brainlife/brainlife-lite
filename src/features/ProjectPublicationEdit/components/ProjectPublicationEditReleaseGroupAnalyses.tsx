@@ -3,7 +3,6 @@ import { Box, Button, Heading, Text } from '@chakra-ui/react';
 import { IPublicationRelease } from '@models/Publication.model';
 
 function ProjectPublicationEditReleaseGroupAnalyses({
-    _id,
     analyses,
 }: {
     _id: string;

@@ -6,7 +6,7 @@ import '@fontsource/roboto';
 // baseTheme.colors.yellow.700
 
 const config: ThemeConfig = {
-    initialColorMode: 'system',
+    initialColorMode: 'light',
 };
 
 const theme = extendTheme({

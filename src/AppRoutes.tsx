@@ -1,29 +1,24 @@
-import { Box } from '@chakra-ui/react';
-import { Navigate, Route, Routes } from 'react-router-dom';
-import AppRoutesStyles from '@/AppRoutes.styles';
-import CreateProjectPage from './CreateProject/CreateProjectPage';
 import ErrorPageNotAllowed from '@/features/Error/ErrorPageNotAllowed';
 import ErrorPageNotFound from '@/features/Error/ErrorPageNotFound';
+import ProjectWorkflowData from '@/features/ProjectWorkflowData/ProjectWorkflowData';
+import ProjectPage from '@features/Project/ProjectPage';
 import ProjectAnalyses from '@features/ProjectAnalyses/ProjectAnalyses';
 import ProjectOverview from '@features/ProjectOverview/ProjectOverview';
 import ProjectOverviewEdit from '@features/ProjectOverviewEdit/ProjectOverviewEdit';
-import ProjectPage from '@features/Project/ProjectPage';
 import ProjectPlayground from '@features/ProjectPlayground/ProjectPlayground';
 import ProjectPublication from '@features/ProjectPublication/ProjectPublication';
-import ProjectPublications from '@features/ProjectPublications/ProjectPublications';
 import ProjectPublicationEdit from '@features/ProjectPublicationEdit/ProjectPublicationEdit';
-import ProjectWorkflow from '@features/ProjectWorkflow/ProjectWorkflow';
-import ProjectWorkflowAutomation from '@/features/ProjectWorkflow/components/ProjectWorkflowAutomation';
-import ProjectWorkflowAutomations from '@/features/ProjectWorkflow/components/ProjectWorkflowAutomations';
-import ProjectWorkflowAutomationsList from '@/features/ProjectWorkflow/components/ProjectWorkflowAutomationsList';
-import ProjectWorkflowData from '@/features/ProjectWorkflow/components/ProjectWorkflowData';
-import ProjectWorkflowJobStatuses from '@/features/ProjectWorkflow/components/ProjectWorkflowJobStatuses';
-import ProjectWorkflowOverview from '@/features/ProjectWorkflow/components/ProjectWorkflowOverview';
-import ProjectWorkflowParticipantInfo from '@/features/ProjectWorkflow/components/ProjectWorkflowParticipantInfo';
-import MyProjects from '@features/Projects/components/MyProjects';
-import ProjectsPage from '@features/Projects/ProjectsPage';
-import PublicProjects from '@features/Projects/components/PublicProjects';
 import ProjectPublicationNew from '@features/ProjectPublicationNew/ProjectPublicationNew';
+import ProjectPublications from '@features/ProjectPublications/ProjectPublications';
+import MyProjects from '@features/Projects/components/MyProjects';
+import PublicProjects from '@features/Projects/components/PublicProjects';
+import ProjectsPage from '@features/Projects/ProjectsPage';
+import ProjectWorkflow from '@features/ProjectWorkflow/ProjectWorkflow';
+import ProjectWorkflowDataObjects from '@features/ProjectWorkflowData/components/ProjectWorkflowDataObjects';
+import ProjectWorkflowDataSubjects from '@features/ProjectWorkflowData/components/ProjectWorkflowDataSubjects';
+import ProjectWorkflowPipelines from '@features/ProjectWorkflowPipelines/ProjectWorkflowPipelines';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import CreateProjectPage from './CreateProject/CreateProjectPage';
 
 function AppRoutes() {
     return (
@@ -39,71 +34,42 @@ function AppRoutes() {
                 ]}
             />
             <Route path="/projects/:projectId/playground" element={<ProjectPlayground />} />
-            <Route
-                path="/projects/:projectId/publications/:publicationId"
-                element={
-                    <Box margin={AppRoutesStyles.margin}>
-                        <ProjectPublication />
-                    </Box>
-                }
-            />
-            <Route
-                path="/projects/:projectId/workflow/automations/:automationId"
-                element={<ProjectWorkflowAutomation />}
-            />
-            <Route path="/projects/:projectId/edit" element={<ProjectOverviewEdit />} />
-            <Route
-                path="/projects/:projectId/publications/:publicationId/edit"
-                element={
-                    <Box margin={AppRoutesStyles.margin}>
-                        <ProjectPublicationEdit />
-                    </Box>
-                }
-            />
-            <Route
-                path="/projects/:projectId/publications/new"
-                element={
-                    <Box margin={AppRoutesStyles.margin}>
-                        <ProjectPublicationNew />
-                    </Box>
-                }
-            />
+
             <Route
                 path="/projects/:projectId"
                 element={<ProjectPage />}
                 children={[
                     <Route key="overview" index path="" element={<ProjectOverview />} />,
+                    <Route key="edit" path="edit" element={<ProjectOverviewEdit />} />,
+                    <Route key="workflow" path="workflow" element={<ProjectWorkflow />} />,
                     <Route
-                        key="workflow"
-                        path="workflow"
-                        element={<ProjectWorkflow />}
+                        key="workflow-data"
+                        path="workflow/data"
+                        element={<ProjectWorkflowData />}
                         children={[
-                            <Route key="data-overview" index element={<ProjectWorkflowOverview />} />,
                             <Route
-                                key="data-particippantinfo"
-                                path="participantinfo"
-                                element={<ProjectWorkflowParticipantInfo />}
-                            />,
-                            <Route key="database" path="database" element={<ProjectWorkflowData />} />,
-                            <Route
-                                key="automations"
-                                path="automations"
-                                element={<ProjectWorkflowAutomations />}
-                                children={[
-                                    <Route key="automations-list" index element={<ProjectWorkflowAutomationsList />} />,
-                                    <Route key="automations-id" element={<ProjectWorkflowAutomation />} />,
-                                ]}
+                                key="workflow-data-objects"
+                                path="objects"
+                                element={<ProjectWorkflowDataObjects />}
                             />,
                             <Route
-                                key="automations-id"
-                                path="automations/:automationId"
-                                element={<ProjectWorkflowAutomation />}
+                                key="workflow-data-subjects"
+                                path="subjects"
+                                element={<ProjectWorkflowDataSubjects />}
                             />,
-                            <Route key="jobs" path="jobs" element={<ProjectWorkflowJobStatuses />} />,
+                            <Route key="workflow-data-index" index element={<Navigate replace to="objects" />} />,
                         ]}
                     />,
+                    <Route key="workflow-pipelines" path="workflow/pipelines" element={<ProjectWorkflowPipelines />} />,
                     <Route key="analysis" path="analysis" element={<ProjectAnalyses />} />,
                     <Route key="publications" path="publications" element={<ProjectPublications />} />,
+                    <Route
+                        key="publication-edit"
+                        path="publications/:publicationId/edit"
+                        element={<ProjectPublicationEdit />}
+                    />,
+                    <Route key="publication-new" path="publications/new" element={<ProjectPublicationNew />} />,
+                    <Route key="publication" path="publications/:publicationId" element={<ProjectPublication />} />,
                 ]}
             />
             <Route path="/projects/new" element={<CreateProjectPage />} />
@@ -115,3 +81,8 @@ function AppRoutes() {
 }
 
 export default AppRoutes;
+
+/* <Route
+                path="/projects/:projectId/workflow/automations/:automationId"
+                element={<ProjectWorkflowAutomation />}
+            /> */

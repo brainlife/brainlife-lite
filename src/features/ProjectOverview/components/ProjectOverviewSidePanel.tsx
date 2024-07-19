@@ -22,7 +22,7 @@ function ProjectOverviewSidePanel({
 
     if (isLoading) {
         return (
-            <Box w="238px" minW="240px" ml={4}>
+            <Box w="240px" minW="240px" maxW="240px" ml={4}>
                 <Skeleton h="40px" mb="2" />
                 <Skeleton h="40px" mb="2" />
                 <Skeleton h="40px" mb="2" />
@@ -35,7 +35,7 @@ function ProjectOverviewSidePanel({
     }
 
     return (
-        <Box w="238px" minW="240px" ml={4}>
+        <Box w="240px" minW="240px" maxW="240px" ml={4}>
             <Box position="sticky" top={4}>
                 <Tabs index={currTabIndex} orientation="vertical" variant="line">
                     <TabList>

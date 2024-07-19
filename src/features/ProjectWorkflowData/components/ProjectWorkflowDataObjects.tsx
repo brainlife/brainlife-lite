@@ -1,11 +1,11 @@
 import { Box, Text } from '@chakra-ui/react';
 import { useParams } from 'react-router-dom';
-import useGetDatasetForProject from '../../../hooks/useGetDatasetForProject';
-import useGetProjectById from '../../../hooks/useGetProjectById';
-import ProjectWorkflowDataTable from './ProjectWorkflowDataTable';
-import ProjectWorkflowDataTableSkeleton from './ProjectWorkflowDataTableSkeleton';
+import useGetDatasetForProject from '@hooks/useGetDatasetForProject';
+import useGetProjectById from '@hooks/useGetProjectById';
+import ProjectWorkflowDataTable from '@features/ProjectWorkflowData/components/ProjectWorkflowDataTable';
+import ProjectWorkflowDataTableSkeleton from '@features/ProjectWorkflowData/components/ProjectWorkflowDataTableSkeleton';
 
-function ProjectWorkflowData() {
+function ProjectWorkflowDataTableObjects() {
     const { projectId } = useParams<{ projectId: string }>();
     const { data: project, isLoading: getProjectIsLoading } = useGetProjectById(projectId);
     const {
@@ -37,4 +37,4 @@ function ProjectWorkflowData() {
     );
 }
 
-export default ProjectWorkflowData;
+export default ProjectWorkflowDataTableObjects;
