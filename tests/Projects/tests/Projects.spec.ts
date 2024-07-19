@@ -43,12 +43,11 @@ test('should show the correct number of admin projects', async ({ page }) => {
         await page.getByRole('link', { name: project.name }).isVisible();
     }
     // ASSERT
-    expect((await page.getByRole('link', { name: 'ADMIN PROJECT' }).all()).length).toEqual(
+    await expect(page.getByRole('link', { name: 'ADMIN PROJECT' })).toHaveCount(
         projectsAdminsApiResponse.projects.length
     );
 });
 
-// THIS IS THE ONLY ONE THAT CONSISTENTLY PASSES IN WEBKIT...DO I NEED TO SET SOME KIND OF MANUAL TIMER???? HOW CAN I MAKE THE TEST WAIT UNTIL ALL ELEMENTS IN THE DOM LOAD?
 test('should show the correct number of member projects', async ({ page }) => {
     // ACT
     await page.goto('/projects');
@@ -57,7 +56,7 @@ test('should show the correct number of member projects', async ({ page }) => {
         await page.getByRole('link', { name: project.name }).isVisible();
     }
     // ASSERT
-    expect((await page.getByRole('link', { name: 'MEMBER PROJECT' }).all()).length).toEqual(
+    await expect(page.getByRole('link', { name: 'MEMBER PROJECT' })).toHaveCount(
         projectsMembersApiResponse.projects.length
     );
 });
@@ -70,7 +69,7 @@ test('should show the correct number of guest projects', async ({ page }) => {
         await page.getByRole('link', { name: project.name }).isVisible();
     }
     // ASSERT
-    expect((await page.getByRole('link', { name: 'GUEST PROJECT' }).all()).length).toEqual(
+    await expect(page.getByRole('link', { name: 'GUEST PROJECT' })).toHaveCount(
         projectsGuestsApiResponse.projects.length
     );
 });
@@ -94,10 +93,10 @@ test('should not show a duplicate if the user is both a member and a guest of a 
     }
 
     // ASSERT
-    expect((await page.getByRole('link', { name: 'MEMBER PROJECT' }).all()).length).toEqual(
+    await expect(page.getByRole('link', { name: 'MEMBER PROJECT' })).toHaveCount(
         projectsMembersApiResponse.projects.length
     );
-    expect((await page.getByRole('link', { name: 'GUEST PROJECT' }).all()).length).toEqual(0);
+    await expect(page.getByRole('link', { name: 'GUEST PROJECT' })).toHaveCount(0);
 });
 
 test('should not show a duplicate if the user is both an admin and a member of a project', async ({ page }) => {
@@ -119,8 +118,8 @@ test('should not show a duplicate if the user is both an admin and a member of a
     }
 
     // ASSERT
-    expect((await page.getByRole('link', { name: 'MEMBER PROJECT' }).all()).length).toEqual(1);
-    expect((await page.getByRole('link', { name: 'ADMIN PROJECT' }).all()).length).toEqual(
+    await expect(page.getByRole('link', { name: 'MEMBER PROJECT' })).toHaveCount(1);
+    await expect(page.getByRole('link', { name: 'ADMIN PROJECT' })).toHaveCount(
         projectsAdminsApiResponse.projects.length
     );
 });
