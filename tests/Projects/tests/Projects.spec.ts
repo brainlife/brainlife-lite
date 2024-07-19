@@ -38,7 +38,7 @@ test('should render', async ({ page }) => {
 test('should show the correct number of admin projects', async ({ page }) => {
     // ACT
     await page.goto('/projects');
-    await page.waitForLoadState('networkidle');
+    await expect(page.locator('.chakra-skeleton')).not.toBeVisible();
     for (const project of projectsAdminsApiResponse.projects) {
         await page.getByRole('link', { name: project.name }).isVisible();
     }
@@ -52,7 +52,7 @@ test('should show the correct number of admin projects', async ({ page }) => {
 test('should show the correct number of member projects', async ({ page }) => {
     // ACT
     await page.goto('/projects');
-    await page.waitForLoadState('networkidle');
+    await expect(page.locator('.chakra-skeleton')).not.toBeVisible();
     for (const project of projectsMembersApiResponse.projects) {
         await page.getByRole('link', { name: project.name }).isVisible();
     }
@@ -65,7 +65,7 @@ test('should show the correct number of member projects', async ({ page }) => {
 test('should show the correct number of guest projects', async ({ page }) => {
     // ACT
     await page.goto('/projects');
-    await page.waitForLoadState('networkidle');
+    await expect(page.locator('.chakra-skeleton')).not.toBeVisible();
     for (const project of projectsGuestsApiResponse.projects) {
         await page.getByRole('link', { name: project.name }).isVisible();
     }
@@ -85,7 +85,7 @@ test('should not show a duplicate if the user is both a member and a guest of a 
 
     // ACT
     await page.goto('/projects');
-    await page.waitForLoadState('networkidle');
+    await expect(page.locator('.chakra-skeleton')).not.toBeVisible();
     for (const project of projectsAdminsApiResponse.projects) {
         await page.getByRole('link', { name: project.name }).isVisible();
     }
@@ -110,7 +110,7 @@ test('should not show a duplicate if the user is both an admin and a member of a
 
     // ACT
     await page.goto('/projects');
-    await page.waitForLoadState('networkidle');
+    await expect(page.locator('.chakra-skeleton')).not.toBeVisible();
     for (const project of projectsAdminsApiResponse.projects) {
         await page.getByRole('link', { name: project.name }).isVisible();
     }
