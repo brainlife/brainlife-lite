@@ -54,6 +54,12 @@ function MyProjects() {
         };
     }, [guestOfProjects, memberOfProjects, ownedProjects, searchTerm]);
 
+    console.log({
+        data: JSON.stringify(data),
+        isLoading,
+        isError,
+    });
+
     if (isLoading) {
         return (
             <>
@@ -73,11 +79,15 @@ function MyProjects() {
         );
     }
 
-    if ((data?.owns?.projects || []).length === 0) {
+    if (
+        (data?.owns?.projects || []).length === 0 &&
+        (data?.memberOf?.projects || []).length === 0 &&
+        (data?.guestOf?.projects || []).length === 0
+    ) {
         return (
             <>
                 <Text display="inline" color="warning">
-                    You don't have any projects yet.
+                    You are not part of any projects yet.
                 </Text>{' '}
                 <ChakraLink color="primary" as={Link} to="/projects/new">
                     Click here to get started.

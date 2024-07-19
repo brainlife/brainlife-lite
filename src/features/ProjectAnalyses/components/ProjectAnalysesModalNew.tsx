@@ -142,6 +142,11 @@ function ProjectAnalysesModalNew({ isOpen, onClose }: { isOpen: boolean; onClose
                     <Heading size="sm" bgColor="gray.100" borderRadius="sm" p="2">
                         Published Notebooks
                     </Heading>
+                    {(publicationNotebookReleaseList || []).length === 0 && (
+                        <Text color="warning" my="2">
+                            No published notebooks
+                        </Text>
+                    )}
                     {(publicationNotebookReleaseList || []).map(({ publication, release, notebook }) => (
                         <ProjectAnalysesModalNewNotebookListItem
                             key={notebook._id}

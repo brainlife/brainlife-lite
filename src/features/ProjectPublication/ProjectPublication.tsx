@@ -139,7 +139,6 @@ function ProjectPublication() {
                 if (!scrollToSection.analysisRef) {
                     scrollToSection.titleRef?.scrollIntoView({ behavior: 'smooth' });
                 } else {
-                    console.log('HELLO');
                     scrollToSection.analysisRef.scrollIntoView({ behavior: 'smooth' });
                 }
                 break;

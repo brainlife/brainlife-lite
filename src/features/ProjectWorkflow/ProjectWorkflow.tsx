@@ -1,5 +1,4 @@
-import { Box, Button, Heading, Tab, TabList, Tabs, Text } from '@chakra-ui/react';
-import { Shapes } from 'lucide-react';
+import { Box, Heading, Tab, TabList, Tabs, Text } from '@chakra-ui/react';
 import { useMemo } from 'react';
 import { Link, Outlet, matchPath, useLocation, useParams } from 'react-router-dom';
 
@@ -17,20 +16,11 @@ function ProjectWorkflow() {
 
     return (
         <Box>
-            <Box my="4">
-                <Box textAlign="end" mb="4" display="flex" alignItems="center" justifyContent="space-between">
-                    <Heading size="md" color="primary.500">
+            <Box mb="3">
+                <Box my="3" h="40px" display="flex" alignItems="center">
+                    <Heading size="md" color="primary">
                         Workflow for this project
                     </Heading>
-                    <Button
-                        colorScheme="primary"
-                        as={Link}
-                        width="200px"
-                        to={`/projects/${projectId}/playground`}
-                        leftIcon={<Shapes />}
-                    >
-                        Open playground
-                    </Button>
                 </Box>
                 <Tabs index={currentIndex} isFitted colorScheme="primary" variant="solid-rounded">
                     <TabList>

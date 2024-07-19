@@ -86,8 +86,8 @@ function ProjectAnalyses() {
     }
 
     return (
-        <Box mt="4" mb="12">
-            <Box display="flex" justifyContent="space-between" mb="4" alignItems="center">
+        <Box mb="12">
+            <Box display="flex" justifyContent="space-between" my="3" alignItems="center">
                 <Heading color="primary" size="md">
                     Analyses for this Project
                 </Heading>

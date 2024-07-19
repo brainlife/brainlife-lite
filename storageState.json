@@ -1,0 +1,14 @@
+{
+  "cookies": [],
+  "origins": [
+    {
+      "origin": "http://localhost:3000",
+      "localStorage": [
+        {
+          "name": "jwt",
+          "value": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwOi8vbG9jYWxob3N0L2F1dGgiLCJleHAiOjE3MjE4NDEzODUuMjQ4LCJzY29wZXMiOnsiYnJhaW5saWZlIjpbInVzZXIiXX0sInN1YiI6MiwiZ2lkcyI6WzUsMCwxNV0sInByb2ZpbGUiOnsidXNlcm5hbWUiOiJndWVzdCIsImVtYWlsIjoiZ3Vlc3RAZGV2LmJyYWlubGlmZS5pbyIsImZ1bGxuYW1lIjoiR3Vlc3QgVXNlciIsImF1cCI6IjIwMjQtMDUtMjhUMjA6MTA6MDkuNDUzWiJ9LCJpYXQiOjE3MjEyMzY1ODV9.qI4m97qCpUNWEyoJ_YQLNLHcb-Et1ryj1hubNzrOTwK2N0PxUODCHCXotPfm1h9t1s-9rhOm59AFchCd5k-u9dyo5y4dkCinK2DsN809EPOvt04k5hUm6_BsYQifA2mi2TcSdrGio-bYvsdXdQMGZYUAKRXP0vjH3yyCJku8_-GnUzIjo-ukeQBd2QyE4DuNv7-zWWEbJilVxWeDxaLb8F5kkgf7f86IwSqFgTWP-zrPELColJ8D-ZVBVj59yatU8hDeoHmZSoFPk_udVJLzlXUwNZK2RfxA8Ieh_g573mYkcPrqRGRpU45QqcgbNou3Geaz7kBfReGb3CDyuQZAoQ"
+        }
+      ]
+    }
+  ]
+}

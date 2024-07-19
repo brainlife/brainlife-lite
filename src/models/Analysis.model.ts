@@ -1,3 +1,5 @@
+import { IApp } from './App.model';
+
 export interface ITask {
     commit_id?: string;
     config?: {
@@ -5,6 +7,14 @@ export interface ITask {
         container?: string;
         notebook?: string;
         group?: number;
+        preprocess?: boolean;
+        volume?: string;
+        csd?: string;
+        dwi?: string;
+        input?: string;
+        bvecs?: string;
+        bvals?: string;
+        _app?: string | IApp;
         project?: {
             name?: string;
             _id?: string;
@@ -12,7 +22,7 @@ export interface ITask {
     };
     create_date?: string;
     deps?: any[];
-    deps_config?: { [key: string]: string }[];
+    deps_config?: { [key: string]: string | string[] }[];
     desc?: string;
     gids?: number[];
     handle_date?: string;
@@ -30,6 +40,7 @@ export interface ITask {
     start_date?: string;
     status?: string;
     status_msg?: string;
+    finish_date?: string;
     update_date?: string;
     user_id?: string;
     __v?: number;

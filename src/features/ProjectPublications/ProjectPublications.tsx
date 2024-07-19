@@ -11,7 +11,7 @@ function ProjectPublications() {
 
     if (isLoading) {
         return (
-            <Box my="4">
+            <Box my="2">
                 <ProjectPublicationsSkeleton />
             </Box>
         );
@@ -19,15 +19,15 @@ function ProjectPublications() {
 
     if (isError) {
         return (
-            <Text my="4" color="error">
+            <Text my="2" color="error">
                 There was an error, please try again later
             </Text>
         );
     }
 
     return (
-        <Box my="4" mb="14">
-            <Box mb="4" display="flex" justifyContent="space-between" alignItems="center">
+        <Box mb="14">
+            <Box my="3" display="flex" justifyContent="space-between" alignItems="center">
                 <Heading size="md" color="primary">
                     Publications for this project
                 </Heading>

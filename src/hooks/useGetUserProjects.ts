@@ -6,7 +6,6 @@ import { IProject } from '@models/Project.model';
 
 function useGetUserProjects() {
     const { isAuthenticated, isInitialized, payload } = getAuth();
-
     return useQuery<
         AxiosResponse<{
             count: number;

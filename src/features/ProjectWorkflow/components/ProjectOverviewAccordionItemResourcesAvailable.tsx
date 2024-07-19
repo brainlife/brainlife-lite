@@ -31,7 +31,7 @@ function ProjectOverviewAccordionItemResourcesAvailable({ projectGroupId }: { pr
                 return (
                     <Tooltip
                         placement="left"
-                        label={isOk ? 'This resource is online' : 'This resouce is offline'}
+                        label={isOk ? 'This resource is online' : 'This resource is offline'}
                         key={_id}
                     >
                         <Card
