@@ -1,9 +1,10 @@
-import { Box, Text } from '@chakra-ui/react';
+import { Box, Button, Text } from '@chakra-ui/react';
 import { useParams } from 'react-router-dom';
 import useGetDatasetForProject from '@hooks/useGetDatasetForProject';
 import useGetProjectById from '@hooks/useGetProjectById';
 import ProjectWorkflowDataTable from '@features/ProjectWorkflowData/components/ProjectWorkflowDataTable';
 import ProjectWorkflowDataTableSkeleton from '@features/ProjectWorkflowData/components/ProjectWorkflowDataTableSkeleton';
+import { AddIcon } from '@chakra-ui/icons';
 
 function ProjectWorkflowDataTableObjects() {
     const { projectId } = useParams<{ projectId: string }>();

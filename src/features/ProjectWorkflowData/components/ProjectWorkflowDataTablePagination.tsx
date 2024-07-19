@@ -1,10 +1,11 @@
-import { Box, FormControl, Select, Stat, StatHelpText, StatLabel, StatNumber, Text } from '@chakra-ui/react';
+import { Box, Button, FormControl, Select, Stat, StatHelpText, StatLabel, StatNumber, Text } from '@chakra-ui/react';
 import { IDataset } from '@models/Dataset.model';
 import { Experimental_CssVarsProvider, Pagination } from '@mui/material';
 import InputDebounced from '@components/InputDebounced';
 import { Table } from '@tanstack/react-table';
 import prettyBytes from 'pretty-bytes';
 import { PropsWithChildren, useMemo } from 'react';
+import { AddIcon } from '@chakra-ui/icons';
 
 function ProjectWorkflowDataTablePagination({
     children,
@@ -45,31 +46,36 @@ function ProjectWorkflowDataTablePagination({
                     />
                 </Experimental_CssVarsProvider>
                 <Box display="flex" alignItems="center">
-                    <Text mr="2" whiteSpace="nowrap">
-                        Group by
-                    </Text>
-                    <Select
-                        value={table.getState().grouping[0]}
-                        onChange={(e) => {
-                            const value = e.target.value;
-                            if (!value) {
-                                table.resetGrouping();
-                            } else {
-                                table.resetGrouping();
-                                table.getColumn(value)?.toggleGrouping();
-                            }
-                        }}
-                    >
-                        <option value="">No grouping selected</option>
-                        {table
-                            .getAllColumns()
-                            .filter((x) => x.getCanGroup())
-                            .map((column) => (
-                                <option key={column.id} value={column.id}>
-                                    {column.id.toLocaleUpperCase()}
-                                </option>
-                            ))}
-                    </Select>
+                    <Box display="flex" alignItems="center">
+                        <Text mr="2" whiteSpace="nowrap">
+                            Group table by
+                        </Text>
+                        <Select
+                            value={table.getState().grouping[0]}
+                            onChange={(e) => {
+                                const value = e.target.value;
+                                if (!value) {
+                                    table.resetGrouping();
+                                } else {
+                                    table.resetGrouping();
+                                    table.getColumn(value)?.toggleGrouping();
+                                }
+                            }}
+                        >
+                            <option value="">No grouping selected</option>
+                            {table
+                                .getAllColumns()
+                                .filter((x) => x.getCanGroup())
+                                .map((column) => (
+                                    <option key={column.id} value={column.id}>
+                                        {column.id.toLocaleUpperCase()}
+                                    </option>
+                                ))}
+                        </Select>
+                    </Box>
+                    <Button ml="8" h="40px" leftIcon={<AddIcon />} w="220px" size="lg" colorScheme="primary">
+                        Upload data
+                    </Button>
                 </Box>
             </Box>
 

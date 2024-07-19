@@ -38,7 +38,17 @@ function ProjectWorkflowPipelines() {
                     New Pipeline
                 </Button>
             </Box>
-            <ProjectWorkflowAutomationsList />;
+            <Box display="flex" p="3" bgColor="primary.50" mb="2">
+                <Heading size="sm" color="muted">
+                    Draft Pipelines
+                </Heading>
+            </Box>
+            <ProjectWorkflowAutomationsList />
+            <Box display="flex" p="3" bgColor="primary.50">
+                <Heading size="sm" color="muted">
+                    Published Pipelines
+                </Heading>
+            </Box>
         </Box>
     );
 }

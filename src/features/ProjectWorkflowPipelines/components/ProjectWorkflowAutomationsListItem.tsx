@@ -21,23 +21,23 @@ import { Link } from 'react-router-dom';
 
 function ProjectWorkflowAutomationsListItem({ _id, name, description, apps }: IPipeline) {
     return (
-        <Card mb="2">
-            <CardHeader paddingBottom="0">
+        <Card mb="2" variant="outline">
+            <CardHeader paddingBottom="0" p="4">
                 <Box>
                     <ChakraLink as={Link} to={_id}>
-                        <Heading color="primary" size="md">
+                        <Heading color="primary" size="sm">
                             {name}
                         </Heading>
                     </ChakraLink>
                 </Box>
                 <Text color="muted">{description}</Text>
             </CardHeader>
-            <CardBody>
+            <CardBody p="4">
                 <Box>
-                    <Accordion defaultIndex={0} allowToggle>
+                    <Accordion allowToggle>
                         <AccordionItem>
                             <Heading size="sm">
-                                <AccordionButton py="3">
+                                <AccordionButton>
                                     Apps ({apps.length})
                                     <AccordionIcon marginLeft="auto" />
                                 </AccordionButton>
