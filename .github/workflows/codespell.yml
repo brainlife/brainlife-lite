@@ -20,6 +20,3 @@ jobs:
               uses: actions/checkout@v4
             - name: Codespell
               uses: codespell-project/actions-codespell@master
-              with:
-                  path: src
-                  exclude_file: src/hooks/useGetDataTypes.ts,src/hooks/useGetPipelines.ts
