@@ -7,7 +7,7 @@ export interface IProjectPipelineGroup {
     items?: {
         type?: string; // technically this should always be rule
         ruleId?: string;
-        rule?: IProjectPipelineRule; // this property is only added in the client in order to exapnd out the rule
+        rule?: IProjectPipelineRule; // this property is only added in the client in order to expand out the rule
         id?: string;
     }[];
     open?: boolean;
