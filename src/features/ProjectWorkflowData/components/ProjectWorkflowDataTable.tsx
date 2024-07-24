@@ -1,11 +1,11 @@
 import { Box, IconButton, Table, TableContainer, Tbody, Td, Text, Th, Thead, Tr } from '@chakra-ui/react';
 import { IDataset } from '@models/Dataset.model';
-import ProjectWorkflowDataTablePagination from '@features/ProjectWorkflow/components//ProjectWorkflowDataTablePagination';
-import ProjectWorkflowDataTableFilterInput from '@features/ProjectWorkflow/components/ProjectWorkflowDataTableFilterInput';
+import ProjectWorkflowDataTablePagination from '@/features/ProjectWorkflowData/components/ProjectWorkflowDataTablePagination';
+import ProjectWorkflowDataTableFilterInput from '@/features/ProjectWorkflowData/components/ProjectWorkflowDataTableFilterInput';
 import {
     ProjectWorkflowDataTableSelectCell,
     ProjectWorkflowDataTableSelectHeader,
-} from '@features/ProjectWorkflow/components/ProjectWorkflowDataTableSelect';
+} from '@/features/ProjectWorkflowData/components/ProjectWorkflowDataTableSelect';
 import {
     ColumnFiltersState,
     createColumnHelper,
@@ -26,18 +26,18 @@ import { useEffect, useMemo, useState } from 'react';
 import {
     ProjectWorkflowDataTableCreateDateCell,
     ProjectWorkflowDataTableCreateDateHeader,
-} from '@features/ProjectWorkflow/components/ProjectWorkflowDataTableCreateDate';
+} from '@/features/ProjectWorkflowData/components/ProjectWorkflowDataTableCreateDate';
 import {
     ProjectWorkflowDataTableDatatypeHeader,
     ProjectWorkflowDataTableDatypeCell,
-} from '@features/ProjectWorkflow/components/ProjectWorkflowDataTableDatatype';
-import { ProjectWorkflowDescriptionCell } from '@features/ProjectWorkflow/components/ProjectWorkflowDataTableDescription';
-import { ProjectWorkflowDataTableSizeCell } from '@features/ProjectWorkflow/components/ProjectWorkflowDataTableSize';
+} from '@/features/ProjectWorkflowData/components/ProjectWorkflowDataTableDatatype';
+import { ProjectWorkflowDescriptionCell } from '@/features/ProjectWorkflowData/components/ProjectWorkflowDataTableDescription';
+import { ProjectWorkflowDataTableSizeCell } from '@/features/ProjectWorkflowData/components/ProjectWorkflowDataTableSize';
 import {
     ProjectWorkflowDataTableSubjectCell,
     ProjectWorkflowDataTableSubjectHeader,
-} from '@features/ProjectWorkflow/components/ProjectWorkflowDataTableSubject';
-import { ProjectWorkflowDataTableTagsCell } from '@features/ProjectWorkflow/components/ProjectWorkflowDataTableTags';
+} from '@/features/ProjectWorkflowData/components/ProjectWorkflowDataTableSubject';
+import { ProjectWorkflowDataTableTagsCell } from '@/features/ProjectWorkflowData/components/ProjectWorkflowDataTableTags';
 
 export interface IProjectWorkflowDataTableNavigation {
     rowsPerPage?: number;

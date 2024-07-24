@@ -72,7 +72,7 @@ function AutocompleteSelectUsers({
     }
 
     return (
-        <Box maxW="400px">
+        <Box w="100%">
             <AutocompleteAsync
                 isInvalid={isInvalid}
                 isDisabled={isDisabled}

@@ -1,6 +1,6 @@
 import { Box } from '@chakra-ui/react';
-import useGetPipelines, { IPipeline } from '@/hooks/useGetPipelines';
 import SelectableAction from './SelectableAction';
+import { useParams } from 'react-router-dom';
 
 function SelectableActionsList({
     onSelectAction,
@@ -9,17 +9,18 @@ function SelectableActionsList({
     selectedAction: IPipeline | undefined;
     onSelectAction: (action: IPipeline) => void;
 }) {
-    const { pipelines } = useGetPipelines();
+    const { projectId } = useParams<{ projectId: string }>();
 
     return (
         <Box>
-            {pipelines.map((pipeline) => (
-                <SelectableAction
-                    action={pipeline}
-                    isSelected={selectedAction?._id === pipeline._id}
-                    onSelected={onSelectAction}
-                />
-            ))}
+            {/* {(data?.projects || []).map((pipeline) => (
+                <></>
+                // <SelectableAction
+                //     action={pipeline}
+                //     isSelected={selectedAction?._id === pipeline._id}
+                //     onSelected={onSelectAction}
+                // />
+            ))} */}
         </Box>
     );
 }

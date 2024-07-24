@@ -32,7 +32,7 @@ function AutocompleteAsync<T>({
     const promiseOptions = (userInput: string) => getOptionsRequest(userInput);
 
     return (
-        <FormControl isInvalid={isInvalid}>
+        <FormControl isInvalid={isInvalid} w="100%">
             <AsyncSelect<T, true, GroupBase<T>>
                 isMulti
                 isDisabled={isDisabled}

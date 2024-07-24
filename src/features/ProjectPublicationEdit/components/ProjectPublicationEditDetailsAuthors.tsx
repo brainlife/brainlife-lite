@@ -1,11 +1,11 @@
-import { Box, Heading, useToast, Text } from '@chakra-ui/react';
-import { MultiValue } from 'chakra-react-select';
-import { useParams } from 'react-router-dom';
+import { Box, useToast } from '@chakra-ui/react';
+import { IAutocompleteBaseOption } from '@components/Autocomplete/Autocomplete';
+import AutocompleteSelectUsers from '@components/Autocomplete/AutocompleteSelectUsers';
 import useGetPublicationById from '@hooks/useGetPublicationById';
 import { IBrainlifeLiteProfile } from '@hooks/useGetUserById';
 import useUpdatePublicationById from '@hooks/useUpdatePublicationById';
-import { IAutocompleteBaseOption } from '@components/Autocomplete/Autocomplete';
-import AutocompleteSelectUsers from '@components/Autocomplete/AutocompleteSelectUsers';
+import { MultiValue } from 'chakra-react-select';
+import { useParams } from 'react-router-dom';
 
 function ProjectPublicationEditDetailsAuthors() {
     const toast = useToast();

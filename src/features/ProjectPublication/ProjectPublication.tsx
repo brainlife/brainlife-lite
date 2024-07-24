@@ -172,7 +172,7 @@ function ProjectPublication() {
 
     return (
         <Box mb="20">
-            <Box mb="2">
+            <Box>
                 <Breadcrumb>
                     <BreadcrumbItem>
                         <BreadcrumbLink as={Link} to="/projects" color="primary">
@@ -180,18 +180,23 @@ function ProjectPublication() {
                         </BreadcrumbLink>
                     </BreadcrumbItem>
                     <BreadcrumbItem>
-                        <BreadcrumbLink as={Link} to={`/projects/${projectId}/publications`} color="primary">
+                        <BreadcrumbLink as={Link} to={`/projects/${projectId}`} color="primary">
                             {project?.name}
                         </BreadcrumbLink>
                     </BreadcrumbItem>
                     <BreadcrumbItem>
-                        <BreadcrumbLink color="secondary">{publication?.name}</BreadcrumbLink>
+                        <BreadcrumbLink as={Link} to={`/projects/${projectId}/publications`} color="primary">
+                            Publications
+                        </BreadcrumbLink>
+                    </BreadcrumbItem>
+                    <BreadcrumbItem>
+                        <Text color="secondary">{publication?.name}</Text>
                     </BreadcrumbItem>
                 </Breadcrumb>
             </Box>
-            <Box display="flex" alignItems="center">
+            <Box display="flex" alignItems="flex-end">
                 <Box flexGrow="1">
-                    <Heading size="lg" color="primary" ref={publicationTitleRef}>
+                    <Heading size="md" color="primary" ref={publicationTitleRef}>
                         {publication?.name}
                     </Heading>
                 </Box>

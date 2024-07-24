@@ -29,23 +29,26 @@ function ProjectPublicationNew() {
 
     return (
         <Box>
-            <Box position="sticky" top="0" bgColor="currBgColor" py="4" zIndex="999">
-                <Breadcrumb>
-                    <BreadcrumbItem>
-                        <BreadcrumbLink color="primary" as={Link} to="/projects">
-                            Projects
-                        </BreadcrumbLink>
-                    </BreadcrumbItem>
-                    <BreadcrumbItem>
-                        <BreadcrumbLink color="primary" as={Link} to={`/projects/${projectId}/publications`}>
-                            <Text color="primary">{data?.name}</Text>
-                        </BreadcrumbLink>
-                    </BreadcrumbItem>
-                    <BreadcrumbItem>
-                        <Text color="secondary">New</Text>
-                    </BreadcrumbItem>
-                </Breadcrumb>
-            </Box>
+            <Breadcrumb mb="4">
+                <BreadcrumbItem>
+                    <BreadcrumbLink color="primary" as={Link} to="/projects">
+                        Projects
+                    </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbItem>
+                    <BreadcrumbLink color="primary" as={Link} to={`/projects/${projectId}`}>
+                        <Text color="primary">{data?.name}</Text>
+                    </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbItem>
+                    <BreadcrumbLink color="primary" as={Link} to={`/projects/${projectId}/publications`}>
+                        <Text color="primary">Publications</Text>
+                    </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbItem>
+                    <Text color="secondary">New</Text>
+                </BreadcrumbItem>
+            </Breadcrumb>
             <Box>
                 <Heading size="md" color="primary" mb="4">
                     New Publication

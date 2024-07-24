@@ -6,7 +6,7 @@ import { ITask } from '@models/Analysis.model';
 function useGetTasksByGroupId(instanceId: string | undefined) {
     return useQuery<AxiosResponse<{ tasks: ITask[] }>, AxiosError, { tasks: ITask[] }, [string, string | undefined]>({
         queryKey: ['tasks', instanceId],
-        queryFn: async () => {
+        queryFn: () => {
             return axiosInstance.get(`${import.meta.env.VITE_AMARETTI_API_URL}task`, {
                 params: {
                     find: JSON.stringify({

@@ -1,15 +1,16 @@
-import { Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, Text } from '@chakra-ui/react';
-import { Link, useParams } from 'react-router-dom';
 import AppRoutesStyles from '@/AppRoutes.styles';
+import Navbar from '@/components/Navbar/Navbar';
 import useGetParticipantsByProjectId from '@/hooks/useGetParticipantsByProjectId';
 import useGetProjectById from '@/hooks/useGetProjectById';
 import useProjectPrivileges from '@/hooks/useProjectPrivileges';
-import ProjectTabs from '@features/Project/components/ProjectTabs';
-import ProjectTabsLoadingSkeleton from '@features/Project/components/ProjectTabsLoadingSkeleton';
+import { Box, Text } from '@chakra-ui/react';
+import ProjectSidebar from '@features/Project/components//ProjectSidebar';
+import ProjectPageLoadingSkeleton from '@features/Project/components/ProjectPageLoadingSkeleton';
+import { Outlet, useParams } from 'react-router-dom';
 
 function ProjectPage() {
     const { projectId } = useParams<{ projectId: string }>();
-    const { data, isLoading: projectIsLoading, isError } = useGetProjectById(projectId);
+    const { isLoading: projectIsLoading, isError } = useGetProjectById(projectId); // preload project data for all child pages
 
     const { isAdmin, isLoading: projectPrivilegesIsLoading, isMember } = useProjectPrivileges(projectId);
     const canAccess = !projectIsLoading && (isAdmin || isMember);
@@ -19,8 +20,8 @@ function ProjectPage() {
 
     if (projectIsLoading || projectPrivilegesIsLoading || participantsIsLoading) {
         return (
-            <Box margin={AppRoutesStyles.margin}>
-                <ProjectTabsLoadingSkeleton />
+            <Box>
+                <ProjectPageLoadingSkeleton />
             </Box>
         );
     }
@@ -28,27 +29,29 @@ function ProjectPage() {
     if (isError) {
         return (
             <Box margin={AppRoutesStyles.margin}>
+                <Navbar />
                 <Text color="error">There was an error. Please refresh the page.</Text>
             </Box>
         );
     }
 
     return (
-        <Box margin={AppRoutesStyles.margin}>
-            <Box display="flex" justifyContent="space-between" mb="2">
-                <Breadcrumb>
-                    <BreadcrumbItem>
-                        <BreadcrumbLink color="primary" as={Link} to="/projects">
-                            Projects
-                        </BreadcrumbLink>
-                    </BreadcrumbItem>
-                    <BreadcrumbItem>
-                        <Text color="secondary">{data?.name}</Text>
-                    </BreadcrumbItem>
-                </Breadcrumb>
+        <Box>
+            <Box display="flex">
+                <ProjectSidebar />
+                <Box
+                    w="100%"
+                    margin={{
+                        base: '0 1rem',
+                        md: '0 2rem',
+                        lg: '0 4rem',
+                        xl: '0 6rem',
+                    }}
+                >
+                    <Navbar />
+                    <Outlet />
+                </Box>
             </Box>
-
-            <ProjectTabs />
         </Box>
     );
 }

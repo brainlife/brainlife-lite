@@ -1,4 +1,15 @@
-import { Accordion, Avatar, Badge, Box, Button, Heading, Text } from '@chakra-ui/react';
+import {
+    Accordion,
+    Avatar,
+    Badge,
+    Box,
+    Breadcrumb,
+    BreadcrumbItem,
+    BreadcrumbLink,
+    Button,
+    Heading,
+    Text,
+} from '@chakra-ui/react';
 import { EditIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -95,9 +106,19 @@ function ProjectOverview() {
 
     return (
         <Box mb={20}>
+            <Breadcrumb mb="4">
+                <BreadcrumbItem>
+                    <BreadcrumbLink color="primary" as={Link} to="/projects">
+                        Projects
+                    </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbItem>
+                    <Text color="secondary">{projectData?.name}</Text>
+                </BreadcrumbItem>
+            </Breadcrumb>
             <Box my={4} mb={8} display="flex">
-                <Box mr="8" display="flex" alignItems="center">
-                    <Avatar src={projectData?.avatar} />
+                <Box mr="8" display="flex" alignItems="start">
+                    <Avatar src={projectData?.avatar} size="lg" />
                 </Box>
                 <Box flexGrow={1}>
                     <Box>
@@ -138,18 +159,19 @@ function ProjectOverview() {
                     </Box>
                 </Box>
                 {isAdmin && (
-                    <Button
-                        leftIcon={<EditIcon size={20} />}
-                        ml="4"
-                        width="200px"
-                        minW="200px"
-                        colorScheme="secondary"
-                        as={Link}
-                        to="edit"
-                        size="md"
-                    >
-                        Edit project details
-                    </Button>
+                    <Box w="240px" minW="240px" ml={4} textAlign="end">
+                        <Button
+                            leftIcon={<EditIcon size={20} />}
+                            width="200px"
+                            minW="200px"
+                            colorScheme="secondary"
+                            as={Link}
+                            to="edit"
+                            size="md"
+                        >
+                            Edit project details
+                        </Button>
+                    </Box>
                 )}
             </Box>
 

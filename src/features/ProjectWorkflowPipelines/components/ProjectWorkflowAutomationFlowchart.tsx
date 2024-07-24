@@ -18,7 +18,7 @@ import ReactFlow, {
     useNodesState,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
-import '@features/ProjectWorkflow/components/ProjectWorkflowAutomationFlowchart.styles.css';
+import '@features/ProjectWorkflowPipelines/components/ProjectWorkflowAutomationFlowchart.styles.css';
 
 const dagreGraph = new dagre.graphlib.Graph({ compound: true });
 dagreGraph.setDefaultEdgeLabel(() => ({}));
@@ -279,9 +279,9 @@ function ProjectWorkflowAutomationFlowchart(props: { pipeline: IPipeline }) {
                 >
                     <FlowchartCallbacks onZoom={handleZoom} />
                     <Box textAlign="center">
-                        <Heading size="md">{pipeline.name}</Heading>
+                        <Heading size="md">{pipeline.name} [DRAFT]</Heading>
                     </Box>
-                    <MiniMap position="bottom-center" pannable />
+                    <MiniMap position="bottom-left" pannable />
                     <Background variant={BackgroundVariant.Dots} size={1} />
                     <FlowChartSideMenu />
                 </ReactFlow>

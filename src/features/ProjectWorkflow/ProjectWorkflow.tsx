@@ -1,84 +1,109 @@
-import { Box, Heading, Tab, TabList, Tabs, Text } from '@chakra-ui/react';
-import { useMemo } from 'react';
-import { Link, Outlet, matchPath, useLocation, useParams } from 'react-router-dom';
+import useGetProjectById from '@/hooks/useGetProjectById';
+import {
+    Badge,
+    Box,
+    Breadcrumb,
+    BreadcrumbItem,
+    BreadcrumbLink,
+    Card,
+    CardBody,
+    Heading,
+    Skeleton,
+    Stat,
+    StatHelpText,
+    StatLabel,
+    StatNumber,
+    Text,
+} from '@chakra-ui/react';
+import { Link, useParams } from 'react-router-dom';
+import ProjectOverviewAccordionItemResourceUsageChart from '../ProjectOverview/components/ProjectOverviewAccordionItemResourceUsageChart';
+import ProjectOverviewAccordionItemResourcesAvailable from './components/ProjectOverviewAccordionItemResourcesAvailable';
 
 function ProjectWorkflow() {
     const { projectId } = useParams<{ projectId: string }>();
-    const { pathname } = useLocation();
-    const currentIndex = useMemo(() => {
-        if (matchPath('/projects/:projectId/Workflow', pathname)) return 0;
-        if (matchPath('/projects/:projectId/workflow/participantinfo', pathname)) return 1;
-        if (matchPath('/projects/:projectId/Workflow/database', pathname)) return 2;
-        if (matchPath('/projects/:projectId/Workflow/automations*', pathname)) return 3;
-        if (matchPath('/projects/:projectId/Workflow/jobs', pathname)) return 4;
-        return -1;
-    }, [pathname]);
+    const { data } = useGetProjectById(projectId);
 
     return (
         <Box>
-            <Box mb="3">
-                <Box my="3" h="40px" display="flex" alignItems="center">
+            <Breadcrumb mb="4">
+                <BreadcrumbItem>
+                    <BreadcrumbLink color="primary" as={Link} to="/projects">
+                        Projects
+                    </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbItem>
+                    <BreadcrumbLink color="primary" as={Link} to={`/projects/${projectId}`}>
+                        {data?.name}
+                    </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbItem>
+                    <Text color="secondary">Workflow</Text>
+                </BreadcrumbItem>
+            </Breadcrumb>
+            <Box>
+                <Box mb="4" display="flex" alignItems="center">
                     <Heading size="md" color="primary">
-                        Workflow for this project
+                        {data?.name} Workflow Overview
                     </Heading>
                 </Box>
-                <Tabs index={currentIndex} isFitted colorScheme="primary" variant="solid-rounded">
-                    <TabList>
-                        <Tab as={Link} to="" _hover={{ backgroundColor: 'primary.100', color: 'primary.800' }}>
-                            <Heading size="sm">Overview</Heading>
-                        </Tab>
-                        <Tab
-                            as={Link}
-                            to="participantinfo"
-                            _hover={{ backgroundColor: 'primary.100', color: 'primary.800' }}
-                        >
-                            <Heading size="sm">Participant Info</Heading>
-                        </Tab>
-                        <Tab
-                            as={Link}
-                            to="database"
-                            display="flex"
-                            alignItems="flex-end"
-                            _hover={{ backgroundColor: 'primary.100', color: 'primary.800' }}
-                        >
-                            <Heading size="sm">Data</Heading>
-                            <Text ml="4px" fontSize="xs">
-                                {' '}
-                                (archive)
-                            </Text>
-                        </Tab>
-                        <Tab
-                            as={Link}
-                            display="flex"
-                            alignItems="flex-end"
-                            to="automations"
-                            _hover={{ backgroundColor: 'primary.100', color: 'primary.800' }}
-                        >
-                            <Heading size="sm">Pipelines</Heading>
-                            <Text ml="4px" fontSize="xs">
-                                {' '}
-                                (automation)
-                            </Text>
-                        </Tab>
-                        <Tab
-                            as={Link}
-                            to="jobs"
-                            display="flex"
-                            alignItems="flex-end"
-                            _hover={{ backgroundColor: 'primary.100', color: 'primary.800' }}
-                        >
-                            <Heading size="sm">Processes</Heading>
-                            <Text ml="4px" fontSize="xs">
-                                {' '}
-                                (jobs)
-                            </Text>
-                        </Tab>
-                    </TabList>
-                </Tabs>
             </Box>
 
-            <Box>
-                <Outlet />
+            <Box display="flex" flexDirection="column" mb="10">
+                <Box display="flex" justifyContent="space-between" mb="4" alignItems="center" flexDirection="column">
+                    <Box display="flex" w="100%" justifyContent="space-between" mb="4">
+                        <Card w="49%" variant="outline">
+                            <CardBody>
+                                <Stat size="md">
+                                    <StatLabel>Subjects</StatLabel>
+                                    <StatNumber>23</StatNumber>
+                                    <StatHelpText>
+                                        <Badge p="1" colorScheme="primary" mr="1">
+                                            72 data objects (23.32 GB)
+                                        </Badge>
+                                        <Badge p="1" colorScheme="blue">
+                                            123 CPU hours
+                                        </Badge>
+                                    </StatHelpText>
+                                </Stat>
+                            </CardBody>
+                        </Card>
+                        <Card w="49%" variant="outline">
+                            <CardBody>
+                                <Skeleton h="80px" />
+                            </CardBody>
+                        </Card>
+                    </Box>
+                    <Card w="100%" variant="outline">
+                        <CardBody>
+                            <Box>
+                                <Box>
+                                    <Heading color="primary.400" size="md" mb="1">
+                                        Resources:
+                                    </Heading>
+                                    <Box mb="4">
+                                        <Text fontSize="sm" color="muted" mb="4">
+                                            The following private resources will be used to run jobs submitted in this
+                                            project. // TO DO: add a feature here that lists all resources based on app,
+                                            and checks if they are up or down
+                                        </Text>
+                                        <ProjectOverviewAccordionItemResourcesAvailable
+                                            projectGroupId={data?.group_id?.toString()}
+                                        />
+                                    </Box>
+                                </Box>
+                                <Box>
+                                    <Heading color="primary.400" size="md" mb="4">
+                                        Resource usage overview:
+                                    </Heading>
+                                    <Box width="100%" mb="4">
+                                        <ProjectOverviewAccordionItemResourceUsageChart />
+                                    </Box>
+                                </Box>
+                            </Box>
+                        </CardBody>
+                    </Card>
+                </Box>
+                {/* <ProjectWorkflowOverviewJobSummary stats={project.data?.stats} /> */}
             </Box>
         </Box>
     );

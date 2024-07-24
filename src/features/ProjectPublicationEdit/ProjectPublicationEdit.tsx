@@ -38,32 +38,30 @@ function ProjectPublicationEdit() {
 
     return (
         <Box mb="10rem">
-            <Box position="sticky" top="0" bgColor="currBgColor" py="4" zIndex="999">
-                <Breadcrumb>
-                    <BreadcrumbItem>
-                        <BreadcrumbLink color="primary" as={Link} to="/projects">
-                            Projects
-                        </BreadcrumbLink>
-                    </BreadcrumbItem>
-                    <BreadcrumbItem>
-                        <BreadcrumbLink color="primary" as={Link} to={`/projects/${projectId}/publications`}>
-                            <Text color="primary">{data?.name}</Text>
-                        </BreadcrumbLink>
-                    </BreadcrumbItem>
-                    <BreadcrumbItem>
-                        <BreadcrumbLink
-                            color="primary"
-                            as={Link}
-                            to={`/projects/${projectId}/publications/${publication?._id}`}
-                        >
-                            <Text color="primary">{publication?.name}</Text>
-                        </BreadcrumbLink>
-                    </BreadcrumbItem>
-                    <BreadcrumbItem>
-                        <Text color="secondary">Edit</Text>
-                    </BreadcrumbItem>
-                </Breadcrumb>
-            </Box>
+            <Breadcrumb my="4">
+                <BreadcrumbItem>
+                    <BreadcrumbLink color="primary" as={Link} to="/projects">
+                        Projects
+                    </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbItem>
+                    <BreadcrumbLink color="primary" as={Link} to={`/projects/${projectId}/publications`}>
+                        <Text color="primary">{data?.name}</Text>
+                    </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbItem>
+                    <BreadcrumbLink
+                        color="primary"
+                        as={Link}
+                        to={`/projects/${projectId}/publications/${publication?._id}`}
+                    >
+                        <Text color="primary">{publication?.name}</Text>
+                    </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbItem>
+                    <Text color="secondary">Edit</Text>
+                </BreadcrumbItem>
+            </Breadcrumb>
             <Box>
                 <Heading color="primary" size="md" mb="4">
                     Edit Publication

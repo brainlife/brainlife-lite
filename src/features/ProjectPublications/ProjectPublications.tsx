@@ -1,13 +1,15 @@
-import { Box, Button, Heading, Text } from '@chakra-ui/react';
+import { Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, Button, Heading, Text } from '@chakra-ui/react';
 import useGetPublicationsByProjectId from '@hooks/useGetPublicationsByProjectId';
 import ProjectPublicationsListItem from '@features/ProjectPublications/components/ProjectPublicationsListItem';
 import { Link, useParams } from 'react-router-dom';
 import ProjectPublicationsSkeleton from '@features/ProjectPublications/components/ProjectPublicationsSkeleton';
 import { AddIcon } from '@chakra-ui/icons';
+import useGetProjectById from '@/hooks/useGetProjectById';
 
 function ProjectPublications() {
     const { projectId } = useParams<{ projectId: string }>();
     const { data, isLoading, isError } = useGetPublicationsByProjectId(projectId);
+    const { data: project } = useGetProjectById(projectId);
 
     if (isLoading) {
         return (
@@ -26,8 +28,23 @@ function ProjectPublications() {
     }
 
     return (
-        <Box mb="14">
-            <Box my="3" display="flex" justifyContent="space-between" alignItems="center">
+        <Box mb="12">
+            <Breadcrumb mb="4">
+                <BreadcrumbItem>
+                    <BreadcrumbLink color="primary" as={Link} to="/projects">
+                        Projects
+                    </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbItem>
+                    <BreadcrumbLink color="primary" as={Link} to={`/projects/${projectId}`}>
+                        {project?.name}
+                    </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbItem>
+                    <Text color="secondary">Publications</Text>
+                </BreadcrumbItem>
+            </Breadcrumb>
+            <Box mb="4" display="flex" justifyContent="space-between" alignItems="start">
                 <Heading size="md" color="primary">
                     Publications for this project
                 </Heading>

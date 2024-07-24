@@ -13,20 +13,7 @@ function Navbar() {
     const { colorMode } = useColorMode();
 
     return (
-        <Box
-            padding={{
-                base: '0 2rem',
-                md: '0 6rem',
-                lg: '0 8rem',
-                xl: '0 10rem',
-            }}
-            width="100%"
-            display="flex"
-            justifyContent="space-between"
-            alignItems="center"
-            bgColor={colorMode}
-            height={NAVBAR_HEIGHT}
-        >
+        <Box display="flex" justifyContent="space-between" alignItems="center" height={NAVBAR_HEIGHT}>
             <Box>
                 <Heading color="primary" size="md">
                     Brainlife Lite
@@ -48,7 +35,7 @@ function Navbar() {
                 <Link to="#">
                     <AvatarProfileProjectUser userId={payload?.sub?.toString() || ''} showUsername={false} />
                 </Link>
-                <ColorModeToggle />
+                {/* <ColorModeToggle /> */}
             </Box>
         </Box>
     );
