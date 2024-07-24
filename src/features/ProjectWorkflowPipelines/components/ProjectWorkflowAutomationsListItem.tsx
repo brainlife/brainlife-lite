@@ -1,36 +1,60 @@
 import {
+    Accordion,
+    AccordionButton,
+    AccordionIcon,
+    AccordionItem,
+    AccordionPanel,
+    Box,
     Card,
     CardBody,
     CardHeader,
-    Box,
-    Heading,
-    Text,
-    List,
-    ListItem,
-    ListIcon,
-    Accordion,
-    AccordionItem,
-    AccordionButton,
-    AccordionIcon,
-    AccordionPanel,
     Link as ChakraLink,
+    Heading,
+    IconButton,
+    List,
+    ListIcon,
+    ListItem,
+    Text,
 } from '@chakra-ui/react';
-import { IPipeline } from '@hooks/useGetPipelines';
-import { LayoutGrid } from 'lucide-react';
+import { IProjectPipeline, IProjectPipelineGroup } from '@models/Pipeline.model';
+import { EditIcon, LayoutGrid } from 'lucide-react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import ProjectWorkflowAutomationsListItemEditModal from './ProjectWorkflowAutomationsListItemEditModal';
 
-function ProjectWorkflowAutomationsListItem({ _id, name, description, apps }: IPipeline) {
+function ProjectWorkflowAutomationsListItem({
+    pipeline,
+    pipelineGroup,
+}: {
+    pipelineGroup: IProjectPipelineGroup;
+    pipeline: IProjectPipeline;
+}) {
+    const { items = [], name, id } = pipelineGroup;
+    const [openEditModal, setOpenEditModal] = useState(false);
+
     return (
-        <Card mb="2" variant="outline">
+        <Card variant="outline" borderRadius="0" my="2">
             <CardHeader paddingBottom="0" p="4">
-                <Box>
-                    <ChakraLink as={Link} to={_id}>
+                <Box display="flex" justifyContent="space-between" alignItems="center">
+                    <ChakraLink as={Link} to={id}>
                         <Heading color="primary" size="sm">
                             {name}
                         </Heading>
                     </ChakraLink>
+                    <ProjectWorkflowAutomationsListItemEditModal
+                        pipeline={pipeline}
+                        onClose={() => setOpenEditModal(false)}
+                        isOpen={openEditModal}
+                        pipelineGroup={pipelineGroup}
+                    />
+                    <IconButton
+                        colorScheme="secondary"
+                        aria-label="edit"
+                        size="sm"
+                        onClick={() => setOpenEditModal(true)}
+                        icon={<EditIcon size="20" />}
+                    />
                 </Box>
-                <Text color="muted">{description}</Text>
             </CardHeader>
             <CardBody p="4">
                 <Box>
@@ -38,17 +62,17 @@ function ProjectWorkflowAutomationsListItem({ _id, name, description, apps }: IP
                         <AccordionItem>
                             <Heading size="sm">
                                 <AccordionButton>
-                                    Apps ({apps.length})
+                                    Apps ({items.length})
                                     <AccordionIcon marginLeft="auto" />
                                 </AccordionButton>
                             </Heading>
                             <AccordionPanel>
                                 <List>
-                                    {apps.length === 0 && <Text color="warning">No apps</Text>}
-                                    {apps.map((app) => (
-                                        <ListItem key={app._id} mb="1">
+                                    {items.length === 0 && <Text color="warning">No apps</Text>}
+                                    {items.map((app) => (
+                                        <ListItem key={app.id} mb="1">
                                             <ListIcon color="primary" as={LayoutGrid} />
-                                            <ChakraLink color="primary">{app.name}</ChakraLink>
+                                            <ChakraLink color="primary">{app.rule?.name || ''}</ChakraLink>
                                         </ListItem>
                                     ))}
                                 </List>

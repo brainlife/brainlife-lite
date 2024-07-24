@@ -1,5 +1,6 @@
 import { ITask } from './Analysis.model';
 import { IApp } from './App.model';
+import { IProjectPipeline } from './Pipeline.model';
 
 export interface IDatatypeDetail {
     _id: string;
@@ -118,18 +119,5 @@ export interface IProject {
         };
         comments?: number;
     };
-    pipelines?: {
-        type?: string;
-        name?: string;
-        open?: boolean;
-        color?: string;
-        items?: {
-            type?: string;
-            name?: string;
-            ruleId?: string;
-            open?: boolean;
-            color?: string;
-            id?: string;
-        }[];
-    };
+    pipelines?: IProjectPipeline;
 }

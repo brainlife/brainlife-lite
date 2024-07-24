@@ -23,15 +23,15 @@ function ProjectSidebar() {
             w="270px"
             minW="270px"
             bgColor="gray.100"
-            p="4"
             pr="0"
+            py="4"
             position="sticky"
             top="0"
             overflowY="auto"
             overflowX="hidden"
         >
             <Box mb="4">
-                <ChakraLink fontSize="sm" p="8" px="10" color="primary" as={Link} to="/projects">
+                <ChakraLink fontSize="sm" p="8" px="6" color="primary" as={Link} to="/projects">
                     Back to projects
                 </ChakraLink>
             </Box>
@@ -61,13 +61,16 @@ function ProjectSidebar() {
                                 py: '4',
                             }}
                             labelContent={
-                                <Box ml="12" display="flex" flexDirection="column">
-                                    <Heading display="flex" alignItems="center" size="sm">
-                                        {child.icon} {child.name}
-                                    </Heading>
-                                    <Text color="muted" fontSize="12px">
-                                        {child.description}
-                                    </Text>
+                                <Box ml="16" display="flex" alignItems="start">
+                                    <Box borderLeft="2px solid" borderBottom="2px solid" w="12px" h="12px"></Box>
+                                    <Box ml="2" display="flex" flexDirection="column">
+                                        <Heading display="flex" alignItems="center" size="sm">
+                                            {child.icon} {child.name}
+                                        </Heading>
+                                        <Text color="muted" fontSize="12px">
+                                            {child.description}
+                                        </Text>
+                                    </Box>
                                 </Box>
                             }
                             link={child.link}

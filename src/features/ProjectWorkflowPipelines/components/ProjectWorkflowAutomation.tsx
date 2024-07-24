@@ -1,15 +1,14 @@
 import useGetProjectById from '@/hooks/useGetProjectById';
 import { AddIcon } from '@chakra-ui/icons';
-import { Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, Button, IconButton, Text } from '@chakra-ui/react';
+import { Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, Button, Text } from '@chakra-ui/react';
 import ProjectWorkflowAutomationFlowchart from '@features/ProjectWorkflowPipelines/components/ProjectWorkflowAutomationFlowchart';
-import useGetPipelineById from '@hooks/useGetPipelineById';
-import { ArrowUpSquare, LayoutList, Network, PipetteIcon } from 'lucide-react';
+import { ArrowUpSquare, LayoutList } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 
 function ProjectWorkflowAutomation() {
     const { pipelineId, projectId } = useParams<{ pipelineId: string; projectId: string }>();
     const { data } = useGetProjectById(projectId);
-    const pipeline = useGetPipelineById(pipelineId);
+    // const pipeline = useGetPipelinesByProjectId(pipelineId);
 
     if (!pipeline) {
         return (

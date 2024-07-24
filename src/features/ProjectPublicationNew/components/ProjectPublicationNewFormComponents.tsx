@@ -73,7 +73,7 @@ function ProjectPublicationNewFormComponents({
                     />
                 </Box>
 
-                <Box mb="8" bgColor="currBgColor" borderRadius="md">
+                <Box mb="8" bgColor="currBgColor" borderRadius="md" w="100%">
                     <ProjectPublicationNewFormAuthors
                         onChange={updateAuthors}
                         value={values.authors || []}
@@ -82,7 +82,7 @@ function ProjectPublicationNewFormComponents({
                     />
                 </Box>
 
-                <Box mb="8" bgColor="currBgColor" borderRadius="md">
+                <Box mb="8" bgColor="currBgColor" borderRadius="md" w="100%">
                     <ProjectPublicationNewFormComponentContributors
                         onChange={updateContributors}
                         value={values.contributors || []}

@@ -1,6 +1,6 @@
 .profile-container {
     width: 50px;
-    height: 55px;
+    height: 65px;
     display: inline-block;
 
     .inner-profile-container {
@@ -20,7 +20,7 @@
     .profile-text {
         max-width: 100%;
         text-overflow: ellipsis;
-        font-size: 8px;
+        font-size: 12px;
         overflow: hidden;
         white-space: nowrap;
     }

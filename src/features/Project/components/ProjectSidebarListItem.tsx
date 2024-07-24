@@ -33,8 +33,8 @@ function ProjectSidebarListItem({
                     borderTopRightRadius={0}
                     borderBottomRightRadius={0}
                     fontSize="xl"
-                    py="10"
-                    pl="2"
+                    py="8"
+                    px="6"
                     {...buttonStyles}
                 >
                     {labelContent}

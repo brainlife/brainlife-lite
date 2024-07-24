@@ -14,7 +14,7 @@ function ProjectPublicationNewFormComponentAuthors({
     errorMessage?: string;
 }) {
     return (
-        <FormControl mt="4" isInvalid={isInvalid}>
+        <FormControl mt="4" isInvalid={isInvalid} w="100%">
             <Heading size="sm" color="primary.400" mb="2">
                 Authors <span style={{ color: 'red' }}>*</span>
             </Heading>

@@ -1,12 +1,18 @@
 import useGetProjectById from '@/hooks/useGetProjectById';
 import { AddIcon } from '@chakra-ui/icons';
 import { Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, Button, Heading, Text } from '@chakra-ui/react';
-import ProjectWorkflowAutomationsList from '@features/ProjectWorkflowPipelines/components/ProjectWorkflowAutomationsList';
+import ProjectWorkflowAutomationsListManual from '@features/ProjectWorkflowPipelines/components/ProjectWorkflowAutomationsListManual';
 import { Link, useParams } from 'react-router-dom';
+import ProjectWorkflowAutomationsListAutomatic from '@features/ProjectWorkflowPipelines/components/ProjectWorkflowAutomationsListAutomatic';
+import ProjectWorkflowPipelinesSkeleton from '@features/ProjectWorkflowPipelines/components/ProjectWorkflowPipelinesSkeleton';
 
 function ProjectWorkflowPipelines() {
     const { projectId } = useParams<{ projectId: string }>();
-    const { data } = useGetProjectById(projectId);
+    const { data, isLoading } = useGetProjectById(projectId);
+
+    if (isLoading) {
+        return <ProjectWorkflowPipelinesSkeleton />;
+    }
 
     return (
         <Box>
@@ -38,17 +44,31 @@ function ProjectWorkflowPipelines() {
                     New Pipeline
                 </Button>
             </Box>
-            <Box display="flex" p="3" bgColor="primary.50" mb="2">
-                <Heading size="sm" color="muted">
-                    Draft Pipelines
+            <Box display="flex" p="3" bgColor="primary.50" flexDirection="column">
+                <Heading size="sm" color="primary.500" mb="1">
+                    Playground
                 </Heading>
+                <Text color="muted" fontSize="sm">
+                    These pipelines are <b>not automatic</b>. You need to manually add apps and data to these pipelines
+                    to get them to process your project data.
+                </Text>
+                <Text color="muted" fontSize="sm">
+                    These pipelines can be converted into automatic pipelines.
+                </Text>
             </Box>
-            <ProjectWorkflowAutomationsList />
-            <Box display="flex" p="3" bgColor="primary.50">
-                <Heading size="sm" color="muted">
-                    Published Pipelines
+            <Box mb="4">
+                <ProjectWorkflowAutomationsListManual />
+            </Box>
+            <Box display="flex" p="3" bgColor="primary.50" flexDirection="column">
+                <Heading size="sm" color="primary.500" mb="1">
+                    Automatic Pipelines
                 </Heading>
+                <Text color="muted" fontSize="sm">
+                    These pipelines are <b>automatic</b>. When they are set to <b>active</b>, they will automatically
+                    continue to process project data until there is nothing left to process.
+                </Text>
             </Box>
+            <ProjectWorkflowAutomationsListAutomatic />
         </Box>
     );
 }

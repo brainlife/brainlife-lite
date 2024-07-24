@@ -18,23 +18,13 @@ export const PROJECT_TABS: IProjectTab[] = [
         description: 'summary and details',
         matchPath: '/projects/:projectId',
         allowedRoles: undefined,
-        children: [
-            {
-                name: 'Edit project',
-                link: 'edit',
-                icon: <></>,
-                description: '',
-                matchPath: '/projects/:projectId/edit',
-                allowedRoles: ['admin'],
-                children: [],
-            },
-        ],
+        children: [],
     },
     {
         name: 'Workflow',
         link: 'workflow',
         icon: <BrainCircuit style={{ marginRight: '5px' }} />,
-        description: 'data, automations, jobs',
+        description: 'data, pipelines, jobs',
         matchPath: '/projects/:projectId/workflow',
         allowedRoles: undefined,
         children: [
@@ -74,16 +64,6 @@ export const PROJECT_TABS: IProjectTab[] = [
         description: 'share results',
         matchPath: '/projects/:projectId/publications',
         allowedRoles: undefined,
-        children: [
-            {
-                name: 'New Publication',
-                link: 'publications/new',
-                icon: <></>,
-                description: '',
-                matchPath: '/projects/:projectId/publications/new',
-                allowedRoles: ['admin', 'member'],
-                children: [],
-            },
-        ],
+        children: [],
     },
 ];
