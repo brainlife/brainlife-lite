@@ -1,10 +1,11 @@
 import { Handle, NodeProps, Position, useStore } from 'reactflow';
-import { IDataType } from '@hooks/useGetDataTypes';
 import './FlowchartAppNode.styles.css';
 import FlowchartDatatype from './FlowchartDatatype';
 import { Box, Heading } from '@chakra-ui/react';
-import { FlowchartNodeType, ZOOM_THRESHOLD, getWidth } from './utils';
-import { stringToColor } from '../Datatype';
+import { stringToColor } from '@/components/Datatype';
+import { IDataType } from '@/models/App.model';
+import { getWidth } from '../ProjectWorkflow.helpers';
+import { FlowchartNodeType, ZOOM_THRESHOLD } from '../ProjectWorkflow.types';
 
 const WIDTH = getWidth(FlowchartNodeType.AppNode);
 

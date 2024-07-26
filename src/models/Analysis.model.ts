@@ -51,14 +51,26 @@ export interface ITask {
 
 export interface IInstance {
     _id?: string;
-    __v?: number;
-    user_id?: string;
-    update_date?: string;
     status?: string;
+    create_date?: string;
+    update_date?: string;
+    desc?: string;
+    config?: {
+        brainlife?: boolean;
+        counts?: {
+            finished?: number;
+        };
+        summary?: {
+            tid?: number;
+            task_id?: string;
+            user_id?: string;
+            service?: string;
+            status?: string;
+            name?: string;
+        }[];
+    };
+    user_id?: string;
     name?: string;
     group_id?: number;
-    create_date?: string;
-    config?: {
-        summary?: any[];
-    };
+    __v?: number;
 }

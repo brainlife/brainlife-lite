@@ -1,21 +1,46 @@
 import useGetProjectById from '@/hooks/useGetProjectById';
 import { AddIcon } from '@chakra-ui/icons';
-import { Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, Button, Heading, Text } from '@chakra-ui/react';
+import { Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, Button, Heading, Text, useToast } from '@chakra-ui/react';
 import ProjectWorkflowAutomationsListManual from '@features/ProjectWorkflowPipelines/components/ProjectWorkflowAutomationsListManual';
 import { Link, useParams } from 'react-router-dom';
 import ProjectWorkflowAutomationsListAutomatic from '@features/ProjectWorkflowPipelines/components/ProjectWorkflowAutomationsListAutomatic';
 import ProjectWorkflowPipelinesSkeleton from '@features/ProjectWorkflowPipelines/components/ProjectWorkflowPipelinesSkeleton';
+import useCreatePipelineGroup from '@/hooks/useCreatePipelineGroup';
 
 function ProjectWorkflowPipelines() {
     const { projectId } = useParams<{ projectId: string }>();
     const { data, isLoading } = useGetProjectById(projectId);
+    const { mutate } = useCreatePipelineGroup(projectId);
+    const toast = useToast();
+
+    const handleCreatePipeline = () => {
+        mutate(undefined, {
+            onSettled: () => {
+                toast({
+                    status: 'success',
+                    title: 'Pipeline created',
+                    position: 'top-right',
+                    isClosable: true,
+                });
+            },
+            onError: (err) => {
+                toast({
+                    status: 'error',
+                    title: 'There was an error',
+                    position: 'top-right',
+                    isClosable: true,
+                });
+                console.error(err);
+            },
+        });
+    };
 
     if (isLoading) {
         return <ProjectWorkflowPipelinesSkeleton />;
     }
 
     return (
-        <Box>
+        <Box mb="12">
             <Breadcrumb mb="4">
                 <BreadcrumbItem>
                     <BreadcrumbLink color="primary" as={Link} to="/projects">
@@ -40,7 +65,7 @@ function ProjectWorkflowPipelines() {
                 <Heading color="primary" size="md">
                     Pipelines
                 </Heading>
-                <Button leftIcon={<AddIcon />} w="200px" colorScheme="primary">
+                <Button leftIcon={<AddIcon />} w="200px" colorScheme="primary" onClick={handleCreatePipeline}>
                     New Pipeline
                 </Button>
             </Box>
@@ -56,7 +81,7 @@ function ProjectWorkflowPipelines() {
                     These pipelines can be converted into automatic pipelines.
                 </Text>
             </Box>
-            <Box mb="4">
+            <Box>
                 <ProjectWorkflowAutomationsListManual />
             </Box>
             <Box display="flex" p="3" bgColor="primary.50" flexDirection="column">

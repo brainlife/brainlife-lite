@@ -11,10 +11,9 @@ import {
     DATATYPE_NODE_WIDTH,
     FlowchartNodeType,
     ZOOM_THRESHOLD,
-    getHeight,
-    getWidth,
-} from './utils';
+} from '@features/ProjectWorkflowPipeline/ProjectWorkflow.types';
 import { IApp, IDataType } from '@models/App.model';
+import { getHeight, getWidth } from '@features/ProjectWorkflowPipeline/ProjectWorkflow.helpers';
 
 const WIDTH = getWidth(FlowchartNodeType.AppNode);
 

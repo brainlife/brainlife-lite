@@ -1,19 +1,15 @@
 import { Box, Text } from '@chakra-ui/react';
+import { stringToColor } from '@components/Datatype';
+import { IDataType } from '@models/App.model';
 import { useMemo } from 'react';
 import { useStore } from 'reactflow';
-import { stringToColor } from '../Datatype';
-import FlowchartDatatypeNodeDatatypeTags from './FlowchartDatatypeNodeDatatypeTags';
 import {
     DATATYPE_NODE_HEIGHT,
     DATATYPE_NODE_PADDING_HALF,
     DATATYPE_NODE_WIDTH,
-    FlowchartNodeType,
     ZOOM_THRESHOLD,
-    getWidth,
-} from './utils';
-import { IDataType } from '@models/App.model';
-
-const WIDTH = getWidth(FlowchartNodeType.AppNode);
+} from '@features/ProjectWorkflowPipeline/ProjectWorkflow.types';
+import FlowchartDatatypeNodeDatatypeTags from '@features/ProjectWorkflowPipeline/components/FlowchartDatatypeNodeDatatypeTags';
 
 function FlowchartDatatype(props: IDataType & { styleProps?: React.CSSProperties }) {
     const { styleProps = {}, ...datatype } = props;

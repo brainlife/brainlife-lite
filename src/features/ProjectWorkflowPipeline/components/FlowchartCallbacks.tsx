@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useStore } from 'reactflow';
-import { ZOOM_THRESHOLD } from './utils';
+import { ZOOM_THRESHOLD } from '../ProjectWorkflow.types';
 
 /**
  * I need some sort of singular provider that can trigger callbacks from inside the react flowchart

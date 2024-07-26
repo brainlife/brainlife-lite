@@ -2,6 +2,21 @@ import axiosInstance from '@/axios.config';
 import { IProjectPipeline, IProjectPipelineGroup } from '@/models/Pipeline.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError, AxiosResponse } from 'axios';
+import { v4 as uuid } from 'uuid';
+
+function removeUnwantedFields(pipelineGroup: IProjectPipelineGroup) {
+    (pipelineGroup.items || []).forEach((item) => {
+        if (item.rule) {
+            delete item.rule;
+        }
+    });
+    (pipelineGroup.instanceItems || []).forEach((item) => {
+        if (item.instance) {
+            delete item.instance;
+        }
+    });
+    return pipelineGroup;
+}
 
 function updatePipelineWithNewPipelineGroup(pipeline: IProjectPipeline, pipelineGroup: IProjectPipelineGroup) {
     if (!pipeline.items) throw new Error('no pipeline items');
@@ -35,18 +50,19 @@ function useUpdateProjectGroupById() {
         [string]
     >({
         mutationFn: ({ projectId, pipelineGroup, pipeline }) => {
+            pipelineGroup.instanceItems = [
+                {
+                    type: 'instance',
+                    id: uuid(),
+                    instanceId: '66a404a97c728520218f9757',
+                },
+            ];
             try {
                 const updatedPipeline = updatePipelineWithNewPipelineGroup(pipeline, pipelineGroup);
 
-                // remove rule property, otherwise it will be saved in the DB.
-                // we want rule to always be dynamically queried and added so that it is always up to date
-                updatedPipeline.items!.forEach((pipelineGroup) => {
-                    pipelineGroup.items!.forEach((rule) => {
-                        if (rule.rule) {
-                            delete rule.rule;
-                        }
-                    });
-                });
+                // remove rule and instance property, otherwise it will be saved in the DB.
+                // we want rule and instance to always be dynamically queried and added so that it is always up to date
+                removeUnwantedFields(updatedPipeline);
 
                 return axiosInstance.put(
                     `${import.meta.env.VITE_WAREHOUSE_API_URL}rule/order/${projectId}`,

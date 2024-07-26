@@ -1,16 +1,39 @@
+import useGetPipelinesByProjectId from '@hooks/useGetPipelinesByProjectId';
 import useGetProjectById from '@/hooks/useGetProjectById';
 import { AddIcon } from '@chakra-ui/icons';
-import { Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, Button, Text } from '@chakra-ui/react';
-import ProjectWorkflowAutomationFlowchart from '@features/ProjectWorkflowPipelines/components/ProjectWorkflowAutomationFlowchart';
+import { Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, Button, Skeleton, Text } from '@chakra-ui/react';
+import ProjectWorkflowAutomationFlowchart from '@features/ProjectWorkflowPipeline/components/ProjectWorkflowAutomationFlowchart';
 import { ArrowUpSquare, LayoutList } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
+import { useMemo } from 'react';
 
-function ProjectWorkflowAutomation() {
+function ProjectWorkflowPipeline() {
     const { pipelineId, projectId } = useParams<{ pipelineId: string; projectId: string }>();
-    const { data } = useGetProjectById(projectId);
-    // const pipeline = useGetPipelinesByProjectId(pipelineId);
+    const { data: project, isLoading: getProjectIsLoading, isError: getProjectIsError } = useGetProjectById(projectId);
+    const {
+        data: pipeline,
+        isLoading: getPipelineIsLoading,
+        isError: getPipelineIsError,
+    } = useGetPipelinesByProjectId(projectId);
 
-    if (!pipeline) {
+    const pipelineGroup = useMemo(() => {
+        if (!pipelineId) return;
+        return (pipeline?.items || []).find((pipeline) => pipeline.id === pipelineId);
+    }, [pipeline?.items, pipelineId]);
+
+    if (getProjectIsError || getPipelineIsError) {
+        return (
+            <Box>
+                <Text color="error">There was an error</Text>
+            </Box>
+        );
+    }
+
+    if (getProjectIsLoading || getPipelineIsLoading) {
+        return <Skeleton height="calc(100vh - 56px)" />;
+    }
+
+    if (!pipelineGroup) {
         return (
             <Box>
                 <Text color="warning">No pipeline exists for this ID</Text>
@@ -29,7 +52,7 @@ function ProjectWorkflowAutomation() {
                     </BreadcrumbItem>
                     <BreadcrumbItem>
                         <BreadcrumbLink color="primary" as={Link} to={`/projects/${projectId}`}>
-                            {data?.name}
+                            {project?.name}
                         </BreadcrumbLink>
                     </BreadcrumbItem>
                     <BreadcrumbItem>
@@ -43,7 +66,7 @@ function ProjectWorkflowAutomation() {
                         </BreadcrumbLink>
                     </BreadcrumbItem>
                     <BreadcrumbItem>
-                        <Text color="secondary">{pipeline?.name}</Text>
+                        <Text color="secondary">{pipelineGroup?.name || ''}</Text>
                     </BreadcrumbItem>
                 </Breadcrumb>
                 <Box>
@@ -56,18 +79,16 @@ function ProjectWorkflowAutomation() {
                     <Button colorScheme="orange" ml="1" size="sm" leftIcon={<ArrowUpSquare />}>
                         Publish Pipeline
                     </Button>
-                    {/* <Button ml="4" size="sm" colorScheme="primary" leftIcon={<Network />}> */}
                     <Button ml="4" w="150px" size="sm" colorScheme="primary" leftIcon={<LayoutList />}>
-                        {/* Flowchart View */}
                         Details View
                     </Button>
                 </Box>
             </Box>
             <Box height="calc(100vh - 56px - 40px)">
-                <ProjectWorkflowAutomationFlowchart pipeline={pipeline} />
+                <ProjectWorkflowAutomationFlowchart {...pipelineGroup} />
             </Box>
         </Box>
     );
 }
 
-export default ProjectWorkflowAutomation;
+export default ProjectWorkflowPipeline;

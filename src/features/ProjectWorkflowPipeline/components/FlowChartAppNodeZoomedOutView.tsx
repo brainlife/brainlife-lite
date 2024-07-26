@@ -1,8 +1,9 @@
 import { Box, Heading } from '@chakra-ui/react';
 import { useMemo } from 'react';
 import { Handle, Position } from 'reactflow';
-import { IApp } from '@hooks/useGetPipelines';
-import { FlowchartNodeType, getHeight, getWidth } from './utils';
+import { getHeight, getWidth } from '../ProjectWorkflow.helpers';
+import { IApp } from '@/models/App.model';
+import { FlowchartNodeType } from '../ProjectWorkflow.types';
 
 const WIDTH = getWidth(FlowchartNodeType.AppNode);
 

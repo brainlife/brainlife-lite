@@ -1,23 +1,17 @@
 /* eslint-disable no-case-declarations */
 
 import { Edge, Node } from 'reactflow';
-import { IDataType } from '@hooks/useGetDataTypes';
-import { IApp, IPipeline } from '@hooks/useGetPipelines';
 import * as dagre from '@dagrejs/dagre';
-
-export const DATATYPE_NODE_HEIGHT = 40;
-export const DATATYPE_NODE_HEIGHT_HALF = DATATYPE_NODE_HEIGHT / 2;
-export const DATATYPE_NODE_WIDTH = 70;
-export const DATATYPE_NODE_PADDING = 10;
-export const DATATYPE_NODE_PADDING_HALF = DATATYPE_NODE_PADDING / 2;
-
-export const ZOOM_THRESHOLD = 0.9;
-
-export enum FlowchartNodeType {
-    AppNode = 'AppNode',
-    DatatypeOutputNode = 'DatatypeOutputNode',
-    DatatypeInputNode = 'DatatypeInputNode',
-}
+import { IApp, IDataType } from '@/models/App.model';
+import { IProjectPipelineGroup } from '@/models/Pipeline.model';
+import {
+    FlowchartNodeType,
+    DATATYPE_NODE_WIDTH,
+    DATATYPE_NODE_PADDING,
+    DATATYPE_NODE_PADDING_HALF,
+    DATATYPE_NODE_HEIGHT,
+} from '@features/ProjectWorkflowPipeline/ProjectWorkflow.types';
+import { IInstance } from '@/models/Analysis.model';
 
 export const getWidth = (type: FlowchartNodeType) => {
     switch (type) {
@@ -45,7 +39,21 @@ export const getHeight = (type: FlowchartNodeType, data: IApp | IDataType) => {
     }
 };
 
-export const constructAppNodesFromPipeline = (dagreGraph: dagre.graphlib.Graph, pipeline: IPipeline) => {
+export async function constructAppNodesFromPipeline(
+    dagreGraph: dagre.graphlib.Graph,
+    pipelineGroup: IProjectPipelineGroup,
+    instance: IInstance
+) {
+    const nodes: Node<IApp | IDataType>[] = [];
+    const edges: Edge[] = [];
+
+    return {
+        nodes,
+        edges,
+    };
+}
+
+export const constructAppNodesFromPipelineLEGACY = (dagreGraph: dagre.graphlib.Graph, pipeline: IPipeline) => {
     const nodes: Node<IApp | IDataType>[] = [];
     const edges: Edge[] = [];
 

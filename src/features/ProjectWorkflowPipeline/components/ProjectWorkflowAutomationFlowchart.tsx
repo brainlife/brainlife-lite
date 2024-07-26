@@ -1,12 +1,13 @@
+import { IProjectPipelineGroup } from '@/models/Pipeline.model';
 import { Box, Heading } from '@chakra-ui/react';
-import FlowchartAppNode from '@components/Flowchart/FlowchartAppNode';
-import FlowchartCallbacks from '@components/Flowchart/FlowchartCallbacks';
-import FLowchartDatatypeInputNode from '@components/Flowchart/FlowchartDatatypeInputNode';
-import FlowchartDatatypeOutputNode from '@components/Flowchart/FlowchartDatatypeOutputNode';
-import FlowChartSideMenu from '@components/Flowchart/FlowchartSideMenu';
-import { DATATYPE_NODE_WIDTH, FlowchartNodeType, constructAppNodesFromPipeline } from '@components/Flowchart/utils';
+import FlowchartAppNode from '@features/ProjectWorkflowPipeline/components/FlowchartAppNode';
+import FlowchartCallbacks from '@features/ProjectWorkflowPipeline/components/FlowchartCallbacks';
+import FLowchartDatatypeInputNode from '@features/ProjectWorkflowPipeline/components/FlowchartDatatypeInputNode';
+import FlowchartDatatypeOutputNode from '@features/ProjectWorkflowPipeline/components/FlowchartDatatypeOutputNode';
+import FlowChartSideMenu from '@features/ProjectWorkflowPipeline/components/FlowchartSideMenu';
+import { DATATYPE_NODE_WIDTH, FlowchartNodeType } from '@features/ProjectWorkflowPipeline/ProjectWorkflow.types';
 import * as dagre from '@dagrejs/dagre';
-import { IPipeline } from '@hooks/useGetPipelines';
+import '@features/ProjectWorkflowPipeline/components/ProjectWorkflowAutomationFlowchart.styles.css';
 import { useCallback, useEffect, useMemo } from 'react';
 import ReactFlow, {
     Background,
@@ -18,14 +19,17 @@ import ReactFlow, {
     useNodesState,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
-import '@features/ProjectWorkflowPipelines/components/ProjectWorkflowAutomationFlowchart.styles.css';
+import useGetInstancesFromIds from '@features/ProjectWorkflowPipeline/hooks/useGetInstancesFromIds';
+import { constructAppNodesFromPipeline } from '@features/ProjectWorkflowPipeline/ProjectWorkflow.helpers';
 
 const dagreGraph = new dagre.graphlib.Graph({ compound: true });
 dagreGraph.setDefaultEdgeLabel(() => ({}));
 dagreGraph.setGraph({ rankdir: 'LR', ranksep: DATATYPE_NODE_WIDTH + 80, align: 'UL' });
 
-function ProjectWorkflowAutomationFlowchart(props: { pipeline: IPipeline }) {
-    const { pipeline } = props;
+function ProjectWorkflowAutomationFlowchart(props: IProjectPipelineGroup) {
+    const { items = [], name, instanceItems = [] } = props;
+    const { data } = useGetInstancesFromIds(instanceItems.map((x) => x.instanceId || ''));
+
     const [nodes, setNodes, onNodesChange] = useNodesState([]);
     const [edges, setEdges, onEdgesChange] = useEdgesState([]);
     const nodeTypes = useMemo(
@@ -39,14 +43,14 @@ function ProjectWorkflowAutomationFlowchart(props: { pipeline: IPipeline }) {
 
     useEffect(() => {
         // const { nodes, edges } = constructAppNodesFromPipeline(dagreGraph, pipeline);
-        const { nodes, edges } = constructAppNodesFromPipeline(dagreGraph, pipeline);
+        const { nodes, edges } = constructAppNodesFromPipeline(dagreGraph, props, data);
         // const appEdges = constructAppEdgesFromPipeline();
 
         // const { layoutedNodes, layoutedEdges } = getLayoutedElements(dagreGraph, appNodes, appEdges);
 
         setNodes(nodes);
         setEdges(edges);
-    }, [pipeline, setEdges, setNodes]);
+    }, [setEdges, setNodes, data, props]);
 
     const handleZoom = useCallback(
         (isZoomedOut: boolean) => {
@@ -255,12 +259,6 @@ function ProjectWorkflowAutomationFlowchart(props: { pipeline: IPipeline }) {
         [setEdges]
     );
 
-    if (pipeline.apps.length === 0) {
-        return (
-            <div style={{ color: 'orange' }}>No apps! Use the button on the right to add apps to this automation</div>
-        );
-    }
-
     return (
         <div style={{ width: '100%', height: '100%' }}>
             <ReactFlowProvider>
@@ -278,8 +276,13 @@ function ProjectWorkflowAutomationFlowchart(props: { pipeline: IPipeline }) {
                     edges={edges}
                 >
                     <FlowchartCallbacks onZoom={handleZoom} />
+                    {items.length === 0 && (
+                        <div style={{ color: 'orange' }}>
+                            No apps! Use the button on the right to add apps to this automation
+                        </div>
+                    )}
                     <Box textAlign="center">
-                        <Heading size="md">{pipeline.name} [DRAFT]</Heading>
+                        <Heading size="md">{name} [DRAFT]</Heading>
                     </Box>
                     <MiniMap position="bottom-left" pannable />
                     <Background variant={BackgroundVariant.Dots} size={1} />

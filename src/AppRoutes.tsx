@@ -16,10 +16,10 @@ import ProjectsPage from '@features/Projects/ProjectsPage';
 import ProjectWorkflow from '@features/ProjectWorkflow/ProjectWorkflow';
 import ProjectWorkflowDataObjects from '@features/ProjectWorkflowData/components/ProjectWorkflowDataObjects';
 import ProjectWorkflowDataSubjects from '@features/ProjectWorkflowData/components/ProjectWorkflowDataSubjects';
-import ProjectWorkflowPipelines from '@features/ProjectWorkflowPipelines/ProjectWorkflowPipelines';
 import { Navigate, Route, Routes } from 'react-router-dom';
-import CreateProjectPage from './CreateProject/CreateProjectPage';
-import ProjectWorkflowAutomation from './features/ProjectWorkflowPipelines/components/ProjectWorkflowAutomation';
+import CreateProjectPage from '@/CreateProject/CreateProjectPage';
+import ProjectWorkflowPipeline from '@features/ProjectWorkflowPipeline/ProjectWorkflowPipeline';
+import ProjectWorkflowPipelines from '@features/ProjectWorkflowPipelines/ProjectWorkflowPipelines';
 
 function AppRoutes() {
     return (
@@ -65,7 +65,7 @@ function AppRoutes() {
                     <Route
                         key="workflow-pipeline"
                         path="workflow/pipelines/:pipelineId"
-                        element={<ProjectWorkflowAutomation />}
+                        element={<ProjectWorkflowPipeline />}
                     />,
                     <Route key="analysis" path="analysis" element={<ProjectAnalyses />} />,
                     <Route key="publications" path="publications" element={<ProjectPublications />} />,
