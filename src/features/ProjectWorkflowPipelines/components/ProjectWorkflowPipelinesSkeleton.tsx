@@ -14,7 +14,7 @@ function ProjectWorkflowPipelinesSkeleton() {
                 </Heading>
                 <Text color="muted" fontSize="sm">
                     These pipelines are <b>not automatic</b>. You need to manually add apps and data to these pipelines
-                    to get them to process your project data.
+                    to get them to process your project data. These pipelines can be converted into automatic pipelines.
                 </Text>
                 <Text color="muted" fontSize="sm">
                     These pipelines can be converted into automatic pipelines.

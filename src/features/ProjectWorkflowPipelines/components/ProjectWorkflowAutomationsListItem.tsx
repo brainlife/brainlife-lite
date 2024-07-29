@@ -20,7 +20,7 @@ import {
     useToast,
 } from '@chakra-ui/react';
 import BLEditableText from '@components/BLEditable/BLEditableText';
-import useUpdateProjectGroupById from '@hooks/useUpdatePipelineGroupById';
+import useUpdatePipelineGroupById from '@hooks/useUpdatePipelineGroupById';
 import { IProjectPipeline, IProjectPipelineGroup } from '@models/Pipeline.model';
 import { LayoutGrid, TrashIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -37,7 +37,7 @@ function ProjectWorkflowAutomationsListItem({
     const toast = useToast();
     const { projectId } = useParams<{ projectId: string }>();
     const { mutate: deletePipelineGroup, isPending: deleteIsPending } = useDeletePipelineGroup(projectId);
-    const { mutate: updatePipelineGroup, isPending: updateIsPending } = useUpdateProjectGroupById();
+    const { mutate: updatePipelineGroup, isPending: updateIsPending } = useUpdatePipelineGroupById();
     const [confirmationIsOpen, setConfirmationIsOpen] = useState(false);
     const [newName, setNewName] = useState('');
 

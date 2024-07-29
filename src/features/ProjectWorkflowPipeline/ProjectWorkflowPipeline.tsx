@@ -1,27 +1,23 @@
-import useGetPipelinesByProjectId from '@hooks/useGetPipelinesByProjectId';
 import useGetProjectById from '@/hooks/useGetProjectById';
 import { AddIcon } from '@chakra-ui/icons';
 import { Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, Button, Skeleton, Text } from '@chakra-ui/react';
 import ProjectWorkflowAutomationFlowchart from '@features/ProjectWorkflowPipeline/components/ProjectWorkflowAutomationFlowchart';
 import { ArrowUpSquare, LayoutList } from 'lucide-react';
-import { Link, useParams } from 'react-router-dom';
 import { useMemo } from 'react';
+import { Link, useParams } from 'react-router-dom';
 
 function ProjectWorkflowPipeline() {
     const { pipelineId, projectId } = useParams<{ pipelineId: string; projectId: string }>();
     const { data: project, isLoading: getProjectIsLoading, isError: getProjectIsError } = useGetProjectById(projectId);
-    const {
-        data: pipeline,
-        isLoading: getPipelineIsLoading,
-        isError: getPipelineIsError,
-    } = useGetPipelinesByProjectId(projectId);
+
+    const pipeline = project?.pipelines;
 
     const pipelineGroup = useMemo(() => {
         if (!pipelineId) return;
         return (pipeline?.items || []).find((pipeline) => pipeline.id === pipelineId);
     }, [pipeline?.items, pipelineId]);
 
-    if (getProjectIsError || getPipelineIsError) {
+    if (getProjectIsError) {
         return (
             <Box>
                 <Text color="error">There was an error</Text>
@@ -29,7 +25,7 @@ function ProjectWorkflowPipeline() {
         );
     }
 
-    if (getProjectIsLoading || getPipelineIsLoading) {
+    if (getProjectIsLoading) {
         return <Skeleton height="calc(100vh - 56px)" />;
     }
 

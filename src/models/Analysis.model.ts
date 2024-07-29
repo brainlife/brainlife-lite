@@ -1,8 +1,33 @@
 import { IApp } from './App.model';
 
+export interface ITaskInputOutput {
+    dataset_id?: string;
+    datatype?: string;
+    datatype_tags?: string[];
+    id?: string;
+    keys?: string[];
+    meta?: {
+        [key: string]: string | number | number[] | string[];
+    };
+    project?: string;
+    subdir?: string;
+    tags?: string[];
+    task_id?: string;
+}
+
 export interface ITask {
     commit_id?: string;
     config?: {
+        datasets?: {
+            id?: string;
+            outdir?: string;
+            project?: string;
+            storage?: string;
+            storage_config?: { [key: string]: string };
+        }[];
+        _inputs: ITaskInputOutput[];
+        _outputs: ITaskInputOutput[];
+        _tid?: number;
         app?: string;
         container?: string;
         notebook?: string;

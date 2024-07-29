@@ -1,8 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import useGetPipelinesByProjectId from '@hooks/useGetPipelinesByProjectId';
 import { AxiosError, AxiosResponse } from 'axios';
 import { IProjectPipeline } from '@models/Pipeline.model';
 import axiosInstance from '@/axios.config';
+import useGetProjectById from './useGetProjectById';
+import { IProject } from '@/models/Project.model';
+import { removeUnwantedFields } from './useUpdatePipelineGroupById';
 
 export enum PIPELINE_ERRORS {
     NOT_EMPTY = 'pipeline group is not empty',
@@ -10,28 +12,20 @@ export enum PIPELINE_ERRORS {
 
 function useDeletePipelineGroup(projectId: string | undefined) {
     const queryClient = useQueryClient();
-    const { data, isLoading, isError } = useGetPipelinesByProjectId(projectId);
+    const { data, isLoading, isError } = useGetProjectById(projectId);
     return useMutation<AxiosResponse<{ status: string }>, AxiosError, string, undefined>({
         mutationFn: (pipelineGroupId: string) => {
-            if (!data || !data.items || isLoading || isError) throw new Error('no pipeline');
-            const thisPipelineGroup = data.items!.find((item) => item.id === pipelineGroupId);
+            if (!data?.pipelines?.items || isLoading || isError) throw new Error('no pipeline');
+            const thisPipelineGroup = data.pipelines.items.find((item) => item.id === pipelineGroupId);
             if (!thisPipelineGroup) throw new Error('no pipeline group found');
             if (thisPipelineGroup.items!.length > 0) throw new Error(PIPELINE_ERRORS.NOT_EMPTY);
 
             const updatedPipeline: IProjectPipeline = {
-                ...data,
-                items: [...data.items!.filter((pipelineGroup) => pipelineGroup.id !== pipelineGroupId)],
+                ...data.pipelines,
+                items: [...data.pipelines.items.filter((pipelineGroup) => pipelineGroup.id !== pipelineGroupId)],
             };
 
-            // remove rule property, otherwise it will be saved in the DB.
-            // we want rule to always be dynamically queried and added so that it is always up to date
-            updatedPipeline.items!.forEach((pipelineGroup) => {
-                pipelineGroup.items!.forEach((rule) => {
-                    if (rule.rule) {
-                        delete rule.rule;
-                    }
-                });
-            });
+            removeUnwantedFields(updatedPipeline);
 
             return axiosInstance.put(
                 `${import.meta.env.VITE_WAREHOUSE_API_URL}rule/order/${projectId}`,
@@ -39,9 +33,28 @@ function useDeletePipelineGroup(projectId: string | undefined) {
             );
         },
         onSuccess: (res) => {
-            // this is what was the dat body that sent to the server
+            // this is the data body that was sent to the server during the update request.
+            // if this is successful, then it's safe to update our data with that request
             const updatedPipeline = JSON.parse(res.config.data as string) as IProjectPipeline;
-            queryClient.setQueryData(['rules', projectId], updatedPipeline);
+
+            const projectInCache = queryClient.getQueryData(['project', projectId]) as AxiosResponse<{
+                count: number;
+                projects: IProject[];
+            }>;
+            if (!projectInCache) return;
+            const updatedProject: AxiosResponse<{ count: number; projects: IProject[] }> = {
+                ...projectInCache,
+                data: {
+                    count: 1,
+                    projects: [
+                        {
+                            ...projectInCache.data.projects[0],
+                            pipelines: updatedPipeline,
+                        },
+                    ],
+                },
+            };
+            queryClient.setQueryData(['project', projectId], updatedProject);
         },
     });
 }

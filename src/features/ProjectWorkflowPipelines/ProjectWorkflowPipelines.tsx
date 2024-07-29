@@ -75,10 +75,7 @@ function ProjectWorkflowPipelines() {
                 </Heading>
                 <Text color="muted" fontSize="sm">
                     These pipelines are <b>not automatic</b>. You need to manually add apps and data to these pipelines
-                    to get them to process your project data.
-                </Text>
-                <Text color="muted" fontSize="sm">
-                    These pipelines can be converted into automatic pipelines.
+                    to get them to process your project data. These pipelines can be converted into automatic pipelines.
                 </Text>
             </Box>
             <Box>
@@ -89,8 +86,8 @@ function ProjectWorkflowPipelines() {
                     Automatic Pipelines
                 </Heading>
                 <Text color="muted" fontSize="sm">
-                    These pipelines are <b>automatic</b>. When they are set to <b>active</b>, they will automatically
-                    continue to process project data until there is nothing left to process.
+                    These pipelines are <b>automatic</b>. They will automatically continue to process project data until
+                    there is nothing left to process when active.
                 </Text>
             </Box>
             <ProjectWorkflowAutomationsListAutomatic />

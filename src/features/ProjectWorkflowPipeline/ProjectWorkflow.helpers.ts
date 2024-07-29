@@ -10,8 +10,10 @@ import {
     DATATYPE_NODE_PADDING,
     DATATYPE_NODE_PADDING_HALF,
     DATATYPE_NODE_HEIGHT,
+    ENodeType,
+    EDefaultBrainlifeServices,
 } from '@features/ProjectWorkflowPipeline/ProjectWorkflow.types';
-import { IInstance } from '@/models/Analysis.model';
+import { IInstance, ITask } from '@/models/Analysis.model';
 
 export const getWidth = (type: FlowchartNodeType) => {
     switch (type) {
@@ -39,12 +41,57 @@ export const getHeight = (type: FlowchartNodeType, data: IApp | IDataType) => {
     }
 };
 
-export async function constructAppNodesFromPipeline(
+export function constructAppNodesFromPipeline(
     dagreGraph: dagre.graphlib.Graph,
     pipelineGroup: IProjectPipelineGroup,
-    instance: IInstance
+    instanceTasksList: { instance: IInstance; tasks: ITask[] }[]
 ) {
-    const nodes: Node<IApp | IDataType>[] = [];
+    const nodes: Node<{
+        nodeType: ENodeType;
+        id: string; // either the App ID or the Datatype ID
+    }>[] = [];
+    const nodeIdsSet = new Set<string>();
+
+    instanceTasksList.forEach(({ instance, tasks }) => {
+        tasks.forEach((task) => {
+            if (task.service === EDefaultBrainlifeServices.APPSTAGE) return;
+            const appId = task?.config?._app;
+            if (!appId || typeof appId !== 'string') return;
+            if (nodeIdsSet.has(appId)) return;
+            nodes.push({
+                id: appId,
+                type: FlowchartNodeType.AppNode,
+                data: {
+                    nodeType: ENodeType.APP,
+                    id: appId,
+                },
+                position: { x: 0, y: 0 },
+                width: DATATYPE_NODE_WIDTH * 2,
+                height: DATATYPE_NODE_HEIGHT * 5,
+            });
+            nodeIdsSet.add(appId);
+            (task.config?._outputs || []).forEach((output) => {
+                const datatypeId = output.dataset_id;
+                if (!datatypeId || typeof datatypeId !== 'string') return;
+                if (nodeIdsSet.has(datatypeId)) return;
+                nodes.push({
+                    id: datatypeId,
+                    type: FlowchartNodeType.DatatypeInputNode,
+                    data: {
+                        nodeType: ENodeType.APP,
+                        id: datatypeId,
+                    },
+                    position: { x: 0, y: 0 },
+                    width: DATATYPE_NODE_WIDTH,
+                    height: DATATYPE_NODE_HEIGHT * 5,
+                });
+            });
+        });
+    });
+
+    // TODO: generate edges between nodes
+    console.log({ nodes });
+
     const edges: Edge[] = [];
 
     return {

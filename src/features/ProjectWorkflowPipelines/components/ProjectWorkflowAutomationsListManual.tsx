@@ -1,19 +1,20 @@
-import useGetPipelinesByProjectId from '@hooks/useGetPipelinesByProjectId';
-import { Box, Skeleton } from '@chakra-ui/react';
-import { useParams } from 'react-router-dom';
-import { useMemo } from 'react';
+import useGetProjectById from '@/hooks/useGetProjectById';
+import { Box, Skeleton, Text } from '@chakra-ui/react';
 import ProjectWorkflowAutomationsListItem from '@features/ProjectWorkflowPipelines/components/ProjectWorkflowAutomationsListItem';
+import { IProjectPipeline } from '@models/Pipeline.model';
+import { useMemo } from 'react';
+import { useParams } from 'react-router-dom';
 
 function ProjectWorkflowAutomationsListManual() {
     const { projectId } = useParams<{ projectId: string }>();
-    const { data, isLoading } = useGetPipelinesByProjectId(projectId);
+    const { data, isLoading } = useGetProjectById(projectId);
 
     const manualPipelines = useMemo(() => {
-        if (!data?.items) return [];
-        return data.items.filter((group) => group.isDraft);
-    }, [data?.items]);
+        if (!data?.pipelines?.items) return [];
+        return data?.pipelines?.items.filter((group) => group.isDraft);
+    }, [data?.pipelines?.items]);
 
-    if (!data || isLoading) {
+    if (isLoading) {
         return (
             <Box>
                 <Skeleton mb="4" h="80px" />
@@ -25,8 +26,17 @@ function ProjectWorkflowAutomationsListManual() {
 
     return (
         <Box>
+            {manualPipelines.length === 0 && (
+                <Text color="warning" my="4" fontSize="sm">
+                    You have no playground pipelines. Click the button on the top right to get started.
+                </Text>
+            )}
             {manualPipelines.map((group) => (
-                <ProjectWorkflowAutomationsListItem key={group.id} pipeline={data} pipelineGroup={group} />
+                <ProjectWorkflowAutomationsListItem
+                    key={group.id}
+                    pipeline={data?.pipelines as IProjectPipeline}
+                    pipelineGroup={group}
+                />
             ))}
         </Box>
     );

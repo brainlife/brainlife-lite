@@ -1,26 +1,25 @@
 import { IProjectPipelineGroup } from '@/models/Pipeline.model';
-import { Box, Heading } from '@chakra-ui/react';
+import { Box, Heading, Skeleton, Text } from '@chakra-ui/react';
+import * as dagre from '@dagrejs/dagre';
 import FlowchartAppNode from '@features/ProjectWorkflowPipeline/components/FlowchartAppNode';
 import FlowchartCallbacks from '@features/ProjectWorkflowPipeline/components/FlowchartCallbacks';
 import FLowchartDatatypeInputNode from '@features/ProjectWorkflowPipeline/components/FlowchartDatatypeInputNode';
 import FlowchartDatatypeOutputNode from '@features/ProjectWorkflowPipeline/components/FlowchartDatatypeOutputNode';
 import FlowChartSideMenu from '@features/ProjectWorkflowPipeline/components/FlowchartSideMenu';
-import { DATATYPE_NODE_WIDTH, FlowchartNodeType } from '@features/ProjectWorkflowPipeline/ProjectWorkflow.types';
-import * as dagre from '@dagrejs/dagre';
 import '@features/ProjectWorkflowPipeline/components/ProjectWorkflowAutomationFlowchart.styles.css';
-import { useCallback, useEffect, useMemo } from 'react';
-import ReactFlow, {
-    Background,
-    BackgroundVariant,
-    Edge,
-    MiniMap,
-    ReactFlowProvider,
-    useEdgesState,
-    useNodesState,
-} from 'reactflow';
-import 'reactflow/dist/style.css';
 import useGetInstancesFromIds from '@features/ProjectWorkflowPipeline/hooks/useGetInstancesFromIds';
 import { constructAppNodesFromPipeline } from '@features/ProjectWorkflowPipeline/ProjectWorkflow.helpers';
+import { DATATYPE_NODE_WIDTH, FlowchartNodeType } from '@features/ProjectWorkflowPipeline/ProjectWorkflow.types';
+import {
+    useGetEdges,
+    useGetNodes,
+    useSetEdges,
+    useSetNodes,
+    useSetTaskInstanceObjs,
+} from '@features/ProjectWorkflowPipeline/store/Pipeline.store';
+import { useCallback, useEffect, useMemo } from 'react';
+import ReactFlow, { Background, BackgroundVariant, Edge, MiniMap, ReactFlowProvider } from 'reactflow';
+import 'reactflow/dist/style.css';
 
 const dagreGraph = new dagre.graphlib.Graph({ compound: true });
 dagreGraph.setDefaultEdgeLabel(() => ({}));
@@ -28,10 +27,13 @@ dagreGraph.setGraph({ rankdir: 'LR', ranksep: DATATYPE_NODE_WIDTH + 80, align: '
 
 function ProjectWorkflowAutomationFlowchart(props: IProjectPipelineGroup) {
     const { items = [], name, instanceItems = [] } = props;
-    const { data } = useGetInstancesFromIds(instanceItems.map((x) => x.instanceId || ''));
+    const { data, isLoading, isError } = useGetInstancesFromIds(instanceItems.map((x) => x.instanceId || ''));
+    const setNodes = useSetNodes();
+    const setEdges = useSetEdges();
+    const nodes = useGetNodes();
+    const edges = useGetEdges();
 
-    const [nodes, setNodes, onNodesChange] = useNodesState([]);
-    const [edges, setEdges, onEdgesChange] = useEdgesState([]);
+    const setTaskInstanceObjs = useSetTaskInstanceObjs();
     const nodeTypes = useMemo(
         () => ({
             [FlowchartNodeType.AppNode]: FlowchartAppNode,
@@ -42,14 +44,19 @@ function ProjectWorkflowAutomationFlowchart(props: IProjectPipelineGroup) {
     );
 
     useEffect(() => {
+        if (!data) return;
+        setTaskInstanceObjs(data || []);
+    }, [data, setTaskInstanceObjs]);
+
+    useEffect(() => {
+        if (!data) return;
         // const { nodes, edges } = constructAppNodesFromPipeline(dagreGraph, pipeline);
         const { nodes, edges } = constructAppNodesFromPipeline(dagreGraph, props, data);
         // const appEdges = constructAppEdgesFromPipeline();
-
-        // const { layoutedNodes, layoutedEdges } = getLayoutedElements(dagreGraph, appNodes, appEdges);
-
         setNodes(nodes);
         setEdges(edges);
+
+        // const { layoutedNodes, layoutedEdges } = getLayoutedElements(dagreGraph, appNodes, appEdges);
     }, [setEdges, setNodes, data, props]);
 
     const handleZoom = useCallback(
@@ -259,12 +266,20 @@ function ProjectWorkflowAutomationFlowchart(props: IProjectPipelineGroup) {
         [setEdges]
     );
 
+    if (isLoading) {
+        return <Skeleton height="calc(100vh - 56px)" />;
+    }
+
+    if (isError) {
+        return <Text color="error">There was an error</Text>;
+    }
+
     return (
         <div style={{ width: '100%', height: '100%' }}>
             <ReactFlowProvider>
                 <ReactFlow
-                    onNodesChange={onNodesChange}
-                    onEdgesChange={onEdgesChange}
+                    // onNodesChange={onNodesChange}
+                    // onEdgesChange={onEdgesChange}
                     nodesDraggable={false}
                     selectionOnDrag={false}
                     className="react-flow-nodes"
@@ -276,13 +291,13 @@ function ProjectWorkflowAutomationFlowchart(props: IProjectPipelineGroup) {
                     edges={edges}
                 >
                     <FlowchartCallbacks onZoom={handleZoom} />
-                    {items.length === 0 && (
-                        <div style={{ color: 'orange' }}>
-                            No apps! Use the button on the right to add apps to this automation
-                        </div>
-                    )}
-                    <Box textAlign="center">
+                    <Box>
                         <Heading size="md">{name} [DRAFT]</Heading>
+                        {items.length === 0 && (
+                            <Text color="warning">
+                                No apps! Use the button on the right to add apps to this automation
+                            </Text>
+                        )}
                     </Box>
                     <MiniMap position="bottom-left" pannable />
                     <Background variant={BackgroundVariant.Dots} size={1} />

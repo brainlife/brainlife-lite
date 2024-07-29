@@ -1,10 +1,11 @@
 import axiosInstance from '@/axios.config';
 import { IProjectPipeline, IProjectPipelineGroup } from '@/models/Pipeline.model';
+import { IProject } from '@/models/Project.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError, AxiosResponse } from 'axios';
 import { v4 as uuid } from 'uuid';
 
-function removeUnwantedFields(pipelineGroup: IProjectPipelineGroup) {
+export function removeUnwantedFields(pipelineGroup: IProjectPipelineGroup) {
     (pipelineGroup.items || []).forEach((item) => {
         if (item.rule) {
             delete item.rule;
@@ -41,7 +42,7 @@ function updatePipelineWithNewPipelineGroup(pipeline: IProjectPipeline, pipeline
     return updatedPipeline;
 }
 
-function useUpdateProjectGroupById() {
+function useUpdatePipelineGroupById() {
     const queryClient = useQueryClient();
     return useMutation<
         AxiosResponse<{ status: string }>,
@@ -73,16 +74,31 @@ function useUpdateProjectGroupById() {
                 throw new Error('error updating pipeline');
             }
         },
-        onSuccess: (_res, { projectId, pipelineGroup, pipeline }) => {
-            const projectQueryData = queryClient.getQueryData(['rules', projectId]) as IProjectPipeline;
+        onSuccess: (res, { projectId }) => {
+            // this is the data body that was sent to the server during the update request.
+            // if this is successful, then it's safe to update our data with that request
+            const updatedPipeline = JSON.parse(res.config.data as string) as IProjectPipeline;
 
-            if (!projectQueryData || !projectQueryData.items) return;
-
-            const updatedPipeline = updatePipelineWithNewPipelineGroup(pipeline, pipelineGroup);
-
-            queryClient.setQueryData(['rules', projectId], updatedPipeline);
+            const projectInCache = queryClient.getQueryData(['project', projectId]) as AxiosResponse<{
+                count: number;
+                projects: IProject[];
+            }>;
+            if (!projectInCache) return;
+            const updatedProject: AxiosResponse<{ count: number; projects: IProject[] }> = {
+                ...projectInCache,
+                data: {
+                    count: 1,
+                    projects: [
+                        {
+                            ...projectInCache.data.projects[0],
+                            pipelines: updatedPipeline,
+                        },
+                    ],
+                },
+            };
+            queryClient.setQueryData(['project', projectId], updatedProject);
         },
     });
 }
 
-export default useUpdateProjectGroupById;
+export default useUpdatePipelineGroupById;
