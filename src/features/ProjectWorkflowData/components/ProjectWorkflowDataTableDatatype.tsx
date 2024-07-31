@@ -3,15 +3,18 @@ import { Box, Heading, IconButton } from '@chakra-ui/react';
 import Datatype from '@components/Datatype';
 import { CellContext, HeaderContext } from '@tanstack/react-table';
 import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react';
+import { formatDatatypeToShortName } from '@features/ProjectWorkflowData/ProjectWorkflowData.helpers';
 
 export function ProjectWorkflowDataTableDatypeCell({ column, row, getValue }: CellContext<IDataset, unknown>) {
     const value = getValue<string>();
 
     if (!value) return null;
-    const datatype = row.original?.datatype;
-    const datatypeTags = (datatype?.datatype_tags ?? []).map((datatypeTag) =>
-        typeof datatypeTag === 'object' ? datatypeTag.datatype_tag : datatypeTag
-    );
+
+    const shortName = formatDatatypeToShortName(value);
+
+    const datatype = row.original;
+    const hasGroupAnalysis = datatype.datatype?.groupAnalysis ?? false;
+    const datatypeTags = datatype?.datatype_tags ?? [];
 
     if (row.getIsExpanded() && column.getIsGrouped() && row.depth === 1) {
         return '';
@@ -20,8 +23,8 @@ export function ProjectWorkflowDataTableDatypeCell({ column, row, getValue }: Ce
             <Box>
                 <Datatype
                     noOfLines={3}
-                    name={value}
-                    supportsJupyterNotebook={datatype?.groupAnalysis || false}
+                    name={shortName}
+                    supportsJupyterNotebook={hasGroupAnalysis}
                     datatypeTags={datatypeTags}
                 />
             </Box>

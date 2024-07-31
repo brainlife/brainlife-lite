@@ -13,17 +13,39 @@ function FlowchartDatatypeNodeDatatypeTags({
     )[];
 }) {
     return (
-        <Box>
-            {datatypeTags.map((tag, index) => {
+        <Box overflowX="hidden" overflowY="auto" lineHeight="0.4">
+            {datatypeTags.map((tag) => {
                 if (typeof tag === 'string') {
                     return (
-                        <Badge fontSize="10" color="gray" m="2px" key={index}>
+                        <Badge
+                            fontSize="6px"
+                            size="xs"
+                            color="gray"
+                            m="1px"
+                            lineHeight="normal"
+                            colorScheme="primary"
+                            key={tag}
+                            px="2px"
+                            whiteSpace="break-spaces"
+                            display="inline"
+                        >
                             {tag}
                         </Badge>
                     );
                 } else {
                     return (
-                        <Badge fontSize="12" color="gray" m="2px" key={tag._id}>
+                        <Badge
+                            fontSize="6px"
+                            size="xs"
+                            color="gray"
+                            m="1px"
+                            lineHeight="normal"
+                            colorScheme="primary"
+                            key={tag._id}
+                            p="2px"
+                            whiteSpace="break-spaces"
+                            display="inline"
+                        >
                             {tag.datatype_tag}
                         </Badge>
                     );

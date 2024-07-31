@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useStore } from 'reactflow';
+import { Edge, Node, useStore } from 'reactflow';
 import { ZOOM_THRESHOLD } from '../ProjectWorkflow.types';
 
 /**

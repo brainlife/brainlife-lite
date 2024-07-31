@@ -1,10 +1,10 @@
 export interface IDataType {
-    _id: string;
-    name: string;
+    _id?: string;
+    name?: string;
     desc?: string;
     files?: {
-        _id: string;
-        id: string;
+        _id?: string;
+        id?: string;
         filename?: string;
         required: boolean;
         ext?: string;
@@ -53,17 +53,6 @@ export interface IDataType {
         type: string;
         required: boolean;
     }[];
-}
-
-export interface IInputOutput {
-    id: string;
-    desc: string;
-    datatype: IDataType;
-    datatype_tags: string[];
-    optional: false;
-    multi: false;
-    advanced: false;
-    _id: '5dc1c2e57f55b8d0b9bd3023';
 }
 
 export interface IApp {

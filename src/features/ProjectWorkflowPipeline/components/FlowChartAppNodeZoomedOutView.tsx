@@ -1,22 +1,17 @@
 import { Box, Heading } from '@chakra-ui/react';
-import { useMemo } from 'react';
 import { Handle, Position } from 'reactflow';
-import { getHeight, getWidth } from '../ProjectWorkflow.helpers';
+import { getWidth } from '../ProjectWorkflow.helpers';
 import { IApp } from '@/models/App.model';
 import { FlowchartNodeType } from '../ProjectWorkflow.types';
 
 const WIDTH = getWidth(FlowchartNodeType.AppNode);
 
 function FlowchartAppNodeZoomedOutView(props: IApp) {
-    const { name, stats, avatar, _id } = props;
-
-    const height = useMemo(() => {
-        return getHeight(FlowchartNodeType.AppNode, props);
-    }, [props]);
+    const { name, _id } = props;
 
     return (
         <>
-            <Heading width="180px" textAlign="center" size="lg" marginBottom="10px">
+            <Heading width="180px" textAlign="center" size="xl" marginBottom="10px" color="primary.900">
                 {name}
             </Heading>
             <Box display="flex" alignItems="center" justifyContent="center">
@@ -29,13 +24,11 @@ function FlowchartAppNodeZoomedOutView(props: IApp) {
                 <Box display="flex" flexDirection="column">
                     <Box
                         className="flowchart-node"
-                        backgroundColor="primary.200"
-                        border="6px solid"
-                        borderColor="primary"
+                        backgroundColor="primary"
                         style={{
-                            height: WIDTH / 1.2,
-                            width: WIDTH / 1.2,
-                            borderRadius: '20%',
+                            height: WIDTH / 3,
+                            width: WIDTH / 3,
+                            borderRadius: '50%',
                         }}
                     ></Box>
                 </Box>

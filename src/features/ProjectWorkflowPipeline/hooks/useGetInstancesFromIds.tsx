@@ -1,5 +1,5 @@
 import axiosInstance from '@/axios.config';
-import { IInstance, ITask } from '@models/Analysis.model';
+import { IInstance, ITask } from '@models/Instance.model';
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 

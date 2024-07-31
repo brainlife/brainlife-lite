@@ -54,12 +54,6 @@ function MyProjects() {
         };
     }, [guestOfProjects, memberOfProjects, ownedProjects, searchTerm]);
 
-    console.log({
-        data: JSON.stringify(data),
-        isLoading,
-        isError,
-    });
-
     if (isLoading) {
         return (
             <>

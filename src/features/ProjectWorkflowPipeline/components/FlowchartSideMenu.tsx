@@ -11,7 +11,6 @@ function FlowChartSideMenu() {
 
     useOnSelectionChange({
         onChange: ({ nodes, edges }) => {
-            console.log({ nodes, edges });
             if (nodes.length > 0) {
                 setSelectedNode(nodes[0]);
                 setMenuOpen(true);

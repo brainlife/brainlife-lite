@@ -1,50 +1,81 @@
-import { Box, Text } from '@chakra-ui/react';
-import { stringToColor } from '@components/Datatype';
-import { IDataType } from '@models/App.model';
-import { useMemo } from 'react';
-import { useStore } from 'reactflow';
+import { Box, Skeleton, Text } from '@chakra-ui/react';
 import {
     DATATYPE_NODE_HEIGHT,
-    DATATYPE_NODE_PADDING_HALF,
     DATATYPE_NODE_WIDTH,
-    ZOOM_THRESHOLD,
-} from '@features/ProjectWorkflowPipeline/ProjectWorkflow.types';
-import FlowchartDatatypeNodeDatatypeTags from '@features/ProjectWorkflowPipeline/components/FlowchartDatatypeNodeDatatypeTags';
+    DATATYPE_NODE_PADDING,
+    INodeDatatypeData,
+} from '../ProjectWorkflow.types';
+import FlowchartDatatypeNodeDatatypeTags from './FlowchartDatatypeNodeDatatypeTags';
+import useGetDataTypeById from '@/hooks/useGetDataTypeById';
+import { AlertCircle } from 'lucide-react';
+import { legacyBrainlifeStringToColor } from '@/components/Datatype';
+import { useMemo } from 'react';
+import './FlowchartNode.styles.css';
+import { NodeProps } from 'reactflow';
+import { formatDatatypeToShortName } from '@/features/ProjectWorkflowData/ProjectWorkflowData.helpers';
 
-function FlowchartDatatype(props: IDataType & { styleProps?: React.CSSProperties }) {
-    const { styleProps = {}, ...datatype } = props;
-    const showZoomedOutView = useStore((s) => s.transform[2] < ZOOM_THRESHOLD);
+function FlowchartDatatype(props: NodeProps<INodeDatatypeData>) {
+    const { data: datatype, isLoading, isError } = useGetDataTypeById(props.data.datatypeId);
 
     const computedColor = useMemo(() => {
-        return stringToColor(datatype.name);
-    }, [datatype.name]);
+        return legacyBrainlifeStringToColor(datatype?.name || '');
+    }, [datatype?.name]);
+
+    const datatypeName = useMemo(() => {
+        return formatDatatypeToShortName(datatype?.name || '');
+    }, [datatype?.name]);
+
+    // const showZoomedOutView = useStore((s) => s.transform[2] < ZOOM_THRESHOLD);
+
+    if (datatype === undefined || isLoading) {
+        return (
+            <Skeleton
+                height={`${DATATYPE_NODE_HEIGHT}px`}
+                width={`${DATATYPE_NODE_WIDTH}px`}
+                padding={`${DATATYPE_NODE_PADDING / 2}px`}
+                className="datatype-node-container"
+            />
+        );
+    }
+
+    if (datatype === null || isError) {
+        return (
+            <Box
+                height={`${DATATYPE_NODE_HEIGHT}px`}
+                width={`${DATATYPE_NODE_WIDTH}px`}
+                padding={`${DATATYPE_NODE_PADDING / 2}px`}
+                display="flex"
+                flexDirection="column"
+                alignItems="center"
+                justifyContent="center"
+                className="datatype-node-container"
+                bgColor="error"
+            >
+                <Box>
+                    <AlertCircle size="14" color="white" />
+                </Box>
+                <Text fontSize="8px" textAlign="center" color="white">
+                    There was an error getting the datatype.
+                </Text>
+            </Box>
+        );
+    }
 
     return (
-        <>
-            <Box
-                style={{
-                    height: DATATYPE_NODE_HEIGHT,
-                    width: DATATYPE_NODE_WIDTH,
-                    padding: DATATYPE_NODE_PADDING_HALF,
-                    borderTop: '6px solid',
-                    borderColor: stringToColor(datatype.name),
-                    ...styleProps,
-                }}
-                className="datatype-node-container"
-            >
-                <Text noOfLines={2} fontSize={showZoomedOutView ? 'lg' : '8px'}>
-                    {datatype.name}
-                </Text>
-                <Box
-                    display={showZoomedOutView ? 'none' : 'block'}
-                    overflowY="auto"
-                    style={{ height: `${DATATYPE_NODE_HEIGHT - 40}px` }}
-                    color={computedColor}
-                >
-                    <FlowchartDatatypeNodeDatatypeTags datatypeTags={datatype.datatype_tags || []} />
-                </Box>
+        <Box
+            height={`${DATATYPE_NODE_HEIGHT}px`}
+            width={`${DATATYPE_NODE_WIDTH}px`}
+            padding={`${DATATYPE_NODE_PADDING / 2}px`}
+            className="datatype-node-container"
+            bgColor="gray.100"
+        >
+            <Text fontSize="8px" noOfLines={2} color={computedColor}>
+                {datatypeName || ''}
+            </Text>
+            <Box overflowY="auto" height={`${DATATYPE_NODE_HEIGHT - 20}px`}>
+                <FlowchartDatatypeNodeDatatypeTags datatypeTags={props.data.datatypeTags || []} />
             </Box>
-        </>
+        </Box>
     );
 }
 

@@ -1,10 +1,10 @@
 import { IApp } from './App.model';
 
-export interface ITaskInputOutput {
+export interface ITaskInput {
     dataset_id?: string;
     datatype?: string;
     datatype_tags?: string[];
-    id?: string;
+    id?: string; // this is not guaranteed to be unique. It is a descriptor of the datatype (i.e. dwi, fmap, etc)
     keys?: string[];
     meta?: {
         [key: string]: string | number | number[] | string[];
@@ -13,6 +13,22 @@ export interface ITaskInputOutput {
     subdir?: string;
     tags?: string[];
     task_id?: string;
+    create_date?: string;
+    prov?: any;
+    _id?: string;
+}
+
+export interface ITaskOutput {
+    dataset_id?: string;
+    datatype?: string;
+    datatype_tags?: string[];
+    id?: string;
+    meta?: {
+        [key: string]: string | number | number[] | string[];
+    };
+    project?: string;
+    subdir?: string;
+    tags?: string[];
 }
 
 export interface ITask {
@@ -25,8 +41,8 @@ export interface ITask {
             storage?: string;
             storage_config?: { [key: string]: string };
         }[];
-        _inputs: ITaskInputOutput[];
-        _outputs: ITaskInputOutput[];
+        _inputs?: ITaskInput[];
+        _outputs?: ITaskOutput[];
         _tid?: number;
         app?: string;
         container?: string;

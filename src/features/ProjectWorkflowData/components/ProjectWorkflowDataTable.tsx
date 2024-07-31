@@ -145,7 +145,6 @@ function ProjectWorkflowDataTable({
         onColumnFiltersChange: setColumnFilters,
         groupedColumnMode: false,
         enableSubRowSelection: true,
-        debugTable: true,
         state: {
             pagination: pagination,
             columnFilters: columnFilters,

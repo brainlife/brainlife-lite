@@ -1,4 +1,6 @@
 import { IDataType } from './App.model';
+import { ITask } from './Instance.model';
+import { IProject } from './Project.model';
 
 export interface IDataset {
     archive_task_id?: string;
@@ -7,18 +9,24 @@ export interface IDataset {
     datatype_tags?: string[];
     desc?: string;
     download_count?: number;
-    meta?: { subject?: string };
-    project?: string;
+    meta?: { subject?: string; run?: string };
+    project?: string | IProject;
     prov?: {
-        task?: {
-            name?: string;
-        };
+        instance_id?: string;
+        output_id?: string;
+        task?: ITask;
+        task_id?: string;
     };
+    publications?: string[];
     removed?: boolean;
     size?: number;
     status?: string;
     storage?: string;
+    storage_config?: { [key: string]: string };
     tags?: string[];
+    update_date?: string;
+    user_id?: string;
+    __v?: number;
     _canedit?: boolean;
     _id?: string;
 }

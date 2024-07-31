@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { IInstance } from './Analysis.model';
+import { IInstance } from './Instance.model';
 import { IApp } from './App.model';
 
 export interface IProjectPipelineGroup {
