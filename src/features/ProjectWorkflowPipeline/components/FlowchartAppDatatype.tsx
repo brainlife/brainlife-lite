@@ -72,8 +72,6 @@ function FlowchartAppDatatype({
         >
             <Heading fontSize="8px" color={computedColor}>
                 {shortName}
-                <br />
-                {data?._id}
             </Heading>
             <Box overflowY="auto" height={`${DATATYPE_NODE_HEIGHT - 20}px`}>
                 <FlowchartDatatypeNodeDatatypeTags datatypeTags={datatypeTags || []} />

@@ -1,4 +1,4 @@
-import { Box, chakra, FormControl } from '@chakra-ui/react';
+import { Box, FormControl } from '@chakra-ui/react';
 import {
     ActionMeta,
     ChakraStylesConfig,
@@ -55,6 +55,9 @@ function Autocomplete<T>({
         <Box>
             <FormControl>
                 <Select
+                    styles={{
+                        menuPortal: (base) => ({ ...base, zIndex: 9999 }),
+                    }}
                     chakraStyles={chakraStyles}
                     isMulti
                     isInvalid={isInvalid}

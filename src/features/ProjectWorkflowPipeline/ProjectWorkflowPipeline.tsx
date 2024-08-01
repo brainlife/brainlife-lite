@@ -2,20 +2,32 @@ import useGetProjectById from '@/hooks/useGetProjectById';
 import { AddIcon } from '@chakra-ui/icons';
 import { Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, Button, Skeleton, Text } from '@chakra-ui/react';
 import ProjectWorkflowAutomationFlowchart from '@features/ProjectWorkflowPipeline/components/ProjectWorkflowAutomationFlowchart';
-import { ArrowUpSquare, LayoutList } from 'lucide-react';
-import { useMemo } from 'react';
+import { ArrowUpSquare, FileCog } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import AddDataModal from './components/AddDataModal';
+import useGetInstanceAndTasksFromId from './hooks/useGetInstanceAndTasksFromId';
+import { useSetInstanceTasksObj } from './store/Pipeline.store';
+import { ReactFlowProvider } from 'reactflow';
 
 function ProjectWorkflowPipeline() {
     const { pipelineId, projectId } = useParams<{ pipelineId: string; projectId: string }>();
     const { data: project, isLoading: getProjectIsLoading, isError: getProjectIsError } = useGetProjectById(projectId);
-
-    const pipeline = project?.pipelines;
+    const [addDataModalIsOpen, setAddDataModalIsOpen] = useState(false);
 
     const pipelineGroup = useMemo(() => {
         if (!pipelineId) return;
-        return (pipeline?.items || []).find((pipeline) => pipeline.id === pipelineId);
-    }, [pipeline?.items, pipelineId]);
+        return (project?.pipelines?.items || []).find((pipeline) => pipeline.id === pipelineId);
+    }, [project?.pipelines?.items, pipelineId]);
+
+    const pipelineInstance = (pipelineGroup?.instanceItems || [])[0];
+    const { data: taskInstanceObj, isLoading, isError } = useGetInstanceAndTasksFromId(pipelineInstance?.instanceId);
+    const setTaskInstanceObjs = useSetInstanceTasksObj();
+
+    useEffect(() => {
+        if (!taskInstanceObj) return;
+        setTaskInstanceObjs(taskInstanceObj);
+    }, [taskInstanceObj, setTaskInstanceObjs]);
 
     if (getProjectIsError) {
         return (
@@ -25,11 +37,11 @@ function ProjectWorkflowPipeline() {
         );
     }
 
-    if (getProjectIsLoading) {
+    if (getProjectIsLoading || isLoading) {
         return <Skeleton height="calc(100vh - 56px)" />;
     }
 
-    if (!pipelineGroup) {
+    if (!pipelineGroup || isError) {
         return (
             <Box>
                 <Text color="warning">No pipeline exists for this ID</Text>
@@ -66,22 +78,34 @@ function ProjectWorkflowPipeline() {
                     </BreadcrumbItem>
                 </Breadcrumb>
                 <Box>
-                    <Button leftIcon={<AddIcon />} size="sm" colorScheme="teal">
+                    <AddDataModal
+                        instanceId={pipelineInstance?.instanceId || ''}
+                        isOpen={addDataModalIsOpen}
+                        onClose={() => setAddDataModalIsOpen(false)}
+                    />
+                    <Button
+                        leftIcon={<AddIcon />}
+                        size="sm"
+                        colorScheme="teal"
+                        onClick={() => setAddDataModalIsOpen(true)}
+                    >
                         Data
                     </Button>
                     <Button leftIcon={<AddIcon />} size="sm" colorScheme="blue" ml="1">
                         App
                     </Button>
-                    <Button colorScheme="orange" ml="1" size="sm" leftIcon={<ArrowUpSquare />}>
-                        Publish Pipeline
-                    </Button>
-                    <Button ml="4" w="150px" size="sm" colorScheme="primary" leftIcon={<LayoutList />}>
-                        Details View
+                    <Button colorScheme="orange" ml="1" size="sm" leftIcon={<FileCog />}>
+                        Set to automatic
                     </Button>
                 </Box>
             </Box>
             <Box height="calc(100vh - 56px - 40px)">
-                <ProjectWorkflowAutomationFlowchart {...pipelineGroup} />
+                <ReactFlowProvider>
+                    <ProjectWorkflowAutomationFlowchart
+                        pipelineGroup={pipelineGroup}
+                        taskInstanceObj={taskInstanceObj}
+                    />
+                </ReactFlowProvider>
             </Box>
         </Box>
     );

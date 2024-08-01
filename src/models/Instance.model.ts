@@ -79,7 +79,7 @@ export interface ITask {
     service?: string;
     service_branch?: string;
     start_date?: string;
-    status?: string;
+    status?: 'finished' | 'removed';
     status_msg?: string;
     finish_date?: string;
     update_date?: string;
@@ -92,7 +92,7 @@ export interface ITask {
 
 export interface IInstance {
     _id?: string;
-    status?: string;
+    status?: 'running' | 'empty';
     create_date?: string;
     update_date?: string;
     desc?: string;
@@ -111,7 +111,7 @@ export interface IInstance {
         }[];
     };
     user_id?: string;
-    name?: string;
     group_id?: number;
     __v?: number;
+    _status_changed?: boolean;
 }

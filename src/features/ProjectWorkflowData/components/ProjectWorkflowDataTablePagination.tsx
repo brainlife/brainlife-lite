@@ -1,11 +1,10 @@
-import { Box, Button, FormControl, Select, Stat, StatHelpText, StatLabel, StatNumber, Text } from '@chakra-ui/react';
+import { Box, FormControl, Select, Stat, StatHelpText, StatLabel, StatNumber, Text } from '@chakra-ui/react';
+import InputDebounced from '@components/InputDebounced';
 import { IDataset } from '@models/Dataset.model';
 import { Experimental_CssVarsProvider, Pagination } from '@mui/material';
-import InputDebounced from '@components/InputDebounced';
 import { Table } from '@tanstack/react-table';
 import prettyBytes from 'pretty-bytes';
 import { PropsWithChildren, useMemo } from 'react';
-import { AddIcon } from '@chakra-ui/icons';
 
 function ProjectWorkflowDataTablePagination({
     children,
@@ -17,6 +16,7 @@ function ProjectWorkflowDataTablePagination({
     sizeTotalItems,
     rowsPerPage,
     onRowsPerPageChange,
+    stickyFooter,
 }: PropsWithChildren<{
     pageIndex: number;
     rowsPerPage: number;
@@ -26,6 +26,7 @@ function ProjectWorkflowDataTablePagination({
     totalPages: number;
     onPaginate: (index: number) => void;
     onRowsPerPageChange: (index: number) => void;
+    stickyFooter: boolean;
 }>) {
     const selectedRows = table.getSelectedRowModel().flatRows;
 
@@ -73,15 +74,12 @@ function ProjectWorkflowDataTablePagination({
                                 ))}
                         </Select>
                     </Box>
-                    <Button ml="8" h="40px" leftIcon={<AddIcon />} w="220px" size="lg" colorScheme="primary">
-                        Upload data
-                    </Button>
                 </Box>
             </Box>
 
             {children}
 
-            <Box position="sticky" bottom="0" bgColor="currBgColor" height="80px">
+            <Box bgColor="currBgColor" height="60px" {...(stickyFooter ? { position: 'sticky', bottom: 0 } : {})}>
                 <Box display="flex" alignItems="center" w="100%" h="100%" px="4">
                     <Box mr="8" display="flex" alignItems="center">
                         <Text mr="2" fontSize="sm" whiteSpace="nowrap">

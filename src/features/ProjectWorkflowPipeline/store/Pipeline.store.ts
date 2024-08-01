@@ -2,23 +2,28 @@ import { IInstance, ITask } from '@models/Instance.model';
 import { create } from 'zustand';
 
 export interface IPipelineStore {
-    taskInstanceObjs: { instance: IInstance; tasks: ITask[] }[];
+    instanceTasksObj: { instance: IInstance; tasks: ITask[] };
 }
 ``;
 export interface IPipelineStoreActions {
-    setTaskInstanceObjs: (taskInstanceObjs: { instance: IInstance; tasks: ITask[] }[]) => void;
+    setInstanceTasksObj: (taskInstanceObj: { instance: IInstance; tasks: ITask[] }) => void;
 }
 
 export const usePipelineStore = create<IPipelineStore & IPipelineStoreActions>()((set) => {
     return {
-        taskInstanceObjs: [],
-        setTaskInstanceObjs: (taskInstanceObjs) => {
+        instanceTasksObj: {
+            instance: {} as IInstance,
+            tasks: [],
+        },
+        setInstanceTasksObj: (taskInstanceObj) => {
             set((state) => ({
                 ...state,
-                taskInstanceObjs,
+                instanceTasksObj: taskInstanceObj,
             }));
         },
     };
 });
 
-export const useSetTaskInstanceObjs = () => usePipelineStore((state) => state.setTaskInstanceObjs);
+export const useSetInstanceTasksObj = () => usePipelineStore((state) => state.setInstanceTasksObj);
+
+export const useGetInstanceTasksObj = () => usePipelineStore((state) => state.instanceTasksObj);

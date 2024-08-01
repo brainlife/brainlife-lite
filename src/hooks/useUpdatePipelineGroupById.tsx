@@ -3,7 +3,6 @@ import { IProjectPipeline, IProjectPipelineGroup } from '@/models/Pipeline.model
 import { IProject } from '@/models/Project.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError, AxiosResponse } from 'axios';
-import { v4 as uuid } from 'uuid';
 
 export function removeUnwantedFields(pipelineGroup: IProjectPipelineGroup) {
     (pipelineGroup.items || []).forEach((item) => {
@@ -51,13 +50,6 @@ function useUpdatePipelineGroupById() {
         [string]
     >({
         mutationFn: ({ projectId, pipelineGroup, pipeline }) => {
-            pipelineGroup.instanceItems = [
-                {
-                    type: 'instance',
-                    id: uuid(),
-                    instanceId: '66a404a97c728520218f9757',
-                },
-            ];
             try {
                 const updatedPipeline = updatePipelineWithNewPipelineGroup(pipeline, pipelineGroup);
 

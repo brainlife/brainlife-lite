@@ -98,58 +98,62 @@ function MyProjects() {
             <Input value={searchTerm} mb="3" py="6" placeholder="Search my projects" onChange={handleSearchInput} />
 
             {/* owned projects */}
-            <Box py="2" display="flex" alignItems="center" bgColor="gray.100">
-                <Heading p="0.4rem 1rem" size="sm" color="muted">
-                    Projects you are an admin of
-                </Heading>
+            <Box mb="6">
+                <Box py="2" display="flex" alignItems="center">
+                    <Heading p="0.4rem 1rem" ml="120px" size="md" color="primary.400">
+                        Projects you are an admin of
+                    </Heading>
+                </Box>
+                {searchTerm === '' && ownedProjects.length === 0 && (
+                    <Text color="warning" ml="120px" mb="4" px="4">
+                        You do not own any projects.
+                    </Text>
+                )}
+                {searchTerm !== '' && filteredProjects.owned.length === 0 && (
+                    <Text color="warning" ml="120px" mb="4" px="4">
+                        No projects found.
+                    </Text>
+                )}
+                {filteredProjects.owned.map((project) => (
+                    <ProjectsPageListItem key={project._id} {...project} />
+                ))}
             </Box>
-            {searchTerm === '' && ownedProjects.length === 0 && (
-                <Text color="warning" my="4" px="4">
-                    You do not own any projects.
-                </Text>
-            )}
-            {searchTerm !== '' && filteredProjects.owned.length === 0 && (
-                <Text color="warning" my="4" px="4">
-                    No projects found.
-                </Text>
-            )}
-            {filteredProjects.owned.map((project) => (
-                <ProjectsPageListItem key={project._id} {...project} />
-            ))}
 
             {/* member projects */}
-            <Box py="2" display="flex" alignItems="center" bgColor="gray.100">
-                <Heading p="0.4rem 1rem" size="sm" color="muted">
-                    Projects you are a member of
-                </Heading>
+            <Box mb="6">
+                <Box py="2" display="flex" alignItems="center">
+                    <Heading p="0.4rem 1rem" ml="120px" size="md" color="primary.400">
+                        Projects you are a member of
+                    </Heading>
+                </Box>
+                {searchTerm === '' && memberOfProjects.length === 0 && (
+                    <Text color="warning" ml="120px" mb="4" px="4">
+                        You are not a member of any projects
+                    </Text>
+                )}
+                {searchTerm !== '' && filteredProjects.memberOf.length === 0 && (
+                    <Text color="warning" ml="120px" mb="4" px="4">
+                        No projects found.
+                    </Text>
+                )}
+                {filteredProjects.memberOf.map((project) => (
+                    <ProjectsPageListItem key={project._id} {...project} />
+                ))}
             </Box>
-            {searchTerm === '' && memberOfProjects.length === 0 && (
-                <Text color="warning" my="4" px="4">
-                    You are not a member of any projects
-                </Text>
-            )}
-            {searchTerm !== '' && filteredProjects.memberOf.length === 0 && (
-                <Text color="warning" my="4" px="4">
-                    No projects found.
-                </Text>
-            )}
-            {filteredProjects.memberOf.map((project) => (
-                <ProjectsPageListItem key={project._id} {...project} />
-            ))}
 
             {/* guest projects */}
-            <Box py="2" display="flex" alignItems="center" bgColor="gray.100">
-                <Heading p="0.4rem 1rem" size="sm" color="muted">
+            <Box py="2" display="flex" alignItems="center">
+                <Heading p="0.4rem 1rem" ml="120px" size="md" color="primary.400">
                     Projects you are a guest of
                 </Heading>
             </Box>
             {searchTerm === '' && guestOfProjects.length === 0 && (
-                <Text color="warning" my="4" px="4">
+                <Text color="warning" ml="120px" mb="4" px="4">
                     You are not a guest of any projects
                 </Text>
             )}
             {searchTerm !== '' && filteredProjects.guestOf.length === 0 && (
-                <Text color="warning" my="4" px="4">
+                <Text color="warning" ml="120px" mb="4" px="4">
                     No projects found.
                 </Text>
             )}

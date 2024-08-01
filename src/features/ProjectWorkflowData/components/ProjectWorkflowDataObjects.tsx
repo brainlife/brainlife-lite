@@ -29,7 +29,13 @@ function ProjectWorkflowDataTableObjects() {
 
     return (
         <Box mt="4" mb={10}>
+            <Box display="flex" justifyContent="flex-end" mb="4">
+                <Button h="40px" leftIcon={<AddIcon />} w="200px" size="lg" colorScheme="primary">
+                    Upload data
+                </Button>
+            </Box>
             <ProjectWorkflowDataTable
+                onSelectItems={() => {}}
                 numTotalItems={dataset?.count || 0}
                 sizeTotalItems={dataset?.size || 0}
                 datasets={dataset?.datasets || []}

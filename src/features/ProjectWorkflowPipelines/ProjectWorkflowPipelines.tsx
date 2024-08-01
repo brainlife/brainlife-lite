@@ -10,12 +10,12 @@ import useCreatePipelineGroup from '@/hooks/useCreatePipelineGroup';
 function ProjectWorkflowPipelines() {
     const { projectId } = useParams<{ projectId: string }>();
     const { data, isLoading } = useGetProjectById(projectId);
-    const { mutate } = useCreatePipelineGroup(projectId);
+    const { mutate, isPending } = useCreatePipelineGroup(projectId);
     const toast = useToast();
 
     const handleCreatePipeline = () => {
         mutate(undefined, {
-            onSettled: () => {
+            onSuccess: () => {
                 toast({
                     status: 'success',
                     title: 'Pipeline created',
@@ -65,7 +65,13 @@ function ProjectWorkflowPipelines() {
                 <Heading color="primary" size="md">
                     Pipelines
                 </Heading>
-                <Button leftIcon={<AddIcon />} w="200px" colorScheme="primary" onClick={handleCreatePipeline}>
+                <Button
+                    isLoading={isPending}
+                    leftIcon={<AddIcon />}
+                    w="200px"
+                    colorScheme="primary"
+                    onClick={handleCreatePipeline}
+                >
                     New Pipeline
                 </Button>
             </Box>

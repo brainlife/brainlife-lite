@@ -1,11 +1,26 @@
-import { Box, IconButton, Table, TableContainer, Tbody, Td, Text, Th, Thead, Tr } from '@chakra-ui/react';
-import { IDataset } from '@models/Dataset.model';
-import ProjectWorkflowDataTablePagination from '@/features/ProjectWorkflowData/components/ProjectWorkflowDataTablePagination';
+import {
+    ProjectWorkflowDataTableCreateDateCell,
+    ProjectWorkflowDataTableCreateDateHeader,
+} from '@/features/ProjectWorkflowData/components/ProjectWorkflowDataTableCreateDate';
+import {
+    ProjectWorkflowDataTableDatatypeHeader,
+    ProjectWorkflowDataTableDatypeCell,
+} from '@/features/ProjectWorkflowData/components/ProjectWorkflowDataTableDatatype';
+import { ProjectWorkflowDescriptionCell } from '@/features/ProjectWorkflowData/components/ProjectWorkflowDataTableDescription';
 import ProjectWorkflowDataTableFilterInput from '@/features/ProjectWorkflowData/components/ProjectWorkflowDataTableFilterInput';
+import ProjectWorkflowDataTablePagination from '@/features/ProjectWorkflowData/components/ProjectWorkflowDataTablePagination';
 import {
     ProjectWorkflowDataTableSelectCell,
     ProjectWorkflowDataTableSelectHeader,
 } from '@/features/ProjectWorkflowData/components/ProjectWorkflowDataTableSelect';
+import { ProjectWorkflowDataTableSizeCell } from '@/features/ProjectWorkflowData/components/ProjectWorkflowDataTableSize';
+import {
+    ProjectWorkflowDataTableSubjectCell,
+    ProjectWorkflowDataTableSubjectHeader,
+} from '@/features/ProjectWorkflowData/components/ProjectWorkflowDataTableSubject';
+import { ProjectWorkflowDataTableTagsCell } from '@/features/ProjectWorkflowData/components/ProjectWorkflowDataTableTags';
+import { Box, IconButton, Table, TableContainer, Tbody, Td, Text, Th, Thead, Tr } from '@chakra-ui/react';
+import { IDataset } from '@models/Dataset.model';
 import {
     ColumnFiltersState,
     createColumnHelper,
@@ -23,21 +38,12 @@ import {
 } from '@tanstack/react-table';
 import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import {
-    ProjectWorkflowDataTableCreateDateCell,
-    ProjectWorkflowDataTableCreateDateHeader,
-} from '@/features/ProjectWorkflowData/components/ProjectWorkflowDataTableCreateDate';
-import {
-    ProjectWorkflowDataTableDatatypeHeader,
-    ProjectWorkflowDataTableDatypeCell,
-} from '@/features/ProjectWorkflowData/components/ProjectWorkflowDataTableDatatype';
-import { ProjectWorkflowDescriptionCell } from '@/features/ProjectWorkflowData/components/ProjectWorkflowDataTableDescription';
-import { ProjectWorkflowDataTableSizeCell } from '@/features/ProjectWorkflowData/components/ProjectWorkflowDataTableSize';
-import {
-    ProjectWorkflowDataTableSubjectCell,
-    ProjectWorkflowDataTableSubjectHeader,
-} from '@/features/ProjectWorkflowData/components/ProjectWorkflowDataTableSubject';
-import { ProjectWorkflowDataTableTagsCell } from '@/features/ProjectWorkflowData/components/ProjectWorkflowDataTableTags';
+
+declare module '@tanstack/table-core' {
+    interface TableMeta<TData extends RowData> {
+        disabledDatasetIds?: Set<string>;
+    }
+}
 
 export interface IProjectWorkflowDataTableNavigation {
     rowsPerPage?: number;
@@ -58,10 +64,16 @@ function ProjectWorkflowDataTable({
     datasets,
     numTotalItems,
     sizeTotalItems,
+    onSelectItems,
+    stickyFooter = true,
+    disabledDatasetIds,
 }: {
     datasets: IDataset[];
     numTotalItems: number;
     sizeTotalItems: number;
+    onSelectItems: (rows: IDataset[]) => void;
+    stickyFooter?: boolean;
+    disabledDatasetIds?: Set<string>;
 }) {
     const [pagination, setPagination] = useState<PaginationState>({
         pageIndex: 0,
@@ -144,6 +156,13 @@ function ProjectWorkflowDataTable({
         getExpandedRowModel: getExpandedRowModel(),
         onColumnFiltersChange: setColumnFilters,
         groupedColumnMode: false,
+        enableRowSelection: (row) => {
+            if (!disabledDatasetIds || !row.original._id) return true;
+            return !disabledDatasetIds.has(row.original._id);
+        },
+        meta: {
+            disabledDatasetIds: disabledDatasetIds,
+        },
         enableSubRowSelection: true,
         state: {
             pagination: pagination,
@@ -159,8 +178,14 @@ function ProjectWorkflowDataTable({
         table.setGrouping(['subject']);
     }, [table]);
 
+    const selectedRows = table.getSelectedRowModel().flatRows;
+    useEffect(() => {
+        onSelectItems(selectedRows.map((row) => row.original));
+    }, [onSelectItems, selectedRows]);
+
     return (
         <ProjectWorkflowDataTablePagination
+            stickyFooter={stickyFooter}
             rowsPerPage={table.getState().pagination.pageSize}
             pageIndex={table.getState().pagination.pageIndex}
             totalPages={table.getPageCount()}

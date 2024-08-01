@@ -5,6 +5,7 @@ import axiosInstance from '@/axios.config';
 import useGetProjectById from './useGetProjectById';
 import { IProject } from '@/models/Project.model';
 import { removeUnwantedFields } from './useUpdatePipelineGroupById';
+import useDeleteInstance from './useDeleteInstance';
 
 export enum PIPELINE_ERRORS {
     NOT_EMPTY = 'pipeline group is not empty',
@@ -13,12 +14,22 @@ export enum PIPELINE_ERRORS {
 function useDeletePipelineGroup(projectId: string | undefined) {
     const queryClient = useQueryClient();
     const { data, isLoading, isError } = useGetProjectById(projectId);
+    const { mutateAsync } = useDeleteInstance();
     return useMutation<AxiosResponse<{ status: string }>, AxiosError, string, undefined>({
-        mutationFn: (pipelineGroupId: string) => {
+        mutationFn: async (pipelineGroupId: string) => {
             if (!data?.pipelines?.items || isLoading || isError) throw new Error('no pipeline');
             const thisPipelineGroup = data.pipelines.items.find((item) => item.id === pipelineGroupId);
             if (!thisPipelineGroup) throw new Error('no pipeline group found');
             if (thisPipelineGroup.items!.length > 0) throw new Error(PIPELINE_ERRORS.NOT_EMPTY);
+
+            if (
+                thisPipelineGroup.isDraft &&
+                thisPipelineGroup.instanceItems &&
+                thisPipelineGroup.instanceItems[0] &&
+                thisPipelineGroup.instanceItems[0].instanceId
+            ) {
+                await mutateAsync({ instanceId: thisPipelineGroup.instanceItems![0].instanceId });
+            }
 
             const updatedPipeline: IProjectPipeline = {
                 ...data.pipelines,

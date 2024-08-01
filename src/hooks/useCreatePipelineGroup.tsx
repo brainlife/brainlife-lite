@@ -6,6 +6,7 @@ import { v4 as uuid } from 'uuid';
 import { removeUnwantedFields } from '@hooks/useUpdatePipelineGroupById';
 import useGetProjectById from '@hooks/useGetProjectById';
 import { IProject } from '@/models/Project.model';
+import useCreateInstance from './useCreateInstance';
 
 function generatePipelineName(pipeline: IProjectPipeline | undefined | null) {
     let name = 'Untitled';
@@ -17,17 +18,17 @@ function generatePipelineName(pipeline: IProjectPipeline | undefined | null) {
 }
 
 function useCreatePipelineGroup(projectId: string | undefined) {
+    const { mutateAsync } = useCreateInstance();
     const queryClient = useQueryClient();
     const { data, isLoading, isError } = useGetProjectById(projectId);
     return useMutation<AxiosResponse<{ status: string }>, AxiosError, undefined, undefined>({
-        mutationFn: () => {
-            if (data === undefined || isLoading || isError) throw new Error('no pipeline');
+        mutationFn: async () => {
+            if (data === undefined || isLoading || isError || !data.group_id) throw new Error('no pipeline');
 
             const newId = uuid();
             const generatedPipelineName = generatePipelineName(data.pipelines);
 
             let updatedPipeline: IProjectPipeline;
-
             if (data.pipelines === undefined) {
                 // there is no pipeline defined, we need to create one
                 updatedPipeline = {
@@ -41,19 +42,28 @@ function useCreatePipelineGroup(projectId: string | undefined) {
                 };
             }
 
+            const newInstance = await mutateAsync({
+                description: `Pipeline: ${newId}`, // pipeline id
+                groupId: data.group_id,
+            });
+
+            removeUnwantedFields(updatedPipeline);
             updatedPipeline.items = [
                 {
                     name: generatedPipelineName,
                     items: [],
-                    instanceItems: [],
+                    instanceItems: [
+                        {
+                            instanceId: newInstance.data._id,
+                            type: 'instance',
+                        },
+                    ],
                     id: newId,
                     isDraft: true,
                     create_date: new Date().toISOString(),
                 },
                 ...(updatedPipeline.items || []),
             ];
-
-            removeUnwantedFields(updatedPipeline);
 
             return axiosInstance.put(
                 `${import.meta.env.VITE_WAREHOUSE_API_URL}rule/order/${projectId}`,

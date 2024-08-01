@@ -1,23 +1,62 @@
 import { IDataset } from '@/models/Dataset.model';
-import { Checkbox } from '@chakra-ui/react';
+import { Checkbox, Tooltip } from '@chakra-ui/react';
 import { CellContext, HeaderContext } from '@tanstack/react-table';
 import { ChangeEvent, useCallback } from 'react';
 
-export function ProjectWorkflowDataTableSelectCell({ row }: CellContext<IDataset, unknown>) {
+export function ProjectWorkflowDataTableSelectCell({ row, table }: CellContext<IDataset, unknown>) {
+    const disableDatasetIds = table.options.meta?.disabledDatasetIds;
+
     const updateSelected = useCallback(
         (e: ChangeEvent<HTMLInputElement>) => {
-            row.subRows.forEach((subrow) => subrow.toggleSelected(e.target.checked));
+            console.log({ checked: e.target.checked });
+            if (disableDatasetIds) {
+                row.subRows.forEach((subrow) => {
+                    if (subrow?.original._id && !disableDatasetIds.has(subrow.original._id)) {
+                        subrow.toggleSelected(!subrow.getIsSelected());
+                    }
+                });
+            } else {
+                row.subRows.forEach((subrow) => subrow.toggleSelected(e.target.checked));
+            }
         },
-        [row.subRows]
+        [row.subRows, disableDatasetIds]
     );
+
+    // this is just for disable styling, the actual logic is already implemented via enableRowSelection
+    const disabledDatasetIdsExists = disableDatasetIds && disableDatasetIds.size > 0;
+    const shouldDisable = disabledDatasetIdsExists && !!row.original._id && disableDatasetIds.has(row.original._id);
 
     if (row.getIsGrouped() && row.depth === 0) {
         const isChecked = row.subRows.every((row) => row.getIsSelected());
         const isIndeterminate = row.subRows.some((row) => row.getIsSelected()) && !isChecked;
 
-        return <Checkbox size="lg" isChecked={isChecked} isIndeterminate={isIndeterminate} onChange={updateSelected} />;
+        return (
+            <Checkbox
+                size="lg"
+                isChecked={isChecked}
+                isIndeterminate={isIndeterminate}
+                onChange={updateSelected}
+                borderColor="primary.200"
+            />
+        );
     } else {
-        return <Checkbox size="lg" isChecked={row.getIsSelected()} ml="3" onChange={row.getToggleSelectedHandler()} />;
+        return (
+            <Tooltip
+                label={shouldDisable ? 'This data object is already in the pipeline' : ''}
+                zIndex={999}
+                shouldWrapChildren
+                placement="right"
+            >
+                <Checkbox
+                    borderColor="primary.200"
+                    size="lg"
+                    isDisabled={shouldDisable}
+                    isChecked={row.getIsSelected()}
+                    ml="3"
+                    onChange={row.getToggleSelectedHandler()}
+                />
+            </Tooltip>
+        );
     }
 }
 

@@ -1,5 +1,5 @@
 import useGetAppById from '@/hooks/useGetAppById';
-import { Box, Heading, Link, Text } from '@chakra-ui/react';
+import { Box, Heading, Skeleton, Text } from '@chakra-ui/react';
 import { getHeight, getWidth } from '@features/ProjectWorkflowPipeline/ProjectWorkflow.helpers';
 import {
     DATATYPE_NODE_HEIGHT,
@@ -21,35 +21,14 @@ function FlowchartAppNode({ data, id }: NodeProps<INodeAppData>) {
     // const showZoomedOutView = useStore((s) => s.transform[2] < ZOOM_THRESHOLD);
 
     const height = useMemo(() => {
-        if (!app) return 200;
         return getHeight(FlowchartNodeType.AppNode, app?.inputs.length, app?.outputs.length);
     }, [app]);
 
-    const inputs = useMemo(() => {
-        const inputs: {
-            isInputOrOutput: 'input' | 'output';
-            datatypeId: string;
-            datatypeTags: string[];
-        }[] = [...data.inputs];
-
-        for (const appInput of app?.inputs || []) {
-            if (!inputs.find((input) => input.datatypeId === (appInput.datatype as string))) {
-                inputs.push({
-                    isInputOrOutput: 'input',
-                    datatypeId: appInput.datatype as string,
-                    datatypeTags: appInput.datatype_tags || [],
-                });
-            }
-        }
-
-        return inputs;
-    }, [app?.inputs, data.inputs]);
-
     if (isLoading || data === undefined) {
         return (
-            <Box width={`${WIDTH}px`} height={`${height}px`} className="app-node-container">
+            <Skeleton width={`${WIDTH}px`} height={`${height}px`} className="app-node-container">
                 <Text>Loading</Text>
-            </Box>
+            </Skeleton>
         );
     }
 
@@ -73,11 +52,9 @@ function FlowchartAppNode({ data, id }: NodeProps<INodeAppData>) {
                     display="flex"
                     alignItems="center"
                 >
-                    <Link>
-                        <Heading marginRight="auto" noOfLines={1} fontSize="12px">
-                            {app?.name || ''}
-                        </Heading>
-                    </Link>
+                    <Heading marginRight="auto" noOfLines={1} fontSize="12px">
+                        {app?.name || ''}
+                    </Heading>
                 </Box>
                 <Box
                     display="flex"

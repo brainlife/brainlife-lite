@@ -59,7 +59,7 @@ function ProjectsPageListItem(project: IProject) {
     }, [stats]);
 
     return (
-        <Card borderRadius={0} variant="outline">
+        <Card borderRadius={0} mb="1">
             <CardBody p="0">
                 <Box
                     as={Link}

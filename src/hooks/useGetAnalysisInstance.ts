@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import axiosInstance from '@/axios.config';
-import { IInstance } from '@models/Analysis.model';
+import { IInstance } from '@models/Instance.model';
 
-function useGetInstance(groupId: number | undefined) {
+function useGetAnalysisInstance(groupId: number | undefined) {
     return useQuery<IInstance, AxiosError, IInstance, [string, number | undefined]>({
         queryKey: ['instance', groupId],
         queryFn: async () => {
@@ -37,4 +37,4 @@ function useGetInstance(groupId: number | undefined) {
     });
 }
 
-export default useGetInstance;
+export default useGetAnalysisInstance;

@@ -3,20 +3,20 @@ import { Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, Button, Heading, Skele
 import { useCallback, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import useGetTasksByGroupId from '@hooks/useGetAnalysisTasksByInstanceId';
-import useGetInstance from '@hooks/useGetInstance';
+import useGetAnalysisInstance from '@hooks/useGetAnalysisInstance';
 import useGetProjectById from '@hooks/useGetProjectById';
 import ProjectAnalysesModalNew from '@features/ProjectAnalyses/components/ProjectAnalysesModalNew';
 import ProjectAnalysisListItem from '@features/ProjectAnalyses/components/ProjectAnalysisListItem';
 import useWebSocket, { IWebSocketMessage } from '@hooks/useWebSocket';
 import { useQueryClient } from '@tanstack/react-query';
 import { AxiosResponse } from 'axios';
-import { ITask } from '@models/Analysis.model';
+import { ITask } from '@models/Instance.model';
 
 function ProjectAnalyses() {
     const queryClient = useQueryClient();
     const { projectId } = useParams<{ projectId: string }>();
     const { data: project, isLoading: getProjectIsLoading, isError: getProjectIsError } = useGetProjectById(projectId);
-    const { data: instance } = useGetInstance(project?.group_id);
+    const { data: instance } = useGetAnalysisInstance(project?.group_id);
     const { data, isLoading: getAnalysesIsLoading, isError: getAnalysesIsError } = useGetTasksByGroupId(instance?._id);
     const [newTaskIsOpen, setNewTaskIsOpen] = useState(false);
 
