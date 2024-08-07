@@ -77,7 +77,16 @@ function ProjectWorkflowDataTablePagination({
                 </Box>
             </Box>
 
-            {children}
+            <Box
+                width={{
+                    base: 'calc(100vw - 270px - 2rem)',
+                    md: 'calc(100vw - 270px - 4rem)',
+                    lg: 'calc(100vw - 270px - 8rem)',
+                    xl: 'calc(100vw - 270px - 12rem)',
+                }}
+            >
+                {children}
+            </Box>
 
             <Box bgColor="currBgColor" height="60px" {...(stickyFooter ? { position: 'sticky', bottom: 0 } : {})}>
                 <Box display="flex" alignItems="center" w="100%" h="100%" px="4">

@@ -39,7 +39,7 @@ export function ProjectWorkflowDataTableCreateDateHeader({ table, column }: Head
                 </Box>
             ) : null}
             <Heading color={column.getIsGrouped() ? 'secondary' : 'initial'} size="sm">
-                Date Created
+                Created
             </Heading>
         </Box>
     );

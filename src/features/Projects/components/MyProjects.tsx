@@ -100,17 +100,17 @@ function MyProjects() {
             {/* owned projects */}
             <Box mb="6">
                 <Box py="2" display="flex" alignItems="center">
-                    <Heading p="0.4rem 1rem" ml="120px" size="md" color="primary.400">
+                    <Heading p="0.4rem 1rem" size="md" color="primary.400">
                         Projects you are an admin of
                     </Heading>
                 </Box>
                 {searchTerm === '' && ownedProjects.length === 0 && (
-                    <Text color="warning" ml="120px" mb="4" px="4">
+                    <Text color="warning" mb="4" px="4">
                         You do not own any projects.
                     </Text>
                 )}
                 {searchTerm !== '' && filteredProjects.owned.length === 0 && (
-                    <Text color="warning" ml="120px" mb="4" px="4">
+                    <Text color="warning" mb="4" px="4">
                         No projects found.
                     </Text>
                 )}
@@ -122,17 +122,17 @@ function MyProjects() {
             {/* member projects */}
             <Box mb="6">
                 <Box py="2" display="flex" alignItems="center">
-                    <Heading p="0.4rem 1rem" ml="120px" size="md" color="primary.400">
+                    <Heading p="0.4rem 1rem" size="md" color="primary.400">
                         Projects you are a member of
                     </Heading>
                 </Box>
                 {searchTerm === '' && memberOfProjects.length === 0 && (
-                    <Text color="warning" ml="120px" mb="4" px="4">
+                    <Text color="warning" mb="4" px="4">
                         You are not a member of any projects
                     </Text>
                 )}
                 {searchTerm !== '' && filteredProjects.memberOf.length === 0 && (
-                    <Text color="warning" ml="120px" mb="4" px="4">
+                    <Text color="warning" mb="4" px="4">
                         No projects found.
                     </Text>
                 )}
@@ -143,17 +143,17 @@ function MyProjects() {
 
             {/* guest projects */}
             <Box py="2" display="flex" alignItems="center">
-                <Heading p="0.4rem 1rem" ml="120px" size="md" color="primary.400">
+                <Heading p="0.4rem 1rem" size="md" color="primary.400">
                     Projects you are a guest of
                 </Heading>
             </Box>
             {searchTerm === '' && guestOfProjects.length === 0 && (
-                <Text color="warning" ml="120px" mb="4" px="4">
+                <Text color="warning" mb="4" px="4">
                     You are not a guest of any projects
                 </Text>
             )}
             {searchTerm !== '' && filteredProjects.guestOf.length === 0 && (
-                <Text color="warning" ml="120px" mb="4" px="4">
+                <Text color="warning" mb="4" px="4">
                     No projects found.
                 </Text>
             )}

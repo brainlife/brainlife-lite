@@ -1,17 +1,5 @@
+import { Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, Tab, TabList, Tabs, Text } from '@chakra-ui/react';
 import useGetProjectById from '@hooks/useGetProjectById';
-import { AddIcon } from '@chakra-ui/icons';
-import {
-    Box,
-    Breadcrumb,
-    BreadcrumbItem,
-    BreadcrumbLink,
-    Button,
-    Heading,
-    Tab,
-    TabList,
-    Tabs,
-    Text,
-} from '@chakra-ui/react';
 import { useMemo } from 'react';
 import { Link, matchPath, Outlet, useLocation, useParams } from 'react-router-dom';
 
@@ -63,5 +51,3 @@ function ProjectWorkflowData() {
         </Box>
     );
 }
-
-export default ProjectWorkflowData;

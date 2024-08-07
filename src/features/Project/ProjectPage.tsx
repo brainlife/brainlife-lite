@@ -40,7 +40,6 @@ function ProjectPage() {
             <Box display="flex">
                 <ProjectSidebar />
                 <Box
-                    w="100%"
                     margin={{
                         base: '0 1rem',
                         md: '0 2rem',

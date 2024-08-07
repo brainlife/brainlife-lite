@@ -92,27 +92,27 @@ function ProjectWorkflowDataTable({
             }),
             columnHelper.accessor('meta.subject', {
                 id: 'subject',
-                size: 130,
+                size: 110,
                 cell: ProjectWorkflowDataTableSubjectCell,
                 header: ProjectWorkflowDataTableSubjectHeader,
             }),
             columnHelper.accessor('datatype.name', {
                 id: 'datatype',
-                size: 180,
+                size: 140,
                 cell: ProjectWorkflowDataTableDatypeCell,
                 header: ProjectWorkflowDataTableDatatypeHeader,
             }),
             columnHelper.accessor((val) => val.prov?.task?.name ?? '', {
                 id: 'description',
-                size: 260,
+                size: 220,
                 enableGrouping: false,
                 cell: ProjectWorkflowDescriptionCell,
                 filterFn: 'includesString',
                 header: () => 'Source',
             }),
             columnHelper.accessor('create_date', {
-                id: 'date created',
-                size: 120,
+                id: 'Created',
+                size: 80,
                 cell: ProjectWorkflowDataTableCreateDateCell,
                 enableColumnFilter: false,
                 header: ProjectWorkflowDataTableCreateDateHeader,
@@ -128,7 +128,7 @@ function ProjectWorkflowDataTable({
             }),
             columnHelper.accessor('tags', {
                 id: 'tags',
-                size: 250,
+                size: 180,
                 enableGrouping: false,
                 filterFn: 'arrIncludesAll',
                 meta: {
