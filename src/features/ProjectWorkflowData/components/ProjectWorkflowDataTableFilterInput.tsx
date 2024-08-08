@@ -27,7 +27,7 @@ function ProjectWorkflowDataTableFilterInput({ column }: { column: Column<IDatas
         return <Box my="2">Range filter!</Box>;
     } else if (filterVariant === 'select') {
         return (
-            <Box my="2">
+            <Box my="2" h="32px">
                 <ProjectWorkflowDataTableFilterSelect
                     onChange={handleAutocompleteChange}
                     value={(columnFilterValue ?? []) as string[]}
@@ -36,9 +36,10 @@ function ProjectWorkflowDataTableFilterInput({ column }: { column: Column<IDatas
         );
     } else {
         return (
-            <Box my="2" width="100%">
+            <Box my="2" width="100%" h="32px">
                 <InputDebounced
                     type="text"
+                    size="sm"
                     bgColor="currBgColor"
                     placeholder="search..."
                     value={(columnFilterValue ?? '') as string}

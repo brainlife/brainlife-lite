@@ -2,13 +2,13 @@ import useGetProjectById from '@/hooks/useGetProjectById';
 import { AddIcon } from '@chakra-ui/icons';
 import { Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, Button, Skeleton, Text } from '@chakra-ui/react';
 import ProjectWorkflowAutomationFlowchart from '@features/ProjectWorkflowPipeline/components/ProjectWorkflowAutomationFlowchart';
-import { ArrowUpSquare, FileCog } from 'lucide-react';
+import { FileCog } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { ReactFlowProvider } from 'reactflow';
 import AddDataModal from './components/AddDataModal';
 import useGetInstanceAndTasksFromId from './hooks/useGetInstanceAndTasksFromId';
 import { useSetInstanceTasksObj } from './store/Pipeline.store';
-import { ReactFlowProvider } from 'reactflow';
 
 function ProjectWorkflowPipeline() {
     const { pipelineId, projectId } = useParams<{ pipelineId: string; projectId: string }>();
@@ -95,7 +95,7 @@ function ProjectWorkflowPipeline() {
                         App
                     </Button>
                     <Button colorScheme="orange" ml="1" size="sm" leftIcon={<FileCog />}>
-                        Set to automatic
+                        Automate
                     </Button>
                 </Box>
             </Box>

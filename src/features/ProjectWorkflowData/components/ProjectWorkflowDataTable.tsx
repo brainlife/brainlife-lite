@@ -19,7 +19,20 @@ import {
     ProjectWorkflowDataTableSubjectHeader,
 } from '@/features/ProjectWorkflowData/components/ProjectWorkflowDataTableSubject';
 import { ProjectWorkflowDataTableTagsCell } from '@/features/ProjectWorkflowData/components/ProjectWorkflowDataTableTags';
-import { Box, IconButton, Table, TableContainer, Tbody, Td, Text, Th, Thead, Tr } from '@chakra-ui/react';
+import {
+    Box,
+    BoxProps,
+    Heading,
+    IconButton,
+    Table,
+    TableContainer,
+    Tbody,
+    Td,
+    Text,
+    Th,
+    Thead,
+    Tr,
+} from '@chakra-ui/react';
 import { IDataset } from '@models/Dataset.model';
 import {
     ColumnFiltersState,
@@ -40,6 +53,7 @@ import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
 declare module '@tanstack/table-core' {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     interface TableMeta<TData extends RowData> {
         disabledDatasetIds?: Set<string>;
     }
@@ -64,16 +78,18 @@ function ProjectWorkflowDataTable({
     datasets,
     numTotalItems,
     sizeTotalItems,
-    onSelectItems,
+    onSelectItems = () => {},
     stickyFooter = true,
     disabledDatasetIds,
+    tableContainerProps = {},
 }: {
     datasets: IDataset[];
     numTotalItems: number;
     sizeTotalItems: number;
-    onSelectItems: (rows: IDataset[]) => void;
+    onSelectItems?: (rows: IDataset[]) => void;
     stickyFooter?: boolean;
     disabledDatasetIds?: Set<string>;
+    tableContainerProps?: BoxProps;
 }) {
     const [pagination, setPagination] = useState<PaginationState>({
         pageIndex: 0,
@@ -86,55 +102,80 @@ function ProjectWorkflowDataTable({
         return [
             columnHelper.display({
                 id: 'select',
-                size: 20,
+                size: 5,
+                minSize: 5,
+                maxSize: 5,
                 header: ProjectWorkflowDataTableSelectHeader,
                 cell: ProjectWorkflowDataTableSelectCell,
             }),
             columnHelper.accessor('meta.subject', {
                 id: 'subject',
-                size: 110,
+                size: 15,
+                minSize: 15,
+                maxSize: 15,
                 cell: ProjectWorkflowDataTableSubjectCell,
                 header: ProjectWorkflowDataTableSubjectHeader,
             }),
             columnHelper.accessor('datatype.name', {
                 id: 'datatype',
-                size: 140,
+                size: 20,
+                minSize: 20,
+                maxSize: 20,
                 cell: ProjectWorkflowDataTableDatypeCell,
                 header: ProjectWorkflowDataTableDatatypeHeader,
             }),
             columnHelper.accessor((val) => val.prov?.task?.name ?? '', {
                 id: 'description',
-                size: 220,
+                size: 10,
                 enableGrouping: false,
                 cell: ProjectWorkflowDescriptionCell,
                 filterFn: 'includesString',
-                header: () => 'Source',
+                header: () => (
+                    <Heading size="sm" color="initial">
+                        Source
+                    </Heading>
+                ),
             }),
             columnHelper.accessor('create_date', {
                 id: 'Created',
-                size: 80,
+                size: 10,
+                minSize: 10,
+                maxSize: 10,
                 cell: ProjectWorkflowDataTableCreateDateCell,
                 enableColumnFilter: false,
                 header: ProjectWorkflowDataTableCreateDateHeader,
             }),
             columnHelper.accessor('size', {
                 id: 'size',
-                size: 60,
+                size: 10,
+                minSize: 10,
+                maxSize: 10,
                 enableGrouping: false,
                 cell: ProjectWorkflowDataTableSizeCell,
                 aggregationFn: 'sum',
                 enableColumnFilter: false,
-                header: () => 'Size',
+                header: () => (
+                    <Heading size="sm" color="initial">
+                        Size
+                    </Heading>
+                ),
             }),
             columnHelper.accessor('tags', {
                 id: 'tags',
-                size: 180,
+                size: 20,
+                minSize: 20,
+                maxSize: 20,
                 enableGrouping: false,
                 filterFn: 'arrIncludesAll',
                 meta: {
                     filterVariant: 'select',
                 },
                 cell: ProjectWorkflowDataTableTagsCell,
+                header: () => (
+                    <Heading size="sm" color="initial">
+                        User Tags
+                    </Heading>
+                ),
             }),
         ];
     }, []);
@@ -197,26 +238,22 @@ function ProjectWorkflowDataTable({
             onRowsPerPageChange={(rowsPerPage) => {
                 table.setPageSize(rowsPerPage);
             }}
+            tableContainerProps={tableContainerProps}
             table={table}
         >
-            <TableContainer bgColor="gray.50" borderRadius="md">
-                <Table size="sm">
+            <TableContainer bgColor="gray.50" width="100%" borderRadius="md" overflowX="auto">
+                <Table size="sm" style={{ tableLayout: 'fixed', minWidth: '900px' }}>
                     <Thead>
                         {table.getHeaderGroups().map((headerGroup) => (
                             <Tr key={headerGroup.id}>
                                 {headerGroup.headers.map((header) => (
-                                    <Th fontSize="md" key={header.id}>
-                                        <Box
-                                            py="4"
-                                            display="flex"
-                                            flexDirection="column"
-                                            width={`${header.column.getSize()}px`}
-                                        >
+                                    <Th fontSize="md" key={header.id} py="0" width={`${header.column.getSize()}%`}>
+                                        <Box py="2" display="flex" flexDirection="column">
                                             {flexRender(header.column.columnDef.header, header.getContext())}
                                             {header.column.getCanFilter() ? (
                                                 <ProjectWorkflowDataTableFilterInput column={header.column} />
                                             ) : (
-                                                <Box h="56px" w="100%"></Box>
+                                                <Box h="32px" my="8px" w="100%"></Box>
                                             )}
                                         </Box>
                                     </Th>
@@ -229,7 +266,7 @@ function ProjectWorkflowDataTable({
                             <Tr key={row.id}>
                                 {row.getVisibleCells().map((cell) => (
                                     <Td key={cell.id} bgColor={row.getIsGrouped() ? 'gray.100' : 'gray.50'}>
-                                        <Box width={`${cell.column.getSize()}px`} display="flex" alignItems="center">
+                                        <Box display="flex" alignItems="center">
                                             {cell.getIsGrouped() ? (
                                                 <>
                                                     {row.getIsExpanded() ? (

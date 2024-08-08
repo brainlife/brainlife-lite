@@ -22,7 +22,12 @@ function ProjectWorkflowDataTableObjects() {
     if (dataset?.datasets && dataset.datasets.length === 0) {
         return (
             <Box mt="4" mb="10">
-                <Text color="warning">No data in this project</Text>
+                <Box display="flex" justifyContent="space-between" mb="4">
+                    <Text color="warning">No data in this project. Click the Upload Data button to get started.</Text>
+                    <Button h="40px" leftIcon={<AddIcon />} w="200px" size="lg" colorScheme="primary">
+                        Upload data
+                    </Button>
+                </Box>
             </Box>
         );
     }
@@ -39,6 +44,14 @@ function ProjectWorkflowDataTableObjects() {
                 numTotalItems={dataset?.count || 0}
                 sizeTotalItems={dataset?.size || 0}
                 datasets={dataset?.datasets || []}
+                tableContainerProps={{
+                    maxW: {
+                        base: 'calc(100vw - 270px - 2rem)',
+                        md: 'calc(100vw - 270px - 4rem)',
+                        lg: 'calc(100vw - 270px - 8rem)',
+                        xl: 'calc(100vw - 270px - 12rem)',
+                    },
+                }}
             />
         </Box>
     );

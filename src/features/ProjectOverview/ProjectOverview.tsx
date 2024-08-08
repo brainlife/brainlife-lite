@@ -20,6 +20,7 @@ import ProjectOverviewAccordionItemRelatedArticles from '@features/ProjectOvervi
 import ProjectOverviewSidePanel, { EProjectTab } from '@features/ProjectOverview/components/ProjectOverviewSidePanel';
 import ExpandableText from '@components/ExpandableText';
 import ProjectOverviewAccordionItemResourceUsage from '@features/ProjectOverview/components/ProjectOverviewAccordionItemCitations';
+import Breadcrumbs from '@/components/Breadcrumbs';
 
 let debounce: NodeJS.Timeout;
 
@@ -106,16 +107,12 @@ function ProjectOverview() {
 
     return (
         <Box mb={20}>
-            <Breadcrumb mb="4">
-                <BreadcrumbItem>
-                    <BreadcrumbLink color="primary" as={Link} to="/projects">
-                        Projects
-                    </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbItem>
-                    <Text color="secondary">{projectData?.name}</Text>
-                </BreadcrumbItem>
-            </Breadcrumb>
+            <Breadcrumbs
+                breadcrumbItems={[
+                    { name: 'Projects', path: '/projects', isActive: false },
+                    { name: projectData?.name || '', isActive: true },
+                ]}
+            />
             <Box my={4} mb={8} display="flex">
                 <Box mr="8" display="flex" alignItems="start">
                     <Avatar src={projectData?.avatar} size="lg" />

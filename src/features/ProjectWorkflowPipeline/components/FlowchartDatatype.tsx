@@ -12,7 +12,7 @@ import { legacyBrainlifeStringToColor } from '@/components/Datatype';
 import { useMemo } from 'react';
 import './FlowchartNode.styles.css';
 import { NodeProps } from 'reactflow';
-import { formatDatatypeToShortName } from '@/features/ProjectWorkflowData/ProjectWorkflowData.helpers';
+import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
 
 function FlowchartDatatype(props: NodeProps<INodeDatatypeData>) {
     const { data: datatype, isLoading, isError } = useGetDataTypeById(props.data.datatypeId);

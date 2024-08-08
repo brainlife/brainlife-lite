@@ -91,7 +91,7 @@ function MyProjects() {
     }
 
     return (
-        <Box mb="20">
+        <Box mb="10">
             <Heading mb={4} fontWeight={600} size="md" color="primary">
                 My Projects
             </Heading>
@@ -100,7 +100,7 @@ function MyProjects() {
             {/* owned projects */}
             <Box mb="6">
                 <Box py="2" display="flex" alignItems="center">
-                    <Heading p="0.4rem 1rem" size="md" color="primary.400">
+                    <Heading p="0.4rem 1rem" size="sm" color="gray.500">
                         Projects you are an admin of
                     </Heading>
                 </Box>
@@ -122,7 +122,7 @@ function MyProjects() {
             {/* member projects */}
             <Box mb="6">
                 <Box py="2" display="flex" alignItems="center">
-                    <Heading p="0.4rem 1rem" size="md" color="primary.400">
+                    <Heading p="0.4rem 1rem" size="sm" color="gray.500">
                         Projects you are a member of
                     </Heading>
                 </Box>
@@ -143,7 +143,7 @@ function MyProjects() {
 
             {/* guest projects */}
             <Box py="2" display="flex" alignItems="center">
-                <Heading p="0.4rem 1rem" size="md" color="primary.400">
+                <Heading p="0.4rem 1rem" size="sm" color="gray.500">
                     Projects you are a guest of
                 </Heading>
             </Box>

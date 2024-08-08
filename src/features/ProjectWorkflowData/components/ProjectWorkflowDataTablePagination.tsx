@@ -1,4 +1,4 @@
-import { Box, FormControl, Select, Stat, StatHelpText, StatLabel, StatNumber, Text } from '@chakra-ui/react';
+import { Box, BoxProps, FormControl, Select, Stat, StatHelpText, StatLabel, StatNumber, Text } from '@chakra-ui/react';
 import InputDebounced from '@components/InputDebounced';
 import { IDataset } from '@models/Dataset.model';
 import { Experimental_CssVarsProvider, Pagination } from '@mui/material';
@@ -17,16 +17,18 @@ function ProjectWorkflowDataTablePagination({
     rowsPerPage,
     onRowsPerPageChange,
     stickyFooter,
+    tableContainerProps = {},
 }: PropsWithChildren<{
     pageIndex: number;
     rowsPerPage: number;
     numTotalItems: number;
     sizeTotalItems: number;
-    table: Table<IDataset>;
+    table: Table;
     totalPages: number;
     onPaginate: (index: number) => void;
     onRowsPerPageChange: (index: number) => void;
     stickyFooter: boolean;
+    tableContainerProps?: BoxProps;
 }>) {
     const selectedRows = table.getSelectedRowModel().flatRows;
 
@@ -35,7 +37,7 @@ function ProjectWorkflowDataTablePagination({
     }, [selectedRows]);
 
     return (
-        <Box>
+        <Box w="100%">
             <Box mb="4" display="flex" justifyContent="space-between" alignItems="center">
                 <Experimental_CssVarsProvider>
                     <Pagination
@@ -77,16 +79,7 @@ function ProjectWorkflowDataTablePagination({
                 </Box>
             </Box>
 
-            <Box
-                width={{
-                    base: 'calc(100vw - 270px - 2rem)',
-                    md: 'calc(100vw - 270px - 4rem)',
-                    lg: 'calc(100vw - 270px - 8rem)',
-                    xl: 'calc(100vw - 270px - 12rem)',
-                }}
-            >
-                {children}
-            </Box>
+            <Box {...tableContainerProps}>{children}</Box>
 
             <Box bgColor="currBgColor" height="60px" {...(stickyFooter ? { position: 'sticky', bottom: 0 } : {})}>
                 <Box display="flex" alignItems="center" w="100%" h="100%" px="4">

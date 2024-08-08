@@ -51,3 +51,5 @@ function ProjectWorkflowData() {
         </Box>
     );
 }
+
+export default ProjectWorkflowData;

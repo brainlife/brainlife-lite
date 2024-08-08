@@ -37,6 +37,7 @@ export interface IAutocomplete<T> {
         | undefined;
     placeholder?: string;
     chakraStyles?: ChakraStylesConfig<IAutocompleteBaseOption<T>, true, GroupBase<IAutocompleteBaseOption<T>>>;
+    size?: 'sm' | 'md' | 'lg';
 }
 
 function Autocomplete<T>({
@@ -50,6 +51,7 @@ function Autocomplete<T>({
     components,
     isInvalid,
     chakraStyles,
+    size,
 }: IAutocomplete<T>) {
     return (
         <Box>
@@ -60,6 +62,7 @@ function Autocomplete<T>({
                     }}
                     chakraStyles={chakraStyles}
                     isMulti
+                    size={size}
                     isInvalid={isInvalid}
                     menuPortalTarget={document.body}
                     placeholder={placeholder}

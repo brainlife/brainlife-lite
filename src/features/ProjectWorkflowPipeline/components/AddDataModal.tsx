@@ -15,10 +15,11 @@ import {
     ModalHeader,
     ModalOverlay,
     Text,
+    Link as ChakraLink,
     useToast,
 } from '@chakra-ui/react';
 import { useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import useStageData from '../hooks/useStageData';
 import { useGetInstanceTasksObj } from '../store/Pipeline.store';
 
@@ -79,13 +80,7 @@ function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isO
         );
     };
 
-    if (dataset?.datasets && dataset.datasets.length === 0) {
-        return (
-            <Box mt="4" mb="10">
-                <Text color="warning">No data in this project</Text>
-            </Box>
-        );
-    }
+    const projectHasData = dataset?.datasets && dataset?.datasets.length > 0;
 
     return (
         <Modal isOpen={isOpen} onClose={onClose} size="full">
@@ -96,10 +91,12 @@ function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isO
                         <Heading mb="1" size="md">
                             Add Data to Pipeline
                         </Heading>
-                        <Text fontSize="md" color="muted">
-                            Use the table below to select the data you want to add. You can group and filter by
-                            different fields.
-                        </Text>
+                        {projectHasData && (
+                            <Text fontSize="md" color="muted">
+                                Use the table below to select the data you want to add. You can group and filter by
+                                different fields.
+                            </Text>
+                        )}
                     </Box>
                 </ModalHeader>
                 <ModalCloseButton />
@@ -108,8 +105,11 @@ function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isO
                         <Box>
                             {isLoading ? (
                                 <ProjectWorkflowDataTableSkeleton />
-                            ) : (
+                            ) : projectHasData ? (
                                 <ProjectWorkflowDataTable
+                                    tableContainerProps={{
+                                        width: '100%',
+                                    }}
                                     onSelectItems={setSelectedRows}
                                     stickyFooter={false}
                                     numTotalItems={dataset?.count || 0}
@@ -117,6 +117,18 @@ function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isO
                                     datasets={dataset?.datasets || []}
                                     disabledDatasetIds={existingDatasets}
                                 />
+                            ) : (
+                                <Text color="warning">
+                                    This project doesn't have any data yet.{' '}
+                                    <ChakraLink
+                                        textDecoration="underline"
+                                        as={Link}
+                                        to={`/projects/${projectId}/workflow/data`}
+                                    >
+                                        Click here
+                                    </ChakraLink>{' '}
+                                    to upload data.
+                                </Text>
                             )}
                         </Box>
                     </Box>

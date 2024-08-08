@@ -66,6 +66,7 @@ export function ProjectWorkflowDataTableSelectHeader({ table }: HeaderContext<ID
     return (
         <Checkbox
             size="lg"
+            borderColor="primary.200"
             onChange={table.getToggleAllRowsSelectedHandler()}
             isIndeterminate={isIndeterminate}
             isChecked={isChecked}

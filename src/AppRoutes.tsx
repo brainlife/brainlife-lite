@@ -20,11 +20,15 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import CreateProjectPage from '@/CreateProject/CreateProjectPage';
 import ProjectWorkflowPipeline from '@features/ProjectWorkflowPipeline/ProjectWorkflowPipeline';
 import ProjectWorkflowPipelines from '@features/ProjectWorkflowPipelines/ProjectWorkflowPipelines';
+import AppsPage from './features/Apps/AppsPage';
+import DatasetsPage from './features/Datasets/DatasetsPage';
 
 function AppRoutes() {
     return (
         <Routes>
             <Route path="/" element={<Navigate replace to="/projects/myprojects" />} />
+            <Route path="/apps" element={<AppsPage />} />
+            <Route path="/datasets" element={<DatasetsPage />} />
             <Route
                 path="/projects"
                 element={<ProjectsPage />}
@@ -87,8 +91,3 @@ function AppRoutes() {
 }
 
 export default AppRoutes;
-
-/* <Route
-                path="/projects/:projectId/workflow/automations/:automationId"
-                element={<ProjectWorkflowAutomation />}
-            /> */

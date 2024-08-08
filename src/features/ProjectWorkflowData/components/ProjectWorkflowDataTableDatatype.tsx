@@ -1,9 +1,9 @@
 import { IDataset } from '@/models/Dataset.model';
+import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
 import { Box, Heading, IconButton } from '@chakra-ui/react';
 import Datatype from '@components/Datatype';
 import { CellContext, HeaderContext } from '@tanstack/react-table';
 import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react';
-import { formatDatatypeToShortName } from '@features/ProjectWorkflowData/ProjectWorkflowData.helpers';
 
 export function ProjectWorkflowDataTableDatypeCell({ column, row, getValue }: CellContext<IDataset, unknown>) {
     const value = getValue<string>();
@@ -34,7 +34,7 @@ export function ProjectWorkflowDataTableDatypeCell({ column, row, getValue }: Ce
 
 export function ProjectWorkflowDataTableDatatypeHeader({ table, column }: HeaderContext<IDataset, unknown>) {
     return (
-        <Box display="flex" alignItems="center">
+        <Box display="flex" alignItems="center" w="100%">
             {column.getIsGrouped() ? (
                 <Box mr="2">
                     {table.getIsAllRowsExpanded() ? (

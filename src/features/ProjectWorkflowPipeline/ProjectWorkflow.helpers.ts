@@ -1,6 +1,7 @@
 /* eslint-disable no-case-declarations */
 
 import { IProjectPipelineGroup } from '@/models/Pipeline.model';
+import { generateDatatypeId } from '@/utils/Datatype.helpers';
 import * as dagre from '@dagrejs/dagre';
 import {
     DATATYPE_NODE_HEIGHT,
@@ -42,11 +43,6 @@ export const getHeight = (type: FlowchartNodeType, numInputs?: number, numOutput
         default:
             return DATATYPE_NODE_HEIGHT;
     }
-};
-
-export const generateDatatypeId = (datatypeId: string, datatypeTypeTags: string[]) => {
-    const tagsAsString = datatypeTypeTags.sort().join(',');
-    return `${datatypeId}|${tagsAsString}`;
 };
 
 function constructOutputNode(output: ITaskOutput, nodeIdsSet: Set<string>) {

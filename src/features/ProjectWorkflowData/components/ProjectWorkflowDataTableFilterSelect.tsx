@@ -2,7 +2,7 @@ import { Box } from '@chakra-ui/react';
 import { MultiValue } from 'chakra-react-select';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
-import Autocomplete, { IAutocompleteBaseOption } from '../../../components/Autocomplete/Autocomplete';
+import Autocomplete, { IAutocompleteBaseOption } from '@components/Autocomplete/Autocomplete';
 import useGetDatasetForProject from '../../../hooks/useGetDatasetForProject';
 
 function ProjectWorkflowDataTableFilterSelect({
@@ -42,20 +42,21 @@ function ProjectWorkflowDataTableFilterSelect({
     };
 
     return (
-        <Box bgColor="currBgColor" fontSize="sm">
+        <Box bgColor="currBgColor">
             <Autocomplete
+                size="sm"
                 placeholder="select tags..."
                 chakraStyles={{
                     placeholder: (provided) => ({
                         ...provided,
-                        fontSize: 'sm',
+                        fontSize: 'xs',
                         fontWeight: 'normal',
                         textTransform: 'none',
                     }),
                     container: (provided) => ({ ...provided, width: '100%' }),
                     option: (provided) => ({
                         ...provided,
-                        fontSize: 'sm',
+                        fontSize: 'xs',
                         wordBreak: 'break-all',
                         textOverflow: 'wrap',
                     }),

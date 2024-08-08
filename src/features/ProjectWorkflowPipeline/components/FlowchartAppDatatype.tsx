@@ -4,7 +4,7 @@ import { Box, Heading, Skeleton, Text } from '@chakra-ui/react';
 import { useMemo } from 'react';
 import { DATATYPE_NODE_HEIGHT, DATATYPE_NODE_PADDING, DATATYPE_NODE_WIDTH } from '../ProjectWorkflow.types';
 import FlowchartDatatypeNodeDatatypeTags from './FlowchartDatatypeNodeDatatypeTags';
-import { formatDatatypeToShortName } from '@/features/ProjectWorkflowData/ProjectWorkflowData.helpers';
+import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
 
 function FlowchartAppDatatype({
     isInputOrOutput,

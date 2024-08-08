@@ -2,7 +2,7 @@ import { Box } from '@chakra-ui/react';
 import { useEffect, useMemo } from 'react';
 import { Handle, Position, useUpdateNodeInternals } from 'reactflow';
 import FlowchartAppDatatype from './FlowchartAppDatatype';
-import { generateDatatypeId } from '../ProjectWorkflow.helpers';
+import { generateDatatypeId } from '@/utils/Datatype.helpers';
 
 function FlowchartAppDatatypeNode({
     isInputOrOutput,

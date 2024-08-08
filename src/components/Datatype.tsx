@@ -2,6 +2,7 @@ import { BookCheck } from 'lucide-react';
 import ExpandableText from '@components/ExpandableText';
 import { Badge, Box, Text } from '@chakra-ui/react';
 import { useMemo } from 'react';
+import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
 
 /**
  * Most common hashcode implementations multiply by 31 for mathematical reasons as it is odd, prime, and provides an acceptable distribution with minimal collisions:
@@ -37,23 +38,30 @@ export const legacyBrainlifeStringToColor = (stringArg: string) => {
     return `hsl(${numhash}, 50%, 55%)`;
 };
 
-function Datatype({
-    supportsJupyterNotebook,
-    name,
-    datatypeTags,
-    description = '',
-    noOfLines = 1,
-}: {
+export interface IDatatypeDisplay {
     supportsJupyterNotebook: boolean;
     name: string;
-    datatypeTags: string[];
+    datatypeTags: (
+        | string
+        | {
+              _id: string;
+              desc: string;
+              datatype_tag: string;
+          }
+    )[];
     noOfLines?: number;
     size?: number;
     description?: string;
-}) {
+}
+
+function Datatype({ supportsJupyterNotebook, name, datatypeTags, description = '', noOfLines = 1 }: IDatatypeDisplay) {
     const computedColor = useMemo(() => {
         if (!name) return '#000000';
         return legacyBrainlifeStringToColor(name);
+    }, [name]);
+
+    const shortname = useMemo(() => {
+        return formatDatatypeToShortName(name);
     }, [name]);
 
     return (
@@ -62,18 +70,45 @@ function Datatype({
                 noOfLines={noOfLines}
                 textProps={{ whiteSpace: 'break-spaces' }}
                 text={
-                    <Box>
+                    <Box wordBreak="break-word">
                         <Text color={computedColor} display="inline" mr="2px" fontSize="sm">
                             {supportsJupyterNotebook && (
                                 <BookCheck style={{ display: 'inline', marginRight: '2px' }} size={12} />
                             )}
-                            {name}
+                            {shortname}
                         </Text>
-                        {datatypeTags.map((tag) => (
-                            <Badge key={tag} m="2px" variant="outline" color="gray">
-                                {tag}
-                            </Badge>
-                        ))}
+                        {datatypeTags.map((tag) => {
+                            if (typeof tag === 'string') {
+                                return (
+                                    <Badge
+                                        color="gray"
+                                        m="2px"
+                                        lineHeight="normal"
+                                        colorScheme="primary"
+                                        key={tag}
+                                        px="4px"
+                                        whiteSpace="break-spaces"
+                                        display="inline"
+                                    >
+                                        {tag}
+                                    </Badge>
+                                );
+                            } else {
+                                return (
+                                    <Badge
+                                        color="gray"
+                                        m="2px"
+                                        lineHeight="normal"
+                                        key={tag._id}
+                                        px="4px"
+                                        whiteSpace="break-spaces"
+                                        display="inline"
+                                    >
+                                        {tag.datatype_tag}
+                                    </Badge>
+                                );
+                            }
+                        })}
                     </Box>
                 }
             />

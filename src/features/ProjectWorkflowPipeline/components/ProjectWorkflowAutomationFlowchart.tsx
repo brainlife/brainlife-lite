@@ -85,7 +85,7 @@ function ProjectWorkflowAutomationFlowchart({
                 >
                     <FlowchartCallbacks onZoom={handleZoom} />
                     <Box>
-                        <Heading size="md">{pipelineGroup?.name} [DRAFT]</Heading>
+                        <Heading size="md">MANUAL PIPELINE: {pipelineGroup?.name}</Heading>
                         {(taskInstanceObj?.tasks || []).length === 0 && (
                             <Text color="warning">
                                 No apps or data added yet! Use the button on the right to add apps to this automation

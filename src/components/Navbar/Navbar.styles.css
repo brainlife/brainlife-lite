@@ -1,0 +1,5 @@
+.navbar {
+    padding: 0 1.5rem;
+    background-color: var(--chakra-colors-gray-600);
+    box-shadow: var(--chakra-shadows-base);
+}
