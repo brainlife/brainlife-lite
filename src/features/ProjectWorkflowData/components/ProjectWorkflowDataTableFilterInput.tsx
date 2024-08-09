@@ -25,7 +25,7 @@ function ProjectWorkflowDataTableFilterInput({ column }: { column: Column<IDatas
 
     if (filterVariant === 'range') {
         return <Box my="2">Range filter!</Box>;
-    } else if (filterVariant === 'select') {
+    } else if (filterVariant === 'select-tags') {
         return (
             <Box my="2" h="32px">
                 <ProjectWorkflowDataTableFilterSelect

@@ -81,7 +81,8 @@ function Datatype({ supportsJupyterNotebook, name, datatypeTags, description = '
                             if (typeof tag === 'string') {
                                 return (
                                     <Badge
-                                        color="gray"
+                                        color={computedColor}
+                                        bgColor="gray.200"
                                         m="2px"
                                         lineHeight="normal"
                                         colorScheme="primary"

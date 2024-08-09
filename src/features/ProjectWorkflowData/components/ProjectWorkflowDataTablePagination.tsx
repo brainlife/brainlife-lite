@@ -1,41 +1,32 @@
-import { Box, BoxProps, FormControl, Select, Stat, StatHelpText, StatLabel, StatNumber, Text } from '@chakra-ui/react';
+import { Box, BoxProps, FormControl, Select, Text } from '@chakra-ui/react';
 import InputDebounced from '@components/InputDebounced';
-import { IDataset } from '@models/Dataset.model';
 import { Experimental_CssVarsProvider, Pagination } from '@mui/material';
 import { Table } from '@tanstack/react-table';
-import prettyBytes from 'pretty-bytes';
-import { PropsWithChildren, useMemo } from 'react';
+import { PropsWithChildren } from 'react';
 
-function ProjectWorkflowDataTablePagination({
+function ProjectWorkflowDataTablePagination<T>({
     children,
     pageIndex,
     totalPages,
     onPaginate,
     table,
-    numTotalItems,
-    sizeTotalItems,
     rowsPerPage,
     onRowsPerPageChange,
+    SummaryFooterComponent,
     stickyFooter,
     tableContainerProps = {},
 }: PropsWithChildren<{
     pageIndex: number;
     rowsPerPage: number;
     numTotalItems: number;
-    sizeTotalItems: number;
-    table: Table;
+    table: Table<T>;
     totalPages: number;
     onPaginate: (index: number) => void;
     onRowsPerPageChange: (index: number) => void;
+    SummaryFooterComponent: JSX.Element;
     stickyFooter: boolean;
     tableContainerProps?: BoxProps;
 }>) {
-    const selectedRows = table.getSelectedRowModel().flatRows;
-
-    const selectedRowsSize = useMemo(() => {
-        return selectedRows.reduce((acc, row) => acc + (row.original.size || 0), 0);
-    }, [selectedRows]);
-
     return (
         <Box w="100%">
             <Box mb="4" display="flex" justifyContent="space-between" alignItems="center">
@@ -110,28 +101,7 @@ function ProjectWorkflowDataTablePagination({
                             <option>100</option>
                         </Select>
                     </Box>
-                    <Box ml="auto">
-                        <Stat size="xs">
-                            <StatLabel fontSize="xs">
-                                {selectedRows.length === 0 ? 'Total Data Objects' : 'Selected:'}
-                            </StatLabel>
-                            <Box display="flex">
-                                {selectedRows.length > 0 && (
-                                    <Box display="flex">
-                                        <StatNumber mr="2">{selectedRows.length}</StatNumber>
-                                        <StatHelpText>{prettyBytes(selectedRowsSize)}</StatHelpText>
-                                        <Text mx="3" color="muted">
-                                            |
-                                        </Text>
-                                    </Box>
-                                )}
-                                <Box display="flex">
-                                    <StatNumber mr="2">{numTotalItems}</StatNumber>
-                                    <StatHelpText>{prettyBytes(sizeTotalItems)}</StatHelpText>
-                                </Box>
-                            </Box>
-                        </Stat>
-                    </Box>
+                    <Box marginLeft="auto">{SummaryFooterComponent}</Box>
                 </Box>
             </Box>
         </Box>

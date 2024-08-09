@@ -1,6 +1,6 @@
 import { Skeleton, TableContainer, Table, Tbody, Td, Th, Thead, Tr } from '@chakra-ui/react';
 
-function ProjectWorkflowDataTableSkeleton() {
+function TableSkeleton() {
     return (
         <TableContainer>
             <Table>
@@ -97,4 +97,4 @@ function ProjectWorkflowDataTableSkeleton() {
     );
 }
 
-export default ProjectWorkflowDataTableSkeleton;
+export default TableSkeleton;

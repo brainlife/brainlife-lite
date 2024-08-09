@@ -1,32 +1,44 @@
-import { ProjectWorkflowDataTableCreateDateCell, ProjectWorkflowDataTableCreateDateHeader } from "@/features/ProjectWorkflowData/components/ProjectWorkflowDataTableCreateDate";
-import { ProjectWorkflowDataTableDatypeCell, ProjectWorkflowDataTableDatatypeHeader } from "@/features/ProjectWorkflowData/components/ProjectWorkflowDataTableDatatype";
-import { ProjectWorkflowDescriptionCell } from "@/features/ProjectWorkflowData/components/ProjectWorkflowDataTableDescription";
-import ProjectWorkflowDataTableFilterInput from "@/features/ProjectWorkflowData/components/ProjectWorkflowDataTableFilterInput";
-import ProjectWorkflowDataTablePagination from "@/features/ProjectWorkflowData/components/ProjectWorkflowDataTablePagination";
-import { ProjectWorkflowDataTableSelectHeader, ProjectWorkflowDataTableSelectCell } from "@/features/ProjectWorkflowData/components/ProjectWorkflowDataTableSelect";
-import { ProjectWorkflowDataTableSizeCell } from "@/features/ProjectWorkflowData/components/ProjectWorkflowDataTableSize";
-import { ProjectWorkflowDataTableSubjectCell, ProjectWorkflowDataTableSubjectHeader } from "@/features/ProjectWorkflowData/components/ProjectWorkflowDataTableSubject";
-import { ProjectWorkflowDataTableTagsCell } from "@/features/ProjectWorkflowData/components/ProjectWorkflowDataTableTags";
-import { IApp } from "@/models/App.model";
-import { BoxProps, TableContainer, Thead, Tr, Th, Tbody, Td, IconButton, Box, Table, Heading, Text } from "@chakra-ui/react";
-import { PaginationState, ColumnFiltersState, GroupingState, useReactTable, getCoreRowModel, getSortedRowModel, getPaginationRowModel, getFilteredRowModel, getGroupedRowModel, getExpandedRowModel, flexRender, createColumnHelper } from "@tanstack/react-table";
-import { ChevronUpIcon, ChevronDownIcon } from "lucide-react";
-import { useState, useMemo, useEffect } from "react";
+import { IDatatypeDisplay } from '@/components/Datatype';
+import ProjectWorkflowDataTablePagination from '@/features/ProjectWorkflowData/components/ProjectWorkflowDataTablePagination';
+import { IApp, IDataType } from '@/models/App.model';
+import { Box, BoxProps, IconButton, Table, TableContainer, Tbody, Td, Text, Th, Thead, Tr } from '@chakra-ui/react';
+import {
+    ColumnFiltersState,
+    createColumnHelper,
+    flexRender,
+    getCoreRowModel,
+    getExpandedRowModel,
+    getFilteredRowModel,
+    getGroupedRowModel,
+    getPaginationRowModel,
+    getSortedRowModel,
+    GroupingState,
+    PaginationState,
+    useReactTable,
+} from '@tanstack/react-table';
+import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { AppsTableCreateDateCell, AppsTableCreateDateHeader } from './AppsTableCreateDate';
+import { AppsTableDescriptionCell, AppsTableDescriptionHeader } from './AppsTableDescription';
+import { AppsTableGithubCell, AppsTableGithubHeader } from './AppsTableGithub';
+import AppsTableHeaderFilter from './AppsTableHeaderFilter';
+import { AppsTableInputsCell, AppsTableInputsHeader } from './AppsTableInputs';
+import { AppsTableNameCell, AppsTableNameHeader } from './AppsTableName';
+import { AppsTableOutputsCell, AppsTableOutputsHeader } from './AppsTableOutputs';
+import { AppsTableTagsCell, AppsTableTagsHeader } from './AppsTableTags';
 
 const columnHelper = createColumnHelper<IApp>();
 
 function AppsTable({
-        apps,
+    apps,
     numTotalItems,
-    sizeTotalItems,
-    onSelectItems = () => {},
+    onSelectItems,
     stickyFooter = true,
     disabledIds,
     tableContainerProps = {},
 }: {
     apps: IApp[];
     numTotalItems: number;
-    sizeTotalItems: number;
     onSelectItems?: (rows: IApp[]) => void;
     stickyFooter?: boolean;
     disabledIds?: Set<string>;
@@ -40,86 +52,109 @@ function AppsTable({
     const [grouping, setGrouping] = useState<GroupingState>([]);
 
     const columns = useMemo(() => {
-        return []
-        //     columnHelper.display({
-        //         id: 'select',
-        //         size: 5,
-        //         minSize: 5,
-        //         maxSize: 5,
-        //         header: ProjectWorkflowDataTableSelectHeader,
-        //         cell: ProjectWorkflowDataTableSelectCell,
-        //     }),
-        //     columnHelper.accessor('meta.subject', {
-        //         id: 'subject',
-        //         size: 15,
-        //         minSize: 15,
-        //         maxSize: 15,
-        //         cell: ProjectWorkflowDataTableSubjectCell,
-        //         header: ProjectWorkflowDataTableSubjectHeader,
-        //     }),
-        //     columnHelper.accessor('datatype.name', {
-        //         id: 'datatype',
-        //         size: 20,
-        //         minSize: 20,
-        //         maxSize: 20,
-        //         cell: ProjectWorkflowDataTableDatypeCell,
-        //         header: ProjectWorkflowDataTableDatatypeHeader,
-        //     }),
-        //     columnHelper.accessor((val) => val.prov?.task?.name ?? '', {
-        //         id: 'description',
-        //         size: 10,
-        //         enableGrouping: false,
-        //         cell: ProjectWorkflowDescriptionCell,
-        //         filterFn: 'includesString',
-        //         header: () => (
-        //             <Heading size="sm" color="initial">
-        //                 Source
-        //             </Heading>
-        //         ),
-        //     }),
-        //     columnHelper.accessor('create_date', {
-        //         id: 'Created',
-        //         size: 10,
-        //         minSize: 10,
-        //         maxSize: 10,
-        //         cell: ProjectWorkflowDataTableCreateDateCell,
-        //         enableColumnFilter: false,
-        //         header: ProjectWorkflowDataTableCreateDateHeader,
-        //     }),
-        //     columnHelper.accessor('size', {
-        //         id: 'size',
-        //         size: 10,
-        //         minSize: 10,
-        //         maxSize: 10,
-        //         enableGrouping: false,
-        //         cell: ProjectWorkflowDataTableSizeCell,
-        //         aggregationFn: 'sum',
-        //         enableColumnFilter: false,
-        //         header: () => (
-        //             <Heading size="sm" color="initial">
-        //                 Size
-        //             </Heading>
-        //         ),
-        //     }),
-        //     columnHelper.accessor('tags', {
-        //         id: 'tags',
-        //         size: 20,
-        //         minSize: 20,
-        //         maxSize: 20,
-        //         enableGrouping: false,
-        //         filterFn: 'arrIncludesAll',
-        //         meta: {
-        //             filterVariant: 'select',
-        //         },
-        //         cell: ProjectWorkflowDataTableTagsCell,
-        //         header: () => (
-        //             <Heading size="sm" color="initial">
-        //                 User Tags
-        //             </Heading>
-        //         ),
-        //     }),
-        // ];
-    }, []);
+        const columns = [];
+
+        if (onSelectItems) {
+            columns.push(
+                columnHelper.display({
+                    id: 'select',
+                    size: 5,
+                    minSize: 5,
+                    maxSize: 5,
+                    // header: ProjectWorkflowDataTableSelectHeader,
+                    // cell: ProjectWorkflowDataTableSelectCell,
+                })
+            );
+        }
+
+        columns.push(
+            columnHelper.accessor('name', {
+                id: 'name',
+                size: 15,
+                minSize: 15,
+                maxSize: 15,
+                cell: AppsTableNameCell,
+                header: AppsTableNameHeader,
+            }),
+            columnHelper.accessor('desc', {
+                id: 'Description',
+                size: 15,
+                minSize: 15,
+                maxSize: 15,
+                cell: AppsTableDescriptionCell,
+                header: AppsTableDescriptionHeader,
+            }),
+            columnHelper.accessor('inputs', {
+                id: 'inputs',
+                size: 15,
+                minSize: 15,
+                maxSize: 15,
+                cell: AppsTableInputsCell,
+                header: AppsTableInputsHeader,
+                filterFn: (row, _columnId, filterValue) => {
+                    const filters = filterValue as (IDatatypeDisplay & { _id: string })[];
+
+                    return filters.every((filter) => {
+                        return row.original.inputs.some((input) => (input.datatype as IDataType)?._id === filter._id);
+                    });
+                },
+                meta: {
+                    filterVariant: 'select-datatypes',
+                },
+            }),
+            columnHelper.accessor('outputs', {
+                id: 'outputs',
+                size: 15,
+                minSize: 15,
+                maxSize: 15,
+                cell: AppsTableOutputsCell,
+                header: AppsTableOutputsHeader,
+                filterFn: (row, _columnId, filterValue) => {
+                    const filters = filterValue as (IDatatypeDisplay & { _id: string })[];
+
+                    return filters.every((filter) => {
+                        return row.original.outputs.some(
+                            (output) => (output.datatype as IDataType)?._id === filter._id
+                        );
+                    });
+                },
+                meta: {
+                    filterVariant: 'select-datatypes',
+                },
+            }),
+            columnHelper.accessor('github', {
+                id: 'branch',
+                size: 10,
+                minSize: 10,
+                maxSize: 10,
+                cell: AppsTableGithubCell,
+                header: AppsTableGithubHeader,
+            }),
+            columnHelper.accessor('create_date', {
+                id: 'Created',
+                size: 10,
+                minSize: 10,
+                maxSize: 10,
+                cell: AppsTableCreateDateCell,
+                header: AppsTableCreateDateHeader,
+                enableColumnFilter: false,
+            }),
+            columnHelper.accessor('tags', {
+                id: 'Tags',
+                size: 15,
+                minSize: 15,
+                maxSize: 15,
+                cell: AppsTableTagsCell,
+                header: AppsTableTagsHeader,
+                filterFn: 'arrIncludesAll',
+                meta: {
+                    filterVariant: 'select-tags',
+                },
+            })
+        );
+
+        return columns;
+    }, [onSelectItems]);
 
     const data = useMemo(() => {
         return [...apps];
@@ -156,13 +191,15 @@ function AppsTable({
         },
     });
 
-    useEffect(() => {
-        table.setGrouping(['subject']);
-    }, [table]);
+    // useEffect(() => {
+    //     table.setGrouping(['subject']);
+    // }, [table]);
 
     const selectedRows = table.getSelectedRowModel().flatRows;
     useEffect(() => {
-        onSelectItems(selectedRows.map((row) => row.original));
+        if (onSelectItems) {
+            onSelectItems(selectedRows.map((row) => row.original));
+        }
     }, [onSelectItems, selectedRows]);
 
     return (
@@ -172,7 +209,6 @@ function AppsTable({
             pageIndex={table.getState().pagination.pageIndex}
             totalPages={table.getPageCount()}
             numTotalItems={numTotalItems}
-            sizeTotalItems={sizeTotalItems}
             onPaginate={(index) => {
                 table.setPageIndex(index);
             }}
@@ -192,8 +228,7 @@ function AppsTable({
                                         <Box py="2" display="flex" flexDirection="column">
                                             {flexRender(header.column.columnDef.header, header.getContext())}
                                             {header.column.getCanFilter() ? (
-                                                // <ProjectWorkflowDataTableFilterInput column={header.column} />
-                                                <></>
+                                                <AppsTableHeaderFilter column={header.column} />
                                             ) : (
                                                 <Box h="32px" my="8px" w="100%"></Box>
                                             )}
@@ -247,6 +282,7 @@ function AppsTable({
                 </Table>
             </TableContainer>
         </ProjectWorkflowDataTablePagination>
+    );
 }
 
 export default AppsTable;

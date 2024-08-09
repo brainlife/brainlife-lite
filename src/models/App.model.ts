@@ -148,7 +148,6 @@ export interface IApp {
     __v?: number;
     inputs: {
         id?: string;
-        desc?: string;
         datatype?: IDataType | string;
         datatype_tags?: string[];
         optional?: boolean;

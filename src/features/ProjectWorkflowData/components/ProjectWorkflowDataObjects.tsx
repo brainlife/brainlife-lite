@@ -1,10 +1,10 @@
+import TableSkeleton from '@/components/TableSkeleton';
+import { AddIcon } from '@chakra-ui/icons';
 import { Box, Button, Text } from '@chakra-ui/react';
-import { useParams } from 'react-router-dom';
+import ProjectWorkflowDataTable from '@features/ProjectWorkflowData/components/ProjectWorkflowDataTable';
 import useGetDatasetForProject from '@hooks/useGetDatasetForProject';
 import useGetProjectById from '@hooks/useGetProjectById';
-import ProjectWorkflowDataTable from '@features/ProjectWorkflowData/components/ProjectWorkflowDataTable';
-import ProjectWorkflowDataTableSkeleton from '@features/ProjectWorkflowData/components/ProjectWorkflowDataTableSkeleton';
-import { AddIcon } from '@chakra-ui/icons';
+import { useParams } from 'react-router-dom';
 
 function ProjectWorkflowDataTableObjects() {
     const { projectId } = useParams<{ projectId: string }>();
@@ -16,7 +16,7 @@ function ProjectWorkflowDataTableObjects() {
     } = useGetDatasetForProject(project?._id, undefined);
 
     if (getProjectIsLoading || getDatasetIsLoading || isRefetching) {
-        return <ProjectWorkflowDataTableSkeleton />;
+        return <TableSkeleton />;
     }
 
     if (dataset?.datasets && dataset.datasets.length === 0) {
@@ -40,7 +40,6 @@ function ProjectWorkflowDataTableObjects() {
                 </Button>
             </Box>
             <ProjectWorkflowDataTable
-                onSelectItems={() => {}}
                 numTotalItems={dataset?.count || 0}
                 sizeTotalItems={dataset?.size || 0}
                 datasets={dataset?.datasets || []}

@@ -53,7 +53,12 @@ function ProjectWorkflowDataTableFilterSelect({
                         fontWeight: 'normal',
                         textTransform: 'none',
                     }),
-                    container: (provided) => ({ ...provided, width: '100%' }),
+                    control: (provided, state) => ({
+                        ...provided,
+                        h: state.isFocused ? '100%' : '32px',
+                        overflowY: 'auto',
+                    }),
+                    valueContainer: (provided) => ({ ...provided, height: '100%', overflowY: 'auto' }),
                     option: (provided) => ({
                         ...provided,
                         fontSize: 'xs',

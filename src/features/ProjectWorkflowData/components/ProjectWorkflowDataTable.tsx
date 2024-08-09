@@ -24,6 +24,9 @@ import {
     BoxProps,
     Heading,
     IconButton,
+    Stat,
+    StatLabel,
+    StatNumber,
     Table,
     TableContainer,
     Tbody,
@@ -50,6 +53,7 @@ import {
     useReactTable,
 } from '@tanstack/react-table';
 import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react';
+import prettyBytes from 'pretty-bytes';
 import { useEffect, useMemo, useState } from 'react';
 
 declare module '@tanstack/table-core' {
@@ -68,7 +72,7 @@ export interface IProjectWorkflowDataTableNavigation {
 declare module '@tanstack/react-table' {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     interface ColumnMeta<TData extends RowData, TValue> {
-        filterVariant?: 'text' | 'range' | 'select';
+        filterVariant?: 'text' | 'range' | 'select-tags' | 'select-datatypes';
     }
 }
 
@@ -78,7 +82,7 @@ function ProjectWorkflowDataTable({
     datasets,
     numTotalItems,
     sizeTotalItems,
-    onSelectItems = () => {},
+    onSelectItems,
     stickyFooter = true,
     disabledDatasetIds,
     tableContainerProps = {},
@@ -99,15 +103,22 @@ function ProjectWorkflowDataTable({
     const [grouping, setGrouping] = useState<GroupingState>([]);
 
     const columns = useMemo(() => {
-        return [
-            columnHelper.display({
-                id: 'select',
-                size: 5,
-                minSize: 5,
-                maxSize: 5,
-                header: ProjectWorkflowDataTableSelectHeader,
-                cell: ProjectWorkflowDataTableSelectCell,
-            }),
+        const columns = [];
+
+        if (onSelectItems) {
+            columns.push(
+                columnHelper.display({
+                    id: 'select',
+                    size: 5,
+                    minSize: 5,
+                    maxSize: 5,
+                    header: ProjectWorkflowDataTableSelectHeader,
+                    cell: ProjectWorkflowDataTableSelectCell,
+                })
+            );
+        }
+
+        columns.push(
             columnHelper.accessor('meta.subject', {
                 id: 'subject',
                 size: 15,
@@ -166,23 +177,23 @@ function ProjectWorkflowDataTable({
                 minSize: 20,
                 maxSize: 20,
                 enableGrouping: false,
-                filterFn: 'arrIncludesAll',
+                filterFn: 'arrIncludesSome',
                 meta: {
-                    filterVariant: 'select',
+                    filterVariant: 'select-tags',
                 },
                 cell: ProjectWorkflowDataTableTagsCell,
                 header: () => (
                     <Heading size="sm" color="initial">
-                        User Tags
+                        Tags
                     </Heading>
                 ),
-            }),
-        ];
-    }, []);
+            })
+        );
 
-    const data = useMemo(() => {
-        return [...datasets];
-    }, [datasets]);
+        return columns;
+    }, [onSelectItems]);
+
+    const data = useMemo(() => datasets, [datasets]);
 
     const table = useReactTable({
         data: data,
@@ -221,7 +232,9 @@ function ProjectWorkflowDataTable({
 
     const selectedRows = table.getSelectedRowModel().flatRows;
     useEffect(() => {
-        onSelectItems(selectedRows.map((row) => row.original));
+        if (onSelectItems) {
+            onSelectItems(selectedRows.map((row) => row.original));
+        }
     }, [onSelectItems, selectedRows]);
 
     return (
@@ -231,7 +244,6 @@ function ProjectWorkflowDataTable({
             pageIndex={table.getState().pagination.pageIndex}
             totalPages={table.getPageCount()}
             numTotalItems={numTotalItems}
-            sizeTotalItems={sizeTotalItems}
             onPaginate={(index) => {
                 table.setPageIndex(index);
             }}
@@ -239,6 +251,20 @@ function ProjectWorkflowDataTable({
                 table.setPageSize(rowsPerPage);
             }}
             tableContainerProps={tableContainerProps}
+            SummaryFooterComponent={
+                <Box ml="auto">
+                    <Stat size="xs">
+                        <StatLabel fontSize="xs">Total Data Objects</StatLabel>
+                        <Box>
+                            <Box>
+                                <StatNumber mr="2">
+                                    {numTotalItems} ({prettyBytes(sizeTotalItems)})
+                                </StatNumber>
+                            </Box>
+                        </Box>
+                    </Stat>
+                </Box>
+            }
             table={table}
         >
             <TableContainer bgColor="gray.50" width="100%" borderRadius="md" overflowX="auto">
