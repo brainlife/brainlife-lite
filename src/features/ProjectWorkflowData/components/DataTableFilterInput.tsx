@@ -1,11 +1,11 @@
 import { Box } from '@chakra-ui/react';
 import { Column } from '@tanstack/react-table';
-import InputDebounced from '../../../components/InputDebounced';
-import { IDataset } from '../../../models/Dataset.model';
+import InputDebounced from '@components/InputDebounced';
+import { IDataset } from '@models/Dataset.model';
 import { useCallback } from 'react';
-import ProjectWorkflowDataTableFilterSelect from './ProjectWorkflowDataTableFilterSelect';
+import DataTableFilterSelect from './DataTableFilterSelect';
 
-function ProjectWorkflowDataTableFilterInput({ column }: { column: Column<IDataset, unknown> }) {
+function DataTableFilterInput({ column }: { column: Column<IDataset, unknown> }) {
     const columnFilterValue = column.getFilterValue();
     const { filterVariant } = column.columnDef.meta ?? {};
 
@@ -28,7 +28,7 @@ function ProjectWorkflowDataTableFilterInput({ column }: { column: Column<IDatas
     } else if (filterVariant === 'select-tags') {
         return (
             <Box my="2" h="32px">
-                <ProjectWorkflowDataTableFilterSelect
+                <DataTableFilterSelect
                     onChange={handleAutocompleteChange}
                     value={(columnFilterValue ?? []) as string[]}
                 />
@@ -50,4 +50,4 @@ function ProjectWorkflowDataTableFilterInput({ column }: { column: Column<IDatas
     }
 }
 
-export default ProjectWorkflowDataTableFilterInput;
+export default DataTableFilterInput;

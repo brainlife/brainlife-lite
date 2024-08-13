@@ -2,15 +2,12 @@ import { IBrainlifeLiteApp } from '@/models/App.model';
 import { Badge, Box, Heading } from '@chakra-ui/react';
 import { CellContext } from '@tanstack/react-table';
 
-export function AppsTableTagsCell({ getValue, column, row }: CellContext<IBrainlifeLiteApp, string[]>) {
-    if (row.getIsExpanded()) {
-        return '';
-    }
+export function AppsTableTagsCell({ getValue }: CellContext<IBrainlifeLiteApp, string[]>) {
+    const tags = (getValue() ?? []).sort();
 
-    const value = (getValue() || []).sort();
     return (
-        <Box whiteSpace="wrap">
-            {value.map((tag) => (
+        <Box>
+            {tags.map((tag) => (
                 <Badge
                     key={tag}
                     mr="2px"

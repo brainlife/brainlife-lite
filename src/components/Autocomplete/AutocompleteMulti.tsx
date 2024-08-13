@@ -8,15 +8,9 @@ import {
     Select,
     SelectComponentsConfig,
 } from 'chakra-react-select';
+import { IAutocompleteBaseOption } from './Autocomplete.types';
 
-export interface IAutocompleteBaseOption<T> {
-    value: T;
-    label: string;
-    isFixed?: boolean;
-    isDisabled?: boolean;
-}
-
-export interface IAutocomplete<T> {
+export interface IAutocompleteMulti<T> {
     options: IAutocompleteBaseOption<T>[];
     selectedOptions: IAutocompleteBaseOption<T>[];
     onChange: (
@@ -40,7 +34,7 @@ export interface IAutocomplete<T> {
     size?: 'sm' | 'md' | 'lg';
 }
 
-function Autocomplete<T>({
+function AutocompleteMulti<T>({
     onChange,
     selectedOptions,
     options,
@@ -52,7 +46,7 @@ function Autocomplete<T>({
     isInvalid,
     chakraStyles,
     size,
-}: IAutocomplete<T>) {
+}: IAutocompleteMulti<T>) {
     return (
         <Box>
             <FormControl>
@@ -81,4 +75,4 @@ function Autocomplete<T>({
     );
 }
 
-export default Autocomplete;
+export default AutocompleteMulti;

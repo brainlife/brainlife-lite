@@ -1,7 +1,7 @@
 import { Heading } from '@chakra-ui/react';
 import { Box } from '@mui/material';
 
-function ProjectWorkflowDataSubjects() {
+function DataSubjects() {
     return (
         <Box>
             <Heading my="4" color="warning" size="sm">
@@ -16,4 +16,4 @@ function ProjectWorkflowDataSubjects() {
     );
 }
 
-export default ProjectWorkflowDataSubjects;
+export default DataSubjects;

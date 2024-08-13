@@ -2,16 +2,11 @@ import { Box } from '@chakra-ui/react';
 import { MultiValue } from 'chakra-react-select';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
-import Autocomplete, { IAutocompleteBaseOption } from '@components/Autocomplete/Autocomplete';
-import useGetDatasetForProject from '../../../hooks/useGetDatasetForProject';
+import useGetDatasetForProject from '@hooks/useGetDatasetForProject';
+import { IAutocompleteBaseOption } from '@/components/Autocomplete/Autocomplete.types';
+import AutocompleteMulti from '@/components/Autocomplete/AutocompleteMulti';
 
-function ProjectWorkflowDataTableFilterSelect({
-    value,
-    onChange,
-}: {
-    value: string[];
-    onChange: (vals: string[]) => void;
-}) {
+function DataTableFilterSelect({ value, onChange }: { value: string[]; onChange: (vals: string[]) => void }) {
     const { projectId } = useParams<{ projectId: string }>();
     const { data } = useGetDatasetForProject(projectId, undefined);
 
@@ -43,7 +38,7 @@ function ProjectWorkflowDataTableFilterSelect({
 
     return (
         <Box bgColor="currBgColor">
-            <Autocomplete
+            <AutocompleteMulti
                 size="sm"
                 placeholder="select tags..."
                 chakraStyles={{
@@ -65,6 +60,20 @@ function ProjectWorkflowDataTableFilterSelect({
                         wordBreak: 'break-all',
                         textOverflow: 'wrap',
                     }),
+                    multiValue: (provided) => ({
+                        ...provided,
+                        fontSize: '10px',
+                        textTransform: 'lowercase',
+                        padding: '0px 2px',
+                    }),
+                    multiValueRemove: (provided) => ({
+                        ...provided,
+                        marginLeft: '0px',
+                    }),
+                    dropdownIndicator: (provided) => ({
+                        ...provided,
+                        padding: '0 4px',
+                    }),
                 }}
                 onChange={handleChange}
                 selectedOptions={selectedOptions}
@@ -74,4 +83,4 @@ function ProjectWorkflowDataTableFilterSelect({
     );
 }
 
-export default ProjectWorkflowDataTableFilterSelect;
+export default DataTableFilterSelect;

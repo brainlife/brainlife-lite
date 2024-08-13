@@ -1,5 +1,5 @@
 import { IDatatypeDisplay } from '@/components/Datatype';
-import ProjectWorkflowDataTablePagination from '@/features/ProjectWorkflowData/components/ProjectWorkflowDataTablePagination';
+
 import { IBrainlifeLiteApp, IDataType } from '@/models/App.model';
 import {
     Box,
@@ -29,11 +29,12 @@ import {
     getSortedRowModel,
     GroupingState,
     PaginationState,
+    SortingState,
     useReactTable,
 } from '@tanstack/react-table';
 import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { AppsTableCreateDateCell, AppsTableCreateDateHeader } from './AppsTableCreateDate';
+import { AppsTableAppTypeCell, AppsTableAppTypeHeader } from './AppsTableAppType';
 import { AppsTableDescriptionCell, AppsTableDescriptionHeader } from './AppsTableDescription';
 import { AppsTableGithubCell, AppsTableGithubHeader } from './AppsTableGithub';
 import AppsTableHeaderFilter from './AppsTableHeaderFilter';
@@ -41,7 +42,7 @@ import { AppsTableInputsCell, AppsTableInputsHeader } from './AppsTableInputs';
 import { AppsTableNameCell, AppsTableNameHeader } from './AppsTableName';
 import { AppsTableOutputsCell, AppsTableOutputsHeader } from './AppsTableOutputs';
 import { AppsTableTagsCell, AppsTableTagsHeader } from './AppsTableTags';
-import { AppsTableAppTypeCell, AppsTableAppTypeHeader } from './AppsTableAppType';
+import TablePagination from '@/components/TablePagination';
 
 const columnHelper = createColumnHelper<IBrainlifeLiteApp>();
 
@@ -66,6 +67,7 @@ function AppsTable({
     });
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
     const [grouping, setGrouping] = useState<GroupingState>([]);
+    const [sorting, setSorting] = useState<SortingState>([]);
 
     const columns = useMemo(() => {
         const columns = [];
@@ -77,8 +79,8 @@ function AppsTable({
                     size: 5,
                     minSize: 5,
                     maxSize: 5,
-                    // header: ProjectWorkflowDataTableSelectHeader,
-                    // cell: ProjectWorkflowDataTableSelectCell,
+                    // header: DataTableSelectHeader,
+                    // cell: DataTableSelectCell,
                 })
             );
         }
@@ -86,12 +88,16 @@ function AppsTable({
         columns.push(
             columnHelper.accessor('appType', {
                 id: 'type',
-                size: 10,
-                minSize: 10,
-                maxSize: 10,
-                enableColumnFilter: false,
+                sortingFn: 'text',
+                size: 12,
+                minSize: 12,
+                maxSize: 12,
+                enableSorting: true,
                 cell: AppsTableAppTypeCell,
                 header: AppsTableAppTypeHeader,
+                meta: {
+                    filterVariant: 'select-type',
+                },
             }),
             columnHelper.accessor('name', {
                 id: 'name',
@@ -101,6 +107,8 @@ function AppsTable({
                 cell: AppsTableNameCell,
                 header: AppsTableNameHeader,
                 enableGrouping: false,
+                enableSorting: true,
+                sortingFn: 'text',
             }),
             columnHelper.accessor('desc', {
                 id: 'Description',
@@ -113,9 +121,9 @@ function AppsTable({
             }),
             columnHelper.accessor('inputs', {
                 id: 'inputs',
-                size: 10,
-                minSize: 10,
-                maxSize: 10,
+                size: 14,
+                minSize: 14,
+                maxSize: 14,
                 cell: AppsTableInputsCell,
                 header: AppsTableInputsHeader,
                 filterFn: (row, _columnId, filterValue) => {
@@ -132,9 +140,9 @@ function AppsTable({
             }),
             columnHelper.accessor('outputs', {
                 id: 'outputs',
-                size: 10,
-                minSize: 10,
-                maxSize: 10,
+                size: 14,
+                minSize: 14,
+                maxSize: 14,
                 cell: AppsTableOutputsCell,
                 header: AppsTableOutputsHeader,
                 filterFn: (row, _columnId, filterValue) => {
@@ -158,16 +166,6 @@ function AppsTable({
                 maxSize: 10,
                 cell: AppsTableGithubCell,
                 header: AppsTableGithubHeader,
-                enableGrouping: false,
-            }),
-            columnHelper.accessor('create_date', {
-                id: 'Created',
-                size: 10,
-                minSize: 10,
-                maxSize: 10,
-                cell: AppsTableCreateDateCell,
-                header: AppsTableCreateDateHeader,
-                enableColumnFilter: false,
                 enableGrouping: false,
             }),
             columnHelper.accessor('tags', {
@@ -196,6 +194,7 @@ function AppsTable({
         data: data,
         columns: columns,
         onGroupingChange: setGrouping,
+        onSortingChange: setSorting,
         onPaginationChange: setPagination,
         getCoreRowModel: getCoreRowModel(),
         getSortedRowModel: getSortedRowModel(),
@@ -217,6 +216,7 @@ function AppsTable({
             pagination: pagination,
             columnFilters: columnFilters,
             grouping: grouping,
+            sorting: sorting,
         },
         initialState: {
             expanded: true,
@@ -225,6 +225,7 @@ function AppsTable({
 
     useEffect(() => {
         table.setGrouping(['type']);
+        table.setSorting([{ id: 'type', desc: false }]);
     }, [table]);
 
     const selectedRows = table.getSelectedRowModel().flatRows;
@@ -235,7 +236,7 @@ function AppsTable({
     }, [onSelectItems, selectedRows]);
 
     return (
-        <ProjectWorkflowDataTablePagination
+        <TablePagination
             stickyFooter={stickyFooter}
             rowsPerPage={table.getState().pagination.pageSize}
             pageIndex={table.getState().pagination.pageIndex}
@@ -323,7 +324,7 @@ function AppsTable({
                     </Tbody>
                 </Table>
             </TableContainer>
-        </ProjectWorkflowDataTablePagination>
+        </TablePagination>
     );
 }
 

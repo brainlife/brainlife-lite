@@ -3,7 +3,7 @@ import { Box, Text } from '@chakra-ui/react';
 import ExpandableText from '@components/ExpandableText';
 import { CellContext } from '@tanstack/react-table';
 
-export function ProjectWorkflowDescriptionCell({ row, getValue }: CellContext<IDataset, unknown>) {
+export function DataTableDescriptionCell({ row, getValue }: CellContext<IDataset, unknown>) {
     const datatype = row.original?.datatype;
     const value = getValue<string>();
     if (!value) {

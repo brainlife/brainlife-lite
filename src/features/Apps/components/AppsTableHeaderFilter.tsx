@@ -6,6 +6,7 @@ import { Column } from '@tanstack/react-table';
 import { useCallback } from 'react';
 import AppsTableHeaderFilterSelectDatatypes, { IDatatypeDisplayWithId } from './AppsTableHeaderFilterSelectDatatypes';
 import AppsTableHeaderFilterSelectTags from './AppsTableHeaderFilterSelectTags';
+import AppsTableHeaderFilterSelectType from './AppsTableHeaderFilterSelectType';
 
 function AppsTableHeaderFilter({ column }: { column: Column<IBrainlifeLiteApp, unknown> }) {
     const columnFilterValue = column.getFilterValue();
@@ -18,9 +19,13 @@ function AppsTableHeaderFilter({ column }: { column: Column<IBrainlifeLiteApp, u
         [column]
     );
 
-    const handleAutocompleteChange = useCallback(
-        (val: string[] | IDatatypeDisplay[]) => {
-            column.setFilterValue(val);
+    const handleFilterChange = useCallback(
+        (val: string[] | IDatatypeDisplay[] | string | null) => {
+            if (val === null) {
+                column.setFilterValue(undefined);
+            } else {
+                column.setFilterValue(val);
+            }
         },
         [column]
     );
@@ -29,19 +34,28 @@ function AppsTableHeaderFilter({ column }: { column: Column<IBrainlifeLiteApp, u
         return <Box my="2">Range filter!</Box>;
     } else if (filterVariant === 'select-tags') {
         return (
-            <Box my="2" h="32px">
+            <Box my="2">
                 <AppsTableHeaderFilterSelectTags
-                    onChange={handleAutocompleteChange}
+                    onChange={handleFilterChange}
                     value={(columnFilterValue ?? []) as string[]}
                 />
             </Box>
         );
     } else if (filterVariant === 'select-datatypes') {
         return (
-            <Box my="2" h="32px">
+            <Box my="2">
                 <AppsTableHeaderFilterSelectDatatypes
-                    onChange={handleAutocompleteChange}
+                    onChange={handleFilterChange}
                     value={(columnFilterValue ?? []) as IDatatypeDisplayWithId[]}
+                />
+            </Box>
+        );
+    } else if (filterVariant === 'select-type') {
+        return (
+            <Box my="2">
+                <AppsTableHeaderFilterSelectType
+                    onChange={handleFilterChange}
+                    value={(columnFilterValue ?? '') as string}
                 />
             </Box>
         );

@@ -4,7 +4,7 @@ import { Experimental_CssVarsProvider, Pagination } from '@mui/material';
 import { Table } from '@tanstack/react-table';
 import { PropsWithChildren } from 'react';
 
-function ProjectWorkflowDataTablePagination<T>({
+function TablePagination<T>({
     children,
     pageIndex,
     totalPages,
@@ -108,4 +108,4 @@ function ProjectWorkflowDataTablePagination<T>({
     );
 }
 
-export default ProjectWorkflowDataTablePagination;
+export default TablePagination;

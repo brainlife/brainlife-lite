@@ -9,11 +9,13 @@ import { ReactFlowProvider } from 'reactflow';
 import AddDataModal from './components/AddDataModal';
 import useGetInstanceAndTasksFromId from './hooks/useGetInstanceAndTasksFromId';
 import { useSetInstanceTasksObj } from './store/Pipeline.store';
+import AddAppModal from './components/AddAppModal';
 
 function ProjectWorkflowPipeline() {
     const { pipelineId, projectId } = useParams<{ pipelineId: string; projectId: string }>();
     const { data: project, isLoading: getProjectIsLoading, isError: getProjectIsError } = useGetProjectById(projectId);
     const [addDataModalIsOpen, setAddDataModalIsOpen] = useState(false);
+    const [addAppModalIsOpen, setAddAppModalIsOpen] = useState(false);
 
     const pipelineGroup = useMemo(() => {
         if (!pipelineId) return;
@@ -91,7 +93,14 @@ function ProjectWorkflowPipeline() {
                     >
                         Data
                     </Button>
-                    <Button leftIcon={<AddIcon />} size="sm" colorScheme="blue" ml="1">
+                    <AddAppModal isOpen={addAppModalIsOpen} onClose={() => setAddAppModalIsOpen(false)} />
+                    <Button
+                        onClick={() => setAddAppModalIsOpen(true)}
+                        leftIcon={<AddIcon />}
+                        size="sm"
+                        colorScheme="blue"
+                        ml="1"
+                    >
                         App
                     </Button>
                     <Button colorScheme="orange" ml="1" size="sm" leftIcon={<FileCog />}>

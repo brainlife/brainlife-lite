@@ -1,6 +1,7 @@
+import { IAutocompleteBaseOption } from '@/components/Autocomplete/Autocomplete.types';
+import AutocompleteMulti from '@/components/Autocomplete/AutocompleteMulti';
 import useGetApps from '@/hooks/useGetApps';
 import { Box } from '@chakra-ui/react';
-import Autocomplete, { IAutocompleteBaseOption } from '@components/Autocomplete/Autocomplete';
 import { MultiValue } from 'chakra-react-select';
 import { useMemo } from 'react';
 
@@ -36,51 +37,53 @@ function AppsTableHeaderFilterSelectTags({ value, onChange }: { value: string[];
     };
 
     return (
-        <Box position="sticky">
-            <Box bgColor="currBgColor" position="relative" maxW="120px">
-                <Autocomplete
-                    size="sm"
-                    placeholder="select tags..."
-                    chakraStyles={{
-                        placeholder: (provided) => ({
-                            ...provided,
-                            fontSize: 'xs',
-                            fontWeight: 'normal',
-                            textTransform: 'none',
-                        }),
-                        control: (provided, state) => ({
-                            ...provided,
-                            h: state.isFocused ? '100%' : '32px',
-                            overflowY: 'auto',
-                        }),
-                        valueContainer: (provided) => ({
-                            ...provided,
-                            height: '100%',
-                            overflowY: 'auto',
-                            bgColor: 'currBgColor',
-                        }),
-                        option: (provided) => ({
-                            ...provided,
-                            fontSize: 'xs',
-                            wordBreak: 'break-all',
-                            textOverflow: 'wrap',
-                        }),
-                        multiValue: (provided) => ({
-                            ...provided,
-                            fontSize: '10px',
-                            textTransform: 'lowercase',
-                            padding: '0px 2px',
-                        }),
-                        multiValueRemove: (provided) => ({
-                            ...provided,
-                            marginLeft: '0px',
-                        }),
-                    }}
-                    onChange={handleChange}
-                    selectedOptions={selectedOptions}
-                    options={allTags}
-                />
-            </Box>
+        <Box bgColor="currBgColor">
+            <AutocompleteMulti
+                size="sm"
+                placeholder="select tags..."
+                chakraStyles={{
+                    placeholder: (provided) => ({
+                        ...provided,
+                        fontSize: 'xs',
+                        fontWeight: 'normal',
+                        textTransform: 'none',
+                    }),
+                    control: (provided, state) => ({
+                        ...provided,
+                        h: state.isFocused ? '100%' : '32px',
+                        overflowY: 'auto',
+                    }),
+                    valueContainer: (provided) => ({
+                        ...provided,
+                        height: '100%',
+                        overflowY: 'auto',
+                        bgColor: 'currBgColor',
+                    }),
+                    option: (provided) => ({
+                        ...provided,
+                        fontSize: 'xs',
+                        wordBreak: 'break-all',
+                        textOverflow: 'wrap',
+                    }),
+                    multiValue: (provided) => ({
+                        ...provided,
+                        fontSize: '10px',
+                        textTransform: 'lowercase',
+                        padding: '0px 2px',
+                    }),
+                    multiValueRemove: (provided) => ({
+                        ...provided,
+                        marginLeft: '0px',
+                    }),
+                    dropdownIndicator: (provided) => ({
+                        ...provided,
+                        padding: '0 4px',
+                    }),
+                }}
+                onChange={handleChange}
+                selectedOptions={selectedOptions}
+                options={allTags}
+            />
         </Box>
     );
 }

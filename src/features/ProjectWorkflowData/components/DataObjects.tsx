@@ -1,12 +1,12 @@
 import TableSkeleton from '@/components/TableSkeleton';
 import { AddIcon } from '@chakra-ui/icons';
 import { Box, Button, Text } from '@chakra-ui/react';
-import ProjectWorkflowDataTable from '@features/ProjectWorkflowData/components/ProjectWorkflowDataTable';
 import useGetDatasetForProject from '@hooks/useGetDatasetForProject';
 import useGetProjectById from '@hooks/useGetProjectById';
 import { useParams } from 'react-router-dom';
+import DataTable from './DataTable';
 
-function ProjectWorkflowDataTableObjects() {
+function DataObjects() {
     const { projectId } = useParams<{ projectId: string }>();
     const { data: project, isLoading: getProjectIsLoading } = useGetProjectById(projectId);
     const {
@@ -39,7 +39,7 @@ function ProjectWorkflowDataTableObjects() {
                     Upload data
                 </Button>
             </Box>
-            <ProjectWorkflowDataTable
+            <DataTable
                 numTotalItems={dataset?.count || 0}
                 sizeTotalItems={dataset?.size || 0}
                 datasets={dataset?.datasets || []}
@@ -56,4 +56,4 @@ function ProjectWorkflowDataTableObjects() {
     );
 }
 
-export default ProjectWorkflowDataTableObjects;
+export default DataObjects;

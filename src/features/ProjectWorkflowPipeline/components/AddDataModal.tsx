@@ -1,4 +1,3 @@
-import ProjectWorkflowDataTable from '@/features/ProjectWorkflowData/components/ProjectWorkflowDataTable';
 import useGetDatasetForProject from '@/hooks/useGetDatasetForProject';
 import useGetProjectById from '@/hooks/useGetProjectById';
 import { IDataset } from '@/models/Dataset.model';
@@ -22,6 +21,7 @@ import { Link, useParams } from 'react-router-dom';
 import useStageData from '../hooks/useStageData';
 import { useGetInstanceTasksObj } from '../store/Pipeline.store';
 import TableSkeleton from '@/components/TableSkeleton';
+import DataTable from '@/features/ProjectWorkflowData/components/DataTable';
 
 function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isOpen: boolean; onClose: () => void }) {
     const { projectId } = useParams<{ projectId: string }>();
@@ -106,7 +106,7 @@ function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isO
                             {isLoading ? (
                                 <TableSkeleton />
                             ) : projectHasData ? (
-                                <ProjectWorkflowDataTable
+                                <DataTable
                                     tableContainerProps={{
                                         width: '100%',
                                     }}

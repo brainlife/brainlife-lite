@@ -3,14 +3,22 @@ import { Badge, Box } from '@chakra-ui/react';
 import ExpandableText from '@components/ExpandableText';
 import { CellContext } from '@tanstack/react-table';
 
-export function ProjectWorkflowDataTableTagsCell({ getValue }: CellContext<IDataset, unknown>) {
+export function DataTableTagsCell({ getValue }: CellContext<IDataset, unknown>) {
     const tags = getValue<string[]>() ?? [];
     return (
         <ExpandableText
             text={
-                <Box whiteSpace="break-spaces">
+                <Box>
                     {tags.map((tag) => (
-                        <Badge key={tag} p="1" m="2px">
+                        <Badge
+                            key={tag}
+                            mr="2px"
+                            mb="2px"
+                            size="xs"
+                            whiteSpace="wrap"
+                            wordBreak="break-all"
+                            display="inline"
+                        >
                             {tag}
                         </Badge>
                     ))}

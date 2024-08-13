@@ -3,7 +3,7 @@ import { Checkbox, Tooltip } from '@chakra-ui/react';
 import { CellContext, HeaderContext } from '@tanstack/react-table';
 import { ChangeEvent, useCallback } from 'react';
 
-export function ProjectWorkflowDataTableSelectCell({ row, table }: CellContext<IDataset, unknown>) {
+export function DataTableSelectCell({ row, table }: CellContext<IDataset, unknown>) {
     const disableDatasetIds = table.options.meta?.disabledDatasetIds;
 
     const updateSelected = useCallback(
@@ -59,7 +59,7 @@ export function ProjectWorkflowDataTableSelectCell({ row, table }: CellContext<I
     }
 }
 
-export function ProjectWorkflowDataTableSelectHeader({ table }: HeaderContext<IDataset, unknown>) {
+export function DataTableSelectHeader({ table }: HeaderContext<IDataset, unknown>) {
     const isChecked = table.getIsAllRowsSelected();
     const isIndeterminate = table.getSelectedRowModel().rows.length > 0 && !isChecked;
     return (

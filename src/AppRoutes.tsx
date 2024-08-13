@@ -14,14 +14,14 @@ import MyProjects from '@features/Projects/components/MyProjects';
 import PublicProjects from '@features/Projects/components/PublicProjects';
 import ProjectsPage from '@features/Projects/ProjectsPage';
 import ProjectWorkflow from '@features/ProjectWorkflow/ProjectWorkflow';
-import ProjectWorkflowDataObjects from '@features/ProjectWorkflowData/components/ProjectWorkflowDataObjects';
-import ProjectWorkflowDataSubjects from '@features/ProjectWorkflowData/components/ProjectWorkflowDataSubjects';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import CreateProjectPage from '@/CreateProject/CreateProjectPage';
 import ProjectWorkflowPipeline from '@features/ProjectWorkflowPipeline/ProjectWorkflowPipeline';
 import ProjectWorkflowPipelines from '@features/ProjectWorkflowPipelines/ProjectWorkflowPipelines';
 import AppsPage from './features/Apps/AppsPage';
 import DatasetsPage from './features/Datasets/DatasetsPage';
+import DataSubjects from './features/ProjectWorkflowData/components/DataSubjects';
+import DataObjects from './features/ProjectWorkflowData/components/DataObjects';
 
 function AppRoutes() {
     return (
@@ -52,16 +52,8 @@ function AppRoutes() {
                         path="workflow/data"
                         element={<ProjectWorkflowData />}
                         children={[
-                            <Route
-                                key="workflow-data-objects"
-                                path="objects"
-                                element={<ProjectWorkflowDataObjects />}
-                            />,
-                            <Route
-                                key="workflow-data-subjects"
-                                path="subjects"
-                                element={<ProjectWorkflowDataSubjects />}
-                            />,
+                            <Route key="workflow-data-objects" path="objects" element={<DataObjects />} />,
+                            <Route key="workflow-data-subjects" path="subjects" element={<DataSubjects />} />,
                             <Route key="workflow-data-index" index element={<Navigate replace to="objects" />} />,
                         ]}
                     />,

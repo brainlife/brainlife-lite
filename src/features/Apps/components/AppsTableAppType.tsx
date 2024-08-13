@@ -1,28 +1,34 @@
 import { IBrainlifeLiteApp } from '@/models/App.model';
-import { Box, Heading, IconButton, Text } from '@chakra-ui/react';
+import { Box, Heading, IconButton, Link, Text, Tooltip } from '@chakra-ui/react';
 import { CellContext, HeaderContext } from '@tanstack/react-table';
-import { ChevronDownIcon, ChevronsDownUp, ChevronsUpDown, ChevronUpIcon } from 'lucide-react';
+import { ArrowDownAZ, ArrowDownZA, ChevronsDownUp, ChevronsUpDown } from 'lucide-react';
 
 export function AppsTableAppTypeCell({ getValue, row, column }: CellContext<IBrainlifeLiteApp, string>) {
     const value = getValue();
 
-    if (row.getIsExpanded() && column.getIsGrouped() && row.depth === 1) {
+    if (column.getIsGrouped() && row.depth === 1) {
         return '';
     } else if (!column.getIsGrouped()) {
         return (
-            <Text fontWeight="bold" whiteSpace="wrap">
+            <Text color={column.getIsSorted() ? 'primary' : 'undefined'} fontWeight="bold" whiteSpace="wrap">
                 {value}
             </Text>
         );
     } else {
-        return <Text fontWeight="bold">{value}</Text>;
+        return (
+            <Text color={column.getIsSorted() ? 'primary' : 'undefined'} fontWeight="bold">
+                {value}
+            </Text>
+        );
     }
 }
 
 export function AppsTableAppTypeHeader({ column, table }: HeaderContext<IBrainlifeLiteApp, string>) {
+    const sortDirection = column.getIsSorted();
+
     return (
         <Box display="flex" alignItems="center" w="100%">
-            {column.getIsGrouped() ? (
+            {column.getIsGrouped() && (
                 <Box mr="2">
                     {table.getIsAllRowsExpanded() ? (
                         <IconButton
@@ -30,7 +36,8 @@ export function AppsTableAppTypeHeader({ column, table }: HeaderContext<IBrainli
                             onClick={table.getToggleAllRowsExpandedHandler()}
                             size="xs"
                             aria-label="collapse"
-                            icon={<ChevronsUpDown size="24" />}
+                            variant="ghost"
+                            icon={<ChevronsDownUp size="20" />}
                         />
                     ) : (
                         <IconButton
@@ -38,14 +45,52 @@ export function AppsTableAppTypeHeader({ column, table }: HeaderContext<IBrainli
                             onClick={table.getToggleAllRowsExpandedHandler()}
                             size="xs"
                             aria-label="expand"
-                            icon={<ChevronsDownUp size="24" />}
+                            variant="ghost"
+                            icon={<ChevronsUpDown size="20" />}
                         />
                     )}
                 </Box>
-            ) : null}
-            <Heading color={column.getIsGrouped() ? 'secondary' : 'initial'} size="sm">
-                Datatype
-            </Heading>
+            )}
+            <Tooltip label="toggle sort by type" placement="top">
+                <Heading
+                    as={Link}
+                    onClick={() => {
+                        if (column.getIsSorted()) {
+                            table.resetSorting();
+                        } else {
+                            table.setSorting([{ id: 'type', desc: false }]);
+                        }
+                    }}
+                    size="sm"
+                >
+                    Type
+                </Heading>
+            </Tooltip>
+            {column.getIsSorted() && (
+                <Box ml="2">
+                    {sortDirection === false || sortDirection === 'asc' ? (
+                        <IconButton
+                            size="xs"
+                            onClick={() => {
+                                table.setSorting([{ id: 'type', desc: true }]);
+                            }}
+                            aria-label="sort-asc"
+                            variant="ghost"
+                            icon={<ArrowDownAZ size="20" />}
+                        />
+                    ) : (
+                        <IconButton
+                            size="xs"
+                            onClick={() => {
+                                table.setSorting([{ id: 'type', desc: false }]);
+                            }}
+                            aria-label="sort-desc"
+                            variant="ghost"
+                            icon={<ArrowDownZA size="20" />}
+                        />
+                    )}
+                </Box>
+            )}
         </Box>
     );
 }

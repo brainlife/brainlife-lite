@@ -6,7 +6,7 @@ import {
     MultiValue,
     SelectComponentsConfig,
 } from 'chakra-react-select';
-import { IAutocompleteBaseOption } from './Autocomplete';
+import { IAutocompleteBaseOption } from './AutocompleteMulti';
 
 function AutocompleteCreatable<T>({
     options,

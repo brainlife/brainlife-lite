@@ -3,13 +3,9 @@ import { IBrainlifeLiteApp, IDataType } from '@/models/App.model';
 import { Box, Heading } from '@chakra-ui/react';
 import { CellContext } from '@tanstack/react-table';
 
-export function AppsTableInputsCell({ getValue, row }: CellContext<IBrainlifeLiteApp, IBrainlifeLiteApp['inputs']>) {
-    if (row.getIsExpanded()) {
-        return '';
-    }
-
+export function AppsTableInputsCell({ getValue }: CellContext<IBrainlifeLiteApp, IBrainlifeLiteApp['inputs']>) {
     // we expect input/outputs to be hydrated with the datatype object
-    const sortedInputs = getValue().sort((a, b) => {
+    const inputs = (getValue() ?? []).sort((a, b) => {
         const propA = typeof a.datatype === 'string' ? a.datatype : a.datatype?.name || '';
         const propB = typeof b.datatype === 'string' ? b.datatype : b.datatype?.name || '';
         return propA.localeCompare(propB);
@@ -17,7 +13,7 @@ export function AppsTableInputsCell({ getValue, row }: CellContext<IBrainlifeLit
 
     return (
         <Box>
-            {(sortedInputs || []).map((input) => {
+            {(inputs || []).map((input) => {
                 const datatype = input.datatype as IDataType;
 
                 return (

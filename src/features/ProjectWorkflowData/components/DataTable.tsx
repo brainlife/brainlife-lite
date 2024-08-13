@@ -1,24 +1,4 @@
-import {
-    ProjectWorkflowDataTableCreateDateCell,
-    ProjectWorkflowDataTableCreateDateHeader,
-} from '@/features/ProjectWorkflowData/components/ProjectWorkflowDataTableCreateDate';
-import {
-    ProjectWorkflowDataTableDatatypeHeader,
-    ProjectWorkflowDataTableDatypeCell,
-} from '@/features/ProjectWorkflowData/components/ProjectWorkflowDataTableDatatype';
-import { ProjectWorkflowDescriptionCell } from '@/features/ProjectWorkflowData/components/ProjectWorkflowDataTableDescription';
-import ProjectWorkflowDataTableFilterInput from '@/features/ProjectWorkflowData/components/ProjectWorkflowDataTableFilterInput';
-import ProjectWorkflowDataTablePagination from '@/features/ProjectWorkflowData/components/ProjectWorkflowDataTablePagination';
-import {
-    ProjectWorkflowDataTableSelectCell,
-    ProjectWorkflowDataTableSelectHeader,
-} from '@/features/ProjectWorkflowData/components/ProjectWorkflowDataTableSelect';
-import { ProjectWorkflowDataTableSizeCell } from '@/features/ProjectWorkflowData/components/ProjectWorkflowDataTableSize';
-import {
-    ProjectWorkflowDataTableSubjectCell,
-    ProjectWorkflowDataTableSubjectHeader,
-} from '@/features/ProjectWorkflowData/components/ProjectWorkflowDataTableSubject';
-import { ProjectWorkflowDataTableTagsCell } from '@/features/ProjectWorkflowData/components/ProjectWorkflowDataTableTags';
+import TablePagination from '@/components/TablePagination';
 import {
     Box,
     BoxProps,
@@ -50,11 +30,20 @@ import {
     GroupingState,
     PaginationState,
     RowData,
+    SortingState,
     useReactTable,
 } from '@tanstack/react-table';
 import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';
 import { useEffect, useMemo, useState } from 'react';
+import { DataTableDatatypeHeader, DataTableDatypeCell } from './DataTableDatatype';
+import { DataTableDescriptionCell } from './DataTableDescription';
+import DataTableFilterInput from './DataTableFilterInput';
+import { DataTableSelectCell, DataTableSelectHeader } from './DataTableSelect';
+import { DataTableSizeCell, DataTableSizeHeader } from './DataTableSize';
+import { DataTableSubjectCell, DataTableSubjectHeader } from './DataTableSubject';
+import { DataTableTagsCell } from './DataTableTags';
+import { DataTableCreateDateCell, DataTableCreateDateHeader } from './DataTableCreateDate';
 
 declare module '@tanstack/table-core' {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -63,7 +52,7 @@ declare module '@tanstack/table-core' {
     }
 }
 
-export interface IProjectWorkflowDataTableNavigation {
+export interface IDataTableNavigation {
     rowsPerPage?: number;
     pageIndex?: number;
 }
@@ -72,13 +61,13 @@ export interface IProjectWorkflowDataTableNavigation {
 declare module '@tanstack/react-table' {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     interface ColumnMeta<TData extends RowData, TValue> {
-        filterVariant?: 'text' | 'range' | 'select-tags' | 'select-datatypes';
+        filterVariant?: 'text' | 'range' | 'select-tags' | 'select-datatypes' | 'select-type';
     }
 }
 
 const columnHelper = createColumnHelper<IDataset>();
 
-function ProjectWorkflowDataTable({
+function DataTable({
     datasets,
     numTotalItems,
     sizeTotalItems,
@@ -101,6 +90,7 @@ function ProjectWorkflowDataTable({
     });
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
     const [grouping, setGrouping] = useState<GroupingState>([]);
+    const [sorting, setSorting] = useState<SortingState>([]);
 
     const columns = useMemo(() => {
         const columns = [];
@@ -112,8 +102,8 @@ function ProjectWorkflowDataTable({
                     size: 5,
                     minSize: 5,
                     maxSize: 5,
-                    header: ProjectWorkflowDataTableSelectHeader,
-                    cell: ProjectWorkflowDataTableSelectCell,
+                    header: DataTableSelectHeader,
+                    cell: DataTableSelectCell,
                 })
             );
         }
@@ -124,37 +114,36 @@ function ProjectWorkflowDataTable({
                 size: 15,
                 minSize: 15,
                 maxSize: 15,
-                cell: ProjectWorkflowDataTableSubjectCell,
-                header: ProjectWorkflowDataTableSubjectHeader,
+                cell: DataTableSubjectCell,
+                header: DataTableSubjectHeader,
+                enableSorting: true,
+                sortingFn: 'text',
             }),
             columnHelper.accessor('datatype.name', {
                 id: 'datatype',
                 size: 20,
                 minSize: 20,
                 maxSize: 20,
-                cell: ProjectWorkflowDataTableDatypeCell,
-                header: ProjectWorkflowDataTableDatatypeHeader,
+                cell: DataTableDatypeCell,
+                header: DataTableDatatypeHeader,
             }),
             columnHelper.accessor((val) => val.prov?.task?.name ?? '', {
                 id: 'description',
                 size: 10,
                 enableGrouping: false,
-                cell: ProjectWorkflowDescriptionCell,
+                cell: DataTableDescriptionCell,
                 filterFn: 'includesString',
-                header: () => (
-                    <Heading size="sm" color="initial">
-                        Source
-                    </Heading>
-                ),
+                header: () => <Heading size="sm">Source</Heading>,
             }),
             columnHelper.accessor('create_date', {
-                id: 'Created',
+                id: 'created',
                 size: 10,
                 minSize: 10,
                 maxSize: 10,
-                cell: ProjectWorkflowDataTableCreateDateCell,
+                cell: DataTableCreateDateCell,
                 enableColumnFilter: false,
-                header: ProjectWorkflowDataTableCreateDateHeader,
+                header: DataTableCreateDateHeader,
+                sortingFn: 'datetime',
             }),
             columnHelper.accessor('size', {
                 id: 'size',
@@ -162,14 +151,12 @@ function ProjectWorkflowDataTable({
                 minSize: 10,
                 maxSize: 10,
                 enableGrouping: false,
-                cell: ProjectWorkflowDataTableSizeCell,
+                cell: DataTableSizeCell,
                 aggregationFn: 'sum',
                 enableColumnFilter: false,
-                header: () => (
-                    <Heading size="sm" color="initial">
-                        Size
-                    </Heading>
-                ),
+                header: DataTableSizeHeader,
+                enableSorting: true,
+                sortingFn: 'alphanumeric',
             }),
             columnHelper.accessor('tags', {
                 id: 'tags',
@@ -181,12 +168,8 @@ function ProjectWorkflowDataTable({
                 meta: {
                     filterVariant: 'select-tags',
                 },
-                cell: ProjectWorkflowDataTableTagsCell,
-                header: () => (
-                    <Heading size="sm" color="initial">
-                        Tags
-                    </Heading>
-                ),
+                cell: DataTableTagsCell,
+                header: () => <Heading size="sm">Tags</Heading>,
             })
         );
 
@@ -198,6 +181,7 @@ function ProjectWorkflowDataTable({
     const table = useReactTable({
         data: data,
         columns: columns,
+        onSortingChange: setSorting,
         onGroupingChange: setGrouping,
         onPaginationChange: setPagination,
         getCoreRowModel: getCoreRowModel(),
@@ -220,6 +204,7 @@ function ProjectWorkflowDataTable({
             pagination: pagination,
             columnFilters: columnFilters,
             grouping: grouping,
+            sorting: sorting,
         },
         initialState: {
             expanded: true,
@@ -228,6 +213,7 @@ function ProjectWorkflowDataTable({
 
     useEffect(() => {
         table.setGrouping(['subject']);
+        table.setSorting([{ id: 'subject', desc: false }]);
     }, [table]);
 
     const selectedRows = table.getSelectedRowModel().flatRows;
@@ -238,7 +224,7 @@ function ProjectWorkflowDataTable({
     }, [onSelectItems, selectedRows]);
 
     return (
-        <ProjectWorkflowDataTablePagination
+        <TablePagination
             stickyFooter={stickyFooter}
             rowsPerPage={table.getState().pagination.pageSize}
             pageIndex={table.getState().pagination.pageIndex}
@@ -275,7 +261,7 @@ function ProjectWorkflowDataTable({
                                         <Box py="2" display="flex" flexDirection="column">
                                             {flexRender(header.column.columnDef.header, header.getContext())}
                                             {header.column.getCanFilter() ? (
-                                                <ProjectWorkflowDataTableFilterInput column={header.column} />
+                                                <DataTableFilterInput column={header.column} />
                                             ) : (
                                                 <Box h="32px" my="8px" w="100%"></Box>
                                             )}
@@ -328,8 +314,8 @@ function ProjectWorkflowDataTable({
                     </Tbody>
                 </Table>
             </TableContainer>
-        </ProjectWorkflowDataTablePagination>
+        </TablePagination>
     );
 }
 
-export default ProjectWorkflowDataTable;
+export default DataTable;
