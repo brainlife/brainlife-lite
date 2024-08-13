@@ -1,13 +1,25 @@
-import { IApp } from '@/models/App.model';
-import { Badge, Box, Heading, Text } from '@chakra-ui/react';
-import { CellContext, HeaderContext } from '@tanstack/react-table';
+import { IBrainlifeLiteApp } from '@/models/App.model';
+import { Badge, Box, Heading } from '@chakra-ui/react';
+import { CellContext } from '@tanstack/react-table';
 
-export function AppsTableTagsCell({ getValue }: CellContext<IApp, string[]>) {
-    const value = getValue().sort();
+export function AppsTableTagsCell({ getValue, column, row }: CellContext<IBrainlifeLiteApp, string[]>) {
+    if (row.getIsExpanded()) {
+        return '';
+    }
+
+    const value = (getValue() || []).sort();
     return (
         <Box whiteSpace="wrap">
             {value.map((tag) => (
-                <Badge key={tag} m="1" size="xs" whiteSpace="break-spaces">
+                <Badge
+                    key={tag}
+                    mr="2px"
+                    mb="2px"
+                    size="xs"
+                    whiteSpace="break-spaces"
+                    wordBreak="break-all"
+                    display="inline"
+                >
                     {tag}
                 </Badge>
             ))}
@@ -15,7 +27,7 @@ export function AppsTableTagsCell({ getValue }: CellContext<IApp, string[]>) {
     );
 }
 
-export function AppsTableTagsHeader({ table, column }: HeaderContext<IApp, unknown>) {
+export function AppsTableTagsHeader() {
     return (
         <Box>
             <Heading size="sm">Tags</Heading>

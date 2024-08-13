@@ -1,12 +1,11 @@
 import Datatype, { IDatatypeDisplay } from '@/components/Datatype';
 import useGetDatasetForProject from '@/hooks/useGetDatasetForProject';
 import useGetSubjectsForProject from '@/hooks/useGetSubjectsForProject';
-import { IDataType } from '@/models/App.model';
 import { generateDatatypeId } from '@/utils/Datatype.helpers';
-import { Badge, Box, Skeleton, Stat, StatHelpText, StatLabel, StatNumber, Text } from '@chakra-ui/react';
+import { Box, Skeleton, Stat, StatHelpText, StatLabel, StatNumber, Text, Link as ChakraLink } from '@chakra-ui/react';
 import prettyBytes from 'pretty-bytes';
 import { useMemo } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 
 function DatasetsSummary() {
     const { projectId } = useParams<{ projectId: string }>();
@@ -25,7 +24,6 @@ function DatasetsSummary() {
         (data?.datasets || []).forEach((dataset) => {
             const id = generateDatatypeId(dataset?.datatype?._id || '', dataset?.datatype_tags || []);
             const datasetFromMap = datasets.get(id);
-            console.log({ id });
             if (datasetFromMap) {
                 datasets.set(id, { ...datasetFromMap, count: datasetFromMap.count + 1 });
             } else {
@@ -42,29 +40,39 @@ function DatasetsSummary() {
         return Array.from(datasets).sort();
     }, [data?.datasets]);
 
-    if (isLoading) {
+    if (isLoading || getSubjectsIsLoading) {
         return <Skeleton h="80px" />;
     }
 
-    if (isError) {
+    if (isError || getSubjectsIsError) {
         return <Text color="error">There was an error retrieving datasets for this project.</Text>;
     }
 
     return (
-        <Box display="flex" justifyContent="space-around" alignItems="center" h="100%">
-            <Box minW="100px">
-                <Stat>
+        <Box display="flex" justifyContent="space-between" alignItems="center" h="100%">
+            <Box minW="150px" marginRight="2">
+                <Stat display="flex" justifyContent="center">
                     <StatLabel>Data Objects</StatLabel>
-                    <StatNumber fontSize="lg">
+                    <StatNumber fontSize="xl">
                         {totalDataObjects} ({totalDataObjectsSize})
                     </StatNumber>
                     <StatHelpText>Subjects: {subjects?.length}</StatHelpText>
                 </Stat>
             </Box>
-            <Box overflowY="auto" maxH="180px">
+            <Box overflowY="auto" maxH="200px">
+                {aggregatedDatatypes.length === 0 && (
+                    <Box fontSize="xs">
+                        <Text display="inline" color="warning">
+                            You don't have any data in this project.{' '}
+                        </Text>
+                        <ChakraLink as={Link} to="data" display="inline" color="primary">
+                            Click here to import data.
+                        </ChakraLink>
+                    </Box>
+                )}
                 {aggregatedDatatypes.map(([id, data]) => (
-                    <Box display="flex">
-                        <Text mr="1" fontSize="xs">
+                    <Box key={id} display="flex">
+                        <Text w="50px" minW="50px" fontSize="xs">
                             ({data.count})
                         </Text>
                         <Datatype key={id} {...data.dataset} />

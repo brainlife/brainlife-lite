@@ -55,6 +55,10 @@ export interface IDataType {
     }[];
 }
 
+export type IBrainlifeLiteApp = IApp & {
+    appType: string;
+};
+
 export interface IApp {
     _id: string;
     name: string;

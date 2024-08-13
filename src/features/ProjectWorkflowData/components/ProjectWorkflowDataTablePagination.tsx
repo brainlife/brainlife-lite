@@ -12,7 +12,7 @@ function ProjectWorkflowDataTablePagination<T>({
     table,
     rowsPerPage,
     onRowsPerPageChange,
-    SummaryFooterComponent,
+    SummaryFooterComponent = <></>,
     stickyFooter,
     tableContainerProps = {},
 }: PropsWithChildren<{
@@ -23,8 +23,8 @@ function ProjectWorkflowDataTablePagination<T>({
     totalPages: number;
     onPaginate: (index: number) => void;
     onRowsPerPageChange: (index: number) => void;
-    SummaryFooterComponent: JSX.Element;
     stickyFooter: boolean;
+    SummaryFooterComponent?: JSX.Element;
     tableContainerProps?: BoxProps;
 }>) {
     return (

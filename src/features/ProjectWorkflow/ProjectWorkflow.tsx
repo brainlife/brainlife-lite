@@ -2,11 +2,9 @@ import Breadcrumbs from '@/components/Breadcrumbs';
 import useGetProjectById from '@/hooks/useGetProjectById';
 import { Box, Card, CardBody, Heading, Text } from '@chakra-ui/react';
 import { useParams } from 'react-router-dom';
-import ProjectOverviewAccordionItemResourceUsageChart from '../ProjectOverview/components/ProjectOverviewAccordionItemResourceUsageChart';
 import DatasetsSummary from './components/DatasetsSummary';
-import ProjectOverviewAccordionItemResourcesAvailable from './components/ProjectOverviewAccordionItemResourcesAvailable';
-import ResourceStatusSummary from './components/ResourceStatusSummary';
 import ProjectWorkflowOverviewJobSummary from './components/ProjectWorkflowOverviewJobSummary';
+import ResourceStatusSummary from './components/ResourceStatusSummary';
 
 function ProjectWorkflow() {
     const { projectId } = useParams<{ projectId: string }>();

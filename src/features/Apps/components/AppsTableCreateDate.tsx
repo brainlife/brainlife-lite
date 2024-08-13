@@ -1,15 +1,15 @@
-import { IApp } from '@/models/App.model';
+import { IBrainlifeLiteApp } from '@/models/App.model';
 import { Box, Heading } from '@chakra-ui/react';
-import { CellContext, HeaderContext } from '@tanstack/react-table';
+import { CellContext } from '@tanstack/react-table';
 
-export function AppsTableCreateDateCell({ getValue }: CellContext<IApp, string>) {
+export function AppsTableCreateDateCell({ getValue }: CellContext<IBrainlifeLiteApp, string>) {
     const value = getValue<string>();
     if (!value) return '';
     const date = new Date(value).toLocaleDateString();
     return date;
 }
 
-export function AppsTableCreateDateHeader({ table, column }: HeaderContext<IApp, unknown>) {
+export function AppsTableCreateDateHeader() {
     return (
         <Box>
             <Heading size="sm">Created</Heading>

@@ -1,9 +1,13 @@
 import Datatype from '@/components/Datatype';
-import { IApp, IDataType } from '@/models/App.model';
-import { Box, Heading, Text } from '@chakra-ui/react';
-import { CellContext, HeaderContext } from '@tanstack/react-table';
+import { IBrainlifeLiteApp, IDataType } from '@/models/App.model';
+import { Box, Heading } from '@chakra-ui/react';
+import { CellContext } from '@tanstack/react-table';
 
-export function AppsTableOutputsCell({ getValue }: CellContext<IApp, IApp['outputs']>) {
+export function AppsTableOutputsCell({ getValue, row }: CellContext<IBrainlifeLiteApp, IBrainlifeLiteApp['outputs']>) {
+    if (row.getIsExpanded()) {
+        return '';
+    }
+
     // we expect input/outputs to be hydrated with the datatype object
     const sortedOutputs = getValue().sort((a, b) => {
         const propA = typeof a.datatype === 'string' ? a.datatype : a.datatype?.name || '';
@@ -30,7 +34,7 @@ export function AppsTableOutputsCell({ getValue }: CellContext<IApp, IApp['outpu
     );
 }
 
-export function AppsTableOutputsHeader({ table, column }: HeaderContext<IApp, unknown>) {
+export function AppsTableOutputsHeader() {
     return (
         <Box>
             <Heading size="sm">Outputs</Heading>

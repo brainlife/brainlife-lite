@@ -8,7 +8,6 @@ export function ProjectWorkflowDataTableSelectCell({ row, table }: CellContext<I
 
     const updateSelected = useCallback(
         (e: ChangeEvent<HTMLInputElement>) => {
-            console.log({ checked: e.target.checked });
             if (disableDatasetIds) {
                 row.subRows.forEach((subrow) => {
                     if (subrow?.original._id && !disableDatasetIds.has(subrow.original._id)) {

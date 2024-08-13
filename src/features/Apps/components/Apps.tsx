@@ -4,7 +4,6 @@ import AppsTable from './AppsTable';
 
 function Apps() {
     const { data, isLoading, isError } = useGetApps();
-    console.log({ data });
 
     if (isLoading) {
         return (

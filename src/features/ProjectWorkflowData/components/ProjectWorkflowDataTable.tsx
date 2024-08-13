@@ -256,11 +256,9 @@ function ProjectWorkflowDataTable({
                     <Stat size="xs">
                         <StatLabel fontSize="xs">Total Data Objects</StatLabel>
                         <Box>
-                            <Box>
-                                <StatNumber mr="2">
-                                    {numTotalItems} ({prettyBytes(sizeTotalItems)})
-                                </StatNumber>
-                            </Box>
+                            <StatNumber mr="2">
+                                {numTotalItems} ({prettyBytes(sizeTotalItems)})
+                            </StatNumber>
                         </Box>
                     </Stat>
                 </Box>

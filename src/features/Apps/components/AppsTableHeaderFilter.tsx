@@ -1,13 +1,13 @@
+import { IDatatypeDisplay } from '@/components/Datatype';
 import InputDebounced from '@/components/InputDebounced';
-import { IApp } from '@/models/App.model';
+import { IBrainlifeLiteApp } from '@/models/App.model';
 import { Box } from '@chakra-ui/react';
 import { Column } from '@tanstack/react-table';
 import { useCallback } from 'react';
+import AppsTableHeaderFilterSelectDatatypes, { IDatatypeDisplayWithId } from './AppsTableHeaderFilterSelectDatatypes';
 import AppsTableHeaderFilterSelectTags from './AppsTableHeaderFilterSelectTags';
-import AppsTableHeaderFilterSelectDatatypes from './AppsTableHeaderFilterSelectDatatypes';
-import { IDatatypeDisplay } from '@/components/Datatype';
 
-function AppsTableHeaderFilter({ column }: { column: Column<IApp, unknown> }) {
+function AppsTableHeaderFilter({ column }: { column: Column<IBrainlifeLiteApp, unknown> }) {
     const columnFilterValue = column.getFilterValue();
     const { filterVariant } = column.columnDef.meta ?? {};
 
@@ -41,7 +41,7 @@ function AppsTableHeaderFilter({ column }: { column: Column<IApp, unknown> }) {
             <Box my="2" h="32px">
                 <AppsTableHeaderFilterSelectDatatypes
                     onChange={handleAutocompleteChange}
-                    value={(columnFilterValue ?? []) as IDatatypeDisplay[]}
+                    value={(columnFilterValue ?? []) as IDatatypeDisplayWithId[]}
                 />
             </Box>
         );

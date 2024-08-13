@@ -1,7 +1,8 @@
-import { Box, FormControl, Heading, Select, Stack, Text } from '@chakra-ui/react';
+import { Box, FormControl, Heading, Select, Stack, Text, Link as ChakraLink } from '@chakra-ui/react';
 import { IDonutChartSegment } from '@components/DonutChart';
 import PieChart from '@components/PieChart';
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 
 enum EPieViewOptions {
     ALL = 'ALL',
@@ -96,9 +97,14 @@ function ProjectWorkflowOverviewJobSummary({ stats }: { stats: any | undefined }
 
     if (runProgress.length === 0) {
         return (
-            <Text fontSize="xs" color="warning">
-                No jobs for this project
-            </Text>
+            <Box fontSize="xs">
+                <Text fontSize="xs" color="warning" display="inline">
+                    No jobs for this project. To get started,{' '}
+                </Text>
+                <ChakraLink as={Link} to="pipelines" display="inline" color="primary">
+                    click here to go to pipelines
+                </ChakraLink>
+            </Box>
         );
     }
 

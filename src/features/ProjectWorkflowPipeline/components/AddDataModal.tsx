@@ -118,17 +118,19 @@ function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isO
                                     disabledDatasetIds={existingDatasets}
                                 />
                             ) : (
-                                <Text color="warning">
-                                    This project doesn't have any data yet.{' '}
+                                <Box fontSize="sm">
+                                    <Text display="inline" color="warning">
+                                        This project doesn't have any data yet.{' '}
+                                    </Text>
                                     <ChakraLink
-                                        textDecoration="underline"
+                                        color="primary"
+                                        display="inline"
                                         as={Link}
                                         to={`/projects/${projectId}/workflow/data`}
                                     >
-                                        Click here
-                                    </ChakraLink>{' '}
-                                    to upload data.
-                                </Text>
+                                        Click here to import data
+                                    </ChakraLink>
+                                </Box>
                             )}
                         </Box>
                     </Box>

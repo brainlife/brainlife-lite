@@ -36,49 +36,51 @@ function AppsTableHeaderFilterSelectTags({ value, onChange }: { value: string[];
     };
 
     return (
-        <Box bgColor="currBgColor" minW="80px" w="100%" maxW="8%" width="8%" position="absolute">
-            <Autocomplete
-                size="sm"
-                placeholder="select tags..."
-                chakraStyles={{
-                    placeholder: (provided) => ({
-                        ...provided,
-                        fontSize: 'xs',
-                        fontWeight: 'normal',
-                        textTransform: 'none',
-                    }),
-                    control: (provided, state) => ({
-                        ...provided,
-                        h: state.isFocused ? '100%' : '32px',
-                        overflowY: 'auto',
-                    }),
-                    valueContainer: (provided) => ({
-                        ...provided,
-                        height: '100%',
-                        overflowY: 'auto',
-                        bgColor: 'currBgColor',
-                    }),
-                    option: (provided) => ({
-                        ...provided,
-                        fontSize: 'xs',
-                        wordBreak: 'break-all',
-                        textOverflow: 'wrap',
-                    }),
-                    multiValue: (provided) => ({
-                        ...provided,
-                        fontSize: '10px',
-                        textTransform: 'lowercase',
-                        padding: '0px 2px',
-                    }),
-                    multiValueRemove: (provided) => ({
-                        ...provided,
-                        marginLeft: '0px',
-                    }),
-                }}
-                onChange={handleChange}
-                selectedOptions={selectedOptions}
-                options={allTags}
-            />
+        <Box position="sticky">
+            <Box bgColor="currBgColor" position="relative" maxW="120px">
+                <Autocomplete
+                    size="sm"
+                    placeholder="select tags..."
+                    chakraStyles={{
+                        placeholder: (provided) => ({
+                            ...provided,
+                            fontSize: 'xs',
+                            fontWeight: 'normal',
+                            textTransform: 'none',
+                        }),
+                        control: (provided, state) => ({
+                            ...provided,
+                            h: state.isFocused ? '100%' : '32px',
+                            overflowY: 'auto',
+                        }),
+                        valueContainer: (provided) => ({
+                            ...provided,
+                            height: '100%',
+                            overflowY: 'auto',
+                            bgColor: 'currBgColor',
+                        }),
+                        option: (provided) => ({
+                            ...provided,
+                            fontSize: 'xs',
+                            wordBreak: 'break-all',
+                            textOverflow: 'wrap',
+                        }),
+                        multiValue: (provided) => ({
+                            ...provided,
+                            fontSize: '10px',
+                            textTransform: 'lowercase',
+                            padding: '0px 2px',
+                        }),
+                        multiValueRemove: (provided) => ({
+                            ...provided,
+                            marginLeft: '0px',
+                        }),
+                    }}
+                    onChange={handleChange}
+                    selectedOptions={selectedOptions}
+                    options={allTags}
+                />
+            </Box>
         </Box>
     );
 }

@@ -17,7 +17,6 @@ function useGetInstanceAndTasksFromId(instanceId?: string) {
     >({
         queryKey: ['instance', 'tasks', instanceId],
         queryFn: async () => {
-            console.log({ instanceId });
             try {
                 const instanceRes = await axiosInstance.get<{ instances: IInstance[] }>(
                     `${import.meta.env.VITE_AMARETTI_API_URL}instance`,

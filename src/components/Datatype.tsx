@@ -50,7 +50,6 @@ export interface IDatatypeDisplay {
           }
     )[];
     noOfLines?: number;
-    size?: number;
     description?: string;
 }
 
@@ -85,6 +84,7 @@ function Datatype({ supportsJupyterNotebook, name, datatypeTags, description = '
                                         bgColor="gray.200"
                                         m="2px"
                                         lineHeight="normal"
+                                        fontSize="smaller"
                                         colorScheme="primary"
                                         key={tag}
                                         px="4px"
@@ -99,6 +99,7 @@ function Datatype({ supportsJupyterNotebook, name, datatypeTags, description = '
                                     <Badge
                                         color="gray"
                                         m="2px"
+                                        fontSize="smaller"
                                         lineHeight="normal"
                                         key={tag._id}
                                         px="4px"

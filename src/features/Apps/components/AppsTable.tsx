@@ -1,7 +1,22 @@
 import { IDatatypeDisplay } from '@/components/Datatype';
 import ProjectWorkflowDataTablePagination from '@/features/ProjectWorkflowData/components/ProjectWorkflowDataTablePagination';
-import { IApp, IDataType } from '@/models/App.model';
-import { Box, BoxProps, IconButton, Table, TableContainer, Tbody, Td, Text, Th, Thead, Tr } from '@chakra-ui/react';
+import { IBrainlifeLiteApp, IDataType } from '@/models/App.model';
+import {
+    Box,
+    BoxProps,
+    IconButton,
+    Stat,
+    StatLabel,
+    StatNumber,
+    Table,
+    TableContainer,
+    Tbody,
+    Td,
+    Text,
+    Th,
+    Thead,
+    Tr,
+} from '@chakra-ui/react';
 import {
     ColumnFiltersState,
     createColumnHelper,
@@ -26,8 +41,9 @@ import { AppsTableInputsCell, AppsTableInputsHeader } from './AppsTableInputs';
 import { AppsTableNameCell, AppsTableNameHeader } from './AppsTableName';
 import { AppsTableOutputsCell, AppsTableOutputsHeader } from './AppsTableOutputs';
 import { AppsTableTagsCell, AppsTableTagsHeader } from './AppsTableTags';
+import { AppsTableAppTypeCell, AppsTableAppTypeHeader } from './AppsTableAppType';
 
-const columnHelper = createColumnHelper<IApp>();
+const columnHelper = createColumnHelper<IBrainlifeLiteApp>();
 
 function AppsTable({
     apps,
@@ -37,9 +53,9 @@ function AppsTable({
     disabledIds,
     tableContainerProps = {},
 }: {
-    apps: IApp[];
+    apps: IBrainlifeLiteApp[];
     numTotalItems: number;
-    onSelectItems?: (rows: IApp[]) => void;
+    onSelectItems?: (rows: IBrainlifeLiteApp[]) => void;
     stickyFooter?: boolean;
     disabledIds?: Set<string>;
     tableContainerProps?: BoxProps;
@@ -68,6 +84,15 @@ function AppsTable({
         }
 
         columns.push(
+            columnHelper.accessor('appType', {
+                id: 'type',
+                size: 10,
+                minSize: 10,
+                maxSize: 10,
+                enableColumnFilter: false,
+                cell: AppsTableAppTypeCell,
+                header: AppsTableAppTypeHeader,
+            }),
             columnHelper.accessor('name', {
                 id: 'name',
                 size: 15,
@@ -75,6 +100,7 @@ function AppsTable({
                 maxSize: 15,
                 cell: AppsTableNameCell,
                 header: AppsTableNameHeader,
+                enableGrouping: false,
             }),
             columnHelper.accessor('desc', {
                 id: 'Description',
@@ -83,12 +109,13 @@ function AppsTable({
                 maxSize: 15,
                 cell: AppsTableDescriptionCell,
                 header: AppsTableDescriptionHeader,
+                enableGrouping: false,
             }),
             columnHelper.accessor('inputs', {
                 id: 'inputs',
-                size: 15,
-                minSize: 15,
-                maxSize: 15,
+                size: 10,
+                minSize: 10,
+                maxSize: 10,
                 cell: AppsTableInputsCell,
                 header: AppsTableInputsHeader,
                 filterFn: (row, _columnId, filterValue) => {
@@ -101,12 +128,13 @@ function AppsTable({
                 meta: {
                     filterVariant: 'select-datatypes',
                 },
+                enableGrouping: false,
             }),
             columnHelper.accessor('outputs', {
                 id: 'outputs',
-                size: 15,
-                minSize: 15,
-                maxSize: 15,
+                size: 10,
+                minSize: 10,
+                maxSize: 10,
                 cell: AppsTableOutputsCell,
                 header: AppsTableOutputsHeader,
                 filterFn: (row, _columnId, filterValue) => {
@@ -121,6 +149,7 @@ function AppsTable({
                 meta: {
                     filterVariant: 'select-datatypes',
                 },
+                enableGrouping: false,
             }),
             columnHelper.accessor('github', {
                 id: 'branch',
@@ -129,6 +158,7 @@ function AppsTable({
                 maxSize: 10,
                 cell: AppsTableGithubCell,
                 header: AppsTableGithubHeader,
+                enableGrouping: false,
             }),
             columnHelper.accessor('create_date', {
                 id: 'Created',
@@ -138,6 +168,7 @@ function AppsTable({
                 cell: AppsTableCreateDateCell,
                 header: AppsTableCreateDateHeader,
                 enableColumnFilter: false,
+                enableGrouping: false,
             }),
             columnHelper.accessor('tags', {
                 id: 'Tags',
@@ -150,6 +181,7 @@ function AppsTable({
                 meta: {
                     filterVariant: 'select-tags',
                 },
+                enableGrouping: false,
             })
         );
 
@@ -191,9 +223,9 @@ function AppsTable({
         },
     });
 
-    // useEffect(() => {
-    //     table.setGrouping(['subject']);
-    // }, [table]);
+    useEffect(() => {
+        table.setGrouping(['type']);
+    }, [table]);
 
     const selectedRows = table.getSelectedRowModel().flatRows;
     useEffect(() => {
@@ -216,10 +248,20 @@ function AppsTable({
                 table.setPageSize(rowsPerPage);
             }}
             tableContainerProps={tableContainerProps}
+            SummaryFooterComponent={
+                <Box ml="auto">
+                    <Stat size="xs">
+                        <StatLabel fontSize="xs">Total Apps</StatLabel>
+                        <Box>
+                            <StatNumber mr="2">{numTotalItems}</StatNumber>
+                        </Box>
+                    </Stat>
+                </Box>
+            }
             table={table}
         >
-            <TableContainer bgColor="gray.50" width="100%" borderRadius="md" overflowX="auto">
-                <Table size="sm" style={{ tableLayout: 'fixed', minWidth: '900px' }}>
+            <TableContainer bgColor="gray.50" width="100%" borderRadius="md" overflowX="auto" overflowY="initial">
+                <Table size="sm" overflowY="initial" style={{ tableLayout: 'fixed', minWidth: '900px' }}>
                     <Thead>
                         {table.getHeaderGroups().map((headerGroup) => (
                             <Tr key={headerGroup.id}>

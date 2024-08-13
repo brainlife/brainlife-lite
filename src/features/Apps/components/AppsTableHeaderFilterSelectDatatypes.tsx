@@ -7,7 +7,7 @@ import Autocomplete, { IAutocompleteBaseOption } from '@components/Autocomplete/
 import { MultiValue } from 'chakra-react-select';
 import { useMemo } from 'react';
 
-type IDatatypeDisplayWithId = IDatatypeDisplay & { _id: string };
+export type IDatatypeDisplayWithId = IDatatypeDisplay & { _id: string };
 
 function AppsTableHeaderFilterSelectDatatypes({
     value,
@@ -70,49 +70,51 @@ function AppsTableHeaderFilterSelectDatatypes({
     };
 
     return (
-        <Box bgColor="currBgColor" minW="80px" w="100%" maxW="10%" width="10%" position="absolute">
-            <Autocomplete
-                size="sm"
-                placeholder="select tags..."
-                chakraStyles={{
-                    placeholder: (provided) => ({
-                        ...provided,
-                        fontSize: 'xs',
-                        fontWeight: 'normal',
-                        textTransform: 'none',
-                    }),
-                    control: (provided, state) => ({
-                        ...provided,
-                        h: state.isFocused ? '100%' : '32px',
-                        overflowY: 'auto',
-                    }),
-                    valueContainer: (provided) => ({
-                        ...provided,
-                        height: '100%',
-                        overflowY: 'auto',
-                        bgColor: 'currBgColor',
-                    }),
-                    option: (provided) => ({
-                        ...provided,
-                        fontSize: 'xs',
-                        wordBreak: 'break-all',
-                        textOverflow: 'wrap',
-                    }),
-                    multiValue: (provided) => ({
-                        ...provided,
-                        fontSize: '10px',
-                        textTransform: 'lowercase',
-                        padding: '0px 2px',
-                    }),
-                    multiValueRemove: (provided) => ({
-                        ...provided,
-                        marginLeft: '0px',
-                    }),
-                }}
-                onChange={handleChange}
-                selectedOptions={selectedOptions}
-                options={allDatatypes}
-            />
+        <Box position="relative">
+            <Box bgColor="currBgColor" position="absolute" width="100px">
+                <Autocomplete
+                    size="sm"
+                    placeholder="select tags..."
+                    chakraStyles={{
+                        placeholder: (provided) => ({
+                            ...provided,
+                            fontSize: 'xs',
+                            fontWeight: 'normal',
+                            textTransform: 'none',
+                        }),
+                        control: (provided, state) => ({
+                            ...provided,
+                            h: state.isFocused ? '100%' : '32px',
+                            overflowY: 'auto',
+                        }),
+                        valueContainer: (provided) => ({
+                            ...provided,
+                            height: '100%',
+                            overflowY: 'auto',
+                            bgColor: 'currBgColor',
+                        }),
+                        option: (provided) => ({
+                            ...provided,
+                            fontSize: 'xs',
+                            wordBreak: 'break-all',
+                            textOverflow: 'wrap',
+                        }),
+                        multiValue: (provided) => ({
+                            ...provided,
+                            fontSize: '10px',
+                            textTransform: 'lowercase',
+                            padding: '0px 2px',
+                        }),
+                        multiValueRemove: (provided) => ({
+                            ...provided,
+                            marginLeft: '0px',
+                        }),
+                    }}
+                    onChange={handleChange}
+                    selectedOptions={selectedOptions}
+                    options={allDatatypes}
+                />
+            </Box>
         </Box>
     );
 }
