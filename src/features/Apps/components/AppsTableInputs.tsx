@@ -20,6 +20,7 @@ export function AppsTableInputsCell({ getValue }: CellContext<IBrainlifeLiteApp,
                     <Datatype
                         key={input._id}
                         datatypeTags={input.datatype_tags || []}
+                        optional={input.optional}
                         name={datatype?.name || ''}
                         supportsJupyterNotebook={datatype?.groupAnalysis || false}
                         noOfLines={2}

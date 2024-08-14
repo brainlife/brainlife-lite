@@ -38,15 +38,37 @@ function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isO
 
     const isLoading = getProjectIsLoading || getDatasetIsLoading || isRefetching;
 
-    const existingDatasets = useMemo(() => {
-        const datasets = new Set<string>();
+    const { validDatasets, invalidDatasets } = useMemo(() => {
+        const validDatasets: IDataset[] = [];
+        const invalidDatasets = new Set<string>();
+
+        if (!dataset || !instanceTask) {
+            return {
+                validDatasets,
+                invalidDatasets,
+            };
+        }
+
         for (const task of instanceTask.tasks) {
             (task.config?._outputs || []).forEach((output) => {
-                if (output.dataset_id) datasets.add(output.dataset_id);
+                if (output.dataset_id) invalidDatasets.add(output.dataset_id);
             });
         }
-        return datasets;
-    }, [instanceTask]);
+
+        dataset.datasets.forEach((dataset) => {
+            const datasetId = dataset._id;
+            if (!datasetId) return;
+
+            if (!invalidDatasets.has(datasetId)) {
+                validDatasets.push(dataset);
+            }
+        });
+
+        return {
+            validDatasets,
+            invalidDatasets,
+        };
+    }, [dataset, instanceTask]);
 
     const handleAddData = () => {
         if (!instanceId) return;
@@ -80,6 +102,10 @@ function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isO
         );
     };
 
+    const size = useMemo(() => {
+        return validDatasets.reduce((acc, curr) => acc + (curr.size || 0), 0);
+    }, [validDatasets]);
+
     const projectHasData = dataset?.datasets && dataset?.datasets.length > 0;
 
     return (
@@ -112,10 +138,10 @@ function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isO
                                     }}
                                     onSelectItems={setSelectedRows}
                                     stickyFooter={false}
-                                    numTotalItems={dataset?.count || 0}
-                                    sizeTotalItems={dataset?.size || 0}
-                                    datasets={dataset?.datasets || []}
-                                    disabledDatasetIds={existingDatasets}
+                                    numTotalItems={validDatasets.length}
+                                    sizeTotalItems={size}
+                                    datasets={dataset.datasets || []}
+                                    disabledDatasetIds={invalidDatasets}
                                 />
                             ) : (
                                 <Box fontSize="sm">

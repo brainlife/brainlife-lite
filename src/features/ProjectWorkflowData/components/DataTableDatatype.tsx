@@ -1,6 +1,5 @@
 import { IDataset } from '@/models/Dataset.model';
-import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
-import { Box, Heading, IconButton, Tooltip, Link } from '@chakra-ui/react';
+import { Box, Heading, IconButton, Link, Tooltip } from '@chakra-ui/react';
 import Datatype from '@components/Datatype';
 import { CellContext, HeaderContext } from '@tanstack/react-table';
 import { ArrowDownAZ, ArrowDownZA, ChevronsDownUp, ChevronsUpDown } from 'lucide-react';
@@ -9,8 +8,6 @@ export function DataTableDatypeCell({ column, row, getValue }: CellContext<IData
     const value = getValue<string>();
 
     if (!value) return null;
-
-    const shortName = formatDatatypeToShortName(value);
 
     const datatype = row.original;
     const hasGroupAnalysis = datatype.datatype?.groupAnalysis ?? false;
@@ -23,7 +20,7 @@ export function DataTableDatypeCell({ column, row, getValue }: CellContext<IData
             <Box>
                 <Datatype
                     noOfLines={3}
-                    name={shortName}
+                    name={value}
                     supportsJupyterNotebook={hasGroupAnalysis}
                     datatypeTags={datatypeTags}
                 />

@@ -7,11 +7,7 @@ export function DataTableCreateDateCell({ column, getValue }: CellContext<IDatas
     const value = getValue<string>();
     if (!value) return '';
     const date = new Date(value).toLocaleDateString();
-    if (column.getIsGrouped()) {
-        return <Text color="secondary">{date}</Text>;
-    } else {
-        return date;
-    }
+    return <Text color={column.getIsSorted() ? 'primary' : 'inherit'}>{date}</Text>;
 }
 
 export function DataTableCreateDateHeader({ table, column }: HeaderContext<IDataset, unknown>) {

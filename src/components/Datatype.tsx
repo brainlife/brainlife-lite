@@ -1,8 +1,9 @@
-import { BookCheck } from 'lucide-react';
-import ExpandableText from '@components/ExpandableText';
-import { Badge, Box, Text } from '@chakra-ui/react';
-import { useMemo } from 'react';
 import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
+import { QuestionIcon } from '@chakra-ui/icons';
+import { Badge, Box, Text, Tooltip } from '@chakra-ui/react';
+import ExpandableText from '@components/ExpandableText';
+import { BookCheck } from 'lucide-react';
+import { useMemo } from 'react';
 
 /**
  * Most common hashcode implementations multiply by 31 for mathematical reasons as it is odd, prime, and provides an acceptable distribution with minimal collisions:
@@ -49,11 +50,21 @@ export interface IDatatypeDisplay {
               datatype_tag: string;
           }
     )[];
+    useShortName?: boolean;
+    optional?: boolean;
     noOfLines?: number;
     description?: string;
 }
 
-function Datatype({ supportsJupyterNotebook, name, datatypeTags, description = '', noOfLines = 1 }: IDatatypeDisplay) {
+function Datatype({
+    supportsJupyterNotebook,
+    name,
+    datatypeTags,
+    description = '',
+    useShortName = true,
+    noOfLines = 1,
+    optional = false,
+}: IDatatypeDisplay) {
     const computedColor = useMemo(() => {
         if (!name) return '#000000';
         return legacyBrainlifeStringToColor(name);
@@ -71,16 +82,23 @@ function Datatype({ supportsJupyterNotebook, name, datatypeTags, description = '
                 text={
                     <Box wordBreak="break-word">
                         <Text color={computedColor} display="inline" mr="2px" fontSize="sm">
-                            {supportsJupyterNotebook && (
-                                <BookCheck style={{ display: 'inline', marginRight: '2px' }} size={12} />
+                            {optional && (
+                                <Tooltip label="This datatype is optional">
+                                    <QuestionIcon mr="2px" fontSize="12px" _hover={{ cursor: 'pointer' }} />
+                                </Tooltip>
                             )}
-                            {shortname}
+                            {supportsJupyterNotebook && (
+                                <Tooltip label="This datatype supports group analyses">
+                                    <BookCheck style={{ display: 'inline', marginRight: '2px' }} size={12} />
+                                </Tooltip>
+                            )}
+                            {useShortName ? shortname : name}
                         </Text>
                         {datatypeTags.map((tag) => {
                             if (typeof tag === 'string') {
                                 return (
                                     <Badge
-                                        color={computedColor}
+                                        color="gray"
                                         bgColor="gray.200"
                                         m="2px"
                                         lineHeight="normal"

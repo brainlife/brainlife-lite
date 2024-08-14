@@ -43,6 +43,7 @@ import { AppsTableNameCell, AppsTableNameHeader } from './AppsTableName';
 import { AppsTableOutputsCell, AppsTableOutputsHeader } from './AppsTableOutputs';
 import { AppsTableTagsCell, AppsTableTagsHeader } from './AppsTableTags';
 import TablePagination from '@/components/TablePagination';
+import { AppsTableSelectCell, AppsTableSelectHeader } from './AppsTableSelect';
 
 const columnHelper = createColumnHelper<IBrainlifeLiteApp>();
 
@@ -79,8 +80,11 @@ function AppsTable({
                     size: 5,
                     minSize: 5,
                     maxSize: 5,
-                    // header: DataTableSelectHeader,
-                    // cell: DataTableSelectCell,
+                    cell: AppsTableSelectCell,
+                    filterFn: (row) => {
+                        if (!disabledIds) return true;
+                        return !disabledIds.has(row.original._id || '');
+                    },
                 })
             );
         }
@@ -184,7 +188,7 @@ function AppsTable({
         );
 
         return columns;
-    }, [onSelectItems]);
+    }, [disabledIds, onSelectItems]);
 
     const data = useMemo(() => {
         return [...apps];
@@ -209,7 +213,7 @@ function AppsTable({
             return !disabledIds.has(row.original._id);
         },
         meta: {
-            // disabledIds: disabledIds,
+            disabledDatasetIds: disabledIds,
         },
         enableSubRowSelection: true,
         state: {
@@ -226,7 +230,9 @@ function AppsTable({
     useEffect(() => {
         table.setGrouping(['type']);
         table.setSorting([{ id: 'type', desc: false }]);
-    }, [table]);
+
+        if (onSelectItems) table.getColumn('select')?.setFilterValue(true);
+    }, [onSelectItems, table]);
 
     const selectedRows = table.getSelectedRowModel().flatRows;
     useEffect(() => {
@@ -235,12 +241,23 @@ function AppsTable({
         }
     }, [onSelectItems, selectedRows]);
 
+    const handleToggleShowDisabledColumns = () => {
+        const column = table.getColumn('select');
+        if (column?.getIsFiltered()) {
+            column.setFilterValue(undefined);
+        } else {
+            // its a custom filter value so passing this as an argument should not do anything
+            column!.setFilterValue(true);
+        }
+    };
+
     return (
         <TablePagination
             stickyFooter={stickyFooter}
             rowsPerPage={table.getState().pagination.pageSize}
             pageIndex={table.getState().pagination.pageIndex}
             totalPages={table.getPageCount()}
+            onToggleShowDisabledColumns={handleToggleShowDisabledColumns}
             numTotalItems={numTotalItems}
             onPaginate={(index) => {
                 table.setPageIndex(index);
@@ -285,7 +302,16 @@ function AppsTable({
                         {table.getRowModel().rows.map((row) => (
                             <Tr key={row.id}>
                                 {row.getVisibleCells().map((cell) => (
-                                    <Td key={cell.id} bgColor={row.getIsGrouped() ? 'gray.100' : 'gray.50'}>
+                                    <Td
+                                        key={cell.id}
+                                        bgColor={
+                                            row.getIsGrouped()
+                                                ? 'gray.100'
+                                                : row.getIsSelected()
+                                                  ? 'primary.200'
+                                                  : 'gray.50'
+                                        }
+                                    >
                                         <Box display="flex" alignItems="center">
                                             {cell.getIsGrouped() ? (
                                                 <>

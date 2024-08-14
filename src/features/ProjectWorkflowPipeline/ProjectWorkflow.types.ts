@@ -43,7 +43,7 @@ export type INodeAppData = INodeData & {
 
 export type INodeDatatypeData = INodeData & {
     datatypeId: string;
-    datatypeTags: IDataType['datatype_tags'];
+    datatypeTags: string[];
 };
 
 export interface IEdgeData {

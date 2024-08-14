@@ -57,7 +57,7 @@ function constructOutputNode(output: ITaskOutput, nodeIdsSet: Set<string>) {
         data: {
             nodeType: ENodeType.DATATYPE,
             id: generatedDatatypeId,
-            datatypeTags: output.datatype_tags,
+            datatypeTags: output.datatype_tags || [],
             datatypeId: output.datatype || '',
         },
         position: { x: 0, y: 0 },

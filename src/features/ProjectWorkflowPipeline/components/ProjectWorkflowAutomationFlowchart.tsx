@@ -86,12 +86,25 @@ function ProjectWorkflowAutomationFlowchart({
                     <FlowchartCallbacks onZoom={handleZoom} />
                     <Box>
                         <Heading size="md">MANUAL PIPELINE: {pipelineGroup?.name}</Heading>
-                        {(taskInstanceObj?.tasks || []).length === 0 && (
-                            <Text color="warning">
-                                No apps or data added yet! Use the button on the right to add apps to this automation
-                            </Text>
-                        )}
                     </Box>
+                    {(taskInstanceObj?.tasks || []).length === 0 && (
+                        <Box
+                            width="100%"
+                            h="100%"
+                            display="flex"
+                            alignItems="center"
+                            justifyContent="center"
+                            flexDirection="column"
+                        >
+                            <Text color="warning">
+                                This pipeline does not have any data or apps. To get started, click on the button on the
+                                top right to add data.
+                            </Text>
+                            <Text color="warning">
+                                Once you have data, you can start adding apps to process the data.
+                            </Text>
+                        </Box>
+                    )}
                     <MiniMap position="bottom-right" pannable />
                     <Background variant={BackgroundVariant.Dots} size={1} />
                     <FlowChartSideMenu />

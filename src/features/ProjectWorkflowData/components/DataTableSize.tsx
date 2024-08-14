@@ -1,18 +1,20 @@
 import { IDataset } from '@/models/Dataset.model';
-import { Box, Heading, IconButton, Link, Tooltip } from '@chakra-ui/react';
+import { Box, Heading, IconButton, Link, Tooltip, Text } from '@chakra-ui/react';
 import { CellContext, HeaderContext } from '@tanstack/react-table';
 import { ArrowUp01, ArrowUp10 } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';
 
-export function DataTableSizeCell({ row, getValue }: CellContext<IDataset, unknown>) {
+export function DataTableSizeCell({ row, column, getValue }: CellContext<IDataset, unknown>) {
     const value = getValue<number>();
     if (!value) return null;
 
+    const sizeString = prettyBytes(value);
+
     if (row.getIsExpanded() && row.depth === 0) {
         // is parent grouped row
-        return `Total: ${prettyBytes(value)}`;
+        return <Text color={column.getIsSorted() ? 'primary' : 'inherit'}>Total: {sizeString}</Text>;
     } else {
-        return prettyBytes(value);
+        return <Text color={column.getIsSorted() ? 'primary' : 'inherit'}>{sizeString}</Text>;
     }
 }
 

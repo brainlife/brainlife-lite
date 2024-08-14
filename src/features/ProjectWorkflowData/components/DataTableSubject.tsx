@@ -9,9 +9,9 @@ export function DataTableSubjectCell({ row, getValue, column }: CellContext<IDat
     if (row.getIsExpanded() && column.getIsGrouped() && row.depth === 1) {
         return '';
     } else if (row.getIsGrouped() && row.depth === 0) {
-        return <Text color="secondary">{value}</Text>;
+        return <Text color={column.getIsSorted() ? 'primary' : 'inherit'}>{value}</Text>;
     } else {
-        return value;
+        return <Text color={column.getIsSorted() ? 'primary' : 'inherit'}>{value}</Text>;
     }
 }
 

@@ -5,7 +5,7 @@ import { CellContext } from '@tanstack/react-table';
 export function AppsTableGithubCell({ getValue }: CellContext<IBrainlifeLiteApp, string>) {
     const value = getValue();
     return (
-        <Text whiteSpace="wrap" fontSize="xs" lineHeight="normal">
+        <Text whiteSpace="wrap" wordBreak="break-all" fontSize="xs" lineHeight="normal">
             {value}
         </Text>
     );

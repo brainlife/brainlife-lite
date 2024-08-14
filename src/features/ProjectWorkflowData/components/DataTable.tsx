@@ -36,6 +36,7 @@ import {
 import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';
 import { useEffect, useMemo, useState } from 'react';
+import { DataTableCreateDateCell, DataTableCreateDateHeader } from './DataTableCreateDate';
 import { DataTableDatatypeHeader, DataTableDatypeCell } from './DataTableDatatype';
 import { DataTableDescriptionCell } from './DataTableDescription';
 import DataTableFilterInput from './DataTableFilterInput';
@@ -43,7 +44,6 @@ import { DataTableSelectCell, DataTableSelectHeader } from './DataTableSelect';
 import { DataTableSizeCell, DataTableSizeHeader } from './DataTableSize';
 import { DataTableSubjectCell, DataTableSubjectHeader } from './DataTableSubject';
 import { DataTableTagsCell } from './DataTableTags';
-import { DataTableCreateDateCell, DataTableCreateDateHeader } from './DataTableCreateDate';
 
 declare module '@tanstack/table-core' {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -104,6 +104,10 @@ function DataTable({
                     maxSize: 5,
                     header: DataTableSelectHeader,
                     cell: DataTableSelectCell,
+                    filterFn: (row) => {
+                        if (!disabledDatasetIds) return true;
+                        return !disabledDatasetIds.has(row.original._id || '');
+                    },
                 })
             );
         }
@@ -174,7 +178,7 @@ function DataTable({
         );
 
         return columns;
-    }, [onSelectItems]);
+    }, [disabledDatasetIds, onSelectItems]);
 
     const data = useMemo(() => datasets, [datasets]);
 
@@ -214,7 +218,9 @@ function DataTable({
     useEffect(() => {
         table.setGrouping(['subject']);
         table.setSorting([{ id: 'subject', desc: false }]);
-    }, [table]);
+
+        if (onSelectItems) table.getColumn('select')?.setFilterValue(true);
+    }, [onSelectItems, table]);
 
     const selectedRows = table.getSelectedRowModel().flatRows;
     useEffect(() => {
@@ -223,6 +229,16 @@ function DataTable({
         }
     }, [onSelectItems, selectedRows]);
 
+    const handleToggleShowDisabledColumns = () => {
+        const column = table.getColumn('select');
+        if (column?.getIsFiltered()) {
+            column.setFilterValue(undefined);
+        } else {
+            // its a custom filter value so passing this as an argument should not do anything
+            column!.setFilterValue(true);
+        }
+    };
+
     return (
         <TablePagination
             stickyFooter={stickyFooter}
@@ -230,6 +246,7 @@ function DataTable({
             pageIndex={table.getState().pagination.pageIndex}
             totalPages={table.getPageCount()}
             numTotalItems={numTotalItems}
+            onToggleShowDisabledColumns={handleToggleShowDisabledColumns}
             onPaginate={(index) => {
                 table.setPageIndex(index);
             }}

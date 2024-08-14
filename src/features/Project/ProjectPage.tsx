@@ -1,5 +1,4 @@
 import AppRoutesStyles from '@/AppRoutes.styles';
-import Navbar from '@/components/Navbar/Navbar';
 import Sidebar from '@/components/Sidebar/Sidebar';
 import useGetParticipantsByProjectId from '@/hooks/useGetParticipantsByProjectId';
 import useGetProjectById from '@/hooks/useGetProjectById';
@@ -28,12 +27,10 @@ function ProjectPage() {
 
     if (isError) {
         return (
-            <Box>
-                <Navbar />
-                <Box margin={AppRoutesStyles.margin}>
-                    <Text mt="4" color="error">
-                        There was an error. Please refresh the page.
-                    </Text>
+            <Box display="flex">
+                <Sidebar />
+                <Box w="100%" pt="4" margin={AppRoutesStyles.margin}>
+                    <Text color="error">There was an error. Please refresh the page.</Text>
                 </Box>
             </Box>
         );

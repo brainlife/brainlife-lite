@@ -7,7 +7,7 @@ function useGetApps() {
     return useQuery<AxiosResponse<IApp[]>, AxiosError, IBrainlifeLiteApp[], [string]>({
         queryKey: ['apps'],
         queryFn: () => {
-            return axiosInstance.get<IApp[]>(`${import.meta.env.VITE_WAREHOUSE_API_URL}app/query`);
+            return axiosInstance.get<IApp[]>(`${import.meta.env.VITE_WAREHOUSE_API_URL}app/query`); // inputs and outputs are populated
         },
         select: (data) => {
             return data.data.map((app) => {

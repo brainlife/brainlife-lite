@@ -52,7 +52,7 @@ function ProjectWorkflowPipeline() {
     }
 
     return (
-        <Box>
+        <ReactFlowProvider>
             <Box h="40px" display="flex" justifyContent="space-between">
                 <Breadcrumb mb="4">
                     <BreadcrumbItem>
@@ -109,14 +109,9 @@ function ProjectWorkflowPipeline() {
                 </Box>
             </Box>
             <Box height="calc(100vh - 56px - 40px)">
-                <ReactFlowProvider>
-                    <ProjectWorkflowAutomationFlowchart
-                        pipelineGroup={pipelineGroup}
-                        taskInstanceObj={taskInstanceObj}
-                    />
-                </ReactFlowProvider>
+                <ProjectWorkflowAutomationFlowchart pipelineGroup={pipelineGroup} taskInstanceObj={taskInstanceObj} />
             </Box>
-        </Box>
+        </ReactFlowProvider>
     );
 }
 
