@@ -1,3 +1,4 @@
+import { ButtonProps } from '@chakra-ui/react';
 import { BarChart3, BookOpenText, BrainCircuit, BrainCog, Folder, LayoutGrid, NotepadText } from 'lucide-react';
 
 export interface ISidebarItem {
@@ -8,6 +9,7 @@ export interface ISidebarItem {
     matchPath: string | string[];
     allowedRoles?: string[];
     children: ISidebarItem[];
+    buttonProps?: ButtonProps;
 }
 
 export const SIDEBAR_GENERAL_ITEMS: ISidebarItem[] = [
@@ -54,7 +56,7 @@ export const SIDEBAR_PROJECT_TABS: ISidebarItem[] = [
         name: 'Workflow',
         path: 'workflow',
         icon: <BrainCircuit style={{ marginRight: '5px' }} />,
-        description: 'data and processing',
+        description: 'add data to project and run apps',
         matchPath: '/projects/:projectId/workflow',
         allowedRoles: undefined,
         children: [
@@ -68,11 +70,11 @@ export const SIDEBAR_PROJECT_TABS: ISidebarItem[] = [
                 children: [],
             },
             {
-                name: 'Pipelines',
-                path: 'workflow/pipelines',
+                name: 'Processing',
+                path: 'workflow/processing',
                 icon: <></>,
                 description: '',
-                matchPath: '/projects/:projectId/workflow/pipelines',
+                matchPath: '/projects/:projectId/workflow/processing/*',
                 allowedRoles: undefined,
                 children: [],
             },

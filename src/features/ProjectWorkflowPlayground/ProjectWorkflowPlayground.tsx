@@ -1,7 +1,7 @@
 import useGetProjectById from '@/hooks/useGetProjectById';
 import { AddIcon } from '@chakra-ui/icons';
 import { Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, Button, Skeleton, Text } from '@chakra-ui/react';
-import ProjectWorkflowAutomationFlowchart from '@features/ProjectWorkflowPipeline/components/ProjectWorkflowAutomationFlowchart';
+import ProjectWorkflowAutomationFlowchart from '@/features/ProjectWorkflowPlayground/components/ProjectWorkflowAutomationFlowchart';
 import { FileCog } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -11,16 +11,16 @@ import useGetInstanceAndTasksFromId from './hooks/useGetInstanceAndTasksFromId';
 import { useSetInstanceTasksObj } from './store/Pipeline.store';
 import AddAppModal from './components/AddAppModal';
 
-function ProjectWorkflowPipeline() {
-    const { pipelineId, projectId } = useParams<{ pipelineId: string; projectId: string }>();
+function ProjectWorkflowPlayground() {
+    const { playgroundId, projectId } = useParams<{ playgroundId: string; projectId: string }>();
     const { data: project, isLoading: getProjectIsLoading, isError: getProjectIsError } = useGetProjectById(projectId);
     const [addDataModalIsOpen, setAddDataModalIsOpen] = useState(false);
     const [addAppModalIsOpen, setAddAppModalIsOpen] = useState(false);
 
     const pipelineGroup = useMemo(() => {
-        if (!pipelineId) return;
-        return (project?.pipelines?.items || []).find((pipeline) => pipeline.id === pipelineId);
-    }, [project?.pipelines?.items, pipelineId]);
+        if (!playgroundId) return;
+        return (project?.pipelines?.items || []).find((pipeline) => pipeline.id === playgroundId);
+    }, [project?.pipelines?.items, playgroundId]);
 
     const pipelineInstance = (pipelineGroup?.instanceItems || [])[0];
     const { data: taskInstanceObj, isLoading, isError } = useGetInstanceAndTasksFromId(pipelineInstance?.instanceId);
@@ -71,8 +71,8 @@ function ProjectWorkflowPipeline() {
                         </BreadcrumbLink>
                     </BreadcrumbItem>
                     <BreadcrumbItem>
-                        <BreadcrumbLink color="primary" as={Link} to={`/projects/${projectId}/workflow/pipelines`}>
-                            Pipelines
+                        <BreadcrumbLink color="primary" as={Link} to={`/projects/${projectId}/workflow/processing`}>
+                            Processing
                         </BreadcrumbLink>
                     </BreadcrumbItem>
                     <BreadcrumbItem>
@@ -103,8 +103,17 @@ function ProjectWorkflowPipeline() {
                     >
                         App
                     </Button>
+                    <Button
+                        onClick={() => setAddAppModalIsOpen(true)}
+                        leftIcon={<AddIcon />}
+                        size="sm"
+                        colorScheme="purple"
+                        ml="1"
+                    >
+                        Group
+                    </Button>
                     <Button colorScheme="orange" ml="1" size="sm" leftIcon={<FileCog />}>
-                        Automate
+                        Export to pipeline
                     </Button>
                 </Box>
             </Box>
@@ -115,4 +124,4 @@ function ProjectWorkflowPipeline() {
     );
 }
 
-export default ProjectWorkflowPipeline;
+export default ProjectWorkflowPlayground;

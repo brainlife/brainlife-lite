@@ -1,13 +1,13 @@
 import useGetAppById from '@/hooks/useGetAppById';
 import { Box, Heading, Skeleton, Text } from '@chakra-ui/react';
-import { getHeight, getWidth } from '@features/ProjectWorkflowPipeline/ProjectWorkflow.helpers';
+import { getHeight, getWidth } from '@/features/ProjectWorkflowPlayground/ProjectWorkflow.helpers';
 import {
     DATATYPE_NODE_HEIGHT,
     DATATYPE_NODE_PADDING,
     DATATYPE_NODE_WIDTH,
     FlowchartNodeType,
     INodeAppData,
-} from '@features/ProjectWorkflowPipeline/ProjectWorkflow.types';
+} from '@/features/ProjectWorkflowPlayground/ProjectWorkflow.types';
 import { useMemo } from 'react';
 import { NodeProps } from 'reactflow';
 import FlowchartAppDatatypeNode from './FlowchartAppDatatypeNode';

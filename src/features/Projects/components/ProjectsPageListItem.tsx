@@ -76,7 +76,7 @@ function ProjectsPageListItem(project: IProject) {
                 >
                     <Box mr="2" display="flex" justifyContent="center" alignItems="center" minH="100px" minW="100px">
                         <DonutChart height="100px" width="100px" segments={runProgress} />
-                        <Avatar mb="3px" ml="2px" mt="1px" position="absolute" w="36px" h="36px" src={avatar} />
+                        <Avatar mb="3px" ml="2px" position="absolute" w="36px" h="36px" src={avatar} />
                     </Box>
                     <Box flexGrow={1} display="flex" justifyContent="center" flexDirection="column">
                         <Heading color="primary" size="sm" mb="1" display="flex" alignItems="center">

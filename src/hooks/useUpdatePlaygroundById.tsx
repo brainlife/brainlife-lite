@@ -1,33 +1,39 @@
 import axiosInstance from '@/axios.config';
-import { IProjectPipeline, IProjectPipelineGroup } from '@/models/Pipeline.model';
+import {
+    IProjectPipeline,
+    IProjectPipelineGroup,
+    IProjectPipelinePlayground,
+    IProjectPipelinePlaygroundGroup,
+    IProjectPipelinePlaygroundItem,
+} from '@/models/Pipeline.model';
 import { IProject } from '@/models/Project.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError, AxiosResponse } from 'axios';
 
-export function removeUnwantedFields(pipelineGroup: IProjectPipelineGroup) {
-    (pipelineGroup.items || []).forEach((item) => {
-        if (item.rule) {
-            delete item.rule;
+export function removeUnwantedFields(playground: IProjectPipelinePlayground) {
+    (playground.playgroundItems || []).forEach((item) => {
+        if (item.type === 'rule') {
+            delete (item as IProjectPipelinePlaygroundItem).instance;
         }
     });
-    (pipelineGroup.instanceItems || []).forEach((item) => {
-        if (item.instance) {
-            delete item.instance;
-        }
-    });
-    return pipelineGroup;
+    return playground;
 }
 
-function updatePipelineWithNewPipelineGroup(pipeline: IProjectPipeline, pipelineGroup: IProjectPipelineGroup) {
+function useUpdatePlaygroundById(pipeline: IProjectPipeline, playground: IProjectPipelinePlayground) {
     if (!pipeline.items) throw new Error('no pipeline items');
-    const foundPipelineGroupToUpdateIndex = pipeline.items.findIndex((group) => group.id === pipelineGroup.id);
-    if (foundPipelineGroupToUpdateIndex < 0) throw new Error('did not find pipeline to update');
+    const foundPlaygroundToUpdateIndex = (pipeline.playgroundConfig?.playgrounds || []).findIndex(
+        (existingPlayground) => existingPlayground._id === playground._id
+    );
+    if (foundPlaygroundToUpdateIndex < 0) throw new Error('did not find pipeline to update');
 
-    const updatedPipelineGroups = [...pipeline.items];
-    updatedPipelineGroups[foundPipelineGroupToUpdateIndex] = pipelineGroup;
+    const updatedPlaygrounds = [...(pipeline.playgroundConfig?.playgrounds || [])];
+    updatedPlaygrounds[foundPlaygroundToUpdateIndex] = playground;
     const updatedPipeline: IProjectPipeline = {
         ...pipeline,
-        items: updatedPipelineGroups,
+        playgroundConfig: {
+            ...pipeline.playgroundConfig,
+            playgrounds: updatedPlaygrounds,
+        },
     };
 
     updatedPipeline.items!.forEach((pipelineGroup) => {
@@ -51,7 +57,7 @@ function useUpdatePipelineGroupById() {
     >({
         mutationFn: ({ projectId, pipelineGroup, pipeline }) => {
             try {
-                const updatedPipeline = updatePipelineWithNewPipelineGroup(pipeline, pipelineGroup);
+                const updatedPipeline = useUpdatePlaygroundById(pipeline, pipelineGroup);
 
                 // remove rule and instance property, otherwise it will be saved in the DB.
                 // we want rule and instance to always be dynamically queried and added so that it is always up to date

@@ -1,4 +1,4 @@
-import { IEdgeData, INodeDatatypeData } from '@features/ProjectWorkflowPipeline/ProjectWorkflow.types';
+import { IEdgeData, INodeDatatypeData } from '@/features/ProjectWorkflowPlayground/ProjectWorkflow.types';
 import { useEffect, useMemo } from 'react';
 import { Handle, NodeProps, Position, useEdges, useUpdateNodeInternals } from 'reactflow';
 import FlowchartDatatype from './FlowchartDatatype';

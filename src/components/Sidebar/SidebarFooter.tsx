@@ -1,6 +1,7 @@
 import useGetLoggedInUser from '@/hooks/useGetLoggedInUser';
 import { Avatar, Box, Skeleton, Text } from '@chakra-ui/react';
 import SidebarListItem from './SidebarListItem';
+import { AddIcon } from '@chakra-ui/icons';
 
 function SidebarFooter() {
     const { data, isLoading, isError } = useGetLoggedInUser();
@@ -19,6 +20,19 @@ function SidebarFooter() {
 
     return (
         <Box color="gray.200" w="100%" px="4" py="2">
+            <SidebarListItem
+                path="/projects/new"
+                description=""
+                matchPath=""
+                isVisible={true}
+                children={[]}
+                name="New project"
+                icon={<AddIcon />}
+                buttonProps={{
+                    bgColor: 'primary.600',
+                    _hover: { bgColor: 'primary.500' },
+                }}
+            />
             <SidebarListItem
                 path=""
                 description=""

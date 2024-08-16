@@ -1,7 +1,7 @@
 import AppRoutesStyles from '@/AppRoutes.styles';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import Sidebar from '@/components/Sidebar/Sidebar';
-import { Box, Tab, TabList, Tabs } from '@chakra-ui/react';
+import { Box, Heading, Tab, TabList, Tabs } from '@chakra-ui/react';
 import { useMemo } from 'react';
 import { Link, Outlet, matchPath, useLocation } from 'react-router-dom';
 
@@ -21,10 +21,14 @@ function ProjectsPage() {
                 <Tabs mt="4" index={currentIndex} colorScheme="primary" mb="6" variant="enclosed" size="lg">
                     <TabList>
                         <Tab as={Link} to="/projects/myprojects">
-                            My Projects
+                            <Heading size="md" color="primary">
+                                My Projects
+                            </Heading>
                         </Tab>
                         <Tab as={Link} to="/projects/public">
-                            Browse Public Projects
+                            <Heading size="md" color="primary">
+                                Browse Public Projects
+                            </Heading>
                         </Tab>
                     </TabList>
                 </Tabs>

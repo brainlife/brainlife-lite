@@ -1,10 +1,10 @@
-import { Box, filter, Heading, Text } from '@chakra-ui/react';
-import { useEffect, useState } from 'react';
-import InputDebounced from '@components/InputDebounced';
 import useGetPublicProjects from '@/hooks/useGetPublicProject';
-import { IProject } from '@models/Project.model';
+import { Box, Text } from '@chakra-ui/react';
+import InputDebounced from '@components/InputDebounced';
 import ProjectsLoadingSkeleton from '@features/Projects/components/ProjectsLoadingSkeleton';
 import ProjectsPageListItem from '@features/Projects/components/ProjectsPageListItem';
+import { IProject } from '@models/Project.model';
+import { useEffect, useState } from 'react';
 
 let debounce: NodeJS.Timeout;
 
@@ -62,9 +62,6 @@ function PublicProjects() {
 
     return (
         <Box mb="20">
-            <Heading mb={4} fontWeight={600} size="md" color="primary">
-                Public Projects
-            </Heading>
             <InputDebounced mb="4" py="6" placeholder="Search my projects" onDebouncedChange={setSearchTerm} />
             {filteredProjects.length === 0 && <Text color="warning">No projects found</Text>}
             {filteredProjects.map((project) => (

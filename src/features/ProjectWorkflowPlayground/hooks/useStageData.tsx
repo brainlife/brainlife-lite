@@ -2,7 +2,7 @@ import axiosInstance from '@/axios.config';
 import { ITask } from '@/models/Instance.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError, AxiosResponse } from 'axios';
-import { IInstanceAndTasks } from '@features/ProjectWorkflowPipeline/hooks/useGetInstanceAndTasksFromId';
+import { IInstanceAndTasks } from '@/features/ProjectWorkflowPlayground/hooks/useGetInstanceAndTasksFromId';
 
 function useStageData() {
     const queryClient = useQueryClient();

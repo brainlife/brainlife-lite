@@ -1,17 +1,17 @@
 import { IProjectPipelineGroup } from '@/models/Pipeline.model';
 import { Box, Heading, Text } from '@chakra-ui/react';
 import * as dagre from '@dagrejs/dagre';
-import FlowchartAppNode from '@features/ProjectWorkflowPipeline/components/FlowchartAppNode';
-import FlowchartCallbacks from '@features/ProjectWorkflowPipeline/components/FlowchartCallbacks';
-import FlowchartDatatypeNode from '@features/ProjectWorkflowPipeline/components/FlowchartDatatypeNode';
-import FlowChartSideMenu from '@features/ProjectWorkflowPipeline/components/FlowchartSideMenu';
-import '@features/ProjectWorkflowPipeline/components/ProjectWorkflowAutomationFlowchart.styles.css';
-import { IInstanceAndTasks } from '@features/ProjectWorkflowPipeline/hooks/useGetInstanceAndTasksFromId';
+import FlowchartAppNode from '@/features/ProjectWorkflowPlayground/components/FlowchartAppNode';
+import FlowchartCallbacks from '@/features/ProjectWorkflowPlayground/components/FlowchartCallbacks';
+import FlowchartDatatypeNode from '@/features/ProjectWorkflowPlayground/components/FlowchartDatatypeNode';
+import FlowChartSideMenu from '@/features/ProjectWorkflowPlayground/components/FlowchartSideMenu';
+import '@features/ProjectWorkflowPlayground/components/ProjectWorkflowAutomationFlowchart.styles.css';
+import { IInstanceAndTasks } from '@/features/ProjectWorkflowPlayground/hooks/useGetInstanceAndTasksFromId';
 import {
     constructAppNodesFromPipeline,
     getLayoutedElements,
-} from '@features/ProjectWorkflowPipeline/ProjectWorkflow.helpers';
-import { DATATYPE_NODE_WIDTH, FlowchartNodeType } from '@features/ProjectWorkflowPipeline/ProjectWorkflow.types';
+} from '@/features/ProjectWorkflowPlayground/ProjectWorkflow.helpers';
+import { DATATYPE_NODE_WIDTH, FlowchartNodeType } from '@/features/ProjectWorkflowPlayground/ProjectWorkflow.types';
 import { useCallback, useEffect, useMemo } from 'react';
 import ReactFlow, {
     Background,

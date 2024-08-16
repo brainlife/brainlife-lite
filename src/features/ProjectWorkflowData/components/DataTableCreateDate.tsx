@@ -61,7 +61,7 @@ export function DataTableCreateDateHeader({ table, column }: HeaderContext<IData
                             }}
                             aria-label="sort-asc"
                             variant="ghost"
-                            icon={<ArrowDownNarrowWide />}
+                            icon={<ArrowDownNarrowWide size="20" />}
                         />
                     ) : (
                         <IconButton

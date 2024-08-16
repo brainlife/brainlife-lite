@@ -1,42 +1,21 @@
 import useGetProjectById from '@/hooks/useGetProjectById';
-import { AddIcon } from '@chakra-ui/icons';
-import { Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, Button, Heading, Text, useToast } from '@chakra-ui/react';
-import ProjectWorkflowAutomationsListManual from '@features/ProjectWorkflowPipelines/components/ProjectWorkflowAutomationsListManual';
-import { Link, useParams } from 'react-router-dom';
-import ProjectWorkflowAutomationsListAutomatic from '@features/ProjectWorkflowPipelines/components/ProjectWorkflowAutomationsListAutomatic';
-import ProjectWorkflowPipelinesSkeleton from '@features/ProjectWorkflowPipelines/components/ProjectWorkflowPipelinesSkeleton';
-import useCreatePipelineGroup from '@/hooks/useCreatePipelineGroup';
+import { Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, Heading, Tab, TabList, Tabs, Text } from '@chakra-ui/react';
+import { useMemo } from 'react';
+import { Link, matchPath, Outlet, useLocation, useParams } from 'react-router-dom';
 
 function ProjectWorkflowPipelines() {
     const { projectId } = useParams<{ projectId: string }>();
     const { data, isLoading } = useGetProjectById(projectId);
-    const { mutate, isPending } = useCreatePipelineGroup(projectId);
-    const toast = useToast();
 
-    const handleCreatePipeline = () => {
-        mutate(undefined, {
-            onSuccess: () => {
-                toast({
-                    status: 'success',
-                    title: 'Pipeline created',
-                    position: 'top-right',
-                    isClosable: true,
-                });
-            },
-            onError: (err) => {
-                toast({
-                    status: 'error',
-                    title: 'There was an error',
-                    position: 'top-right',
-                    isClosable: true,
-                });
-                console.error(err);
-            },
-        });
-    };
+    const { pathname } = useLocation();
+    const currentIndex = useMemo(() => {
+        if (matchPath('/projects/:projectId/Workflow/processing/playground', pathname)) return 0;
+        if (matchPath('/projects/:projectId/workflow/processing/pipeline', pathname)) return 1;
+        return -1;
+    }, [pathname]);
 
     if (isLoading) {
-        return <ProjectWorkflowPipelinesSkeleton />;
+        return <>...loading</>;
     }
 
     return (
@@ -58,45 +37,32 @@ function ProjectWorkflowPipelines() {
                     </BreadcrumbLink>
                 </BreadcrumbItem>
                 <BreadcrumbItem>
-                    <Text color="secondary">Pipelines</Text>
+                    <Text color="secondary">Processing</Text>
                 </BreadcrumbItem>
             </Breadcrumb>
             <Box display="flex" justifyContent="space-between" mb="4" alignItems="start">
                 <Heading color="primary" size="md">
-                    Pipelines
+                    Data Processing
                 </Heading>
-                <Button
-                    isLoading={isPending}
-                    leftIcon={<AddIcon />}
-                    w="200px"
-                    colorScheme="primary"
-                    onClick={handleCreatePipeline}
-                >
-                    New Pipeline
-                </Button>
             </Box>
-            <Box display="flex" p="3" bgColor="primary.50" flexDirection="column">
-                <Heading size="sm" color="primary.500" mb="1">
-                    Playground
-                </Heading>
-                <Text color="muted" fontSize="sm">
-                    These pipelines are <b>not automatic</b>. You need to manually add apps and data to these pipelines
-                    to get them to process your project data. These pipelines can be converted into automatic pipelines.
-                </Text>
+            <Box mb="2">
+                <Tabs index={currentIndex} size="lg" variant="enclosed">
+                    <TabList>
+                        <Tab as={Link} to="playground">
+                            <Heading size="md" color="primary">
+                                Playground
+                            </Heading>
+                        </Tab>
+                        <Tab as={Link} to="pipeline">
+                            <Heading size="md" color="primary">
+                                Pipeline
+                            </Heading>
+                        </Tab>
+                    </TabList>
+                </Tabs>
             </Box>
-            <Box>
-                <ProjectWorkflowAutomationsListManual />
-            </Box>
-            <Box display="flex" p="3" bgColor="primary.50" flexDirection="column">
-                <Heading size="sm" color="primary.500" mb="1">
-                    Automatic Pipelines
-                </Heading>
-                <Text color="muted" fontSize="sm">
-                    These pipelines are <b>automatic</b>. They will automatically continue to process project data until
-                    there is nothing left to process when active.
-                </Text>
-            </Box>
-            <ProjectWorkflowAutomationsListAutomatic />
+
+            <Outlet />
         </Box>
     );
 }

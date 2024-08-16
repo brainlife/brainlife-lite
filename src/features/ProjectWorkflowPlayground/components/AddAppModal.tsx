@@ -132,7 +132,7 @@ function AddAppModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
                             ) : !projectHasData ? (
                                 <Box fontSize="sm">
                                     <Text display="inline" color="warning">
-                                        This project doesn't have any data yet.{' '}
+                                        This project doesn't have any data yet.
                                     </Text>
                                     <ChakraLink
                                         color="primary"
@@ -153,8 +153,8 @@ function AddAppModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
                             ) : validApps.length === 0 ? (
                                 <Box fontSize="sm">
                                     <Text display="inline" color="warning">
-                                        You have data in your pipeline, but none of the apps available are compatible
-                                        with that data. Add more data in your pipeline to see more app options.
+                                        You have data in your playground, but none of the apps available are compatible
+                                        with that data. Add more data into your playground to see more app options.
                                     </Text>
                                 </Box>
                             ) : (
@@ -185,9 +185,14 @@ function AddAppModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
                     <Button w="250px" colorScheme="red" onClick={onClose}>
                         Cancel
                     </Button>
-                    <Button colorScheme="primary" w="250px" isDisabled={true}>
-                        Add app
-                    </Button>
+                    <Box>
+                        <Button colorScheme="primary" w="250px" isDisabled={true}>
+                            Add app
+                        </Button>
+                        <Button ml="2" colorScheme="primary" w="250px" isDisabled={true}>
+                            Add app to group
+                        </Button>
+                    </Box>
                 </ModalFooter>
             </ModalContent>
         </Modal>

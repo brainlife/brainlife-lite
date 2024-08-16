@@ -11,6 +11,7 @@ function SidebarListItem({
     matchPath: matchPathArgs,
     path,
     isVisible,
+    buttonProps = {},
 }: ISidebarItem & { isVisible: boolean }) {
     const { pathname } = useLocation();
     const selected = isSelected(matchPathArgs, pathname);
@@ -29,6 +30,7 @@ function SidebarListItem({
                     justifyContent="start"
                     h="100%"
                     to={path}
+                    {...buttonProps}
                 >
                     <Box display="flex" py="2" alignItems="center">
                         <Box mr="2">{icon}</Box>
@@ -36,9 +38,11 @@ function SidebarListItem({
                             <Heading size="sm" display="flex" alignItems="center">
                                 {name}
                             </Heading>
-                            <Text fontSize="12px" mt="4px" whiteSpace="wrap">
-                                {description}
-                            </Text>
+                            {description && (
+                                <Text fontSize="12px" mt="4px" whiteSpace="wrap">
+                                    {description}
+                                </Text>
+                            )}
                         </Box>
                     </Box>
                 </Button>

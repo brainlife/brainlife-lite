@@ -16,12 +16,14 @@ import ProjectsPage from '@features/Projects/ProjectsPage';
 import ProjectWorkflow from '@features/ProjectWorkflow/ProjectWorkflow';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import CreateProjectPage from '@/CreateProject/CreateProjectPage';
-import ProjectWorkflowPipeline from '@features/ProjectWorkflowPipeline/ProjectWorkflowPipeline';
 import ProjectWorkflowPipelines from '@features/ProjectWorkflowPipelines/ProjectWorkflowPipelines';
 import AppsPage from './features/Apps/AppsPage';
 import DatasetsPage from './features/Datasets/DatasetsPage';
 import DataSubjects from './features/ProjectWorkflowData/components/DataSubjects';
 import DataObjects from './features/ProjectWorkflowData/components/DataObjects';
+import ProjectWorkflowPlaygroundList from './features/ProjectWorkflowPipelines/components/ProjectWorkflowPlaygroundList';
+import ProjectWorkflowPlayground from './features/ProjectWorkflowPlayground/ProjectWorkflowPlayground';
+import ProjectWorkflowPipeline from './features/ProjectWorkflowPipelines/components/ProjectWorkflowPipeline';
 
 function AppRoutes() {
     return (
@@ -57,11 +59,32 @@ function AppRoutes() {
                             <Route key="workflow-data-index" index element={<Navigate replace to="objects" />} />,
                         ]}
                     />,
-                    <Route key="workflow-pipelines" path="workflow/pipelines" element={<ProjectWorkflowPipelines />} />,
+                    <Route
+                        key="workflow-processing"
+                        path="workflow/processing"
+                        element={<ProjectWorkflowPipelines />}
+                        children={[
+                            <Route
+                                key="workflow-processing-playground"
+                                path="playground"
+                                element={<ProjectWorkflowPlaygroundList />}
+                            />,
+                            <Route
+                                key="workflow-processing-pipeline"
+                                path="pipeline"
+                                element={<ProjectWorkflowPipeline />}
+                            />,
+                            <Route
+                                key="workflow-processing-index"
+                                index
+                                element={<Navigate replace to="playground" />}
+                            />,
+                        ]}
+                    />,
                     <Route
                         key="workflow-pipeline"
-                        path="workflow/pipelines/:pipelineId"
-                        element={<ProjectWorkflowPipeline />}
+                        path="workflow/processing/playground/:playgroundId"
+                        element={<ProjectWorkflowPlayground />}
                     />,
                     <Route key="analysis" path="analysis" element={<ProjectAnalyses />} />,
                     <Route key="publications" path="publications" element={<ProjectPublications />} />,

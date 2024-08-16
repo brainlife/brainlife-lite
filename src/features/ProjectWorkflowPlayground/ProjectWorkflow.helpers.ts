@@ -14,7 +14,7 @@ import {
     INodeAppData,
     INodeData,
     INodeDatatypeData,
-} from '@features/ProjectWorkflowPipeline/ProjectWorkflow.types';
+} from '@/features/ProjectWorkflowPlayground/ProjectWorkflow.types';
 import { IInstance, ITask, ITaskOutput } from '@models/Instance.model';
 import { Edge, Node, Position } from 'reactflow';
 

@@ -119,7 +119,7 @@ function ProjectWorkflowAutomationsListItem({
 
     return (
         <Card variant="outline" borderRadius="0" my="2">
-            <CardHeader paddingBottom="0" p="4">
+            <CardHeader paddingBottom="0" px="4" py="2">
                 <Box display="flex" justifyContent="space-between" alignItems="start">
                     <BLEditableText
                         valueToEdit={newName}
@@ -151,7 +151,7 @@ function ProjectWorkflowAutomationsListItem({
                     />
                 </Box>
             </CardHeader>
-            <CardBody p="4">
+            <CardBody px="4" py="2">
                 <Box>
                     <Accordion allowToggle>
                         <AccordionItem>
