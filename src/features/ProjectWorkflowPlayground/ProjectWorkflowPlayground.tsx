@@ -10,6 +10,7 @@ import AddDataModal from './components/AddDataModal';
 import useGetInstanceAndTasksFromId from './hooks/useGetInstanceAndTasksFromId';
 import { useSetInstanceTasksObj } from './store/Pipeline.store';
 import AddAppModal from './components/AddAppModal';
+import './ProjectWorkflowPlayground.styles.css';
 
 function ProjectWorkflowPlayground() {
     const { playgroundId, projectId } = useParams<{ playgroundId: string; projectId: string }>();
@@ -17,13 +18,14 @@ function ProjectWorkflowPlayground() {
     const [addDataModalIsOpen, setAddDataModalIsOpen] = useState(false);
     const [addAppModalIsOpen, setAddAppModalIsOpen] = useState(false);
 
-    const pipelineGroup = useMemo(() => {
+    const playground = useMemo(() => {
         if (!playgroundId) return;
-        return (project?.pipelines?.items || []).find((pipeline) => pipeline.id === playgroundId);
-    }, [project?.pipelines?.items, playgroundId]);
+        return (project?.pipelines?.playgroundConfig?.playgrounds || []).find(
+            (playground) => playground._id === playgroundId
+        );
+    }, [project?.pipelines?.playgroundConfig?.playgrounds, playgroundId]);
 
-    const pipelineInstance = (pipelineGroup?.instanceItems || [])[0];
-    const { data: taskInstanceObj, isLoading, isError } = useGetInstanceAndTasksFromId(pipelineInstance?.instanceId);
+    const { data: taskInstanceObj, isLoading, isError } = useGetInstanceAndTasksFromId(playground?.instanceId);
     const setTaskInstanceObjs = useSetInstanceTasksObj();
 
     useEffect(() => {
@@ -43,18 +45,18 @@ function ProjectWorkflowPlayground() {
         return <Skeleton height="calc(100vh - 56px)" />;
     }
 
-    if (!pipelineGroup || isError) {
+    if (!playground || isError) {
         return (
             <Box>
-                <Text color="warning">No pipeline exists for this ID</Text>
+                <Text color="warning">No playground exists with this ID</Text>
             </Box>
         );
     }
 
     return (
         <ReactFlowProvider>
-            <Box h="40px" display="flex" justifyContent="space-between">
-                <Breadcrumb mb="4">
+            <Box h="40px" display="flex" justifyContent="space-between" mb="6">
+                <Breadcrumb className="wrap-breadcrumb">
                     <BreadcrumbItem>
                         <BreadcrumbLink color="primary" as={Link} to="/projects">
                             Projects
@@ -76,12 +78,12 @@ function ProjectWorkflowPlayground() {
                         </BreadcrumbLink>
                     </BreadcrumbItem>
                     <BreadcrumbItem>
-                        <Text color="secondary">{pipelineGroup?.name || ''}</Text>
+                        <Text color="secondary">{playground?.name || ''}</Text>
                     </BreadcrumbItem>
                 </Breadcrumb>
-                <Box>
+                <Box display="flex" flexWrap="nowrap">
                     <AddDataModal
-                        instanceId={pipelineInstance?.instanceId || ''}
+                        instanceId={playground.instanceId || ''}
                         isOpen={addDataModalIsOpen}
                         onClose={() => setAddDataModalIsOpen(false)}
                     />
@@ -118,7 +120,7 @@ function ProjectWorkflowPlayground() {
                 </Box>
             </Box>
             <Box height="calc(100vh - 56px - 40px)">
-                <ProjectWorkflowAutomationFlowchart pipelineGroup={pipelineGroup} taskInstanceObj={taskInstanceObj} />
+                <ProjectWorkflowAutomationFlowchart playground={playground} taskInstanceObj={taskInstanceObj} />
             </Box>
         </ReactFlowProvider>
     );

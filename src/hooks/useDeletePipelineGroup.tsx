@@ -4,36 +4,39 @@ import { IProjectPipeline } from '@models/Pipeline.model';
 import axiosInstance from '@/axios.config';
 import useGetProjectById from './useGetProjectById';
 import { IProject } from '@/models/Project.model';
-import { removeUnwantedFields } from './useUpdatePipelineGroupById';
 import useDeleteInstance from './useDeleteInstance';
+import { removeUnwantedFields } from './useUpdatePlaygroundById';
 
 export enum PIPELINE_ERRORS {
     NOT_EMPTY = 'pipeline group is not empty',
 }
 
-function useDeletePipelineGroup(projectId: string | undefined) {
+function useDeletePlayground(projectId: string | undefined) {
     const queryClient = useQueryClient();
     const { data, isLoading, isError } = useGetProjectById(projectId);
     const { mutateAsync } = useDeleteInstance();
     return useMutation<AxiosResponse<{ status: string }>, AxiosError, string, undefined>({
-        mutationFn: async (pipelineGroupId: string) => {
-            if (!data?.pipelines?.items || isLoading || isError) throw new Error('no pipeline');
-            const thisPipelineGroup = data.pipelines.items.find((item) => item.id === pipelineGroupId);
-            if (!thisPipelineGroup) throw new Error('no pipeline group found');
-            if (thisPipelineGroup.items!.length > 0) throw new Error(PIPELINE_ERRORS.NOT_EMPTY);
+        mutationFn: async (playgroundId: string) => {
+            if (!data?.pipelines?.playgroundConfig?.playgrounds || isLoading || isError) throw new Error('no pipeline');
+            const thisPlayground = data.pipelines.playgroundConfig.playgrounds.find(
+                (playground) => playground._id === playgroundId
+            );
+            if (!thisPlayground) throw new Error('no pipeline group found');
+            if (thisPlayground.playgroundItems!.length > 0) throw new Error(PIPELINE_ERRORS.NOT_EMPTY);
 
-            if (
-                thisPipelineGroup.isDraft &&
-                thisPipelineGroup.instanceItems &&
-                thisPipelineGroup.instanceItems[0] &&
-                thisPipelineGroup.instanceItems[0].instanceId
-            ) {
-                await mutateAsync({ instanceId: thisPipelineGroup.instanceItems![0].instanceId });
+            if (thisPlayground.instanceId) {
+                await mutateAsync({
+                    instanceId: thisPlayground.instanceId,
+                });
             }
 
             const updatedPipeline: IProjectPipeline = {
                 ...data.pipelines,
-                items: [...data.pipelines.items.filter((pipelineGroup) => pipelineGroup.id !== pipelineGroupId)],
+                playgroundConfig: {
+                    playgrounds: data.pipelines.playgroundConfig.playgrounds.filter(
+                        (playground) => playground._id !== playgroundId
+                    ),
+                },
             };
 
             removeUnwantedFields(updatedPipeline);
@@ -70,4 +73,4 @@ function useDeletePipelineGroup(projectId: string | undefined) {
     });
 }
 
-export default useDeletePipelineGroup;
+export default useDeletePlayground;

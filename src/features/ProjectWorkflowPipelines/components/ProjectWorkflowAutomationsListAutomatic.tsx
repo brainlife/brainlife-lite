@@ -1,6 +1,6 @@
 import useGetProjectById from '@/hooks/useGetProjectById';
 import { Box, Skeleton, Text } from '@chakra-ui/react';
-import ProjectWorkflowAutomationsListItem from '@features/ProjectWorkflowPipelines/components/ProjectWorkflowAutomationsListItem';
+import ProjectWorkflowPlaygroundListItem from '@features/ProjectWorkflowPipelines/components/ProjectWorkflowAutomationsListItem';
 import { IProjectPipeline } from '@models/Pipeline.model';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
@@ -32,10 +32,10 @@ function ProjectWorkflowAutomationsListAutomatic() {
                 </Text>
             )}
             {automaticPipelines.map((group) => (
-                <ProjectWorkflowAutomationsListItem
+                <ProjectWorkflowPlaygroundListItem
                     key={group.id}
                     pipeline={data?.pipelines as IProjectPipeline}
-                    pipelineGroup={group}
+                    playground={group}
                 />
             ))}
         </Box>

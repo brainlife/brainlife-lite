@@ -1,16 +1,16 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { IInstance } from './Instance.model';
+import { IInstance, ITask } from './Instance.model';
 import { IApp } from './App.model';
 
 export interface IProjectPipelineGroupItem {
-    type?: string; // technically this should always be rule
+    type?: 'rule';
     ruleId?: string;
     rule?: IProjectPipelineRule; // this property is only added in the client in order to expand out the rule
     id?: string;
 }
 
 export interface IProjectPipelineGroup {
-    type?: string; // group or rule
+    type?: 'group';
     name?: string;
     items?: IProjectPipelineGroupItem[];
     color?: string; // legacy
@@ -19,13 +19,13 @@ export interface IProjectPipelineGroup {
 }
 
 export interface IProjectPipelinePlaygroundItem {
-    type?: string; // rule
-    instanceId?: string;
-    instance?: IInstance; // this property is only added in the client in order to expand out the instance
+    type?: 'task';
+    taskId?: string;
+    task?: ITask;
 }
 
 export interface IProjectPipelinePlaygroundGroup {
-    type?: string; // group or rule
+    type?: 'group';
     name?: string;
     items?: IProjectPipelinePlaygroundItem[];
     color?: string;
@@ -37,6 +37,8 @@ export interface IProjectPipelinePlayground {
     _id: string;
     create_date?: string;
     type?: string; // this should always be base, this is the base playground item
+    instanceId?: string;
+    instance?: IInstance;
     playgroundItems: (IProjectPipelinePlaygroundGroup | IProjectPipelinePlaygroundItem)[];
 }
 

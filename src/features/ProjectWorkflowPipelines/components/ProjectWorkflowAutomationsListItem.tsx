@@ -1,5 +1,6 @@
 import ConfirmationModal from '@/components/ConfirmationModal';
-import useDeletePipelineGroup, { PIPELINE_ERRORS } from '@/hooks/useDeletePipelineGroup';
+import useDeletePlayground, { PIPELINE_ERRORS } from '@/hooks/useDeletePipelineGroup';
+import useUpdatePipelineGroupById from '@/hooks/useUpdatePlaygroundById';
 import {
     Accordion,
     AccordionButton,
@@ -14,29 +15,26 @@ import {
     Heading,
     IconButton,
     List,
-    ListIcon,
-    ListItem,
     Text,
     useToast,
 } from '@chakra-ui/react';
 import BLEditableText from '@components/BLEditable/BLEditableText';
-import useUpdatePipelineGroupById from '@hooks/useUpdatePipelineGroupById';
-import { IProjectPipeline, IProjectPipelineGroup } from '@models/Pipeline.model';
-import { LayoutGrid, TrashIcon } from 'lucide-react';
+import { IProjectPipeline, IProjectPipelinePlayground } from '@models/Pipeline.model';
+import { TrashIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 
-function ProjectWorkflowAutomationsListItem({
+function ProjectWorkflowPlaygroundListItem({
     pipeline,
-    pipelineGroup,
+    playground,
 }: {
-    pipelineGroup: IProjectPipelineGroup;
+    playground: IProjectPipelinePlayground;
     pipeline: IProjectPipeline;
 }) {
-    const { items = [], name = '', id } = pipelineGroup;
+    const { playgroundItems = [], name = '', _id } = playground;
     const toast = useToast();
     const { projectId } = useParams<{ projectId: string }>();
-    const { mutate: deletePipelineGroup, isPending: deleteIsPending } = useDeletePipelineGroup(projectId);
+    const { mutate: deletePipelineGroup, isPending: deleteIsPending } = useDeletePlayground(projectId);
     const { mutate: updatePipelineGroup, isPending: updateIsPending } = useUpdatePipelineGroupById();
     const [confirmationIsOpen, setConfirmationIsOpen] = useState(false);
     const [newName, setNewName] = useState('');
@@ -49,22 +47,22 @@ function ProjectWorkflowAutomationsListItem({
         if (!pipeline.items || pipeline.items.length === 0) return;
         if (!projectId) return;
 
-        const updatedPipelineGroup: IProjectPipelineGroup = {
-            ...pipelineGroup,
+        const updatedPlayground: IProjectPipelinePlayground = {
+            ...playground,
             name: valToSave,
         };
 
         updatePipelineGroup(
             {
                 projectId,
-                pipelineGroup: updatedPipelineGroup,
+                playground: updatedPlayground,
                 pipeline,
             },
             {
                 onSuccess: () => {
                     toast({
                         status: 'success',
-                        title: 'Pipeline name updated',
+                        title: 'Playground name updated',
                         position: 'top-right',
                         isClosable: true,
                     });
@@ -82,12 +80,12 @@ function ProjectWorkflowAutomationsListItem({
     };
 
     const handleCloseAndDeletePipelineGroup = (ok: boolean) => {
-        if (ok && projectId && id) {
-            deletePipelineGroup(id, {
+        if (ok && projectId && _id) {
+            deletePipelineGroup(_id, {
                 onSuccess: () => {
                     toast({
                         status: 'success',
-                        title: 'Pipeline deleted',
+                        title: 'Playground deleted',
                         position: 'top-right',
                         isClosable: true,
                     });
@@ -127,7 +125,7 @@ function ProjectWorkflowAutomationsListItem({
                         onSave={handleSave}
                         onChange={setNewName}
                         CustomPreview={
-                            <ChakraLink as={Link} to={id}>
+                            <ChakraLink as={Link} to={_id}>
                                 <Heading color="primary" size="sm">
                                     {name}
                                 </Heading>
@@ -157,19 +155,19 @@ function ProjectWorkflowAutomationsListItem({
                         <AccordionItem>
                             <Heading size="sm">
                                 <AccordionButton>
-                                    Apps ({items.length})
+                                    Apps ({playgroundItems.length})
                                     <AccordionIcon marginLeft="auto" />
                                 </AccordionButton>
                             </Heading>
                             <AccordionPanel>
                                 <List>
-                                    {items.length === 0 && <Text color="warning">No apps</Text>}
-                                    {items.map((app) => (
+                                    {playgroundItems.length === 0 && <Text color="warning">No apps</Text>}
+                                    {/* {playgroundItems.map((app) => (
                                         <ListItem key={app.id} mb="1">
                                             <ListIcon color="primary" as={LayoutGrid} />
                                             <ChakraLink color="primary">{app.rule?.name || ''}</ChakraLink>
                                         </ListItem>
-                                    ))}
+                                    ))} */}
                                 </List>
                             </AccordionPanel>
                         </AccordionItem>
@@ -180,4 +178,4 @@ function ProjectWorkflowAutomationsListItem({
     );
 }
 
-export default ProjectWorkflowAutomationsListItem;
+export default ProjectWorkflowPlaygroundListItem;

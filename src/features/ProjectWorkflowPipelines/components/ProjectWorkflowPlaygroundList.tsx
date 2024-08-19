@@ -1,8 +1,8 @@
-import useCreatePipelineGroup from '@/hooks/useCreatePipelineGroup';
+import useCreatePlayground from '@/hooks/useCreatePlayground';
 import useGetProjectById from '@/hooks/useGetProjectById';
 import { AddIcon } from '@chakra-ui/icons';
 import { Box, Button, Skeleton, Text, useToast } from '@chakra-ui/react';
-import ProjectWorkflowAutomationsListItem from '@features/ProjectWorkflowPipelines/components/ProjectWorkflowAutomationsListItem';
+import ProjectWorkflowPlaygroundListItem from '@features/ProjectWorkflowPipelines/components/ProjectWorkflowAutomationsListItem';
 import { IProjectPipeline } from '@models/Pipeline.model';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
@@ -11,7 +11,7 @@ function ProjectWorkflowPlaygroundList() {
     const { projectId } = useParams<{ projectId: string }>();
     const { data, isLoading } = useGetProjectById(projectId);
 
-    const { mutate, isPending } = useCreatePipelineGroup(projectId);
+    const { mutate, isPending } = useCreatePlayground(projectId);
     const toast = useToast();
 
     const handleCreatePipeline = () => {
@@ -19,7 +19,7 @@ function ProjectWorkflowPlaygroundList() {
             onSuccess: () => {
                 toast({
                     status: 'success',
-                    title: 'Pipeline created',
+                    title: 'Playground created',
                     position: 'top-right',
                     isClosable: true,
                 });
@@ -36,10 +36,10 @@ function ProjectWorkflowPlaygroundList() {
         });
     };
 
-    const manualPipelines = useMemo(() => {
-        if (!data?.pipelines?.items) return [];
-        return data?.pipelines?.items.filter((group) => group.isDraft);
-    }, [data?.pipelines?.items]);
+    const playgrounds = useMemo(() => {
+        if (!data?.pipelines?.playgroundConfig?.playgrounds) return [];
+        return data.pipelines.playgroundConfig.playgrounds;
+    }, [data?.pipelines?.playgroundConfig?.playgrounds]);
 
     if (isLoading) {
         return (
@@ -53,10 +53,11 @@ function ProjectWorkflowPlaygroundList() {
 
     return (
         <Box>
-            <Box display="flex" justifyContent="space-between" alignItems="center" mb="4">
-                <Text color="muted" fontSize="sm">
-                    Use playgrounds to test out apps on data, see app outputs, and debug your pipeline. When you're
-                    ready, turn the playground into a pipeline.
+            <Box display="flex" justifyContent="space-between" alignItems="center" my="4">
+                <Text color="muted" fontSize="sm" maxW="70%">
+                    Use playgrounds to test out apps on data, see app outputs, and debug your pipeline.
+                    <br />
+                    When you're ready, turn the playground into a pipeline.
                 </Text>
                 <Button
                     colorScheme="primary"
@@ -68,16 +69,16 @@ function ProjectWorkflowPlaygroundList() {
                     New playground
                 </Button>
             </Box>
-            {manualPipelines.length === 0 && (
+            {playgrounds.length === 0 && (
                 <Text color="warning" my="4" fontSize="sm">
-                    You have no playground pipelines. Click the button on the top right to get started.
+                    You have no playgrounds. Click the button on the top right to get started.
                 </Text>
             )}
-            {manualPipelines.map((group) => (
-                <ProjectWorkflowAutomationsListItem
-                    key={group.id}
+            {playgrounds.map((playground) => (
+                <ProjectWorkflowPlaygroundListItem
+                    key={playground._id}
                     pipeline={data?.pipelines as IProjectPipeline}
-                    pipelineGroup={group}
+                    playground={playground}
                 />
             ))}
         </Box>

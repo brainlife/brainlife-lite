@@ -2,6 +2,7 @@ import axiosInstance from '@/axios.config';
 import {
     IProjectPipeline,
     IProjectPipelineGroup,
+    IProjectPipelineGroupItem,
     IProjectPipelinePlayground,
     IProjectPipelinePlaygroundGroup,
     IProjectPipelinePlaygroundItem,
@@ -10,16 +11,35 @@ import { IProject } from '@/models/Project.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError, AxiosResponse } from 'axios';
 
-export function removeUnwantedFields(playground: IProjectPipelinePlayground) {
-    (playground.playgroundItems || []).forEach((item) => {
+// the client hydrates the rule and instance property. We do not want this saved
+// to the BE, so we remove it before saving
+export function removeUnwantedFields(pipeline: IProjectPipeline) {
+    (pipeline.items || []).forEach((item) => {
         if (item.type === 'rule') {
-            delete (item as IProjectPipelinePlaygroundItem).instance;
+            delete (item as IProjectPipelineGroupItem).rule;
+        } else {
+            ((item as IProjectPipelineGroup).items || []).forEach((item) => {
+                delete item.rule;
+            });
         }
     });
-    return playground;
+
+    (pipeline.playgroundConfig?.playgrounds || []).forEach((playground) => {
+        if (playground.instance) delete playground.instance;
+        (playground.playgroundItems || []).forEach((playgroundItem) => {
+            if (playgroundItem.type === 'task') {
+                delete (playgroundItem as IProjectPipelinePlaygroundItem).task;
+            } else {
+                ((playgroundItem as IProjectPipelinePlaygroundGroup).items || []).forEach((item) => {
+                    delete item.task;
+                });
+            }
+        });
+    });
+    return pipeline;
 }
 
-function useUpdatePlaygroundById(pipeline: IProjectPipeline, playground: IProjectPipelinePlayground) {
+function updatePlaygroundHelper(pipeline: IProjectPipeline, playground: IProjectPipelinePlayground) {
     if (!pipeline.items) throw new Error('no pipeline items');
     const foundPlaygroundToUpdateIndex = (pipeline.playgroundConfig?.playgrounds || []).findIndex(
         (existingPlayground) => existingPlayground._id === playground._id
@@ -36,14 +56,7 @@ function useUpdatePlaygroundById(pipeline: IProjectPipeline, playground: IProjec
         },
     };
 
-    updatedPipeline.items!.forEach((pipelineGroup) => {
-        pipelineGroup.items?.forEach((rule) => {
-            if (rule.rule) {
-                delete rule.rule;
-            }
-        });
-    });
-
+    removeUnwantedFields(updatedPipeline);
     return updatedPipeline;
 }
 
@@ -52,15 +65,12 @@ function useUpdatePipelineGroupById() {
     return useMutation<
         AxiosResponse<{ status: string }>,
         AxiosError,
-        { projectId: string; pipelineGroup: IProjectPipelineGroup; pipeline: IProjectPipeline },
+        { projectId: string; playground: IProjectPipelinePlayground; pipeline: IProjectPipeline },
         [string]
     >({
-        mutationFn: ({ projectId, pipelineGroup, pipeline }) => {
+        mutationFn: ({ projectId, playground: pipelineGroup, pipeline }) => {
             try {
-                const updatedPipeline = useUpdatePlaygroundById(pipeline, pipelineGroup);
-
-                // remove rule and instance property, otherwise it will be saved in the DB.
-                // we want rule and instance to always be dynamically queried and added so that it is always up to date
+                const updatedPipeline = updatePlaygroundHelper(pipeline, pipelineGroup);
                 removeUnwantedFields(updatedPipeline);
 
                 return axiosInstance.put(

@@ -1,8 +1,5 @@
 /* eslint-disable no-case-declarations */
 
-import { IProjectPipelineGroup } from '@/models/Pipeline.model';
-import { generateDatatypeId } from '@/utils/Datatype.helpers';
-import * as dagre from '@dagrejs/dagre';
 import {
     DATATYPE_NODE_HEIGHT,
     DATATYPE_NODE_PADDING,
@@ -15,6 +12,9 @@ import {
     INodeData,
     INodeDatatypeData,
 } from '@/features/ProjectWorkflowPlayground/ProjectWorkflow.types';
+import { IProjectPipelinePlayground } from '@/models/Pipeline.model';
+import { generateDatatypeId } from '@/utils/Datatype.helpers';
+import * as dagre from '@dagrejs/dagre';
 import { IInstance, ITask, ITaskOutput } from '@models/Instance.model';
 import { Edge, Node, Position } from 'reactflow';
 
@@ -106,7 +106,7 @@ function constructAppNode(task: ITask, nodeIdsSet: Set<string>) {
 
 export function constructAppNodesFromPipeline(
     dagreGraph: dagre.graphlib.Graph,
-    pipelineGroup: IProjectPipelineGroup,
+    playground: IProjectPipelinePlayground,
     { instance, tasks }: { instance: IInstance; tasks: ITask[] }
 ) {
     const nodes: Node[] = [];

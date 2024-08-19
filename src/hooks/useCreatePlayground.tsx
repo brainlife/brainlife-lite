@@ -3,21 +3,21 @@ import { AxiosError, AxiosResponse } from 'axios';
 import axiosInstance from '@/axios.config';
 import { IProjectPipeline } from '@/models/Pipeline.model';
 import { v4 as uuid } from 'uuid';
-import { removeUnwantedFields } from '@hooks/useUpdatePipelineGroupById';
 import useGetProjectById from '@hooks/useGetProjectById';
 import { IProject } from '@/models/Project.model';
 import useCreateInstance from './useCreateInstance';
+import { removeUnwantedFields } from './useUpdatePlaygroundById';
 
-function generatePipelineName(pipeline: IProjectPipeline | undefined | null) {
-    let name = 'Untitled';
+function generateNewPlaygroundName(pipeline: IProjectPipeline | undefined | null) {
+    let name = 'Untitled Playground';
     let index = 1;
-    while ((pipeline?.items || []).some((pipelineGroup) => pipelineGroup.name === name)) {
-        name = `Untitled (${index++})`;
+    while ((pipeline?.playgroundConfig?.playgrounds || []).some((playground) => playground.name === name)) {
+        name = `Untitled Playground (${index++})`;
     }
     return name;
 }
 
-function useCreatePipelineGroup(projectId: string | undefined) {
+function useCreatePlayground(projectId: string | undefined) {
     const { mutateAsync } = useCreateInstance();
     const queryClient = useQueryClient();
     const { data, isLoading, isError } = useGetProjectById(projectId);
@@ -26,43 +26,45 @@ function useCreatePipelineGroup(projectId: string | undefined) {
             if (data === undefined || isLoading || isError || !data.group_id) throw new Error('no pipeline');
 
             const newId = uuid();
-            const generatedPipelineName = generatePipelineName(data.pipelines);
+            const generatedPlaygroundName = generateNewPlaygroundName(data.pipelines);
 
             let updatedPipeline: IProjectPipeline;
-            if (data.pipelines === undefined) {
+            if (!data.pipelines) {
                 // there is no pipeline defined, we need to create one
                 updatedPipeline = {
                     items: [],
                     type: 'group',
                     name: '',
+                    playgroundConfig: {
+                        playgrounds: [],
+                    },
                 };
             } else {
+                const playgroundConfig = data.pipelines.playgroundConfig
+                    ? data.pipelines.playgroundConfig
+                    : { playgrounds: [] };
+
                 updatedPipeline = {
                     ...data.pipelines,
+                    playgroundConfig: { ...playgroundConfig },
                 };
             }
 
             const newInstance = await mutateAsync({
-                description: `Pipeline: ${newId}`, // pipeline id
+                description: `Playground: ${newId}`, // pipeline id
                 groupId: data.group_id,
             });
 
             removeUnwantedFields(updatedPipeline);
-            updatedPipeline.items = [
+            updatedPipeline.playgroundConfig!.playgrounds = [
                 {
-                    name: generatedPipelineName,
-                    items: [],
-                    instanceItems: [
-                        {
-                            instanceId: newInstance.data._id,
-                            type: 'instance',
-                        },
-                    ],
-                    id: newId,
-                    isDraft: true,
+                    name: generatedPlaygroundName,
+                    playgroundItems: [],
+                    _id: newId,
+                    instanceId: newInstance.data._id,
                     create_date: new Date().toISOString(),
                 },
-                ...(updatedPipeline.items || []),
+                ...updatedPipeline.playgroundConfig!.playgrounds,
             ];
 
             return axiosInstance.put(
@@ -97,4 +99,4 @@ function useCreatePipelineGroup(projectId: string | undefined) {
     });
 }
 
-export default useCreatePipelineGroup;
+export default useCreatePlayground;

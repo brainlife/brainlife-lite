@@ -1,17 +1,17 @@
-import { IProjectPipelineGroup } from '@/models/Pipeline.model';
-import { Box, Heading, Text } from '@chakra-ui/react';
-import * as dagre from '@dagrejs/dagre';
 import FlowchartAppNode from '@/features/ProjectWorkflowPlayground/components/FlowchartAppNode';
 import FlowchartCallbacks from '@/features/ProjectWorkflowPlayground/components/FlowchartCallbacks';
 import FlowchartDatatypeNode from '@/features/ProjectWorkflowPlayground/components/FlowchartDatatypeNode';
 import FlowChartSideMenu from '@/features/ProjectWorkflowPlayground/components/FlowchartSideMenu';
-import '@features/ProjectWorkflowPlayground/components/ProjectWorkflowAutomationFlowchart.styles.css';
 import { IInstanceAndTasks } from '@/features/ProjectWorkflowPlayground/hooks/useGetInstanceAndTasksFromId';
 import {
     constructAppNodesFromPipeline,
     getLayoutedElements,
 } from '@/features/ProjectWorkflowPlayground/ProjectWorkflow.helpers';
 import { DATATYPE_NODE_WIDTH, FlowchartNodeType } from '@/features/ProjectWorkflowPlayground/ProjectWorkflow.types';
+import { IProjectPipelinePlayground } from '@/models/Pipeline.model';
+import { Box, Heading, Text } from '@chakra-ui/react';
+import * as dagre from '@dagrejs/dagre';
+import '@features/ProjectWorkflowPlayground/components/ProjectWorkflowAutomationFlowchart.styles.css';
 import { useCallback, useEffect, useMemo } from 'react';
 import ReactFlow, {
     Background,
@@ -29,10 +29,10 @@ const nodeTypes = {
 };
 
 function ProjectWorkflowAutomationFlowchart({
-    pipelineGroup,
+    playground,
     taskInstanceObj,
 }: {
-    pipelineGroup: IProjectPipelineGroup;
+    playground: IProjectPipelinePlayground;
     taskInstanceObj: IInstanceAndTasks | undefined | null;
 }) {
     const reactFlowInstance = useReactFlow();
@@ -40,17 +40,17 @@ function ProjectWorkflowAutomationFlowchart({
     const [edges, setEdges, onEdgesChange] = useEdgesState([]);
 
     useMemo(() => {
-        if (!taskInstanceObj || !pipelineGroup) return { nodes: null, edges: null };
+        if (!taskInstanceObj || !playground) return { nodes: null, edges: null };
 
         const dagreGraph = new dagre.graphlib.Graph({ compound: true });
         dagreGraph.setDefaultEdgeLabel(() => ({}));
         dagreGraph.setGraph({ rankdir: 'LR', ranksep: DATATYPE_NODE_WIDTH + 80, align: 'UL' });
 
-        const { nodes, edges } = constructAppNodesFromPipeline(dagreGraph, pipelineGroup, taskInstanceObj);
+        const { nodes, edges } = constructAppNodesFromPipeline(dagreGraph, playground, taskInstanceObj);
         const { layoutedNodes, layoutedEdges } = getLayoutedElements(dagreGraph, nodes, edges);
         setNodes(layoutedNodes || []);
         setEdges(layoutedEdges || []);
-    }, [pipelineGroup, setEdges, setNodes, taskInstanceObj]);
+    }, [playground, setEdges, setNodes, taskInstanceObj]);
 
     useEffect(() => {
         reactFlowInstance.fitView();
@@ -85,7 +85,7 @@ function ProjectWorkflowAutomationFlowchart({
                 >
                     <FlowchartCallbacks onZoom={handleZoom} />
                     <Box>
-                        <Heading size="md">MANUAL PIPELINE: {pipelineGroup?.name}</Heading>
+                        <Heading size="md">MANUAL PIPELINE: {playground?.name}</Heading>
                     </Box>
                     {(taskInstanceObj?.tasks || []).length === 0 && (
                         <Box
