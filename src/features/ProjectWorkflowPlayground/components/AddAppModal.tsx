@@ -26,13 +26,15 @@ import AddAppModalSelectApp from './AddAppModalSelectApp';
 function AddAppModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
     const [appModalState, setAppModalState] = useState<'SELECT' | 'CONFIGURE'>('SELECT');
     const [selectedApp, setSelectedApp] = useState<IApp>();
-    const [inputsConfig, setInputsConfig] = useState<{ output: IApp['outputs'][0]; selectedDatasetIds: string[] }[]>(
+    const [inputsConfig, setInputsConfig] = useState<{ input: IApp['outputs'][0]; selectedDatasetIds: string[] }[]>([]);
+    const [outputsConfig, setOutputsConfig] = useState<{ output: IApp['outputs'][0]; selectedDatasetIds: string[] }[]>(
         []
     );
-    const [outputsConfig, setOutputsConfig] = useState<{ input: IApp['outputs'][0]; selectedDatasetIds: string[] }[]>(
-        []
-    );
-    const handleSetAppConfigurations = () => {};
+
+    const handleUpdateInputsConfig = (selectedDatasetIds: string[]) => {
+        set;
+    };
+    const handleUpdateOutputsConfig = (selectedDatasetIds: string) => {};
 
     const handleBackToSelectPhase = () => {
         setAppModalState('SELECT');
