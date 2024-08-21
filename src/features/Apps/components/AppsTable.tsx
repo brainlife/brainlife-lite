@@ -1,6 +1,7 @@
 import { IDatatypeDisplay } from '@/components/Datatype';
 
-import { IBrainlifeLiteApp, IDataType } from '@/models/App.model';
+import TablePagination from '@/components/TablePagination';
+import { IApp, IBrainlifeLiteApp, IDataType } from '@/models/App.model';
 import {
     Box,
     BoxProps,
@@ -29,6 +30,7 @@ import {
     getSortedRowModel,
     GroupingState,
     PaginationState,
+    RowSelectionState,
     SortingState,
     useReactTable,
 } from '@tanstack/react-table';
@@ -41,23 +43,22 @@ import AppsTableHeaderFilter from './AppsTableHeaderFilter';
 import { AppsTableInputsCell, AppsTableInputsHeader } from './AppsTableInputs';
 import { AppsTableNameCell, AppsTableNameHeader } from './AppsTableName';
 import { AppsTableOutputsCell, AppsTableOutputsHeader } from './AppsTableOutputs';
+import { AppsTableSelectCell } from './AppsTableSelect';
 import { AppsTableTagsCell, AppsTableTagsHeader } from './AppsTableTags';
-import TablePagination from '@/components/TablePagination';
-import { AppsTableSelectCell, AppsTableSelectHeader } from './AppsTableSelect';
 
 const columnHelper = createColumnHelper<IBrainlifeLiteApp>();
 
 function AppsTable({
     apps,
     numTotalItems,
-    onSelectItems,
+    onSelectItem,
     stickyFooter = true,
     disabledIds,
     tableContainerProps = {},
 }: {
     apps: IBrainlifeLiteApp[];
     numTotalItems: number;
-    onSelectItems?: (rows: IBrainlifeLiteApp[]) => void;
+    onSelectItem?: (row: IApp | undefined) => void;
     stickyFooter?: boolean;
     disabledIds?: Set<string>;
     tableContainerProps?: BoxProps;
@@ -66,6 +67,7 @@ function AppsTable({
         pageIndex: 0,
         pageSize: 10,
     });
+    const [selectedItem, setSelectedItem] = useState<RowSelectionState>({});
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
     const [grouping, setGrouping] = useState<GroupingState>([]);
     const [sorting, setSorting] = useState<SortingState>([]);
@@ -73,7 +75,7 @@ function AppsTable({
     const columns = useMemo(() => {
         const columns = [];
 
-        if (onSelectItems) {
+        if (onSelectItem) {
             columns.push(
                 columnHelper.display({
                     id: 'select',
@@ -188,7 +190,7 @@ function AppsTable({
         );
 
         return columns;
-    }, [disabledIds, onSelectItems]);
+    }, [disabledIds, onSelectItem]);
 
     const data = useMemo(() => {
         return [...apps];
@@ -198,6 +200,7 @@ function AppsTable({
         data: data,
         columns: columns,
         onGroupingChange: setGrouping,
+        onRowSelectionChange: setSelectedItem,
         onSortingChange: setSorting,
         onPaginationChange: setPagination,
         getCoreRowModel: getCoreRowModel(),
@@ -221,6 +224,7 @@ function AppsTable({
             columnFilters: columnFilters,
             grouping: grouping,
             sorting: sorting,
+            rowSelection: selectedItem,
         },
         initialState: {
             expanded: true,
@@ -231,15 +235,20 @@ function AppsTable({
         table.setGrouping(['type']);
         table.setSorting([{ id: 'type', desc: false }]);
 
-        if (onSelectItems) table.getColumn('select')?.setFilterValue(true);
-    }, [onSelectItems, table]);
+        if (onSelectItem) table.getColumn('select')?.setFilterValue(true);
+    }, [onSelectItem, table]);
 
-    const selectedRows = table.getSelectedRowModel().flatRows;
     useEffect(() => {
-        if (onSelectItems) {
-            onSelectItems(selectedRows.map((row) => row.original));
+        if (!onSelectItem) return;
+        const row = table.getSelectedRowModel().flatRows[0];
+        if (!row) {
+            onSelectItem(undefined);
+            return;
         }
-    }, [onSelectItems, selectedRows]);
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const { appType, ...app } = row.original;
+        onSelectItem(app);
+    }, [onSelectItem, selectedItem, table]);
 
     const handleToggleShowDisabledColumns = () => {
         const column = table.getColumn('select');
@@ -308,7 +317,7 @@ function AppsTable({
                                             row.getIsGrouped()
                                                 ? 'gray.100'
                                                 : row.getIsSelected()
-                                                  ? 'primary.200'
+                                                  ? 'primary.100'
                                                   : 'gray.50'
                                         }
                                     >

@@ -52,6 +52,7 @@ function TablePagination<T>({
                                 onClick={onToggleShowDisabledColumns}
                                 size="sm"
                                 colorScheme="primary"
+                                width="160px"
                                 variant="outline"
                             >
                                 {isShowingDisabledRows ? 'Show' : 'Hide'} disabled rows

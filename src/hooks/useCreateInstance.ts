@@ -7,7 +7,7 @@ function useCreateInstance() {
     return useMutation<AxiosResponse<IInstance>, AxiosError, { description: string; groupId: number }, undefined>({
         mutationFn: ({ description, groupId }) => {
             return axiosInstance.post<IInstance>(`${import.meta.env.VITE_AMARETTI_API_URL}instance`, {
-                description,
+                desc: description,
                 config: {
                     brainlife: true,
                 },

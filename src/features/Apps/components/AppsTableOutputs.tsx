@@ -11,8 +11,6 @@ export function AppsTableOutputsCell({ getValue }: CellContext<IBrainlifeLiteApp
         return propA.localeCompare(propB);
     });
 
-    console.log({ outputs });
-
     return (
         <Box>
             {(outputs || []).map((output) => {

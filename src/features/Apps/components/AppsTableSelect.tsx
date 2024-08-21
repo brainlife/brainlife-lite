@@ -5,7 +5,6 @@ import { ChangeEvent, useCallback } from 'react';
 
 export function AppsTableSelectCell({ row, table }: CellContext<IBrainlifeLiteApp, unknown>) {
     const disableDatasetIds = table.options.meta?.disabledDatasetIds;
-    console.log({ disableDatasetIds });
 
     const handleSelect = useCallback(
         (e: ChangeEvent<HTMLInputElement>) => {

@@ -54,6 +54,7 @@ export interface IDatatypeDisplay {
     optional?: boolean;
     noOfLines?: number;
     description?: string;
+    size?: 'xs' | 'sm' | 'md' | 'lg';
 }
 
 function Datatype({
@@ -64,6 +65,7 @@ function Datatype({
     useShortName = true,
     noOfLines = 1,
     optional = false,
+    size = 'sm',
 }: IDatatypeDisplay) {
     const computedColor = useMemo(() => {
         if (!name) return '#000000';
@@ -74,6 +76,36 @@ function Datatype({
         return formatDatatypeToShortName(name);
     }, [name]);
 
+    const { fontSize, badgeSize } = useMemo(() => {
+        switch (size) {
+            case 'xs':
+                return {
+                    fontSize: 'xs',
+                    badgeSize: 'x-small',
+                };
+            case 'sm':
+                return {
+                    fontSize: 'sm',
+                    badgeSize: 'smaller',
+                };
+            case 'md':
+                return {
+                    fontsize: 'md',
+                    badgeSize: 'small',
+                };
+            case 'lg':
+                return {
+                    fontSize: 'lg',
+                    badgeSize: 'medium',
+                };
+            default:
+                return {
+                    fontSize: 'sm',
+                    badgeSize: 'small',
+                };
+        }
+    }, [size]);
+
     return (
         <>
             <ExpandableText
@@ -81,7 +113,7 @@ function Datatype({
                 textProps={{ whiteSpace: 'break-spaces' }}
                 text={
                     <Box wordBreak="break-word">
-                        <Text color={computedColor} display="inline" mr="2px" fontSize="sm">
+                        <Text color={computedColor} display="inline" mr="2px" fontSize={fontSize}>
                             {optional && (
                                 <Tooltip label="This datatype is optional">
                                     <QuestionIcon mr="2px" fontSize="12px" _hover={{ cursor: 'pointer' }} />
@@ -102,7 +134,7 @@ function Datatype({
                                         bgColor="gray.200"
                                         m="2px"
                                         lineHeight="normal"
-                                        fontSize="smaller"
+                                        fontSize={badgeSize}
                                         colorScheme="primary"
                                         key={tag}
                                         px="4px"
@@ -117,7 +149,7 @@ function Datatype({
                                     <Badge
                                         color="gray"
                                         m="2px"
-                                        fontSize="smaller"
+                                        fontSize={badgeSize}
                                         lineHeight="normal"
                                         key={tag._id}
                                         px="4px"
