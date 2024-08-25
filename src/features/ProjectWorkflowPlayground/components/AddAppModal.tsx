@@ -1,13 +1,10 @@
 import { IApp } from '@/models/App.model';
 import {
     Box,
-    Button,
     Heading,
     Modal,
-    ModalBody,
     ModalCloseButton,
     ModalContent,
-    ModalFooter,
     ModalHeader,
     ModalOverlay,
     Step,
@@ -17,24 +14,46 @@ import {
     Stepper,
     StepSeparator,
     StepStatus,
-    Text,
 } from '@chakra-ui/react';
 import { useState } from 'react';
+import { IAddAppModalConfigureInputs, IAddAppModalConfigureOutputs } from './AddAppModal.types';
 import AddAppModalConfigureApp from './AddAppModalConfigureApp';
 import AddAppModalSelectApp from './AddAppModalSelectApp';
 
 function AddAppModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
     const [appModalState, setAppModalState] = useState<'SELECT' | 'CONFIGURE'>('SELECT');
     const [selectedApp, setSelectedApp] = useState<IApp>();
-    const [inputsConfig, setInputsConfig] = useState<{ input: IApp['outputs'][0]; selectedDatasetIds: string[] }[]>([]);
-    const [outputsConfig, setOutputsConfig] = useState<{ output: IApp['outputs'][0]; selectedDatasetIds: string[] }[]>(
-        []
-    );
+    const [config, setConfig] = useState<{
+        inputsConfig: IAddAppModalConfigureInputs[];
+        outputsConfig: IAddAppModalConfigureOutputs[];
+    }>({
+        inputsConfig: [],
+        outputsConfig: [],
+    });
 
-    const handleUpdateInputsConfig = (selectedDatasetIds: string[]) => {
-        set;
+    const handleMoveFromConfig = (arg: {
+        inputsConfig: IAddAppModalConfigureInputs[];
+        outputsConfig: IAddAppModalConfigureOutputs[];
+    }) => {
+        setConfig((prev) => ({
+            ...prev,
+            ...arg,
+        }));
     };
-    const handleUpdateOutputsConfig = (selectedDatasetIds: string) => {};
+
+    const handleClose = () => {
+        setConfig({
+            inputsConfig: [],
+            outputsConfig: [],
+        });
+        setAppModalState('SELECT');
+        onClose();
+    };
+
+    const handleMoveFromSelect = (app: IApp) => {
+        setSelectedApp(app);
+        setAppModalState('CONFIGURE');
+    };
 
     const handleBackToSelectPhase = () => {
         setAppModalState('SELECT');
@@ -42,7 +61,7 @@ function AddAppModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
     };
 
     return (
-        <Modal isOpen={isOpen} onClose={onClose} size="full">
+        <Modal isOpen={isOpen} onClose={handleClose} size="full">
             <ModalOverlay />
             <ModalContent>
                 <ModalHeader py="2" mx="16">
@@ -51,10 +70,7 @@ function AddAppModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
                             Add App to Pipeline
                         </Heading>
                     </Box>
-                </ModalHeader>
-                <ModalCloseButton mr="16" />
-                <ModalBody py="0" mb="0" mx="16">
-                    <Stepper index={appModalState === 'SELECT' ? 0 : 1} mb="4">
+                    <Stepper index={appModalState === 'SELECT' ? 0 : 1} mb="4" mt="2">
                         <Step key={0}>
                             <StepIndicator>
                                 <StepStatus
@@ -98,61 +114,17 @@ function AddAppModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
                             </Box>
                         </Step>
                     </Stepper>
-
-                    {appModalState === 'SELECT' ? (
-                        <AddAppModalSelectApp onAppSelected={setSelectedApp} />
-                    ) : (
-                        <AddAppModalConfigureApp
-                            selectedApp={selectedApp as IApp}
-                            inputsConfig={inputsConfig}
-                            outputsConfig={outputsConfig}
-                            onInputsConfigured={setInputsConfig}
-                            onOutputsConfigured={setOutputsConfig}
-                        />
-                    )}
-                </ModalBody>
-
-                <ModalFooter
-                    justifyContent="space-between"
-                    alignItems="flex-end"
-                    display="flex"
-                    my="0"
-                    pb="4"
-                    pt="0"
-                    position="sticky"
-                    bottom="0"
-                    bgColor="currBgColor"
-                    mx="16"
-                >
-                    {appModalState === 'SELECT' ? (
-                        <>
-                            <Button w="120px" colorScheme="red" onClick={onClose}>
-                                Cancel
-                            </Button>
-                            <Text fontSize="xs" color="muted" fontWeight="normal" mx="8">
-                                Use the table to select the app you want to add. You can group and filter by different
-                                fields. <b>Only apps compatible with data in this pipeline will be available.</b>
-                            </Text>
-                            <Button
-                                w="140px"
-                                onClick={() => setAppModalState('CONFIGURE')}
-                                colorScheme="primary"
-                                isDisabled={selectedApp === undefined}
-                            >
-                                Select App
-                            </Button>
-                        </>
-                    ) : (
-                        <>
-                            <Button colorScheme="red" w="120px" onClick={handleBackToSelectPhase}>
-                                Back
-                            </Button>
-                            <Button colorScheme="primary" w="140px">
-                                Add to pipeline
-                            </Button>
-                        </>
-                    )}
-                </ModalFooter>
+                </ModalHeader>
+                <ModalCloseButton mr="16" color="red" />
+                {appModalState === 'SELECT' ? (
+                    <AddAppModalSelectApp onNext={handleMoveFromSelect} onClose={handleClose} />
+                ) : (
+                    <AddAppModalConfigureApp
+                        selectedApp={selectedApp as IApp}
+                        onBack={() => setAppModalState('SELECT')}
+                        onNext={handleMoveFromConfig}
+                    />
+                )}
             </ModalContent>
         </Modal>
     );

@@ -12,6 +12,7 @@ function useGetAppById(appId?: string) {
                 {
                     params: {
                         find: JSON.stringify({ _id: appId }),
+                        populate: `inputs.datatype outputs.datatype`,
                         limit: 1,
                     },
                 }

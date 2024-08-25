@@ -9,7 +9,7 @@ export interface IDataset {
     datatype_tags?: string[];
     desc?: string;
     download_count?: number;
-    meta?: { subject?: string; run?: string };
+    meta?: { subject?: string; run?: string; session?: string };
     project?: string | IProject;
     prov?: {
         instance_id?: string;

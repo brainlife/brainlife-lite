@@ -6,7 +6,7 @@ import { AxiosError, AxiosResponse } from 'axios';
 function useUpdateProjectById() {
     const queryClient = useQueryClient();
     return useMutation<AxiosResponse<IProject>, AxiosError, Partial<IProject>, [string]>({
-        mutationFn: (project: Partial<IProject>) => {
+        mutationFn: (project) => {
             return axiosInstance.put(`${import.meta.env.VITE_WAREHOUSE_API_URL}project/${project._id}`, project);
         },
         mutationKey: ['project'],

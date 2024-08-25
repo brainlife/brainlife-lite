@@ -5,7 +5,8 @@ function ProjectWorkflowPipeline() {
         <Box>
             <Box display="flex" justifyContent="space-between" alignItems="center" mb="4">
                 <Text color="muted" fontSize="sm" py="2">
-                    Use the pipeline to automatically process your data.
+                    Use the pipeline to automatically process your data. Not sure how to get started? Try Creating a
+                    playground first to try out some apps
                 </Text>
             </Box>
             <Box>

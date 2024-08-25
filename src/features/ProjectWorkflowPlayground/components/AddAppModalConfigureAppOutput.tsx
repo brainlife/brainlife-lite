@@ -1,13 +1,11 @@
-import { IAddAppModalConfigureOutputs } from './AddAppModalConfigureApp';
+import { IAddAppModalConfigureOutputs } from './AddAppModal.types';
 
 function AddAppModalConfigureAppOutput({
     output,
     onUpdateOutputConfiguration,
 }: {
     output: IAddAppModalConfigureOutputs;
-    onUpdateOutputConfiguration: (
-        outputArgs: Partial<{ archive: boolean; archiveDesc: string; tags: string[] }>
-    ) => void;
+    onUpdateOutputConfiguration: (outputArgs: Partial<IAddAppModalConfigureOutputs['configs']>) => void;
 }) {
     return <></>;
 }
