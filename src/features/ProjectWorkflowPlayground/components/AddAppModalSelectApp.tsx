@@ -10,7 +10,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useNodes } from 'reactflow';
 import { ENodeType, INodeData, INodeDatatypeData } from '../ProjectWorkflow.types';
 
-const pipelineContainsDatatype = (datatypes: Map<string, string[]>, datatype: IDataType) => {
+const playgroundContainsDatatype = (datatypes: Map<string, string[]>, datatype: IDataType) => {
     if (!datatype._id || datatypes.size === 0) return false;
     const datatypeTags = datatypes.get(datatype._id);
     if (!datatypeTags) return false; // map does not contain our datatype id
@@ -81,7 +81,7 @@ function AddAppModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void
             for (const input of app.inputs) {
                 if (input.optional) continue;
 
-                if (!pipelineContainsDatatype(datatypesInPipeline, input.datatype as IDataType)) {
+                if (!playgroundContainsDatatype(datatypesInPipeline, input.datatype as IDataType)) {
                     isValid = false;
                     break;
                 }

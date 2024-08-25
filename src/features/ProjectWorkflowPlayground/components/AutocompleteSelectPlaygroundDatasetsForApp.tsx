@@ -4,11 +4,38 @@ import useGetDatasetForProject from '@/hooks/useGetDatasetForProject';
 import { IApp, IDataType } from '@/models/App.model';
 import { IDataset } from '@/models/Dataset.model';
 import { IInstance, ITask } from '@/models/Instance.model';
-import { Box, Text } from '@chakra-ui/react';
+import { Box, Card, CardBody, Text } from '@chakra-ui/react';
+import { GroupBase, OptionProps } from 'chakra-react-select';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import { useGetInstanceTasksObj } from '../store/Pipeline.store';
 import AutocompleteSelectPlaygroundDatasetDisplay from './AutocompleteSelectPlaygroundDatasetDisplay';
+
+function AutocompleteOption({
+    innerProps,
+    innerRef,
+    data,
+    selectOption,
+}: OptionProps<IAutocompleteBaseOption<string>, true, GroupBase<IAutocompleteBaseOption<string>>>) {
+    const { dataset, task } = data.data as {
+        dataset: IDataset;
+        task: ITask;
+    };
+    return (
+        <Box
+            ref={innerRef}
+            {...innerProps}
+            _hover={{ bgColor: 'primary.50', cursor: 'pointer' }}
+            px="4"
+            onClick={() => {
+                if (!dataset._id) return;
+                selectOption(data);
+            }}
+        >
+            <AutocompleteSelectPlaygroundDatasetDisplay dataset={dataset} task={task} />
+        </Box>
+    );
+}
 
 export function getDatasetsInPipelineWithTask(
     datasets: IDataset[],
@@ -29,15 +56,32 @@ export function getDatasetsInPipelineWithTask(
         }));
 }
 
-export function getValidDataForInput(inputDatatypeId: string, dataInPipeline: { dataset: IDataset; task: ITask }[]) {}
+// we are assuming that SPECIFIC => GENERIC is ok, i.e. t1 [ACPC_ALIGNED] => t1
+// we are assuming that GENERIC => SPECIFIC is not ok, i.e. t1 => t1 [ACPC_ALIGNED]
+export const datatypeTagMatches = (inputDatatypeTags: string[], datatypeTagsToCompare: string[]) => {
+    return inputDatatypeTags.every((datatypeTagToCompare) => {
+        if (datatypeTagToCompare[0] === '!') {
+            return !datatypeTagsToCompare.includes(datatypeTagToCompare.substring(1));
+        } else {
+            return datatypeTagsToCompare.includes(datatypeTagToCompare);
+        }
+    });
+};
 
-function AutocompleteSelectPlaygroundDatasets({
-    isMulti,
+export function getValidDataForInput(input: IApp['inputs'][0], dataInPipeline: { dataset: IDataset; task: ITask }[]) {
+    const validDatatypesForInput = dataInPipeline.filter(
+        (data) => data?.dataset?.datatype?._id === (input.datatype as IDataType)?._id
+    );
+    return validDatatypesForInput.filter((data) => {
+        return datatypeTagMatches(input.datatype_tags || [], data.dataset.datatype_tags || []);
+    });
+}
+
+function AutocompleteSelectPlaygroundDatasetsForApp({
     onUpdateDataset,
     input,
     selectedDatasets = [],
 }: {
-    isMulti: boolean;
     input: IApp['inputs']['0'];
     selectedDatasets: string[];
     onUpdateDataset: (selectedDatasets: string[]) => void;
@@ -45,6 +89,7 @@ function AutocompleteSelectPlaygroundDatasets({
     const { projectId } = useParams<{ projectId: string }>();
     const { data: dataset, isLoading: getDatasetIsLoading } = useGetDatasetForProject(projectId, undefined);
     const instanceTask = useGetInstanceTasksObj();
+    const isMulti = input.multi || false;
 
     const handleRemoveDataset = (datasetId: string) => {
         onUpdateDataset(selectedDatasets.filter((dataset) => dataset !== datasetId));
@@ -55,15 +100,8 @@ function AutocompleteSelectPlaygroundDatasets({
     }, [dataset?.datasets, instanceTask]);
 
     const options: IAutocompleteBaseOption<string>[] = useMemo(() => {
-        const inputDatatype = input.datatype as IDataType;
-        if (!inputDatatype._id) return [];
-
-        return getValidDataForInput(inputDatatype._id, datasetsInPipelineWithTask)
-            .filter(
-                ({ dataset }) =>
-                    dataset.datatype?._id === (input.datatype as IDataType)?._id &&
-                    !selectedDatasets.includes(dataset._id || '')
-            )
+        return getValidDataForInput(input, datasetsInPipelineWithTask)
+            .filter(({ dataset }) => !selectedDatasets.includes(dataset._id || ''))
             .map(({ dataset, task }) => {
                 return {
                     data: {
@@ -74,9 +112,9 @@ function AutocompleteSelectPlaygroundDatasets({
                     value: dataset._id || '',
                 };
             });
-    }, [datasetsInPipelineWithTask, input.datatype, selectedDatasets]);
+    }, [datasetsInPipelineWithTask, input, selectedDatasets]);
 
-    const selectedDatasetOptions = useMemo(() => {
+    const selectedDatasetObjs = useMemo(() => {
         const mappedDatasets: {
             dataset: IDataset;
             task: ITask;
@@ -91,39 +129,27 @@ function AutocompleteSelectPlaygroundDatasets({
         return mappedDatasets;
     }, [datasetsInPipelineWithTask, selectedDatasets]);
 
-    const isInvalid = !input.optional && selectedDatasetOptions.length === 0;
+    const isInvalid = !input.optional && selectedDatasetObjs.length === 0;
 
     return (
         <Box mb="4">
             <AutocompleteMulti
+                placeholder={isMulti ? 'select one or more datasets...' : 'select one dataset...'}
                 isLoading={getDatasetIsLoading}
                 isInvalid={isInvalid}
                 components={{
-                    Option: ({ innerProps, innerRef, data, selectOption }) => {
-                        const { dataset, task } = data.data as {
-                            dataset: IDataset;
-                            task: ITask;
-                        };
-                        return (
-                            <Box
-                                ref={innerRef}
-                                {...innerProps}
-                                _hover={{ bgColor: 'primary.50', cursor: 'pointer' }}
-                                px="4"
-                                onClick={() => {
-                                    if (!dataset._id) return;
-                                    selectOption(data);
-                                }}
-                            >
-                                <AutocompleteSelectPlaygroundDatasetDisplay dataset={dataset} task={task} />
-                            </Box>
-                        );
-                    },
+                    Option: AutocompleteOption,
                 }}
                 size="sm"
                 onChange={(val) => {
                     if (!val) onUpdateDataset([]);
-                    onUpdateDataset([val[0].value]);
+                    const value = val[0].value;
+                    if (isMulti) {
+                        const selectedIds = selectedDatasetObjs.map((x) => x.dataset._id as string);
+                        onUpdateDataset([...selectedIds, value]);
+                    } else {
+                        onUpdateDataset([value]);
+                    }
                 }}
                 options={options}
                 selectedOptions={[]}
@@ -134,18 +160,20 @@ function AutocompleteSelectPlaygroundDatasets({
                 </Text>
             )}
             <Box mt="2">
-                {selectedDatasetOptions.map(({ dataset, task }) => (
-                    <Box key={dataset._id} my="1" border="1px solid" borderColor="gray.300" px="4" borderRadius="md">
-                        <AutocompleteSelectPlaygroundDatasetDisplay
-                            dataset={dataset}
-                            task={task}
-                            onDelete={handleRemoveDataset}
-                        />
-                    </Box>
+                {selectedDatasetObjs.map(({ dataset, task }) => (
+                    <Card key={dataset._id} mb="1">
+                        <CardBody py="1" px="4">
+                            <AutocompleteSelectPlaygroundDatasetDisplay
+                                dataset={dataset}
+                                task={task}
+                                onDelete={handleRemoveDataset}
+                            />
+                        </CardBody>
+                    </Card>
                 ))}
             </Box>
         </Box>
     );
 }
 
-export default AutocompleteSelectPlaygroundDatasets;
+export default AutocompleteSelectPlaygroundDatasetsForApp;
