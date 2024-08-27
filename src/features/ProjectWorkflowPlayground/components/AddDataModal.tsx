@@ -19,7 +19,7 @@ import {
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import useStageData from '../hooks/useStageData';
-import { useGetInstanceTasksObj } from '../store/Pipeline.store';
+import { useGetInstanceTasksObj } from '../store/Playground.store';
 import TableSkeleton from '@/components/TableSkeleton';
 import DataTable from '@/features/ProjectWorkflowData/components/DataTable';
 

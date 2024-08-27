@@ -59,6 +59,29 @@ export type IBrainlifeLiteApp = IApp & {
     appType: string;
 };
 
+export interface IAppConfig {
+    id?: string;
+    type?: string;
+    placeholder?: string;
+    advanced?: boolean;
+    desc?: string;
+    default?: string | boolean | number | null;
+    _order?: number;
+    pid?: number;
+    optional?: boolean;
+    file_id?: string;
+    input_id?: string;
+    options?: {
+        desc: string;
+        label: string;
+        value: string;
+    }[];
+    readonly?: boolean;
+    multiline?: boolean;
+    min?: number;
+    max?: number;
+}
+
 export interface IApp {
     _id: string;
     name: string;
@@ -113,28 +136,7 @@ export interface IApp {
     removed?: boolean;
     avatar?: string;
     config?: {
-        [key: string]: {
-            id?: string;
-            type?: string;
-            placeholder?: string;
-            advanced?: boolean;
-            desc?: string;
-            default?: string | boolean | number | null;
-            _order?: number;
-            pid?: number;
-            optional?: boolean;
-            file_id?: string;
-            input_id?: string;
-            options?: {
-                desc: string;
-                label: string;
-                value: string;
-            }[];
-            readonly?: boolean;
-            multiline?: boolean;
-            min?: number;
-            max?: number;
-        };
+        [key: string]: IAppConfig;
     };
     github_branch?: string;
     github?: string;

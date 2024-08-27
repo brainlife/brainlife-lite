@@ -35,7 +35,7 @@ import {
     useReactTable,
 } from '@tanstack/react-table';
 import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { AppsTableAppTypeCell, AppsTableAppTypeHeader } from './AppsTableAppType';
 import { AppsTableDescriptionCell, AppsTableDescriptionHeader } from './AppsTableDescription';
 import { AppsTableGithubCell, AppsTableGithubHeader } from './AppsTableGithub';
@@ -363,4 +363,5 @@ function AppsTable({
     );
 }
 
-export default AppsTable;
+const MemoizedAppsTable = memo(AppsTable);
+export default MemoizedAppsTable;

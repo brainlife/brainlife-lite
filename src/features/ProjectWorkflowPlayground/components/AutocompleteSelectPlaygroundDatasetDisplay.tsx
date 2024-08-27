@@ -46,7 +46,7 @@ function AutocompleteSelectPlaygroundDatasetDisplay({
                     )}
                 </Box>
                 {(dataset.tags || []).map((tag) => (
-                    <Badge size="xs" key={tag}>
+                    <Badge mr="1" mb="1" size="xs" key={tag}>
                         {tag}
                     </Badge>
                 ))}

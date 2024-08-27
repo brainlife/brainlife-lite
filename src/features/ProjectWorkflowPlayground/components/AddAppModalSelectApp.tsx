@@ -4,26 +4,40 @@ import useGetApps from '@/hooks/useGetApps';
 import useGetDatasetForProject from '@/hooks/useGetDatasetForProject';
 import useGetProjectById from '@/hooks/useGetProjectById';
 import { IApp, IBrainlifeLiteApp, IDataType } from '@/models/App.model';
-import { Box, Button, Link as ChakraLink, ModalBody, ModalFooter, Skeleton, Text } from '@chakra-ui/react';
+import {
+    Box,
+    Button,
+    Link as ChakraLink,
+    HTMLChakraProps,
+    ModalBody,
+    ModalFooter,
+    Skeleton,
+    Text,
+} from '@chakra-ui/react';
 import React, { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useNodes } from 'reactflow';
 import { ENodeType, INodeData, INodeDatatypeData } from '../ProjectWorkflow.types';
+import { datatypeTagsMatch } from '../ProjectWorkflow.helpers';
 
-const playgroundContainsDatatype = (datatypes: Map<string, string[]>, datatype: IDataType) => {
-    if (!datatype._id || datatypes.size === 0) return false;
-    const datatypeTags = datatypes.get(datatype._id);
-    if (!datatypeTags) return false; // map does not contain our datatype id
-    if (datatypeTags.length === 0) return true;
+const inputCompatibleWithPlaygroundDatatypes = (
+    playgroundDatatypesToDatatypeTagsMap: Map<string, string[]>,
+    inputDatatype: IDataType
+) => {
+    if (!inputDatatype._id || playgroundDatatypesToDatatypeTagsMap.size === 0) return false;
+    const playgroundDatatypeTags = playgroundDatatypesToDatatypeTagsMap.get(inputDatatype._id);
+    if (!playgroundDatatypeTags) return false; // map does not contain our datatype id
+    if (playgroundDatatypeTags.length === 0) return true;
 
-    const inputDatatypeTags = (datatype.datatype_tags || []) as string[];
-    return datatypeTags.every((datatypeTag) => {
-        if (datatypeTag[0] === '!') {
-            return !inputDatatypeTags.includes(datatypeTag.substring(1));
-        } else {
-            return inputDatatypeTags.includes(datatypeTag);
-        }
-    });
+    const inputDatatypeTags = (inputDatatype.datatype_tags || []) as string[];
+
+    return datatypeTagsMatch(inputDatatypeTags, playgroundDatatypeTags);
+};
+
+const tableContainerProps: HTMLChakraProps<'div'> = {
+    width: '100%',
+    maxHeight: 'calc(100vh - 278px)',
+    overflowY: 'auto',
 };
 
 function AddAppModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void; onClose: () => void }) {
@@ -31,7 +45,6 @@ function AddAppModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void
 
     const { projectId } = useParams<{ projectId: string }>();
     const { data: project } = useGetProjectById(projectId);
-
     const { data: dataset, isLoading: getDatasetIsLoading } = useGetDatasetForProject(project?._id, undefined);
     const { data: apps, isLoading: getAppsIsLoading } = useGetApps();
     const { mutateAsync, isPending } = useGetAppByIdAsync();
@@ -53,10 +66,10 @@ function AddAppModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void
             };
         }
 
-        const datatypesInPipeline = new Map<string, string[]>();
+        const playgroundDatatypesToDatatypeTagsMap = new Map<string, string[]>();
         nodes.forEach((node) => {
             if (node.data.nodeType !== ENodeType.DATATYPE) return;
-            datatypesInPipeline.set(
+            playgroundDatatypesToDatatypeTagsMap.set(
                 (node.data as INodeDatatypeData).datatypeId,
                 (node.data as INodeDatatypeData).datatypeTags || []
             );
@@ -71,7 +84,7 @@ function AddAppModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void
             // should not show apps whose inputs are all optional and dont have any overlapping datatypes
             if (
                 app.inputs.every((input) => input.optional) &&
-                app.inputs.every((input) => !datatypesInPipeline.has(input?._id || ''))
+                app.inputs.every((input) => !playgroundDatatypesToDatatypeTagsMap.has(input?._id || ''))
             ) {
                 invalidApps.add(app._id);
                 continue;
@@ -81,7 +94,12 @@ function AddAppModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void
             for (const input of app.inputs) {
                 if (input.optional) continue;
 
-                if (!playgroundContainsDatatype(datatypesInPipeline, input.datatype as IDataType)) {
+                if (
+                    !inputCompatibleWithPlaygroundDatatypes(
+                        playgroundDatatypesToDatatypeTagsMap,
+                        input.datatype as IDataType
+                    )
+                ) {
                     isValid = false;
                     break;
                 }
@@ -146,11 +164,7 @@ function AddAppModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void
                         </Box>
                     ) : (
                         <AppsTable
-                            tableContainerProps={{
-                                width: '100%',
-                                maxHeight: 'calc(100vh - 264px)',
-                                overflowY: 'auto',
-                            }}
+                            tableContainerProps={tableContainerProps}
                             stickyFooter={false}
                             numTotalItems={validApps.length || 0}
                             disabledIds={invalidApps}

@@ -7,7 +7,7 @@ export interface IResource {
         desc?: string;
         hostname?: string;
         enc_ssh_priovate?: boolean;
-        maxtask?: number;
+        maxtask?: string;
         services: {
             name?: string;
             score?: number;
@@ -31,4 +31,12 @@ export interface IResource {
     __v?: number;
     _canedit?: boolean;
     citation?: string;
+    score?: number;
+    owner?: string;
+    detail?: {
+        fullness?: number;
+        maxtask?: string;
+        msg?: string;
+        running?: number;
+    };
 }

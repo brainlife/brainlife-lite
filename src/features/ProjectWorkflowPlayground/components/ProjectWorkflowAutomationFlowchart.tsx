@@ -3,10 +3,6 @@ import FlowchartCallbacks from '@/features/ProjectWorkflowPlayground/components/
 import FlowchartDatatypeNode from '@/features/ProjectWorkflowPlayground/components/FlowchartDatatypeNode';
 import FlowChartSideMenu from '@/features/ProjectWorkflowPlayground/components/FlowchartSideMenu';
 import { IInstanceAndTasks } from '@/features/ProjectWorkflowPlayground/hooks/useGetInstanceAndTasksFromId';
-import {
-    constructAppNodesFromPipeline,
-    getLayoutedElements,
-} from '@/features/ProjectWorkflowPlayground/ProjectWorkflow.helpers';
 import { DATATYPE_NODE_WIDTH, FlowchartNodeType } from '@/features/ProjectWorkflowPlayground/ProjectWorkflow.types';
 import { IProjectPipelinePlayground } from '@/models/Pipeline.model';
 import { Box, Heading, Text } from '@chakra-ui/react';
@@ -22,6 +18,7 @@ import ReactFlow, {
     useReactFlow,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
+import { constructAppNodesFromPipeline, getLayoutedElements } from './Flowchart.helpers';
 
 const nodeTypes = {
     [FlowchartNodeType.AppNode]: FlowchartAppNode,

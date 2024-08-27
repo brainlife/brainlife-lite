@@ -7,16 +7,12 @@ import {
     ModalContent,
     ModalHeader,
     ModalOverlay,
-    Step,
-    StepIcon,
-    StepIndicator,
-    StepNumber,
-    Stepper,
-    StepSeparator,
-    StepStatus,
+    Tab,
+    TabList,
+    Tabs,
 } from '@chakra-ui/react';
-import { useState } from 'react';
-import { IAddAppModalConfigureInputs, IAddAppModalConfigureOutputs } from './AddAppModal.types';
+import { useCallback, useState } from 'react';
+import { IAddAppModalConfigureInput, IAddAppModalConfigureOutput } from './AddAppModal.types';
 import AddAppModalConfigureApp from './AddAppModalConfigureApp';
 import AddAppModalSelectApp from './AddAppModalSelectApp';
 
@@ -24,16 +20,16 @@ function AddAppModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
     const [appModalState, setAppModalState] = useState<'SELECT' | 'CONFIGURE'>('SELECT');
     const [selectedApp, setSelectedApp] = useState<IApp>();
     const [config, setConfig] = useState<{
-        inputsConfig: IAddAppModalConfigureInputs[];
-        outputsConfig: IAddAppModalConfigureOutputs[];
+        inputsConfig: IAddAppModalConfigureInput[];
+        outputsConfig: IAddAppModalConfigureOutput[];
     }>({
         inputsConfig: [],
         outputsConfig: [],
     });
 
     const handleMoveFromConfig = (arg: {
-        inputsConfig: IAddAppModalConfigureInputs[];
-        outputsConfig: IAddAppModalConfigureOutputs[];
+        inputsConfig: IAddAppModalConfigureInput[];
+        outputsConfig: IAddAppModalConfigureOutput[];
     }) => {
         setConfig((prev) => ({
             ...prev,
@@ -41,19 +37,19 @@ function AddAppModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
         }));
     };
 
-    const handleClose = () => {
+    const handleClose = useCallback(() => {
         setConfig({
             inputsConfig: [],
             outputsConfig: [],
         });
         setAppModalState('SELECT');
         onClose();
-    };
+    }, [onClose]);
 
-    const handleMoveFromSelect = (app: IApp) => {
+    const handleMoveFromSelect = useCallback((app: IApp) => {
         setSelectedApp(app);
         setAppModalState('CONFIGURE');
-    };
+    }, []);
 
     const handleBackToSelectPhase = () => {
         setAppModalState('SELECT');
@@ -70,60 +66,26 @@ function AddAppModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
                             Add App to Pipeline
                         </Heading>
                     </Box>
-                    <Stepper index={appModalState === 'SELECT' ? 0 : 1} mb="4" mt="2">
-                        <Step key={0}>
-                            <StepIndicator>
-                                <StepStatus
-                                    complete={<StepIcon />}
-                                    incomplete={<StepNumber />}
-                                    active={<StepNumber />}
-                                />
-                            </StepIndicator>
-                            <Box>
-                                <Heading size="xs" color={appModalState === 'SELECT' ? 'primary' : ''}>
-                                    Select App
+                    <Tabs index={appModalState === 'SELECT' ? 0 : 1} my="4" variant="enclosed">
+                        <TabList>
+                            <Tab display="flex" justifyContent="flex-start" py={2}>
+                                <Heading size="xs" textAlign="start">
+                                    1. Select App to use
                                 </Heading>
-                            </Box>
-                            <StepSeparator />
-                        </Step>
-                        <Step key={1}>
-                            <StepIndicator>
-                                <StepStatus
-                                    complete={<StepIcon />}
-                                    incomplete={<StepNumber />}
-                                    active={<StepNumber />}
-                                />
-                            </StepIndicator>
-                            <Box>
-                                <Heading size="xs" color={appModalState === 'CONFIGURE' ? 'primary' : ''}>
-                                    Configure App
+                            </Tab>
+                            <Tab display="flex" justifyContent="flex-start" py={2}>
+                                <Heading size="xs" textAlign="start">
+                                    2. Specify App Configurations
                                 </Heading>
-                            </Box>
-                            <StepSeparator />
-                        </Step>
-                        <Step>
-                            <StepIndicator>
-                                <StepStatus
-                                    complete={<StepIcon />}
-                                    incomplete={<StepNumber />}
-                                    active={<StepNumber />}
-                                />
-                            </StepIndicator>
-                            <Box>
-                                <Heading size="xs">Submit</Heading>
-                            </Box>
-                        </Step>
-                    </Stepper>
+                            </Tab>
+                        </TabList>
+                    </Tabs>
                 </ModalHeader>
                 <ModalCloseButton mr="16" color="red" />
                 {appModalState === 'SELECT' ? (
                     <AddAppModalSelectApp onNext={handleMoveFromSelect} onClose={handleClose} />
                 ) : (
-                    <AddAppModalConfigureApp
-                        selectedApp={selectedApp as IApp}
-                        onBack={() => setAppModalState('SELECT')}
-                        onNext={handleMoveFromConfig}
-                    />
+                    <AddAppModalConfigureApp selectedApp={selectedApp as IApp} onBack={handleBackToSelectPhase} />
                 )}
             </ModalContent>
         </Modal>

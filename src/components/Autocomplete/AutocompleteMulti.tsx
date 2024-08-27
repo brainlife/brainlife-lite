@@ -9,6 +9,7 @@ import {
     SelectComponentsConfig,
 } from 'chakra-react-select';
 import { IAutocompleteBaseOption } from './Autocomplete.types';
+import { FocusEventHandler } from 'react';
 
 export interface IAutocompleteMulti<T> {
     options: IAutocompleteBaseOption<T>[];
@@ -32,6 +33,18 @@ export interface IAutocompleteMulti<T> {
     placeholder?: string;
     chakraStyles?: ChakraStylesConfig<IAutocompleteBaseOption<T>, true, GroupBase<IAutocompleteBaseOption<T>>>;
     size?: 'sm' | 'md' | 'lg';
+    onBlur?: FocusEventHandler<HTMLInputElement>;
+    filterOption?:
+        | ((
+              option: {
+                  label: string;
+                  value: string;
+                  data: IAutocompleteBaseOption<T>;
+              },
+              inputValue: string
+          ) => boolean)
+        | null
+        | undefined;
 }
 
 function AutocompleteMulti<T>({
@@ -45,7 +58,9 @@ function AutocompleteMulti<T>({
     components,
     isInvalid,
     chakraStyles,
+    filterOption,
     size,
+    onBlur,
 }: IAutocompleteMulti<T>) {
     return (
         <Box>
@@ -62,10 +77,12 @@ function AutocompleteMulti<T>({
                     placeholder={placeholder}
                     value={selectedOptions}
                     isClearable={false}
+                    filterOption={filterOption}
                     onChange={onChange}
                     options={options}
                     closeMenuOnSelect
                     isLoading={isLoading}
+                    onBlur={onBlur}
                     isDisabled={isDisabled}
                     formatOptionLabel={formatLabel}
                     components={components}

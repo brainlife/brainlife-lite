@@ -1,7 +1,7 @@
 import { Box, Card, CardBody, CardHeader, Heading, Link, Text, Tooltip } from '@chakra-ui/react';
 import { AlertTriangle, CheckIcon } from 'lucide-react';
 import ExpandableText from '@components/ExpandableText';
-import useGetResourcesByGroupId from '@hooks/useGetResources';
+import useGetResourcesByGroupId from '@hooks/useGetResourcesByGroupId';
 import ProjectOverviewAccordionItemResourcesAvailableSkeleton from '@/features/ProjectWorkflow/components/ProjectOverviewAccordionItemResourcesAvailableSkeleton';
 
 function ProjectOverviewAccordionItemResourcesAvailable({ projectGroupId }: { projectGroupId: string | undefined }) {

@@ -3,14 +3,15 @@ import { AddIcon } from '@chakra-ui/icons';
 import { Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, Button, Skeleton, Text } from '@chakra-ui/react';
 import ProjectWorkflowAutomationFlowchart from '@/features/ProjectWorkflowPlayground/components/ProjectWorkflowAutomationFlowchart';
 import { FileCog } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ReactFlowProvider } from 'reactflow';
 import AddDataModal from './components/AddDataModal';
 import useGetInstanceAndTasksFromId from './hooks/useGetInstanceAndTasksFromId';
-import { useSetInstanceTasksObj } from './store/Pipeline.store';
+import { useSetInstanceTasksObj, useSetProjectDatasets } from './store/Playground.store';
 import AddAppModal from './components/AddAppModal';
 import './ProjectWorkflowPlayground.styles.css';
+import useGetDatasetForProject from '@/hooks/useGetDatasetForProject';
 
 function ProjectWorkflowPlayground() {
     const { playgroundId, projectId } = useParams<{ playgroundId: string; projectId: string }>();
@@ -27,11 +28,26 @@ function ProjectWorkflowPlayground() {
 
     const { data: taskInstanceObj, isLoading, isError } = useGetInstanceAndTasksFromId(playground?.instanceId);
     const setTaskInstanceObjs = useSetInstanceTasksObj();
+    const {
+        data: datasets,
+        isLoading: getDatasetsIsLoading,
+        isError: getDatasetsIsError,
+    } = useGetDatasetForProject(projectId, undefined);
+    const setPlaygroundDatasets = useSetProjectDatasets();
 
     useEffect(() => {
         if (!taskInstanceObj) return;
         setTaskInstanceObjs(taskInstanceObj);
     }, [taskInstanceObj, setTaskInstanceObjs]);
+
+    useEffect(() => {
+        if (!datasets) return;
+        setPlaygroundDatasets(datasets.datasets || []);
+    }, [datasets, setPlaygroundDatasets]);
+
+    const handleCloseModal = useCallback(() => {
+        setAddAppModalIsOpen(false);
+    }, []);
 
     if (getProjectIsError) {
         return (
@@ -41,11 +57,11 @@ function ProjectWorkflowPlayground() {
         );
     }
 
-    if (getProjectIsLoading || isLoading) {
+    if (getProjectIsLoading || isLoading || getDatasetsIsLoading) {
         return <Skeleton height="calc(100vh - 56px)" />;
     }
 
-    if (!playground || isError) {
+    if (!playground || isError || getDatasetsIsError) {
         return (
             <Box>
                 <Text color="warning">No playground exists with this ID</Text>
@@ -95,7 +111,7 @@ function ProjectWorkflowPlayground() {
                     >
                         Data
                     </Button>
-                    <AddAppModal isOpen={addAppModalIsOpen} onClose={() => setAddAppModalIsOpen(false)} />
+                    <AddAppModal isOpen={addAppModalIsOpen} onClose={handleCloseModal} />
                     <Button
                         onClick={() => setAddAppModalIsOpen(true)}
                         leftIcon={<AddIcon />}

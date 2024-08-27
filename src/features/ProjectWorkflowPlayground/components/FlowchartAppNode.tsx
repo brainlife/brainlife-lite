@@ -1,6 +1,5 @@
 import useGetAppById from '@/hooks/useGetAppById';
 import { Box, Heading, Skeleton, Text } from '@chakra-ui/react';
-import { getHeight, getWidth } from '@/features/ProjectWorkflowPlayground/ProjectWorkflow.helpers';
 import {
     DATATYPE_NODE_HEIGHT,
     DATATYPE_NODE_PADDING,
@@ -12,6 +11,7 @@ import { useMemo } from 'react';
 import { NodeProps } from 'reactflow';
 import FlowchartAppDatatypeNode from './FlowchartAppDatatypeNode';
 import './FlowchartNode.styles.css';
+import { getHeight, getWidth } from './Flowchart.helpers';
 
 const WIDTH = getWidth(FlowchartNodeType.AppNode);
 
