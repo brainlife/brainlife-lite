@@ -1,7 +1,7 @@
 import useGetProjectById from '@/hooks/useGetProjectById';
 import { AddIcon } from '@chakra-ui/icons';
 import { Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, Button, Skeleton, Text } from '@chakra-ui/react';
-import ProjectWorkflowAutomationFlowchart from '@/features/ProjectWorkflowPlayground/components/ProjectWorkflowAutomationFlowchart';
+import ProjectWorkflowAutomationFlowchart from '@/features/ProjectWorkflowPlayground/components/Flowchart';
 import { FileCog } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';

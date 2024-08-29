@@ -6,12 +6,12 @@ import { generateDatatypeId } from '@/utils/Datatype.helpers';
 
 function FlowchartAppDatatypeNode({
     isInputOrOutput,
-    appId,
+    nodeId,
     datatypeId,
     datatypeTags,
 }: {
     isInputOrOutput: 'input' | 'output';
-    appId: string;
+    nodeId: string;
     datatypeId: string;
     datatypeTags: string[];
 }) {
@@ -21,13 +21,13 @@ function FlowchartAppDatatypeNode({
     }, [datatypeId, datatypeTags]);
 
     useEffect(() => {
-        updateNodeInternals(appId);
-    }, [appId, datatypeId, isInputOrOutput, updateNodeInternals]);
+        updateNodeInternals(nodeId);
+    }, [nodeId, datatypeId, isInputOrOutput, updateNodeInternals]);
 
     return (
         <Box position="relative">
             {isInputOrOutput === 'input' && (
-                <Handle style={{ zIndex: 999 }} type="target" id={`${appId}:${id}-input`} position={Position.Left} />
+                <Handle style={{ zIndex: 999 }} type="target" id={`${nodeId}:${id}-input`} position={Position.Left} />
             )}
             <FlowchartAppDatatype
                 datatypeTags={datatypeTags}
@@ -35,7 +35,7 @@ function FlowchartAppDatatypeNode({
                 datatypeId={datatypeId}
             />
             {isInputOrOutput === 'output' && (
-                <Handle style={{ zIndex: 999 }} type="source" id={`${appId}:${id}-output`} position={Position.Right} />
+                <Handle style={{ zIndex: 999 }} type="source" id={`${nodeId}:${id}-output`} position={Position.Right} />
             )}
         </Box>
     );

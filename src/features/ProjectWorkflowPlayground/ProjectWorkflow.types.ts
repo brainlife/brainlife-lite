@@ -29,6 +29,7 @@ export interface INodeData {
     ignoreLayout?: boolean;
 }
 export type INodeAppData = INodeData & {
+    appId: string;
     inputs: {
         isInputOrOutput: 'input' | 'output';
         datatypeId: string;

@@ -26,13 +26,19 @@ function FlowchartDatatypeNode(props: NodeProps<INodeDatatypeData>) {
 
     return (
         <>
-            {hasInputs && (
-                <Handle style={{ zIndex: 99 }} type="target" id={`${props.id}-input`} position={Position.Left} />
-            )}
+            <Handle
+                style={{ zIndex: 99, display: hasInputs ? 'initial' : 'none' }}
+                type="target"
+                id={`${props.id}-input`}
+                position={Position.Left}
+            />
             <FlowchartDatatype {...props} />
-            {hasOutputs && (
-                <Handle style={{ zIndex: 99 }} type="source" id={`${props.id}-output`} position={Position.Right} />
-            )}
+            <Handle
+                style={{ zIndex: 99, display: hasOutputs ? 'initial' : 'none' }}
+                type="source"
+                id={`${props.id}-output`}
+                position={Position.Right}
+            />
         </>
     );
 }

@@ -151,6 +151,7 @@ export interface IApp {
     }[];
     create_date?: string;
     doi?: string;
+    retry?: number;
     __v?: number;
     inputs: {
         id?: string;
@@ -160,6 +161,7 @@ export interface IApp {
         multi?: boolean;
         advanced?: boolean;
         _id?: string;
+        includes?: string;
     }[];
     outputs: {
         id?: string;
@@ -173,18 +175,8 @@ export interface IApp {
         datatype_tags_pass?: string | null;
         output_on_root?: boolean;
         name?: string;
-        files?:
-            | null
-            | {
-                  _id?: string;
-                  id?: string;
-                  filename?: string;
-                  ext?: string;
-                  required?: boolean;
-              }[]
-            | {
-                  tensors?: string;
-              };
+        files?: { [key: string]: string | number | boolean } | null;
         archive?: boolean;
     }[];
+    deprecated_by?: string;
 }

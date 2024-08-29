@@ -112,7 +112,7 @@ function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isO
         <Modal isOpen={isOpen} onClose={onClose} size="full">
             <ModalOverlay />
             <ModalContent>
-                <ModalHeader py="2">
+                <ModalHeader py="2" mx="16">
                     <Box>
                         <Heading mb="1" size="md">
                             Add Data to Pipeline
@@ -126,7 +126,7 @@ function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isO
                     </Box>
                 </ModalHeader>
                 <ModalCloseButton />
-                <ModalBody display="flex" pb="0" mb="0">
+                <ModalBody display="flex" pb="0" mb="0" mx="16">
                     <Box alignSelf="stretch" w="100%">
                         <Box>
                             {isLoading ? (
@@ -167,6 +167,7 @@ function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isO
                     display="flex"
                     my="0"
                     py="4"
+                    mx="16"
                     position="sticky"
                     bottom="0"
                     bgColor="currBgColor"

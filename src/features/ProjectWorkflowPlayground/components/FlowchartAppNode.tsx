@@ -12,11 +12,12 @@ import { NodeProps } from 'reactflow';
 import FlowchartAppDatatypeNode from './FlowchartAppDatatypeNode';
 import './FlowchartNode.styles.css';
 import { getHeight, getWidth } from './Flowchart.helpers';
+import { generateDatatypeId } from '@/utils/Datatype.helpers';
 
 const WIDTH = getWidth(FlowchartNodeType.AppNode);
 
 function FlowchartAppNode({ data, id }: NodeProps<INodeAppData>) {
-    const { data: app, isLoading, isError } = useGetAppById(id);
+    const { data: app, isLoading, isError } = useGetAppById(data.appId);
 
     // const showZoomedOutView = useStore((s) => s.transform[2] < ZOOM_THRESHOLD);
 
@@ -81,11 +82,12 @@ function FlowchartAppNode({ data, id }: NodeProps<INodeAppData>) {
 
                             const datatypeId =
                                 typeof input.datatype === 'string' ? input.datatype : input.datatype?._id;
+                            const key = generateDatatypeId(datatypeId || '', input.datatype_tags || []);
 
                             return (
                                 <FlowchartAppDatatypeNode
-                                    key={datatypeId || index}
-                                    appId={app?._id || ''}
+                                    key={key}
+                                    nodeId={id || ''}
                                     isInputOrOutput="input"
                                     datatypeId={datatypeId || ''}
                                     datatypeTags={input.datatype_tags || []}
@@ -95,16 +97,16 @@ function FlowchartAppNode({ data, id }: NodeProps<INodeAppData>) {
                     </Box>
                     <Box width={`${DATATYPE_NODE_PADDING * 2 + DATATYPE_NODE_PADDING / 2}px`}></Box>
                     <Box width={`${DATATYPE_NODE_WIDTH}px`}>
-                        {(app?.outputs || []).map((output, index) => {
+                        {(app?.outputs || []).map((output) => {
                             if (!output) return <></>;
-
                             const datatypeId =
                                 typeof output.datatype === 'string' ? output.datatype : output.datatype?._id;
+                            const key = generateDatatypeId(datatypeId || '', output.datatype_tags || []);
 
                             return (
                                 <FlowchartAppDatatypeNode
-                                    key={datatypeId || index}
-                                    appId={app?._id || ''}
+                                    key={key}
+                                    nodeId={id || ''}
                                     isInputOrOutput="output"
                                     datatypeId={datatypeId || ''}
                                     datatypeTags={output.datatype_tags || []}

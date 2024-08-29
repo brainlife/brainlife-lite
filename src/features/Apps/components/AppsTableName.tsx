@@ -1,20 +1,28 @@
 import { IBrainlifeLiteApp } from '@/models/App.model';
-import { Box, Heading, IconButton, Text, Tooltip, Link } from '@chakra-ui/react';
+import { Box, Heading, IconButton, Text, Tooltip, Link, Badge } from '@chakra-ui/react';
 import { CellContext, HeaderContext } from '@tanstack/react-table';
 import { ArrowDownAZ, ArrowDownZA } from 'lucide-react';
 
-export function AppsTableNameCell({ getValue, column }: CellContext<IBrainlifeLiteApp, string>) {
+export function AppsTableNameCell({ getValue, column, row }: CellContext<IBrainlifeLiteApp, string>) {
     const value = getValue();
+    const isDeprecated = !!row.original.deprecated_by;
     return (
-        <Text
-            fontWeight="bold"
-            color={column.getIsSorted() ? 'primary' : 'undefined'}
-            whiteSpace="wrap"
-            fontSize="md"
-            lineHeight="normal"
-        >
-            {value}
-        </Text>
+        <>
+            <Text
+                fontWeight="bold"
+                color={column.getIsSorted() ? 'primary' : 'undefined'}
+                whiteSpace="wrap"
+                fontSize="md"
+                lineHeight="normal"
+            >
+                {row.depth === 1 && isDeprecated && (
+                    <Badge fontSize="sm" colorScheme="secondary" mr="1">
+                        Deprecated
+                    </Badge>
+                )}
+                {value}
+            </Text>
+        </>
     );
 }
 

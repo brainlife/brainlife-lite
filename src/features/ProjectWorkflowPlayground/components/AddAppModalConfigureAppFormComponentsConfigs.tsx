@@ -68,6 +68,7 @@ function AddAppModalConfigureAppFormComponentsConfigs({
                     >
                         <Heading size="xs" color="primary.400" mb="1">
                             {config.configKey}
+                            {!appConfig.optional && <span style={{ color: 'red' }}>*</span>}
                         </Heading>
                         <Box display="flex">
                             <Checkbox
@@ -91,6 +92,7 @@ function AddAppModalConfigureAppFormComponentsConfigs({
                     <FormControl isDisabled={appConfig.readonly} isInvalid={isInvalid}>
                         <Heading size="xs" color="primary.400">
                             {config.configKey}
+                            {!appConfig.optional && <span style={{ color: 'red' }}>*</span>}
                         </Heading>
                         <Text fontSize="xs" color="muted" mb="2">
                             {appConfig.desc || ''}
@@ -112,6 +114,7 @@ function AddAppModalConfigureAppFormComponentsConfigs({
                     <FormControl isDisabled={appConfig.readonly} isInvalid={isInvalid}>
                         <Heading size="xs" color="primary.400">
                             {config.configKey}
+                            {!appConfig.optional && <span style={{ color: 'red' }}>*</span>}
                         </Heading>
                         <Text fontSize="xs" color="muted" mb="2">
                             {appConfig.desc}
@@ -137,6 +140,7 @@ function AddAppModalConfigureAppFormComponentsConfigs({
                     <FormControl isDisabled={appConfig.readonly} isInvalid={isInvalid}>
                         <Heading size="xs" color="primary.400">
                             {config.configKey}
+                            {!appConfig.optional && <span style={{ color: 'red' }}>*</span>}
                         </Heading>
                         <Text fontSize="xs" color="muted" mb="2">
                             {appConfig.desc}

@@ -5,26 +5,28 @@ import { useQuery } from '@tanstack/react-query';
 
 function useGetProjectById(projectId: string | undefined) {
     return useQuery<
-        AxiosResponse<{ count: number; projects: IProject[] }>,
+        AxiosResponse<{ count: number; projects: IProject[] }> | null,
         AxiosError,
-        IProject | undefined,
+        IProject | null,
         ['project', string | undefined]
     >({
         queryKey: ['project', projectId],
-        queryFn: () => {
-            return axiosInstance.get(`${import.meta.env.VITE_WAREHOUSE_API_URL}project`, {
+        queryFn: async () => {
+            const response = await axiosInstance.get(`${import.meta.env.VITE_WAREHOUSE_API_URL}project`, {
                 params: {
                     find: JSON.stringify({ _id: projectId }),
                     populate: 'stats.apps.app',
                 },
             });
+            return response || null;
         },
         select: (data) => {
+            if (!data) return null;
             const projects = data.data.projects;
             if (projects.length > 0) {
                 return projects[0];
             } else {
-                return undefined;
+                return null;
             }
         },
     });

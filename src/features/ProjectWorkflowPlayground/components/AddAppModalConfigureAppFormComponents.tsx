@@ -76,7 +76,7 @@ function AddAppModalConfigureAppFormComponents({
 
     return (
         <form onSubmit={handleSubmit}>
-            <Stack divider={<StackDivider />} spacing="4" mt="8" mb="10" mx="1">
+            <Stack divider={<StackDivider />} spacing="4" mt="8" mb="10" mx="1" flexGrow={1}>
                 <Box>
                     <Heading color="primary" size="sm" textTransform="uppercase">
                         Select Inputs
@@ -114,8 +114,10 @@ function AddAppModalConfigureAppFormComponents({
                         {values.appConfig.map((config, index) => {
                             const error = errors.appConfig?.[index] as string | undefined;
 
-                            // we do this instead of a filter function because we want to maintain correct index references
-                            if (config.config.advanced) return <Fragment key={config.configKey}></Fragment>;
+                            // we do this instead of a filter function because we want to maintain correct index references.
+                            // we also remove inputs as they are handled in the AddAppModalConfigureAppFormComponentsInputs component
+                            if (config.config.type === 'input' || config.config.advanced)
+                                return <Fragment key={config.configKey}></Fragment>;
 
                             return (
                                 <AddAppModalConfigureAppFormComponentsConfigs
@@ -142,7 +144,8 @@ function AddAppModalConfigureAppFormComponents({
                                         const error = errors.appConfig?.[index] as string | undefined;
 
                                         // we do this instead of a filter function because we want to maintain correct index references
-                                        if (!config.config.advanced)
+                                        // we also remove inputs as they are handled in the AddAppModalConfigureAppFormComponentsInputs component
+                                        if (config.config.type === 'input' || !config.config.advanced)
                                             return <Fragment key={config.configKey}></Fragment>;
 
                                         return (
@@ -195,7 +198,6 @@ function AddAppModalConfigureAppFormComponents({
                 </Button>
                 <Button
                     type="submit"
-                    w="140px"
                     isLoading={isLoading}
                     colorScheme="primary"
                     onClick={() => {
@@ -208,7 +210,7 @@ function AddAppModalConfigureAppFormComponents({
                         }
                     }}
                 >
-                    Continue
+                    Add app to Playground
                 </Button>
             </Box>
         </form>

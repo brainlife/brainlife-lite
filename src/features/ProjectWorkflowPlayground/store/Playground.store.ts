@@ -1,4 +1,4 @@
-import { IApp, IDataType } from '@/models/App.model';
+import { IApp } from '@/models/App.model';
 import { IDataset } from '@/models/Dataset.model';
 import { IInstance, ITask } from '@models/Instance.model';
 import { useMemo } from 'react';

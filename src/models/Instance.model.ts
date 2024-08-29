@@ -24,11 +24,17 @@ export interface ITaskOutput {
     datatype_tags?: string[];
     id?: string;
     meta?: {
-        [key: string]: string | number | number[] | string[];
+        [key: string]: string | number | number[] | string[] | undefined | boolean;
     };
     project?: string;
     subdir?: string;
     tags?: string[];
+    files?: { [key: string]: string | number | boolean } | null;
+    desc?: string;
+    archive?: {
+        project?: string;
+        desc?: string;
+    };
 }
 
 export interface ITask {
@@ -83,7 +89,9 @@ export interface ITask {
     status_msg?: string;
     finish_date?: string;
     update_date?: string;
+    retry?: number;
     user_id?: string;
+    preferred_resource_id?: string;
     __v?: number;
     _envs?: { [key: string]: string | number };
     _group_id?: number;
