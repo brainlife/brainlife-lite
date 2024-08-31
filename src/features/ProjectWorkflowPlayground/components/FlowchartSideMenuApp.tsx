@@ -26,6 +26,7 @@ import DisplayAppConfigs from './DisplayAppConfigs';
 import FlowchartSideMenuAppOutputs from './FlowchartSideMenuAppOutputs';
 import FlowchartSideMenuAppInputs from './FlowchartSideMenuAppOverview';
 import TaskStatus from './TaskStatus';
+import './FlowchartSideMenuApp.styles.css';
 
 function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<INodeAppData>; onClose: () => void }) {
     const { data: app, isLoading, isError } = useGetAppById(selectedNode.data.appId);
@@ -44,7 +45,15 @@ function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<IN
     }
 
     return (
-        <Box height="100vh" maxH="100vh" display="flex" flexDirection="column" paddingBottom={4}>
+        <Box
+            height="100vh"
+            maxH="100vh"
+            display="flex"
+            flexDirection="column"
+            p="4"
+            overflowY="auto"
+            className="scrollbar"
+        >
             <Box display="flex" justifyContent="space-between">
                 <Box width="100%">
                     <Heading size="sm" mb="1" color="white" whiteSpace="break-spaces">
@@ -67,16 +76,7 @@ function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<IN
             <Box mt="2">
                 <TaskStatus task={task} />
             </Box>
-            <Box
-                bgColor="white"
-                borderRadius="md"
-                overflowY="hidden"
-                p="4"
-                h="100%"
-                flexGrow={1}
-                marginBottom={4}
-                mt="2"
-            >
+            <Box bgColor="white" borderRadius="md" p="4" flexGrow="1" mt="2">
                 <Card variant="outline" my="0" mb="2" borderTop="0px" borderBottom="0px">
                     <Accordion allowToggle allowMultiple>
                         <AccordionItem>
@@ -118,7 +118,6 @@ function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<IN
                     variant="solid-rounded"
                     isFitted
                     size="sm"
-                    overflowY="hidden"
                 >
                     <TabList color="primary" mb="2">
                         <Tab _hover={{ backgroundColor: 'primary.100' }}>Inputs</Tab>
@@ -126,13 +125,11 @@ function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<IN
                     </TabList>
                 </Tabs>
 
-                <Box height="calc(100% - 30px)" overflowY="auto" color="black">
-                    {tabIndex === 0 ? (
-                        <FlowchartSideMenuAppInputs app={app as IApp} task={task} />
-                    ) : (
-                        <FlowchartSideMenuAppOutputs />
-                    )}
-                </Box>
+                {tabIndex === 0 ? (
+                    <FlowchartSideMenuAppInputs app={app as IApp} task={task} />
+                ) : (
+                    <FlowchartSideMenuAppOutputs />
+                )}
             </Box>
         </Box>
     );

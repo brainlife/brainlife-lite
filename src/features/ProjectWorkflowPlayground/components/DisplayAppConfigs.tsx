@@ -51,7 +51,9 @@ function DisplayAppConfigs({
                     <Box key={index} w="100%" display="flex" justifyContent="space-between">
                         <Box w="32%">{configKey}</Box>
                         <Box w="32%">{value.toString()}</Box>
-                        <Box w="32%">{defaultDifferentFromValue ? appInputConfigs?.default : ''}</Box>
+                        <Box w="32%">
+                            {defaultDifferentFromValue ? `(default: ${appInputConfigs?.default?.toString()})` : ''}
+                        </Box>
                     </Box>
                 );
             })}

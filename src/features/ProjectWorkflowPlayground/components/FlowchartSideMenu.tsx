@@ -48,7 +48,7 @@ function FlowChartSideMenu() {
 
     return (
         <Slide direction="right" in={menuOpen} style={{ zIndex: 10, width: '40vw' }}>
-            <Box color="white" h="100%" display="block" width="40vw" maxW="40vw" bg="primary.400" p="4">
+            <Box color="white" h="100%" display="block" width="40vw" maxW="40vw" bg="primary.400">
                 {selectedNode?.data?.nodeType === ENodeType.APP ? (
                     <FlowchartSideMenuApp selectedNode={selectedNode as Node<INodeAppData>} onClose={onClose} />
                 ) : selectedNode?.data?.nodeType === ENodeType.DATATYPE ? (

@@ -1,6 +1,6 @@
 import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
 import { QuestionIcon } from '@chakra-ui/icons';
-import { Badge, BadgeProps, Box, Skeleton, Text, TextProps, Tooltip } from '@chakra-ui/react';
+import { Badge, BadgeProps, Box, Text, TextProps, Tooltip } from '@chakra-ui/react';
 import ExpandableText from '@components/ExpandableText';
 import { BookCheck } from 'lucide-react';
 import { useMemo } from 'react';

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { getAuth } from '@/Auth';
-import { ITask } from '@models/Analysis.model';
+import { ITask } from '@/models/Instance.model';
 
 export interface IWebSocketMessage {
     headers: any;

@@ -84,24 +84,26 @@ function FlowchartAppNode({ data, id }: NodeProps<INodeAppData>) {
                             borderBottomRightRadius="md"
                             paddingX={`${DATATYPE_NODE_PADDING / 2}px`}
                         >
-                            {(app?.inputs || []).map((input, index) => {
-                                if (!input || !input.datatype || typeof input.datatype === 'string') return <></>;
+                            <Box overflowY="auto" maxH="calc(100% - 2px)" className="nowheel">
+                                {(app?.inputs || []).map((input, index) => {
+                                    if (!input || !input.datatype || typeof input.datatype === 'string') return <></>;
+                                    const datatype = input.datatype;
 
-                                const datatype = input.datatype;
-
-                                return (
-                                    <Datatype
-                                        key={index}
-                                        name={datatype.name || ''}
-                                        datatypeTags={[]}
-                                        supportsJupyterNotebook={datatype?.groupAnalysis || false}
-                                        size="xxs"
-                                        textProps={{
-                                            lineHeight: '8px',
-                                        }}
-                                    />
-                                );
-                            })}
+                                    return (
+                                        <Datatype
+                                            key={index}
+                                            noOfLines={10}
+                                            name={datatype?.name || ''}
+                                            datatypeTags={[]}
+                                            supportsJupyterNotebook={datatype?.groupAnalysis || false}
+                                            size="xxs"
+                                            textProps={{
+                                                lineHeight: '10px',
+                                            }}
+                                        />
+                                    );
+                                })}
+                            </Box>
                         </Box>
                         <Handle style={{ zIndex: 999 }} type="target" id={`${id}:input`} position={Position.Left} />
                     </Box>
@@ -125,7 +127,7 @@ function FlowchartAppNode({ data, id }: NodeProps<INodeAppData>) {
                                         <Datatype
                                             key={index}
                                             noOfLines={10}
-                                            name={datatype.name || ''}
+                                            name={datatype?.name || ''}
                                             datatypeTags={[]}
                                             supportsJupyterNotebook={datatype?.groupAnalysis || false}
                                             size="xxs"

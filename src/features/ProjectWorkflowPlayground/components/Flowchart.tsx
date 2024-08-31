@@ -37,7 +37,6 @@ function Flowchart({
     const [edges, setEdges, onEdgesChange] = useEdgesState([]);
 
     useMemo(() => {
-        console.log('recreate');
         if (!taskInstanceObj || !playground) return { nodes: null, edges: null };
 
         const dagreGraph = new dagre.graphlib.Graph({ compound: true });
@@ -51,7 +50,6 @@ function Flowchart({
     }, [playground, setEdges, setNodes, taskInstanceObj]);
 
     useEffect(() => {
-        console.log('reactflowinstance');
         reactFlowInstance.fitView();
     }, [reactFlowInstance]);
 

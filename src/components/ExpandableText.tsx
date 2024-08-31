@@ -31,7 +31,6 @@ function ExpandableText({
             const calculateShouldShowExpandButton = textRef.current
                 ? textRef.current.scrollHeight > textRef.current.clientHeight
                 : false;
-
             setShouldShowExpandButton(calculateShouldShowExpandButton);
         }, 0);
 

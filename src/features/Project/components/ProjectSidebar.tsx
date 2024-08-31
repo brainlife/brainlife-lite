@@ -1,4 +1,3 @@
-import { NAVBAR_HEIGHT } from '@/components/Navbar/Navbar';
 import useProjectPrivileges from '@/hooks/useProjectPrivileges';
 import { Box, Link as ChakraLink, Heading, Text } from '@chakra-ui/react';
 import ProjectSidebarListItem from '@features/Project/components/ProjectSidebarListItem';
