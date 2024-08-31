@@ -3,7 +3,7 @@ import { IDataset } from '@/models/Dataset.model';
 import { IInstance, ITask } from '@models/Instance.model';
 import { useMemo } from 'react';
 import { create } from 'zustand';
-import { getDatasetsForInstanceTasks, getDatasetsForInstanceTasksInput } from './Playground.store.helpers';
+import { getTaskDataFromInstanceTaskObj, getCompatibleTaskDataForInput } from './Playground.store.helpers';
 
 export interface IPlaygroundStore {
     instanceTasksObj: { instance: IInstance; tasks: ITask[] };
@@ -41,20 +41,19 @@ export const useSetInstanceTasksObj = () => usePlaygroundStore((state) => state.
 export const useSetProjectDatasets = () => usePlaygroundStore((state) => state.setProjectDatasets);
 export const useGetInstanceTasksObj = () => usePlaygroundStore((state) => state.instanceTasksObj);
 export const useGetProjectDatasets = () => usePlaygroundStore((state) => state.projectDatasets);
-export const useGetPlaygroundDatasetsWithTask = () => {
+export const useGetPlaygroundTaskData = () => {
     return usePlaygroundStore((state) => {
         const datasets = state.projectDatasets;
         const instanceTask = state.instanceTasksObj;
 
-        return getDatasetsForInstanceTasks(instanceTask, datasets);
+        return getTaskDataFromInstanceTaskObj(instanceTask, datasets);
     });
 };
 
-export const useGetPlaygroundDatasetsWithTaskForInput = (input: IApp['inputs'][0]) => {
-    const playgroundDatasets = useGetPlaygroundDatasetsWithTask();
-
+export const useGetCompatibleTaskDataForInput = (input: IApp['inputs'][0]) => {
+    const playgroundData = useGetPlaygroundTaskData();
     const datasetsForInput = useMemo(() => {
-        return getDatasetsForInstanceTasksInput(input, playgroundDatasets);
-    }, [input, playgroundDatasets]);
+        return getCompatibleTaskDataForInput(input, playgroundData);
+    }, [input, playgroundData]);
     return datasetsForInput;
 };

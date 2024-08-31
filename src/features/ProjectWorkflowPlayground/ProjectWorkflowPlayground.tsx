@@ -1,17 +1,17 @@
+import Flowchart from '@/features/ProjectWorkflowPlayground/components/Flowchart';
+import useGetDatasetForProject from '@/hooks/useGetDatasetForProject';
 import useGetProjectById from '@/hooks/useGetProjectById';
 import { AddIcon } from '@chakra-ui/icons';
 import { Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, Button, Skeleton, Text } from '@chakra-ui/react';
-import ProjectWorkflowAutomationFlowchart from '@/features/ProjectWorkflowPlayground/components/Flowchart';
 import { FileCog } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ReactFlowProvider } from 'reactflow';
+import AddAppModal from './components/AddAppModal';
 import AddDataModal from './components/AddDataModal';
 import useGetInstanceAndTasksFromId from './hooks/useGetInstanceAndTasksFromId';
-import { useSetInstanceTasksObj, useSetProjectDatasets } from './store/Playground.store';
-import AddAppModal from './components/AddAppModal';
 import './ProjectWorkflowPlayground.styles.css';
-import useGetDatasetForProject from '@/hooks/useGetDatasetForProject';
+import { useSetInstanceTasksObj, useSetProjectDatasets } from './store/Playground.store';
 
 function ProjectWorkflowPlayground() {
     const { playgroundId, projectId } = useParams<{ playgroundId: string; projectId: string }>();
@@ -121,7 +121,7 @@ function ProjectWorkflowPlayground() {
                     >
                         App
                     </Button>
-                    <Button
+                    {/* <Button
                         onClick={() => setAddAppModalIsOpen(true)}
                         leftIcon={<AddIcon />}
                         size="sm"
@@ -129,14 +129,14 @@ function ProjectWorkflowPlayground() {
                         ml="1"
                     >
                         Group
-                    </Button>
+                    </Button> */}
                     <Button colorScheme="orange" ml="1" size="sm" leftIcon={<FileCog />}>
                         Export to pipeline
                     </Button>
                 </Box>
             </Box>
             <Box height="calc(100vh - 56px - 40px)">
-                <ProjectWorkflowAutomationFlowchart playground={playground} taskInstanceObj={taskInstanceObj} />
+                <Flowchart playground={playground} taskInstanceObj={taskInstanceObj} />
             </Box>
         </ReactFlowProvider>
     );

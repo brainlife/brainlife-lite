@@ -1,52 +1,90 @@
 import Datatype from '@/components/Datatype';
-import { IDataset } from '@/models/Dataset.model';
-import { ITask } from '@/models/Instance.model';
+import useGetDataTypeById from '@/hooks/useGetDataTypeById';
 import { CloseIcon } from '@chakra-ui/icons';
-import { Badge, Box, IconButton, Text } from '@chakra-ui/react';
+import { Badge, Box, Heading, Icon, IconButton, Skeleton, Text, Tooltip } from '@chakra-ui/react';
+import { CheckIcon, Database, XIcon } from 'lucide-react';
+import { useRef } from 'react';
+import { ITaskData } from '../ProjectWorkflow.types';
 
 function AutocompleteSelectPlaygroundDatasetDisplay({
-    dataset,
-    task,
+    taskData,
     onDelete,
 }: {
-    dataset: IDataset;
-    task: ITask;
-    onDelete?: (datasetId: string) => void;
+    taskData: ITaskData;
+    onDelete?: (taskData: ITaskData) => void;
 }) {
+    const ref = useRef(null);
+    const { task, taskOutput, dataset } = taskData;
+    const { data, isLoading } = useGetDataTypeById(taskOutput.datatype);
+    const subject = taskOutput.meta?.subject;
+    const session = taskOutput.meta?.session;
+
+    if (isLoading) {
+        return <Skeleton mb="2" w="100%" h="60px" />;
+    }
+
     return (
-        <Box key={dataset._id} py="1" display="flex" justifyContent="space-between" alignItems="center">
+        <Box py="1" display="flex" justifyContent="space-between" alignItems="center">
             <Box>
-                <Box display="flex" textAlign="center">
-                    {dataset.meta?.subject && <Text fontSize="sm">SUBJECT {dataset?.meta?.subject}</Text>}
-                    {dataset.meta?.session && <Text fontSize="sm"> / SESSION {dataset.meta?.session}</Text>}
+                <Box display="flex" alignItems="center">
+                    <Box ref={ref}>
+                        {dataset ? (
+                            <Tooltip
+                                label="This data is archived"
+                                shouldWrapChildren
+                                portalProps={{ containerRef: ref }}
+                            >
+                                <Box mr="1" display="flex" alignItems="center">
+                                    <Icon color="success">
+                                        <Database />
+                                    </Icon>
+                                    <Icon fontSize="10" color="success">
+                                        <CheckIcon />
+                                    </Icon>
+                                </Box>
+                            </Tooltip>
+                        ) : (
+                            <Tooltip
+                                label="This data is in the playground, but not your project. If you do not archive it, it will be removed"
+                                shouldWrapChildren
+                                portalProps={{ containerRef: ref }}
+                            >
+                                <Box mr="1" display="flex" alignItems="center">
+                                    <Icon color="warning">
+                                        <Database />
+                                    </Icon>
+                                    <Icon fontSize="10" color="warning">
+                                        <XIcon />
+                                    </Icon>
+                                </Box>
+                            </Tooltip>
+                        )}
+                    </Box>
+                    {subject && <Text fontSize="sm">SUBJECT {subject}</Text>}
+                    {session && <Text fontSize="sm"> / SESSION {session}</Text>}
                     <Box ml="1">
                         <Datatype
                             size="sm"
-                            name={dataset.datatype?.name || ''}
-                            supportsJupyterNotebook={dataset.datatype?.groupAnalysis || false}
-                            datatypeTags={dataset.datatype_tags || []}
+                            name={data?.name || ''}
+                            supportsJupyterNotebook={data?.groupAnalysis || false}
+                            datatypeTags={data?.datatype_tags || []}
                         />
                     </Box>
                 </Box>
-                <Box display="flex">
+                <Box display="flex" alignItems="center">
+                    {task.config?._tid && (
+                        <Heading mr="2" fontSize="xs">
+                            Task ID: {task.config?._tid}
+                        </Heading>
+                    )}
                     {task.name && (
                         <Text color="muted" fontSize="xs">
-                            {task?.name || ''}
-                        </Text>
-                    )}
-                    {task.name && dataset.desc && (
-                        <Text mx="1" fontSize="xs">
-                            |
-                        </Text>
-                    )}
-                    {dataset.desc && (
-                        <Text color="muted" fontSize="xs">
-                            {dataset.desc}
+                            {task?.name || ''} {taskOutput.desc ? `- ${taskOutput.desc}` : ''}
                         </Text>
                     )}
                 </Box>
-                {(dataset.tags || []).map((tag) => (
-                    <Badge mr="1" mb="1" size="xs" key={tag}>
+                {(taskOutput.tags || []).map((tag) => (
+                    <Badge mr="1" mb="1" size="xs" key={tag} color="gray">
                         {tag}
                     </Badge>
                 ))}
@@ -54,7 +92,7 @@ function AutocompleteSelectPlaygroundDatasetDisplay({
             {onDelete && (
                 <Box>
                     <IconButton
-                        onClick={() => onDelete(dataset?._id || '')}
+                        onClick={() => onDelete(taskData)}
                         colorScheme="red"
                         size="xs"
                         aria-label="delete"

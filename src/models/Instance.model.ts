@@ -7,7 +7,7 @@ export interface ITaskInput {
     id?: string; // this is not guaranteed to be unique. It is a descriptor of the datatype (i.e. dwi, fmap, etc)
     keys?: string[];
     meta?: {
-        [key: string]: string | number | number[] | string[];
+        [key: string]: string | number | number[] | string[] | undefined | boolean;
     };
     project?: string;
     subdir?: string;
@@ -35,6 +35,21 @@ export interface ITaskOutput {
         project?: string;
         desc?: string;
     };
+    dtv_task?: ITask;
+}
+
+export enum ETaskStatus {
+    OK = 'ok',
+    FINISHED = 'finished',
+    REMOVED = 'removed',
+    STOPPED = 'stopped',
+    REQUESTED = 'requested',
+    RUNNING = 'running',
+    RUNNING_SYNC = 'running_sync',
+    FAILED = 'failed',
+    WAITING = 'waiting',
+    STOP_REQUESTED = 'stop_requested',
+    EMPTY = 'empty',
 }
 
 export interface ITask {
@@ -85,7 +100,7 @@ export interface ITask {
     service?: string;
     service_branch?: string;
     start_date?: string;
-    status?: 'finished' | 'removed';
+    status?: ETaskStatus;
     status_msg?: string;
     finish_date?: string;
     update_date?: string;
@@ -96,6 +111,7 @@ export interface ITask {
     _envs?: { [key: string]: string | number };
     _group_id?: number;
     _id?: string;
+    follow_task_id?: string;
 }
 
 export interface IInstance {

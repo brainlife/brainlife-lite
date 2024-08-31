@@ -29,14 +29,14 @@ function FlowchartDatatypeNode(props: NodeProps<INodeDatatypeData>) {
             <Handle
                 style={{ zIndex: 99, display: hasInputs ? 'initial' : 'none' }}
                 type="target"
-                id={`${props.id}-input`}
+                id={`${props.id}:input`}
                 position={Position.Left}
             />
             <FlowchartDatatype {...props} />
             <Handle
                 style={{ zIndex: 99, display: hasOutputs ? 'initial' : 'none' }}
                 type="source"
-                id={`${props.id}-output`}
+                id={`${props.id}:output`}
                 position={Position.Right}
             />
         </>

@@ -1,8 +1,9 @@
 import { IApp, IAppConfig } from '@/models/App.model';
+import { ITaskData } from '../ProjectWorkflow.types';
 
 export interface IAddAppModalConfigureInput {
     input: IApp['inputs'][0];
-    selectedDatasetIds: string[];
+    selectedTaskData: ITaskData[];
 }
 
 export interface IAddAppModalConfigureOutput {

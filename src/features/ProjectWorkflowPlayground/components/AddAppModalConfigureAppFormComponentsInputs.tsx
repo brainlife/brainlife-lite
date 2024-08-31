@@ -1,9 +1,10 @@
 import Datatype from '@/components/Datatype';
 import { IDataType } from '@/models/App.model';
 import { Box, Button, Heading, Text } from '@chakra-ui/react';
-import { useGetPlaygroundDatasetsWithTaskForInput } from '../store/Playground.store';
+import { useGetCompatibleTaskDataForInput } from '../store/Playground.store';
 import { IAddAppModalConfigureInput } from './AddAppModal.types';
 import AutocompleteSelectPlaygroundDatasetsForApp from './AutocompleteSelectPlaygroundDatasetsForApp';
+import { ITaskData } from '../ProjectWorkflow.types';
 
 function AddAppModalConfigureAppFormComponentsInputs({
     onUpdateInputConfiguration,
@@ -11,25 +12,23 @@ function AddAppModalConfigureAppFormComponentsInputs({
     isInvalid = false,
     errorMessage = '',
 }: {
-    onUpdateInputConfiguration: (inputI: string, selectedIds: string[]) => void;
+    onUpdateInputConfiguration: (inputId: string, selectedIds: ITaskData[]) => void;
     configureInput: IAddAppModalConfigureInput;
     isInvalid?: boolean;
     errorMessage?: string;
 }) {
     const datatype = configureInput.input.datatype as IDataType;
-    const inputPlaygroundDatasets = useGetPlaygroundDatasetsWithTaskForInput(configureInput.input);
+    const taskDataCompatibleWithInput = useGetCompatibleTaskDataForInput(configureInput.input);
 
-    const handleUpdateSelectedIds = (selectedDatasetIds: string[]) => {
+    const handleUpdateSelectedTaskData = (selectedData: ITaskData[]) => {
         if (!configureInput.input._id) return;
-        onUpdateInputConfiguration(configureInput.input._id, selectedDatasetIds);
+        console.log({ selectedData });
+        onUpdateInputConfiguration(configureInput.input._id, selectedData);
     };
 
     const selectAllValidDatasets = () => {
         if (!configureInput.input._id) return;
-        onUpdateInputConfiguration(
-            configureInput.input._id,
-            inputPlaygroundDatasets.map(({ dataset }) => dataset._id as string)
-        );
+        onUpdateInputConfiguration(configureInput.input._id, taskDataCompatibleWithInput);
     };
 
     return (
@@ -63,8 +62,8 @@ function AddAppModalConfigureAppFormComponentsInputs({
             </Box>
             <AutocompleteSelectPlaygroundDatasetsForApp
                 input={configureInput.input}
-                selectedDatasets={configureInput.selectedDatasetIds}
-                onUpdateDataset={handleUpdateSelectedIds}
+                selectedTaskData={configureInput.selectedTaskData}
+                onUpdateSelectedTaskData={handleUpdateSelectedTaskData}
                 isInvalid={isInvalid}
                 errorMessage={errorMessage}
             />

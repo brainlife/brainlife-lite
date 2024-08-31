@@ -12,7 +12,7 @@ export function DataTableDescriptionCell({ row, getValue }: CellContext<IDataset
     const description = datatype?.desc;
     return (
         <Box>
-            <Text whiteSpace="wrap" fontSize="sm">
+            <Text whiteSpace="wrap" fontSize="xs">
                 {value}
             </Text>
             <ExpandableText

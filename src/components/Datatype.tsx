@@ -1,6 +1,6 @@
 import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
 import { QuestionIcon } from '@chakra-ui/icons';
-import { Badge, Box, Text, Tooltip } from '@chakra-ui/react';
+import { Badge, BadgeProps, Box, Skeleton, Text, TextProps, Tooltip } from '@chakra-ui/react';
 import ExpandableText from '@components/ExpandableText';
 import { BookCheck } from 'lucide-react';
 import { useMemo } from 'react';
@@ -54,7 +54,10 @@ export interface IDatatypeDisplay {
     optional?: boolean;
     noOfLines?: number;
     description?: string;
-    size?: 'xs' | 'sm' | 'md' | 'lg';
+    size?: 'xxs' | 'xs' | 'sm' | 'md' | 'lg';
+    textProps?: TextProps;
+    datatypeTagProps?: BadgeProps;
+    descNoOfLines?: number;
 }
 
 function Datatype({
@@ -64,8 +67,11 @@ function Datatype({
     description = '',
     useShortName = true,
     noOfLines = 1,
+    descNoOfLines = 1,
     optional = false,
     size = 'sm',
+    textProps = {},
+    datatypeTagProps = {},
 }: IDatatypeDisplay) {
     const computedColor = useMemo(() => {
         if (!name) return '#000000';
@@ -78,6 +84,11 @@ function Datatype({
 
     const { fontSize, badgeSize } = useMemo(() => {
         switch (size) {
+            case 'xxs':
+                return {
+                    fontSize: '8px',
+                    badgeSize: '6px',
+                };
             case 'xs':
                 return {
                     fontSize: 'xs',
@@ -111,8 +122,9 @@ function Datatype({
             <ExpandableText
                 noOfLines={noOfLines}
                 textProps={{ whiteSpace: 'break-spaces' }}
+                showMoreTextProps={{ fontSize: fontSize }}
                 text={
-                    <Box wordBreak="break-word">
+                    <Box wordBreak="break-word" {...textProps}>
                         <Text color={computedColor} display="inline" mr="2px" fontSize={fontSize}>
                             {optional && (
                                 <Tooltip label="This datatype is optional">
@@ -130,16 +142,15 @@ function Datatype({
                             if (typeof tag === 'string') {
                                 return (
                                     <Badge
-                                        color="gray"
-                                        bgColor="gray.200"
-                                        m="2px"
-                                        lineHeight="normal"
+                                        variant="solid"
+                                        m="1px"
                                         fontSize={badgeSize}
                                         colorScheme="primary"
                                         key={tag}
                                         px="4px"
                                         whiteSpace="break-spaces"
-                                        display="inline"
+                                        overflowWrap="anywhere"
+                                        {...datatypeTagProps}
                                     >
                                         {tag}
                                     </Badge>
@@ -147,14 +158,15 @@ function Datatype({
                             } else {
                                 return (
                                     <Badge
-                                        color="gray"
-                                        m="2px"
+                                        variant="solid"
+                                        m="1px"
                                         fontSize={badgeSize}
-                                        lineHeight="normal"
+                                        colorScheme="primary"
                                         key={tag._id}
                                         px="4px"
                                         whiteSpace="break-spaces"
-                                        display="inline"
+                                        overflowWrap="anywhere"
+                                        {...datatypeTagProps}
                                     >
                                         {tag.datatype_tag}
                                     </Badge>
@@ -166,9 +178,9 @@ function Datatype({
             />
             {description && (
                 <ExpandableText
-                    noOfLines={1}
+                    noOfLines={descNoOfLines}
                     text={
-                        <Text fontSize="sm" color="muted">
+                        <Text fontSize={fontSize} color="muted">
                             {description}
                         </Text>
                     }

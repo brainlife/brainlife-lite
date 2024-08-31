@@ -1,4 +1,4 @@
-import { Box, Link, TextProps } from '@chakra-ui/react';
+import { Box, Link, LinkProps, TextProps } from '@chakra-ui/react';
 import { useEffect, useRef, useState } from 'react';
 
 /**
@@ -10,12 +10,14 @@ function ExpandableText({
     text,
     noOfLines,
     textProps = {},
+    showMoreTextProps = {},
     showMoreColor = '#0c6cc8',
 }: {
     text: string | React.ReactNode;
     noOfLines: number;
     showMoreColor?: string;
     textProps?: TextProps;
+    showMoreTextProps?: LinkProps;
 }) {
     const textRef = useRef<HTMLDivElement>(null);
     const [isExpanded, setIsExpanded] = useState(false);
@@ -46,10 +48,11 @@ function ExpandableText({
             </Box>
             {shouldShowExpandButton && (
                 <Link
-                    color={showMoreColor}
                     fontSize="xs"
+                    color={showMoreColor}
                     colorScheme="secondary"
                     onClick={() => setIsExpanded((prev) => !prev)}
+                    {...showMoreTextProps}
                 >
                     {isExpanded ? 'show less' : 'show more'}
                 </Link>

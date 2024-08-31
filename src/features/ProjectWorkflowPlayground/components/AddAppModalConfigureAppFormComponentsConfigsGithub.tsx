@@ -30,9 +30,18 @@ function AddAppModalConfigureAppFormComponentsConfigsGithub({
                     size="sm"
                     borderRadius="sm"
                 >
-                    <optgroup>
+                    <optgroup label={`Branches (${branchesAndTags?.branches.length || 0})`}>
                         {(branchesAndTags?.branches || []).map((branch) => (
-                            <option value={branch.name}>{branch.name}</option>
+                            <option key={branch.name} value={branch.name}>
+                                {branch.name}
+                            </option>
+                        ))}
+                    </optgroup>
+                    <optgroup label={`Tags (${branchesAndTags?.tags.length || 0})`}>
+                        {(branchesAndTags?.tags || []).map((tag) => (
+                            <option key={tag.name} value={tag.name}>
+                                {tag.name}
+                            </option>
                         ))}
                     </optgroup>
                 </Select>

@@ -5,7 +5,7 @@ function ResourceStatusSummary() {
     return (
         <Box h="100%">
             <Heading size="xs" mb="2">
-                Resources
+                Resources / See history
             </Heading>
             <Box display="flex" h="200px">
                 <Box h="100%">

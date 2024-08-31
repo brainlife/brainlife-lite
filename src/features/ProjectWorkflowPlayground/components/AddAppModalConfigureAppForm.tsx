@@ -1,16 +1,17 @@
 import useCreateTask from '@/hooks/useCreateNewTask';
 import useGetProjectById from '@/hooks/useGetProjectById';
 import { IApp, IDataType } from '@/models/App.model';
-import { IDataset } from '@/models/Dataset.model';
 import { ITask, ITaskInput, ITaskOutput } from '@/models/Instance.model';
 import { useToast } from '@chakra-ui/react';
 import { Formik } from 'formik';
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { useGetInstanceTasksObj, useGetPlaygroundDatasetsWithTask } from '../store/Playground.store';
-import { getDatasetsForInstanceTasksInput } from '../store/Playground.store.helpers';
+import { ITaskData } from '../ProjectWorkflow.types';
+import { useGetInstanceTasksObj, useGetPlaygroundTaskData } from '../store/Playground.store';
+import { getCompatibleTaskDataForInput } from '../store/Playground.store.helpers';
 import { IAddAppModalConfigureInput, IAddAppModalConfigureOutput, IConfigureAppConfig } from './AddAppModal.types';
 import AddAppModalConfigureAppFormComponents from './AddAppModalConfigureAppFormComponents';
+import { taskDataListContainsTaskData } from './AutocompleteSelectPlaygroundDatasetsForApp';
 
 const validationFunction = ({
     inputsConfig,
@@ -28,7 +29,7 @@ const validationFunction = ({
         appConfig: [],
     };
 
-    errors.inputsConfig = inputsConfig.map(({ input, selectedDatasetIds }) => {
+    errors.inputsConfig = inputsConfig.map(({ input, selectedTaskData: selectedDatasetIds }) => {
         if (!input.optional && selectedDatasetIds.length === 0) {
             return 'This is required';
         } else {
@@ -55,26 +56,6 @@ const validationFunction = ({
     return errors;
 };
 
-// This function exists as a convenience method as this logic is reused in multiple places.
-function getDatasetAndTaskDatasetOutput(
-    datasetId: string,
-    playgroundDatasets: {
-        dataset: IDataset;
-        task: ITask;
-    }[]
-) {
-    const foundDatasetTaskObj = playgroundDatasets.find(({ dataset }) => dataset._id === datasetId);
-    if (!foundDatasetTaskObj)
-        return {
-            datasetTask: undefined,
-            taskDatasetOutput: undefined,
-        };
-    const taskDatasetOutput = (foundDatasetTaskObj.task.config?._outputs || []).find(
-        (output) => output.dataset_id === datasetId
-    );
-    return { datasetTask: foundDatasetTaskObj, taskDatasetOutput };
-}
-
 function getNextTID(tasks: ITask[]) {
     let nextTID = 0;
     tasks.forEach((task, index) => {
@@ -92,35 +73,35 @@ function AddAppModalConfigureAppForm({ selectedApp, onBack }: { selectedApp: IAp
     const instanceTasks = useGetInstanceTasksObj();
     const [inputsConfig, setInputsConfig] = useState<IAddAppModalConfigureInput[]>([]);
     const [appConfig, setAppConfig] = useState<IConfigureAppConfig[]>([]);
-    const [outputsConfig, setOutputsConfig] = useState<IAddAppModalConfigureOutput>({
+    const [outputsConfig] = useState<IAddAppModalConfigureOutput>({
         notes: '',
         archive: false,
         archiveDesc: '',
         tags: [],
     });
     const { mutate, isPending } = useCreateTask();
-    const datasetsForPlayground = useGetPlaygroundDatasetsWithTask();
+    const playgroundTaskData = useGetPlaygroundTaskData();
 
     // we only want this to run once initially
     useEffect(() => {
         if (isInitialized.current) return;
         isInitialized.current = true;
-        const allSelectedDatasetIds = new Set<string>();
+        const allSelectedTaskData: ITaskData[] = [];
         const initialInputsConfig = selectedApp.inputs.map((input) => {
-            let selectedDatasetIds: string[] = [];
-            getDatasetsForInstanceTasksInput(input, datasetsForPlayground).forEach(({ dataset }) => {
-                if (!dataset?._id || allSelectedDatasetIds.has(dataset?._id)) return;
-                allSelectedDatasetIds.add(dataset._id);
-                selectedDatasetIds.push(dataset._id);
+            let selectedTaskData: ITaskData[] = [];
+            getCompatibleTaskDataForInput(input, playgroundTaskData).forEach((taskData) => {
+                if (taskDataListContainsTaskData(allSelectedTaskData, taskData)) return;
+                allSelectedTaskData.push(taskData);
+                selectedTaskData.push(taskData);
             });
             // if multi is true, we dont select anything by default. If multi is false,we only select one if there is only one datatype to select
-            if (selectedDatasetIds.length > 1) {
-                selectedDatasetIds = [];
+            if (selectedTaskData.length > 1) {
+                selectedTaskData = [];
             }
 
             return {
                 input,
-                selectedDatasetIds: selectedDatasetIds,
+                selectedTaskData,
             };
         });
         setInputsConfig(initialInputsConfig);
@@ -160,29 +141,28 @@ function AddAppModalConfigureAppForm({ selectedApp, onBack }: { selectedApp: IAp
             })
             .sort((a, b) => ((a.config._order || 0) > (b.config._order || 0) ? 1 : -1));
         setAppConfig(appConfigs);
-    }, [datasetsForPlayground, instanceTasks, selectedApp]);
+    }, [playgroundTaskData, instanceTasks, selectedApp]);
 
     function getPrimaryAndDependantPaths(
         input: IApp['inputs'][0],
         inputAppConfig: IConfigureAppConfig['config'],
-        selectedDataset: { dataset: IDataset; task: ITask },
-        taskDatasetOutput: ITaskOutput | undefined,
+        selectedTaskData: ITaskData,
         dependantConfigSubdirs?: string[]
     ) {
         let path = '';
         const subdirs: string[] = [...(dependantConfigSubdirs || [])];
 
         const file = ((input.datatype as IDataType).files || []).find((file) => file.id === inputAppConfig.file_id);
-        const selectedDatasetTaskId = selectedDataset?.task?._id;
-        if (!file || !selectedDatasetTaskId) {
+        const selectedTaskId = selectedTaskData.task._id;
+        if (!file || !selectedTaskId) {
             return {
                 path: `no such file_id: ${inputAppConfig.file_id}`,
                 subdirs: [],
                 isError: true,
             };
         }
-        const taskOutputSubdir = taskDatasetOutput?.subdir;
-        let baseFilePath = `../${selectedDatasetTaskId}`;
+        const taskOutputSubdir = selectedTaskData.taskOutput?.subdir;
+        let baseFilePath = `../${selectedTaskId}`;
         if (taskOutputSubdir) {
             baseFilePath = `${baseFilePath}/${taskOutputSubdir}`;
             if (!subdirs.includes(taskOutputSubdir)) {
@@ -197,12 +177,11 @@ function AddAppModalConfigureAppForm({ selectedApp, onBack }: { selectedApp: IAp
         }
 
         if (
-            taskDatasetOutput &&
-            taskDatasetOutput.files &&
+            selectedTaskData.taskOutput.files &&
             inputAppConfig.file_id &&
-            taskDatasetOutput.files[inputAppConfig.file_id]
+            selectedTaskData.taskOutput.files[inputAppConfig.file_id]
         ) {
-            path = `${baseFilePath}/${taskDatasetOutput.files[inputAppConfig.file_id]}`;
+            path = `${baseFilePath}/${selectedTaskData.taskOutput.files[inputAppConfig.file_id]}`;
         } else {
             path = `${baseFilePath}/${file.filename || file.dirname}`;
         }
@@ -237,26 +216,23 @@ function AddAppModalConfigureAppForm({ selectedApp, onBack }: { selectedApp: IAp
 
                 configToBuild[configKey] = inputConfig.input.multi ? [] : '';
 
-                inputConfig.selectedDatasetIds.forEach((selectedDatasetId) => {
-                    const { datasetTask: selectedDatasetTask, taskDatasetOutput: selectedDatasetTaskOutput } =
-                        getDatasetAndTaskDatasetOutput(selectedDatasetId, datasetsForPlayground);
-                    const selectedDatasetTaskId = selectedDatasetTask?.task?._id;
-                    if (!selectedDatasetTask || !selectedDatasetTaskId) return;
+                inputConfig.selectedTaskData.forEach((taskData) => {
+                    const selectedTaskId = taskData.task?._id;
+                    if (!selectedTaskId) return;
 
                     // find existing dependant or initialize new list
                     let dependantConfig = dependantsConfigToBuild.find(
-                        (existingConfig) => existingConfig.task === selectedDatasetTaskId
+                        (existingConfig) => existingConfig.task === selectedTaskId
                     );
                     if (!dependantConfig) {
-                        dependantConfig = { task: selectedDatasetTaskId };
+                        dependantConfig = { task: selectedTaskId };
                         dependantsConfigToBuild.push(dependantConfig);
                     }
 
                     const { path, subdirs, isError } = getPrimaryAndDependantPaths(
                         inputConfig.input,
                         config,
-                        selectedDatasetTask,
-                        selectedDatasetTaskOutput,
+                        taskData,
                         dependantConfig.subdirs
                     );
                     // we want dependantConfig.subdirs to remain undefined if there are no subdirs. Not sure if this is necessary, but this is how the old code works
@@ -276,27 +252,23 @@ function AddAppModalConfigureAppForm({ selectedApp, onBack }: { selectedApp: IAp
             session?: string | boolean | number;
             run?: string | boolean | number;
         } = {};
-        inputsConfig.forEach(({ input, selectedDatasetIds }) => {
-            selectedDatasetIds.forEach((selectedDatasetId) => {
+        inputsConfig.forEach(({ input, selectedTaskData }) => {
+            selectedTaskData.forEach(({ task, taskOutput, dataset }) => {
                 const inputDatatypeId = input.id;
-                const { datasetTask: selectedDatasetTask, taskDatasetOutput: selectedDatasetTaskOutput } =
-                    getDatasetAndTaskDatasetOutput(selectedDatasetId, datasetsForPlayground);
-                if (!selectedDatasetTask || !selectedDatasetTask.dataset._id) return;
-                const { dataset, task } = selectedDatasetTask;
 
                 _inputsListToBuild.push({
                     id: inputDatatypeId,
                     task_id: task._id,
-                    subdir: selectedDatasetTaskOutput?.subdir,
-                    meta: dataset.meta || {},
-                    tags: dataset.tags || [],
-                    datatype: dataset.datatype?._id,
-                    datatype_tags: dataset.datatype_tags,
+                    subdir: taskOutput?.subdir,
+                    meta: taskOutput.meta || {},
+                    tags: taskOutput.tags || [],
+                    datatype: taskOutput.datatype,
+                    datatype_tags: taskOutput.datatype_tags,
                     keys: appConfig
                         .filter((config) => config.config.input_id === inputDatatypeId)
                         .map((config) => config.configKey),
-                    project: dataset.project as string,
-                    dataset_id: dataset._id,
+                    project: taskOutput.project,
+                    dataset_id: dataset?._id,
                 });
 
                 if (!metaObjToBuild.subject) metaObjToBuild.subject = dataset?.meta?.subject;
@@ -352,18 +324,13 @@ function AddAppModalConfigureAppForm({ selectedApp, onBack }: { selectedApp: IAp
                 inputsConfig
                     .filter((inputConfig) => inputConfig.input.id === output.datatype_tags_pass)
                     .forEach((inputConfig) => {
-                        inputConfig.selectedDatasetIds.forEach((selectedDatasetId) => {
-                            const { datasetTask: selectedDatasetTask } = getDatasetAndTaskDatasetOutput(
-                                selectedDatasetId,
-                                datasetsForPlayground
-                            );
-                            if (!selectedDatasetTask) return;
-                            (selectedDatasetTask.dataset.datatype_tags || []).forEach((datatypeTag) => {
+                        inputConfig.selectedTaskData.forEach(({ taskOutput }) => {
+                            (taskOutput.datatype_tags || []).forEach((datatypeTag) => {
                                 datatypeTagsSet.add(datatypeTag);
                             });
                             outputItem.meta = {
                                 ...outputItem.meta,
-                                ...(selectedDatasetTask.dataset.meta || {}),
+                                ...(taskOutput.meta || {}),
                             };
                         });
                     });

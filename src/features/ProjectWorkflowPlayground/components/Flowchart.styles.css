@@ -1,15 +1,15 @@
 .react-flow {
     .react-flow__node-AppNode.selected {
         & .app-node-container {
-            border: 2px solid;
-            border-color: var(--chakra-colors-secondary-300);
+            outline: 4px solid;
+            outline-color: var(--chakra-colors-secondary-300);
         }
     }
 
     .react-flow__node-DatatypeNode.selected {
         & .datatype-node-container {
-            border: 2px solid !important;
-            border-color: var(--chakra-colors-secondary-300) !important;
+            outline: 4px solid;
+            outline-color: var(--chakra-colors-secondary-300);
         }
     }
 }

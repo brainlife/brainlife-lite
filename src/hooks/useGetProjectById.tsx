@@ -18,11 +18,8 @@ function useGetProjectById(projectId: string | undefined) {
                     populate: 'stats.apps.app',
                 },
             });
-            return response || null;
-        },
-        select: (data) => {
-            if (!data) return null;
-            const projects = data.data.projects;
+            if (!response) return null;
+            const projects = response.data.projects;
             if (projects.length > 0) {
                 return projects[0];
             } else {

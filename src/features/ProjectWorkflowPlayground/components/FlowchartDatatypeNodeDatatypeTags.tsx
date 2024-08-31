@@ -21,13 +21,13 @@ function FlowchartDatatypeNodeDatatypeTags({
                             fontSize="6px"
                             size="xs"
                             color="gray"
-                            m="1px"
                             lineHeight="normal"
                             colorScheme="primary"
                             key={tag}
-                            px="2px"
+                            px="1px"
                             whiteSpace="break-spaces"
-                            display="inline"
+                            overflowWrap="anywhere"
+                            m="1px"
                         >
                             {tag}
                         </Badge>
@@ -44,7 +44,7 @@ function FlowchartDatatypeNodeDatatypeTags({
                             key={tag._id}
                             p="2px"
                             whiteSpace="break-spaces"
-                            display="inline"
+                            overflowWrap="anywhere"
                         >
                             {tag.datatype_tag}
                         </Badge>

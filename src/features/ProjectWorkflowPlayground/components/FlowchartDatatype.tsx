@@ -1,29 +1,19 @@
-import { Box, Skeleton, Text } from '@chakra-ui/react';
+import Datatype from '@/components/Datatype';
+import useGetDataTypeById from '@/hooks/useGetDataTypeById';
+import { Alert, AlertIcon, Box, Heading, Skeleton, Text } from '@chakra-ui/react';
+import { AlertCircle } from 'lucide-react';
+import { NodeProps } from 'reactflow';
 import {
     DATATYPE_NODE_HEIGHT,
-    DATATYPE_NODE_WIDTH,
     DATATYPE_NODE_PADDING,
+    DATATYPE_NODE_WIDTH,
     INodeDatatypeData,
 } from '../ProjectWorkflow.types';
-import FlowchartDatatypeNodeDatatypeTags from './FlowchartDatatypeNodeDatatypeTags';
-import useGetDataTypeById from '@/hooks/useGetDataTypeById';
-import { AlertCircle } from 'lucide-react';
-import { legacyBrainlifeStringToColor } from '@/components/Datatype';
-import { useMemo } from 'react';
 import './FlowchartNode.styles.css';
-import { NodeProps } from 'reactflow';
-import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
 
 function FlowchartDatatype(props: NodeProps<INodeDatatypeData>) {
-    const { data: datatype, isLoading, isError } = useGetDataTypeById(props.data.datatypeId);
-
-    const computedColor = useMemo(() => {
-        return legacyBrainlifeStringToColor(datatype?.name || '');
-    }, [datatype?.name]);
-
-    const datatypeName = useMemo(() => {
-        return formatDatatypeToShortName(datatype?.name || '');
-    }, [datatype?.name]);
+    const { data: datatype, isLoading, isError } = useGetDataTypeById(props.data.taskDatasetOutput.datatype);
+    const datatypeTags = props.data.taskDatasetOutput.datatype_tags || [];
 
     // const showZoomedOutView = useStore((s) => s.transform[2] < ZOOM_THRESHOLD);
 
@@ -65,15 +55,38 @@ function FlowchartDatatype(props: NodeProps<INodeDatatypeData>) {
         <Box
             height={`${DATATYPE_NODE_HEIGHT}px`}
             width={`${DATATYPE_NODE_WIDTH}px`}
-            padding={`${DATATYPE_NODE_PADDING / 2}px`}
             className="datatype-node-container"
-            bgColor="gray.100"
         >
-            <Text fontSize="8px" noOfLines={2} color={computedColor}>
-                {datatypeName || ''}
-            </Text>
-            <Box overflowY="auto" height={`${DATATYPE_NODE_HEIGHT - 20}px`}>
-                <FlowchartDatatypeNodeDatatypeTags datatypeTags={props.data.datatypeTags || []} />
+            <Box height={`${(DATATYPE_NODE_HEIGHT / 4) * 3}px`} padding={`${DATATYPE_NODE_PADDING / 2}px`}>
+                <Datatype
+                    textProps={{ lineHeight: '10px' }}
+                    noOfLines={10}
+                    supportsJupyterNotebook={datatype.groupAnalysis || false}
+                    size="xxs"
+                    name={datatype?.name || ''}
+                    datatypeTags={datatypeTags}
+                />
+            </Box>
+            <Box maxH={`${DATATYPE_NODE_HEIGHT / 4}px`} height={`${DATATYPE_NODE_HEIGHT / 4}px`}>
+                <Alert
+                    padding={`${DATATYPE_NODE_PADDING / 2}px`}
+                    borderRadius="lg"
+                    status="success"
+                    borderTopRadius={0}
+                    maxH={`${DATATYPE_NODE_HEIGHT / 4}px`}
+                    height={`${DATATYPE_NODE_HEIGHT / 4}px`}
+                >
+                    <AlertIcon mr="4px" width="10px" />
+                    {/* <Box mr="4px">
+                        <Spinner width="10px" height="10px" color="primary" thickness="2px" speed="1s" />
+                    </Box> */}
+                    <Box display="flex" flexDirection="column">
+                        <Heading fontSize="4px">Running</Heading>
+                        <Text lineHeight="normal" fontSize="4px">
+                            Activating cortex neural nets random words here
+                        </Text>
+                    </Box>
+                </Alert>
             </Box>
         </Box>
     );

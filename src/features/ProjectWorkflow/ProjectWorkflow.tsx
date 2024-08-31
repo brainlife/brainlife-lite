@@ -1,10 +1,11 @@
 import Breadcrumbs from '@/components/Breadcrumbs';
 import useGetProjectById from '@/hooks/useGetProjectById';
-import { Box, Card, CardBody, Heading, Text } from '@chakra-ui/react';
+import { Box, Card, CardBody, Heading, Icon, Text } from '@chakra-ui/react';
 import { useParams } from 'react-router-dom';
 import DatasetsSummary from './components/DatasetsSummary';
 import ProjectWorkflowOverviewJobSummary from './components/ProjectWorkflowOverviewJobSummary';
 import ResourceStatusSummary from './components/ResourceStatusSummary';
+import { Construction } from 'lucide-react';
 
 function ProjectWorkflow() {
     const { projectId } = useParams<{ projectId: string }>();
@@ -32,7 +33,23 @@ function ProjectWorkflow() {
                 </Box>
             </Box>
 
-            <Box display="flex" flexDirection="column">
+            <Box>
+                <Box display="flex" color="warning" alignItems="center">
+                    <Icon color="warning" fontSize="40">
+                        <Construction />
+                    </Icon>
+                    <Heading ml="4" size="md">
+                        Work in progress!
+                    </Heading>
+                </Box>
+                <Text color="warning" mt="2">
+                    At the moment, this page is a work in progress. In the future, you can use this page to monitor the
+                    status of data processing occuring in the project. You will also be able to monitor the status of
+                    resources used by this project.
+                </Text>
+            </Box>
+
+            {/* <Box display="flex" flexDirection="column">
                 <Box display="flex" justifyContent="space-between" mb="4" alignItems="center" flexDirection="column">
                     <Box h="250px" display="flex" w="100%" justifyContent="space-between" mb="4">
                         <Card w="32%">
@@ -68,7 +85,7 @@ function ProjectWorkflow() {
                                         Put chart view here
                                     </Box>
                                 </Box>
-                                {/* <Box>
+                                <Box>
                                     <Heading color="primary.400" size="md" mb="1">
                                         Resources:
                                     </Heading>
@@ -82,20 +99,20 @@ function ProjectWorkflow() {
                                             projectGroupId={data?.group_id?.toString()}
                                         />
                                     </Box>
-                                </Box> */}
-                                {/* <Box>
+                                </Box>
+                                <Box>
                                     <Heading color="primary.400" size="md" mb="4">
                                         Resource usage overview:
                                     </Heading>
                                     <Box width="100%" mb="4">
                                         <ProjectOverviewAccordionItemResourceUsageChart />
                                     </Box>
-                                </Box> */}
+                                </Box>
                             </Box>
                         </CardBody>
                     </Card>
                 </Box>
-            </Box>
+            </Box> */}
         </Box>
     );
 }

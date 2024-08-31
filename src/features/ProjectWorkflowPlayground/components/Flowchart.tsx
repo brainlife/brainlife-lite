@@ -37,19 +37,21 @@ function Flowchart({
     const [edges, setEdges, onEdgesChange] = useEdgesState([]);
 
     useMemo(() => {
+        console.log('recreate');
         if (!taskInstanceObj || !playground) return { nodes: null, edges: null };
 
         const dagreGraph = new dagre.graphlib.Graph({ compound: true });
         dagreGraph.setDefaultEdgeLabel(() => ({}));
-        dagreGraph.setGraph({ rankdir: 'LR', ranksep: DATATYPE_NODE_WIDTH + 80, align: 'UL' });
+        dagreGraph.setGraph({ rankdir: 'LR', ranksep: DATATYPE_NODE_WIDTH, align: 'DR' });
 
-        const { nodes, edges } = constructAppNodesFromPipeline(dagreGraph, playground, taskInstanceObj);
+        const { nodes, edges } = constructAppNodesFromPipeline(dagreGraph, playground, taskInstanceObj, 'default');
         const { layoutedNodes, layoutedEdges } = getLayoutedElements(dagreGraph, nodes, edges);
         setNodes(layoutedNodes || []);
         setEdges(layoutedEdges || []);
     }, [playground, setEdges, setNodes, taskInstanceObj]);
 
     useEffect(() => {
+        console.log('reactflowinstance');
         reactFlowInstance.fitView();
     }, [reactFlowInstance]);
 
@@ -72,7 +74,7 @@ function Flowchart({
                 selectionOnDrag={false}
                 className="react-flow-nodes"
                 fitView
-                minZoom={0.4}
+                minZoom={0.1}
                 maxZoom={4}
                 multiSelectionKeyCode={null}
                 nodeTypes={nodeTypes}

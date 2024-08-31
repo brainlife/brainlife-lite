@@ -1,9 +1,9 @@
-import { IDataType } from '@/models/App.model';
-import { Node } from 'reactflow';
+import { IDataset } from '@/models/Dataset.model';
+import { ITask, ITaskOutput } from '@/models/Instance.model';
 
-export const DATATYPE_NODE_HEIGHT = 60;
-export const DATATYPE_NODE_WIDTH = 80;
-export const DATATYPE_NODE_PADDING = 10;
+export const DATATYPE_NODE_HEIGHT = 100;
+export const DATATYPE_NODE_WIDTH = 100;
+export const DATATYPE_NODE_PADDING = 6;
 
 export const ZOOM_THRESHOLD = 0.9;
 
@@ -16,6 +16,7 @@ export enum FlowchartNodeType {
 export enum ENodeType {
     APP = 'APP',
     DATATYPE = 'DATATYPE',
+    EDGE = 'EDGE',
 }
 
 // These are services that are not part of the default brainlife pipeline no matter what data is used
@@ -27,24 +28,14 @@ export interface INodeData {
     nodeType: ENodeType;
     id: string;
     ignoreLayout?: boolean;
+    task: ITask;
 }
 export type INodeAppData = INodeData & {
     appId: string;
-    inputs: {
-        isInputOrOutput: 'input' | 'output';
-        datatypeId: string;
-        datatypeTags: string[];
-    }[];
-    outputs: {
-        isInputOrOutput: 'input' | 'output';
-        datatypeId: string;
-        datatypeTags: string[];
-    }[];
 };
 
 export type INodeDatatypeData = INodeData & {
-    datatypeId: string;
-    datatypeTags: string[];
+    taskDatasetOutput: ITaskOutput;
 };
 
 export interface IEdgeData {
@@ -52,4 +43,11 @@ export interface IEdgeData {
     sourceNodeType: ENodeType;
     targetId: string;
     targetNodeType: ENodeType;
+    nodeType: ENodeType;
+}
+
+export interface ITaskData {
+    taskOutput: ITaskOutput;
+    dataset?: IDataset;
+    task: ITask;
 }

@@ -36,20 +36,6 @@ function ProjectWorkflowData() {
                     <Text color="secondary">{currentIndex === 0 ? 'Data Objects' : 'Subject Data'}</Text>
                 </BreadcrumbItem>
             </Breadcrumb>
-            {/* <Tabs index={currentIndex} size="lg" variant="enclosed">
-                <TabList>
-                    <Tab as={Link} to="objects">
-                        <Heading size="md" color="primary">
-                            Data Objects
-                        </Heading>
-                    </Tab>
-                    <Tab as={Link} to="subjects">
-                        <Heading size="md" color="primary">
-                            Subject Data
-                        </Heading>
-                    </Tab>
-                </TabList>
-            </Tabs> */}
 
             <Outlet />
         </Box>

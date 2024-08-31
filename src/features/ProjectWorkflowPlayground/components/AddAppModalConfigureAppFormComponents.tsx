@@ -20,6 +20,7 @@ import AddAppModalConfigureAppFormComponentsConfigs from './AddAppModalConfigure
 import AddAppModalConfigureAppFormComponentsInputs from './AddAppModalConfigureAppFormComponentsInputs';
 import AddAppModalConfigureAppFormComponentsOutputs from './AddAppModalConfigureAppFormComponentsOutputs';
 import { IApp } from '@/models/App.model';
+import { ITaskData } from '../ProjectWorkflow.types';
 
 function AddAppModalConfigureAppFormComponents({
     setFieldValue,
@@ -38,14 +39,14 @@ function AddAppModalConfigureAppFormComponents({
     const toast = useToast();
 
     const updateInputConfiguration = useCallback(
-        (inputId: string, selectedIds: string[]) => {
+        (inputId: string, selectedTaskData: ITaskData[]) => {
             const update = [...values.inputsConfig];
             const foundIndex = update.findIndex(({ input }) => input._id === inputId);
             if (foundIndex < 0) return;
 
             update[foundIndex] = {
                 ...update[foundIndex],
-                selectedDatasetIds: selectedIds,
+                selectedTaskData: selectedTaskData,
             };
 
             setFieldValue('inputsConfig', update);

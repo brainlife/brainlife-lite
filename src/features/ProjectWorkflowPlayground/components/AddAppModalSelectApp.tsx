@@ -70,8 +70,8 @@ function AddAppModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void
         nodes.forEach((node) => {
             if (node.data.nodeType !== ENodeType.DATATYPE) return;
             playgroundDatatypesToDatatypeTagsMap.set(
-                (node.data as INodeDatatypeData).datatypeId,
-                (node.data as INodeDatatypeData).datatypeTags || []
+                (node.data as INodeDatatypeData).taskDatasetOutput.datatype as string,
+                (node.data as INodeDatatypeData).taskDatasetOutput.datatype_tags || []
             );
         });
         for (const app of apps) {

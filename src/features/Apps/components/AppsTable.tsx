@@ -65,7 +65,7 @@ function AppsTable({
 }) {
     const [pagination, setPagination] = useState<PaginationState>({
         pageIndex: 0,
-        pageSize: 10,
+        pageSize: 20,
     });
     const [selectedItem, setSelectedItem] = useState<RowSelectionState>({});
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
@@ -115,6 +115,7 @@ function AppsTable({
                 enableGrouping: false,
                 enableSorting: true,
                 sortingFn: 'text',
+                filterFn: 'includesString',
             }),
             columnHelper.accessor('desc', {
                 id: 'Description',

@@ -12,12 +12,14 @@ export function DataTableTagsCell({ getValue }: CellContext<IDataset, unknown>) 
                     {tags.map((tag) => (
                         <Badge
                             key={tag}
+                            variant="subtle"
+                            color="gray"
                             mr="2px"
                             mb="2px"
                             size="xs"
-                            whiteSpace="wrap"
+                            whiteSpace="break-spaces"
                             wordBreak="break-all"
-                            display="inline"
+                            overflowWrap="anywhere"
                         >
                             {tag}
                         </Badge>
