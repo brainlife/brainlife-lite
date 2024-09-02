@@ -27,19 +27,19 @@ function ProjectWorkflowPlayground() {
     }, [project?.pipelines?.playgroundConfig?.playgrounds, playgroundId]);
 
     const { data: taskInstanceObj, isLoading, isError } = useGetInstanceAndTasksFromId(playground?.instanceId);
-    const setTaskInstanceObjs = useSetInstanceTasksObj();
     const {
         data: datasets,
         isLoading: getDatasetsIsLoading,
         isError: getDatasetsIsError,
     } = useGetDatasetForProject(projectId, undefined);
-    const setPlaygroundDatasets = useSetProjectDatasets();
 
+    const setTaskInstanceObjs = useSetInstanceTasksObj();
     useEffect(() => {
         if (!taskInstanceObj) return;
-        setTaskInstanceObjs(taskInstanceObj);
+        setTaskInstanceObjs({ ...taskInstanceObj });
     }, [taskInstanceObj, setTaskInstanceObjs]);
 
+    const setPlaygroundDatasets = useSetProjectDatasets();
     useEffect(() => {
         if (!datasets) return;
         setPlaygroundDatasets(datasets.datasets || []);
@@ -136,7 +136,7 @@ function ProjectWorkflowPlayground() {
                 </Box>
             </Box>
             <Box height="calc(100vh - 56px - 40px)">
-                <Flowchart playground={playground} instanceTasksObj={taskInstanceObj} />
+                <Flowchart playground={playground} />
             </Box>
         </ReactFlowProvider>
     );

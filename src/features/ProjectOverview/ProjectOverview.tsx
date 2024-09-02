@@ -1,26 +1,15 @@
-import {
-    Accordion,
-    Avatar,
-    Badge,
-    Box,
-    Breadcrumb,
-    BreadcrumbItem,
-    BreadcrumbLink,
-    Button,
-    Heading,
-    Text,
-} from '@chakra-ui/react';
-import { EditIcon } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import useGetProjectById from '@hooks/useGetProjectById';
-import useProjectPrivileges from '@hooks/useProjectPrivileges';
+import Breadcrumbs from '@/components/Breadcrumbs';
+import { Accordion, Avatar, Badge, Box, Button, Heading, Text } from '@chakra-ui/react';
+import ExpandableText from '@components/ExpandableText';
+import ProjectOverviewAccordionItemResourceUsage from '@features/ProjectOverview/components/ProjectOverviewAccordionItemCitations';
 import ProjectOverviewAccordionItemReadMe from '@features/ProjectOverview/components/ProjectOverviewAccordionItemReadMe';
 import ProjectOverviewAccordionItemRelatedArticles from '@features/ProjectOverview/components/ProjectOverviewAccordionItemRelatedArticles';
 import ProjectOverviewSidePanel, { EProjectTab } from '@features/ProjectOverview/components/ProjectOverviewSidePanel';
-import ExpandableText from '@components/ExpandableText';
-import ProjectOverviewAccordionItemResourceUsage from '@features/ProjectOverview/components/ProjectOverviewAccordionItemCitations';
-import Breadcrumbs from '@/components/Breadcrumbs';
+import useGetProjectById from '@hooks/useGetProjectById';
+import useProjectPrivileges from '@hooks/useProjectPrivileges';
+import { EditIcon } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
 
 let debounce: NodeJS.Timeout;
 

@@ -1,11 +1,10 @@
-import { Box, Card, CardBody } from '@chakra-ui/react';
-import { useGetPlaygroundTaskData } from '../store/Playground.store';
-import { Fragment } from 'react';
-import AutocompleteSelectPlaygroundDatasetDisplay from './AutocompleteSelectPlaygroundDatasetDisplay';
-import { ITask, ITaskOutput } from '@/models/Instance.model';
-import { ITaskData } from '../ProjectWorkflow.types';
 import { IApp } from '@/models/App.model';
+import { ITask, ITaskOutput } from '@/models/Instance.model';
 import { datatypesAreEqual } from '@/utils/Datatype.helpers';
+import { Box, Card, CardBody, Text } from '@chakra-ui/react';
+import { ITaskData } from '../ProjectWorkflow.types';
+import { useGetPlaygroundTaskData } from '../store/Playground.store';
+import AutocompleteSelectPlaygroundDatasetDisplay from './AutocompleteSelectPlaygroundDatasetDisplay';
 
 const getTaskDataForOutput = (
     output: ITaskOutput,
@@ -35,17 +34,28 @@ const getTaskDataForOutput = (
     });
 };
 
-function FlowchartSideMenuAppOutputs({ task, app }: { task: ITask; app: IApp }) {
+function FlowchartSideMenuAppOutputs({ task }: { task: ITask; app: IApp }) {
     const playgroundTaskData = useGetPlaygroundTaskData();
+
+    const outputs = (task.config?._outputs || [])
+        .map((output) => getTaskDataForOutput(output, task?._id, playgroundTaskData))
+        .filter((x) => !!x);
+
+    if (outputs.length === 0) {
+        return (
+            <Box>
+                <Text color="warning" fontSize="sm">
+                    No outputs generated
+                </Text>
+            </Box>
+        );
+    }
 
     return (
         <Box>
-            {(task?.config?._outputs || []).map((output) => {
-                const taskData = getTaskDataForOutput(output, task?._id, playgroundTaskData);
-                if (!taskData) return <Fragment key={output.id}></Fragment>;
-
+            {outputs.map((taskData) => {
                 return (
-                    <Card key={output.id} p="0" m="1px" mb="2">
+                    <Card key={taskData.taskOutput.id} p="0" m="1px" mb="2">
                         <CardBody py="1" px="4">
                             <AutocompleteSelectPlaygroundDatasetDisplay taskData={taskData} />
                         </CardBody>

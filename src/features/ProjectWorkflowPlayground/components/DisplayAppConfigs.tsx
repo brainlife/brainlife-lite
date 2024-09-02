@@ -41,7 +41,7 @@ function DisplayAppConfigs({
         <Code fontSize="xs" w="100%" p="2" maxH="130px" overflowY="auto" pb="0">
             {displayConfigsList.length === 0 && (
                 <Text fontSize="xs" color="warning">
-                    No advanced configurations
+                    No configurations
                 </Text>
             )}
             {displayConfigsList.map(({ configKey, value, appInputConfigs }, index) => {

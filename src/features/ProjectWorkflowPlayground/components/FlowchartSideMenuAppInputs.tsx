@@ -1,7 +1,7 @@
 import { IApp } from '@/models/App.model';
 import { ITask, ITaskInput } from '@/models/Instance.model';
 import { datatypesAreEqual } from '@/utils/Datatype.helpers';
-import { Box, Card, CardBody } from '@chakra-ui/react';
+import { Box, Card, CardBody, Text } from '@chakra-ui/react';
 import { ITaskData } from '../ProjectWorkflow.types';
 import { useGetPlaygroundTaskData } from '../store/Playground.store';
 import AutocompleteSelectPlaygroundDatasetDisplay from './AutocompleteSelectPlaygroundDatasetDisplay';
@@ -33,12 +33,23 @@ const getTaskDataForInput = (
 // TODO: having issues figuring out how to show all of the different data types. This is due to the fact that sometimes the datatype taskId comes from the task that produced the data,
 // and sometimes it comes from validators...need to figure out how to make this behavior consistent
 
-function FlowchartSideMenuAppInputs({ task, app }: { task: ITask; app: IApp }) {
+function FlowchartSideMenuAppInputs({ task }: { task: ITask; app: IApp }) {
     const playgroundTaskData = useGetPlaygroundTaskData();
+    const inputs = task.config?._inputs || [];
+
+    if (inputs.length === 0) {
+        return (
+            <Box>
+                <Text color="warning" fontSize="sm">
+                    No inputs
+                </Text>
+            </Box>
+        );
+    }
 
     return (
         <Box>
-            {(task.config?._inputs || []).map((input) => {
+            {inputs.map((input) => {
                 const taskData = getTaskDataForInput(input, playgroundTaskData);
                 if (!taskData) return <Fragment key={input.id}></Fragment>;
 

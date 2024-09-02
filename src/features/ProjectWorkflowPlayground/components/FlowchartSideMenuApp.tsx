@@ -12,6 +12,7 @@ import {
     Box,
     Card,
     Heading,
+    Icon,
     IconButton,
     Skeleton,
     Tab,
@@ -22,22 +23,25 @@ import {
 import { useState } from 'react';
 import { Node } from 'reactflow';
 import { INodeAppData } from '../ProjectWorkflow.types';
+import { useGetStoreTaskById } from '../store/Playground.store';
 import DisplayAppConfigs from './DisplayAppConfigs';
-import FlowchartSideMenuAppOutputs from './FlowchartSideMenuAppOutputs';
-import FlowchartSideMenuAppInputs from './FlowchartSideMenuAppInputs';
-import TaskStatus from './TaskStatus';
 import './FlowchartSideMenuApp.styles.css';
+import FlowchartSideMenuAppInputs from './FlowchartSideMenuAppInputs';
+import FlowchartSideMenuAppOutputs from './FlowchartSideMenuAppOutputs';
+import TaskStatus from './TaskStatus';
+import { File } from 'lucide-react';
+import FlowchartSideMenuAppFiles from './FlowchartSideMenuAppFiles';
 
 function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<INodeAppData>; onClose: () => void }) {
     const { data: app, isLoading, isError } = useGetAppById(selectedNode.data.appId);
     const [tabIndex, setTabIndex] = useState(0);
-    const task = selectedNode.data.task;
+    const task = useGetStoreTaskById(selectedNode.data.taskId);
 
     if (isLoading) {
         return <Skeleton w="100%" h="calc(100vh - 30px)" />;
     }
 
-    if (isError) {
+    if (isError || !task) {
         return (
             <Text fontSize="sm" color="red.200">
                 There was an error. Please refresh the page.
@@ -59,10 +63,8 @@ function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<IN
                 <Box width="100%">
                     <Heading size="sm" mb="1" color="white" whiteSpace="break-spaces">
                         {app?.name || ''}
-                        {selectedNode?.data?.task?.service && <Badge ml="2">{selectedNode.data.task.service}</Badge>}
-                        {selectedNode?.data?.task?.service_branch && (
-                            <Badge ml="2">{selectedNode.data.task.service_branch}</Badge>
-                        )}
+                        {task?.service && <Badge ml="2">{task.service}</Badge>}
+                        {task?.service_branch && <Badge ml="2">{task.service_branch}</Badge>}
                     </Heading>
                     <ExpandableText
                         noOfLines={1}
@@ -77,6 +79,7 @@ function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<IN
             <Box mt="2">
                 <TaskStatus
                     size="md"
+                    showDetails={true}
                     boxProps={{ padding: '0.5rem' }}
                     textProps={{ wordBreak: 'break-all', whiteSpace: 'wrap' }}
                     task={task}
@@ -85,44 +88,75 @@ function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<IN
             </Box>
             <Box bgColor="white" borderRadius="md" p="4" flexGrow="1" mt="2">
                 <Card variant="outline" my="0" mb="2" borderTop="0px" borderBottom="0px">
-                    <Accordion allowMultiple>
-                        <AccordionItem>
-                            <AccordionButton py="1">
-                                <Heading fontWeight="bold" fontSize="0.8rem" textTransform="uppercase">
-                                    App Configs
-                                </Heading>
-                                <AccordionIcon marginLeft="auto" />
-                            </AccordionButton>
-                            <AccordionPanel p="0" px="2" bgColor="gray.100">
-                                <DisplayAppConfigs
-                                    showAdvanced={false}
-                                    taskConfig={task.config}
-                                    appConfig={app?.config}
-                                />
-                            </AccordionPanel>
-                        </AccordionItem>
-                        <AccordionItem>
-                            <AccordionButton py="1">
-                                <Heading fontWeight="bold" fontSize="0.8rem" textTransform="uppercase">
-                                    Advanced App Configs
-                                </Heading>
-                                <AccordionIcon marginLeft="auto" />
-                            </AccordionButton>
-                            <AccordionPanel p="0" px="2" bgColor="gray.100">
-                                <DisplayAppConfigs
-                                    showAdvanced={true}
-                                    taskConfig={task.config}
-                                    appConfig={app?.config}
-                                />
-                            </AccordionPanel>
-                        </AccordionItem>
-                    </Accordion>
+                    <Box display="block">
+                        <Accordion allowMultiple>
+                            <AccordionItem>
+                                <h2>
+                                    <AccordionButton py="1">
+                                        <Heading fontWeight="bold" fontSize="0.8rem" textTransform="uppercase">
+                                            App Configs
+                                        </Heading>
+                                        <AccordionIcon marginLeft="auto" />
+                                    </AccordionButton>
+                                </h2>
+                                <AccordionPanel p="0" px="2" bgColor="gray.100">
+                                    <DisplayAppConfigs
+                                        showAdvanced={false}
+                                        taskConfig={task.config}
+                                        appConfig={app?.config}
+                                    />
+                                </AccordionPanel>
+                            </AccordionItem>
+                            <AccordionItem>
+                                <AccordionButton py="1">
+                                    <Heading fontWeight="bold" fontSize="0.8rem" textTransform="uppercase">
+                                        Advanced App Configs
+                                    </Heading>
+                                    <AccordionIcon marginLeft="auto" />
+                                </AccordionButton>
+                                <AccordionPanel p="0" px="2" bgColor="gray.100">
+                                    <DisplayAppConfigs
+                                        showAdvanced={true}
+                                        taskConfig={task.config}
+                                        appConfig={app?.config}
+                                    />
+                                </AccordionPanel>
+                            </AccordionItem>
+                        </Accordion>
+                    </Box>
+                </Card>
+                <Card variant="outline" my="0" mb="2" borderTop="0px" borderBottom="0px">
+                    <Box display="block">
+                        <Accordion allowMultiple>
+                            <AccordionItem>
+                                <h2>
+                                    <AccordionButton py="1">
+                                        <Icon mr="2">
+                                            <File />
+                                        </Icon>
+                                        <Box display="flex" flexDirection="column" alignItems="flex-start">
+                                            <Heading fontWeight="bold" fontSize="0.8rem" textTransform="uppercase">
+                                                Files / Logs
+                                            </Heading>
+                                            <Text fontSize="xs">
+                                                view or download the output files generated by this app
+                                            </Text>
+                                        </Box>
+                                        <AccordionIcon marginLeft="auto" />
+                                    </AccordionButton>
+                                </h2>
+                                <AccordionPanel p="0" px="2" bgColor="gray.100">
+                                    <FlowchartSideMenuAppFiles task={task} />
+                                </AccordionPanel>
+                            </AccordionItem>
+                        </Accordion>
+                    </Box>
                 </Card>
                 <Tabs
                     index={tabIndex}
                     onChange={setTabIndex}
                     colorScheme="primary"
-                    variant="enclosed"
+                    variant="solid-rounded"
                     isFitted
                     size="sm"
                     my="4"

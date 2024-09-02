@@ -2,25 +2,25 @@ import FlowchartAppNode from '@/features/ProjectWorkflowPlayground/components/Fl
 import FlowchartCallbacks from '@/features/ProjectWorkflowPlayground/components/FlowchartCallbacks';
 import FlowchartDatatypeNode from '@/features/ProjectWorkflowPlayground/components/FlowchartDatatypeNode';
 import FlowChartSideMenu from '@/features/ProjectWorkflowPlayground/components/FlowchartSideMenu';
-import { IInstanceAndTasks } from '@/features/ProjectWorkflowPlayground/hooks/useGetInstanceAndTasksFromId';
 import { DATATYPE_NODE_WIDTH, FlowchartNodeType } from '@/features/ProjectWorkflowPlayground/ProjectWorkflow.types';
-import useWebSocket, { IWebSocketMessage } from '@/hooks/useWebSocket';
 import { IProjectPipelinePlayground } from '@/models/Pipeline.model';
 import { Box, Heading, Text } from '@chakra-ui/react';
 import * as dagre from '@dagrejs/dagre';
 import '@features/ProjectWorkflowPlayground/components/Flowchart.styles.css';
-import { MutableRefObject, useCallback, useEffect, useMemo } from 'react';
-import { useParams } from 'react-router-dom';
-import ReactFlow, {
-    Background,
-    BackgroundVariant,
-    MiniMap,
-    useEdgesState,
-    useNodesState,
-    useReactFlow,
-} from 'reactflow';
+import { useCallback, useEffect, useRef } from 'react';
+import ReactFlow, { Background, BackgroundVariant, MiniMap, useReactFlow } from 'reactflow';
 import 'reactflow/dist/style.css';
-import { useSetInstanceTasksObj } from '../store/Playground.store';
+import useTasksWebsocket from '../hooks/useTasksWebsocket';
+import useWarehouseWebsocket from '../hooks/useWarehouseWebsocket';
+import {
+    useGetFlowchartEdges,
+    useGetFlowchartNodes,
+    useGetInstanceTasksObj,
+    useOnEdgesChange,
+    useOnNodesChange,
+    useSetFlowchartEdges,
+    useSetFlowchartNodes,
+} from '../store/Playground.store';
 import { constructAppNodesFromPipeline, getLayoutedElements } from './Flowchart.helpers';
 
 const nodeTypes = {
@@ -28,140 +28,37 @@ const nodeTypes = {
     [FlowchartNodeType.DatatypeNode]: FlowchartDatatypeNode,
 };
 
-function Flowchart({
-    playground,
-    instanceTasksObj,
-}: {
-    playground: IProjectPipelinePlayground;
-    instanceTasksObj: IInstanceAndTasks | undefined | null;
-}) {
-    const { projectId } = useParams<{ projectId: string }>();
+function Flowchart({ playground }: { playground: IProjectPipelinePlayground }) {
+    const isInitialized = useRef(false);
     const reactFlowInstance = useReactFlow();
-    const setInstanceTasksObj = useSetInstanceTasksObj();
-    const [nodes, setNodes, onNodesChange] = useNodesState([]);
-    const [edges, setEdges, onEdgesChange] = useEdgesState([]);
+    const instanceTasksObj = useGetInstanceTasksObj();
 
-    useMemo(() => {
-        if (!instanceTasksObj || !playground) return { nodes: null, edges: null };
+    const setFlowchartNodes = useSetFlowchartNodes();
+    const setFlowchartEdges = useSetFlowchartEdges();
+    const onEdgesChange = useOnEdgesChange();
+    const onNodesChange = useOnNodesChange();
+    const nodes = useGetFlowchartNodes();
+    const edges = useGetFlowchartEdges();
 
+    useEffect(() => {
+        if (!instanceTasksObj?.instance?._id || !playground?._id || isInitialized.current) return;
         const dagreGraph = new dagre.graphlib.Graph({ compound: true });
         dagreGraph.setDefaultEdgeLabel(() => ({}));
         dagreGraph.setGraph({ rankdir: 'LR', ranksep: DATATYPE_NODE_WIDTH * 3, align: 'DR' });
 
         const { nodes, edges } = constructAppNodesFromPipeline(dagreGraph, playground, instanceTasksObj, 'default');
         const { layoutedNodes, layoutedEdges } = getLayoutedElements(dagreGraph, nodes, edges);
-        setNodes(layoutedNodes || []);
-        setEdges(layoutedEdges || []);
-    }, [playground, setEdges, setNodes, instanceTasksObj]);
+        setFlowchartNodes(layoutedNodes || []);
+        setFlowchartEdges(layoutedEdges || []);
+        isInitialized.current = true;
+    }, [instanceTasksObj, playground, setFlowchartEdges, setFlowchartNodes]);
 
     useEffect(() => {
         reactFlowInstance.fitView();
     }, [reactFlowInstance]);
 
-    const handleOnOpen = useCallback(
-        (e: Event, wsRef: MutableRefObject<{ ws: WebSocket | undefined }>) => {
-            if (!instanceTasksObj?.instance._id) return;
-
-            wsRef.current.ws?.send(
-                JSON.stringify({
-                    bind: {
-                        ex: 'wf.task',
-                        key: `${instanceTasksObj.instance._id}.#`,
-                    },
-                })
-            );
-
-            wsRef.current.ws?.send(
-                JSON.stringify({
-                    bind: {
-                        ex: 'warehouse',
-                        key: `dataset.*.*.${projectId}.#`,
-                    },
-                })
-            );
-        },
-        [projectId, instanceTasksObj?.instance._id]
-    );
-
-    const handleOnMessage = useCallback(
-        (e: IWebSocketMessage) => {
-            if (!instanceTasksObj?.tasks) return;
-            if (e.dinfo.exchange === 'wf.task') {
-                console.log({ e });
-                const websocketTask = e.msg;
-                if (websocketTask.service?.startsWith('brainlife/validator-')) {
-                    const foundTaskIndex = instanceTasksObj.tasks.findIndex((task) => task._id === websocketTask._id);
-                    if (foundTaskIndex < 0) {
-                        setInstanceTasksObj({
-                            ...instanceTasksObj,
-                            tasks: [...instanceTasksObj.tasks, websocketTask],
-                        });
-                        return;
-                    }
-
-                    const foundTask = instanceTasksObj.tasks[foundTaskIndex];
-                    if (websocketTask.status !== foundTask.status && websocketTask.status === 'finished') {
-                        // load products
-                    }
-
-                    const updatedTasks = [...instanceTasksObj.tasks];
-                    delete websocketTask.config;
-                    updatedTasks[foundTaskIndex] = {
-                        ...updatedTasks[foundTaskIndex],
-                        ...websocketTask,
-                    };
-                    setInstanceTasksObj({
-                        ...instanceTasksObj,
-                        tasks: updatedTasks,
-                    });
-                } else if (websocketTask.service === 'brainlife/app-archive-secondary') {
-                    // set secondary task
-                } else if (websocketTask.config?._tid) {
-                    const foundTaskIndex = instanceTasksObj.tasks.findIndex((task) => task._id === websocketTask._id);
-                    if (foundTaskIndex < 0) {
-                        setInstanceTasksObj({
-                            ...instanceTasksObj,
-                            tasks: [...instanceTasksObj.tasks, websocketTask],
-                        });
-                        // load products
-                        return;
-                    }
-                    const foundTask = instanceTasksObj.tasks[foundTaskIndex];
-                    if (websocketTask.status !== foundTask.status) {
-                        // notify
-                    }
-                    const updatedTasks = [...instanceTasksObj.tasks];
-                    delete websocketTask.config;
-                    updatedTasks[foundTaskIndex] = {
-                        ...updatedTasks[foundTaskIndex],
-                        ...websocketTask,
-                    };
-                    setInstanceTasksObj({
-                        ...instanceTasksObj,
-                        tasks: updatedTasks,
-                    });
-                }
-            } else if (e.dinfo.exchange === 'warehouse') {
-                console.log({ e });
-            }
-        },
-        [instanceTasksObj, setInstanceTasksObj]
-    );
-
-    const handleOnClose = useCallback((e?: CloseEvent) => {
-        console.log('ONECLOSE', e);
-    }, []);
-
-    const handleOnError = useCallback((e: Event) => {
-        console.log('ONERROR', e);
-    }, []);
-
-    useWebSocket({
-        onMessage: handleOnMessage,
-        onClose: handleOnClose,
-        onError: handleOnError,
-        onOpen: handleOnOpen,
-    });
+    useWarehouseWebsocket();
+    useTasksWebsocket();
 
     const handleZoom = useCallback(() => {}, []);
 
@@ -188,6 +85,7 @@ function Flowchart({
                 nodeTypes={nodeTypes}
                 nodes={nodes}
                 edges={edges}
+                onError={() => {}}
             >
                 <FlowchartCallbacks onZoom={handleZoom} />
                 <Box>

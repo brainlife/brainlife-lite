@@ -4,6 +4,7 @@ import { useParams } from 'react-router-dom';
 import Citation from '@components/Citation';
 import useGetProjectById from '@hooks/useGetProjectById';
 import CopyButtonCitation from '@/components/CopyButton/CopyButtonCitation';
+import { IApp } from '@/models/App.model';
 
 function ProjectOverviewAccordionItemCitationsApps() {
     const { projectId } = useParams<{ projectId: string }>();
@@ -29,21 +30,30 @@ function ProjectOverviewAccordionItemCitationsApps() {
                 </Heading>
             </Box>
             <Box maxH="300px" overflowY="auto">
-                {appsUsedToGenerateData.map(({ app }) => (
-                    <Box key={app._id} display="flex" my={3} alignItems="center" justifyContent="space-between">
-                        <Avatar mr="4" size="sm" src={app.avatar} />
-                        <Box flexGrow={1}>
-                            <Heading size="sm" color="secondary">
-                                {app?.name || ''}
-                            </Heading>
-                            <Citation doi={app?.doi} />
+                {appsUsedToGenerateData.map(({ app }) => {
+                    const typedApp = app as IApp;
+                    return (
+                        <Box
+                            key={typedApp._id}
+                            display="flex"
+                            my={3}
+                            alignItems="center"
+                            justifyContent="space-between"
+                        >
+                            <Avatar mr="4" size="sm" src={typedApp.avatar} />
+                            <Box flexGrow={1}>
+                                <Heading size="sm" color="secondary">
+                                    {typedApp?.name || ''}
+                                </Heading>
+                                <Citation doi={typedApp?.doi} />
+                            </Box>
+                            {/* this width is needed to stop overflow */}
+                            <Box mx="4">
+                                <CopyButtonCitation doi={typedApp?.doi} />
+                            </Box>
                         </Box>
-                        {/* this width is needed to stop overflow */}
-                        <Box mx="4">
-                            <CopyButtonCitation doi={app?.doi} />
-                        </Box>
-                    </Box>
-                ))}
+                    );
+                })}
             </Box>
         </Box>
     );

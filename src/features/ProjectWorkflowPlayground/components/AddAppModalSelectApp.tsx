@@ -16,9 +16,9 @@ import {
 } from '@chakra-ui/react';
 import React, { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { useNodes } from 'reactflow';
-import { ENodeType, INodeData, INodeDatatypeData } from '../ProjectWorkflow.types';
 import { datatypeTagsMatch } from '../ProjectWorkflow.helpers';
+import { ENodeType, INodeDatatypeData } from '../ProjectWorkflow.types';
+import { useGetFlowchartNodes, useGetInstanceTasksObj } from '../store/Playground.store';
 
 const inputCompatibleWithPlaygroundDatatypes = (
     playgroundDatatypesToDatatypeTagsMap: Map<string, string[]>,
@@ -48,7 +48,8 @@ function AddAppModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void
     const { data: dataset, isLoading: getDatasetIsLoading } = useGetDatasetForProject(project?._id, undefined);
     const { data: apps, isLoading: getAppsIsLoading } = useGetApps();
     const { mutateAsync, isPending } = useGetAppByIdAsync();
-    const nodes = useNodes<INodeData>();
+    const nodes = useGetFlowchartNodes();
+    const instanceTaskObj = useGetInstanceTasksObj();
 
     const projectHasData = dataset?.datasets && dataset?.datasets.length > 0;
     const pipelineHasData = useMemo(() => {
@@ -69,9 +70,16 @@ function AddAppModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void
         const playgroundDatatypesToDatatypeTagsMap = new Map<string, string[]>();
         nodes.forEach((node) => {
             if (node.data.nodeType !== ENodeType.DATATYPE) return;
+            const nodeData = node.data as INodeDatatypeData;
+            const taskForThisNode = instanceTaskObj.tasks.find((task) => task._id === nodeData.taskId);
+            if (!taskForThisNode) return;
+            const outputForThisTask = (taskForThisNode.config?._outputs || []).find(
+                (output) => output.id === nodeData.outputId
+            );
+            if (!outputForThisTask) return;
             playgroundDatatypesToDatatypeTagsMap.set(
-                (node.data as INodeDatatypeData).taskDatasetOutput.datatype as string,
-                (node.data as INodeDatatypeData).taskDatasetOutput.datatype_tags || []
+                outputForThisTask.datatype as string,
+                outputForThisTask.datatype_tags || []
             );
         });
         for (const app of apps) {

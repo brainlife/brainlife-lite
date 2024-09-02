@@ -6,9 +6,10 @@ import {
     INodeAppData,
 } from '@/features/ProjectWorkflowPlayground/ProjectWorkflow.types';
 import useGetAppById from '@/hooks/useGetAppById';
-import { Alert, AlertIcon, Box, Heading, Skeleton, Text } from '@chakra-ui/react';
+import { Box, Heading, Skeleton, Text } from '@chakra-ui/react';
 import { useEffect } from 'react';
 import { Handle, NodeProps, Position, useUpdateNodeInternals } from 'reactflow';
+import { useGetStoreTaskById } from '../store/Playground.store';
 import { getHeight, getWidth } from './Flowchart.helpers';
 import './FlowchartNode.styles.css';
 import TaskStatus from './TaskStatus';
@@ -18,6 +19,7 @@ const HEIGHT = getHeight(FlowchartNodeType.AppNode);
 
 function FlowchartAppNode({ data, id }: NodeProps<INodeAppData>) {
     const { data: app, isLoading, isError } = useGetAppById(data.appId);
+    const task = useGetStoreTaskById(data.taskId);
     const updateNodeInternals = useUpdateNodeInternals();
 
     // const showZoomedOutView = useStore((s) => s.transform[2] < ZOOM_THRESHOLD);
@@ -34,7 +36,7 @@ function FlowchartAppNode({ data, id }: NodeProps<INodeAppData>) {
         );
     }
 
-    if (data === null || isError) {
+    if (data === null || !task || isError) {
         return (
             <Box width={`${WIDTH}px`} height={`${HEIGHT}px`} className="app-node-container">
                 <Text>App not found</Text>
@@ -148,10 +150,12 @@ function FlowchartAppNode({ data, id }: NodeProps<INodeAppData>) {
                     <Box h="30%"></Box>
                     <Box h="70%">
                         <TaskStatus
-                            task={data.task}
-                            size="xxs"
+                            task={task}
+                            size="xs"
+                            showDetails={false}
                             boxProps={{
                                 h: '100%',
+                                px: '2',
                                 borderTopRadius: 0,
                             }}
                             textProps={{

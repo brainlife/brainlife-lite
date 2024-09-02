@@ -56,19 +56,13 @@ function ProjectAnalyses() {
         console.log('ONERROR', e);
     }, []);
 
-    const handleOpen = useCallback(
-        (e: Event, wsRef: MutableRefObject<{ ws: WebSocket | undefined }>) => {
-            if (!instance?._id) return;
-            wsRef.current.ws?.send(
-                JSON.stringify({
-                    bind: { ex: `wf.task`, key: `${instance?._id}.#` },
-                })
-            );
-        },
-        [instance?._id]
-    );
+    const handleOpen = useCallback((e: Event) => {
+        console.log('ONOPEN', e);
+    }, []);
 
     useWebSocket({
+        bindEx: `wf.task`,
+        bindkKey: `${instance?._id}.#`,
         onMessage: handleMessage,
         onOpen: handleOpen,
         onClose: handleClose,

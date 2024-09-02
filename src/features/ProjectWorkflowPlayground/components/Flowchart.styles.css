@@ -2,14 +2,14 @@
     .react-flow__node-AppNode.selected {
         & .app-node-container {
             outline: 6px solid;
-            outline-color: var(--chakra-colors-gray-600);
+            outline-color: var(--chakra-colors-gray-300);
         }
     }
 
     .react-flow__node-DatatypeNode.selected {
         & .datatype-node-container {
             outline: 4px solid;
-            outline-color: var(--chakra-colors-gray-600);
+            outline-color: var(--chakra-colors-gray-300);
         }
     }
 }

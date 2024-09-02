@@ -10,10 +10,12 @@ import {
     INodeDatatypeData,
 } from '../ProjectWorkflow.types';
 import './FlowchartNode.styles.css';
+import { useGetStoreTaskOutputById } from '../store/Playground.store';
 
-function FlowchartDatatype(props: NodeProps<INodeDatatypeData>) {
-    const { data: datatype, isLoading, isError } = useGetDataTypeById(props.data.taskDatasetOutput.datatype);
-    const datatypeTags = props.data.taskDatasetOutput.datatype_tags || [];
+function FlowchartDatatype({ data }: NodeProps<INodeDatatypeData>) {
+    const taskOutput = useGetStoreTaskOutputById(data.taskId, data.outputId);
+    const { data: datatype, isLoading, isError } = useGetDataTypeById(taskOutput?.datatype);
+    const datatypeTags = taskOutput?.datatype_tags || [];
 
     // const showZoomedOutView = useStore((s) => s.transform[2] < ZOOM_THRESHOLD);
 

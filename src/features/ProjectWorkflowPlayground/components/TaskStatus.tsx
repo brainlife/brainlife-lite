@@ -1,8 +1,30 @@
+import useGetAppById from '@/hooks/useGetAppById';
+import { IApp } from '@/models/App.model';
 import { ETaskStatus, ITask } from '@/models/Instance.model';
 import { QuestionIcon } from '@chakra-ui/icons';
-import { Box, BoxProps, Heading, Icon, IconButton, Spinner, Text, TextProps } from '@chakra-ui/react';
+import {
+    Box,
+    BoxProps,
+    Heading,
+    Icon,
+    IconButton,
+    Progress,
+    Skeleton,
+    Spinner,
+    Text,
+    TextProps,
+} from '@chakra-ui/react';
 import { AlertCircle, CheckCircle, Hourglass, PauseCircle, RotateCw, TrashIcon } from 'lucide-react';
 import { useMemo } from 'react';
+
+const calculateRemain = (task: ITask, app?: IApp) => {
+    const runtimeMean = app?.stats?.runtime_mean || 1;
+    const runtimeSTD = app?.stats?.runtime_std || 1;
+    const runtime = new Date().getTime() - new Date(task.start_date || '').getTime();
+    const newRemain = runtime / (runtimeMean + runtimeSTD / 3);
+    const roundedRemain = Math.round(newRemain * 100);
+    return roundedRemain < 0 ? 0 : roundedRemain;
+};
 
 function TaskStatus({
     task,
@@ -10,19 +32,22 @@ function TaskStatus({
     boxProps = {},
     textProps = {},
     showActions = false,
+    showDetails = false,
 }: {
     task: ITask;
-    size?: 'xxs' | 'sm' | 'md' | 'lg';
+    size?: 'xs' | 'sm' | 'md' | 'lg';
+    showDetails?: boolean;
     showActions?: boolean;
     boxProps?: BoxProps;
     textProps?: TextProps;
 }) {
+    const { data, isLoading, isError } = useGetAppById(task.config?._app as string);
     const { status_msg = '', status } = task;
 
     const { fontSize, iconSize, padding } = useMemo(() => {
         switch (size) {
-            case 'xxs':
-                return { fontSize: '4px', iconSize: '10px', padding: '4px' };
+            case 'xs':
+                return { fontSize: '6px', iconSize: '10px', padding: '4px' };
             case 'sm':
                 return { fontSize: 'xs', iconSize: '14px', padding: 'xs' };
             case 'md':
@@ -93,6 +118,25 @@ function TaskStatus({
         }
     }, [iconSize, status]);
 
+    if (isLoading) {
+        return (
+            <Box>
+                <Skeleton h="60px" />
+            </Box>
+        );
+    }
+
+    if (data === null || isError) {
+        return (
+            <Text color="error" fontSize="xs">
+                There was an error
+            </Text>
+        );
+    }
+
+    // as we received updates via websockets, that will force a rerender which will repaint the screen with an updated status
+    const remain = calculateRemain(task, data);
+
     return (
         <Box
             display="flex"
@@ -104,15 +148,22 @@ function TaskStatus({
             padding={padding}
             {...boxProps}
         >
-            <Box display="flex" alignItems="center">
+            <Box display="flex" alignItems="center" w="100%">
                 <Box mr="8px">{icon}</Box>
-                <Box display="flex" flexDirection="column">
+                <Box display="flex" flexDirection="column" w="100%">
                     <Heading textTransform="uppercase" fontSize={fontSize}>
                         {status || ''}
                     </Heading>
-                    <Text fontSize={fontSize} {...textProps}>
-                        {status_msg.trim()}
-                    </Text>
+                    {showDetails && task.status === ETaskStatus.RUNNING && (
+                        <Box mt="1">
+                            <Progress size={size} value={remain} w="100%" />
+                        </Box>
+                    )}
+                    {showDetails && (
+                        <Text mt="1" fontSize={fontSize} {...textProps}>
+                            {status_msg.trim()}
+                        </Text>
+                    )}
                 </Box>
             </Box>
             <Box display="flex">

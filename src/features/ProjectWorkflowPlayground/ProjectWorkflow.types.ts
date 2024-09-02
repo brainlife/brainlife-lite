@@ -28,14 +28,17 @@ export interface INodeData {
     nodeType: ENodeType;
     id: string;
     ignoreLayout?: boolean;
-    task: ITask;
 }
+
 export type INodeAppData = INodeData & {
     appId: string;
+    taskId: string;
 };
 
 export type INodeDatatypeData = INodeData & {
-    taskDatasetOutput: ITaskOutput;
+    taskId: string;
+    datasetId: string;
+    outputId: string;
 };
 
 export interface IEdgeData {
