@@ -1,0 +1,51 @@
+import useGetTaskFilesByTaskId from '@/hooks/useGetTaskFilesByTaskId';
+import { Box, Skeleton, Table, TableContainer, Tbody, Text } from '@chakra-ui/react';
+import { Fragment } from 'react';
+import TaskDirectory from './TaskDirectory';
+import TaskFile from './TaskFile';
+
+function DisplayTaskFiles({ taskId }: { taskId?: string }) {
+    const { data, isLoading, isError } = useGetTaskFilesByTaskId(taskId, '');
+
+    if (isLoading) {
+        return <Skeleton h="20px" w="100%" />;
+    }
+
+    if (isError) {
+        return <Text size="xs">There was an error</Text>;
+    }
+
+    return (
+        <Box>
+            <TableContainer>
+                <Table size="sm" variant="unstyled">
+                    <Tbody>
+                        {(data || []).map((file, index) => {
+                            return (
+                                <Fragment key={file.filename || index}>
+                                    {file.directory ? (
+                                        <TaskDirectory
+                                            taskId={taskId || ''}
+                                            depth={0}
+                                            path={file.filename || ''}
+                                            file={file}
+                                        />
+                                    ) : (
+                                        <TaskFile
+                                            taskId={taskId || ''}
+                                            path={file.filename || ''}
+                                            file={file}
+                                            depth={0}
+                                        />
+                                    )}
+                                </Fragment>
+                            );
+                        })}
+                    </Tbody>
+                </Table>
+            </TableContainer>
+        </Box>
+    );
+}
+
+export default DisplayTaskFiles;
