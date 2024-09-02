@@ -46,13 +46,18 @@ function DisplayAppConfigs({
             )}
             {displayConfigsList.map(({ configKey, value, appInputConfigs }, index) => {
                 const defaultDifferentFromValue = appInputConfigs?.default !== value;
+                const defaultVal = appInputConfigs?.default?.toString() ? appInputConfigs.default.toString() : '';
 
                 return (
                     <Box key={index} w="100%" display="flex" justifyContent="space-between">
                         <Box w="32%">{configKey}</Box>
-                        <Box w="32%">{value.toString()}</Box>
+                        <Box w="32%">{value.toString() || <Text color="warning">empty</Text>}</Box>
                         <Box w="32%">
-                            {defaultDifferentFromValue ? `(default: ${appInputConfigs?.default?.toString()})` : ''}
+                            {defaultDifferentFromValue && (
+                                <Text display="inline">
+                                    (default: <span style={{ color: defaultVal ? '' : 'warning' }}>{defaultVal}</span>)
+                                </Text>
+                            )}
                         </Box>
                     </Box>
                 );

@@ -12,37 +12,16 @@ import {
     Tabs,
 } from '@chakra-ui/react';
 import { useCallback, useState } from 'react';
-import { IAddAppModalConfigureInput, IAddAppModalConfigureOutput } from './AddAppModal.types';
 import AddAppModalConfigureApp from './AddAppModalConfigureApp';
 import AddAppModalSelectApp from './AddAppModalSelectApp';
 
 function AddAppModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
     const [appModalState, setAppModalState] = useState<'SELECT' | 'CONFIGURE'>('SELECT');
     const [selectedApp, setSelectedApp] = useState<IApp>();
-    const [config, setConfig] = useState<{
-        inputsConfig: IAddAppModalConfigureInput[];
-        outputsConfig: IAddAppModalConfigureOutput[];
-    }>({
-        inputsConfig: [],
-        outputsConfig: [],
-    });
-
-    const handleMoveFromConfig = (arg: {
-        inputsConfig: IAddAppModalConfigureInput[];
-        outputsConfig: IAddAppModalConfigureOutput[];
-    }) => {
-        setConfig((prev) => ({
-            ...prev,
-            ...arg,
-        }));
-    };
 
     const handleClose = useCallback(() => {
-        setConfig({
-            inputsConfig: [],
-            outputsConfig: [],
-        });
         setAppModalState('SELECT');
+        setSelectedApp(undefined);
         onClose();
     }, [onClose]);
 
@@ -85,7 +64,11 @@ function AddAppModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
                 {appModalState === 'SELECT' ? (
                     <AddAppModalSelectApp onNext={handleMoveFromSelect} onClose={handleClose} />
                 ) : (
-                    <AddAppModalConfigureApp selectedApp={selectedApp as IApp} onBack={handleBackToSelectPhase} />
+                    <AddAppModalConfigureApp
+                        selectedApp={selectedApp as IApp}
+                        onBack={handleBackToSelectPhase}
+                        onClose={handleClose}
+                    />
                 )}
             </ModalContent>
         </Modal>

@@ -1,6 +1,6 @@
 import { AddIcon } from '@chakra-ui/icons';
 import { Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, Button, Heading, Skeleton, Text } from '@chakra-ui/react';
-import { useCallback, useState } from 'react';
+import { MutableRefObject, useCallback, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import useGetTasksByGroupId from '@hooks/useGetAnalysisTasksByInstanceId';
 import useGetAnalysisInstance from '@hooks/useGetAnalysisInstance';
@@ -22,26 +22,28 @@ function ProjectAnalyses() {
 
     const handleMessage = useCallback(
         (e: IWebSocketMessage) => {
-            if (!instance?._id) return;
-            const taskUpdate = e.msg;
-            const taskQueryData = queryClient.getQueryData(['task', taskUpdate._id]) as AxiosResponse<ITask>;
-            queryClient.setQueryData(['task', taskUpdate._id], { ...taskQueryData, data: taskUpdate });
+            if (e.dinfo.exchange === `wf.task` && e.msg.service === 'brainlife/ga-launcher') {
+                if (!instance?._id) return;
+                const taskUpdate = e.msg;
+                const taskQueryData = queryClient.getQueryData(['task', taskUpdate._id]) as AxiosResponse<ITask>;
+                queryClient.setQueryData(['task', taskUpdate._id], { ...taskQueryData, data: taskUpdate });
 
-            const tasksQueryData = queryClient.getQueryData(['tasks', instance._id]) as AxiosResponse<{
-                tasks: ITask[];
-            }>;
-            if (!tasksQueryData || !tasksQueryData.data) return;
+                const tasksQueryData = queryClient.getQueryData(['tasks', instance._id]) as AxiosResponse<{
+                    tasks: ITask[];
+                }>;
+                if (!tasksQueryData || !tasksQueryData.data) return;
 
-            const tasksUpdate = [...tasksQueryData.data.tasks];
-            const indexToUpdate = tasksUpdate.findIndex((task) => task._id === taskUpdate._id);
-            if (indexToUpdate < 0) return;
+                const tasksUpdate = [...tasksQueryData.data.tasks];
+                const indexToUpdate = tasksUpdate.findIndex((task) => task._id === taskUpdate._id);
+                if (indexToUpdate < 0) return;
 
-            tasksUpdate[indexToUpdate] = { ...taskUpdate };
+                tasksUpdate[indexToUpdate] = { ...taskUpdate };
 
-            queryClient.setQueryData(['tasks', instance._id], {
-                ...tasksQueryData,
-                data: { tasks: tasksUpdate },
-            });
+                queryClient.setQueryData(['tasks', instance._id], {
+                    ...tasksQueryData,
+                    data: { tasks: tasksUpdate },
+                });
+            }
         },
         [instance?._id, queryClient]
     );
@@ -54,12 +56,19 @@ function ProjectAnalyses() {
         console.log('ONERROR', e);
     }, []);
 
-    const handleOpen = useCallback((e: Event) => {
-        console.log('ONOPEN', e);
-    }, []);
+    const handleOpen = useCallback(
+        (e: Event, wsRef: MutableRefObject<{ ws: WebSocket | undefined }>) => {
+            if (!instance?._id) return;
+            wsRef.current.ws?.send(
+                JSON.stringify({
+                    bind: { ex: `wf.task`, key: `${instance?._id}.#` },
+                })
+            );
+        },
+        [instance?._id]
+    );
 
     useWebSocket({
-        instanceId: instance?._id,
         onMessage: handleMessage,
         onOpen: handleOpen,
         onClose: handleClose,

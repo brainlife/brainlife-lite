@@ -4,7 +4,15 @@ import { IApp, IDataType } from '@/models/App.model';
 import { Box, Heading, ModalBody, Text } from '@chakra-ui/react';
 import AddAppModalConfigureAppForm from './AddAppModalConfigureAppForm';
 
-function AddAppModalConfigureApp({ selectedApp, onBack }: { onBack: () => void; selectedApp: IApp }) {
+function AddAppModalConfigureApp({
+    selectedApp,
+    onBack,
+    onClose,
+}: {
+    onBack: () => void;
+    selectedApp: IApp;
+    onClose: () => void;
+}) {
     return (
         <>
             <ModalBody py="0" mb="0" mx="16">
@@ -63,7 +71,7 @@ function AddAppModalConfigureApp({ selectedApp, onBack }: { onBack: () => void; 
                         </Box>
                     </Box>
 
-                    <AddAppModalConfigureAppForm selectedApp={selectedApp} onBack={onBack} />
+                    <AddAppModalConfigureAppForm selectedApp={selectedApp} onBack={onBack} onClose={onClose} />
                 </Box>
             </ModalBody>
         </>

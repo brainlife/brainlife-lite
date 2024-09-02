@@ -1,5 +1,4 @@
 import { IDatatypeDisplay } from '@/components/Datatype';
-
 import TablePagination from '@/components/TablePagination';
 import { IApp, IBrainlifeLiteApp, IDataType } from '@/models/App.model';
 import {

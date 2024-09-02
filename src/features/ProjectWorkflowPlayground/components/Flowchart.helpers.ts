@@ -15,8 +15,9 @@ import {
 import { IProjectPipelinePlayground } from '@/models/Pipeline.model';
 import { generateDatatypeId } from '@/utils/Datatype.helpers';
 import * as dagre from '@dagrejs/dagre';
-import { IInstance, ITask, ITaskOutput } from '@models/Instance.model';
 import { Edge, Node, Position } from 'reactflow';
+import { IInstanceAndTasks } from '../hooks/useGetInstanceAndTasksFromId';
+import { ETaskStatus, ITask, ITaskOutput } from '@/models/Instance.model';
 
 export const getWidth = (type: FlowchartNodeType) => {
     switch (type) {
@@ -81,24 +82,24 @@ function constructAppNode(task: ITask, nodeIdsSet: Set<string>) {
         width: DATATYPE_NODE_WIDTH * 2 + DATATYPE_NODE_PADDING,
         height: getHeight(FlowchartNodeType.AppNode),
     };
-
     return node;
 }
 
 export function constructAppNodesFromPipeline(
     dagreGraph: dagre.graphlib.Graph,
     playground: IProjectPipelinePlayground,
-    { instance, tasks }: { instance: IInstance; tasks: ITask[] },
+    { instance, tasks }: IInstanceAndTasks,
     edgeType?: 'default' | 'smoothstep' | 'straight' | 'step'
 ) {
     const nodes: Node[] = [];
     const nodeIdsSet = new Set<string>();
 
     tasks.forEach((task) => {
-        if (task.status === 'removed') return;
+        if (task.status === ETaskStatus.REMOVED) return;
 
         // construct and add datatype nodes
         (task.config?._outputs || []).forEach((output) => {
+            if (task.status === ETaskStatus.FAILED) return;
             const outputNode = constructDatatypeNode(task, output, nodeIdsSet);
             if (!outputNode) return; // node already exists
 

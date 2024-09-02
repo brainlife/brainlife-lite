@@ -15,7 +15,6 @@ export function AppsTableInputsCell({ getValue }: CellContext<IBrainlifeLiteApp,
         <Box>
             {(inputs || []).map((input) => {
                 const datatype = input.datatype as IDataType;
-
                 return (
                     <Datatype
                         key={input._id}

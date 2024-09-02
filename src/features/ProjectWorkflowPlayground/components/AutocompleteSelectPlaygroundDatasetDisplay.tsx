@@ -1,9 +1,9 @@
 import Datatype from '@/components/Datatype';
 import useGetDataTypeById from '@/hooks/useGetDataTypeById';
 import { CloseIcon } from '@chakra-ui/icons';
-import { Badge, Box, Heading, Icon, IconButton, Skeleton, Text, Tooltip } from '@chakra-ui/react';
-import { CheckIcon, Database, XIcon } from 'lucide-react';
-import { useRef } from 'react';
+import { Badge, Box, Icon, IconButton, Skeleton, Text, Tooltip } from '@chakra-ui/react';
+import { ArrowRight, CheckIcon, Database, XIcon } from 'lucide-react';
+import { useMemo, useRef } from 'react';
 import { ITaskData } from '../ProjectWorkflow.types';
 
 function AutocompleteSelectPlaygroundDatasetDisplay({
@@ -14,7 +14,7 @@ function AutocompleteSelectPlaygroundDatasetDisplay({
     onDelete?: (taskData: ITaskData) => void;
 }) {
     const ref = useRef(null);
-    const { task, taskOutput, dataset } = taskData;
+    const { taskOutput, dataset, dtvTask } = taskData;
     const { data, isLoading } = useGetDataTypeById(taskOutput.datatype);
     const subject = taskOutput.meta?.subject;
     const session = taskOutput.meta?.session;
@@ -24,10 +24,10 @@ function AutocompleteSelectPlaygroundDatasetDisplay({
     }
 
     return (
-        <Box py="1" display="flex" justifyContent="space-between" alignItems="center">
+        <Box display="flex" justifyContent="space-between" alignItems="center" py="2">
             <Box>
                 <Box display="flex" alignItems="center">
-                    <Box ref={ref}>
+                    <Box ref={ref} display="flex">
                         {dataset ? (
                             <Tooltip
                                 label="This data is archived"
@@ -60,37 +60,39 @@ function AutocompleteSelectPlaygroundDatasetDisplay({
                             </Tooltip>
                         )}
                     </Box>
-                    {subject && <Text fontSize="sm">SUBJECT {subject}</Text>}
-                    {session && <Text fontSize="sm"> / SESSION {session}</Text>}
-                    <Box ml="1">
-                        <Datatype
-                            size="sm"
-                            name={data?.name || ''}
-                            supportsJupyterNotebook={data?.groupAnalysis || false}
-                            datatypeTags={data?.datatype_tags || []}
-                        />
-                    </Box>
-                </Box>
-                <Box display="flex" alignItems="center">
-                    {task.config?._tid && (
-                        <Heading mr="2" fontSize="xs">
-                            Task ID: {task.config?._tid}
-                        </Heading>
+                    {subject && (
+                        <Text fontSize="sm">
+                            SUBJECT <b>{subject}</b>
+                        </Text>
                     )}
-                    {task.name && (
-                        <Text color="muted" fontSize="xs">
-                            {task?.name || ''} {taskOutput.desc ? `- ${taskOutput.desc}` : ''}
+                    {session && (
+                        <Text fontSize="sm" ml="1">
+                            / SESSION <b>{session}</b>
                         </Text>
                     )}
                 </Box>
-                {(taskOutput.tags || []).map((tag) => (
-                    <Badge mr="1" mb="1" size="xs" key={tag} color="gray">
-                        {tag}
-                    </Badge>
-                ))}
+                <Box mb="2">
+                    <Datatype
+                        size="sm"
+                        name={data?.name || ''}
+                        supportsJupyterNotebook={data?.groupAnalysis || false}
+                        datatypeTags={taskData?.taskOutput?.datatype_tags || []}
+                    />
+                </Box>
+                <Box>
+                    {taskOutput && taskOutput.tags && taskOutput.tags.length > 0 && (
+                        <Box display="flex" flexWrap="wrap">
+                            {taskOutput.tags.map((tag) => (
+                                <Badge mr="1" mb="1" size="xs" key={tag} color="gray">
+                                    {tag}
+                                </Badge>
+                            ))}
+                        </Box>
+                    )}
+                </Box>
             </Box>
             {onDelete && (
-                <Box>
+                <Box ml="4">
                     <IconButton
                         onClick={() => onDelete(taskData)}
                         colorScheme="red"

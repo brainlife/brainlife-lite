@@ -11,6 +11,7 @@ import { useEffect } from 'react';
 import { Handle, NodeProps, Position, useUpdateNodeInternals } from 'reactflow';
 import { getHeight, getWidth } from './Flowchart.helpers';
 import './FlowchartNode.styles.css';
+import TaskStatus from './TaskStatus';
 
 const WIDTH = getWidth(FlowchartNodeType.AppNode);
 const HEIGHT = getHeight(FlowchartNodeType.AppNode);
@@ -84,7 +85,7 @@ function FlowchartAppNode({ data, id }: NodeProps<INodeAppData>) {
                             borderBottomRightRadius="md"
                             paddingX={`${DATATYPE_NODE_PADDING / 2}px`}
                         >
-                            <Box overflowY="auto" maxH="calc(100% - 2px)" className="nowheel">
+                            <Box overflowY="auto" maxH="calc(100% - 2px)" className="nowheel" py="1">
                                 {(app?.inputs || []).map((input, index) => {
                                     if (!input || !input.datatype || typeof input.datatype === 'string') return <></>;
                                     const datatype = input.datatype;
@@ -94,6 +95,7 @@ function FlowchartAppNode({ data, id }: NodeProps<INodeAppData>) {
                                             key={index}
                                             noOfLines={10}
                                             name={datatype?.name || ''}
+                                            optional={input.optional || false}
                                             datatypeTags={[]}
                                             supportsJupyterNotebook={datatype?.groupAnalysis || false}
                                             size="xxs"
@@ -117,7 +119,7 @@ function FlowchartAppNode({ data, id }: NodeProps<INodeAppData>) {
                             paddingX={`${DATATYPE_NODE_PADDING / 2}px`}
                         >
                             {/* for some reason the content is blurry if overflowY is set as the parent node, so i need to set it as a child node instead */}
-                            <Box overflowY="auto" maxH="calc(100% - 2px)" className="nowheel">
+                            <Box overflowY="auto" maxH="calc(100% - 2px)" className="nowheel" py="1">
                                 {(app?.outputs || []).map((output, index) => {
                                     if (!output || !output.datatype || typeof output.datatype === 'string')
                                         return <></>;
@@ -142,26 +144,25 @@ function FlowchartAppNode({ data, id }: NodeProps<INodeAppData>) {
                         <Handle style={{ zIndex: 999 }} type="source" id={`${id}:output`} position={Position.Right} />
                     </Box>
                 </Box>
-                <Box height={`${(HEIGHT / 16) * 3}px`} display="flex" alignItems="flex-end">
-                    <Alert
-                        height={`${HEIGHT / 8}px`}
-                        padding={`${DATATYPE_NODE_PADDING / 2}px`}
-                        borderRadius="md"
-                        status="success"
-                        borderTopRadius={0}
-                        color="initial"
-                    >
-                        <AlertIcon mr="4px" width="10px" />
-                        {/* <Box mr="4px">
-                        <Spinner width="10px" height="10px" color="primary" thickness="2px" speed="1s" />
-                    </Box> */}
-                        <Box display="flex" flexDirection="column">
-                            <Heading fontSize="4px">Running</Heading>
-                            <Text lineHeight="normal" fontSize="4px">
-                                Activating cortex neural nets random words here
-                            </Text>
-                        </Box>
-                    </Alert>
+                <Box height={`${(HEIGHT / 16) * 3}px`} display="flex" flexDirection="column">
+                    <Box h="30%"></Box>
+                    <Box h="70%">
+                        <TaskStatus
+                            task={data.task}
+                            size="xxs"
+                            boxProps={{
+                                h: '100%',
+                                borderTopRadius: 0,
+                            }}
+                            textProps={{
+                                overflow: 'hidden',
+                                whiteSpace: 'nowrap',
+                                maxH: `20px`,
+                                maxW: `${WIDTH - 30}px`,
+                                textOverflow: 'ellipsis',
+                            }}
+                        />
+                    </Box>
                 </Box>
             </Box>
         </>

@@ -43,7 +43,10 @@ const validationFunction = ({
             return undefined;
         } else {
             if (
-                (config.type === 'boolean' || config.type === 'number' || config.type === 'string') &&
+                (config.type === 'boolean' ||
+                    config.type === 'number' ||
+                    config.type === 'string' ||
+                    config.type === 'enum') &&
                 (value === undefined || value === null || value === '')
             ) {
                 return 'This is required';
@@ -65,7 +68,15 @@ function getNextTID(tasks: ITask[]) {
     return nextTID;
 }
 
-function AddAppModalConfigureAppForm({ selectedApp, onBack }: { selectedApp: IApp; onBack: () => void }) {
+function AddAppModalConfigureAppForm({
+    selectedApp,
+    onBack,
+    onClose,
+}: {
+    selectedApp: IApp;
+    onBack: () => void;
+    onClose: () => void;
+}) {
     const { projectId } = useParams<{ projectId: string }>();
     const toast = useToast();
     const { data: project } = useGetProjectById(projectId);
@@ -133,6 +144,7 @@ function AddAppModalConfigureAppForm({ selectedApp, onBack }: { selectedApp: IAp
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const appConfigs = configsAsList
             .map(([key, value]) => {
+                console.log({ key, value });
                 return {
                     configKey: key,
                     config: value,
@@ -146,23 +158,23 @@ function AddAppModalConfigureAppForm({ selectedApp, onBack }: { selectedApp: IAp
     function getPrimaryAndDependantPaths(
         input: IApp['inputs'][0],
         inputAppConfig: IConfigureAppConfig['config'],
-        selectedTaskData: ITaskData,
+        taskId?: string,
+        taskOutput?: ITaskOutput,
         dependantConfigSubdirs?: string[]
     ) {
         let path = '';
         const subdirs: string[] = [...(dependantConfigSubdirs || [])];
 
         const file = ((input.datatype as IDataType).files || []).find((file) => file.id === inputAppConfig.file_id);
-        const selectedTaskId = selectedTaskData.task._id;
-        if (!file || !selectedTaskId) {
+        if (!file || !taskId) {
             return {
                 path: `no such file_id: ${inputAppConfig.file_id}`,
                 subdirs: [],
                 isError: true,
             };
         }
-        const taskOutputSubdir = selectedTaskData.taskOutput?.subdir;
-        let baseFilePath = `../${selectedTaskId}`;
+        const taskOutputSubdir = taskOutput?.subdir;
+        let baseFilePath = `../${taskId}`;
         if (taskOutputSubdir) {
             baseFilePath = `${baseFilePath}/${taskOutputSubdir}`;
             if (!subdirs.includes(taskOutputSubdir)) {
@@ -176,12 +188,8 @@ function AddAppModalConfigureAppForm({ selectedApp, onBack }: { selectedApp: IAp
             }
         }
 
-        if (
-            selectedTaskData.taskOutput.files &&
-            inputAppConfig.file_id &&
-            selectedTaskData.taskOutput.files[inputAppConfig.file_id]
-        ) {
-            path = `${baseFilePath}/${selectedTaskData.taskOutput.files[inputAppConfig.file_id]}`;
+        if (taskOutput?.files && inputAppConfig.file_id && taskOutput?.files[inputAppConfig.file_id]) {
+            path = `${baseFilePath}/${taskOutput.files[inputAppConfig.file_id]}`;
         } else {
             path = `${baseFilePath}/${file.filename || file.dirname}`;
         }
@@ -216,8 +224,14 @@ function AddAppModalConfigureAppForm({ selectedApp, onBack }: { selectedApp: IAp
 
                 configToBuild[configKey] = inputConfig.input.multi ? [] : '';
 
-                inputConfig.selectedTaskData.forEach((taskData) => {
-                    const selectedTaskId = taskData.task?._id;
+                inputConfig.selectedTaskData.forEach(({ task, taskOutput, dtvTask }) => {
+                    let selectedTaskId = task._id;
+                    let selectedTaskOutput = taskOutput;
+                    if (dtvTask) {
+                        selectedTaskId = dtvTask._id;
+                        selectedTaskOutput = (dtvTask.config?._outputs || [])[0];
+                    }
+
                     if (!selectedTaskId) return;
 
                     // find existing dependant or initialize new list
@@ -232,7 +246,8 @@ function AddAppModalConfigureAppForm({ selectedApp, onBack }: { selectedApp: IAp
                     const { path, subdirs, isError } = getPrimaryAndDependantPaths(
                         inputConfig.input,
                         config,
-                        taskData,
+                        selectedTaskId,
+                        selectedTaskOutput,
                         dependantConfig.subdirs
                     );
                     // we want dependantConfig.subdirs to remain undefined if there are no subdirs. Not sure if this is necessary, but this is how the old code works
@@ -253,27 +268,34 @@ function AddAppModalConfigureAppForm({ selectedApp, onBack }: { selectedApp: IAp
             run?: string | boolean | number;
         } = {};
         inputsConfig.forEach(({ input, selectedTaskData }) => {
-            selectedTaskData.forEach(({ task, taskOutput, dataset }) => {
+            selectedTaskData.forEach(({ task, taskOutput, dtvTask, dataset }) => {
+                let selectedTaskId = task._id;
+                let selectedTaskOutput = taskOutput;
+                if (dtvTask) {
+                    selectedTaskId = dtvTask._id;
+                    selectedTaskOutput = (dtvTask.config?._outputs || [])[0];
+                }
                 const inputDatatypeId = input.id;
 
                 _inputsListToBuild.push({
                     id: inputDatatypeId,
-                    task_id: task._id,
-                    subdir: taskOutput?.subdir,
-                    meta: taskOutput.meta || {},
-                    tags: taskOutput.tags || [],
-                    datatype: taskOutput.datatype,
-                    datatype_tags: taskOutput.datatype_tags,
+                    task_id: selectedTaskId,
+                    subdir: selectedTaskOutput?.subdir || '',
+                    meta: selectedTaskOutput.meta || {},
+                    tags: selectedTaskOutput.tags || [],
+                    datatype: selectedTaskOutput.datatype,
+                    datatype_tags: selectedTaskOutput.datatype_tags,
                     keys: appConfig
                         .filter((config) => config.config.input_id === inputDatatypeId)
                         .map((config) => config.configKey),
-                    project: taskOutput.project,
+                    project: selectedTaskOutput.project,
                     dataset_id: dataset?._id,
                 });
 
-                if (!metaObjToBuild.subject) metaObjToBuild.subject = dataset?.meta?.subject;
-                if (!metaObjToBuild.session) metaObjToBuild.session = dataset?.meta?.session;
-                if (!metaObjToBuild.run) metaObjToBuild.run = dataset?.meta?.run;
+                if (!metaObjToBuild.subject) metaObjToBuild.subject = selectedTaskOutput?.meta?.subject as string;
+                if (!metaObjToBuild.session)
+                    metaObjToBuild.session = selectedTaskOutput?.meta?.session as string | number;
+                if (!metaObjToBuild.run) metaObjToBuild.run = selectedTaskOutput?.meta?.run as string | number;
             });
         });
 
@@ -288,7 +310,7 @@ function AddAppModalConfigureAppForm({ selectedApp, onBack }: { selectedApp: IAp
     function buildOutputConfigForAppSubmission(
         inputsConfig: IAddAppModalConfigureInput[],
         outputsConfig: IAddAppModalConfigureOutput,
-        metaGeneratedFromInputConfig: {
+        globalMeta: {
             subject?: string | boolean | number;
             session?: string | boolean | number;
             run?: string | boolean | number;
@@ -301,7 +323,7 @@ function AddAppModalConfigureAppForm({ selectedApp, onBack }: { selectedApp: IAp
                 id: output.id,
                 datatype: (output.datatype as IDataType)?._id,
                 desc: output.desc || selectedApp.name,
-                meta: metaGeneratedFromInputConfig,
+                meta: globalMeta,
                 tags: outputsConfig.tags,
             };
 
@@ -352,11 +374,17 @@ function AddAppModalConfigureAppForm({ selectedApp, onBack }: { selectedApp: IAp
         outputsConfig: IAddAppModalConfigureOutput;
     }) => {
         if (!project || !projectId) return;
-
-        const { inputConfig, inputDependantsConfig, meta, _inputs } = buildInputConfigForAppSubmission(
-            inputsConfig,
-            appConfig
-        );
+        let meta = {};
+        const {
+            inputConfig,
+            inputDependantsConfig,
+            meta: metaFromInputConfig,
+            _inputs,
+        } = buildInputConfigForAppSubmission(inputsConfig, appConfig);
+        meta = {
+            ...meta,
+            ...metaFromInputConfig,
+        };
         const _outputs = buildOutputConfigForAppSubmission(inputsConfig, outputsConfig, meta);
         const task: ITask = {
             config: {
@@ -386,15 +414,16 @@ function AddAppModalConfigureAppForm({ selectedApp, onBack }: { selectedApp: IAp
         mutate(task, {
             onSuccess: () => {
                 toast({
-                    title: `Adding ${selectedApp.name} to pipeline`,
+                    title: `Adding ${selectedApp.name} to the playground`,
                     position: 'top-right',
                     status: 'success',
                     isClosable: true,
                 });
+                onClose();
             },
             onError: () => {
                 toast({
-                    title: 'There was an error adding the app to the pipeline',
+                    title: 'There was an error adding the app to the playground',
                     position: 'top-right',
                     status: 'error',
                     isClosable: true,

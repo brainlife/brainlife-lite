@@ -1,6 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { MutableRefObject, useEffect, useRef } from 'react';
 import { getAuth } from '@/Auth';
 import { ITask } from '@/models/Instance.model';
+import { useToast } from '@chakra-ui/react';
 
 export interface IWebSocketMessage {
     headers: any;
@@ -20,18 +21,22 @@ export interface IWebSocketMessage {
 }
 
 function useWebSocket({
-    instanceId,
     onMessage,
     onOpen,
     onClose,
     onError,
 }: {
-    instanceId: string | undefined;
     onMessage?: (message: IWebSocketMessage) => void;
-    onOpen?: (e: Event) => void;
+    onOpen?: (
+        e: Event,
+        wsRef: MutableRefObject<{
+            ws: WebSocket | undefined;
+        }>
+    ) => void;
     onClose?: (e?: CloseEvent) => void;
     onError?: (e: Event) => void;
 }) {
+    const toast = useToast();
     const { jwt } = getAuth();
 
     const webSocketRef = useRef<{
@@ -41,26 +46,26 @@ function useWebSocket({
     });
 
     useEffect(() => {
-        if (!instanceId) return;
         if (webSocketRef.current.ws) return;
 
         const eventWebSocketURL = `${import.meta.env.VITE_EVENT_WS_URL}subscribe?jwt=${jwt}`;
         webSocketRef.current.ws = new WebSocket(eventWebSocketURL);
-
         webSocketRef.current.ws.onopen = (e) => {
             if (!webSocketRef.current.ws) return;
-            webSocketRef.current.ws.send(
-                JSON.stringify({
-                    bind: { ex: `wf.task`, key: `${instanceId}.#` },
-                })
-            );
-            onOpen && onOpen(e);
+            onOpen && onOpen(e, webSocketRef);
         };
 
         webSocketRef.current.ws.onmessage = (message: MessageEvent<string>) => {
-            const parsedData: IWebSocketMessage = JSON.parse(message.data);
-            if (parsedData.dinfo.exchange === `wf.task` && parsedData.msg.service === 'brainlife/ga-launcher') {
+            try {
+                const parsedData: IWebSocketMessage = JSON.parse(message.data);
                 onMessage && onMessage(parsedData);
+            } catch (e) {
+                toast({
+                    title: 'Error parsing message',
+                    description: 'Unrecognized websocket format',
+                    status: 'error',
+                    position: 'top-right',
+                });
             }
         };
 
@@ -82,7 +87,7 @@ function useWebSocket({
                 onClose && onClose();
             }
         };
-    }, [instanceId, jwt, onClose, onError, onMessage, onOpen]);
+    }, [jwt, onClose, onError, onMessage, onOpen]);
 }
 
 export default useWebSocket;

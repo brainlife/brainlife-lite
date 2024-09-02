@@ -48,6 +48,8 @@ export interface IEdgeData {
 
 export interface ITaskData {
     taskOutput: ITaskOutput;
-    dataset?: IDataset;
     task: ITask;
+    dataset?: IDataset; // only present if data has been archived
+    dtvTask?: ITask; // only present if data has been validated
+    secondaryTask?: ITask; // only present if there is a secondary task (either from 1. validator/secondary or 2. content from the datatype with groupAnalysis enabled)
 }

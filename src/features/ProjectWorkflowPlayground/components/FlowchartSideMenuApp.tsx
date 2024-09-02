@@ -24,7 +24,7 @@ import { Node } from 'reactflow';
 import { INodeAppData } from '../ProjectWorkflow.types';
 import DisplayAppConfigs from './DisplayAppConfigs';
 import FlowchartSideMenuAppOutputs from './FlowchartSideMenuAppOutputs';
-import FlowchartSideMenuAppInputs from './FlowchartSideMenuAppOverview';
+import FlowchartSideMenuAppInputs from './FlowchartSideMenuAppInputs';
 import TaskStatus from './TaskStatus';
 import './FlowchartSideMenuApp.styles.css';
 
@@ -32,6 +32,7 @@ function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<IN
     const { data: app, isLoading, isError } = useGetAppById(selectedNode.data.appId);
     const [tabIndex, setTabIndex] = useState(0);
     const task = selectedNode.data.task;
+
     if (isLoading) {
         return <Skeleton w="100%" h="calc(100vh - 30px)" />;
     }
@@ -52,7 +53,7 @@ function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<IN
             flexDirection="column"
             p="4"
             overflowY="auto"
-            className="scrollbar"
+            className="flowchart-sidemenu-scrollbar"
         >
             <Box display="flex" justifyContent="space-between">
                 <Box width="100%">
@@ -74,11 +75,17 @@ function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<IN
                 </IconButton>
             </Box>
             <Box mt="2">
-                <TaskStatus task={task} />
+                <TaskStatus
+                    size="md"
+                    boxProps={{ padding: '0.5rem' }}
+                    textProps={{ wordBreak: 'break-all', whiteSpace: 'wrap' }}
+                    task={task}
+                    showActions
+                />
             </Box>
             <Box bgColor="white" borderRadius="md" p="4" flexGrow="1" mt="2">
                 <Card variant="outline" my="0" mb="2" borderTop="0px" borderBottom="0px">
-                    <Accordion allowToggle allowMultiple>
+                    <Accordion allowMultiple>
                         <AccordionItem>
                             <AccordionButton py="1">
                                 <Heading fontWeight="bold" fontSize="0.8rem" textTransform="uppercase">
@@ -115,9 +122,10 @@ function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<IN
                     index={tabIndex}
                     onChange={setTabIndex}
                     colorScheme="primary"
-                    variant="solid-rounded"
+                    variant="enclosed"
                     isFitted
                     size="sm"
+                    my="4"
                 >
                     <TabList color="primary" mb="2">
                         <Tab _hover={{ backgroundColor: 'primary.100' }}>Inputs</Tab>
@@ -128,7 +136,7 @@ function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<IN
                 {tabIndex === 0 ? (
                     <FlowchartSideMenuAppInputs app={app as IApp} task={task} />
                 ) : (
-                    <FlowchartSideMenuAppOutputs />
+                    <FlowchartSideMenuAppOutputs app={app as IApp} task={task} />
                 )}
             </Box>
         </Box>

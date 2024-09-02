@@ -24,7 +24,7 @@ export interface ITaskOutput {
     datatype_tags?: string[];
     id?: string;
     meta?: {
-        [key: string]: string | number | number[] | string[] | undefined | boolean;
+        [key: string]: string | number | number[] | string[] | boolean;
     };
     project?: string;
     subdir?: string;
@@ -35,7 +35,6 @@ export interface ITaskOutput {
         project?: string;
         desc?: string;
     };
-    dtv_task?: ITask;
 }
 
 export enum ETaskStatus {
@@ -52,36 +51,54 @@ export enum ETaskStatus {
     EMPTY = 'empty',
 }
 
+export interface ITaskConfig {
+    datasets?: {
+        id?: string;
+        outdir?: string;
+        project?: string;
+        storage?: string;
+        storage_config?: { [key: string]: string };
+    }[];
+    _inputs?: ITaskInput[];
+    _outputs?: ITaskOutput[];
+    requests?: {
+        src?: string;
+        group_id?: number;
+        instance_id?: string;
+        task_id?: string;
+        subdir?: string;
+        output?: ITaskOutput;
+        app?: {
+            service?: string;
+            commit_id?: string;
+            name?: string;
+        };
+        finish_date?: string;
+        validator?: boolean;
+    }[];
+    _tid?: number;
+    app?: string;
+    container?: string;
+    notebook?: string;
+    group?: number;
+    preprocess?: boolean;
+    volume?: string;
+    csd?: string;
+    dwi?: string;
+    input?: string;
+    bvecs?: string;
+    bvals?: string;
+    _app?: string | IApp;
+    project?: {
+        name?: string;
+        _id?: string;
+    };
+    validator_task?: ITask; // is this deprecated? Not sure if this is still used
+}
+
 export interface ITask {
     commit_id?: string;
-    config?: {
-        datasets?: {
-            id?: string;
-            outdir?: string;
-            project?: string;
-            storage?: string;
-            storage_config?: { [key: string]: string };
-        }[];
-        _inputs?: ITaskInput[];
-        _outputs?: ITaskOutput[];
-        _tid?: number;
-        app?: string;
-        container?: string;
-        notebook?: string;
-        group?: number;
-        preprocess?: boolean;
-        volume?: string;
-        csd?: string;
-        dwi?: string;
-        input?: string;
-        bvecs?: string;
-        bvals?: string;
-        _app?: string | IApp;
-        project?: {
-            name?: string;
-            _id?: string;
-        };
-    };
+    config?: ITaskConfig;
     create_date?: string;
     deps?: any[];
     deps_config?: { [key: string]: string | string[] }[];

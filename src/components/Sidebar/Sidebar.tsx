@@ -40,7 +40,7 @@ function Sidebar() {
                 <Divider bgColor="white" color="white" />
             </Box>
 
-            <Box overflowY="auto" className="scrollbar">
+            <Box overflowY="auto" className="sidebar-scrollbar">
                 {showProjectNavigation && <SidebarProjects />}
                 <SidebarGeneral />
             </Box>

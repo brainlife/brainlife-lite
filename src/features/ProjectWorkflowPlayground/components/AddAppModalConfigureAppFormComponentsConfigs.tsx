@@ -98,9 +98,11 @@ function AddAppModalConfigureAppFormComponentsConfigs({
                             {appConfig.desc || ''}
                         </Text>
                         <Select onChange={handleUpdateEnum} value={value as string} size="sm" borderRadius="sm">
+                            <option value="">Select an option</option>
                             {(appConfig.options || []).map(({ desc, label, value }) => (
-                                <option key={value}>
-                                    {label} - {desc}
+                                <option key={value} value={value}>
+                                    {label}
+                                    {desc ? ` - ${desc}` : ''}
                                 </option>
                             ))}
                         </Select>

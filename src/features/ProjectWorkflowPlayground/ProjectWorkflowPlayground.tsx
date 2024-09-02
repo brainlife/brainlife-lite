@@ -106,7 +106,7 @@ function ProjectWorkflowPlayground() {
                     <Button
                         leftIcon={<AddIcon />}
                         size="sm"
-                        colorScheme="teal"
+                        colorScheme="primary"
                         onClick={() => setAddDataModalIsOpen(true)}
                     >
                         Data
@@ -116,7 +116,7 @@ function ProjectWorkflowPlayground() {
                         onClick={() => setAddAppModalIsOpen(true)}
                         leftIcon={<AddIcon />}
                         size="sm"
-                        colorScheme="blue"
+                        colorScheme="primary"
                         ml="1"
                     >
                         App
@@ -130,13 +130,13 @@ function ProjectWorkflowPlayground() {
                     >
                         Group
                     </Button> */}
-                    <Button colorScheme="orange" ml="1" size="sm" leftIcon={<FileCog />}>
+                    <Button colorScheme="secondary" ml="1" size="sm" leftIcon={<FileCog />}>
                         Export to pipeline
                     </Button>
                 </Box>
             </Box>
             <Box height="calc(100vh - 56px - 40px)">
-                <Flowchart playground={playground} taskInstanceObj={taskInstanceObj} />
+                <Flowchart playground={playground} instanceTasksObj={taskInstanceObj} />
             </Box>
         </ReactFlowProvider>
     );
