@@ -49,6 +49,7 @@ export enum ETaskStatus {
     WAITING = 'waiting',
     STOP_REQUESTED = 'stop_requested',
     EMPTY = 'empty',
+    REMOVE_REQUESTED = 'remove_requested',
 }
 
 export interface ITaskConfig {

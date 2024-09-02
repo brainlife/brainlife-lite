@@ -1,4 +1,7 @@
 import useGetAppById from '@/hooks/useGetAppById';
+import useRemoveTask from '@/hooks/useRemoveTask';
+import useRerunTask from '@/hooks/useRerunTask';
+import useStopTask from '@/hooks/useStopTask';
 import { IApp } from '@/models/App.model';
 import { ETaskStatus, ITask } from '@/models/Instance.model';
 import { QuestionIcon } from '@chakra-ui/icons';
@@ -42,6 +45,9 @@ function TaskStatus({
     textProps?: TextProps;
 }) {
     const { data, isLoading, isError } = useGetAppById(task.config?._app as string);
+    const { mutate: rerunTask, isPending: rerunTaskIsPending } = useRerunTask();
+    const { mutate: stopTask, isPending: stopTaskIsPending } = useStopTask();
+    const { mutate: removeTask, isPending: removeTaskIsPending } = useRemoveTask();
     const { status_msg = '', status } = task;
 
     const { fontSize, iconSize, padding } = useMemo(() => {
@@ -118,13 +124,28 @@ function TaskStatus({
         }
     }, [iconSize, status]);
 
-    if (isLoading) {
+    const handleRerunTask = () => {};
+
+    const handleStopTask = () => {};
+
+    const handleRemoveTask = () => {};
+
+    const showRerunButton = useMemo(() => {
         return (
-            <Box>
-                <Skeleton h="60px" />
-            </Box>
+            task.status === ETaskStatus.FAILED ||
+            task.status === ETaskStatus.FINISHED ||
+            task.status === ETaskStatus.REMOVED ||
+            task.status === ETaskStatus.STOPPED
         );
-    }
+    }, [task.status]);
+
+    const showStopButton = useMemo(() => {
+        return task.status === ETaskStatus.REQUESTED || task.status === ETaskStatus.RUNNING;
+    }, [task.status]);
+
+    const showRemoveButton = useMemo(() => {
+        return task.status !== ETaskStatus.REMOVED && task.status !== ETaskStatus.REMOVE_REQUESTED;
+    }, [task.status]);
 
     if (data === null || isError) {
         return (
@@ -136,6 +157,14 @@ function TaskStatus({
 
     // as we received updates via websockets, that will force a rerender which will repaint the screen with an updated status
     const remain = calculateRemain(task, data);
+
+    if (isLoading) {
+        return (
+            <Box h="20px" textAlign="center">
+                <Spinner w={iconSize} h={iconSize} />
+            </Box>
+        );
+    }
 
     return (
         <Box
@@ -169,26 +198,43 @@ function TaskStatus({
             <Box display="flex">
                 {showActions && (
                     <>
-                        <IconButton
-                            mr="1"
-                            ml="2"
-                            colorScheme="transparent"
-                            _hover={{ color: 'gray.300' }}
-                            color="white"
-                            isRound
-                            size="xs"
-                            aria-label="rerun"
-                            icon={<RotateCw size="20" />}
-                        />
-                        <IconButton
-                            colorScheme="transparent"
-                            _hover={{ color: 'gray.300' }}
-                            color="white"
-                            isRound
-                            size="xs"
-                            aria-label="rerun"
-                            icon={<TrashIcon size="20" />}
-                        />
+                        {showRerunButton && (
+                            <IconButton
+                                mr="1"
+                                ml="2"
+                                colorScheme="transparent"
+                                _hover={{ color: 'gray.300' }}
+                                color="white"
+                                isRound
+                                size="xs"
+                                aria-label="rerun"
+                                icon={<RotateCw size="20" />}
+                            />
+                        )}
+                        {showStopButton && (
+                            <IconButton
+                                mr="1"
+                                ml="2"
+                                colorScheme="transparent"
+                                _hover={{ color: 'gray.300' }}
+                                color="white"
+                                isRound
+                                size="xs"
+                                aria-label="stop"
+                                icon={<RotateCw size="20" />}
+                            />
+                        )}
+                        {showRemoveButton && (
+                            <IconButton
+                                colorScheme="transparent"
+                                _hover={{ color: 'gray.300' }}
+                                color="white"
+                                isRound
+                                size="xs"
+                                aria-label="remove task"
+                                icon={<TrashIcon size="20" />}
+                            />
+                        )}
                     </>
                 )}
             </Box>
