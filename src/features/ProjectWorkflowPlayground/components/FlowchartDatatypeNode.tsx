@@ -1,8 +1,13 @@
-import { IEdgeData, INodeDatatypeData } from '@/features/ProjectWorkflowPlayground/ProjectWorkflow.types';
+import {
+    IEdgeData,
+    INodeDatatypeData,
+    ZOOM_THRESHOLD,
+} from '@/features/ProjectWorkflowPlayground/ProjectWorkflow.types';
 import { useEffect, useMemo } from 'react';
-import { Handle, NodeProps, Position, useEdges, useUpdateNodeInternals } from 'reactflow';
+import { Handle, NodeProps, Position, useEdges, useStore, useUpdateNodeInternals } from 'reactflow';
 import FlowchartDatatype from './FlowchartDatatype';
 import './FlowchartNode.styles.css';
+import FlowchartDatatypeNodeZoomedOutView from './FlowchartDatatypeNodeZoomedOutView';
 
 function FlowchartDatatypeNode(props: NodeProps<INodeDatatypeData>) {
     const updateNodeInternals = useUpdateNodeInternals();
@@ -20,9 +25,11 @@ function FlowchartDatatypeNode(props: NodeProps<INodeDatatypeData>) {
         updateNodeInternals(props.id);
     }, [hasInputs, hasOutputs, props.id, updateNodeInternals]);
 
-    // if (showZoomedOutView) {
-    //     return <>zoomed out</>;
-    // }
+    const showZoomedOutView = useStore((s) => s.transform[2] < ZOOM_THRESHOLD);
+
+    if (showZoomedOutView) {
+        return <FlowchartDatatypeNodeZoomedOutView {...props} />;
+    }
 
     return (
         <>

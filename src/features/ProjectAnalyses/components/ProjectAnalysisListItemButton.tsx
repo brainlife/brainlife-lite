@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import useRerunTask from '@hooks/useRerunTask';
 import useStopTask from '@hooks/useStopTask';
 import JupyterNotebookModal from '@features/ProjectAnalyses/components/JupyterNotebookModal';
-import { TaskStatus } from '@features/ProjectAnalyses/components/ProjectAnalysisListItemAlert';
+import { ETaskStatus } from '@/models/Instance.model';
 
 export enum BrainlifeGALauncherStatusMessage {
     WAITING_FOR_PORT = 'waiting for port to open',
@@ -15,7 +15,7 @@ function ProjectAnalysisListItemButton({
     taskId,
     statusMessage,
 }: {
-    status: TaskStatus | undefined;
+    status: ETaskStatus | undefined;
     taskId: string | undefined;
     statusMessage?: string;
 }) {
@@ -26,13 +26,13 @@ function ProjectAnalysisListItemButton({
 
     const color = useMemo(() => {
         switch (status) {
-            case TaskStatus.failed:
-            case TaskStatus.removed:
+            case ETaskStatus.FAILED:
+            case ETaskStatus.REMOVED:
                 return 'red';
-            case TaskStatus.running:
-            case TaskStatus.running_sync:
+            case ETaskStatus.RUNNING:
+            case ETaskStatus.RUNNING_SYNC:
                 return 'green';
-            case TaskStatus.stopped:
+            case ETaskStatus.STOPPED:
                 return 'primary';
             default:
                 return undefined;
@@ -41,11 +41,11 @@ function ProjectAnalysisListItemButton({
 
     const buttonText = useMemo(() => {
         switch (status) {
-            case TaskStatus.failed:
+            case ETaskStatus.FAILED:
                 return 'Retry';
-            case TaskStatus.running:
+            case ETaskStatus.RUNNING:
                 return 'Open';
-            case TaskStatus.stopped:
+            case ETaskStatus.STOPPED:
                 return 'Start';
             default:
                 // this button is in some sort of loading state, not visible
@@ -56,8 +56,8 @@ function ProjectAnalysisListItemButton({
     const isLoading = useMemo(() => {
         const statusMessageLowerCase = (statusMessage || '').toLocaleLowerCase();
         return (
-            status === TaskStatus.requested ||
-            status === TaskStatus.stop_requested ||
+            status === ETaskStatus.REQUESTED ||
+            status === ETaskStatus.STOP_REQUESTED ||
             statusMessageLowerCase === BrainlifeGALauncherStatusMessage.WAITING_FOR_PORT ||
             statusMessageLowerCase === BrainlifeGALauncherStatusMessage.SERVICE_STARTED
         );
@@ -68,12 +68,12 @@ function ProjectAnalysisListItemButton({
         const statusMessageLowerCase = (statusMessage || '').toLocaleLowerCase();
 
         if (
-            status === TaskStatus.running &&
+            status === ETaskStatus.RUNNING &&
             statusMessageLowerCase !== BrainlifeGALauncherStatusMessage.SERVICE_STARTED &&
             statusMessageLowerCase !== BrainlifeGALauncherStatusMessage.WAITING_FOR_PORT
         ) {
             setNotebookIsOpen(true);
-        } else if (status === TaskStatus.stopped || status === TaskStatus.failed) {
+        } else if (status === ETaskStatus.STOPPED || status === ETaskStatus.FAILED) {
             rerunTask(taskId, {
                 onSuccess: () => {
                     toast({

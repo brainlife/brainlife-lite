@@ -9,15 +9,13 @@ import {
     DATATYPE_NODE_WIDTH,
     INodeDatatypeData,
 } from '../ProjectWorkflow.types';
-import './FlowchartNode.styles.css';
 import { useGetStoreTaskOutputById } from '../store/Playground.store';
+import './FlowchartNode.styles.css';
 
 function FlowchartDatatype({ data }: NodeProps<INodeDatatypeData>) {
     const taskOutput = useGetStoreTaskOutputById(data.taskId, data.outputId);
     const { data: datatype, isLoading, isError } = useGetDataTypeById(taskOutput?.datatype);
     const datatypeTags = taskOutput?.datatype_tags || [];
-
-    // const showZoomedOutView = useStore((s) => s.transform[2] < ZOOM_THRESHOLD);
 
     if (datatype === undefined || isLoading) {
         return (
@@ -70,7 +68,7 @@ function FlowchartDatatype({ data }: NodeProps<INodeDatatypeData>) {
                 />
             </Box>
             <Box maxH={`${DATATYPE_NODE_HEIGHT / 4}px`} height={`${DATATYPE_NODE_HEIGHT / 4}px`}>
-                <Alert
+                {/* <Alert
                     padding={`${DATATYPE_NODE_PADDING / 2}px`}
                     borderRadius="lg"
                     status="success"
@@ -79,16 +77,16 @@ function FlowchartDatatype({ data }: NodeProps<INodeDatatypeData>) {
                     height={`${DATATYPE_NODE_HEIGHT / 4}px`}
                 >
                     <AlertIcon mr="4px" width="10px" />
-                    {/* <Box mr="4px">
+                    <Box mr="4px">
                         <Spinner width="10px" height="10px" color="primary" thickness="2px" speed="1s" />
-                    </Box> */}
+                    </Box>
                     <Box display="flex" flexDirection="column">
                         <Heading fontSize="4px">Running</Heading>
                         <Text lineHeight="normal" fontSize="4px">
                             Activating cortex neural nets random words here
                         </Text>
                     </Box>
-                </Alert>
+                </Alert> */}
             </Box>
         </Box>
     );

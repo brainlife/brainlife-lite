@@ -4,7 +4,6 @@ import { Edge, Node, useOnSelectionChange, useReactFlow } from 'reactflow';
 import { ENodeType, IEdgeData, INodeAppData, INodeData, INodeDatatypeData } from '../ProjectWorkflow.types';
 import FlowchartSideMenuApp from './FlowchartSideMenuApp';
 import FlowchartSideMenuDatatype from './FlowchartSideMenuDatatype';
-import FlowchartSideMenuEdge from './FlowchartSideMenuEdge';
 
 function FlowChartSideMenu() {
     const [menuOpen, setMenuOpen] = useState(false);
@@ -29,12 +28,9 @@ function FlowChartSideMenu() {
         setMenuOpen(false);
     };
 
-    const handleChange = useCallback(({ nodes, edges }: { nodes: Node[]; edges: Edge[] }) => {
+    const handleChange = useCallback(({ nodes }: { nodes: Node[]; edges: Edge[] }) => {
         if (nodes.length > 0) {
             setSelectedNode(nodes[0]);
-            setMenuOpen(true);
-        } else if (edges.length > 0) {
-            setSelectedNode(edges[0]);
             setMenuOpen(true);
         } else {
             setMenuOpen(false);
@@ -55,8 +51,6 @@ function FlowChartSideMenu() {
                         selectedNode={selectedNode as Node<INodeDatatypeData>}
                         onClose={onClose}
                     />
-                ) : selectedNode?.data?.nodeType === ENodeType.EDGE ? (
-                    <FlowchartSideMenuEdge selectedNode={selectedNode as Edge<IEdgeData>} onClose={onClose} />
                 ) : (
                     <Text color="error">Unsupported selection!</Text>
                 )}

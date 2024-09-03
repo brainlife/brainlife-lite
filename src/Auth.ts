@@ -51,11 +51,25 @@ const getAuth = (): IAuth => {
     };
 };
 
+const redirectToBrainlifeLogin = () => {
+    const redirectURL = encodeURIComponent(window.location.pathname);
+    window.location.href = `${import.meta.env.VITE_AUTH_URL}?auth_redirect=${redirectURL}`;
+    return;
+};
+
 const updateAuth = () => {
     try {
         const jwt = localStorage.getItem('jwt');
-        if (!jwt) return;
+        if (!jwt) {
+            redirectToBrainlifeLogin();
+            return;
+        }
         const decoded = jwtDecode(jwt);
+
+        if (decoded?.exp && Date.now() >= decoded.exp * 1000) {
+            redirectToBrainlifeLogin();
+            return;
+        }
 
         auth.isInitialized = true;
         auth.isAuthenticated = !!jwt;

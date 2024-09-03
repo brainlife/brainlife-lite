@@ -1,14 +1,12 @@
+import { ETaskStatus, ITask } from '@/models/Instance.model';
 import { Badge, Box, Card, CardBody, CardFooter, Heading, IconButton, Text, useToast } from '@chakra-ui/react';
 import ConfirmationModal from '@components/ConfirmationModal';
-import ProjectAnalysisListItemAlert, {
-    TaskStatus,
-} from '@features/ProjectAnalyses/components/ProjectAnalysisListItemAlert';
 import ProjectAnalysisListItemButton from '@features/ProjectAnalyses/components/ProjectAnalysisListItemButton';
 import ProjectAnalysisListItemModalEdit from '@features/ProjectAnalyses/components/ProjectAnalysisListItemModalEdit';
 import useDeleteTaskById from '@hooks/useDeleteTaskById';
-import { ITask } from '@models/Analysis.model';
 import { Edit, Trash } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import ProjectAnalysisListItemAlert from './ProjectAnalysisListItemAlert';
 
 function ProjectAnalysisListItem({ _id, create_date, name, desc, status, status_msg, instance_id }: ITask) {
     const toast = useToast();
@@ -57,7 +55,7 @@ function ProjectAnalysisListItem({ _id, create_date, name, desc, status, status_
                     <Box display="flex" alignItems="center" mr="4">
                         <ProjectAnalysisListItemButton
                             taskId={_id}
-                            status={status as TaskStatus}
+                            status={status as ETaskStatus}
                             statusMessage={status_msg}
                         />
                         <Box>
@@ -102,7 +100,7 @@ function ProjectAnalysisListItem({ _id, create_date, name, desc, status, status_
                 </Box>
             </CardBody>
             <CardFooter p="0" w="100%">
-                <ProjectAnalysisListItemAlert status={status as TaskStatus} status_msg={status_msg} />
+                <ProjectAnalysisListItemAlert status={status} status_msg={status_msg} />
             </CardFooter>
         </Card>
     );

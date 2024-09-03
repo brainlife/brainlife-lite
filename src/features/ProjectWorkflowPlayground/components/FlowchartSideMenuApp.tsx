@@ -146,7 +146,7 @@ function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<IN
                                     </AccordionButton>
                                 </h2>
                                 <AccordionPanel p="0" px="2">
-                                    <DisplayTaskFiles taskId={task._id} path="" />
+                                    <DisplayTaskFiles taskId={task._id} />
                                 </AccordionPanel>
                             </AccordionItem>
                         </Accordion>

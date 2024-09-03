@@ -1,10 +1,8 @@
 import { IApp } from '@/models/App.model';
 import { IDataset } from '@/models/Dataset.model';
+import * as dagre from '@dagrejs/dagre';
 import { IInstance, ITask } from '@models/Instance.model';
 import { useMemo } from 'react';
-import { create } from 'zustand';
-import { IInstanceAndTasks } from '../hooks/useGetInstanceAndTasksFromId';
-import { getCompatibleTaskDataForInput, getTaskDataFromInstanceTaskObj } from './Playground.store.helpers';
 import {
     applyEdgeChanges,
     applyNodeChanges,
@@ -15,6 +13,11 @@ import {
     OnEdgesChange,
     OnNodesChange,
 } from 'reactflow';
+import { create } from 'zustand';
+import { constructAppNodesFromPipeline, getLayoutedElements } from '../components/Flowchart.helpers';
+import { IInstanceAndTasks } from '../hooks/useGetInstanceAndTasksFromId';
+import { DATATYPE_NODE_WIDTH } from '../ProjectWorkflow.types';
+import { getCompatibleTaskDataForInput, getTaskDataFromInstanceTaskObj } from './Playground.store.helpers';
 
 export interface IPlaygroundStore {
     instanceTasksObj: IInstanceAndTasks;
@@ -22,7 +25,7 @@ export interface IPlaygroundStore {
     flowchartNodes: Node[];
     flowchartEdges: Edge[];
 }
-``;
+
 export interface IPlaygroundStoreActions {
     setInstanceTasksObj: (instanceTasksObj: IInstanceAndTasks) => void;
     setProjectDatasets: (datasets: IDataset[]) => void;
@@ -30,6 +33,9 @@ export interface IPlaygroundStoreActions {
     setFlowchartEdges: (edges: Edge[]) => void;
     onNodesChange: OnNodesChange;
     onEdgesChange: OnEdgesChange;
+    removeTaskByTaskId: (task: ITask) => void;
+    addOrUpdateTaskByTaskId: (task: ITask) => void;
+    initFlowchartNodesAndEdges: () => void;
 }
 
 export const usePlaygroundStore = create<IPlaygroundStore & IPlaygroundStoreActions>()((set) => {
@@ -77,9 +83,68 @@ export const usePlaygroundStore = create<IPlaygroundStore & IPlaygroundStoreActi
                 projectDatasets: datasets,
             }));
         },
+        addOrUpdateTaskByTaskId: (task: ITask) => {
+            set((state) => {
+                const update = [...state.instanceTasksObj.tasks];
+                const foundIndex = update.findIndex((t) => t._id === task._id);
+                if (foundIndex < 0) {
+                    update.push(task);
+                } else {
+                    delete task.config;
+                    update[foundIndex] = {
+                        ...update[foundIndex],
+                        ...task,
+                    };
+                }
+                return {
+                    ...state,
+                    instanceTasksObj: {
+                        ...state.instanceTasksObj,
+                        tasks: update,
+                    },
+                };
+            });
+        },
+        removeTaskByTaskId: (taskToRemove: ITask) => {
+            set((state) => {
+                const newTasks = state.instanceTasksObj.tasks.filter((t) => {
+                    return t._id !== taskToRemove._id;
+                });
+                return {
+                    ...state,
+                    instanceTasksObj: {
+                        ...state.instanceTasksObj,
+                        tasks: newTasks,
+                    },
+                };
+            });
+        },
+        initFlowchartNodesAndEdges: () => {
+            const dagreGraph = new dagre.graphlib.Graph({ compound: true });
+            set((state) => {
+                console.log(state.instanceTasksObj);
+                dagreGraph.setDefaultEdgeLabel(() => ({}));
+                dagreGraph.setGraph({
+                    rankdir: 'LR',
+                    ranksep: DATATYPE_NODE_WIDTH * 3,
+                    nodesep: 100,
+                    align: 'DR',
+                });
+                const { nodes, edges } = constructAppNodesFromPipeline(dagreGraph, state.instanceTasksObj, 'default');
+                const { layoutedNodes, layoutedEdges } = getLayoutedElements(dagreGraph, nodes, edges);
+                return {
+                    ...state,
+                    flowchartEdges: layoutedEdges,
+                    flowchartNodes: layoutedNodes,
+                };
+            });
+        },
     };
 });
 
+export const useInitFlowchartNodesAndEdges = () => usePlaygroundStore((state) => state.initFlowchartNodesAndEdges);
+export const useAddOrUpdateTaskByTaskId = () => usePlaygroundStore((state) => state.addOrUpdateTaskByTaskId);
+export const useRemoveTaskByTaskId = () => usePlaygroundStore((state) => state.removeTaskByTaskId);
 export const useOnEdgesChange = () => usePlaygroundStore((state) => state.onEdgesChange);
 export const useOnNodesChange = () => usePlaygroundStore((state) => state.onNodesChange);
 export const useSetFlowchartNodes = () => usePlaygroundStore((state) => state.setFlowchartNodes);

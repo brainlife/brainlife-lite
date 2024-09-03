@@ -16,9 +16,15 @@ import {
     Spinner,
     Text,
     TextProps,
+    useToast,
 } from '@chakra-ui/react';
-import { AlertCircle, CheckCircle, Hourglass, PauseCircle, RotateCw, TrashIcon } from 'lucide-react';
+import { AlertCircle, CheckCircle, Hourglass, PauseCircle, PauseOctagon, RotateCw, TrashIcon } from 'lucide-react';
 import { useMemo } from 'react';
+import {
+    useInitFlowchartNodesAndEdges,
+    useRemoveTaskByTaskId,
+    useSetInstanceTasksObj,
+} from '../store/Playground.store';
 
 const calculateRemain = (task: ITask, app?: IApp) => {
     const runtimeMean = app?.stats?.runtime_mean || 1;
@@ -27,6 +33,67 @@ const calculateRemain = (task: ITask, app?: IApp) => {
     const newRemain = runtime / (runtimeMean + runtimeSTD / 3);
     const roundedRemain = Math.round(newRemain * 100);
     return roundedRemain < 0 ? 0 : roundedRemain;
+};
+
+export const getTaskStatusColorsAndIcon = (status: ETaskStatus, iconSize: string) => {
+    switch (status) {
+        case ETaskStatus.OK:
+        case ETaskStatus.FINISHED:
+            return {
+                alertColor: 'green.400',
+                icon: (
+                    <Icon w={iconSize} h={iconSize}>
+                        <CheckCircle />
+                    </Icon>
+                ),
+            };
+        case ETaskStatus.FAILED:
+            return {
+                alertColor: 'red.400',
+                icon: (
+                    <Icon w={iconSize} h={iconSize}>
+                        <AlertCircle />
+                    </Icon>
+                ),
+            };
+        case ETaskStatus.RUNNING:
+        case ETaskStatus.RUNNING_SYNC:
+            return {
+                alertColor: 'primary',
+                icon: <Spinner w={iconSize} h={iconSize} color="white" />,
+            };
+        case ETaskStatus.WAITING:
+        case ETaskStatus.REQUESTED:
+            return {
+                alertColor: 'blue.300',
+                icon: (
+                    <Icon w={iconSize} h={iconSize}>
+                        <Hourglass />
+                    </Icon>
+                ),
+            };
+        case ETaskStatus.REMOVED:
+        case ETaskStatus.STOPPED:
+        case ETaskStatus.STOP_REQUESTED:
+        case ETaskStatus.EMPTY:
+            return {
+                alertColor: 'gray',
+                icon: (
+                    <Icon w={iconSize} h={iconSize}>
+                        <PauseCircle />
+                    </Icon>
+                ),
+            };
+        default:
+            return {
+                alertColor: 'warning',
+                icon: (
+                    <Icon w={iconSize} h={iconSize}>
+                        <QuestionIcon />
+                    </Icon>
+                ),
+            };
+    }
 };
 
 function TaskStatus({
@@ -45,10 +112,13 @@ function TaskStatus({
     textProps?: TextProps;
 }) {
     const { data, isLoading, isError } = useGetAppById(task.config?._app as string);
-    const { mutate: rerunTask, isPending: rerunTaskIsPending } = useRerunTask();
-    const { mutate: stopTask, isPending: stopTaskIsPending } = useStopTask();
-    const { mutate: removeTask, isPending: removeTaskIsPending } = useRemoveTask();
+    const toast = useToast();
+    const { mutate: rerunTask } = useRerunTask();
+    const { mutate: stopTask } = useStopTask();
+    const { mutate: removeTask } = useRemoveTask();
     const { status_msg = '', status } = task;
+    const removeTaskById = useRemoveTaskByTaskId();
+    const initFlowchartNodesAndEdges = useInitFlowchartNodesAndEdges();
 
     const { fontSize, iconSize, padding } = useMemo(() => {
         switch (size) {
@@ -64,71 +134,80 @@ function TaskStatus({
     }, [size]);
 
     const { alertColor, icon } = useMemo(() => {
-        switch (status) {
-            case ETaskStatus.OK:
-            case ETaskStatus.FINISHED:
-                return {
-                    alertColor: 'green.400',
-                    icon: (
-                        <Icon w={iconSize}>
-                            <CheckCircle />
-                        </Icon>
-                    ),
-                };
-            case ETaskStatus.FAILED:
-                return {
-                    alertColor: 'red.400',
-                    icon: (
-                        <Icon w={iconSize}>
-                            <AlertCircle />
-                        </Icon>
-                    ),
-                };
-            case ETaskStatus.RUNNING:
-            case ETaskStatus.RUNNING_SYNC:
-                return {
-                    alertColor: 'primary',
-                    icon: <Spinner w={iconSize} h={iconSize} color="white" />,
-                };
-            case ETaskStatus.WAITING:
-            case ETaskStatus.REQUESTED:
-                return {
-                    alertColor: 'blue.300',
-                    icon: (
-                        <Icon w={iconSize}>
-                            <Hourglass />
-                        </Icon>
-                    ),
-                };
-            case ETaskStatus.REMOVED:
-            case ETaskStatus.STOPPED:
-            case ETaskStatus.STOP_REQUESTED:
-            case ETaskStatus.EMPTY:
-                return {
-                    alertColor: 'gray',
-                    icon: (
-                        <Icon w={iconSize}>
-                            <PauseCircle />
-                        </Icon>
-                    ),
-                };
-            default:
-                return {
-                    alertColor: 'warning',
-                    icon: (
-                        <Icon w={iconSize}>
-                            <QuestionIcon />
-                        </Icon>
-                    ),
-                };
-        }
+        return getTaskStatusColorsAndIcon(status || ETaskStatus.EMPTY, iconSize);
     }, [iconSize, status]);
 
-    const handleRerunTask = () => {};
+    const handleRerunTask = () => {
+        if (!task._id) return;
+        rerunTask(task._id, {
+            onSuccess: () => {
+                toast({
+                    title: 'Rerun task',
+                    description: 'Requested task rerun',
+                    status: 'success',
+                    isClosable: true,
+                    position: 'top-right',
+                });
+            },
+            onError: () => {
+                toast({
+                    title: 'There was an error',
+                    status: 'error',
+                    isClosable: true,
+                    position: 'top-right',
+                });
+            },
+        });
+    };
 
-    const handleStopTask = () => {};
+    const handleStopTask = () => {
+        if (!task._id) return;
+        stopTask(task._id, {
+            onSuccess: () => {
+                toast({
+                    title: 'Stop task',
+                    description: 'Requested task stop',
+                    status: 'success',
+                    isClosable: true,
+                    position: 'top-right',
+                });
+            },
+            onError: () => {
+                toast({
+                    title: 'There was an error',
+                    status: 'error',
+                    isClosable: true,
+                    position: 'top-right',
+                });
+            },
+        });
+    };
 
-    const handleRemoveTask = () => {};
+    const handleRemoveTask = () => {
+        if (!task._id) return;
+        removeTask(task._id, {
+            onSuccess: () => {
+                toast({
+                    title: 'Remove task',
+                    description: 'Requested task remove',
+                    status: 'success',
+                    isClosable: true,
+                    position: 'top-right',
+                });
+
+                removeTaskById(task);
+                initFlowchartNodesAndEdges();
+            },
+            onError: () => {
+                toast({
+                    title: 'There was an error',
+                    status: 'error',
+                    isClosable: true,
+                    position: 'top-right',
+                });
+            },
+        });
+    };
 
     const showRerunButton = useMemo(() => {
         return (
@@ -208,6 +287,7 @@ function TaskStatus({
                                 isRound
                                 size="xs"
                                 aria-label="rerun"
+                                onClick={handleRerunTask}
                                 icon={<RotateCw size="20" />}
                             />
                         )}
@@ -221,7 +301,8 @@ function TaskStatus({
                                 isRound
                                 size="xs"
                                 aria-label="stop"
-                                icon={<RotateCw size="20" />}
+                                onClick={handleStopTask}
+                                icon={<PauseOctagon size="20" />}
                             />
                         )}
                         {showRemoveButton && (
@@ -232,6 +313,7 @@ function TaskStatus({
                                 isRound
                                 size="xs"
                                 aria-label="remove task"
+                                onClick={handleRemoveTask}
                                 icon={<TrashIcon size="20" />}
                             />
                         )}

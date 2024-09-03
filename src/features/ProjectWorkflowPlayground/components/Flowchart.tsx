@@ -2,12 +2,11 @@ import FlowchartAppNode from '@/features/ProjectWorkflowPlayground/components/Fl
 import FlowchartCallbacks from '@/features/ProjectWorkflowPlayground/components/FlowchartCallbacks';
 import FlowchartDatatypeNode from '@/features/ProjectWorkflowPlayground/components/FlowchartDatatypeNode';
 import FlowChartSideMenu from '@/features/ProjectWorkflowPlayground/components/FlowchartSideMenu';
-import { DATATYPE_NODE_WIDTH, FlowchartNodeType } from '@/features/ProjectWorkflowPlayground/ProjectWorkflow.types';
+import { FlowchartNodeType } from '@/features/ProjectWorkflowPlayground/ProjectWorkflow.types';
 import { IProjectPipelinePlayground } from '@/models/Pipeline.model';
 import { Box, Heading, Text } from '@chakra-ui/react';
-import * as dagre from '@dagrejs/dagre';
 import '@features/ProjectWorkflowPlayground/components/Flowchart.styles.css';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect } from 'react';
 import ReactFlow, { Background, BackgroundVariant, MiniMap, useReactFlow } from 'reactflow';
 import 'reactflow/dist/style.css';
 import useTasksWebsocket from '../hooks/useTasksWebsocket';
@@ -18,10 +17,7 @@ import {
     useGetInstanceTasksObj,
     useOnEdgesChange,
     useOnNodesChange,
-    useSetFlowchartEdges,
-    useSetFlowchartNodes,
 } from '../store/Playground.store';
-import { constructAppNodesFromPipeline, getLayoutedElements } from './Flowchart.helpers';
 
 const nodeTypes = {
     [FlowchartNodeType.AppNode]: FlowchartAppNode,
@@ -29,30 +25,13 @@ const nodeTypes = {
 };
 
 function Flowchart({ playground }: { playground: IProjectPipelinePlayground }) {
-    const isInitialized = useRef(false);
     const reactFlowInstance = useReactFlow();
     const instanceTasksObj = useGetInstanceTasksObj();
 
-    const setFlowchartNodes = useSetFlowchartNodes();
-    const setFlowchartEdges = useSetFlowchartEdges();
     const onEdgesChange = useOnEdgesChange();
     const onNodesChange = useOnNodesChange();
     const nodes = useGetFlowchartNodes();
     const edges = useGetFlowchartEdges();
-
-    useEffect(() => {
-        if (!instanceTasksObj?.instance?._id || !playground?._id || isInitialized.current) return;
-        const dagreGraph = new dagre.graphlib.Graph({ compound: true });
-        dagreGraph.setDefaultEdgeLabel(() => ({}));
-        dagreGraph.setGraph({ rankdir: 'LR', ranksep: DATATYPE_NODE_WIDTH * 3, align: 'DR' });
-
-        const { nodes, edges } = constructAppNodesFromPipeline(dagreGraph, playground, instanceTasksObj, 'default');
-        const { layoutedNodes, layoutedEdges } = getLayoutedElements(dagreGraph, nodes, edges);
-        setFlowchartNodes(layoutedNodes || []);
-        setFlowchartEdges(layoutedEdges || []);
-        isInitialized.current = true;
-    }, [instanceTasksObj, playground, setFlowchartEdges, setFlowchartNodes]);
-
     useEffect(() => {
         reactFlowInstance.fitView();
     }, [reactFlowInstance]);

@@ -4,15 +4,17 @@ import {
     DATATYPE_NODE_WIDTH,
     FlowchartNodeType,
     INodeAppData,
+    ZOOM_THRESHOLD,
 } from '@/features/ProjectWorkflowPlayground/ProjectWorkflow.types';
 import useGetAppById from '@/hooks/useGetAppById';
 import { Box, Heading, Skeleton, Text } from '@chakra-ui/react';
 import { useEffect } from 'react';
-import { Handle, NodeProps, Position, useUpdateNodeInternals } from 'reactflow';
+import { Handle, NodeProps, Position, useStore, useUpdateNodeInternals } from 'reactflow';
 import { useGetStoreTaskById } from '../store/Playground.store';
 import { getHeight, getWidth } from './Flowchart.helpers';
 import './FlowchartNode.styles.css';
 import TaskStatus from './TaskStatus';
+import FlowchartAppNodeZoomedOutView from './FlowChartAppNodeZoomedOutView';
 
 const WIDTH = getWidth(FlowchartNodeType.AppNode);
 const HEIGHT = getHeight(FlowchartNodeType.AppNode);
@@ -22,7 +24,7 @@ function FlowchartAppNode({ data, id }: NodeProps<INodeAppData>) {
     const task = useGetStoreTaskById(data.taskId);
     const updateNodeInternals = useUpdateNodeInternals();
 
-    // const showZoomedOutView = useStore((s) => s.transform[2] < ZOOM_THRESHOLD);
+    const showZoomedOutView = useStore((s) => s.transform[2] < ZOOM_THRESHOLD);
 
     useEffect(() => {
         updateNodeInternals(id);
@@ -43,9 +45,9 @@ function FlowchartAppNode({ data, id }: NodeProps<INodeAppData>) {
             </Box>
         );
     }
-    // if (showZoomedOutView) {
-    //     return <FlowchartAppNodeZoomedOutView {...data} />;
-    // }
+    if (showZoomedOutView) {
+        return <FlowchartAppNodeZoomedOutView app={app} nodeId={id} task={task} />;
+    }
 
     return (
         <>

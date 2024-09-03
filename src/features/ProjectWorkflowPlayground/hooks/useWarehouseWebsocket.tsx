@@ -32,7 +32,7 @@ function useWarehouseWebsocket() {
 
     useWebSocket({
         bindEx: `wf.task`,
-        bindkKey: `dataset.*.*.${projectId}.#`,
+        bindKey: `dataset.*.*.${projectId}.#`,
         onMessage: handleOnMessage,
         onClose: handleOnClose,
         onError: handleOnError,

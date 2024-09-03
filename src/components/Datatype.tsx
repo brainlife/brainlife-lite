@@ -54,7 +54,7 @@ export interface IDatatypeDisplay {
     optional?: boolean;
     noOfLines?: number;
     description?: string;
-    size?: 'xxs' | 'xs' | 'sm' | 'md' | 'lg';
+    size?: 'xxs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl';
     textProps?: TextProps;
     datatypeTagProps?: BadgeProps;
     descNoOfLines?: number;
@@ -108,6 +108,11 @@ function Datatype({
                 return {
                     fontSize: 'lg',
                     badgeSize: 'medium',
+                };
+            case 'xl':
+                return {
+                    fontSize: '2.5rem',
+                    badgeSize: 'larger',
                 };
             default:
                 return {

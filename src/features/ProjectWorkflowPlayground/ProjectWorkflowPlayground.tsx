@@ -11,7 +11,7 @@ import AddAppModal from './components/AddAppModal';
 import AddDataModal from './components/AddDataModal';
 import useGetInstanceAndTasksFromId from './hooks/useGetInstanceAndTasksFromId';
 import './ProjectWorkflowPlayground.styles.css';
-import { useSetInstanceTasksObj, useSetProjectDatasets } from './store/Playground.store';
+import { useInitFlowchartNodesAndEdges, useSetInstanceTasksObj, useSetProjectDatasets } from './store/Playground.store';
 
 function ProjectWorkflowPlayground() {
     const { playgroundId, projectId } = useParams<{ playgroundId: string; projectId: string }>();
@@ -25,7 +25,6 @@ function ProjectWorkflowPlayground() {
             (playground) => playground._id === playgroundId
         );
     }, [project?.pipelines?.playgroundConfig?.playgrounds, playgroundId]);
-
     const { data: taskInstanceObj, isLoading, isError } = useGetInstanceAndTasksFromId(playground?.instanceId);
     const {
         data: datasets,
@@ -34,16 +33,15 @@ function ProjectWorkflowPlayground() {
     } = useGetDatasetForProject(projectId, undefined);
 
     const setTaskInstanceObjs = useSetInstanceTasksObj();
+    const setPlaygroundDatasets = useSetProjectDatasets();
+    const initFlowchartNodesAndEdges = useInitFlowchartNodesAndEdges();
     useEffect(() => {
         if (!taskInstanceObj) return;
-        setTaskInstanceObjs({ ...taskInstanceObj });
-    }, [taskInstanceObj, setTaskInstanceObjs]);
-
-    const setPlaygroundDatasets = useSetProjectDatasets();
-    useEffect(() => {
         if (!datasets) return;
+        setTaskInstanceObjs({ ...taskInstanceObj });
         setPlaygroundDatasets(datasets.datasets || []);
-    }, [datasets, setPlaygroundDatasets]);
+        initFlowchartNodesAndEdges();
+    }, [taskInstanceObj, setTaskInstanceObjs, datasets, setPlaygroundDatasets, initFlowchartNodesAndEdges]);
 
     const handleCloseModal = useCallback(() => {
         setAddAppModalIsOpen(false);

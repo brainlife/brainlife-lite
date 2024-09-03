@@ -88,8 +88,7 @@ function constructAppNode(task: ITask, nodeIdsSet: Set<string>) {
 
 export function constructAppNodesFromPipeline(
     dagreGraph: dagre.graphlib.Graph,
-    playground: IProjectPipelinePlayground,
-    { instance, tasks }: IInstanceAndTasks,
+    { tasks }: IInstanceAndTasks,
     edgeType?: 'default' | 'smoothstep' | 'straight' | 'step'
 ) {
     const nodes: Node[] = [];

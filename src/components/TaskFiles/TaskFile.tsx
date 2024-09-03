@@ -1,8 +1,7 @@
 import { getAuth } from '@/Auth';
 import { ITaskFile } from '@/hooks/useGetTaskFilesByTaskId';
-import { Text, Th, Tr } from '@chakra-ui/react';
+import { Text, Th, Tr, useToast } from '@chakra-ui/react';
 import prettyBytes from 'pretty-bytes';
-import { useState } from 'react';
 
 const getDownloadURLForFile = (filePath: string, taskId: string) => {
     const { jwt } = getAuth();
@@ -12,11 +11,18 @@ const getDownloadURLForFile = (filePath: string, taskId: string) => {
 
 function TaskFile({ file, taskId, depth, path }: { file: ITaskFile; path: string; taskId: string; depth: number }) {
     const prettySize = prettyBytes(file.attrs.size || 0);
+    const toast = useToast();
     // TODO: implement file viewer
     // const [fileViewerOpen, setFileViewerOpen] = useState(false);
 
     const handleSelectFile = () => {
         const downloadPath = getDownloadURLForFile(path, taskId);
+        toast({
+            title: 'File downloading',
+            status: 'info',
+            position: 'top-right',
+            isClosable: true,
+        });
         document.location = downloadPath;
     };
 

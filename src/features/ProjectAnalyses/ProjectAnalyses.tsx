@@ -1,16 +1,16 @@
 import { AddIcon } from '@chakra-ui/icons';
 import { Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, Button, Heading, Skeleton, Text } from '@chakra-ui/react';
-import { MutableRefObject, useCallback, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import useGetTasksByGroupId from '@hooks/useGetAnalysisTasksByInstanceId';
-import useGetAnalysisInstance from '@hooks/useGetAnalysisInstance';
-import useGetProjectById from '@hooks/useGetProjectById';
 import ProjectAnalysesModalNew from '@features/ProjectAnalyses/components/ProjectAnalysesModalNew';
 import ProjectAnalysisListItem from '@features/ProjectAnalyses/components/ProjectAnalysisListItem';
+import useGetAnalysisInstance from '@hooks/useGetAnalysisInstance';
+import useGetTasksByGroupId from '@hooks/useGetAnalysisTasksByInstanceId';
+import useGetProjectById from '@hooks/useGetProjectById';
 import useWebSocket, { IWebSocketMessage } from '@hooks/useWebSocket';
+import { ITask } from '@models/Instance.model';
 import { useQueryClient } from '@tanstack/react-query';
 import { AxiosResponse } from 'axios';
-import { ITask } from '@models/Instance.model';
+import { useCallback, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
 
 function ProjectAnalyses() {
     const queryClient = useQueryClient();
@@ -62,7 +62,7 @@ function ProjectAnalyses() {
 
     useWebSocket({
         bindEx: `wf.task`,
-        bindkKey: `${instance?._id}.#`,
+        bindKey: `${instance?._id}.#`,
         onMessage: handleMessage,
         onOpen: handleOpen,
         onClose: handleClose,

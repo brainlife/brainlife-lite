@@ -1,10 +1,15 @@
 import useWebSocket, { IWebSocketMessage } from '@/hooks/useWebSocket';
 import { useCallback } from 'react';
-import { useGetInstanceTasksObj, useSetInstanceTasksObj } from '../store/Playground.store';
+import {
+    useAddOrUpdateTaskByTaskId,
+    useGetInstanceTasksObj,
+    useInitFlowchartNodesAndEdges,
+} from '../store/Playground.store';
 
 function useTasksWebsocket() {
-    const setInstanceTasksObj = useSetInstanceTasksObj();
     const instanceTasksObj = useGetInstanceTasksObj();
+    const addOrUpdateTaskById = useAddOrUpdateTaskByTaskId();
+    const initFlowchartNodesAndEdges = useInitFlowchartNodesAndEdges();
 
     const handleOnOpen = useCallback((e: Event) => {
         console.log('ONOPEN', e);
@@ -12,65 +17,26 @@ function useTasksWebsocket() {
 
     const handleOnMessage = useCallback(
         (e: IWebSocketMessage) => {
-            console.log({ e });
-            if (!instanceTasksObj?.tasks) return;
             if (e.dinfo.exchange !== 'wf.task') return;
-
+            console.log({ e });
             const websocketTask = e.msg;
             if (websocketTask.service?.startsWith('brainlife/validator-')) {
-                const foundTaskIndex = instanceTasksObj.tasks.findIndex((task) => task._id === websocketTask._id);
-                if (foundTaskIndex < 0) {
-                    setInstanceTasksObj({
-                        ...instanceTasksObj,
-                        tasks: [...instanceTasksObj.tasks, websocketTask],
-                    });
-                    return;
-                }
-
-                const foundTask = instanceTasksObj.tasks[foundTaskIndex];
-                if (websocketTask.status !== foundTask.status && websocketTask.status === 'finished') {
-                    // load products
-                }
-
-                const updatedTasks = [...instanceTasksObj.tasks];
-                delete websocketTask.config;
-                updatedTasks[foundTaskIndex] = {
-                    ...updatedTasks[foundTaskIndex],
-                    ...websocketTask,
-                };
-                setInstanceTasksObj({
-                    ...instanceTasksObj,
-                    tasks: updatedTasks,
-                });
+                // if (websocketTask.status !== foundTask.status && websocketTask.status === 'finished') {
+                //     // load products
+                // }
+                addOrUpdateTaskById(websocketTask);
             } else if (websocketTask.service === 'brainlife/app-archive-secondary') {
                 // set secondary task
             } else if (websocketTask.config?._tid) {
-                const foundTaskIndex = instanceTasksObj.tasks.findIndex((task) => task._id === websocketTask._id);
-                if (foundTaskIndex < 0) {
-                    setInstanceTasksObj({
-                        ...instanceTasksObj,
-                        tasks: [...instanceTasksObj.tasks, websocketTask],
-                    });
+                addOrUpdateTaskById(websocketTask);
+                const taskIndex = instanceTasksObj.tasks.findIndex((t) => t._id === websocketTask._id);
+                if (taskIndex < 0) {
+                    initFlowchartNodesAndEdges();
                     // load products
-                    return;
                 }
-                const foundTask = instanceTasksObj.tasks[foundTaskIndex];
-                if (websocketTask.status !== foundTask.status) {
-                    // notify
-                }
-                const updatedTasks = [...instanceTasksObj.tasks];
-                delete websocketTask.config;
-                updatedTasks[foundTaskIndex] = {
-                    ...updatedTasks[foundTaskIndex],
-                    ...websocketTask,
-                };
-                setInstanceTasksObj({
-                    ...instanceTasksObj,
-                    tasks: updatedTasks,
-                });
             }
         },
-        [instanceTasksObj, setInstanceTasksObj]
+        [addOrUpdateTaskById, initFlowchartNodesAndEdges, instanceTasksObj.tasks]
     );
 
     const handleOnClose = useCallback((e?: CloseEvent) => {
@@ -83,11 +49,11 @@ function useTasksWebsocket() {
 
     useWebSocket({
         bindEx: `wf.task`,
-        bindkKey: instanceTasksObj.instance._id ? `${instanceTasksObj.instance._id}.#` : undefined,
+        bindKey: `${instanceTasksObj.instance._id}.#`,
+        onOpen: handleOnOpen,
         onMessage: handleOnMessage,
         onClose: handleOnClose,
         onError: handleOnError,
-        onOpen: handleOnOpen,
     });
 }
 

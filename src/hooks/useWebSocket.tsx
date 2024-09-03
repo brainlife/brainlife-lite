@@ -1,6 +1,5 @@
 import { getAuth } from '@/Auth';
 import { ITask } from '@/models/Instance.model';
-import { useToast } from '@chakra-ui/react';
 import { useEffect, useRef } from 'react';
 
 export interface IWebSocketMessage {
@@ -22,20 +21,19 @@ export interface IWebSocketMessage {
 
 function useWebSocket({
     bindEx,
-    bindkKey,
+    bindKey,
     onMessage,
     onOpen,
     onClose,
     onError,
 }: {
     bindEx: string;
-    bindkKey: string | undefined;
+    bindKey: string | undefined;
     onMessage?: (message: IWebSocketMessage) => void;
     onOpen?: (e: Event) => void;
     onClose?: (e?: CloseEvent) => void;
     onError?: (e: Event) => void;
 }) {
-    const toast = useToast();
     const { jwt } = getAuth();
 
     const webSocketRef = useRef<{
@@ -53,7 +51,7 @@ function useWebSocket({
      */
 
     useEffect(() => {
-        if (!bindkKey) return;
+        if (!bindKey) return;
         if (webSocketRef.current.ws !== undefined) return;
         const eventWebSocketURL = `${import.meta.env.VITE_EVENT_WS_URL}subscribe?jwt=${jwt}`;
         webSocketRef.current.ws = new WebSocket(eventWebSocketURL);
@@ -62,7 +60,7 @@ function useWebSocket({
             if (webSocketRef.current.ws.readyState === 0) return;
             webSocketRef.current.ws?.send(
                 JSON.stringify({
-                    bind: { ex: bindEx, key: bindkKey },
+                    bind: { ex: bindEx, key: bindKey },
                 })
             );
             onOpen && onOpen(e);
@@ -73,17 +71,12 @@ function useWebSocket({
                 const parsedData: IWebSocketMessage = JSON.parse(message.data);
                 onMessage && onMessage(parsedData);
             } catch (e) {
-                toast({
-                    title: 'Error parsing message',
-                    description: 'Unrecognized websocket format',
-                    status: 'error',
-                    position: 'top-right',
-                });
+                throw new Error('could not parsed incoming message');
             }
         };
 
         webSocketRef.current.ws.onclose = (e) => {
-            console.log({ bindEx, bindkKey });
+            console.log({ bindEx, bindkKey: bindKey });
             onClose && onClose(e);
         };
 
@@ -101,7 +94,7 @@ function useWebSocket({
                 onClose && onClose();
             }
         };
-    }, [jwt, onClose, onError, onMessage, onOpen, toast, bindEx, bindkKey]);
+    }, [jwt, onClose, onError, onMessage, onOpen, bindEx, bindKey]);
 }
 
 export default useWebSocket;
