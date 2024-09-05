@@ -135,9 +135,7 @@ export interface IApp {
     tags?: string[];
     removed?: boolean;
     avatar?: string;
-    config?: {
-        [key: string]: IAppConfig;
-    };
+    config?: { [key: string]: any } & IAppConfig;
     github_branch?: string;
     github?: string;
     desc_override?: string;

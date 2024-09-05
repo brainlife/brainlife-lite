@@ -1,10 +1,16 @@
-import { IApp, IDataType } from '@/models/App.model';
+import { IApp, IAppConfig, IDataType } from '@/models/App.model';
 import { IDataset } from '@/models/Dataset.model';
 import { ETaskStatus, ITask, ITaskInput, ITaskOutput } from '@/models/Instance.model';
 import { datatypeTagsMatch } from '../ProjectWorkflow.helpers';
 import { ITaskData } from '../ProjectWorkflow.types';
 import { IInstanceAndTasks } from '../hooks/useGetInstanceAndTasksFromId';
-import { createTaskDataUniqueIdentifier } from '@/features/ProjectWorkflowPipeline/components/PipelineFlowchart.helpers';
+import {
+    createAppRuleIdentifier,
+    createDatatypeIdentifier,
+    createTaskDataUniqueIdentifier,
+} from '@/features/ProjectWorkflowPipeline/components/PipelineFlowchart.helpers';
+import { IProjectPipelineRule } from '@/models/Pipeline.model';
+import { IFlowchartTask } from '@/components/Flowchart/Flowchart.types';
 
 // an instanceTasks object is synonymous with a playground.
 // a playground references a single instance, which has multiple tasks
@@ -78,6 +84,7 @@ export function getTaskDataFromInstanceTaskObj(
                     output.datatype,
                     output.datatype_tags || []
                 ),
+                datatypeIdentifier: createDatatypeIdentifier(output.datatype, output.datatype_tags || []),
                 datasetId: foundDataset?._id,
                 id: output.id,
                 datatypeId: output.datatype,
@@ -136,4 +143,58 @@ export const getStoreTaskById = (taskId: string, instancesTasksObj: IInstanceAnd
 export const getTaskOutput = (taskId: string, outputId: string, instancesTasksObj: IInstanceAndTasks[]) => {
     const task = getStoreTaskById(taskId, instancesTasksObj);
     return task?.config?._outputs?.find((output) => output.id === outputId);
+};
+
+// if we have rules, then we create nodes based on those rules and rule configs.
+// if we don't have rules, then we create nodes based on unnique tasks.
+export const createGraphNodes = (
+    rules: (IProjectPipelineRule & { appRuleIdentifier: string })[],
+    instancesTasks: IInstanceAndTasks[]
+): {
+    appId: string;
+    appConfig: IAppConfig;
+    appInputs: IApp['inputs'];
+    appOutputs: IApp['outputs'];
+}[] => {
+    if (rules.length > 0) {
+        const uniqueAppNodes = rules
+            .filter((r) => !r.removed)
+            .map(({ app, config }) => {
+                if (typeof app === 'string') throw new Error('app must be an object');
+                return {
+                    appId: app?._id as string,
+                    appConfig: config as IAppConfig,
+                    appInputs: app?.inputs || [],
+                    appOutputs: app?.outputs || [],
+                };
+            });
+        return uniqueAppNodes;
+    } else {
+        const taskConfigMap = new Map<string, IFlowchartTask>();
+        const allTasks = instancesTasks
+            .reduce((acc, curr) => [...acc, ...curr.tasks], [] as IFlowchartTask[])
+            .filter(
+                (t) =>
+                    t.status !== ETaskStatus.REMOVED &&
+                    t.status !== ETaskStatus.REMOVE_REQUESTED &&
+                    !t.follow_task_id &&
+                    !t.service?.startsWith('brainlife/validator-') &&
+                    t.service !== 'brainlife/app-archive-secondary'
+            );
+        allTasks.forEach((task) => {
+            if (!task?.config?._app) return;
+            const appId = typeof task.config._app === 'string' ? task.config._app : task.config._app._id;
+            const appRuleIdentifier = createAppRuleIdentifier(appId, task.config);
+            taskConfigMap.set(appRuleIdentifier, task);
+        });
+        return Array.from(taskConfigMap).map(([, task]) => {
+            console.log({ task });
+            return {
+                appId: task.config?._app as string,
+                appConfig: task.config as IAppConfig,
+                appInputs: (task.config?._inputs || []) as IApp['inputs'],
+                appOutputs: (task.config?._outputs || []) as IApp['outputs'],
+            };
+        });
+    }
 };

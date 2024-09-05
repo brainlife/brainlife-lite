@@ -56,25 +56,26 @@ export function initRulePropertiesFromAppInputOutputs(app: IApp) {
     return rule;
 }
 
-export function buildRuleConfigFromAppAndTaskConfig(app: IApp, task: ITask) {
-    const config: IProjectPipelineRule['config'] = {};
+export function buildRuleConfigFromAppAndTaskConfig(app: IApp, config: ITask['config']) {
+    const newConfig: IProjectPipelineRule['config'] = {};
 
-    if (!task.config || !app.config) return config;
+    if (!config || !app.config) return config;
     for (const key in app.config) {
-        const taskConfigValue = task.config[key];
         const appConfigForKey = app.config[key];
         if (appConfigForKey === undefined || appConfigForKey.type === 'input') continue;
 
+        const taskConfigValue = config[key];
         if (taskConfigValue !== undefined || taskConfigValue !== null) {
-            config[key] = task.config[key];
+            newConfig[key] = config[key];
         } else {
-            config[key] = app.config[key].default;
+            newConfig[key] = app.config[key].default;
         }
     }
 
-    return config;
+    return newConfig;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function removeUndefinedOrNullProperties(obj: any) {
     for (const key in obj) {
         if (obj[key] === undefined || obj[key] === null) delete obj[key];

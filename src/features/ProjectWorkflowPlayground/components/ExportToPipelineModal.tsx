@@ -1,3 +1,4 @@
+import { ENodeType, INodeAppData } from '@/components/Flowchart/Flowchart.types';
 import useCreatePipelineRule from '@/hooks/useCreatePipelineRule';
 import { getAppByIdHelper } from '@/hooks/useGetAppById';
 import { IApp } from '@/models/App.model';
@@ -20,13 +21,12 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Node } from 'reactflow';
-import { useGetFlowchartNodes, useGetInstanceTasksObj } from '../store/Playground.store';
+import { useGetFlowchartNodes } from '../store/Playground.store';
 import {
     buildRuleConfigFromAppAndTaskConfig,
     initRulePropertiesFromAppInputOutputs,
     removeUndefinedOrNullProperties,
 } from './ExportToPipelineModal.helpers';
-import { ENodeType, INodeAppData } from '@/components/Flowchart/Flowchart.types';
 
 function ExportToPipelineModal({
     isOpen,
@@ -39,7 +39,6 @@ function ExportToPipelineModal({
 }) {
     const { projectId } = useParams<{ projectId: string }>();
     const { mutateAsync } = useCreatePipelineRule();
-    const instanceTasks = useGetInstanceTasksObj();
     const isInitialized = useRef(false);
     const flowchartNodes = useGetFlowchartNodes();
     const queryClient = useQueryClient();
@@ -56,53 +55,51 @@ function ExportToPipelineModal({
         isInitialized.current = true;
 
         const buildRules = async () => {
-            // const rulesToBuild: IProjectPipelineRule[] = [];
-            // const appNodes = flowchartNodes.filter((node) => node.data.nodeType === ENodeType.APP);
-            // const appsToMakeRulesFor: IApp[] = [];
-            // for (const flowchartNode of appNodes) {
-            //     const typedNode = flowchartNode as Node<INodeAppData>;
-            //     let app = queryClient.getQueryData(['app', typedNode.data.appId]) as IApp | undefined;
-            //     const task = tasks.find((task) => task._id === typedNode.data.taskId);
-            //     if (!task) throw new Error('no task found for app');
-            //     if (!app) {
-            //         const appRes = await getAppByIdHelper(typedNode.data.appId);
-            //         if (!appRes) throw new Error('there was an error!');
-            //         app = appRes;
-            //     }
-            //     appsToMakeRulesFor.push(app);
-            //     const rule: IProjectPipelineRule = {
-            //         ...initRulePropertiesFromAppInputOutputs(app),
-            //         app: typedNode.data.appId,
-            //         name: `Rule generated from playground: ${playground.name}`,
-            //         branch: app.github_branch,
-            //         _id: undefined,
-            //         active: true,
-            //         project: projectId,
-            //         stats: {},
-            //         config: buildRuleConfigFromAppAndTaskConfig(app, task),
-            //     };
-            //     removeUndefinedOrNullProperties(rule.input_subject);
-            //     removeUndefinedOrNullProperties(rule.input_multicount);
-            //     removeUndefinedOrNullProperties(rule.input_session);
-            //     rulesToBuild.push(rule);
-            // }
-            // try {
-            //     let index = 0;
-            //     for (const rule of rulesToBuild) {
-            //         index++;
-            //         setProgress((index / rulesToBuild.length) * 100);
-            //         const app = appsToMakeRulesFor.find((app) => app._id === rule.app);
-            //         const appname = app?.name || 'unknown';
-            //         setProgressText(`Adding ${appname} to the pipeline`);
-            //         const res = await mutateAsync(rule);
-            //         console.log({ res });
-            //     }
-            //     setProgressText('All done!');
-            //     setIsComplete(true);
-            // } catch (e) {
-            //     setIsError(true);
-            //     console.error(e);
-            // }
+            const rulesToBuild: IProjectPipelineRule[] = [];
+            const appNodes = flowchartNodes.filter((node) => node.data.nodeType === ENodeType.APP);
+            const appsToMakeRulesFor: IApp[] = [];
+            for (const flowchartNode of appNodes) {
+                const typedNode = flowchartNode as Node<INodeAppData>;
+                let app = queryClient.getQueryData(['app', typedNode.data.appId]) as IApp | undefined;
+                if (!app) {
+                    const appRes = await getAppByIdHelper(typedNode.data.appId);
+                    if (!appRes) throw new Error('there was an error!');
+                    app = appRes;
+                }
+                appsToMakeRulesFor.push(app);
+                const rule: IProjectPipelineRule = {
+                    ...initRulePropertiesFromAppInputOutputs(app),
+                    app: typedNode.data.appId,
+                    name: `Rule generated from playground: ${playground.name}`,
+                    branch: app.github_branch,
+                    _id: undefined,
+                    active: true,
+                    project: projectId,
+                    stats: {},
+                    config: buildRuleConfigFromAppAndTaskConfig(app, typedNode.data.appConfig),
+                };
+                removeUndefinedOrNullProperties(rule.input_subject);
+                removeUndefinedOrNullProperties(rule.input_multicount);
+                removeUndefinedOrNullProperties(rule.input_session);
+                rulesToBuild.push(rule);
+            }
+            try {
+                let index = 0;
+                for (const rule of rulesToBuild) {
+                    index++;
+                    setProgress((index / rulesToBuild.length) * 100);
+                    const app = appsToMakeRulesFor.find((app) => app._id === rule.app);
+                    const appname = app?.name || 'unknown';
+                    setProgressText(`Adding ${appname} to the pipeline`);
+                    const res = await mutateAsync(rule);
+                    console.log({ res });
+                }
+                setProgressText('All done!');
+                setIsComplete(true);
+            } catch (e) {
+                setIsError(true);
+                console.error(e);
+            }
         };
 
         buildRules();

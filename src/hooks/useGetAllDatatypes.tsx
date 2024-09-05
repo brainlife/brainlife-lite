@@ -7,8 +7,8 @@ function useGetAllDatatypes() {
     return useQuery<IDataType[], AxiosError, IDataType[], [string]>({
         queryKey: ['datatypes'],
         queryFn: async () => {
-            const res = await axiosInstance.get<IDataType[]>(
-                `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/distinct`,
+            const res = await axiosInstance.get<{ count: number; datatypes: IDataType[] }>(
+                `${import.meta.env.VITE_WAREHOUSE_API_URL}datatype`,
                 {
                     params: {
                         find: {},
@@ -18,7 +18,7 @@ function useGetAllDatatypes() {
                 }
             );
 
-            return res.data;
+            return res.data.datatypes;
         },
     });
 }

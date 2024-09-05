@@ -23,6 +23,7 @@ import { create } from 'zustand';
 import { getLayoutedElements } from '../components/Flowchart.helpers';
 import { IInstanceAndTasks } from '../hooks/useGetInstanceAndTasksFromId';
 import {
+    createGraphNodes,
     getCompatibleTaskDataForAppInput,
     getTaskDataForTaskInputOrOutput,
     getTaskDataFromInstanceTaskObj,
@@ -52,6 +53,7 @@ export interface IPlaygroundStoreActions {
     addOrUpdateStoreTask: (instanceId: string, task: IFlowchartTask | ITask) => void;
     // initFlowchartNodesAndEdges: () => void;
     createGraphFromState: () => void;
+    clearStore: () => void;
 }
 
 export const usePlaygroundStore = create<IPlaygroundStore & IPlaygroundStoreActions>()((set, get) => {
@@ -63,6 +65,17 @@ export const usePlaygroundStore = create<IPlaygroundStore & IPlaygroundStoreActi
         flowchartNodes: [],
         flowchartEdges: [],
         datatypes: new Map<string, IDataType>(),
+        clearStore: () => {
+            set({
+                dagreGraph: undefined,
+                instanceTasksObj: [],
+                rules: [],
+                projectDatasets: [],
+                flowchartNodes: [],
+                flowchartEdges: [],
+                datatypes: new Map<string, IDataType>(),
+            });
+        },
         setInstanceTasksObj: (taskInstanceObj) => {
             set((state) => ({
                 ...state,
@@ -186,18 +199,8 @@ export const usePlaygroundStore = create<IPlaygroundStore & IPlaygroundStoreActi
                     nodesep: 100,
                     align: 'DR',
                 });
-                const uniqueAppNodes = state.rules
-                    .filter((r) => !r.removed)
-                    .map(({ app, config }) => {
-                        if (typeof app === 'string') throw new Error('app must be an object');
-                        return {
-                            appId: app?._id as string,
-                            appConfig: config as IAppConfig,
-                            appInputs: app?.inputs || [],
-                            appOutputs: app?.outputs || [],
-                        };
-                    });
 
+                const uniqueAppNodes = createGraphNodes(state.rules, state.instanceTasksObj);
                 const { nodes, edges } = constructNodesFromPipeline(dagreGraph, uniqueAppNodes, state.instanceTasksObj);
                 const { layoutedNodes, layoutedEdges } = getLayoutedElements(dagreGraph, nodes, edges);
                 return {
@@ -210,6 +213,13 @@ export const usePlaygroundStore = create<IPlaygroundStore & IPlaygroundStoreActi
     };
 });
 
+export const useGetStoreDatatype = (datatypeId: string) => {
+    const datatypeMap = usePlaygroundStore((state) => state.datatypes);
+    return useMemo(() => {
+        return datatypeMap.get(datatypeId);
+    }, [datatypeMap, datatypeId]);
+};
+export const useClearStore = () => usePlaygroundStore((state) => state.clearStore);
 export const useAddOrUpdateStoreTask = () => usePlaygroundStore((state) => state.addOrUpdateStoreTask);
 export const useSetDatatypes = () => usePlaygroundStore((state) => state.setDatatypes);
 
@@ -277,12 +287,10 @@ export const useGetInstanceTasksObj = () => usePlaygroundStore((state) => state.
 export const useGetProjectDatasets = () => usePlaygroundStore((state) => state.projectDatasets);
 export const useGetFlowchartNodes = () => usePlaygroundStore((state) => state.flowchartNodes);
 export const useGetFlowchartEdges = () => usePlaygroundStore((state) => state.flowchartEdges);
-// export const useGetStoreTaskById = (taskId: string) =>
-//     usePlaygroundStore((state) => state.instanceTasksObj.tasks.find((t) => t._id === taskId));
-// export const useGetStoreTaskOutputById = (taskId: string, outputId: string) =>
-//     usePlaygroundStore((state) => {
-//         const task = state.instanceTasksObj.tasks.find((t) => t._id === taskId);
-//         if (!task) return;
-//         const x = (task.config?._outputs || []).find((o) => o.id === outputId);
-//         return x;
-//     });
+
+export const useGetTaskDataByTaskDataIdentifier = (datatypeIdentifier: string) => {
+    const taskData = useGetTaskData();
+    return useMemo(() => {
+        return taskData.filter((t) => t.datatypeIdentifier === datatypeIdentifier);
+    }, [taskData, datatypeIdentifier]);
+};

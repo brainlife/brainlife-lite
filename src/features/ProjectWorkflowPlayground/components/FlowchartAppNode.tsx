@@ -20,8 +20,8 @@ const HEIGHT = getHeight(FlowchartNodeType.AppNode);
 
 function FlowchartAppNode({ data, id }: NodeProps<INodeAppData>) {
     const { data: app, isLoading, isError } = useGetAppById(data.appId);
-    const tasks = useGetTasksForAppIdentifier(data.identifier);
-    const rule = useGetRuleByIdentifier(data.identifier);
+    const tasks = useGetTasksForAppIdentifier(data.appRuleIdentifier);
+    const rule = useGetRuleByIdentifier(data.appRuleIdentifier);
     const updateNodeInternals = useUpdateNodeInternals();
     const showZoomedOutView = useStore((s) => s.transform[2] < ZOOM_THRESHOLD);
 

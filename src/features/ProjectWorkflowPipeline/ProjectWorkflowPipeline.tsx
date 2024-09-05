@@ -6,7 +6,8 @@ import PipelineFlowchart from './components/PipelineFlowchart';
 import { useEffect } from 'react';
 import useGetInstancesAndTasksFromGroupId from './hooks/useGetInstancesAndTasksFromGroupId';
 import {
-    usePaintFlowchartNodesAndEdges,
+    useClearStore,
+    useCreateGraphFromState,
     useSetDatatypes,
     useSetInstanceTasksObj,
     useSetProjectDatasets,
@@ -28,20 +29,22 @@ function ProjectWorkflowPipeline() {
     } = useGetDatasetForProject(projectId, undefined);
     const { data: datatypes, isLoading: getDatatypesIsLoading } = useGetAllDatatypes();
     const setProjectDatasets = useSetProjectDatasets();
+    const clearStore = useClearStore();
     const setTaskInstanceObjs = useSetInstanceTasksObj();
-    const paintFlowchartNodesAndEdges = usePaintFlowchartNodesAndEdges();
+    const createGraphFromState = useCreateGraphFromState();
     const setRules = useSetRules();
     const setDatatypes = useSetDatatypes();
     useEffect(() => {
         if (!instancesTasks || !rules || !datasets || !datatypes) return;
+        clearStore();
         setTaskInstanceObjs(instancesTasks);
         setDatatypes(datatypes);
         setRules(rules.rules);
         setProjectDatasets(datasets.datasets || []);
-        paintFlowchartNodesAndEdges();
+        createGraphFromState();
     }, [
         instancesTasks,
-        paintFlowchartNodesAndEdges,
+        createGraphFromState,
         setTaskInstanceObjs,
         rules,
         setRules,
@@ -49,6 +52,7 @@ function ProjectWorkflowPipeline() {
         setProjectDatasets,
         setDatatypes,
         datatypes,
+        clearStore,
     ]);
 
     if (isLoading || getRulesIsLoading || getDatasetsIsLoading || getDatatypesIsLoading) {

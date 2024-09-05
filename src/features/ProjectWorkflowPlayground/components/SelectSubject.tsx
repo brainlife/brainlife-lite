@@ -79,9 +79,13 @@ function SelectSubject({
         }));
     }, [tasks]);
 
+    console.log({ selectedTask });
+
     const mappedSelectedOption = useMemo(() => {
         const subject = selectedTask?.config?._rule?.subject;
         const session = selectedTask?.config?._rule?.session;
+        let label = `${subject ?? ''}${session ? ` / ${session}` : ''}`;
+        if (label.trim() === '') label = selectedTask.
         return {
             label: `${subject ?? ''}${session ? ` / ${session}` : ''}`,
             value: selectedTask,

@@ -7,6 +7,7 @@ export enum EDefaultBrainlifeServices {
 
 export interface ITaskData {
     taskDataIdentifier: string;
+    datatypeIdentifier: string;
     datasetId?: string;
     datatypeId?: string;
     datatypeTags?: string[];

@@ -1,3 +1,4 @@
+import { IAppConfig } from '@/models/App.model';
 import { ITask } from '@/models/Instance.model';
 
 export const DATATYPE_NODE_HEIGHT = 100;
@@ -16,7 +17,6 @@ export enum ENodeType {
     APP = 'APP',
     DATATYPE = 'DATATYPE',
     EDGE = 'EDGE',
-    RULE = 'RULE',
 }
 
 export interface INodeData {
@@ -27,6 +27,7 @@ export interface INodeData {
 export type INodeAppData = INodeData & {
     appId: string;
     appRuleIdentifier: string;
+    appConfig: IAppConfig;
 };
 
 export type INodeDatatypeData = INodeData & {

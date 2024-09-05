@@ -11,7 +11,15 @@ import AddDataModal from './components/AddDataModal';
 import ExportToPipelineModal from './components/ExportToPipelineModal';
 import useGetInstanceAndTasksFromId from './hooks/useGetInstanceAndTasksFromId';
 import './ProjectWorkflowPlayground.styles.css';
-import { useSetInstanceTasksObj, useSetProjectDatasets } from './store/Playground.store';
+import {
+    useClearStore,
+    useCreateGraphFromState,
+    useSetDatatypes,
+    useSetInstanceTasksObj,
+    useSetProjectDatasets,
+} from './store/Playground.store';
+import Flowchart from './components/Flowchart';
+import useGetAllDatatypes from '@/hooks/useGetAllDatatypes';
 
 function ProjectWorkflowPlayground() {
     const { playgroundId, projectId } = useParams<{ playgroundId: string; projectId: string }>();
@@ -27,6 +35,7 @@ function ProjectWorkflowPlayground() {
         );
     }, [project?.pipelines?.playgroundConfig?.playgrounds, playgroundId]);
     const { data: taskInstanceObj, isLoading, isError } = useGetInstanceAndTasksFromId(playground?.instanceId);
+    const { data: datatypes, isLoading: getAllDatatypesIsLoading } = useGetAllDatatypes();
     const {
         data: datasets,
         isLoading: getDatasetsIsLoading,
@@ -35,14 +44,26 @@ function ProjectWorkflowPlayground() {
 
     const setTaskInstanceObjs = useSetInstanceTasksObj();
     const setPlaygroundDatasets = useSetProjectDatasets();
-    // const initFlowchartNodesAndEdges = useInitFlowchartNodesAndEdges();
+    const createGraphFromState = useCreateGraphFromState();
+    const setDatatypes = useSetDatatypes();
+    const clearStore = useClearStore();
     useEffect(() => {
-        if (!taskInstanceObj) return;
-        if (!datasets) return;
+        if (!taskInstanceObj || !datasets || !datatypes) return;
+        clearStore();
         setTaskInstanceObjs([{ ...taskInstanceObj }]);
+        setDatatypes(datatypes);
         setPlaygroundDatasets(datasets.datasets || []);
-        // initFlowchartNodesAndEdges();
-    }, [taskInstanceObj, setTaskInstanceObjs, datasets, setPlaygroundDatasets]);
+        createGraphFromState();
+    }, [
+        taskInstanceObj,
+        setTaskInstanceObjs,
+        datasets,
+        setPlaygroundDatasets,
+        createGraphFromState,
+        clearStore,
+        datatypes,
+        setDatatypes,
+    ]);
 
     const handleCloseModal = useCallback(() => {
         setAddAppModalIsOpen(false);
@@ -56,7 +77,7 @@ function ProjectWorkflowPlayground() {
         );
     }
 
-    if (getProjectIsLoading || isLoading || getDatasetsIsLoading) {
+    if (getProjectIsLoading || isLoading || getDatasetsIsLoading || getAllDatatypesIsLoading) {
         return <Skeleton height="calc(100vh - 56px)" />;
     }
 
@@ -149,7 +170,9 @@ function ProjectWorkflowPlayground() {
                     </Button>
                 </Box>
             </Box>
-            <Box height="calc(100vh - 56px - 40px)">{/* <Flowchart playground={playground} /> */}</Box>
+            <Box height="calc(100vh - 56px - 40px)">
+                <Flowchart playground={playground} />
+            </Box>
         </ReactFlowProvider>
     );
 }

@@ -5,6 +5,7 @@ import { useMemo, useRef } from 'react';
 export enum EDatasetStatus {
     STORED = 'stored',
     FAILED = 'failed',
+    REMOVED = 'removed',
 }
 
 function TaskDataArchiveStatus({ datasetStatus }: { datasetStatus?: string }) {

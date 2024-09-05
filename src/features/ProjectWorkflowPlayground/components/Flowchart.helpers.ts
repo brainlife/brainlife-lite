@@ -62,6 +62,7 @@ export function constructAppNode(appId: string, appConfigs: IAppConfig, nodeIdsS
             appId: appId,
             nodeType: ENodeType.APP,
             appRuleIdentifier: generatedAppId,
+            appConfig: appConfigs,
         },
         position: { x: 0, y: 0 },
         width: DATATYPE_NODE_WIDTH * 2 + DATATYPE_NODE_PADDING,

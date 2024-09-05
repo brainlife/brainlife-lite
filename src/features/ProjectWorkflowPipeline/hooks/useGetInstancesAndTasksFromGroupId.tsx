@@ -41,7 +41,7 @@ function useGetInstancesAndTasksFromGroupId(groupId?: number) {
                         instance,
                         tasks: tasksRes.data.tasks.map((t) => ({
                             ...t,
-                            identifier: createAppRuleIdentifier(t.config?._app as string, t.config),
+                            appRuleIdentifier: createAppRuleIdentifier(t.config?._app as string, t.config),
                         })),
                     });
                 }

@@ -1,5 +1,6 @@
 import ExpandableText from '@/components/ExpandableText';
 import { IFlowchartTask, INodeAppData } from '@/components/Flowchart/Flowchart.types';
+import DisplayTaskFiles from '@/components/TaskFiles/DisplayTaskFiles';
 import useGetAppById from '@/hooks/useGetAppById';
 import { CloseIcon } from '@chakra-ui/icons';
 import {
@@ -24,20 +25,19 @@ import {
 import { File } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Node } from 'reactflow';
-import { useGetRuleByIdentifier, useGetTasksForAppIdentifier } from '../store/Playground.store';
+import TaskStatus from '../../../components/TaskStatus';
+import { useGetTasksForAppIdentifier } from '../store/Playground.store';
 import DisplayAppConfigs from './DisplayAppConfigs';
 import './FlowchartSideMenuApp.styles.css';
-import SelectSubject from './SelectSubject';
-import TaskStatus from '../../../components/TaskStatus';
-import DisplayTaskFiles from '@/components/TaskFiles/DisplayTaskFiles';
 import FlowchartSideMenuAppInputs from './FlowchartSideMenuAppInput';
 import FlowchartSideMenuAppOutputs from './FlowchartSideMenuAppOutputs';
+import SelectSubject from './SelectSubject';
 
 function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<INodeAppData>; onClose: () => void }) {
+    console.log({ selectedNode });
     const { data: app, isLoading, isError } = useGetAppById(selectedNode.data.appId);
     const [tabIndex, setTabIndex] = useState(0);
     const tasks = useGetTasksForAppIdentifier(selectedNode.data.appRuleIdentifier);
-    const rule = useGetRuleByIdentifier(selectedNode.data.appRuleIdentifier);
 
     const [selectedTask, setSelectedTask] = useState<IFlowchartTask | undefined>(tasks[0]);
 
@@ -100,7 +100,7 @@ function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<IN
                                 <AccordionPanel p="0" px="2" bgColor="gray.100">
                                     <DisplayAppConfigs
                                         showAdvanced={false}
-                                        taskConfig={rule?.config}
+                                        taskConfig={selectedNode?.data.appConfig}
                                         appConfig={app?.config}
                                     />
                                 </AccordionPanel>
@@ -115,7 +115,7 @@ function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<IN
                                 <AccordionPanel p="0" px="2" bgColor="gray.100">
                                     <DisplayAppConfigs
                                         showAdvanced={true}
-                                        taskConfig={rule?.config}
+                                        taskConfig={selectedNode.data.appConfig}
                                         appConfig={app?.config}
                                     />
                                 </AccordionPanel>
