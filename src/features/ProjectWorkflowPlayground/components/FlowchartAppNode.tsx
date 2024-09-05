@@ -1,29 +1,28 @@
 import Datatype from '@/components/Datatype';
+import { getHeight, getWidth } from '@/components/Flowchart/Flowchart.helpers';
 import {
     DATATYPE_NODE_PADDING,
     DATATYPE_NODE_WIDTH,
     FlowchartNodeType,
     INodeAppData,
     ZOOM_THRESHOLD,
-} from '@/features/ProjectWorkflowPlayground/ProjectWorkflow.types';
+} from '@/components/Flowchart/Flowchart.types';
 import useGetAppById from '@/hooks/useGetAppById';
 import { Box, Heading, Skeleton, Text } from '@chakra-ui/react';
 import { useEffect } from 'react';
 import { Handle, NodeProps, Position, useStore, useUpdateNodeInternals } from 'reactflow';
-import { useGetStoreTaskById } from '../store/Playground.store';
-import { getHeight, getWidth } from './Flowchart.helpers';
-import './FlowchartNode.styles.css';
-import TaskStatus from './TaskStatus';
+import { useGetRuleByIdentifier, useGetTasksForAppIdentifier } from '../store/Playground.store';
 import FlowchartAppNodeZoomedOutView from './FlowChartAppNodeZoomedOutView';
+import './FlowchartNode.styles.css';
 
 const WIDTH = getWidth(FlowchartNodeType.AppNode);
 const HEIGHT = getHeight(FlowchartNodeType.AppNode);
 
 function FlowchartAppNode({ data, id }: NodeProps<INodeAppData>) {
     const { data: app, isLoading, isError } = useGetAppById(data.appId);
-    const task = useGetStoreTaskById(data.taskId);
+    const tasks = useGetTasksForAppIdentifier(data.identifier);
+    const rule = useGetRuleByIdentifier(data.identifier);
     const updateNodeInternals = useUpdateNodeInternals();
-
     const showZoomedOutView = useStore((s) => s.transform[2] < ZOOM_THRESHOLD);
 
     useEffect(() => {
@@ -38,7 +37,7 @@ function FlowchartAppNode({ data, id }: NodeProps<INodeAppData>) {
         );
     }
 
-    if (data === null || !task || isError) {
+    if (data === null || isError) {
         return (
             <Box width={`${WIDTH}px`} height={`${HEIGHT}px`} className="app-node-container">
                 <Text>App not found</Text>
@@ -46,7 +45,7 @@ function FlowchartAppNode({ data, id }: NodeProps<INodeAppData>) {
         );
     }
     if (showZoomedOutView) {
-        return <FlowchartAppNodeZoomedOutView app={app} nodeId={id} task={task} />;
+        return <FlowchartAppNodeZoomedOutView app={app} nodeId={id} tasks={tasks} />;
     }
 
     return (
@@ -151,7 +150,7 @@ function FlowchartAppNode({ data, id }: NodeProps<INodeAppData>) {
                 <Box height={`${(HEIGHT / 16) * 3}px`} display="flex" flexDirection="column">
                     <Box h="30%"></Box>
                     <Box h="70%">
-                        <TaskStatus
+                        {/* <TaskStatus
                             task={task}
                             size="xs"
                             showDetails={false}
@@ -167,7 +166,7 @@ function FlowchartAppNode({ data, id }: NodeProps<INodeAppData>) {
                                 maxW: `${WIDTH - 30}px`,
                                 textOverflow: 'ellipsis',
                             }}
-                        />
+                        /> */}
                     </Box>
                 </Box>
             </Box>

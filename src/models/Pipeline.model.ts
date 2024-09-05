@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { IInstance, ITask } from './Instance.model';
 import { IApp } from './App.model';
+import { IInstance, ITask, ITaskConfig } from './Instance.model';
 
 export interface IProjectPipelineGroupItem {
     type?: 'rule';
@@ -64,21 +64,26 @@ export interface IProjectPipelineRule {
         };
     };
     branch?: string;
-    config?: {
-        [key: string]: string | boolean;
-    };
+    config?: { [key: string]: any } & ITaskConfig;
     create_date?: string;
     extra_datatype_tags?: {
         [key: string]: any[];
     };
     handle_date?: string;
-    input_multicount?: { [key: string]: any };
+    input_multicount?: { [key: string]: string | null };
     input_project_override?: { [key: string]: any };
     input_selection?: { [key: string]: string };
-    input_session?: { [key: string]: string };
-    input_subject?: { [key: string]: string };
+    input_session?: { [key: string]: string | null };
+    input_subject?: { [key: string]: string | null };
     input_tags?: { [key: string]: any[] };
+    input_dataset_tags?: { [key: string]: any[] };
     name?: string;
+    archive?: {
+        [key: string]: {
+            do?: boolean;
+            desc?: string;
+        };
+    };
     output_tags?: {
         [key: string]: string[];
     };
@@ -88,6 +93,10 @@ export interface IProjectPipelineRule {
     stats?: {
         counts?: {
             waiting?: number;
+            requested?: number;
+            failed?: number;
+            finished?: number;
+            stopped?: number;
             running?: number;
             archived?: number;
         };

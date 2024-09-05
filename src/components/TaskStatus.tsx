@@ -12,7 +12,6 @@ import {
     Icon,
     IconButton,
     Progress,
-    Skeleton,
     Spinner,
     Text,
     TextProps,
@@ -20,11 +19,6 @@ import {
 } from '@chakra-ui/react';
 import { AlertCircle, CheckCircle, Hourglass, PauseCircle, PauseOctagon, RotateCw, TrashIcon } from 'lucide-react';
 import { useMemo } from 'react';
-import {
-    useInitFlowchartNodesAndEdges,
-    useRemoveTaskByTaskId,
-    useSetInstanceTasksObj,
-} from '../store/Playground.store';
 
 const calculateRemain = (task: ITask, app?: IApp) => {
     const runtimeMean = app?.stats?.runtime_mean || 1;
@@ -117,8 +111,8 @@ function TaskStatus({
     const { mutate: stopTask } = useStopTask();
     const { mutate: removeTask } = useRemoveTask();
     const { status_msg = '', status } = task;
-    const removeTaskById = useRemoveTaskByTaskId();
-    const initFlowchartNodesAndEdges = useInitFlowchartNodesAndEdges();
+    // const removeTaskById = useRemoveTaskByTaskId();
+    // const initFlowchartNodesAndEdges = useInitFlowchartNodesAndEdges();
 
     const { fontSize, iconSize, padding } = useMemo(() => {
         switch (size) {
@@ -195,8 +189,8 @@ function TaskStatus({
                     position: 'top-right',
                 });
 
-                removeTaskById(task);
-                initFlowchartNodesAndEdges();
+                // removeTaskById(task);
+                // initFlowchartNodesAndEdges();
             },
             onError: () => {
                 toast({

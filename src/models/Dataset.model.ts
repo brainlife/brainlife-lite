@@ -1,3 +1,4 @@
+import { EDatasetStatus } from '@/components/TaskDataArchiveStatus';
 import { IDataType } from './App.model';
 import { ITask } from './Instance.model';
 import { IProject } from './Project.model';
@@ -20,7 +21,7 @@ export interface IDataset {
     publications?: string[];
     removed?: boolean;
     size?: number;
-    status?: string;
+    status?: EDatasetStatus;
     storage?: string;
     storage_config?: { [key: string]: string };
     tags?: string[];

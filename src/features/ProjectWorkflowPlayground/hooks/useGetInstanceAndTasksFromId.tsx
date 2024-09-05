@@ -1,20 +1,17 @@
 import axiosInstance from '@/axios.config';
+import { IFlowchartTask } from '@/components/Flowchart/Flowchart.types';
+import { createAppRuleIdentifier } from '@/features/ProjectWorkflowPipeline/components/PipelineFlowchart.helpers';
 import { IInstance, ITask } from '@models/Instance.model';
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 
 export interface IInstanceAndTasks {
     instance: IInstance;
-    tasks: ITask[];
+    tasks: IFlowchartTask[];
 }
 
 function useGetInstanceAndTasksFromId(instanceId?: string) {
-    return useQuery<
-        Promise<{ instance: IInstance; tasks: ITask[] }>,
-        AxiosError,
-        { instance: IInstance; tasks: ITask[] },
-        [string, string, string | undefined]
-    >({
+    return useQuery<Promise<IInstanceAndTasks>, AxiosError, IInstanceAndTasks, [string, string, string | undefined]>({
         queryKey: ['instance', 'tasks', instanceId],
         queryFn: async () => {
             try {
@@ -40,7 +37,10 @@ function useGetInstanceAndTasksFromId(instanceId?: string) {
 
                 return {
                     instance: instanceRes.data.instances[0],
-                    tasks: tasksRes.data.tasks,
+                    tasks: tasksRes.data.tasks.map((t) => ({
+                        ...t,
+                        appRuleIdentifier: createAppRuleIdentifier(t.config?._app as string, t.config),
+                    })),
                 };
             } catch (e) {
                 console.error(e);

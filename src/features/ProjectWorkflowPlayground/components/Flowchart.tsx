@@ -1,16 +1,12 @@
-import FlowchartAppNode from '@/features/ProjectWorkflowPlayground/components/FlowchartAppNode';
-import FlowchartCallbacks from '@/features/ProjectWorkflowPlayground/components/FlowchartCallbacks';
-import FlowchartDatatypeNode from '@/features/ProjectWorkflowPlayground/components/FlowchartDatatypeNode';
+import { FlowchartNodeType } from '@/components/Flowchart/Flowchart.types';
 import FlowChartSideMenu from '@/features/ProjectWorkflowPlayground/components/FlowchartSideMenu';
-import { FlowchartNodeType } from '@/features/ProjectWorkflowPlayground/ProjectWorkflow.types';
 import { IProjectPipelinePlayground } from '@/models/Pipeline.model';
 import { Box, Heading, Text } from '@chakra-ui/react';
 import '@features/ProjectWorkflowPlayground/components/Flowchart.styles.css';
-import { useCallback, useEffect } from 'react';
+import { useEffect } from 'react';
 import ReactFlow, { Background, BackgroundVariant, MiniMap, useReactFlow } from 'reactflow';
 import 'reactflow/dist/style.css';
 import useTasksWebsocket from '../hooks/useTasksWebsocket';
-import useWarehouseWebsocket from '../hooks/useWarehouseWebsocket';
 import {
     useGetFlowchartEdges,
     useGetFlowchartNodes,
@@ -18,8 +14,10 @@ import {
     useOnEdgesChange,
     useOnNodesChange,
 } from '../store/Playground.store';
+import FlowchartAppNode from './FlowchartAppNode';
+import FlowchartDatatypeNode from './FlowchartDatatypeNode';
 
-const nodeTypes = {
+export const nodeTypes = {
     [FlowchartNodeType.AppNode]: FlowchartAppNode,
     [FlowchartNodeType.DatatypeNode]: FlowchartDatatypeNode,
 };
@@ -32,16 +30,15 @@ function Flowchart({ playground }: { playground: IProjectPipelinePlayground }) {
     const onNodesChange = useOnNodesChange();
     const nodes = useGetFlowchartNodes();
     const edges = useGetFlowchartEdges();
+
     useEffect(() => {
         reactFlowInstance.fitView();
     }, [reactFlowInstance]);
 
-    useWarehouseWebsocket();
+    // useWarehouseWebsocket();
     useTasksWebsocket();
 
-    const handleZoom = useCallback(() => {}, []);
-
-    if (!instanceTasksObj?.instance) {
+    if (instanceTasksObj.length === 0) {
         return (
             <Box>
                 <Text color="error">This pipeline has no instance. Please delete it, and create a new one.</Text>
@@ -66,11 +63,10 @@ function Flowchart({ playground }: { playground: IProjectPipelinePlayground }) {
                 edges={edges}
                 onError={() => {}}
             >
-                <FlowchartCallbacks onZoom={handleZoom} />
                 <Box>
                     <Heading size="md">MANUAL PIPELINE: {playground?.name}</Heading>
                 </Box>
-                {(instanceTasksObj?.tasks || []).length === 0 && (
+                {instanceTasksObj.length === 0 && (
                     <Box
                         width="100%"
                         h="100%"

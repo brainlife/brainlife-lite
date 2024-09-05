@@ -1,23 +1,33 @@
 import Datatype from '@/components/Datatype';
+import TaskDataArchiveStatus, { EDatasetStatus } from '@/components/TaskDataArchiveStatus';
 import useGetDataTypeById from '@/hooks/useGetDataTypeById';
 import { CloseIcon } from '@chakra-ui/icons';
-import { Badge, Box, Icon, IconButton, Skeleton, Text, Tooltip } from '@chakra-ui/react';
-import { ArrowRight, CheckIcon, Database, XIcon } from 'lucide-react';
-import { useMemo, useRef } from 'react';
-import { ITaskData } from '../ProjectWorkflow.types';
+import { Badge, Box, IconButton, Skeleton, Text } from '@chakra-ui/react';
+import { useGetProjectDatasetByDatasetId } from '../store/Playground.store';
 
 function AutocompleteSelectPlaygroundDatasetDisplay({
-    taskData,
+    datatypeId,
+    tags = [],
+    subject = '',
+    session = '',
+    datatypeTags = [],
+    dataStatus,
+    datasetId = '',
     onDelete,
+    id,
 }: {
-    taskData: ITaskData;
-    onDelete?: (taskData: ITaskData) => void;
+    id?: string;
+    datatypeId?: string;
+    session?: string;
+    subject?: string;
+    datatypeTags?: string[];
+    tags?: string[];
+    datasetId?: string;
+    dataStatus?: EDatasetStatus;
+    onDelete?: (id: string) => void;
 }) {
-    const ref = useRef(null);
-    const { taskOutput, dataset, dtvTask } = taskData;
-    const { data, isLoading } = useGetDataTypeById(taskOutput.datatype);
-    const subject = taskOutput.meta?.subject;
-    const session = taskOutput.meta?.session;
+    const { data, isLoading } = useGetDataTypeById(datatypeId);
+    const dataset = useGetProjectDatasetByDatasetId(datasetId);
 
     if (isLoading) {
         return <Skeleton mb="2" w="100%" h="60px" />;
@@ -27,39 +37,11 @@ function AutocompleteSelectPlaygroundDatasetDisplay({
         <Box display="flex" justifyContent="space-between" alignItems="center" py="2">
             <Box>
                 <Box display="flex" alignItems="center">
-                    <Box ref={ref} display="flex">
-                        {dataset ? (
-                            <Tooltip
-                                label="This data is archived"
-                                shouldWrapChildren
-                                portalProps={{ containerRef: ref }}
-                            >
-                                <Box mr="1" display="flex" alignItems="center">
-                                    <Icon color="success">
-                                        <Database />
-                                    </Icon>
-                                    <Icon fontSize="10" color="success">
-                                        <CheckIcon />
-                                    </Icon>
-                                </Box>
-                            </Tooltip>
-                        ) : (
-                            <Tooltip
-                                label="This data is in the playground, but not your project. If you do not archive it, it will be removed"
-                                shouldWrapChildren
-                                portalProps={{ containerRef: ref }}
-                            >
-                                <Box mr="1" display="flex" alignItems="center">
-                                    <Icon color="warning">
-                                        <Database />
-                                    </Icon>
-                                    <Icon fontSize="10" color="warning">
-                                        <XIcon />
-                                    </Icon>
-                                </Box>
-                            </Tooltip>
-                        )}
-                    </Box>
+                    {dataset ? (
+                        <TaskDataArchiveStatus datasetStatus={dataset.status} />
+                    ) : (
+                        <TaskDataArchiveStatus datasetStatus={dataStatus} />
+                    )}
                     {subject && (
                         <Text fontSize="sm">
                             SUBJECT <b>{subject}</b>
@@ -76,13 +58,13 @@ function AutocompleteSelectPlaygroundDatasetDisplay({
                         size="sm"
                         name={data?.name || ''}
                         supportsJupyterNotebook={data?.groupAnalysis || false}
-                        datatypeTags={taskData?.taskOutput?.datatype_tags || []}
+                        datatypeTags={datatypeTags || []}
                     />
                 </Box>
                 <Box>
-                    {taskOutput && taskOutput.tags && taskOutput.tags.length > 0 && (
+                    {tags.length > 0 && (
                         <Box display="flex" flexWrap="wrap">
-                            {taskOutput.tags.map((tag) => (
+                            {tags.map((tag) => (
                                 <Badge mr="1" mb="1" size="xs" key={tag} color="gray">
                                     {tag}
                                 </Badge>
@@ -91,10 +73,10 @@ function AutocompleteSelectPlaygroundDatasetDisplay({
                     )}
                 </Box>
             </Box>
-            {onDelete && (
+            {id && onDelete && (
                 <Box ml="4">
                     <IconButton
-                        onClick={() => onDelete(taskData)}
+                        onClick={() => onDelete(id)}
                         colorScheme="red"
                         size="xs"
                         aria-label="delete"

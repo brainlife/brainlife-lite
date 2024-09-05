@@ -1,7 +1,7 @@
 import Datatype from '@/components/Datatype';
 import { IDataType } from '@/models/App.model';
 import { Box, Button, Heading, Text } from '@chakra-ui/react';
-import { useGetCompatibleTaskDataForInput } from '../store/Playground.store';
+import { useGetCompatibleDataForTaskInput } from '../store/Playground.store';
 import { IAddAppModalConfigureInput } from './AddAppModal.types';
 import AutocompleteSelectPlaygroundDatasetsForApp from './AutocompleteSelectPlaygroundDatasetsForApp';
 import { ITaskData } from '../ProjectWorkflow.types';
@@ -18,11 +18,10 @@ function AddAppModalConfigureAppFormComponentsInputs({
     errorMessage?: string;
 }) {
     const datatype = configureInput.input.datatype as IDataType;
-    const taskDataCompatibleWithInput = useGetCompatibleTaskDataForInput(configureInput.input);
+    const taskDataCompatibleWithInput = useGetCompatibleDataForTaskInput(configureInput.input);
 
     const handleUpdateSelectedTaskData = (selectedData: ITaskData[]) => {
         if (!configureInput.input._id) return;
-        console.log({ selectedData });
         onUpdateInputConfiguration(configureInput.input._id, selectedData);
     };
 

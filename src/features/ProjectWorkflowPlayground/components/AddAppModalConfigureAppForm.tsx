@@ -7,11 +7,15 @@ import { Formik } from 'formik';
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { ITaskData } from '../ProjectWorkflow.types';
-import { useGetInstanceTasksObj, useGetPlaygroundTaskData } from '../store/Playground.store';
-import { getCompatibleTaskDataForInput } from '../store/Playground.store.helpers';
+import { getCompatibleTaskDataForAppInput, getStoreTaskById, getTaskOutput } from '../store/Playground.store.helpers';
 import { IAddAppModalConfigureInput, IAddAppModalConfigureOutput, IConfigureAppConfig } from './AddAppModal.types';
 import AddAppModalConfigureAppFormComponents from './AddAppModalConfigureAppFormComponents';
-import { taskDataListContainsTaskData } from './AutocompleteSelectPlaygroundDatasetsForApp';
+import {
+    useAddOrUpdateStoreTask,
+    useCreateGraphFromState,
+    useGetInstanceTasksObj,
+    useGetTaskData,
+} from '../store/Playground.store';
 
 const validationFunction = ({
     inputsConfig,
@@ -78,20 +82,22 @@ function AddAppModalConfigureAppForm({
     onClose: () => void;
 }) {
     const { projectId } = useParams<{ projectId: string }>();
+    const addOrUpdateStoreTask = useAddOrUpdateStoreTask();
+    const createGraphFromState = useCreateGraphFromState();
     const toast = useToast();
     const { data: project } = useGetProjectById(projectId);
     const isInitialized = useRef(false);
-    const instanceTasks = useGetInstanceTasksObj();
-    const [inputsConfig, setInputsConfig] = useState<IAddAppModalConfigureInput[]>([]);
-    const [appConfig, setAppConfig] = useState<IConfigureAppConfig[]>([]);
-    const [outputsConfig] = useState<IAddAppModalConfigureOutput>({
+    const instancesTasks = useGetInstanceTasksObj(); // as this is in the playground, we only expect to use the first one
+    const [initialInputsConfig, setInitialInputsConfig] = useState<IAddAppModalConfigureInput[]>([]);
+    const [initialAppConfig, setInitialAppConfig] = useState<IConfigureAppConfig[]>([]);
+    const [initialOutputsConfig] = useState<IAddAppModalConfigureOutput>({
         notes: '',
         archive: false,
         archiveDesc: '',
         tags: [],
     });
     const { mutate, isPending } = useCreateTask();
-    const playgroundTaskData = useGetPlaygroundTaskData();
+    const playgroundTaskData = useGetTaskData();
 
     // we only want this to run once initially
     useEffect(() => {
@@ -100,8 +106,9 @@ function AddAppModalConfigureAppForm({
         const allSelectedTaskData: ITaskData[] = [];
         const initialInputsConfig = selectedApp.inputs.map((input) => {
             let selectedTaskData: ITaskData[] = [];
-            getCompatibleTaskDataForInput(input, playgroundTaskData).forEach((taskData) => {
-                if (taskDataListContainsTaskData(allSelectedTaskData, taskData)) return;
+
+            getCompatibleTaskDataForAppInput(input, playgroundTaskData).forEach((taskData) => {
+                if (allSelectedTaskData.find((x) => x.taskDataIdentifier === taskData.taskDataIdentifier)) return;
                 allSelectedTaskData.push(taskData);
                 selectedTaskData.push(taskData);
             });
@@ -115,7 +122,7 @@ function AddAppModalConfigureAppForm({
                 selectedTaskData,
             };
         });
-        setInputsConfig(initialInputsConfig);
+        setInitialInputsConfig(initialInputsConfig);
 
         const configsAsList = Object.entries(selectedApp.config || {});
         configsAsList.push(
@@ -144,7 +151,6 @@ function AddAppModalConfigureAppForm({
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const appConfigs = configsAsList
             .map(([key, value]) => {
-                console.log({ key, value });
                 return {
                     configKey: key,
                     config: value,
@@ -152,8 +158,8 @@ function AddAppModalConfigureAppForm({
                 };
             })
             .sort((a, b) => ((a.config._order || 0) > (b.config._order || 0) ? 1 : -1));
-        setAppConfig(appConfigs);
-    }, [playgroundTaskData, instanceTasks, selectedApp]);
+        setInitialAppConfig(appConfigs);
+    }, [playgroundTaskData, selectedApp]);
 
     function getPrimaryAndDependantPaths(
         input: IApp['inputs'][0],
@@ -197,7 +203,7 @@ function AddAppModalConfigureAppForm({
         return { path, subdirs, isError: false };
     }
 
-    function buildInputConfigForAppSubmission(
+    function buildConfigAndDepsConfigForAppSubmission(
         inputsConfig: IAddAppModalConfigureInput[],
         appConfig: IConfigureAppConfig[]
     ) {
@@ -224,14 +230,14 @@ function AddAppModalConfigureAppForm({
 
                 configToBuild[configKey] = inputConfig.input.multi ? [] : '';
 
-                inputConfig.selectedTaskData.forEach(({ task, taskOutput, dtvTask }) => {
-                    let selectedTaskId = task._id;
-                    let selectedTaskOutput = taskOutput;
-                    if (dtvTask) {
-                        selectedTaskId = dtvTask._id;
-                        selectedTaskOutput = (dtvTask.config?._outputs || [])[0];
+                inputConfig.selectedTaskData.forEach(({ taskId, dtvTaskId, id }) => {
+                    let selectedTaskId = taskId;
+                    let selectedTaskOutput = getTaskOutput(taskId as string, id as string, instancesTasks);
+                    if (dtvTaskId) {
+                        const dtvTask = getStoreTaskById(dtvTaskId, instancesTasks);
+                        selectedTaskId = dtvTaskId;
+                        selectedTaskOutput = (dtvTask?.config?._outputs || [])[0];
                     }
-
                     if (!selectedTaskId) return;
 
                     // find existing dependant or initialize new list
@@ -261,6 +267,16 @@ function AddAppModalConfigureAppForm({
             }
         });
 
+        return {
+            inputConfig: configToBuild,
+            inputDependantsConfig: dependantsConfigToBuild,
+        };
+    }
+
+    function buildInputsAndMetaForAppSubmission(
+        inputsConfig: IAddAppModalConfigureInput[],
+        appConfig: IConfigureAppConfig[]
+    ) {
         const _inputsListToBuild: ITaskInput[] = [];
         const metaObjToBuild: {
             subject?: string | boolean | number;
@@ -268,12 +284,13 @@ function AddAppModalConfigureAppForm({
             run?: string | boolean | number;
         } = {};
         inputsConfig.forEach(({ input, selectedTaskData }) => {
-            selectedTaskData.forEach(({ task, taskOutput, dtvTask, dataset }) => {
-                let selectedTaskId = task._id;
-                let selectedTaskOutput = taskOutput;
-                if (dtvTask) {
-                    selectedTaskId = dtvTask._id;
-                    selectedTaskOutput = (dtvTask.config?._outputs || [])[0];
+            selectedTaskData.forEach(({ taskId, dtvTaskId, id }) => {
+                let selectedTaskId = taskId;
+                let selectedTaskOutput = getTaskOutput(taskId as string, id as string, instancesTasks);
+                if (dtvTaskId) {
+                    const dtvTask = getStoreTaskById(dtvTaskId, instancesTasks);
+                    selectedTaskId = dtvTaskId;
+                    selectedTaskOutput = (dtvTask?.config?._outputs || [])[0];
                 }
                 const inputDatatypeId = input.id;
 
@@ -281,15 +298,15 @@ function AddAppModalConfigureAppForm({
                     id: inputDatatypeId,
                     task_id: selectedTaskId,
                     subdir: selectedTaskOutput?.subdir || '',
-                    meta: selectedTaskOutput.meta || {},
-                    tags: selectedTaskOutput.tags || [],
-                    datatype: selectedTaskOutput.datatype,
-                    datatype_tags: selectedTaskOutput.datatype_tags,
+                    meta: selectedTaskOutput?.meta || {},
+                    tags: selectedTaskOutput?.tags || [],
+                    datatype: selectedTaskOutput?.datatype,
+                    datatype_tags: selectedTaskOutput?.datatype_tags,
                     keys: appConfig
                         .filter((config) => config.config.input_id === inputDatatypeId)
                         .map((config) => config.configKey),
-                    project: selectedTaskOutput.project,
-                    dataset_id: dataset?._id,
+                    project: selectedTaskOutput?.project,
+                    dataset_id: selectedTaskOutput?.dataset_id,
                 });
 
                 if (!metaObjToBuild.subject) metaObjToBuild.subject = selectedTaskOutput?.meta?.subject as string;
@@ -300,8 +317,6 @@ function AddAppModalConfigureAppForm({
         });
 
         return {
-            inputConfig: configToBuild,
-            inputDependantsConfig: dependantsConfigToBuild,
             _inputs: _inputsListToBuild,
             meta: metaObjToBuild,
         };
@@ -346,13 +361,15 @@ function AddAppModalConfigureAppForm({
                 inputsConfig
                     .filter((inputConfig) => inputConfig.input.id === output.datatype_tags_pass)
                     .forEach((inputConfig) => {
-                        inputConfig.selectedTaskData.forEach(({ taskOutput }) => {
-                            (taskOutput.datatype_tags || []).forEach((datatypeTag) => {
+                        inputConfig.selectedTaskData.forEach(({ datatypeTags, taskId, id }) => {
+                            (datatypeTags || []).forEach((datatypeTag) => {
                                 datatypeTagsSet.add(datatypeTag);
                             });
+
+                            const taskOutput = getTaskOutput(taskId as string, id as string, instancesTasks);
                             outputItem.meta = {
                                 ...outputItem.meta,
-                                ...(taskOutput.meta || {}),
+                                ...(taskOutput?.meta || {}),
                             };
                         });
                     });
@@ -375,15 +392,16 @@ function AddAppModalConfigureAppForm({
     }) => {
         if (!project || !projectId) return;
         let meta = {};
-        const {
-            inputConfig,
-            inputDependantsConfig,
-            meta: metaFromInputConfig,
-            _inputs,
-        } = buildInputConfigForAppSubmission(inputsConfig, appConfig);
+        const { inputConfig, inputDependantsConfig } = buildConfigAndDepsConfigForAppSubmission(
+            inputsConfig,
+            appConfig
+        );
+
+        const { meta: metaFromFunction, _inputs } = buildInputsAndMetaForAppSubmission(inputsConfig, appConfig);
+
         meta = {
             ...meta,
-            ...metaFromInputConfig,
+            ...metaFromFunction,
         };
         const _outputs = buildOutputConfigForAppSubmission(inputsConfig, outputsConfig, meta);
         const task: ITask = {
@@ -392,9 +410,9 @@ function AddAppModalConfigureAppForm({
                 _inputs: _inputs,
                 _outputs: _outputs,
                 _app: selectedApp._id,
-                _tid: getNextTID(instanceTasks.tasks),
+                _tid: getNextTID(instancesTasks[0].tasks),
             },
-            instance_id: instanceTasks.instance._id,
+            instance_id: instancesTasks[0].instance._id,
             name: selectedApp.name,
             desc: selectedApp.desc,
             service: selectedApp.github,
@@ -412,13 +430,15 @@ function AddAppModalConfigureAppForm({
         task.gids = gids;
 
         mutate(task, {
-            onSuccess: () => {
+            onSuccess: (res) => {
                 toast({
                     title: `Adding ${selectedApp.name} to the playground`,
                     position: 'top-right',
                     status: 'success',
                     isClosable: true,
                 });
+                addOrUpdateStoreTask(instancesTasks[0].instance._id as string, res.data.task);
+                createGraphFromState();
                 onClose();
             },
             onError: () => {
@@ -435,9 +455,9 @@ function AddAppModalConfigureAppForm({
     return (
         <Formik
             initialValues={{
-                inputsConfig,
-                appConfig,
-                outputsConfig,
+                inputsConfig: initialInputsConfig,
+                appConfig: initialAppConfig,
+                outputsConfig: initialOutputsConfig,
             }}
             enableReinitialize
             validate={validationFunction}

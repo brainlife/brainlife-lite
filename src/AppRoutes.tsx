@@ -23,7 +23,7 @@ import DataSubjects from './features/ProjectWorkflowData/components/DataSubjects
 import DataObjects from './features/ProjectWorkflowData/components/DataObjects';
 import ProjectWorkflowPlaygroundList from './features/ProjectWorkflowPipelines/components/ProjectWorkflowPlaygroundList';
 import ProjectWorkflowPlayground from './features/ProjectWorkflowPlayground/ProjectWorkflowPlayground';
-import ProjectWorkflowPipeline from './features/ProjectWorkflowPipelines/components/ProjectWorkflowPipeline';
+import ProjectWorkflowPipeline from './features/ProjectWorkflowPipeline/ProjectWorkflowPipeline';
 
 function AppRoutes() {
     return (

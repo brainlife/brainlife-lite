@@ -53,7 +53,8 @@ function useWebSocket({
     useEffect(() => {
         if (!bindKey) return;
         if (webSocketRef.current.ws !== undefined) return;
-        const eventWebSocketURL = `${import.meta.env.VITE_EVENT_WS_URL}subscribe?jwt=${jwt}`;
+        const protocol = import.meta.env.MODE === 'production' ? 'wss:' : 'ws:';
+        const eventWebSocketURL = `${protocol}${import.meta.env.VITE_EVENT_WS_URL}subscribe?jwt=${jwt}`;
         webSocketRef.current.ws = new WebSocket(eventWebSocketURL);
         webSocketRef.current.ws.onopen = (e) => {
             if (!webSocketRef.current.ws) return;
@@ -64,19 +65,17 @@ function useWebSocket({
                 })
             );
             onOpen && onOpen(e);
-        };
-
-        webSocketRef.current.ws.onmessage = (message: MessageEvent<string>) => {
-            try {
-                const parsedData: IWebSocketMessage = JSON.parse(message.data);
-                onMessage && onMessage(parsedData);
-            } catch (e) {
-                throw new Error('could not parsed incoming message');
-            }
+            webSocketRef.current.ws.onmessage = (message: MessageEvent<string>) => {
+                try {
+                    const parsedData: IWebSocketMessage = JSON.parse(message.data);
+                    onMessage && onMessage(parsedData);
+                } catch (e) {
+                    throw new Error('could not parsed incoming message');
+                }
+            };
         };
 
         webSocketRef.current.ws.onclose = (e) => {
-            console.log({ bindEx, bindkKey: bindKey });
             onClose && onClose(e);
         };
 

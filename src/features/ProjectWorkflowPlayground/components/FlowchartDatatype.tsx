@@ -1,21 +1,19 @@
 import Datatype from '@/components/Datatype';
 import useGetDataTypeById from '@/hooks/useGetDataTypeById';
-import { Alert, AlertIcon, Box, Heading, Skeleton, Text } from '@chakra-ui/react';
-import { AlertCircle } from 'lucide-react';
+import './FlowchartNode.styles.css';
 import { NodeProps } from 'reactflow';
 import {
     DATATYPE_NODE_HEIGHT,
     DATATYPE_NODE_PADDING,
     DATATYPE_NODE_WIDTH,
     INodeDatatypeData,
-} from '../ProjectWorkflow.types';
-import { useGetStoreTaskOutputById } from '../store/Playground.store';
-import './FlowchartNode.styles.css';
+} from '@/components/Flowchart/Flowchart.types';
+import { Box, Skeleton, Text } from '@chakra-ui/react';
+import { AlertCircle } from 'lucide-react';
 
 function FlowchartDatatype({ data }: NodeProps<INodeDatatypeData>) {
-    const taskOutput = useGetStoreTaskOutputById(data.taskId, data.outputId);
-    const { data: datatype, isLoading, isError } = useGetDataTypeById(taskOutput?.datatype);
-    const datatypeTags = taskOutput?.datatype_tags || [];
+    const { data: datatype, isLoading, isError } = useGetDataTypeById(data?.datatypeId);
+    const datatypeTags = data?.datatypeTags || [];
 
     if (datatype === undefined || isLoading) {
         return (

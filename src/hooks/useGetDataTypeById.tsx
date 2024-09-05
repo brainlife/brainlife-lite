@@ -5,7 +5,7 @@ import { AxiosError } from 'axios';
 
 function useGetDataTypeById(dataTypeId?: string) {
     return useQuery<Promise<IDataType | null>, AxiosError, IDataType | null, [string, string | undefined]>({
-        queryKey: ['dataset', dataTypeId],
+        queryKey: ['datatype', dataTypeId],
         queryFn: async () => {
             const datasetReq = await axiosInstance.get<{ counts: number; datatypes: IDataType[] }>(
                 `${import.meta.env.VITE_WAREHOUSE_API_URL}datatype?`,

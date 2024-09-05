@@ -34,7 +34,10 @@ function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isO
     const toast = useToast();
     const { mutate, isPending } = useStageData();
     const [selectedRows, setSelectedRows] = useState<IDataset[]>([]);
-    const instanceTask = useGetInstanceTasksObj();
+    const instancesTasks = useGetInstanceTasksObj();
+
+    // todo remove
+    const instanceTask = instancesTasks[0];
 
     const isLoading = getProjectIsLoading || getDatasetIsLoading || isRefetching;
 

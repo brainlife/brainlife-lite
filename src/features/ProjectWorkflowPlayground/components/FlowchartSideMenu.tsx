@@ -1,9 +1,15 @@
 import { Box, Slide, Text } from '@chakra-ui/react';
 import { useCallback, useState } from 'react';
 import { Edge, Node, useOnSelectionChange, useReactFlow } from 'reactflow';
-import { ENodeType, IEdgeData, INodeAppData, INodeData, INodeDatatypeData } from '../ProjectWorkflow.types';
 import FlowchartSideMenuApp from './FlowchartSideMenuApp';
 import FlowchartSideMenuDatatype from './FlowchartSideMenuDatatype';
+import {
+    ENodeType,
+    IEdgeData,
+    INodeAppData,
+    INodeData,
+    INodeDatatypeData,
+} from '@/components/Flowchart/Flowchart.types';
 
 function FlowChartSideMenu() {
     const [menuOpen, setMenuOpen] = useState(false);

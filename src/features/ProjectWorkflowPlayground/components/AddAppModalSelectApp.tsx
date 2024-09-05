@@ -1,9 +1,11 @@
+import { ENodeType, INodeDatatypeData } from '@/components/Flowchart/Flowchart.types';
 import AppsTable from '@/features/Apps/components/AppsTable';
+import { createDatatypeIdentifier } from '@/features/ProjectWorkflowPipeline/components/PipelineFlowchart.helpers';
 import useGetAppByIdAsync from '@/hooks/useGetAppByIdAsync';
 import useGetApps from '@/hooks/useGetApps';
 import useGetDatasetForProject from '@/hooks/useGetDatasetForProject';
 import useGetProjectById from '@/hooks/useGetProjectById';
-import { IApp, IBrainlifeLiteApp, IDataType } from '@/models/App.model';
+import { IApp, IBrainlifeLiteApp } from '@/models/App.model';
 import {
     Box,
     Button,
@@ -16,28 +18,20 @@ import {
 } from '@chakra-ui/react';
 import React, { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { datatypeTagsMatch } from '../ProjectWorkflow.helpers';
-import { ENodeType, INodeDatatypeData } from '../ProjectWorkflow.types';
-import { useGetFlowchartNodes, useGetInstanceTasksObj } from '../store/Playground.store';
-
-const inputCompatibleWithPlaygroundDatatypes = (
-    playgroundDatatypesToDatatypeTagsMap: Map<string, string[]>,
-    inputDatatype: IDataType
-) => {
-    if (!inputDatatype._id || playgroundDatatypesToDatatypeTagsMap.size === 0) return false;
-    const playgroundDatatypeTags = playgroundDatatypesToDatatypeTagsMap.get(inputDatatype._id);
-    if (!playgroundDatatypeTags) return false; // map does not contain our datatype id
-    if (playgroundDatatypeTags.length === 0) return true;
-
-    const inputDatatypeTags = (inputDatatype.datatype_tags || []) as string[];
-
-    return datatypeTagsMatch(inputDatatypeTags, playgroundDatatypeTags);
-};
+import { useGetFlowchartNodes } from '../store/Playground.store';
 
 const tableContainerProps: HTMLChakraProps<'div'> = {
     width: '100%',
     maxHeight: 'calc(100vh - 278px)',
     overflowY: 'auto',
+};
+
+const getDatatypeIdFromInput = (input: IApp['inputs'][0]) => {
+    if (typeof input.datatype === 'string') {
+        return input.datatype;
+    } else {
+        return input?.datatype?._id;
+    }
 };
 
 function AddAppModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void; onClose: () => void }) {
@@ -49,7 +43,6 @@ function AddAppModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void
     const { data: apps, isLoading: getAppsIsLoading } = useGetApps();
     const { mutateAsync, isPending } = useGetAppByIdAsync();
     const nodes = useGetFlowchartNodes();
-    const instanceTaskObj = useGetInstanceTasksObj();
 
     const projectHasData = dataset?.datasets && dataset?.datasets.length > 0;
     const pipelineHasData = useMemo(() => {
@@ -60,28 +53,19 @@ function AddAppModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void
         const invalidApps = new Set<string>();
         const validApps: IBrainlifeLiteApp[] = [];
 
-        if (nodes.length === 0 || !apps) {
-            return {
-                validApps,
-                invalidApps,
-            };
-        }
+        if (nodes.length === 0 || !apps) return { validApps, invalidApps };
 
-        const playgroundDatatypesToDatatypeTagsMap = new Map<string, string[]>();
-        nodes.forEach((node) => {
-            if (node.data.nodeType !== ENodeType.DATATYPE) return;
-            const nodeData = node.data as INodeDatatypeData;
-            const taskForThisNode = instanceTaskObj.tasks.find((task) => task._id === nodeData.taskId);
-            if (!taskForThisNode) return;
-            const outputForThisTask = (taskForThisNode.config?._outputs || []).find(
-                (output) => output.id === nodeData.outputId
-            );
-            if (!outputForThisTask) return;
-            playgroundDatatypesToDatatypeTagsMap.set(
-                outputForThisTask.datatype as string,
-                outputForThisTask.datatype_tags || []
-            );
-        });
+        const dataIdentifierMap = new Map<string, { datatypeId: string; datatypeTags: string[] }>();
+        nodes
+            .filter((n) => n.data.nodeType === ENodeType.DATATYPE)
+            .forEach((node) => {
+                const nodeData = node.data as INodeDatatypeData;
+                dataIdentifierMap.set(nodeData.datatypeIdentifier, {
+                    datatypeId: nodeData.datatypeId,
+                    datatypeTags: nodeData.datatypeTags,
+                });
+            });
+
         for (const app of apps) {
             // should not show apps that accept no inputs.
             if (app.inputs.length === 0) {
@@ -92,7 +76,13 @@ function AddAppModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void
             // should not show apps whose inputs are all optional and dont have any overlapping datatypes
             if (
                 app.inputs.every((input) => input.optional) &&
-                app.inputs.every((input) => !playgroundDatatypesToDatatypeTagsMap.has(input?._id || ''))
+                app.inputs.every((input) => {
+                    const identifier = createDatatypeIdentifier(
+                        getDatatypeIdFromInput(input) || '',
+                        input.datatype_tags || []
+                    );
+                    return !dataIdentifierMap.has(identifier);
+                })
             ) {
                 invalidApps.add(app._id);
                 continue;
@@ -101,13 +91,12 @@ function AddAppModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void
             let isValid = true;
             for (const input of app.inputs) {
                 if (input.optional) continue;
+                const identifier = createDatatypeIdentifier(
+                    getDatatypeIdFromInput(input) || '',
+                    input.datatype_tags || []
+                );
 
-                if (
-                    !inputCompatibleWithPlaygroundDatatypes(
-                        playgroundDatatypesToDatatypeTagsMap,
-                        input.datatype as IDataType
-                    )
-                ) {
+                if (!dataIdentifierMap.has(identifier)) {
                     isValid = false;
                     break;
                 }

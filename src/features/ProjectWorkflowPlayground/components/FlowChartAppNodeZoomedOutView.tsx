@@ -1,24 +1,32 @@
-import { Box, Heading } from '@chakra-ui/react';
-import { Handle, Position, useUpdateNodeInternals } from 'reactflow';
+import DonutChart, { buildStatusSegements } from '@/components/DonutChart';
+import { getHeight, getWidth } from '@/components/Flowchart/Flowchart.helpers';
+import { FlowchartNodeType, IFlowchartTask } from '@/components/Flowchart/Flowchart.types';
 import { IApp } from '@/models/App.model';
-import { FlowchartNodeType } from '../ProjectWorkflow.types';
-import { useEffect } from 'react';
-import { ETaskStatus, ITask } from '@/models/Instance.model';
-import { getHeight, getWidth } from './Flowchart.helpers';
-import { getTaskStatusColorsAndIcon } from './TaskStatus';
+import { Box, Heading } from '@chakra-ui/react';
+import { useEffect, useMemo } from 'react';
+import { Handle, Position, useUpdateNodeInternals } from 'reactflow';
 
 const WIDTH = getWidth(FlowchartNodeType.AppNode);
 const HEIGHT = getHeight(FlowchartNodeType.AppNode);
 
-function FlowchartAppNodeZoomedOutView(props: { nodeId: string; task: ITask; app?: IApp | null }) {
-    const { nodeId, task, app } = props;
+function FlowchartAppNodeZoomedOutView({
+    nodeId,
+    tasks,
+    app,
+}: {
+    nodeId: string;
+    tasks: IFlowchartTask[];
+    app?: IApp | null;
+}) {
     const updateNodeInternals = useUpdateNodeInternals();
 
     useEffect(() => {
         updateNodeInternals(nodeId);
     }, [nodeId, updateNodeInternals]);
 
-    const { icon, alertColor } = getTaskStatusColorsAndIcon(task.status || ETaskStatus.EMPTY, '150px');
+    const runProgress = useMemo(() => {
+        return buildStatusSegements(tasks.map((task) => task.status).filter((x) => !!x));
+    }, [tasks]);
 
     return (
         <>
@@ -37,9 +45,6 @@ function FlowchartAppNodeZoomedOutView(props: { nodeId: string; task: ITask; app
                 alignItems="center"
             >
                 <Heading fontSize="3rem">{app?.name || ''}</Heading>
-                <Heading color={alertColor} fontSize="2rem" textTransform="uppercase">
-                    {task.status || ''}
-                </Heading>
             </Box>
             <Handle style={{ zIndex: 999 }} type="target" id={`${nodeId}:input`} position={Position.Left} />
             <Box
@@ -49,11 +54,11 @@ function FlowchartAppNodeZoomedOutView(props: { nodeId: string; task: ITask; app
                 width={WIDTH}
                 className="zoomed-out-app-node-container"
                 height={HEIGHT}
-                bgColor={alertColor}
                 borderRadius="50%"
+                bgColor="gray.600"
                 color="white"
             >
-                {icon}
+                <DonutChart height="250px" fontSize="50px" width="250px" segments={runProgress} />
             </Box>
             <Handle style={{ zIndex: 999 }} type="source" id={`${nodeId}:output`} position={Position.Right} />
         </>

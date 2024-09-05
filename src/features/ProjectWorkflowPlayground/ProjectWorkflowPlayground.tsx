@@ -1,4 +1,3 @@
-import Flowchart from '@/features/ProjectWorkflowPlayground/components/Flowchart';
 import useGetDatasetForProject from '@/hooks/useGetDatasetForProject';
 import useGetProjectById from '@/hooks/useGetProjectById';
 import { AddIcon } from '@chakra-ui/icons';
@@ -9,15 +8,17 @@ import { Link, useParams } from 'react-router-dom';
 import { ReactFlowProvider } from 'reactflow';
 import AddAppModal from './components/AddAppModal';
 import AddDataModal from './components/AddDataModal';
+import ExportToPipelineModal from './components/ExportToPipelineModal';
 import useGetInstanceAndTasksFromId from './hooks/useGetInstanceAndTasksFromId';
 import './ProjectWorkflowPlayground.styles.css';
-import { useInitFlowchartNodesAndEdges, useSetInstanceTasksObj, useSetProjectDatasets } from './store/Playground.store';
+import { useSetInstanceTasksObj, useSetProjectDatasets } from './store/Playground.store';
 
 function ProjectWorkflowPlayground() {
     const { playgroundId, projectId } = useParams<{ playgroundId: string; projectId: string }>();
     const { data: project, isLoading: getProjectIsLoading, isError: getProjectIsError } = useGetProjectById(projectId);
     const [addDataModalIsOpen, setAddDataModalIsOpen] = useState(false);
     const [addAppModalIsOpen, setAddAppModalIsOpen] = useState(false);
+    const [exportToPipelineModalIsOpen, setExportToPipelineModalIsOpen] = useState(false);
 
     const playground = useMemo(() => {
         if (!playgroundId) return;
@@ -34,14 +35,14 @@ function ProjectWorkflowPlayground() {
 
     const setTaskInstanceObjs = useSetInstanceTasksObj();
     const setPlaygroundDatasets = useSetProjectDatasets();
-    const initFlowchartNodesAndEdges = useInitFlowchartNodesAndEdges();
+    // const initFlowchartNodesAndEdges = useInitFlowchartNodesAndEdges();
     useEffect(() => {
         if (!taskInstanceObj) return;
         if (!datasets) return;
-        setTaskInstanceObjs({ ...taskInstanceObj });
+        setTaskInstanceObjs([{ ...taskInstanceObj }]);
         setPlaygroundDatasets(datasets.datasets || []);
-        initFlowchartNodesAndEdges();
-    }, [taskInstanceObj, setTaskInstanceObjs, datasets, setPlaygroundDatasets, initFlowchartNodesAndEdges]);
+        // initFlowchartNodesAndEdges();
+    }, [taskInstanceObj, setTaskInstanceObjs, datasets, setPlaygroundDatasets]);
 
     const handleCloseModal = useCallback(() => {
         setAddAppModalIsOpen(false);
@@ -128,14 +129,27 @@ function ProjectWorkflowPlayground() {
                     >
                         Group
                     </Button> */}
-                    <Button colorScheme="secondary" ml="1" size="sm" leftIcon={<FileCog />}>
+                    {exportToPipelineModalIsOpen && (
+                        // we only want the code to execute in ExportToPipelineModal if the modal is open so we
+                        // prevent it from rendering unless the modal is open
+                        <ExportToPipelineModal
+                            playground={playground}
+                            isOpen={exportToPipelineModalIsOpen}
+                            handleClose={() => setExportToPipelineModalIsOpen(false)}
+                        />
+                    )}
+                    <Button
+                        onClick={() => setExportToPipelineModalIsOpen(true)}
+                        colorScheme="secondary"
+                        ml="1"
+                        size="sm"
+                        leftIcon={<FileCog />}
+                    >
                         Export to pipeline
                     </Button>
                 </Box>
             </Box>
-            <Box height="calc(100vh - 56px - 40px)">
-                <Flowchart playground={playground} />
-            </Box>
+            <Box height="calc(100vh - 56px - 40px)">{/* <Flowchart playground={playground} /> */}</Box>
         </ReactFlowProvider>
     );
 }

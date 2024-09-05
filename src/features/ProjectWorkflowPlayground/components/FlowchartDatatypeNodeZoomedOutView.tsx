@@ -1,17 +1,15 @@
 import Datatype from '@/components/Datatype';
+import { getHeight, getWidth } from '@/components/Flowchart/Flowchart.helpers';
+import { FlowchartNodeType, INodeDatatypeData } from '@/components/Flowchart/Flowchart.types';
 import useGetDataTypeById from '@/hooks/useGetDataTypeById';
 import { Box } from '@chakra-ui/react';
 import { Handle, NodeProps, Position } from 'reactflow';
-import { FlowchartNodeType, INodeDatatypeData } from '../ProjectWorkflow.types';
-import { useGetStoreTaskOutputById } from '../store/Playground.store';
-import { getWidth } from './Flowchart.helpers';
 
 const WIDTH = getWidth(FlowchartNodeType.DatatypeNode);
-const HEIGHT = getWidth(FlowchartNodeType.DatatypeNode);
+const HEIGHT = getHeight(FlowchartNodeType.DatatypeNode);
 
 function FlowchartDatatypeNodeZoomedOutView({ data, id }: NodeProps<INodeDatatypeData>) {
-    const taskOutput = useGetStoreTaskOutputById(data.taskId, data.outputId);
-    const { data: datatype } = useGetDataTypeById(taskOutput?.datatype);
+    const { data: datatype } = useGetDataTypeById(data?.datatypeId);
 
     return (
         <>

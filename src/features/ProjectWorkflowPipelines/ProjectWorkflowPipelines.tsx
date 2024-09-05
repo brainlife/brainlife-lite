@@ -50,7 +50,7 @@ function ProjectWorkflowPipelines() {
                     <TabList>
                         <Tab as={Link} to="playground">
                             <Heading size="md" color="primary">
-                                Playground
+                                Playgrounds
                             </Heading>
                         </Tab>
                         <Tab as={Link} to="pipeline">

@@ -8,6 +8,9 @@ export interface ITaskInput {
     keys?: string[];
     meta?: {
         [key: string]: string | number | number[] | string[] | undefined | boolean;
+        subject?: string;
+        dim?: number[];
+        pixdim?: number[];
     };
     project?: string;
     subdir?: string;
@@ -15,6 +18,10 @@ export interface ITaskInput {
     task_id?: string;
     create_date?: string;
     prov?: any;
+    archive?: {
+        project?: string;
+        desc?: string;
+    };
     _id?: string;
 }
 
@@ -50,6 +57,7 @@ export enum ETaskStatus {
     STOP_REQUESTED = 'stop_requested',
     EMPTY = 'empty',
     REMOVE_REQUESTED = 'remove_requested',
+    UNKOWN = 'unknown', // created and only used in the client
 }
 
 export interface ITaskConfig {
@@ -78,28 +86,25 @@ export interface ITaskConfig {
         validator?: boolean;
     }[];
     _tid?: number;
-    app?: string;
     container?: string;
     notebook?: string;
     group?: number;
     preprocess?: boolean;
-    volume?: string;
-    csd?: string;
-    dwi?: string;
-    input?: string;
-    bvecs?: string;
-    bvals?: string;
     _app?: string | IApp;
+    _rule?: {
+        id?: string;
+        session?: string | null;
+        subject?: string | null;
+    };
     project?: {
         name?: string;
         _id?: string;
     };
     validator_task?: ITask; // is this deprecated? Not sure if this is still used
 }
-
 export interface ITask {
     commit_id?: string;
-    config?: ITaskConfig;
+    config?: { [key: string]: any } & ITaskConfig;
     create_date?: string;
     deps?: any[];
     deps_config?: { [key: string]: string | string[] }[];
@@ -139,6 +144,8 @@ export interface IInstance {
     update_date?: string;
     desc?: string;
     config?: {
+        rule_subject?: string;
+        rule_session?: string;
         brainlife?: boolean;
         counts?: {
             finished?: number;

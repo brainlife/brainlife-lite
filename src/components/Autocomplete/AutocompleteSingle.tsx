@@ -5,6 +5,7 @@ import {
     FormatOptionLabelMeta,
     GroupBase,
     Select,
+    SelectComponentsConfig,
     SingleValue,
 } from 'chakra-react-select';
 import { IAutocompleteBaseOption } from './Autocomplete.types';
@@ -29,6 +30,20 @@ export interface IAutocompleteSingle<T> {
     placeholder?: string;
     chakraStyles?: ChakraStylesConfig<IAutocompleteBaseOption<T>, false, GroupBase<IAutocompleteBaseOption<T>>>;
     size?: 'sm' | 'md' | 'lg';
+    components?: Partial<
+        SelectComponentsConfig<IAutocompleteBaseOption<T>, false, GroupBase<IAutocompleteBaseOption<T>>>
+    >;
+    filterOption?:
+        | ((
+              option: {
+                  label: string;
+                  value: string;
+                  data: IAutocompleteBaseOption<T>;
+              },
+              inputValue: string
+          ) => boolean)
+        | null
+        | undefined;
 }
 
 function AutocompleteSingle<T>({
@@ -43,17 +58,21 @@ function AutocompleteSingle<T>({
     size,
     isClearable = false,
     chakraStyles,
+    components,
+    filterOption,
 }: IAutocompleteSingle<T>) {
     return (
         <Box>
             <FormControl>
                 <Select
+                    components={components}
                     styles={{
                         menuPortal: (base) => ({ ...base, zIndex: 9999 }),
                     }}
                     chakraStyles={chakraStyles}
                     size={size}
                     isInvalid={isInvalid}
+                    filterOption={filterOption}
                     menuPortalTarget={document.body}
                     placeholder={placeholder}
                     value={selectedOption}

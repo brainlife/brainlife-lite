@@ -62,7 +62,7 @@ function ProjectAnalyses() {
 
     useWebSocket({
         bindEx: `wf.task`,
-        bindKey: `${instance?._id}.#`,
+        bindKey: instance?._id ? `${instance?._id}.#` : undefined,
         onMessage: handleMessage,
         onOpen: handleOpen,
         onClose: handleClose,

@@ -1,6 +1,6 @@
 import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
 import { QuestionIcon } from '@chakra-ui/icons';
-import { Badge, BadgeProps, Box, Text, TextProps, Tooltip } from '@chakra-ui/react';
+import { Badge, BadgeProps, Box, Icon, Text, TextProps, Tooltip } from '@chakra-ui/react';
 import ExpandableText from '@components/ExpandableText';
 import { BookCheck } from 'lucide-react';
 import { useMemo } from 'react';
@@ -138,7 +138,9 @@ function Datatype({
                             )}
                             {supportsJupyterNotebook && (
                                 <Tooltip label="This datatype supports group analyses">
-                                    <BookCheck style={{ display: 'inline', marginRight: '2px' }} size={12} />
+                                    <Icon fontSize={fontSize}>
+                                        <BookCheck style={{ display: 'inline', marginRight: '2px' }} />
+                                    </Icon>
                                 </Tooltip>
                             )}
                             {useShortName ? shortname : name}
