@@ -60,6 +60,9 @@ const redirectToBrainlifeLogin = () => {
 const updateAuth = () => {
     try {
         const jwt = localStorage.getItem('jwt');
+        const url = new URL(window.location.href);
+        const retrievedJWTFromURL = url.searchParams.get('jwt');
+        alert(retrievedJWTFromURL);
         if (!jwt) {
             redirectToBrainlifeLogin();
             return;
@@ -83,3 +86,23 @@ const updateAuth = () => {
 };
 
 export { getAuth, updateAuth };
+
+/**
+ * export function retrieveJWTFromHeader() {
+    const url = new URL(window.location.href);
+    const retrievedJWTFromURL = url.searchParams.get("jwt");
+    if (retrievedJWTFromURL) {
+        localStorage.setItem("jwt", retrievedJWTFromURL);
+        setJWTInAxios(retrievedJWTFromURL);
+
+        const searchParams = new URLSearchParams(window.location.search);
+        searchParams.delete("jwt");
+        const searchString = searchParams.toString().length > 0 ? "?" + searchParams.toString() : "";
+        const newUrl = window.location.protocol + "//" + window.location.host + window.location.pathname +  searchString + window.location.hash;
+        history.replaceState(null, "", newUrl);
+    } else if (hasJWT()) {
+        setJWTInAxios(getJWT() as string);
+    }
+    return retrievedJWTFromURL
+}
+ */
