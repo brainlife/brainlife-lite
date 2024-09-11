@@ -10,4 +10,4 @@ RUN mkdir -p /brainlife-lite/node_modules/.vite && chmod -R 777 /brainlife-lite/
 
 COPY . /brainlife-lite
 
-CMD ["npm", "run", "dev", "--host"]
+# CMD ["npm", "run", "dev", "--host"]
