@@ -53,8 +53,7 @@ const getAuth = (): IAuth => {
 
 const redirectToBrainlifeLogin = () => {
     const redirectURL = encodeURIComponent(window.location.pathname);
-    // window.location.href = `${import.meta.env.VITE_AUTH_URL}?auth_redirect=${redirectURL}&app=lite`;
-    window.location.href = `https://brainlife.io/auth/#!/signin?auth_redirect=${redirectURL}&app=lite`;
+    window.location.href = `${import.meta.env.VITE_AUTH_URL}?auth_redirect=${redirectURL}&app=lite`;
     return;
 };
 
