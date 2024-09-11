@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError, AxiosResponse } from 'axios';
 import axiosInstance from '@/axios.config';
-import { ITask } from '@models/Analysis.model';
+import { ITask } from '@/models/Instance.model';
 
 function useUpdateTaskById() {
     const queryClient = useQueryClient();

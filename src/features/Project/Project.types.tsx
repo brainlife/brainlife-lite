@@ -24,7 +24,7 @@ export const PROJECT_TABS: IProjectTab[] = [
         name: 'Workflow',
         link: 'workflow',
         icon: <BrainCircuit style={{ marginRight: '5px' }} />,
-        description: 'data, pipelines, jobs',
+        description: 'data and processing',
         matchPath: '/projects/:projectId/workflow',
         allowedRoles: undefined,
         children: [

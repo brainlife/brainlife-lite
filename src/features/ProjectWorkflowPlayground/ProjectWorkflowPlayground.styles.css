@@ -1,0 +1,6 @@
+.wrap-breadcrumb {
+    ol {
+        flex-wrap: wrap;
+        line-height: normal;
+    }
+}

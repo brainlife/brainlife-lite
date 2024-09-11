@@ -1,33 +1,24 @@
 import { Alert, AlertIcon, Box, Code, Text } from '@chakra-ui/react';
 import { useMemo } from 'react';
 import { BrainlifeGALauncherStatusMessage } from '@features/ProjectAnalyses/components/ProjectAnalysisListItemButton';
+import { ETaskStatus } from '@/models/Instance.model';
 
-export enum TaskStatus {
-    requested = 'requested',
-    stop_requested = 'stop_requested',
-    stopped = 'stopped',
-    failed = 'failed',
-    running = 'running',
-    running_sync = 'running_sync',
-    removed = 'removed',
-}
-
-function ProjectAnalysisListItemAlert({ status_msg, status }: { status_msg?: string; status?: TaskStatus }) {
+function ProjectAnalysisListItemAlert({ status_msg, status }: { status_msg?: string; status?: ETaskStatus }) {
     const alertStatus = useMemo(() => {
         const lowerCaseStatusMessage = (status_msg || '').toLocaleLowerCase();
 
         if (
-            status === TaskStatus.requested ||
-            status === TaskStatus.stop_requested ||
+            status === ETaskStatus.REQUESTED ||
+            status === ETaskStatus.STOP_REQUESTED ||
             lowerCaseStatusMessage === BrainlifeGALauncherStatusMessage.WAITING_FOR_PORT ||
             lowerCaseStatusMessage === BrainlifeGALauncherStatusMessage.SERVICE_STARTED
         ) {
             return 'info';
-        } else if (status === TaskStatus.failed || status === TaskStatus.removed) {
+        } else if (status === ETaskStatus.FAILED || status === ETaskStatus.REMOVED) {
             return 'error';
-        } else if (status === TaskStatus.running || status === TaskStatus.running_sync) {
+        } else if (status === ETaskStatus.RUNNING || status === ETaskStatus.RUNNING_SYNC) {
             return 'success';
-        } else if (status === TaskStatus.stopped) {
+        } else if (status === ETaskStatus.STOPPED) {
             return undefined;
         } else {
             return 'info';
@@ -49,7 +40,7 @@ function ProjectAnalysisListItemAlert({ status_msg, status }: { status_msg?: str
         }
     }, [status_msg]);
 
-    const showStatus = status && status !== TaskStatus.stopped;
+    const showStatus = status && status !== ETaskStatus.STOP_REQUESTED;
 
     return (
         <Box w="100%">

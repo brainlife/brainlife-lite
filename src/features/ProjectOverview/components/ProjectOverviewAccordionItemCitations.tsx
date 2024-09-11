@@ -18,7 +18,7 @@ const ProjectOverviewAccordionItemResourceUsage = forwardRef(function ProjectOve
                         <Heading size="md" color="primary.500" textAlign="left">
                             Citations
                         </Heading>
-                        <Text fontSize="sm" color="muted">
+                        <Text fontSize="sm" color="muted" textAlign="left">
                             The following were used to generate the data in this project. Please use the given citations
                             to cite the Apps/Resources used.
                         </Text>

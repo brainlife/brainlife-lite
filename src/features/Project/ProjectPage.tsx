@@ -1,10 +1,9 @@
 import AppRoutesStyles from '@/AppRoutes.styles';
-import Navbar from '@/components/Navbar/Navbar';
+import Sidebar from '@/components/Sidebar/Sidebar';
 import useGetParticipantsByProjectId from '@/hooks/useGetParticipantsByProjectId';
 import useGetProjectById from '@/hooks/useGetProjectById';
 import useProjectPrivileges from '@/hooks/useProjectPrivileges';
 import { Box, Text } from '@chakra-ui/react';
-import ProjectSidebar from '@features/Project/components//ProjectSidebar';
 import ProjectPageLoadingSkeleton from '@features/Project/components/ProjectPageLoadingSkeleton';
 import { Outlet, useParams } from 'react-router-dom';
 
@@ -28,29 +27,20 @@ function ProjectPage() {
 
     if (isError) {
         return (
-            <Box margin={AppRoutesStyles.margin}>
-                <Navbar />
-                <Text color="error">There was an error. Please refresh the page.</Text>
+            <Box display="flex">
+                <Sidebar />
+                <Box w="100%" pt="4" margin={AppRoutesStyles.margin}>
+                    <Text color="error">There was an error. Please refresh the page.</Text>
+                </Box>
             </Box>
         );
     }
 
     return (
-        <Box>
-            <Box display="flex">
-                <ProjectSidebar />
-                <Box
-                    w="100%"
-                    margin={{
-                        base: '0 1rem',
-                        md: '0 2rem',
-                        lg: '0 4rem',
-                        xl: '0 6rem',
-                    }}
-                >
-                    <Navbar />
-                    <Outlet />
-                </Box>
+        <Box display="flex">
+            <Sidebar />
+            <Box w="100%" pt="4" margin={AppRoutesStyles.margin}>
+                <Outlet />
             </Box>
         </Box>
     );

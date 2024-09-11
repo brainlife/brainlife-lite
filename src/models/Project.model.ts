@@ -1,4 +1,4 @@
-import { ITask } from './Analysis.model';
+import { ITask } from './Instance.model';
 import { IApp } from './App.model';
 import { IProjectPipeline } from './Pipeline.model';
 

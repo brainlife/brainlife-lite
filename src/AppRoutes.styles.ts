@@ -1,9 +1,9 @@
 const AppRoutesStyles = {
     margin: {
-        base: '0 2rem',
-        md: '0 6rem',
-        lg: '0 8rem',
-        xl: '0 10rem',
+        base: '0 1.5rem',
+        md: '0 4rem',
+        lg: '0 6rem',
+        xl: '0 8rem',
     },
 };
 

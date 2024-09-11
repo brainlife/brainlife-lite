@@ -56,7 +56,7 @@ function CreateProjectPage() {
 
     return (
         <Box mt="6" margin={AppRoutesStyles.margin}>
-            <Box mb={8}>
+            <Box mb={8} mt="4">
                 <Stepper colorScheme="primary" color="primary" index={activeStep}>
                     <Step>
                         <StepIndicator>

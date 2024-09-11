@@ -1,8 +1,9 @@
-import { Box, Tab, TabList, Tabs } from '@chakra-ui/react';
+import AppRoutesStyles from '@/AppRoutes.styles';
+import Breadcrumbs from '@/components/Breadcrumbs';
+import Sidebar from '@/components/Sidebar/Sidebar';
+import { Box, Heading, Tab, TabList, Tabs } from '@chakra-ui/react';
 import { useMemo } from 'react';
 import { Link, Outlet, matchPath, useLocation } from 'react-router-dom';
-import AppRoutesStyles from '@/AppRoutes.styles';
-import Navbar from '@components/Navbar/Navbar';
 
 function ProjectsPage() {
     const { pathname } = useLocation();
@@ -13,19 +14,26 @@ function ProjectsPage() {
     }, [pathname]);
 
     return (
-        <Box margin={AppRoutesStyles.margin}>
-            <Navbar />
-            <Tabs index={currentIndex} colorScheme="primary" mb="6" variant="enclosed" size="lg">
-                <TabList>
-                    <Tab as={Link} to="/projects/myprojects">
-                        My Projects
-                    </Tab>
-                    <Tab as={Link} to="/projects/public">
-                        Browse Public Projects
-                    </Tab>
-                </TabList>
-            </Tabs>
-            <Outlet />
+        <Box display="flex">
+            <Sidebar />
+            <Box margin={AppRoutesStyles.margin} w="100%">
+                <Breadcrumbs mt="4" breadcrumbItems={[{ name: 'Projects', isActive: true }]} />
+                <Tabs mt="4" index={currentIndex} colorScheme="primary" mb="6" variant="enclosed" size="lg">
+                    <TabList>
+                        <Tab as={Link} to="/projects/myprojects">
+                            <Heading size="md" color="primary">
+                                My Projects
+                            </Heading>
+                        </Tab>
+                        <Tab as={Link} to="/projects/public">
+                            <Heading size="md" color="primary">
+                                Browse Public Projects
+                            </Heading>
+                        </Tab>
+                    </TabList>
+                </Tabs>
+                <Outlet />
+            </Box>
         </Box>
     );
 }

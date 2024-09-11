@@ -1,3 +1,4 @@
+import Breadcrumbs from '@/components/Breadcrumbs';
 import {
     Accordion,
     AccordionButton,
@@ -5,9 +6,6 @@ import {
     AccordionItem,
     AccordionPanel,
     Box,
-    Breadcrumb,
-    BreadcrumbItem,
-    BreadcrumbLink,
     Heading,
     Skeleton,
     Text,
@@ -16,7 +14,7 @@ import EditProjectDetails from '@features/ProjectOverviewEdit/components/EditPro
 import EditProjectPermissions from '@features/ProjectOverviewEdit/components/EditProjectPermissions';
 import useGetProjectById from '@hooks/useGetProjectById';
 import { Construction } from 'lucide-react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 
 function ProjectOverviewEdit() {
     const { projectId } = useParams<{ projectId: string }>();
@@ -43,22 +41,14 @@ function ProjectOverviewEdit() {
 
     return (
         <Box>
-            <Breadcrumb mb="4">
-                <BreadcrumbItem>
-                    <BreadcrumbLink color="primary" as={Link} to="/projects">
-                        Projects
-                    </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbItem>
-                    <Text color="primary" as={Link} to={`/projects/${projectId}`}>
-                        {data?.name}
-                    </Text>
-                </BreadcrumbItem>
-                <BreadcrumbItem>
-                    <Text color="secondary">Edit</Text>
-                </BreadcrumbItem>
-            </Breadcrumb>
-            <Heading size="md" color="primary" mb="4">
+            <Breadcrumbs
+                breadcrumbItems={[
+                    { name: 'Projects', path: '/projects', isActive: false },
+                    { name: data?.name || '', path: `/projects/${projectId}`, isActive: false },
+                    { name: 'Edit', isActive: true },
+                ]}
+            />
+            <Heading mt={'2'} size="md" color="primary" mb="4">
                 Edit Project
             </Heading>
             <Box mb="16">

@@ -1,10 +1,10 @@
 export interface IDataType {
-    _id: string;
-    name: string;
+    _id?: string;
+    name?: string;
     desc?: string;
     files?: {
-        _id: string;
-        id: string;
+        _id?: string;
+        id?: string;
         filename?: string;
         required: boolean;
         ext?: string;
@@ -55,15 +55,31 @@ export interface IDataType {
     }[];
 }
 
-export interface IInputOutput {
-    id: string;
-    desc: string;
-    datatype: IDataType;
-    datatype_tags: string[];
-    optional: false;
-    multi: false;
-    advanced: false;
-    _id: '5dc1c2e57f55b8d0b9bd3023';
+export type IBrainlifeLiteApp = IApp & {
+    appType: string;
+};
+
+export interface IAppConfig {
+    id?: string;
+    type?: string;
+    placeholder?: string;
+    advanced?: boolean;
+    desc?: string;
+    default?: string | boolean | number | null;
+    _order?: number;
+    pid?: number;
+    optional?: boolean;
+    file_id?: string;
+    input_id?: string;
+    options?: {
+        desc: string;
+        label: string;
+        value: string;
+    }[];
+    readonly?: boolean;
+    multiline?: boolean;
+    min?: number;
+    max?: number;
 }
 
 export interface IApp {
@@ -119,30 +135,7 @@ export interface IApp {
     tags?: string[];
     removed?: boolean;
     avatar?: string;
-    config?: {
-        [key: string]: {
-            id?: string;
-            type?: string;
-            placeholder?: string;
-            advanced?: boolean;
-            desc?: string;
-            default?: string | boolean | number | null;
-            _order?: number;
-            pid?: number;
-            optional?: boolean;
-            file_id?: string;
-            input_id?: string;
-            options?: {
-                desc: string;
-                label: string;
-                value: string;
-            }[];
-            readonly?: boolean;
-            multiline?: boolean;
-            min?: number;
-            max?: number;
-        };
-    };
+    config?: { [key: string]: any } & IAppConfig;
     github_branch?: string;
     github?: string;
     desc_override?: string;
@@ -156,16 +149,17 @@ export interface IApp {
     }[];
     create_date?: string;
     doi?: string;
+    retry?: number;
     __v?: number;
     inputs: {
         id?: string;
-        desc?: string;
         datatype?: IDataType | string;
         datatype_tags?: string[];
         optional?: boolean;
         multi?: boolean;
         advanced?: boolean;
         _id?: string;
+        includes?: string;
     }[];
     outputs: {
         id?: string;
@@ -179,18 +173,8 @@ export interface IApp {
         datatype_tags_pass?: string | null;
         output_on_root?: boolean;
         name?: string;
-        files?:
-            | null
-            | {
-                  _id?: string;
-                  id?: string;
-                  filename?: string;
-                  ext?: string;
-                  required?: boolean;
-              }[]
-            | {
-                  tensors?: string;
-              };
+        files?: { [key: string]: string | number | boolean } | null;
         archive?: boolean;
     }[];
+    deprecated_by?: string;
 }

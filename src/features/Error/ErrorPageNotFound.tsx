@@ -1,5 +1,5 @@
-import { Box, Heading } from '@chakra-ui/react';
 import AppRoutesStyles from '@/AppRoutes.styles';
+import { Box, Heading } from '@chakra-ui/react';
 
 function ErrorPageNotFound() {
     return (

@@ -14,17 +14,23 @@ import MyProjects from '@features/Projects/components/MyProjects';
 import PublicProjects from '@features/Projects/components/PublicProjects';
 import ProjectsPage from '@features/Projects/ProjectsPage';
 import ProjectWorkflow from '@features/ProjectWorkflow/ProjectWorkflow';
-import ProjectWorkflowDataObjects from '@features/ProjectWorkflowData/components/ProjectWorkflowDataObjects';
-import ProjectWorkflowDataSubjects from '@features/ProjectWorkflowData/components/ProjectWorkflowDataSubjects';
-import ProjectWorkflowPipelines from '@features/ProjectWorkflowPipelines/ProjectWorkflowPipelines';
 import { Navigate, Route, Routes } from 'react-router-dom';
-import CreateProjectPage from './CreateProject/CreateProjectPage';
-import ProjectWorkflowAutomation from './features/ProjectWorkflowPipelines/components/ProjectWorkflowAutomation';
+import CreateProjectPage from '@/CreateProject/CreateProjectPage';
+import ProjectWorkflowPipelines from '@features/ProjectWorkflowPipelines/ProjectWorkflowPipelines';
+import AppsPage from './features/Apps/AppsPage';
+import DatasetsPage from './features/Datasets/DatasetsPage';
+import DataSubjects from './features/ProjectWorkflowData/components/DataSubjects';
+import DataObjects from './features/ProjectWorkflowData/components/DataObjects';
+import ProjectWorkflowPlaygroundList from './features/ProjectWorkflowPipelines/components/ProjectWorkflowPlaygroundList';
+import ProjectWorkflowPlayground from './features/ProjectWorkflowPlayground/ProjectWorkflowPlayground';
+import ProjectWorkflowPipeline from './features/ProjectWorkflowPipeline/ProjectWorkflowPipeline';
 
 function AppRoutes() {
     return (
         <Routes>
             <Route path="/" element={<Navigate replace to="/projects/myprojects" />} />
+            <Route path="/apps" element={<AppsPage />} />
+            <Route path="/datasets" element={<DatasetsPage />} />
             <Route
                 path="/projects"
                 element={<ProjectsPage />}
@@ -48,24 +54,37 @@ function AppRoutes() {
                         path="workflow/data"
                         element={<ProjectWorkflowData />}
                         children={[
-                            <Route
-                                key="workflow-data-objects"
-                                path="objects"
-                                element={<ProjectWorkflowDataObjects />}
-                            />,
-                            <Route
-                                key="workflow-data-subjects"
-                                path="subjects"
-                                element={<ProjectWorkflowDataSubjects />}
-                            />,
+                            <Route key="workflow-data-objects" path="objects" element={<DataObjects />} />,
+                            <Route key="workflow-data-subjects" path="subjects" element={<DataSubjects />} />,
                             <Route key="workflow-data-index" index element={<Navigate replace to="objects" />} />,
                         ]}
                     />,
-                    <Route key="workflow-pipelines" path="workflow/pipelines" element={<ProjectWorkflowPipelines />} />,
+                    <Route
+                        key="workflow-processing"
+                        path="workflow/processing"
+                        element={<ProjectWorkflowPipelines />}
+                        children={[
+                            <Route
+                                key="workflow-processing-playground"
+                                path="playground"
+                                element={<ProjectWorkflowPlaygroundList />}
+                            />,
+                            <Route
+                                key="workflow-processing-pipeline"
+                                path="pipeline"
+                                element={<ProjectWorkflowPipeline />}
+                            />,
+                            <Route
+                                key="workflow-processing-index"
+                                index
+                                element={<Navigate replace to="playground" />}
+                            />,
+                        ]}
+                    />,
                     <Route
                         key="workflow-pipeline"
-                        path="workflow/pipelines/:pipelineId"
-                        element={<ProjectWorkflowAutomation />}
+                        path="workflow/processing/playground/:playgroundId"
+                        element={<ProjectWorkflowPlayground />}
                     />,
                     <Route key="analysis" path="analysis" element={<ProjectAnalyses />} />,
                     <Route key="publications" path="publications" element={<ProjectPublications />} />,
@@ -87,8 +106,3 @@ function AppRoutes() {
 }
 
 export default AppRoutes;
-
-/* <Route
-                path="/projects/:projectId/workflow/automations/:automationId"
-                element={<ProjectWorkflowAutomation />}
-            /> */

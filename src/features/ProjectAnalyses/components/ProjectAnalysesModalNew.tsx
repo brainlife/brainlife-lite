@@ -18,7 +18,7 @@ import useGetProjectById from '@hooks/useGetProjectById';
 import useGetPublicationsContainingNotebooks from '@hooks/useGetPublicationsContainingNotebooks';
 import { IGAArchive, IPublication, IPublicationRelease } from '@models/Publication.model';
 import ProjectAnalysesModalNewNotebookListItem from '@features/ProjectAnalyses/components/ProjectAnalysesModalNewNotebookListItem';
-import useGetInstance from '@hooks/useGetInstance';
+import useGetAnalysisInstance from '@hooks/useGetAnalysisInstance';
 
 export enum ProjectAnalysesModalNewNotebookListItemTemplateApp {
     PYTHON_APP = 'brainlife/ga-python',
@@ -50,7 +50,7 @@ function ProjectAnalysesModalNew({ isOpen, onClose }: { isOpen: boolean; onClose
     const toast = useToast();
     const { projectId } = useParams<{ projectId: string }>();
     const { data: project } = useGetProjectById(projectId);
-    const { data: instance } = useGetInstance(project?.group_id);
+    const { data: instance } = useGetAnalysisInstance(project?.group_id);
     const { data } = useGetPublicationsContainingNotebooks();
     const [selectedNotebook, setSelectedNotebook] = useState<IGAArchive>();
 

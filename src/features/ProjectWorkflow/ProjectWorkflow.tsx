@@ -1,23 +1,11 @@
+import Breadcrumbs from '@/components/Breadcrumbs';
 import useGetProjectById from '@/hooks/useGetProjectById';
-import {
-    Badge,
-    Box,
-    Breadcrumb,
-    BreadcrumbItem,
-    BreadcrumbLink,
-    Card,
-    CardBody,
-    Heading,
-    Skeleton,
-    Stat,
-    StatHelpText,
-    StatLabel,
-    StatNumber,
-    Text,
-} from '@chakra-ui/react';
-import { Link, useParams } from 'react-router-dom';
-import ProjectOverviewAccordionItemResourceUsageChart from '../ProjectOverview/components/ProjectOverviewAccordionItemResourceUsageChart';
-import ProjectOverviewAccordionItemResourcesAvailable from './components/ProjectOverviewAccordionItemResourcesAvailable';
+import { Box, Card, CardBody, Heading, Icon, Text } from '@chakra-ui/react';
+import { useParams } from 'react-router-dom';
+import DatasetsSummary from './components/DatasetsSummary';
+import ProjectWorkflowOverviewJobSummary from './components/ProjectWorkflowOverviewJobSummary';
+import ResourceStatusSummary from './components/ResourceStatusSummary';
+import { Construction } from 'lucide-react';
 
 function ProjectWorkflow() {
     const { projectId } = useParams<{ projectId: string }>();
@@ -25,57 +13,78 @@ function ProjectWorkflow() {
 
     return (
         <Box>
-            <Breadcrumb mb="4">
-                <BreadcrumbItem>
-                    <BreadcrumbLink color="primary" as={Link} to="/projects">
-                        Projects
-                    </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbItem>
-                    <BreadcrumbLink color="primary" as={Link} to={`/projects/${projectId}`}>
-                        {data?.name}
-                    </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbItem>
-                    <Text color="secondary">Workflow</Text>
-                </BreadcrumbItem>
-            </Breadcrumb>
+            <Breadcrumbs
+                mb="2"
+                breadcrumbItems={[
+                    { name: 'Projects', path: '/projects', isActive: false },
+                    { name: data?.name || '', path: `/projects/${projectId}`, isActive: false },
+                    { name: 'Workflow', isActive: true },
+                ]}
+            />
             <Box>
-                <Box mb="4" display="flex" alignItems="center">
+                <Box mb="4" display="flex" flexDirection="column">
                     <Heading size="md" color="primary">
-                        {data?.name} Workflow Overview
+                        Workflow Overview
                     </Heading>
+                    <Text color="muted" fontSize="sm">
+                        Your workflow at a glance. Use this view to monitor the data objects, resources, and pipelines
+                        involved in your project.
+                    </Text>
                 </Box>
             </Box>
 
-            <Box display="flex" flexDirection="column" mb="10">
+            <Box>
+                <Box display="flex" color="warning" alignItems="center">
+                    <Icon color="warning" fontSize="40">
+                        <Construction />
+                    </Icon>
+                    <Heading ml="4" size="md">
+                        Work in progress!
+                    </Heading>
+                </Box>
+                <Text color="warning" mt="2">
+                    At the moment, this page is a work in progress. In the future, you can use this page to monitor the
+                    status of data processing occuring in the project. You will also be able to monitor the status of
+                    resources used by this project.
+                </Text>
+            </Box>
+
+            {/* <Box display="flex" flexDirection="column">
                 <Box display="flex" justifyContent="space-between" mb="4" alignItems="center" flexDirection="column">
-                    <Box display="flex" w="100%" justifyContent="space-between" mb="4">
-                        <Card w="49%" variant="outline">
-                            <CardBody>
-                                <Stat size="md">
-                                    <StatLabel>Subjects</StatLabel>
-                                    <StatNumber>23</StatNumber>
-                                    <StatHelpText>
-                                        <Badge p="1" colorScheme="primary" mr="1">
-                                            72 data objects (23.32 GB)
-                                        </Badge>
-                                        <Badge p="1" colorScheme="blue">
-                                            123 CPU hours
-                                        </Badge>
-                                    </StatHelpText>
-                                </Stat>
+                    <Box h="250px" display="flex" w="100%" justifyContent="space-between" mb="4">
+                        <Card w="32%">
+                            <CardBody p="4" py="2">
+                                <DatasetsSummary />
                             </CardBody>
                         </Card>
-                        <Card w="49%" variant="outline">
-                            <CardBody>
-                                <Skeleton h="80px" />
+                        <Card w="32%">
+                            <CardBody p="4" py="2">
+                                <ResourceStatusSummary />
+                            </CardBody>
+                        </Card>
+                        <Card w="32%">
+                            <CardBody p="4" py="2">
+                                <Heading size="xs" mb="2" textAlign="center">
+                                    Jobs Summary
+                                </Heading>
+                                <ProjectWorkflowOverviewJobSummary stats={data?.stats} />
                             </CardBody>
                         </Card>
                     </Box>
-                    <Card w="100%" variant="outline">
+                    <Card w="100%">
                         <CardBody>
                             <Box>
+                                <Heading size="xs" mb="2">
+                                    Jobs
+                                </Heading>
+                                <Box w="100%" h="calc(100vh - 250px - 210px)" display="flex">
+                                    <Box w="280px" bgColor="gray.50" h="100%">
+                                        add jobs here (output from pipeline)
+                                    </Box>
+                                    <Box bgColor="gray.300" flexGrow="1">
+                                        Put chart view here
+                                    </Box>
+                                </Box>
                                 <Box>
                                     <Heading color="primary.400" size="md" mb="1">
                                         Resources:
@@ -103,8 +112,7 @@ function ProjectWorkflow() {
                         </CardBody>
                     </Card>
                 </Box>
-                {/* <ProjectWorkflowOverviewJobSummary stats={project.data?.stats} /> */}
-            </Box>
+            </Box> */}
         </Box>
     );
 }

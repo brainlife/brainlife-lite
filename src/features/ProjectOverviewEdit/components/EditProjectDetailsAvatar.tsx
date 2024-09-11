@@ -1,10 +1,10 @@
-import { Avatar, Box, Heading, IconButton, useToast } from '@chakra-ui/react';
-import { X } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Avatar, Box, IconButton, useToast } from '@chakra-ui/react';
 import BLEditableText from '@components/BLEditable/BLEditableText';
 import useGetProjectById from '@hooks/useGetProjectById';
 import useUpdateProjectById from '@hooks/useUpdateProjectById';
+import { X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useParams } from 'react-router-dom';
 
 function EditProjectDetailsAvatar() {
     const toast = useToast();

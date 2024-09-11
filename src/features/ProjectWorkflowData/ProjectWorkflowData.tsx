@@ -1,17 +1,5 @@
+import { Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, Text } from '@chakra-ui/react';
 import useGetProjectById from '@hooks/useGetProjectById';
-import { AddIcon } from '@chakra-ui/icons';
-import {
-    Box,
-    Breadcrumb,
-    BreadcrumbItem,
-    BreadcrumbLink,
-    Button,
-    Heading,
-    Tab,
-    TabList,
-    Tabs,
-    Text,
-} from '@chakra-ui/react';
 import { useMemo } from 'react';
 import { Link, matchPath, Outlet, useLocation, useParams } from 'react-router-dom';
 
@@ -48,21 +36,6 @@ function ProjectWorkflowData() {
                     <Text color="secondary">{currentIndex === 0 ? 'Data Objects' : 'Subject Data'}</Text>
                 </BreadcrumbItem>
             </Breadcrumb>
-            <Box display="flex" justifyContent="space-between" alignItems="start" mb="4">
-                <Heading color="primary" size="md">
-                    Data
-                </Heading>
-            </Box>
-            <Tabs index={currentIndex} size="lg" variant="enclosed">
-                <TabList>
-                    <Tab as={Link} to="objects">
-                        Data Objects
-                    </Tab>
-                    <Tab as={Link} to="subjects">
-                        Subject Data
-                    </Tab>
-                </TabList>
-            </Tabs>
 
             <Outlet />
         </Box>

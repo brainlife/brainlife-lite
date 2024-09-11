@@ -1,0 +1,3 @@
+.sidebar-scrollbar {
+    scrollbar-color: var(--chakra-colors-gray-300) var(--chakra-colors-gray-700);
+}

@@ -52,8 +52,8 @@ function UploadData({ onPrevious, onNext }: { onPrevious: () => void; onNext: ()
                 padding={{
                     base: '0.5rem 2rem',
                     md: '0.5rem 6rem',
-                    lg: '0.5rem 8rem',
-                    xl: '0.5rem 10rem',
+                    lg: '0.8rem 8rem',
+                    xl: '1rem 10rem',
                 }}
             >
                 <Box display="flex" justifyContent="space-between" alignItems="center">
@@ -63,7 +63,7 @@ function UploadData({ onPrevious, onNext }: { onPrevious: () => void; onNext: ()
                         </Button>
                     </Box>
                     <Box display="flex" alignItems="center">
-                        <Button onClick={() => onNext()} size="md" variant="solid" width="200px" colorScheme="green">
+                        <Button onClick={() => onNext()} size="md" variant="solid" width="200px" colorScheme="primary">
                             NEXT
                         </Button>
                     </Box>

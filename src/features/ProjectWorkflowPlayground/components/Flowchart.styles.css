@@ -1,0 +1,20 @@
+.react-flow {
+    .react-flow__node-AppNode.selected {
+        & .app-node-container {
+            outline: 10px solid;
+            outline-color: var(--chakra-colors-gray-300);
+        }
+
+        & .zoomed-out-app-node-container {
+            outline: 20px solid;
+            outline-color: var(--chakra-colors-gray-300);
+        }
+    }
+
+    .react-flow__node-DatatypeNode.selected {
+        & .datatype-node-container {
+            outline: 4px solid;
+            outline-color: var(--chakra-colors-gray-300);
+        }
+    }
+}

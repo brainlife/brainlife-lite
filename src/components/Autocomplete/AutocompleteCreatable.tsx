@@ -6,7 +6,7 @@ import {
     MultiValue,
     SelectComponentsConfig,
 } from 'chakra-react-select';
-import { IAutocompleteBaseOption } from './Autocomplete';
+import { IAutocompleteBaseOption } from './Autocomplete.types';
 
 function AutocompleteCreatable<T>({
     options,
@@ -18,6 +18,7 @@ function AutocompleteCreatable<T>({
     components,
     formatLabel,
     noOptionsMessage = '',
+    size = 'md',
 }: {
     options: IAutocompleteBaseOption<T>[];
     selectedOptions: IAutocompleteBaseOption<T>[];
@@ -38,13 +39,18 @@ function AutocompleteCreatable<T>({
           ) => React.ReactNode)
         | undefined;
     noOptionsMessage?: string;
+    size?: 'sm' | 'md' | 'lg';
 }) {
     return (
         <CreatableSelect
             isMulti
+            styles={{
+                menuPortal: (base) => ({ ...base, zIndex: 9999 }),
+            }}
             noOptionsMessage={() => <>{noOptionsMessage}</>}
             menuPortalTarget={document.body}
             placeholder={placeholder}
+            size={size}
             value={selectedOptions}
             chakraStyles={{
                 container: (provided) => ({

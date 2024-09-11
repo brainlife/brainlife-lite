@@ -1,4 +1,4 @@
-import { ITask } from './Analysis.model';
+import { ITask } from './Instance.model';
 import { IApp, IDataType } from './App.model';
 import { IProject, IRelatedPaper } from './Project.model';
 

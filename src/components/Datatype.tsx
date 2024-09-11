@@ -1,6 +1,8 @@
-import { BookCheck } from 'lucide-react';
+import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
+import { QuestionIcon } from '@chakra-ui/icons';
+import { Badge, BadgeProps, Box, Icon, Text, TextProps, Tooltip } from '@chakra-ui/react';
 import ExpandableText from '@components/ExpandableText';
-import { Badge, Box, Text } from '@chakra-ui/react';
+import { BookCheck } from 'lucide-react';
 import { useMemo } from 'react';
 
 /**
@@ -37,51 +39,155 @@ export const legacyBrainlifeStringToColor = (stringArg: string) => {
     return `hsl(${numhash}, 50%, 55%)`;
 };
 
+export interface IDatatypeDisplay {
+    supportsJupyterNotebook: boolean;
+    name: string;
+    datatypeTags: (
+        | string
+        | {
+              _id: string;
+              desc: string;
+              datatype_tag: string;
+          }
+    )[];
+    useShortName?: boolean;
+    optional?: boolean;
+    noOfLines?: number;
+    description?: string;
+    size?: 'xxs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+    textProps?: TextProps;
+    datatypeTagProps?: BadgeProps;
+    descNoOfLines?: number;
+}
+
 function Datatype({
     supportsJupyterNotebook,
     name,
     datatypeTags,
     description = '',
+    useShortName = true,
     noOfLines = 1,
-}: {
-    supportsJupyterNotebook: boolean;
-    name: string;
-    datatypeTags: string[];
-    noOfLines?: number;
-    size?: number;
-    description?: string;
-}) {
+    descNoOfLines = 1,
+    optional = false,
+    size = 'sm',
+    textProps = {},
+    datatypeTagProps = {},
+}: IDatatypeDisplay) {
     const computedColor = useMemo(() => {
         if (!name) return '#000000';
         return legacyBrainlifeStringToColor(name);
     }, [name]);
+
+    const shortname = useMemo(() => {
+        return formatDatatypeToShortName(name);
+    }, [name]);
+
+    const { fontSize, badgeSize } = useMemo(() => {
+        switch (size) {
+            case 'xxs':
+                return {
+                    fontSize: '8px',
+                    badgeSize: '6px',
+                };
+            case 'xs':
+                return {
+                    fontSize: 'xs',
+                    badgeSize: 'x-small',
+                };
+            case 'sm':
+                return {
+                    fontSize: 'sm',
+                    badgeSize: 'smaller',
+                };
+            case 'md':
+                return {
+                    fontsize: 'md',
+                    badgeSize: 'small',
+                };
+            case 'lg':
+                return {
+                    fontSize: 'lg',
+                    badgeSize: 'medium',
+                };
+            case 'xl':
+                return {
+                    fontSize: '2.5rem',
+                    badgeSize: 'larger',
+                };
+            default:
+                return {
+                    fontSize: 'sm',
+                    badgeSize: 'small',
+                };
+        }
+    }, [size]);
 
     return (
         <>
             <ExpandableText
                 noOfLines={noOfLines}
                 textProps={{ whiteSpace: 'break-spaces' }}
+                showMoreTextProps={{ fontSize: fontSize }}
                 text={
-                    <Box>
-                        <Text color={computedColor} display="inline" mr="2px" fontSize="sm">
-                            {supportsJupyterNotebook && (
-                                <BookCheck style={{ display: 'inline', marginRight: '2px' }} size={12} />
+                    <Box wordBreak="break-word" {...textProps}>
+                        <Text color={computedColor} display="inline" mr="2px" fontSize={fontSize}>
+                            {optional && (
+                                <Tooltip label="This datatype is optional">
+                                    <QuestionIcon mr="2px" fontSize="12px" _hover={{ cursor: 'pointer' }} />
+                                </Tooltip>
                             )}
-                            {name}
+                            {supportsJupyterNotebook && (
+                                <Tooltip label="This datatype supports group analyses">
+                                    <Icon fontSize={fontSize}>
+                                        <BookCheck style={{ display: 'inline', marginRight: '2px' }} />
+                                    </Icon>
+                                </Tooltip>
+                            )}
+                            {useShortName ? shortname : name}
                         </Text>
-                        {datatypeTags.map((tag) => (
-                            <Badge key={tag} m="2px" variant="outline" color="gray">
-                                {tag}
-                            </Badge>
-                        ))}
+                        {datatypeTags.map((tag) => {
+                            if (typeof tag === 'string') {
+                                return (
+                                    <Badge
+                                        variant="solid"
+                                        m="1px"
+                                        fontSize={badgeSize}
+                                        colorScheme="primary"
+                                        key={tag}
+                                        px="4px"
+                                        whiteSpace="break-spaces"
+                                        overflowWrap="anywhere"
+                                        {...datatypeTagProps}
+                                    >
+                                        {tag}
+                                    </Badge>
+                                );
+                            } else {
+                                return (
+                                    <Badge
+                                        variant="solid"
+                                        m="1px"
+                                        fontSize={badgeSize}
+                                        colorScheme="primary"
+                                        key={tag._id}
+                                        px="4px"
+                                        whiteSpace="break-spaces"
+                                        overflowWrap="anywhere"
+                                        {...datatypeTagProps}
+                                    >
+                                        {tag.datatype_tag}
+                                    </Badge>
+                                );
+                            }
+                        })}
                     </Box>
                 }
             />
             {description && (
                 <ExpandableText
-                    noOfLines={1}
+                    noOfLines={descNoOfLines}
                     text={
-                        <Text fontSize="sm" color="muted">
+                        <Text fontSize={fontSize} color="muted">
                             {description}
                         </Text>
                     }

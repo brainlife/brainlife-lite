@@ -1,47 +1,49 @@
 import { AddIcon } from '@chakra-ui/icons';
 import { Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, Button, Heading, Skeleton, Text } from '@chakra-ui/react';
-import { useCallback, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import useGetTasksByGroupId from '@hooks/useGetAnalysisTasksByInstanceId';
-import useGetInstance from '@hooks/useGetInstance';
-import useGetProjectById from '@hooks/useGetProjectById';
 import ProjectAnalysesModalNew from '@features/ProjectAnalyses/components/ProjectAnalysesModalNew';
 import ProjectAnalysisListItem from '@features/ProjectAnalyses/components/ProjectAnalysisListItem';
+import useGetAnalysisInstance from '@hooks/useGetAnalysisInstance';
+import useGetTasksByGroupId from '@hooks/useGetAnalysisTasksByInstanceId';
+import useGetProjectById from '@hooks/useGetProjectById';
 import useWebSocket, { IWebSocketMessage } from '@hooks/useWebSocket';
+import { ITask } from '@models/Instance.model';
 import { useQueryClient } from '@tanstack/react-query';
 import { AxiosResponse } from 'axios';
-import { ITask } from '@models/Analysis.model';
+import { useCallback, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
 
 function ProjectAnalyses() {
     const queryClient = useQueryClient();
     const { projectId } = useParams<{ projectId: string }>();
     const { data: project, isLoading: getProjectIsLoading, isError: getProjectIsError } = useGetProjectById(projectId);
-    const { data: instance } = useGetInstance(project?.group_id);
+    const { data: instance } = useGetAnalysisInstance(project?.group_id);
     const { data, isLoading: getAnalysesIsLoading, isError: getAnalysesIsError } = useGetTasksByGroupId(instance?._id);
     const [newTaskIsOpen, setNewTaskIsOpen] = useState(false);
 
     const handleMessage = useCallback(
         (e: IWebSocketMessage) => {
-            if (!instance?._id) return;
-            const taskUpdate = e.msg;
-            const taskQueryData = queryClient.getQueryData(['task', taskUpdate._id]) as AxiosResponse<ITask>;
-            queryClient.setQueryData(['task', taskUpdate._id], { ...taskQueryData, data: taskUpdate });
+            if (e.dinfo.exchange === `wf.task` && e.msg.service === 'brainlife/ga-launcher') {
+                if (!instance?._id) return;
+                const taskUpdate = e.msg;
+                const taskQueryData = queryClient.getQueryData(['task', taskUpdate._id]) as AxiosResponse<ITask>;
+                queryClient.setQueryData(['task', taskUpdate._id], { ...taskQueryData, data: taskUpdate });
 
-            const tasksQueryData = queryClient.getQueryData(['tasks', instance._id]) as AxiosResponse<{
-                tasks: ITask[];
-            }>;
-            if (!tasksQueryData || !tasksQueryData.data) return;
+                const tasksQueryData = queryClient.getQueryData(['tasks', instance._id]) as AxiosResponse<{
+                    tasks: ITask[];
+                }>;
+                if (!tasksQueryData || !tasksQueryData.data) return;
 
-            const tasksUpdate = [...tasksQueryData.data.tasks];
-            const indexToUpdate = tasksUpdate.findIndex((task) => task._id === taskUpdate._id);
-            if (indexToUpdate < 0) return;
+                const tasksUpdate = [...tasksQueryData.data.tasks];
+                const indexToUpdate = tasksUpdate.findIndex((task) => task._id === taskUpdate._id);
+                if (indexToUpdate < 0) return;
 
-            tasksUpdate[indexToUpdate] = { ...taskUpdate };
+                tasksUpdate[indexToUpdate] = { ...taskUpdate };
 
-            queryClient.setQueryData(['tasks', instance._id], {
-                ...tasksQueryData,
-                data: { tasks: tasksUpdate },
-            });
+                queryClient.setQueryData(['tasks', instance._id], {
+                    ...tasksQueryData,
+                    data: { tasks: tasksUpdate },
+                });
+            }
         },
         [instance?._id, queryClient]
     );
@@ -59,7 +61,8 @@ function ProjectAnalyses() {
     }, []);
 
     useWebSocket({
-        instanceId: instance?._id,
+        bindEx: `wf.task`,
+        bindKey: instance?._id ? `${instance?._id}.#` : undefined,
         onMessage: handleMessage,
         onOpen: handleOpen,
         onClose: handleClose,

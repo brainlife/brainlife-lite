@@ -1,7 +1,7 @@
 import { Box, Tag, TagCloseButton, TagLabel, Text } from '@chakra-ui/react';
 import { ActionMeta, MultiValue } from 'chakra-react-select';
 import { useMemo } from 'react';
-import { IAutocompleteBaseOption } from './Autocomplete';
+import { IAutocompleteBaseOption } from './AutocompleteMulti';
 import AutocompleteAsync from './AutocompleteAsync';
 import { IBrainlifeLiteProfile } from '@hooks/useGetUserById';
 import useGetUsersById, { queryUsers } from '@hooks/useGetUsersById';

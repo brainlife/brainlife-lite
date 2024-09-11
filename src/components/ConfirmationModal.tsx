@@ -31,7 +31,7 @@ function ConfirmationModal({
         <Modal isOpen={isOpen} onClose={() => onClose(false)}>
             <ModalOverlay />
             <ModalContent>
-                <ModalHeader>{title}</ModalHeader>
+                <ModalHeader pr="12">{title}</ModalHeader>
                 <ModalCloseButton />
                 <ModalBody>{modalContent}</ModalBody>
                 <ModalFooter display="flex" justifyContent="space-between">

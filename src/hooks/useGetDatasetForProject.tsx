@@ -24,7 +24,7 @@ function useGetDatasetForProject(projectId: string | undefined, subjectId: strin
                 params: {
                     find: JSON.stringify(find),
                     limit: 0,
-                    select: 'create_date datatype_tags prov.task.name desc size tags meta.subject meta.session meta.run status removed project storage ',
+                    select: 'create_date datatype_tags prov task desc size tags meta.subject meta.session meta.run status removed project storage',
                     populate: 'datatype',
                     sort: 'meta.subject meta.session -create_date',
                 },

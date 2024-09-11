@@ -5,7 +5,7 @@ import {
     ProjectAnalysesModalNewNotebookListItemTemplateApp,
 } from '../features/ProjectAnalyses/components/ProjectAnalysesModalNew';
 import axiosInstance from '@/axios.config';
-import { ITask } from '@models/Analysis.model';
+import { ITask } from '@models/Instance.model';
 import { IGAArchive } from '@models/Publication.model';
 
 /**

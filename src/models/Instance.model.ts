@@ -1,0 +1,166 @@
+import { IApp } from './App.model';
+
+export interface ITaskInput {
+    dataset_id?: string;
+    datatype?: string;
+    datatype_tags?: string[];
+    id?: string; // this is not guaranteed to be unique. It is a descriptor of the datatype (i.e. dwi, fmap, etc)
+    keys?: string[];
+    meta?: {
+        [key: string]: string | number | number[] | string[] | undefined | boolean;
+        subject?: string;
+        dim?: number[];
+        pixdim?: number[];
+    };
+    project?: string;
+    subdir?: string;
+    tags?: string[];
+    task_id?: string;
+    create_date?: string;
+    prov?: any;
+    archive?: {
+        project?: string;
+        desc?: string;
+    };
+    _id?: string;
+}
+
+export interface ITaskOutput {
+    dataset_id?: string;
+    datatype?: string;
+    datatype_tags?: string[];
+    id?: string;
+    meta?: {
+        [key: string]: string | number | number[] | string[] | boolean;
+    };
+    project?: string;
+    subdir?: string;
+    tags?: string[];
+    files?: { [key: string]: string | number | boolean } | null;
+    desc?: string;
+    archive?: {
+        project?: string;
+        desc?: string;
+    };
+}
+
+export enum ETaskStatus {
+    OK = 'ok',
+    FINISHED = 'finished',
+    REMOVED = 'removed',
+    STOPPED = 'stopped',
+    REQUESTED = 'requested',
+    RUNNING = 'running',
+    RUNNING_SYNC = 'running_sync',
+    FAILED = 'failed',
+    WAITING = 'waiting',
+    STOP_REQUESTED = 'stop_requested',
+    EMPTY = 'empty',
+    REMOVE_REQUESTED = 'remove_requested',
+    UNKOWN = 'unknown', // created and only used in the client
+}
+
+export interface ITaskConfig {
+    datasets?: {
+        id?: string;
+        outdir?: string;
+        project?: string;
+        storage?: string;
+        storage_config?: { [key: string]: string };
+    }[];
+    _inputs?: ITaskInput[];
+    _outputs?: ITaskOutput[];
+    requests?: {
+        src?: string;
+        group_id?: number;
+        instance_id?: string;
+        task_id?: string;
+        subdir?: string;
+        output?: ITaskOutput;
+        app?: {
+            service?: string;
+            commit_id?: string;
+            name?: string;
+        };
+        finish_date?: string;
+        validator?: boolean;
+    }[];
+    _tid?: number;
+    container?: string;
+    notebook?: string;
+    group?: number;
+    preprocess?: boolean;
+    _app?: string | IApp;
+    _rule?: {
+        id?: string;
+        session?: string | null;
+        subject?: string | null;
+    };
+    project?: {
+        name?: string;
+        _id?: string;
+    };
+    validator_task?: ITask; // is this deprecated? Not sure if this is still used
+}
+export interface ITask {
+    commit_id?: string;
+    config?: { [key: string]: any } & ITaskConfig;
+    create_date?: string;
+    deps?: any[];
+    deps_config?: { [key: string]: string | string[] }[];
+    desc?: string;
+    gids?: number[];
+    handle_date?: string;
+    instance_id?: string;
+    max_runtime?: number;
+    name?: string;
+    next_date?: string;
+    remove_date?: string;
+    request_date?: string;
+    resource_id?: string;
+    resource_ids?: string[];
+    run?: number;
+    service?: string;
+    service_branch?: string;
+    start_date?: string;
+    status?: ETaskStatus;
+    status_msg?: string;
+    finish_date?: string;
+    update_date?: string;
+    retry?: number;
+    user_id?: string;
+    preferred_resource_id?: string;
+    __v?: number;
+    _envs?: { [key: string]: string | number };
+    _group_id?: number;
+    _id?: string;
+    follow_task_id?: string;
+}
+
+export interface IInstance {
+    _id?: string;
+    status?: 'running' | 'empty';
+    create_date?: string;
+    update_date?: string;
+    desc?: string;
+    config?: {
+        rule_subject?: string;
+        rule_session?: string;
+        brainlife?: boolean;
+        counts?: {
+            finished?: number;
+        };
+        summary?: {
+            tid?: number;
+            task_id?: string;
+            user_id?: string;
+            service?: string;
+            status?: string;
+            name?: string;
+        }[];
+    };
+    user_id?: string;
+    group_id?: number;
+    __v?: number;
+    _status_changed?: boolean;
+}
