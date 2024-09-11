@@ -85,9 +85,9 @@ function SelectSubject({
         const subject = selectedTask?.config?._rule?.subject;
         const session = selectedTask?.config?._rule?.session;
         let label = `${subject ?? ''}${session ? ` / ${session}` : ''}`;
-        if (label.trim() === '') label = selectedTask.
+        if (label.trim() === '') label = selectedTask.name || '';
         return {
-            label: `${subject ?? ''}${session ? ` / ${session}` : ''}`,
+            label: label,
             value: selectedTask,
         };
     }, [selectedTask]);
