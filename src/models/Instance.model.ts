@@ -57,7 +57,7 @@ export enum ETaskStatus {
     STOP_REQUESTED = 'stop_requested',
     EMPTY = 'empty',
     REMOVE_REQUESTED = 'remove_requested',
-    UNKOWN = 'unknown', // created and only used in the client
+    UNKNOWN = 'unknown', // created and only used in the client
 }
 
 export interface ITaskConfig {

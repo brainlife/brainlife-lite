@@ -50,7 +50,7 @@ const filterConfig = {
     ignoreAccents: true,
     stringify: (option: { label: string; value: any; data: any }) => {
         const { name, config } = option.value as IFlowchartTask;
-        // formatting doesn't matter here: we only weant to show the strings that are rendered in the output so that they can be searched
+        // formatting doesn't matter here: we only want to show the strings that are rendered in the output so that they can be searched
         return `${config?._rule?.subject ?? ''} ${config?._rule?.session ?? ''} ${name ?? ''}`;
     },
     trim: true,

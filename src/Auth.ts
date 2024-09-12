@@ -88,7 +88,7 @@ const updateAuth = () => {
     const newJWTFromURL = url.searchParams.get('jwt');
 
     if (newJWTFromURL) {
-        // a login has occured, and auth has redirected back to this app after credentials have been verified
+        // a login has occurred, and auth has redirected back to this app after credentials have been verified
         handleJWT(newJWTFromURL);
         const searchParams = new URLSearchParams(window.location.search);
         searchParams.delete('jwt');
