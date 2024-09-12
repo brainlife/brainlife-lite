@@ -13,7 +13,7 @@ function SidebarFooter() {
 
     const handleLogout = () => {
         localStorage.removeItem('jwt');
-        window.location.href = `${import.meta.env.VITE_AUTH_URL_LOGOUT}`;
+        window.location.reload();
     };
 
     const handleLogin = () => {
