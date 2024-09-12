@@ -2,9 +2,15 @@ import useGetLoggedInUser from '@/hooks/useGetLoggedInUser';
 import { Avatar, Box, Skeleton, Text } from '@chakra-ui/react';
 import SidebarListItem from './SidebarListItem';
 import { AddIcon } from '@chakra-ui/icons';
+import SidebarListItemPopupMenu from './SidebarListItemPopupMenu';
+import { LogOut } from 'lucide-react';
 
 function SidebarFooter() {
     const { data, isLoading, isError } = useGetLoggedInUser();
+
+    const handleLogout = () => {
+        window.location.href = `${import.meta.env.VITE_AUTH_URL_LOGOUT}`;
+    };
 
     if (isLoading) {
         return <Skeleton py="2" h="40px" w="100%" mx="4" />;
@@ -33,13 +39,15 @@ function SidebarFooter() {
                     _hover: { bgColor: 'primary.500' },
                 }}
             />
-            <SidebarListItem
-                path=""
-                description=""
-                matchPath=""
-                isVisible={true}
-                children={[]}
+            <SidebarListItemPopupMenu
                 name={data?.fullname || ''}
+                children={[
+                    {
+                        path: handleLogout,
+                        name: 'Logout',
+                        icon: <LogOut />,
+                    },
+                ]}
                 icon={<Avatar w="25px" h="25px" src={data?.sub?.toString()} />}
             />
         </Box>
