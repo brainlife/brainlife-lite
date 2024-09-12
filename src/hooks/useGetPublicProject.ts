@@ -5,7 +5,7 @@ import { IProject } from '@models/Project.model';
 import { getAuth } from '@/Auth';
 
 function useGetPublicProjects() {
-    const { isAuthenticated, isInitialized, payload } = getAuth();
+    const { payload } = getAuth();
 
     return useQuery<
         AxiosResponse<{
@@ -35,7 +35,6 @@ function useGetPublicProjects() {
 
             return filteredData;
         },
-        enabled: isAuthenticated && isInitialized,
     });
 }
 

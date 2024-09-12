@@ -31,6 +31,16 @@ function PublicProjects() {
         };
     }, [searchTerm, data?.projects]);
 
+    console.log({ data, isLoading, isRefetching, isError });
+
+    if (isError) {
+        return (
+            <Text color="error">
+                There was an error, please refresh the page. If the issue persists, please contact the brainlife team.
+            </Text>
+        );
+    }
+
     if (isLoading || isRefetching || !data?.projects || !filteredProjects) {
         return (
             <>
@@ -39,14 +49,6 @@ function PublicProjects() {
                 <ProjectsLoadingSkeleton />
                 <ProjectsLoadingSkeleton />
             </>
-        );
-    }
-
-    if (isError) {
-        return (
-            <Text color="error">
-                There was an error, please refresh the page. If the issue persists, please contact the brainlife team.
-            </Text>
         );
     }
 

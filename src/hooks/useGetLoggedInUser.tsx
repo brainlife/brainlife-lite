@@ -1,15 +1,14 @@
-import useAuth from './useAuth';
+import { getAuth } from '@/Auth';
 import useGetUserById from './useGetUserById';
 
 function useGetLoggedInUser() {
-    const { payload } = useAuth();
+    const { payload, jwt } = getAuth();
     const { data, isLoading, isError } = useGetUserById(payload?.sub?.toString());
-
-    if (!payload)
+    if (!jwt || !payload?.sub)
         return {
             data: null,
             isLoading: false,
-            isError: true,
+            isError: false,
         };
 
     return { data, isLoading, isError };

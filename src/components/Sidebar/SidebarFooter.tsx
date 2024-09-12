@@ -1,15 +1,23 @@
 import useGetLoggedInUser from '@/hooks/useGetLoggedInUser';
-import { Avatar, Box, Skeleton, Text } from '@chakra-ui/react';
+import { Avatar, Box, Button, Skeleton, Text } from '@chakra-ui/react';
 import SidebarListItem from './SidebarListItem';
 import { AddIcon } from '@chakra-ui/icons';
 import SidebarListItemPopupMenu from './SidebarListItemPopupMenu';
-import { LogOut } from 'lucide-react';
+import { LogIn, LogOut } from 'lucide-react';
+import { getAuth, redirectToBrainlifeLogin } from '@/Auth';
+import SidebarListButton from './SidebarListButton';
 
 function SidebarFooter() {
+    const { isAuthenticated } = getAuth();
     const { data, isLoading, isError } = useGetLoggedInUser();
 
     const handleLogout = () => {
+        localStorage.removeItem('jwt');
         window.location.href = `${import.meta.env.VITE_AUTH_URL_LOGOUT}`;
+    };
+
+    const handleLogin = () => {
+        redirectToBrainlifeLogin();
     };
 
     if (isLoading) {
@@ -39,17 +47,21 @@ function SidebarFooter() {
                     _hover: { bgColor: 'primary.500' },
                 }}
             />
-            <SidebarListItemPopupMenu
-                name={data?.fullname || ''}
-                children={[
-                    {
-                        path: handleLogout,
-                        name: 'Logout',
-                        icon: <LogOut />,
-                    },
-                ]}
-                icon={<Avatar w="25px" h="25px" src={data?.sub?.toString()} />}
-            />
+            {isAuthenticated ? (
+                <SidebarListItemPopupMenu
+                    name={data?.fullname || ''}
+                    children={[
+                        {
+                            path: handleLogout,
+                            name: 'Logout',
+                            icon: <LogOut />,
+                        },
+                    ]}
+                    icon={<Avatar w="25px" h="25px" src={data?.sub?.toString()} />}
+                />
+            ) : (
+                <SidebarListButton name="Login" icon={<LogIn />} children={[]} display="flex" onClick={handleLogin} />
+            )}
         </Box>
     );
 }

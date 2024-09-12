@@ -86,7 +86,6 @@ const handleJWTNoExpirationCheck = (jwt: string) => {
     try {
         const decoded = jwtDecode(jwt);
         localStorage.setItem('jwt', jwt);
-        auth.isInitialized = true;
         auth.isAuthenticated = !!jwt;
         auth.jwt = jwt;
         auth.payload = decoded as IAuth['payload'];
@@ -100,6 +99,7 @@ const handleJWTNoExpirationCheck = (jwt: string) => {
 };
 
 const updateAuthDev = () => {
+    auth.isInitialized = true;
     const url = new URL(window.location.href);
     const jwtFromLocalStorage = localStorage.getItem('jwt');
     const newJWTFromURL = url.searchParams.get('jwt');
@@ -122,6 +122,7 @@ const updateAuthDev = () => {
 };
 
 const updateAuth = () => {
+    auth.isInitialized = true;
     const url = new URL(window.location.href);
     const jwtFromLocalStorage = localStorage.getItem('jwt');
     const newJWTFromURL = url.searchParams.get('jwt');
@@ -144,4 +145,4 @@ const updateAuth = () => {
     }
 };
 
-export { getAuth, updateAuth, updateAuthDev };
+export { getAuth, updateAuth, updateAuthDev, redirectToBrainlifeLogin };
