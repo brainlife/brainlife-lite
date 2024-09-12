@@ -188,7 +188,6 @@ export const createGraphNodes = (
             taskConfigMap.set(appRuleIdentifier, task);
         });
         return Array.from(taskConfigMap).map(([, task]) => {
-            console.log({ task });
             return {
                 appId: task.config?._app as string,
                 appConfig: task.config as IAppConfig,

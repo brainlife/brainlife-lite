@@ -22,4 +22,3 @@ jobs:
               uses: codespell-project/actions-codespell@master
               with:
                   path: src
-                  exclude_file: src/hooks/useGetDataTypes.ts

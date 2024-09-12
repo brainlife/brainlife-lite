@@ -48,7 +48,7 @@ const filterConfig = {
         const stringifiedTags = (datatypeTags || []).reduce((acc, curr) => {
             return `${acc} ${curr}`;
         }, '');
-        // formatting doesn't matter here: we only weant to show the strings that are rendered in the output so that they can be searched
+        // formatting doesn't matter here: we only want to show the strings that are rendered in the output so that they can be searched
         return `${subject ?? ''} ${session ?? ''} ${desc ?? ''} ${datatype?.name ?? ''} ${stringifiedTags ?? ''}`;
     },
     trim: true,

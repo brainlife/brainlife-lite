@@ -240,7 +240,7 @@ function AddAppModalConfigureAppForm({
                     }
                     if (!selectedTaskId) return;
 
-                    // find existing dependant or initialize new list
+                    // find existing dependent config or initialize new list
                     let dependantConfig = dependantsConfigToBuild.find(
                         (existingConfig) => existingConfig.task === selectedTaskId
                     );

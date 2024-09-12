@@ -22,7 +22,7 @@ export function createDatatypeIdentifier(datatypeId: string, datatypeTags: strin
     );
 }
 
-// this combination of inputs ensures uniqueness across all taskData. This is more of a conveniance ID - no two taskData items should have the same identifier
+// this combination of inputs ensures uniqueness across all taskData. This is more of a convenience ID - no two taskData items should have the same identifier
 export function createTaskDataUniqueIdentifier(
     datasetId: string | undefined,
     taskId: string,

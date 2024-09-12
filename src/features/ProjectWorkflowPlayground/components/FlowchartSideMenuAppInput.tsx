@@ -1,15 +1,13 @@
+import { EDatasetStatus } from '@/components/TaskDataArchiveStatus';
 import { ITaskInput } from '@/models/Instance.model';
-import { Card, CardBody, Text } from '@chakra-ui/react';
+import { Card, CardBody } from '@chakra-ui/react';
 import { useGetTaskDataForTaskInputOrOutput } from '../store/Playground.store';
 import AutocompleteSelectPlaygroundDatasetDisplay from './AutocompleteSelectPlaygroundDatasetDisplay';
-import { EDatasetStatus } from '@/components/TaskDataArchiveStatus';
 
 function FlowchartSideMenuAppInput({ taskId, taskInput }: { taskId: string; taskInput: ITaskInput }) {
     const taskDataForTaskInput = useGetTaskDataForTaskInputOrOutput(taskId, taskInput);
     const subject = taskInput?.meta?.subject as string | undefined;
     const session = taskInput?.meta?.session as string | undefined;
-
-    console.log({ taskInput, taskDataForTaskInput });
 
     // data has been unstaged or removed
     if (taskDataForTaskInput.length === 0) {

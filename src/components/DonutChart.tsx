@@ -54,7 +54,7 @@ export const buildStatusSegements = (taskStatuses: ETaskStatus[]) => {
             value: 0,
             color: '#ffa200',
         },
-        [ETaskStatus.UNKOWN]: {
+        [ETaskStatus.UNKNOWN]: {
             label: 'Unknown status',
             value: 0,
             color: '#c2c2c2',
@@ -65,7 +65,7 @@ export const buildStatusSegements = (taskStatuses: ETaskStatus[]) => {
         if (statusesObj[status]) {
             statusesObj[status].value++;
         } else {
-            (statusesObj[ETaskStatus.UNKOWN] as IDonutChartSegment).value++;
+            (statusesObj[ETaskStatus.UNKNOWN] as IDonutChartSegment).value++;
         }
     }
 

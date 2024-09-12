@@ -44,7 +44,7 @@ function ProjectWorkflow() {
                 </Box>
                 <Text color="warning" mt="2">
                     At the moment, this page is a work in progress. In the future, you can use this page to monitor the
-                    status of data processing occuring in the project. You will also be able to monitor the status of
+                    status of data processing occurring in the project. You will also be able to monitor the status of
                     resources used by this project.
                 </Text>
             </Box>
