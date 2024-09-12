@@ -82,6 +82,45 @@ const handleJWT = (jwt: string) => {
     }
 };
 
+const handleJWTNoExpirationCheck = (jwt: string) => {
+    try {
+        const decoded = jwtDecode(jwt);
+        localStorage.setItem('jwt', jwt);
+        auth.isInitialized = true;
+        auth.isAuthenticated = !!jwt;
+        auth.jwt = jwt;
+        auth.payload = decoded as IAuth['payload'];
+
+        setJWTInAxios(jwt);
+    } catch (e) {
+        console.error(`Could not parse JWT`, e);
+        alert('Malformed JWT');
+        redirectToBrainlifeLogin();
+    }
+};
+
+const updateAuthDev = () => {
+    const url = new URL(window.location.href);
+    const jwtFromLocalStorage = localStorage.getItem('jwt');
+    const newJWTFromURL = url.searchParams.get('jwt');
+
+    if (newJWTFromURL) {
+        // a login has occurred, and auth has redirected back to this app after credentials have been verified
+        handleJWTNoExpirationCheck(newJWTFromURL);
+        const searchParams = new URLSearchParams(window.location.search);
+        searchParams.delete('jwt');
+        const searchString = searchParams.toString().length > 0 ? `?${searchParams.toString()}` : '';
+        const newUrl = `${window.location.protocol}//${window.location.host}${window.location.pathname}${searchString}${window.location.hash}`;
+        history.replaceState(null, '', newUrl);
+    } else if (jwtFromLocalStorage) {
+        // has already authenticated before
+        handleJWTNoExpirationCheck(jwtFromLocalStorage);
+    } else {
+        // not authenticated at all
+        return;
+    }
+};
+
 const updateAuth = () => {
     const url = new URL(window.location.href);
     const jwtFromLocalStorage = localStorage.getItem('jwt');
@@ -105,4 +144,4 @@ const updateAuth = () => {
     }
 };
 
-export { getAuth, updateAuth };
+export { getAuth, updateAuth, updateAuthDev };
