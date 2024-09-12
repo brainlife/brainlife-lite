@@ -34,7 +34,6 @@ import FlowchartSideMenuAppOutputs from './FlowchartSideMenuAppOutputs';
 import SelectSubject from './SelectSubject';
 
 function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<INodeAppData>; onClose: () => void }) {
-    console.log({ selectedNode });
     const { data: app, isLoading, isError } = useGetAppById(selectedNode.data.appId);
     const [tabIndex, setTabIndex] = useState(0);
     const tasks = useGetTasksForAppIdentifier(selectedNode.data.appRuleIdentifier);

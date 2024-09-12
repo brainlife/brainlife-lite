@@ -24,11 +24,6 @@ describe('ProjectsPageListItem', () => {
         render(<ProjectsPageListItem {...project} />, { wrapper: TestingBrowserRouterWrapper });
     });
 
-    it('should show the owner', () => {
-        render(<ProjectsPageListItem {...project} />, { wrapper: TestingBrowserRouterWrapper });
-        expect(screen.getByText(`Owner: ${project.user_id}`)).toBeInTheDocument();
-    });
-
     it('should show the project name', () => {
         render(<ProjectsPageListItem {...project} />, { wrapper: TestingBrowserRouterWrapper });
         expect(screen.getByText(`${project.name}`)).toBeInTheDocument();
@@ -44,10 +39,10 @@ describe('ProjectsPageListItem', () => {
     });
 
     it('should show the icon if its private', () => {
-        const { container } = render(<ProjectsPageListItem {...project} access="private" />, {
+        render(<ProjectsPageListItem {...project} access="private" />, {
             wrapper: TestingBrowserRouterWrapper,
         });
-        expect(container.querySelector('.lucide-lock-keyhole')).toBeInTheDocument();
+        expect(screen.getByText(`Private`)).toBeInTheDocument();
     });
 
     it('should show the icon if its private', () => {

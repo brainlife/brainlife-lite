@@ -1,4 +1,4 @@
-import { jwtDecode } from 'jwt-decode';
+import { jwtDecode, JwtPayload } from 'jwt-decode';
 import { setJWTInAxios } from './axios.config';
 
 export interface IAuth {
@@ -52,25 +52,23 @@ const getAuth = (): IAuth => {
 };
 
 const redirectToBrainlifeLogin = () => {
-    // const redirectURL = encodeURIComponent(window.location.pathname);
-    // window.location.href = `${import.meta.env.VITE_AUTH_URL}?auth_redirect=${redirectURL}`;
-    return;
+    const redirectURL = encodeURIComponent(window.location.pathname);
+    window.location.href = `${import.meta.env.VITE_AUTH_URL}?auth_redirect=${redirectURL}&app=lite`;
 };
 
-const updateAuth = () => {
+const jwtIsExpired = (jwtPayload: JwtPayload) => {
+    if (!jwtPayload.exp) return true;
+    return Date.now() >= jwtPayload.exp * 1000;
+};
+
+const handleJWT = (jwt: string) => {
     try {
-        const jwt = localStorage.getItem('jwt');
-        if (!jwt) {
-            redirectToBrainlifeLogin();
-            return;
-        }
         const decoded = jwtDecode(jwt);
-
-        if (decoded?.exp && Date.now() >= decoded.exp * 1000) {
+        if (jwtIsExpired(decoded)) {
             redirectToBrainlifeLogin();
             return;
         }
-
+        localStorage.setItem('jwt', jwt);
         auth.isInitialized = true;
         auth.isAuthenticated = !!jwt;
         auth.jwt = jwt;
@@ -79,7 +77,71 @@ const updateAuth = () => {
         setJWTInAxios(jwt);
     } catch (e) {
         console.error(`Could not parse JWT`, e);
+        alert('Malformed JWT');
+        redirectToBrainlifeLogin();
     }
 };
 
-export { getAuth, updateAuth };
+const handleJWTNoExpirationCheck = (jwt: string) => {
+    try {
+        const decoded = jwtDecode(jwt);
+        localStorage.setItem('jwt', jwt);
+        auth.isInitialized = true;
+        auth.isAuthenticated = !!jwt;
+        auth.jwt = jwt;
+        auth.payload = decoded as IAuth['payload'];
+
+        setJWTInAxios(jwt);
+    } catch (e) {
+        console.error(`Could not parse JWT`, e);
+        alert('Malformed JWT');
+        redirectToBrainlifeLogin();
+    }
+};
+
+const updateAuthDev = () => {
+    const url = new URL(window.location.href);
+    const jwtFromLocalStorage = localStorage.getItem('jwt');
+    const newJWTFromURL = url.searchParams.get('jwt');
+
+    if (newJWTFromURL) {
+        // a login has occurred, and auth has redirected back to this app after credentials have been verified
+        handleJWTNoExpirationCheck(newJWTFromURL);
+        const searchParams = new URLSearchParams(window.location.search);
+        searchParams.delete('jwt');
+        const searchString = searchParams.toString().length > 0 ? `?${searchParams.toString()}` : '';
+        const newUrl = `${window.location.protocol}//${window.location.host}${window.location.pathname}${searchString}${window.location.hash}`;
+        history.replaceState(null, '', newUrl);
+    } else if (jwtFromLocalStorage) {
+        // has already authenticated before
+        handleJWTNoExpirationCheck(jwtFromLocalStorage);
+    } else {
+        // not authenticated at all
+        return;
+    }
+};
+
+const updateAuth = () => {
+    const url = new URL(window.location.href);
+    const jwtFromLocalStorage = localStorage.getItem('jwt');
+    const newJWTFromURL = url.searchParams.get('jwt');
+
+    if (newJWTFromURL) {
+        // a login has occurred, and auth has redirected back to this app after credentials have been verified
+        handleJWT(newJWTFromURL);
+        const searchParams = new URLSearchParams(window.location.search);
+        searchParams.delete('jwt');
+        const searchString = searchParams.toString().length > 0 ? `?${searchParams.toString()}` : '';
+        const newUrl = `${window.location.protocol}//${window.location.host}${window.location.pathname}${searchString}${window.location.hash}`;
+        history.replaceState(null, '', newUrl);
+    } else if (jwtFromLocalStorage) {
+        // has already authenticated before
+        handleJWT(jwtFromLocalStorage);
+    } else {
+        // not authenticated at all
+        redirectToBrainlifeLogin();
+        return;
+    }
+};
+
+export { getAuth, updateAuth, updateAuthDev };
