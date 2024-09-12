@@ -79,8 +79,6 @@ function SelectSubject({
         }));
     }, [tasks]);
 
-    console.log({ selectedTask });
-
     const mappedSelectedOption = useMemo(() => {
         const subject = selectedTask?.config?._rule?.subject;
         const session = selectedTask?.config?._rule?.session;
