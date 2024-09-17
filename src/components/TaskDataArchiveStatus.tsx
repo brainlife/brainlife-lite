@@ -1,25 +1,50 @@
-import { Box, Icon, Tooltip } from '@chakra-ui/react';
-import { AlertCircle, AlertTriangle, CheckIcon, Database, HelpCircle, Minus, XIcon } from 'lucide-react';
+import { Box, Icon, Spinner, Tooltip } from '@chakra-ui/react';
+import { AlertTriangle, CheckIcon, Database, HelpCircle, Minus } from 'lucide-react';
 import { useMemo, useRef } from 'react';
 
 export enum EDatasetStatus {
-    STORED = 'stored',
-    FAILED = 'failed',
-    REMOVED = 'removed',
+    STORED = 'stored', // used in the server
+    FAILED = 'failed', // used in the server
+    REMOVED = 'removed', // only used in the client
+    RUNNING = 'running', // only used in the client
+    TEMPORARILY_STORED = 'temporarily_stored', // only used in the client
+    UNKNOWN = 'unknown', // only used in the client
 }
 
-function TaskDataArchiveStatus({ datasetStatus }: { datasetStatus?: string }) {
+export const DatasetStatusToColor = {
+    [EDatasetStatus.RUNNING]: {
+        color: 'primary',
+    },
+    [EDatasetStatus.STORED]: {
+        color: 'success',
+    },
+    [EDatasetStatus.FAILED]: {
+        color: 'error',
+    },
+    [EDatasetStatus.REMOVED]: {
+        color: 'warning.600',
+    },
+    [EDatasetStatus.TEMPORARILY_STORED]: {
+        color: 'warning',
+    },
+    [EDatasetStatus.UNKNOWN]: {
+        color: 'gray',
+    },
+};
+
+function TaskDataArchiveStatus({ datasetStatus = EDatasetStatus.TEMPORARILY_STORED }: { datasetStatus?: string }) {
     const ref = useRef(null);
     const Component = useMemo(() => {
+        const color = DatasetStatusToColor[datasetStatus as EDatasetStatus].color;
         switch (datasetStatus) {
             case EDatasetStatus.STORED:
                 return (
-                    <Tooltip label="This data is archived" shouldWrapChildren portalProps={{ containerRef: ref }}>
+                    <Tooltip label="Saved to project data" shouldWrapChildren portalProps={{ containerRef: ref }}>
                         <Box mr="1" display="flex" alignItems="center">
-                            <Icon color="success">
+                            <Icon color={color}>
                                 <Database />
                             </Icon>
-                            <Icon fontSize="10" color="success">
+                            <Icon fontSize="10" color={color}>
                                 <CheckIcon />
                             </Icon>
                         </Box>
@@ -28,46 +53,78 @@ function TaskDataArchiveStatus({ datasetStatus }: { datasetStatus?: string }) {
             case EDatasetStatus.FAILED:
                 return (
                     <Tooltip
-                        label="This data was created but it was not archived due to error."
+                        label="This data was created but it was not saved to project data due to error."
                         shouldWrapChildren
                         portalProps={{ containerRef: ref }}
                     >
                         <Box mr="1" display="flex" alignItems="center">
-                            <Icon color="red.400">
+                            <Icon color={color}>
                                 <Database />
                             </Icon>
-                            <Icon fontSize="12" color="red.400">
+                            <Icon fontSize="12" color={color}>
                                 <AlertTriangle />
                             </Icon>
                         </Box>
                     </Tooltip>
                 );
-            case undefined:
+            case EDatasetStatus.REMOVED:
                 return (
                     <Tooltip
-                        label="This data is in the playground, but not your project. If you do not archive it, it will be removed eventually"
+                        label="This data was removed from the playground."
                         shouldWrapChildren
                         portalProps={{ containerRef: ref }}
                     >
                         <Box mr="1" display="flex" alignItems="center">
-                            <Icon color="yellow.400">
+                            <Icon color={color}>
                                 <Database />
                             </Icon>
-                            <Icon fontSize="10" color="yellow.400">
+                            <Icon fontSize="12" color={color}>
+                                <AlertTriangle />
+                            </Icon>
+                        </Box>
+                    </Tooltip>
+                );
+            case EDatasetStatus.RUNNING:
+                return (
+                    <Tooltip
+                        label="The app generating this data is currently running"
+                        shouldWrapChildren
+                        portalProps={{ containerRef: ref }}
+                    >
+                        <Box mr="1" display="flex" alignItems="center">
+                            <Icon color={color}>
+                                <Database />
+                            </Icon>
+                            <Spinner width="12px" height="12px" color={color} />
+                        </Box>
+                    </Tooltip>
+                );
+            case EDatasetStatus.TEMPORARILY_STORED:
+                return (
+                    <Tooltip
+                        label="This data exists in the playground, but not your project. If you do not archive it, it will be removed eventually"
+                        shouldWrapChildren
+                        portalProps={{ containerRef: ref }}
+                    >
+                        <Box mr="1" display="flex" alignItems="center">
+                            <Icon color={color}>
+                                <Database />
+                            </Icon>
+                            <Icon fontSize="10" color={color}>
                                 <Minus />
                             </Icon>
                         </Box>
                     </Tooltip>
                 );
-
+            case EDatasetStatus.UNKNOWN:
             default:
                 return (
                     <Tooltip label="Status unknown" shouldWrapChildren portalProps={{ containerRef: ref }}>
                         <Box mr="1" display="flex" alignItems="center">
-                            <Icon color="gray.500">
+                            <Icon color={color}>
                                 <Database />
                             </Icon>
-                            <Icon fontSize="12" color="gray.500">
+                            <Icon fontSize="12" color={color}>
                                 <HelpCircle />
                             </Icon>
                         </Box>

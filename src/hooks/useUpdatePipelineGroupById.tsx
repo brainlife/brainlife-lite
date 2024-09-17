@@ -10,13 +10,14 @@ import {
 import { IProject } from '@/models/Project.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError, AxiosResponse } from 'axios';
+import useUpdateInstanceById from './useUpdateInstanceById';
 
 // the client hydrates the rule and instance property. We do not want this saved
 // to the BE, so we remove it before saving
 export function removeUnwantedFields(pipeline: IProjectPipeline) {
     (pipeline.items || []).forEach((item) => {
         if (item.type === 'rule') {
-            delete (item as IProjectPipelineGroupItem).rule;
+            delete (item as IProjectPipelineGroupItem).rule; // dont want to save an object (if it exists), just the id
         } else {
             ((item as IProjectPipelineGroup).items || []).forEach((item) => {
                 delete item.rule;
@@ -40,11 +41,11 @@ export function removeUnwantedFields(pipeline: IProjectPipeline) {
 }
 
 function updatePlaygroundHelper(pipeline: IProjectPipeline, playground: IProjectPipelinePlayground) {
-    if (!pipeline.items) throw new Error('no pipeline items');
+    if (!pipeline.items) throw new Error('no playground items');
     const foundPlaygroundToUpdateIndex = (pipeline.playgroundConfig?.playgrounds || []).findIndex(
         (existingPlayground) => existingPlayground._id === playground._id
     );
-    if (foundPlaygroundToUpdateIndex < 0) throw new Error('did not find pipeline to update');
+    if (foundPlaygroundToUpdateIndex < 0) throw new Error('did not find playground to update');
 
     const updatedPlaygrounds = [...(pipeline.playgroundConfig?.playgrounds || [])];
     updatedPlaygrounds[foundPlaygroundToUpdateIndex] = playground;
@@ -62,16 +63,22 @@ function updatePlaygroundHelper(pipeline: IProjectPipeline, playground: IProject
 
 function useUpdatePipelineGroupById() {
     const queryClient = useQueryClient();
+    const { mutateAsync } = useUpdateInstanceById();
     return useMutation<
         AxiosResponse<{ status: string }>,
         AxiosError,
         { projectId: string; playground: IProjectPipelinePlayground; pipeline: IProjectPipeline },
         [string]
     >({
-        mutationFn: ({ projectId, playground: pipelineGroup, pipeline }) => {
+        mutationFn: async ({ projectId, playground, pipeline }) => {
             try {
-                const updatedPipeline = updatePlaygroundHelper(pipeline, pipelineGroup);
+                const updatedPipeline = updatePlaygroundHelper(pipeline, playground);
                 removeUnwantedFields(updatedPipeline);
+
+                await mutateAsync({
+                    _id: playground.instanceId,
+                    desc: `${playground.name} - (Playground ID: ${playground._id})`,
+                });
 
                 return axiosInstance.put(
                     `${import.meta.env.VITE_WAREHOUSE_API_URL}rule/order/${projectId}`,
@@ -87,22 +94,11 @@ function useUpdatePipelineGroupById() {
             // if this is successful, then it's safe to update our data with that request
             const updatedPipeline = JSON.parse(res.config.data as string) as IProjectPipeline;
 
-            const projectInCache = queryClient.getQueryData(['project', projectId]) as AxiosResponse<{
-                count: number;
-                projects: IProject[];
-            }>;
+            const projectInCache = queryClient.getQueryData(['project', projectId]) as IProject;
             if (!projectInCache) return;
-            const updatedProject: AxiosResponse<{ count: number; projects: IProject[] }> = {
+            const updatedProject: IProject = {
                 ...projectInCache,
-                data: {
-                    count: 1,
-                    projects: [
-                        {
-                            ...projectInCache.data.projects[0],
-                            pipelines: updatedPipeline,
-                        },
-                    ],
-                },
+                pipelines: updatedPipeline,
             };
             queryClient.setQueryData(['project', projectId], updatedProject);
         },

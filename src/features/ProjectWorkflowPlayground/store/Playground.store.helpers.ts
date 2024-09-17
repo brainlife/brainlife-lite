@@ -43,10 +43,10 @@ export function getTaskDataFromInstanceTaskObj(
     primaryTasks.forEach((primaryTask) => {
         if (
             primaryTask.status === ETaskStatus.REMOVED ||
+            primaryTask.status === ETaskStatus.REMOVE_REQUESTED ||
             primaryTask.status === ETaskStatus.STOP_REQUESTED ||
             primaryTask.status === ETaskStatus.STOPPED ||
             primaryTask.status === ETaskStatus.FAILED ||
-            primaryTask.follow_task_id || // this is an automatically generated secondary task (like a validator or a archive task)
             !primaryTask.config?._outputs
         ) {
             return;
@@ -84,7 +84,6 @@ export function getTaskDataFromInstanceTaskObj(
                     output.datatype,
                     output.datatype_tags || []
                 ),
-                datatypeIdentifier: createDatatypeIdentifier(output.datatype, output.datatype_tags || []),
                 datasetId: foundDataset?._id,
                 id: output.id,
                 datatypeId: output.datatype,
@@ -100,6 +99,7 @@ export function getTaskDataFromInstanceTaskObj(
                 dtvTaskId: dtvTask?._id,
                 secondaryTaskId: undefined,
                 taskId: primaryTask?._id,
+                datatypeIdentifier: createDatatypeIdentifier(output.datatype, output.datatype_tags || []),
                 datatype: datatypes.get(output.datatype),
             });
         });
@@ -117,18 +117,31 @@ export function getCompatibleTaskDataForAppInput(appInput: IApp['inputs'][0], ta
     });
 }
 
-export function getTaskDataForTaskInputOrOutput(
-    taskInputTaskId: string,
-    taskInputOrOutput: ITaskInput | ITaskOutput,
-    taskData: ITaskData[]
-) {
+export function getTaskDataForTaskInput(taskInput: ITaskInput, taskData: ITaskData[]) {
     return taskData.filter((aTaskData) => {
-        if (taskInputOrOutput.dataset_id && aTaskData.datasetId) {
-            return taskInputOrOutput.dataset_id === aTaskData.datasetId;
+        if (taskInput.dataset_id && aTaskData.datasetId) {
+            return taskInput.dataset_id === aTaskData.datasetId;
         }
 
+        const taskInputDataIdentifier = createDatatypeIdentifier(
+            taskInput.datatype || '',
+            taskInput.datatype_tags || []
+        );
+
+        // inputs take in the secondary tasks as arguments. If there was a validation step, we need to compare that ID instead
         const aTaskId = aTaskData.dtvTaskId ? aTaskData.dtvTaskId : aTaskData.taskId;
-        return taskInputTaskId === aTaskId && aTaskData.id === taskInputOrOutput.id;
+        return taskInput.task_id === aTaskId && aTaskData.datatypeIdentifier === taskInputDataIdentifier;
+    });
+}
+
+export function getTaskDataForTaskOutput(outputTaskId: string, taskOutput: ITaskOutput, taskData: ITaskData[]) {
+    return taskData.filter((aTaskData) => {
+        if (taskOutput.dataset_id && aTaskData.datasetId) {
+            return taskOutput.dataset_id === aTaskData.datasetId;
+        }
+
+        // even if there are validation tasks, outputs refer to the initial task itself
+        return outputTaskId === aTaskData.taskId && aTaskData.id === taskOutput.id;
     });
 }
 
@@ -147,7 +160,7 @@ export const getTaskOutput = (taskId: string, outputId: string, instancesTasksOb
 
 // if we have rules, then we create nodes based on those rules and rule configs.
 // if we don't have rules, then we create nodes based on unnique tasks.
-export const createGraphNodes = (
+export const createGraphAppOrRuleNodes = (
     rules: (IProjectPipelineRule & { appRuleIdentifier: string })[],
     instancesTasks: IInstanceAndTasks[]
 ): {

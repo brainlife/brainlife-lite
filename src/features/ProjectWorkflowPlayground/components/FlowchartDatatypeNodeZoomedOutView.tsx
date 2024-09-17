@@ -39,7 +39,7 @@ function FlowchartDatatypeNodeZoomedOutView({ data, id }: NodeProps<INodeDatatyp
                 alignItems="center"
                 justifyContent="center"
                 width={WIDTH}
-                className="zoomed-out-app-node-container"
+                className="zoomed-out-datatype-node-container"
                 height={HEIGHT}
                 bgColor="gray.400"
                 borderRadius="50%"

@@ -9,6 +9,7 @@ export interface ITaskInput {
     meta?: {
         [key: string]: string | number | number[] | string[] | undefined | boolean;
         subject?: string;
+        session?: string;
         dim?: number[];
         pixdim?: number[];
     };
@@ -67,7 +68,7 @@ export interface ITaskConfig {
         project?: string;
         storage?: string;
         storage_config?: { [key: string]: string };
-    }[];
+    }[]; // i believe this property only appears for app stage tasks
     _inputs?: ITaskInput[];
     _outputs?: ITaskOutput[];
     requests?: {

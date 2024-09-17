@@ -36,6 +36,7 @@ export function DataTableSelectCell({ row, table }: CellContext<IDataset, unknow
                 isIndeterminate={isIndeterminate}
                 onChange={updateSelected}
                 borderColor="primary.200"
+                ml="2"
             />
         );
     } else {
@@ -51,7 +52,7 @@ export function DataTableSelectCell({ row, table }: CellContext<IDataset, unknow
                     size="lg"
                     isDisabled={shouldDisable}
                     isChecked={row.getIsSelected()}
-                    ml="3"
+                    ml="2"
                     onChange={row.getToggleSelectedHandler()}
                 />
             </Tooltip>

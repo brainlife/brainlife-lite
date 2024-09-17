@@ -3,9 +3,11 @@ import TaskDataArchiveStatus, { EDatasetStatus } from '@/components/TaskDataArch
 import useGetDataTypeById from '@/hooks/useGetDataTypeById';
 import { CloseIcon } from '@chakra-ui/icons';
 import { Badge, Box, IconButton, Skeleton, Text } from '@chakra-ui/react';
-import { useGetProjectDatasetByDatasetId } from '../store/Playground.store';
+import { useMemo } from 'react';
+import { useGetProjectDatasetByDatasetId, useGetStoreTaskByTaskId } from '../store/Playground.store';
+import { ETaskStatus } from '@/models/Instance.model';
 
-function AutocompleteSelectPlaygroundDatasetDisplay({
+function PlaygroundDatasetDisplay({
     datatypeId,
     tags = [],
     subject = '',
@@ -13,6 +15,7 @@ function AutocompleteSelectPlaygroundDatasetDisplay({
     datatypeTags = [],
     dataStatus,
     datasetId = '',
+    taskId = '',
     onDelete,
     id,
 }: {
@@ -23,47 +26,63 @@ function AutocompleteSelectPlaygroundDatasetDisplay({
     datatypeTags?: string[];
     tags?: string[];
     datasetId?: string;
+    taskId?: string;
     dataStatus?: EDatasetStatus;
     onDelete?: (id: string) => void;
 }) {
     const { data, isLoading } = useGetDataTypeById(datatypeId);
     const dataset = useGetProjectDatasetByDatasetId(datasetId);
+    const task = useGetStoreTaskByTaskId(taskId);
+
+    const displayedStatus = useMemo(() => {
+        if (dataStatus) {
+            return dataStatus;
+        } else if (dataset?.status) {
+            return dataset.status;
+        } else if (task?.status) {
+            switch (task.status) {
+                case ETaskStatus.REQUESTED:
+                case ETaskStatus.RUNNING:
+                    return EDatasetStatus.RUNNING;
+                case ETaskStatus.FAILED:
+                    return EDatasetStatus.FAILED;
+                default:
+                    return undefined;
+            }
+        }
+    }, [dataStatus, dataset?.status, task?.status]);
 
     if (isLoading) {
         return <Skeleton mb="2" w="100%" h="60px" />;
     }
 
     return (
-        <Box display="flex" justifyContent="space-between" alignItems="center" py="2">
-            <Box>
-                <Box display="flex" alignItems="center">
-                    {dataset ? (
-                        <TaskDataArchiveStatus datasetStatus={dataset.status} />
-                    ) : (
-                        <TaskDataArchiveStatus datasetStatus={dataStatus} />
-                    )}
-                    {subject && (
-                        <Text fontSize="sm">
-                            SUBJECT <b>{subject}</b>
-                        </Text>
-                    )}
-                    {session && (
-                        <Text fontSize="sm" ml="1">
-                            / SESSION <b>{session}</b>
-                        </Text>
-                    )}
-                </Box>
-                <Box mb="2">
-                    <Datatype
-                        size="sm"
-                        name={data?.name || ''}
-                        supportsJupyterNotebook={data?.groupAnalysis || false}
-                        datatypeTags={datatypeTags || []}
-                    />
-                </Box>
+        <Box>
+            <Box display="flex" justifyContent="space-between" alignItems="center" py="2">
                 <Box>
+                    <Box display="flex" alignItems="center">
+                        <TaskDataArchiveStatus datasetStatus={displayedStatus} />
+                        {subject && (
+                            <Text fontSize="sm">
+                                SUBJECT <b>{subject}</b>
+                            </Text>
+                        )}
+                        {session && (
+                            <Text fontSize="sm" ml="1">
+                                / SESSION <b>{session}</b>
+                            </Text>
+                        )}
+                    </Box>
+                    <Box>
+                        <Datatype
+                            size="sm"
+                            name={data?.name || ''}
+                            supportsJupyterNotebook={data?.groupAnalysis || false}
+                            datatypeTags={datatypeTags || []}
+                        />
+                    </Box>
                     {tags.length > 0 && (
-                        <Box display="flex" flexWrap="wrap">
+                        <Box display="flex" flexWrap="wrap" mt="2">
                             {tags.map((tag) => (
                                 <Badge mr="1" mb="1" size="xs" key={tag} color="gray">
                                     {tag}
@@ -72,20 +91,21 @@ function AutocompleteSelectPlaygroundDatasetDisplay({
                         </Box>
                     )}
                 </Box>
+                {id && onDelete && (
+                    <Box ml="4">
+                        <IconButton
+                            onClick={() => onDelete(id)}
+                            colorScheme="red"
+                            size="xs"
+                            aria-label="delete"
+                            icon={<CloseIcon />}
+                        />
+                    </Box>
+                )}
             </Box>
-            {id && onDelete && (
-                <Box ml="4">
-                    <IconButton
-                        onClick={() => onDelete(id)}
-                        colorScheme="red"
-                        size="xs"
-                        aria-label="delete"
-                        icon={<CloseIcon />}
-                    />
-                </Box>
-            )}
+            {/* <Box>Future validation here</Box> */}
         </Box>
     );
 }
 
-export default AutocompleteSelectPlaygroundDatasetDisplay;
+export default PlaygroundDatasetDisplay;

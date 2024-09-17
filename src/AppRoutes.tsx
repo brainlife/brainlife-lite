@@ -40,7 +40,6 @@ function AppRoutes() {
                     <Route key="projects-index" index element={<Navigate replace to="/projects/myprojects" />} />,
                 ]}
             />
-            <Route path="/projects/:projectId/playground" element={<ProjectPlayground />} />
 
             <Route
                 path="/projects/:projectId"

@@ -6,7 +6,7 @@ import { v4 as uuid } from 'uuid';
 import useGetProjectById from '@hooks/useGetProjectById';
 import { IProject } from '@/models/Project.model';
 import useCreateInstance from './useCreateInstance';
-import { removeUnwantedFields } from './useUpdatePlaygroundById';
+import { removeUnwantedFields } from './useUpdatePipelineGroupById';
 
 function generateNewPlaygroundName(pipeline: IProjectPipeline | undefined | null) {
     let name = 'Untitled Playground';
@@ -23,7 +23,7 @@ function useCreatePlayground(projectId: string | undefined) {
     const { data, isLoading, isError } = useGetProjectById(projectId);
     return useMutation<AxiosResponse<{ status: string }>, AxiosError, undefined, undefined>({
         mutationFn: async () => {
-            if (data === undefined || isLoading || isError || !data.group_id) throw new Error('no pipeline');
+            if (!data || isLoading || isError || !data.group_id) throw new Error('no pipeline');
 
             const newId = uuid();
             const generatedPlaygroundName = generateNewPlaygroundName(data.pipelines);
@@ -51,7 +51,7 @@ function useCreatePlayground(projectId: string | undefined) {
             }
 
             const newInstance = await mutateAsync({
-                description: `Playground: ${newId}`, // pipeline id
+                description: `${generatedPlaygroundName} - (Playground ID: ${newId})`, // playground id
                 groupId: data.group_id,
             });
 
@@ -77,22 +77,11 @@ function useCreatePlayground(projectId: string | undefined) {
             // if this is successful, then it's safe to update our data with that request
             const updatedPipeline = JSON.parse(res.config.data as string) as IProjectPipeline;
 
-            const projectInCache = queryClient.getQueryData(['project', projectId]) as AxiosResponse<{
-                count: number;
-                projects: IProject[];
-            }>;
+            const projectInCache = queryClient.getQueryData(['project', projectId]) as IProject;
             if (!projectInCache) return;
-            const updatedProject: AxiosResponse<{ count: number; projects: IProject[] }> = {
+            const updatedProject: IProject = {
                 ...projectInCache,
-                data: {
-                    count: 1,
-                    projects: [
-                        {
-                            ...projectInCache.data.projects[0],
-                            pipelines: updatedPipeline,
-                        },
-                    ],
-                },
+                pipelines: updatedPipeline,
             };
             queryClient.setQueryData(['project', projectId], updatedProject);
         },

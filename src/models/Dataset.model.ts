@@ -21,7 +21,7 @@ export interface IDataset {
     publications?: string[];
     removed?: boolean;
     size?: number;
-    status?: EDatasetStatus;
+    status?: EDatasetStatus.STORED | EDatasetStatus.FAILED;
     storage?: string;
     storage_config?: { [key: string]: string };
     tags?: string[];

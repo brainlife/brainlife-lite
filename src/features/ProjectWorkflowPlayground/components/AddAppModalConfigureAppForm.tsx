@@ -228,7 +228,7 @@ function AddAppModalConfigureAppForm({
                 const inputConfig = inputsConfig.find(({ input }) => input.id === config.input_id);
                 if (!inputConfig) return;
 
-                configToBuild[configKey] = inputConfig.input.multi ? [] : '';
+                configToBuild[configKey] = inputConfig.input.multi ? [] : undefined;
 
                 inputConfig.selectedTaskData.forEach(({ taskId, dtvTaskId, id }) => {
                     let selectedTaskId = taskId;

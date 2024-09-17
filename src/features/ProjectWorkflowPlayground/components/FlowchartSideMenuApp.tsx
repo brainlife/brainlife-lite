@@ -31,7 +31,7 @@ import DisplayAppConfigs from './DisplayAppConfigs';
 import './FlowchartSideMenuApp.styles.css';
 import FlowchartSideMenuAppInputs from './FlowchartSideMenuAppInput';
 import FlowchartSideMenuAppOutputs from './FlowchartSideMenuAppOutputs';
-import SelectSubject from './SelectSubject';
+import SelectTask from './SelectTask';
 
 function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<INodeAppData>; onClose: () => void }) {
     const { data: app, isLoading, isError } = useGetAppById(selectedNode.data.appId);
@@ -39,6 +39,8 @@ function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<IN
     const tasks = useGetTasksForAppIdentifier(selectedNode.data.appRuleIdentifier);
 
     const [selectedTask, setSelectedTask] = useState<IFlowchartTask | undefined>(tasks[0]);
+
+    console.log(tasks[0]);
 
     useEffect(() => {
         setSelectedTask(tasks[0]);
@@ -75,7 +77,7 @@ function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<IN
                     </Heading>
                     <ExpandableText
                         noOfLines={1}
-                        showMoreColor="orange.300"
+                        showMoreColor="secondary.200"
                         text={<Text fontSize="sm">{app?.desc_override || app?.desc || 'No description'}</Text>}
                     />
                 </Box>
@@ -131,7 +133,7 @@ function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<IN
                 )}
                 {selectedTask && (
                     <>
-                        <SelectSubject
+                        <SelectTask
                             identifier={selectedNode.data.appRuleIdentifier}
                             selectedTask={selectedTask}
                             onChange={setSelectedTask}
@@ -199,18 +201,14 @@ function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<IN
                         {tabIndex === 0 ? (
                             <Box>
                                 {(selectedTask.config?._inputs || []).map((input) => (
-                                    <FlowchartSideMenuAppInputs
-                                        key={input.id}
-                                        taskId={selectedTask._id as string}
-                                        taskInput={input}
-                                    />
+                                    <FlowchartSideMenuAppInputs key={input.id} taskInput={input} />
                                 ))}
                             </Box>
                         ) : (
                             <Box>
-                                {(selectedTask.config?._outputs || []).map((output) => (
+                                {(selectedTask.config?._outputs || []).map((output, index) => (
                                     <FlowchartSideMenuAppOutputs
-                                        key={output.id}
+                                        key={index}
                                         taskId={selectedTask?._id as string}
                                         taskOutput={output}
                                     />

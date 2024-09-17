@@ -75,7 +75,6 @@ export function constructNodesFromPipeline(
     instancesTasks.forEach(({ tasks }) => {
         tasks.forEach((task) => {
             if (task.status === ETaskStatus.REMOVED || task.status === ETaskStatus.FAILED) return;
-            if (task.service === EDefaultBrainlifeServices.APPSTAGE) return;
 
             (task.config?._outputs || []).forEach((output) => {
                 const outputNode = constructDatatypeNode(

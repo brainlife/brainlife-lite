@@ -1,11 +1,10 @@
 import Datatype from '@/components/Datatype';
-import ExpandableText from '@/components/ExpandableText';
 import { INodeDatatypeData } from '@/components/Flowchart/Flowchart.types';
 import { CloseIcon } from '@chakra-ui/icons';
 import { Box, Card, CardBody, IconButton, Text } from '@chakra-ui/react';
 import { Node } from 'reactflow';
-import { useGetStoreDatatype, useGetTaskDataByTaskDataIdentifier } from '../store/Playground.store';
-import AutocompleteSelectPlaygroundDatasetDisplay from './AutocompleteSelectPlaygroundDatasetDisplay';
+import { useGetStoreDatatype, useGetTaskDataByDataTypeIdentifier } from '../store/Playground.store';
+import PlaygroundDatasetDisplay from './AutocompleteSelectPlaygroundDatasetDisplay';
 
 function FlowchartSideMenuDatatype({
     selectedNode,
@@ -15,7 +14,7 @@ function FlowchartSideMenuDatatype({
     onClose: () => void;
 }) {
     const datatype = useGetStoreDatatype(selectedNode.data.datatypeId);
-    const taskData = useGetTaskDataByTaskDataIdentifier(selectedNode.data.datatypeIdentifier);
+    const taskData = useGetTaskDataByDataTypeIdentifier(selectedNode.data.datatypeIdentifier);
 
     return (
         <Box
@@ -28,18 +27,22 @@ function FlowchartSideMenuDatatype({
             className="flowchart-sidemenu-scrollbar"
         >
             <Box display="flex" justifyContent="space-between">
-                <Box width="100%" mb="2">
+                <Box width="100%" mb="4">
                     <Datatype
                         size="lg"
                         name={datatype?.name || ''}
                         datatypeTags={selectedNode.data.datatypeTags || []}
                         supportsJupyterNotebook={datatype?.groupAnalysis || false}
-                        description=""
-                    />
-                    <ExpandableText
-                        noOfLines={1}
-                        showMoreColor="orange.300"
-                        text={<Text fontSize="sm">{datatype?.desc || ''}</Text>}
+                        validator={!!datatype?.validator || false}
+                        description={datatype?.desc || ''}
+                        descShowMoreProps={{
+                            color: 'secondary.200',
+                        }}
+                        descTextProps={{
+                            fontSize: 'sm',
+                            color: 'white',
+                            mt: '1',
+                        }}
                     />
                 </Box>
                 <IconButton onClick={onClose} size="xs" colorScheme="red" aria-label="close">
@@ -52,21 +55,23 @@ function FlowchartSideMenuDatatype({
                         No data
                     </Text>
                 )}
-                {taskData.map(({ datasetId, datatypeTags, datatypeId, subject, session, tags, taskDataIdentifier }) => (
-                    <Card key={taskDataIdentifier}>
-                        <CardBody>
-                            {datasetId}
-                            <AutocompleteSelectPlaygroundDatasetDisplay
-                                datasetId={datasetId}
-                                datatypeTags={datatypeTags}
-                                datatypeId={datatypeId}
-                                subject={subject}
-                                session={session}
-                                tags={tags}
-                            />
-                        </CardBody>
-                    </Card>
-                ))}
+                {taskData.map(
+                    ({ taskDataIdentifier, datasetId, datatypeTags, datatypeId, subject, taskId, session, tags }) => (
+                        <Card mb="2" key={taskDataIdentifier}>
+                            <CardBody px="4" py="2">
+                                <PlaygroundDatasetDisplay
+                                    datasetId={datasetId}
+                                    datatypeTags={datatypeTags}
+                                    datatypeId={datatypeId}
+                                    subject={subject}
+                                    taskId={taskId}
+                                    session={session}
+                                    tags={tags}
+                                />
+                            </CardBody>
+                        </Card>
+                    )
+                )}
             </Box>
         </Box>
     );

@@ -6,7 +6,7 @@ import { createFilter, GroupBase, OptionProps } from 'chakra-react-select';
 import { useMemo } from 'react';
 import { ITaskData } from '../ProjectWorkflow.types';
 import { useGetCompatibleDataForTaskInput } from '../store/Playground.store';
-import AutocompleteSelectPlaygroundDatasetDisplay from './AutocompleteSelectPlaygroundDatasetDisplay';
+import PlaygroundDatasetDisplay from './AutocompleteSelectPlaygroundDatasetDisplay';
 
 function AutocompleteOption({
     innerProps,
@@ -26,11 +26,12 @@ function AutocompleteOption({
                 selectOption(data);
             }}
         >
-            <AutocompleteSelectPlaygroundDatasetDisplay
+            <PlaygroundDatasetDisplay
                 datatypeId={taskData.datatypeId}
                 datatypeTags={taskData.datatypeTags}
                 subject={taskData.subject}
                 tags={taskData.tags}
+                taskId={taskData.taskId}
                 datasetId={taskData.datasetId}
                 session={taskData.session}
                 id={taskData.id}
@@ -118,13 +119,14 @@ function AutocompleteSelectPlaygroundDatasetsForApp({
                 {selectedTaskData.map((taskData) => (
                     <Card key={taskData.taskDataIdentifier} mb="1">
                         <CardBody py="1" px="4">
-                            <AutocompleteSelectPlaygroundDatasetDisplay
+                            <PlaygroundDatasetDisplay
                                 datatypeId={taskData.datatypeId}
                                 datatypeTags={taskData.datatypeTags}
                                 subject={taskData.subject}
                                 tags={taskData.tags}
                                 datasetId={taskData.datasetId}
                                 session={taskData.session}
+                                taskId={taskData.taskId}
                                 id={taskData.taskDataIdentifier}
                                 onDelete={handleRemoveDataset}
                             />

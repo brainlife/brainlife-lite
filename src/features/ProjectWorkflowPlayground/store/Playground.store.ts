@@ -5,7 +5,7 @@ import {
 } from '@/features/ProjectWorkflowPipeline/components/PipelineFlowchart.helpers';
 import { IApp, IAppConfig, IDataType } from '@/models/App.model';
 import { IDataset } from '@/models/Dataset.model';
-import { ETaskStatus, ITask, ITaskInput } from '@/models/Instance.model';
+import { ETaskStatus, ITask, ITaskInput, ITaskOutput } from '@/models/Instance.model';
 import { IProjectPipelineRule } from '@/models/Pipeline.model';
 import * as dagre from '@dagrejs/dagre';
 import { useMemo } from 'react';
@@ -23,9 +23,10 @@ import { create } from 'zustand';
 import { getLayoutedElements } from '../components/Flowchart.helpers';
 import { IInstanceAndTasks } from '../hooks/useGetInstanceAndTasksFromId';
 import {
-    createGraphNodes,
+    createGraphAppOrRuleNodes,
     getCompatibleTaskDataForAppInput,
-    getTaskDataForTaskInputOrOutput,
+    getTaskDataForTaskInput,
+    getTaskDataForTaskOutput,
     getTaskDataFromInstanceTaskObj,
 } from './Playground.store.helpers';
 
@@ -200,7 +201,7 @@ export const usePlaygroundStore = create<IPlaygroundStore & IPlaygroundStoreActi
                     align: 'DR',
                 });
 
-                const uniqueAppNodes = createGraphNodes(state.rules, state.instanceTasksObj);
+                const uniqueAppNodes = createGraphAppOrRuleNodes(state.rules, state.instanceTasksObj);
                 const { nodes, edges } = constructNodesFromPipeline(dagreGraph, uniqueAppNodes, state.instanceTasksObj);
                 const { layoutedNodes, layoutedEdges } = getLayoutedElements(dagreGraph, nodes, edges);
                 return {
@@ -247,6 +248,19 @@ export const useGetTasksForAppIdentifier = (appIdentifier: string) => {
         return matchingTasks;
     }, [appIdentifier, instanceTasksObj]);
 };
+
+export const useGetStoreTaskByTaskId = (taskId: string) => {
+    const instanceTasksObj = usePlaygroundStore((state) => state.instanceTasksObj);
+    const allTasks = useMemo(() => {
+        return instanceTasksObj.reduce((acc, curr) => [...acc, ...curr.tasks], [] as IFlowchartTask[]);
+    }, [instanceTasksObj]);
+
+    return useMemo(() => {
+        if (!taskId) return undefined;
+        return allTasks.find((t) => t._id === taskId);
+    }, [allTasks, taskId]);
+};
+
 // export const useStoreHasTask = () =>
 // usePlaygroundStore((state) => (taskId: string) => state.instanceTasksObj.tasks.some((t) => t._id === taskId));
 export const useCreateGraphFromState = () => usePlaygroundStore((state) => state.createGraphFromState);
@@ -268,11 +282,18 @@ export const useGetTaskData = () => {
         return getTaskDataFromInstanceTaskObj(instanceTask, datasets, datatypes);
     }, [datasets, instanceTask, datatypes]);
 };
-export const useGetTaskDataForTaskInputOrOutput = (taskInputId: string, taskInput: ITaskInput) => {
+export const useGetTaskDataForTaskInput = (taskInput: ITaskInput) => {
     const taskData = useGetTaskData();
     return useMemo(() => {
-        return getTaskDataForTaskInputOrOutput(taskInputId, taskInput, taskData);
-    }, [taskData, taskInput, taskInputId]);
+        return getTaskDataForTaskInput(taskInput, taskData);
+    }, [taskData, taskInput]);
+};
+
+export const useGetTaskDataForTaskOutput = (taskId: string, taskOutput: ITaskOutput) => {
+    const taskData = useGetTaskData();
+    return useMemo(() => {
+        return getTaskDataForTaskOutput(taskId, taskOutput, taskData);
+    }, [taskData, taskOutput, taskId]);
 };
 
 export const useGetCompatibleDataForTaskInput = (input: IApp['inputs'][0]) => {
@@ -288,7 +309,7 @@ export const useGetProjectDatasets = () => usePlaygroundStore((state) => state.p
 export const useGetFlowchartNodes = () => usePlaygroundStore((state) => state.flowchartNodes);
 export const useGetFlowchartEdges = () => usePlaygroundStore((state) => state.flowchartEdges);
 
-export const useGetTaskDataByTaskDataIdentifier = (datatypeIdentifier: string) => {
+export const useGetTaskDataByDataTypeIdentifier = (datatypeIdentifier: string) => {
     const taskData = useGetTaskData();
     return useMemo(() => {
         return taskData.filter((t) => t.datatypeIdentifier === datatypeIdentifier);

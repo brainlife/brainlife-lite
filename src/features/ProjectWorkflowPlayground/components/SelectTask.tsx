@@ -15,8 +15,19 @@ function AutocompleteOption({
 }: OptionProps<IAutocompleteBaseOption<IFlowchartTask>, false, GroupBase<IAutocompleteBaseOption<IFlowchartTask>>>) {
     const task = data.value;
 
-    const subject = task.config?._rule?.subject;
-    const session = task.config?._rule?.session;
+    const subjectSessionList = useMemo(() => {
+        if (task.config?._rule) {
+            const subject = task.config?._rule?.subject;
+            const session = task.config?._rule?.session;
+            return [{ subject: subject, session: session }];
+        } else {
+            return (task.config?._inputs || []).map((input) => ({
+                subject: input?.meta?.subject,
+                session: input?.meta?.session,
+            }));
+        }
+    }, [task.config?._inputs, task.config?._rule]);
+
     return (
         <Box
             ref={innerRef}
@@ -27,17 +38,22 @@ function AutocompleteOption({
                 selectOption(data);
             }}
         >
-            <Box display="flex">
-                <Text fontSize="sm">
-                    Subject:{' '}
-                    <span style={{ color: subject ? 'initial' : 'orange', fontWeight: subject ? 'bold' : 'initial' }}>
-                        {subject || 'no subject'}
-                    </span>
-                </Text>
-                <Text ml="2" fontSize="sm">
-                    Session: <span style={{ color: session ? 'initial' : 'orange' }}>{session || 'no session'}</span>
-                </Text>
-            </Box>
+            {subjectSessionList.map(({ subject, session }, index) => (
+                <Box display="flex" key={index}>
+                    <Text fontSize="sm">
+                        Subject:{' '}
+                        <span
+                            style={{ color: subject ? 'initial' : 'orange', fontWeight: subject ? 'bold' : 'initial' }}
+                        >
+                            {subject || 'no subject'}
+                        </span>
+                    </Text>
+                    <Text ml="2" fontSize="sm">
+                        Session:{' '}
+                        <span style={{ color: session ? 'initial' : 'orange' }}>{session || 'no session'}</span>
+                    </Text>
+                </Box>
+            ))}
             <Box>
                 <TaskStatus boxProps={{ px: '2', py: 0 }} showDetails={false} showActions={false} task={task} />
             </Box>
@@ -56,7 +72,7 @@ const filterConfig = {
     trim: true,
 };
 
-function SelectSubject({
+function SelectTask({
     identifier,
     selectedTask,
     onChange,
@@ -80,12 +96,21 @@ function SelectSubject({
     }, [tasks]);
 
     const mappedSelectedOption = useMemo(() => {
-        const subject = selectedTask?.config?._rule?.subject;
-        const session = selectedTask?.config?._rule?.session;
-        let label = `${subject ?? ''}${session ? ` / ${session}` : ''}`;
-        if (label.trim() === '') label = selectedTask.name || '';
+        let selectedOptionString = '';
+        if (selectedTask.config?._rule) {
+            const subject = selectedTask?.config?._rule?.subject || 'No subject';
+            const session = selectedTask?.config?._rule?.session || 'No session';
+            selectedOptionString = `Subject: ${subject} / Session: ${session}`;
+        } else {
+            const reducedString = (selectedTask.config?._inputs || []).reduce((acc, curr) => {
+                const subjectString = curr.meta?.subject ? `${curr.meta.subject}` : 'No Subject';
+                const sessionString = curr.meta?.session ? `${curr.meta.session}` : 'No Session';
+                return `${acc}Subject: ${subjectString} / Session: ${sessionString}, `;
+            }, '');
+            selectedOptionString = reducedString.slice(0, reducedString.length - 2);
+        }
         return {
-            label: label,
+            label: selectedOptionString,
             value: selectedTask,
         };
     }, [selectedTask]);
@@ -105,4 +130,4 @@ function SelectSubject({
     );
 }
 
-export default SelectSubject;
+export default SelectTask;

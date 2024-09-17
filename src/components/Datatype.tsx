@@ -1,8 +1,7 @@
 import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
-import { QuestionIcon } from '@chakra-ui/icons';
-import { Badge, BadgeProps, Box, Icon, Text, TextProps, Tooltip } from '@chakra-ui/react';
+import { Badge, BadgeProps, Box, Icon, LinkProps, Text, TextProps, Tooltip } from '@chakra-ui/react';
 import ExpandableText from '@components/ExpandableText';
-import { BookCheck } from 'lucide-react';
+import { BookCheck, HelpCircle, ShieldCheck } from 'lucide-react';
 import { useMemo } from 'react';
 
 /**
@@ -56,8 +55,11 @@ export interface IDatatypeDisplay {
     description?: string;
     size?: 'xxs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl';
     textProps?: TextProps;
+    descTextProps?: TextProps;
     datatypeTagProps?: BadgeProps;
     descNoOfLines?: number;
+    validator?: boolean;
+    descShowMoreProps?: LinkProps;
 }
 
 function Datatype({
@@ -72,6 +74,9 @@ function Datatype({
     size = 'sm',
     textProps = {},
     datatypeTagProps = {},
+    descTextProps = {},
+    validator = false,
+    descShowMoreProps = {},
 }: IDatatypeDisplay) {
     const computedColor = useMemo(() => {
         if (!name) return '#000000';
@@ -133,12 +138,21 @@ function Datatype({
                         <Text color={computedColor} display="inline" mr="2px" fontSize={fontSize}>
                             {optional && (
                                 <Tooltip label="This datatype is optional">
-                                    <QuestionIcon mr="2px" fontSize="12px" _hover={{ cursor: 'pointer' }} />
+                                    <Icon fontSize={fontSize} _hover={{ cursor: 'pointer' }}>
+                                        <HelpCircle style={{ display: 'inline', marginRight: '2px' }} />
+                                    </Icon>
+                                </Tooltip>
+                            )}
+                            {validator && (
+                                <Tooltip label="This datatype support validation">
+                                    <Icon fontSize={fontSize} _hover={{ cursor: 'pointer' }}>
+                                        <ShieldCheck style={{ display: 'inline', marginRight: '2px' }} />
+                                    </Icon>
                                 </Tooltip>
                             )}
                             {supportsJupyterNotebook && (
                                 <Tooltip label="This datatype supports group analyses">
-                                    <Icon fontSize={fontSize}>
+                                    <Icon fontSize={fontSize} _hover={{ cursor: 'pointer' }}>
                                         <BookCheck style={{ display: 'inline', marginRight: '2px' }} />
                                     </Icon>
                                 </Tooltip>
@@ -186,8 +200,9 @@ function Datatype({
             {description && (
                 <ExpandableText
                     noOfLines={descNoOfLines}
+                    showMoreTextProps={descShowMoreProps}
                     text={
-                        <Text fontSize={fontSize} color="muted">
+                        <Text fontSize={fontSize} color="muted" {...descTextProps}>
                             {description}
                         </Text>
                     }

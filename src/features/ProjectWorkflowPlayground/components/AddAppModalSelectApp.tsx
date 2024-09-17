@@ -188,7 +188,7 @@ function AddAppModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void
                 </Button>
                 <Text fontSize="xs" color="muted" fontWeight="normal" mx="8">
                     Use the table to select the app you want to add. You can group and filter by different fields.{' '}
-                    <b>Only apps compatible with data in this pipeline will be available.</b>
+                    <b>Only apps compatible with data in this pipeline will be selectable.</b>
                 </Text>
                 <Button
                     w="140px"
