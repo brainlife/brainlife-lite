@@ -64,7 +64,7 @@ function Flowchart({ playground }: { playground: IProjectPipelinePlayground }) {
                 onError={() => {}}
             >
                 <Box>
-                    <Heading size="md">MANUAL PIPELINE: {playground?.name}</Heading>
+                    <Heading size="md">Playground: {playground?.name}</Heading>
                 </Box>
                 {instanceTasksObj.length === 0 && (
                     <Box

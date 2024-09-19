@@ -37,19 +37,17 @@ function PlaygroundDatasetDisplay({
     const displayedStatus = useMemo(() => {
         if (dataStatus) {
             return dataStatus;
+        } else if (task?.status === ETaskStatus.RUNNING || task?.status === ETaskStatus.RUNNING_SYNC) {
+            return EDatasetStatus.RUNNING;
+        } else if (task?.status === ETaskStatus.WAITING) {
+            return EDatasetStatus.WAITING;
+        } else if (task?.status === ETaskStatus.FAILED) {
+            return EDatasetStatus.FAILED;
         } else if (dataset?.status) {
-            return dataset.status;
-        } else if (task?.status) {
-            switch (task.status) {
-                case ETaskStatus.REQUESTED:
-                case ETaskStatus.RUNNING:
-                    return EDatasetStatus.RUNNING;
-                case ETaskStatus.FAILED:
-                    return EDatasetStatus.FAILED;
-                default:
-                    return undefined;
-            }
+            return dataset?.status;
         }
+
+        return undefined;
     }, [dataStatus, dataset?.status, task?.status]);
 
     if (isLoading) {

@@ -31,17 +31,18 @@ function FlowchartAppNodeZoomedOutView({
     return (
         <>
             <Box
-                width="600px"
-                maxW="1000px"
-                whiteSpace="nowrap"
+                width="450px"
+                maxW="450px"
+                whiteSpace="wrap"
                 marginBottom="10px"
                 color="primary"
                 position="absolute"
-                left={-200}
+                left={-125}
                 bottom="190"
                 display="flex"
                 justifyContent="center"
                 flexDirection="column"
+                textAlign="center"
                 alignItems="center"
             >
                 <Heading fontSize="3rem">{app?.name || ''}</Heading>

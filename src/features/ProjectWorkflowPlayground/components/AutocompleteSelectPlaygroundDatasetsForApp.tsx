@@ -80,7 +80,7 @@ function AutocompleteSelectPlaygroundDatasetsForApp({
         return compatibleTaskDataForInput
             .filter(
                 (taskData) =>
-                    !selectedTaskData.some((selected) => selected.taskDataIdentifier === taskData.taskDataIdentifier)
+                    !selectedTaskData.find((selected) => selected.taskDataIdentifier === taskData.taskDataIdentifier)
             )
             .map((taskData) => {
                 return {

@@ -19,7 +19,7 @@ import {
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import useStageData from '../hooks/useStageData';
-import { useGetInstanceTasksObj } from '../store/Playground.store';
+import { useGetInstanceTasksObj, useGetTaskData } from '../store/Playground.store';
 import TableSkeleton from '@/components/TableSkeleton';
 import DataTable from '@/features/ProjectWorkflowData/components/DataTable';
 
@@ -35,6 +35,7 @@ function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isO
     const { mutate, isPending } = useStageData();
     const [selectedRows, setSelectedRows] = useState<IDataset[]>([]);
     const instancesTasks = useGetInstanceTasksObj();
+    const taskData = useGetTaskData();
 
     // todo remove
     const instanceTask = instancesTasks[0];
@@ -43,35 +44,33 @@ function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isO
 
     const { validDatasets, invalidDatasets } = useMemo(() => {
         const validDatasets: IDataset[] = [];
-        const invalidDatasets = new Set<string>();
+        const disabledDatasets = new Set<string>();
 
         if (!dataset || !instanceTask) {
             return {
                 validDatasets,
-                invalidDatasets,
+                invalidDatasets: disabledDatasets,
             };
         }
 
-        for (const task of instanceTask.tasks) {
-            (task.config?._outputs || []).forEach((output) => {
-                if (output.dataset_id) invalidDatasets.add(output.dataset_id);
-            });
+        for (const data of taskData) {
+            if (data.datasetId) disabledDatasets.add(data.datasetId);
         }
 
         dataset.datasets.forEach((dataset) => {
             const datasetId = dataset._id;
             if (!datasetId) return;
 
-            if (!invalidDatasets.has(datasetId)) {
+            if (!disabledDatasets.has(datasetId)) {
                 validDatasets.push(dataset);
             }
         });
 
         return {
             validDatasets,
-            invalidDatasets,
+            invalidDatasets: disabledDatasets,
         };
-    }, [dataset, instanceTask]);
+    }, [dataset, instanceTask, taskData]);
 
     const handleAddData = () => {
         if (!instanceId) return;

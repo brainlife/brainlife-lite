@@ -5,7 +5,7 @@ export const DATATYPE_NODE_HEIGHT = 100;
 export const DATATYPE_NODE_WIDTH = 100;
 export const DATATYPE_NODE_PADDING = 6;
 
-export const ZOOM_THRESHOLD = 0.4;
+export const ZOOM_THRESHOLD = 0.6;
 
 export enum FlowchartNodeType {
     AppNode = 'AppNode',

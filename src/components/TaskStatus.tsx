@@ -275,40 +275,37 @@ function TaskStatus({
                             <IconButton
                                 mr="1"
                                 ml="2"
-                                colorScheme="transparent"
-                                _hover={{ color: 'gray.300' }}
-                                color="white"
+                                _hover={{ bgColor: 'gray.500' }}
                                 isRound
-                                size="xs"
+                                bgColor="gray.700"
+                                size="sm"
                                 aria-label="rerun"
                                 onClick={handleRerunTask}
-                                icon={<RotateCw size="20" />}
+                                icon={<RotateCw size="20" color="white" />}
                             />
                         )}
                         {showStopButton && (
                             <IconButton
                                 mr="1"
                                 ml="2"
-                                colorScheme="transparent"
-                                _hover={{ color: 'gray.300' }}
-                                color="white"
+                                _hover={{ bgColor: 'gray.500' }}
                                 isRound
+                                bgColor="gray.700"
                                 size="xs"
                                 aria-label="stop"
                                 onClick={handleStopTask}
-                                icon={<PauseOctagon size="20" />}
+                                icon={<PauseOctagon size="20" color="white" />}
                             />
                         )}
                         {showRemoveButton && (
                             <IconButton
-                                colorScheme="transparent"
-                                _hover={{ color: 'gray.300' }}
-                                color="white"
+                                _hover={{ bgColor: 'gray.500' }}
                                 isRound
-                                size="xs"
+                                bgColor="gray.700"
+                                size="sm"
                                 aria-label="remove task"
                                 onClick={handleRemoveTask}
-                                icon={<TrashIcon size="20" />}
+                                icon={<TrashIcon size="20" color="white" />}
                             />
                         )}
                     </>

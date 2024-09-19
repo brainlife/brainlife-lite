@@ -117,7 +117,7 @@ function Datatype({
             case 'xl':
                 return {
                     fontSize: '2.5rem',
-                    badgeSize: 'larger',
+                    badgeSize: '2rem',
                 };
             default:
                 return {

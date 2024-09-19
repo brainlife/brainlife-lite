@@ -1,5 +1,5 @@
 import { Box, Icon, Spinner, Tooltip } from '@chakra-ui/react';
-import { AlertTriangle, CheckIcon, Database, HelpCircle, Minus } from 'lucide-react';
+import { AlertTriangle, CheckIcon, Database, HelpCircle, Hourglass, Minus, XIcon } from 'lucide-react';
 import { useMemo, useRef } from 'react';
 
 export enum EDatasetStatus {
@@ -9,6 +9,7 @@ export enum EDatasetStatus {
     RUNNING = 'running', // only used in the client
     TEMPORARILY_STORED = 'temporarily_stored', // only used in the client
     UNKNOWN = 'unknown', // only used in the client
+    WAITING = 'waiting', // only used in the client
 }
 
 export const DatasetStatusToColor = {
@@ -29,6 +30,9 @@ export const DatasetStatusToColor = {
     },
     [EDatasetStatus.UNKNOWN]: {
         color: 'gray',
+    },
+    [EDatasetStatus.WAITING]: {
+        color: 'primary.400',
     },
 };
 
@@ -62,7 +66,7 @@ function TaskDataArchiveStatus({ datasetStatus = EDatasetStatus.TEMPORARILY_STOR
                                 <Database />
                             </Icon>
                             <Icon fontSize="12" color={color}>
-                                <AlertTriangle />
+                                <XIcon />
                             </Icon>
                         </Box>
                     </Tooltip>
@@ -96,6 +100,23 @@ function TaskDataArchiveStatus({ datasetStatus = EDatasetStatus.TEMPORARILY_STOR
                                 <Database />
                             </Icon>
                             <Spinner width="12px" height="12px" color={color} />
+                        </Box>
+                    </Tooltip>
+                );
+            case EDatasetStatus.WAITING:
+                return (
+                    <Tooltip
+                        label="The app generating this data is currently waiting"
+                        shouldWrapChildren
+                        portalProps={{ containerRef: ref }}
+                    >
+                        <Box mr="1" display="flex" alignItems="center">
+                            <Icon color={color}>
+                                <Database />
+                            </Icon>
+                            <Icon fontSize="10" color={color}>
+                                <Hourglass />
+                            </Icon>
                         </Box>
                     </Tooltip>
                 );

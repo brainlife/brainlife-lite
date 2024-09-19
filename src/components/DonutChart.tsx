@@ -20,42 +20,42 @@ export const buildStatusSegements = (taskStatuses: ETaskStatus[]) => {
         [key in ETaskStatus]?: IDonutChartSegment;
     } = {
         [ETaskStatus.REQUESTED]: {
-            label: 'Jobs Requested',
+            label: 'Requested',
             value: 0,
             color: '#50bfff',
         },
         [ETaskStatus.RUNNING]: {
-            label: 'Jobs Running',
+            label: 'Running',
             value: 0,
             color: '#007bff',
         },
         [ETaskStatus.WAITING]: {
-            label: 'Jobs Waiting',
+            label: 'Waiting',
             value: 0,
             color: '#ffc107',
         },
         [ETaskStatus.FAILED]: {
-            label: 'Jobs Failed',
+            label: 'Failed',
             value: 0,
             color: '#dc3545',
         },
         [ETaskStatus.FINISHED]: {
-            label: 'Jobs Finished',
+            label: 'Finished',
             value: 0,
             color: '#28a745',
         },
         [ETaskStatus.STOP_REQUESTED]: {
-            label: 'Jobs Stop Requested',
+            label: 'Stop Requested',
             value: 0,
             color: '#dc3545',
         },
         [ETaskStatus.STOPPED]: {
-            label: 'Jobs Stopped',
+            label: 'Stopped',
             value: 0,
             color: '#ffa200',
         },
         [ETaskStatus.UNKNOWN]: {
-            label: 'Unknown status',
+            label: 'Unknown',
             value: 0,
             color: '#c2c2c2',
         },

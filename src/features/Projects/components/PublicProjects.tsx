@@ -31,8 +31,6 @@ function PublicProjects() {
         };
     }, [searchTerm, data?.projects]);
 
-    console.log({ data, isLoading, isRefetching, isError });
-
     if (isError) {
         return (
             <Text color="error">

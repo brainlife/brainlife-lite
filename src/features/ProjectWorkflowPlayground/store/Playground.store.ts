@@ -196,8 +196,8 @@ export const usePlaygroundStore = create<IPlaygroundStore & IPlaygroundStoreActi
                 dagreGraph.setDefaultEdgeLabel(() => ({}));
                 dagreGraph.setGraph({
                     rankdir: 'LR',
-                    ranksep: DATATYPE_NODE_WIDTH * 3,
-                    nodesep: 100,
+                    ranksep: DATATYPE_NODE_WIDTH * 4, // spaces out nodes on the horizontal axis
+                    nodesep: 200, // spaces out nodes on the vertical axis
                     align: 'DR',
                 });
 
@@ -259,6 +259,19 @@ export const useGetStoreTaskByTaskId = (taskId: string) => {
         if (!taskId) return undefined;
         return allTasks.find((t) => t._id === taskId);
     }, [allTasks, taskId]);
+};
+
+export const useGetStoreTasksByTaskIds = (taskIds: string[]) => {
+    const instanceTasksObj = usePlaygroundStore((state) => state.instanceTasksObj);
+    const allTasks = useMemo(() => {
+        return instanceTasksObj.reduce((acc, curr) => [...acc, ...curr.tasks], [] as IFlowchartTask[]);
+    }, [instanceTasksObj]);
+
+    return useMemo(() => {
+        return taskIds.map((taskId) => {
+            return allTasks.find((t) => t._id === taskId);
+        });
+    }, [allTasks, taskIds]);
 };
 
 // export const useStoreHasTask = () =>

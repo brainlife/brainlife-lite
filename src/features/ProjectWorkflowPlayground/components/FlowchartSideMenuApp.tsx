@@ -32,6 +32,7 @@ import './FlowchartSideMenuApp.styles.css';
 import FlowchartSideMenuAppInputs from './FlowchartSideMenuAppInput';
 import FlowchartSideMenuAppOutputs from './FlowchartSideMenuAppOutputs';
 import SelectTask from './SelectTask';
+import DisplayAppInputsOutputs from './DisplayAppInputsOutputs';
 
 function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<INodeAppData>; onClose: () => void }) {
     const { data: app, isLoading, isError } = useGetAppById(selectedNode.data.appId);
@@ -39,8 +40,6 @@ function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<IN
     const tasks = useGetTasksForAppIdentifier(selectedNode.data.appRuleIdentifier);
 
     const [selectedTask, setSelectedTask] = useState<IFlowchartTask | undefined>(tasks[0]);
-
-    console.log(tasks[0]);
 
     useEffect(() => {
         setSelectedTask(tasks[0]);
@@ -90,6 +89,19 @@ function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<IN
                     <Box display="block">
                         <Accordion allowMultiple>
                             <AccordionItem borderColor="transparent">
+                                <h2>
+                                    <AccordionButton py="1">
+                                        <Heading fontWeight="bold" fontSize="0.8rem" textTransform="uppercase">
+                                            Inputs & Outputs
+                                        </Heading>
+                                        <AccordionIcon marginLeft="auto" />
+                                    </AccordionButton>
+                                </h2>
+                                <AccordionPanel p="0" px="2" bgColor="gray.100">
+                                    <DisplayAppInputsOutputs app={app} />
+                                </AccordionPanel>
+                            </AccordionItem>
+                            <AccordionItem>
                                 <h2>
                                     <AccordionButton py="1">
                                         <Heading fontWeight="bold" fontSize="0.8rem" textTransform="uppercase">
