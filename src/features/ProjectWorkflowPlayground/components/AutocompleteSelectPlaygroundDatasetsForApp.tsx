@@ -6,7 +6,7 @@ import { createFilter, GroupBase, OptionProps } from 'chakra-react-select';
 import { useMemo } from 'react';
 import { ITaskData } from '../ProjectWorkflow.types';
 import { useGetCompatibleDataForTaskInput } from '../store/Playground.store';
-import PlaygroundDatasetDisplay from './AutocompleteSelectPlaygroundDatasetDisplay';
+import PlaygroundDatasetDisplay from './PlaygroundDatasetDisplay';
 
 function AutocompleteOption({
     innerProps,

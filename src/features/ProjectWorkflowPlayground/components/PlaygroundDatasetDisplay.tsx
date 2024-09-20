@@ -42,13 +42,17 @@ function PlaygroundDatasetDisplay({
         } else if (task?.status === ETaskStatus.WAITING) {
             return EDatasetStatus.WAITING;
         } else if (task?.status === ETaskStatus.FAILED) {
-            return EDatasetStatus.FAILED;
+            if (datasetId) {
+                return EDatasetStatus.FAILED_BUT_STORED;
+            } else {
+                return EDatasetStatus.FAILED;
+            }
         } else if (dataset?.status) {
             return dataset?.status;
         }
 
         return undefined;
-    }, [dataStatus, dataset?.status, task?.status]);
+    }, [dataStatus, dataset?.status, datasetId, task?.status]);
 
     if (isLoading) {
         return <Skeleton mb="2" w="100%" h="60px" />;

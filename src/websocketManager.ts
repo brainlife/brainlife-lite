@@ -1,0 +1,101 @@
+import { getAuth } from '@/Auth';
+import { ITask } from '@/models/Instance.model';
+
+export interface IWebSocketMessage {
+    headers: unknown;
+    dinfo: {
+        contentType: string;
+        queue: string;
+        deliveryTag: {
+            type: string;
+            data: number[];
+        };
+        redelivered: boolean;
+        exchange: string;
+        routingKey: string;
+        consumerTag: string;
+    };
+    msg: ITask;
+}
+
+const activeWebsockets: { [bindKey: string]: WebSocket } = {};
+
+const createNewWebsocket = (bindKey: string) => {
+    const { jwt } = getAuth();
+    if (!jwt) throw new Error('no jwt');
+    const protocol = import.meta.env.MODE === 'production' ? 'wss:' : 'ws:';
+    const eventWebSocketURL = `${protocol}${import.meta.env.VITE_EVENT_WS_URL}subscribe?jwt=${jwt}`;
+    const newWebSocket = new WebSocket(eventWebSocketURL);
+    activeWebsockets[bindKey] = newWebSocket;
+    console.log({ activeWebsockets });
+    return newWebSocket;
+};
+
+const registerFunctionsWithWebsocket = (
+    websocket: WebSocket,
+    bindEx: string,
+    bindKey: string,
+    onOpen: (e: Event) => void,
+    onError: (e: Event) => void,
+    onClose: (e: CloseEvent) => void,
+    onMessage: (message: IWebSocketMessage) => void
+) => {
+    websocket.onopen = (e) => {
+        websocket.send(
+            JSON.stringify({
+                bind: { ex: bindEx, key: bindKey },
+            })
+        );
+        onOpen && onOpen(e);
+    };
+
+    websocket.onmessage = (message: MessageEvent<string>) => {
+        try {
+            const parsedData: IWebSocketMessage = JSON.parse(message.data);
+            onMessage && onMessage(parsedData);
+        } catch (e) {
+            throw new Error('could not parsed incoming message');
+        }
+    };
+
+    websocket.onclose = (e) => {
+        onClose && onClose(e);
+    };
+
+    websocket.onerror = (e) => {
+        websocket.close();
+        delete activeWebsockets[bindKey];
+        onError && onError(e);
+    };
+};
+
+const initWebsocket = (
+    bindEx: string,
+    bindKey: string | undefined,
+    onOpen: (e: Event) => void,
+    onError: (e: Event) => void,
+    onClose: (e: CloseEvent) => void,
+    onMessage: (message: IWebSocketMessage) => void
+) => {
+    if (!bindKey) return;
+
+    let websocket: WebSocket;
+    if (activeWebsockets[bindKey]) {
+        websocket = activeWebsockets[bindKey];
+    } else {
+        websocket = createNewWebsocket(bindKey);
+    }
+    registerFunctionsWithWebsocket(websocket, bindEx, bindKey, onOpen, onError, onClose, onMessage);
+};
+
+const unsubscribeWebsocket = (bindKey: string | undefined) => {
+    if (!bindKey) return;
+
+    const websocket = activeWebsockets[bindKey];
+    if (!websocket) return;
+    if (websocket.readyState !== 1) return;
+    websocket.close();
+    delete activeWebsockets[bindKey];
+};
+
+export { initWebsocket, unsubscribeWebsocket };

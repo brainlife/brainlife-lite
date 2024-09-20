@@ -38,7 +38,7 @@ function FlowchartAppNodeZoomedOutView({
                 color="primary"
                 position="absolute"
                 left={-125}
-                bottom="190"
+                bottom="220"
                 display="flex"
                 justifyContent="center"
                 flexDirection="column"

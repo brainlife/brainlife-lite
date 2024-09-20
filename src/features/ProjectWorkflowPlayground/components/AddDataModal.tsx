@@ -19,7 +19,7 @@ import {
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import useStageData from '../hooks/useStageData';
-import { useGetInstanceTasksObj, useGetTaskData } from '../store/Playground.store';
+import { useGetInstancesTasksObj, useGetTaskData } from '../store/Playground.store';
 import TableSkeleton from '@/components/TableSkeleton';
 import DataTable from '@/features/ProjectWorkflowData/components/DataTable';
 
@@ -34,7 +34,7 @@ function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isO
     const toast = useToast();
     const { mutate, isPending } = useStageData();
     const [selectedRows, setSelectedRows] = useState<IDataset[]>([]);
-    const instancesTasks = useGetInstanceTasksObj();
+    const instancesTasks = useGetInstancesTasksObj();
     const taskData = useGetTaskData();
 
     // todo remove

@@ -13,7 +13,7 @@ import AddAppModalConfigureAppFormComponents from './AddAppModalConfigureAppForm
 import {
     useAddOrUpdateStoreTask,
     useCreateGraphFromState,
-    useGetInstanceTasksObj,
+    useGetInstancesTasksObj,
     useGetTaskData,
 } from '../store/Playground.store';
 
@@ -87,7 +87,7 @@ function AddAppModalConfigureAppForm({
     const toast = useToast();
     const { data: project } = useGetProjectById(projectId);
     const isInitialized = useRef(false);
-    const instancesTasks = useGetInstanceTasksObj(); // as this is in the playground, we only expect to use the first one
+    const instancesTasks = useGetInstancesTasksObj(); // as this is in the playground, we only expect to use the first one
     const [initialInputsConfig, setInitialInputsConfig] = useState<IAddAppModalConfigureInput[]>([]);
     const [initialAppConfig, setInitialAppConfig] = useState<IConfigureAppConfig[]>([]);
     const [initialOutputsConfig] = useState<IAddAppModalConfigureOutput>({
@@ -437,7 +437,7 @@ function AddAppModalConfigureAppForm({
                     status: 'success',
                     isClosable: true,
                 });
-                addOrUpdateStoreTask(instancesTasks[0].instance._id as string, res.data.task);
+                addOrUpdateStoreTask(res.data.task);
                 createGraphFromState();
                 onClose();
             },

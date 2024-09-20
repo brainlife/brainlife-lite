@@ -3,7 +3,6 @@ import { IDataset } from '@/models/Dataset.model';
 import { ETaskStatus, ITask, ITaskInput, ITaskOutput } from '@/models/Instance.model';
 import { datatypeTagsMatch } from '../ProjectWorkflow.helpers';
 import { ITaskData } from '../ProjectWorkflow.types';
-import { IInstanceAndTasks } from '../hooks/useGetInstanceAndTasksFromId';
 import {
     createAppRuleIdentifier,
     createDatatypeIdentifier,
@@ -11,6 +10,7 @@ import {
 } from '@/features/ProjectWorkflowPipeline/components/PipelineFlowchart.helpers';
 import { IProjectPipelineRule } from '@/models/Pipeline.model';
 import { IFlowchartTask } from '@/components/Flowchart/Flowchart.types';
+import { IInstanceAndTasks } from '@/features/ProjectWorkflowPipeline/hooks/useGetInstancesAndTasksFromGroupId';
 
 // an instanceTasks object is synonymous with a playground.
 // a playground references a single instance, which has multiple tasks
@@ -46,7 +46,6 @@ export function getTaskDataFromInstanceTaskObj(
             primaryTask.status === ETaskStatus.REMOVE_REQUESTED ||
             primaryTask.status === ETaskStatus.STOP_REQUESTED ||
             primaryTask.status === ETaskStatus.STOPPED ||
-            primaryTask.status === ETaskStatus.FAILED ||
             !primaryTask.config?._outputs
         ) {
             return;

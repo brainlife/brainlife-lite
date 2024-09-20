@@ -1,6 +1,6 @@
 import { ITaskOutput } from '@/models/Instance.model';
 import { Card, CardBody } from '@chakra-ui/react';
-import PlaygroundDatasetDisplay from './AutocompleteSelectPlaygroundDatasetDisplay';
+import PlaygroundDatasetDisplay from './PlaygroundDatasetDisplay';
 import { useGetTaskDataForTaskOutput } from '../store/Playground.store';
 
 function FlowchartSideMenuAppOutputs({ taskId, taskOutput }: { taskId: string; taskOutput: ITaskOutput }) {

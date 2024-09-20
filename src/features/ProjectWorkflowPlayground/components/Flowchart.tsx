@@ -3,14 +3,13 @@ import FlowChartSideMenu from '@/features/ProjectWorkflowPlayground/components/F
 import { IProjectPipelinePlayground } from '@/models/Pipeline.model';
 import { Box, Heading, Text } from '@chakra-ui/react';
 import '@features/ProjectWorkflowPlayground/components/Flowchart.styles.css';
-import { useEffect } from 'react';
+import React, { useEffect } from 'react';
 import ReactFlow, { Background, BackgroundVariant, MiniMap, useReactFlow } from 'reactflow';
 import 'reactflow/dist/style.css';
-import useTasksWebsocket from '../hooks/useTasksWebsocket';
 import {
     useGetFlowchartEdges,
     useGetFlowchartNodes,
-    useGetInstanceTasksObj,
+    useGetInstancesTasksObj,
     useOnEdgesChange,
     useOnNodesChange,
 } from '../store/Playground.store';
@@ -24,7 +23,7 @@ export const nodeTypes = {
 
 function Flowchart({ playground }: { playground: IProjectPipelinePlayground }) {
     const reactFlowInstance = useReactFlow();
-    const instanceTasksObj = useGetInstanceTasksObj();
+    const instanceTasksObj = useGetInstancesTasksObj();
 
     const onEdgesChange = useOnEdgesChange();
     const onNodesChange = useOnNodesChange();
@@ -34,9 +33,6 @@ function Flowchart({ playground }: { playground: IProjectPipelinePlayground }) {
     useEffect(() => {
         reactFlowInstance.fitView();
     }, [reactFlowInstance]);
-
-    // useWarehouseWebsocket();
-    useTasksWebsocket();
 
     if (instanceTasksObj.length === 0) {
         return (
@@ -90,4 +86,5 @@ function Flowchart({ playground }: { playground: IProjectPipelinePlayground }) {
     );
 }
 
-export default Flowchart;
+const MemoizedFlowchart = React.memo(Flowchart);
+export default MemoizedFlowchart;

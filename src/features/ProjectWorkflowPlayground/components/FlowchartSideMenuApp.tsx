@@ -1,5 +1,5 @@
 import ExpandableText from '@/components/ExpandableText';
-import { IFlowchartTask, INodeAppData } from '@/components/Flowchart/Flowchart.types';
+import { INodeAppData } from '@/components/Flowchart/Flowchart.types';
 import DisplayTaskFiles from '@/components/TaskFiles/DisplayTaskFiles';
 import useGetAppById from '@/hooks/useGetAppById';
 import { CloseIcon } from '@chakra-ui/icons';
@@ -26,24 +26,28 @@ import { File } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Node } from 'reactflow';
 import TaskStatus from '../../../components/TaskStatus';
+import useTasksWebsocket from '../hooks/useTasksWebsocket';
 import { useGetTasksForAppIdentifier } from '../store/Playground.store';
 import DisplayAppConfigs from './DisplayAppConfigs';
+import DisplayAppInputsOutputs from './DisplayAppInputsOutputs';
 import './FlowchartSideMenuApp.styles.css';
 import FlowchartSideMenuAppInputs from './FlowchartSideMenuAppInput';
 import FlowchartSideMenuAppOutputs from './FlowchartSideMenuAppOutputs';
 import SelectTask from './SelectTask';
-import DisplayAppInputsOutputs from './DisplayAppInputsOutputs';
 
 function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<INodeAppData>; onClose: () => void }) {
     const { data: app, isLoading, isError } = useGetAppById(selectedNode.data.appId);
     const [tabIndex, setTabIndex] = useState(0);
     const tasks = useGetTasksForAppIdentifier(selectedNode.data.appRuleIdentifier);
 
-    const [selectedTask, setSelectedTask] = useState<IFlowchartTask | undefined>(tasks[0]);
+    const [selectedTaskIndex, setSelectedTaskIndex] = useState(0);
 
     useEffect(() => {
-        setSelectedTask(tasks[0]);
-    }, [selectedNode.data.appRuleIdentifier, tasks]);
+        setSelectedTaskIndex(0);
+    }, [selectedNode]);
+
+    const selectedTask = tasks[selectedTaskIndex];
+    useTasksWebsocket(selectedTask?.instance_id);
 
     if (isLoading) {
         return <Skeleton w="100%" h="calc(100̦vh - 30px)" />;
@@ -138,17 +142,16 @@ function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<IN
                 </Card>
             </Box>
             <Box bgColor="white" borderRadius="md" p="4" flexGrow="1" mt="2">
-                {tasks.length === 0 && (
-                    <Text color="warning">
-                        This rule can't run in this project as there are no compatible data types.
-                    </Text>
-                )}
+                {tasks.length === 0 && <Text color="warning">No tasks found.</Text>}
                 {selectedTask && (
                     <>
                         <SelectTask
                             identifier={selectedNode.data.appRuleIdentifier}
                             selectedTask={selectedTask}
-                            onChange={setSelectedTask}
+                            onChange={(task) => {
+                                const newIndex = tasks.findIndex((t) => t._id === task?._id) || 0;
+                                setSelectedTaskIndex(newIndex);
+                            }}
                         />
 
                         <Divider my="4" />

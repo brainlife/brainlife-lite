@@ -1,3 +1,4 @@
+import useGetAllDatatypes from '@/hooks/useGetAllDatatypes';
 import useGetDatasetForProject from '@/hooks/useGetDatasetForProject';
 import useGetProjectById from '@/hooks/useGetProjectById';
 import { AddIcon } from '@chakra-ui/icons';
@@ -6,10 +7,11 @@ import { FileCog } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ReactFlowProvider } from 'reactflow';
+import useGetInstancesAndTasksFromGroupId from '../ProjectWorkflowPipeline/hooks/useGetInstancesAndTasksFromGroupId';
 import AddAppModal from './components/AddAppModal';
 import AddDataModal from './components/AddDataModal';
 import ExportToPipelineModal from './components/ExportToPipelineModal';
-import useGetInstanceAndTasksFromId from './hooks/useGetInstanceAndTasksFromId';
+import Flowchart from './components/Flowchart';
 import './ProjectWorkflowPlayground.styles.css';
 import {
     useClearStore,
@@ -18,8 +20,7 @@ import {
     useSetInstanceTasksObj,
     useSetProjectDatasets,
 } from './store/Playground.store';
-import Flowchart from './components/Flowchart';
-import useGetAllDatatypes from '@/hooks/useGetAllDatatypes';
+import useTasksPolling from './hooks/useTasksPolling';
 
 function ProjectWorkflowPlayground() {
     const { playgroundId, projectId } = useParams<{ playgroundId: string; projectId: string }>();
@@ -34,7 +35,11 @@ function ProjectWorkflowPlayground() {
             (playground) => playground._id === playgroundId
         );
     }, [project?.pipelines?.playgroundConfig?.playgrounds, playgroundId]);
-    const { data: taskInstanceObj, isLoading, isError } = useGetInstanceAndTasksFromId(playground?.instanceId);
+    const {
+        data: taskInstanceObj,
+        isLoading,
+        isError,
+    } = useGetInstancesAndTasksFromGroupId(project?.group_id, 'playground');
     const { data: datatypes, isLoading: getAllDatatypesIsLoading } = useGetAllDatatypes();
     const {
         data: datasets,
@@ -50,7 +55,7 @@ function ProjectWorkflowPlayground() {
     useEffect(() => {
         if (!taskInstanceObj || !datasets || !datatypes) return;
         clearStore();
-        setTaskInstanceObjs([{ ...taskInstanceObj }]);
+        setTaskInstanceObjs([...taskInstanceObj]);
         setDatatypes(datatypes);
         setPlaygroundDatasets(datasets.datasets || []);
         createGraphFromState();
@@ -64,6 +69,12 @@ function ProjectWorkflowPlayground() {
         datatypes,
         setDatatypes,
     ]);
+
+    const pollingData = useTasksPolling(project?.group_id);
+    useEffect(() => {
+        // console.log('polling!');
+        setTaskInstanceObjs(pollingData);
+    }, [pollingData, setTaskInstanceObjs]);
 
     const handleCloseModal = useCallback(() => {
         setAddAppModalIsOpen(false);

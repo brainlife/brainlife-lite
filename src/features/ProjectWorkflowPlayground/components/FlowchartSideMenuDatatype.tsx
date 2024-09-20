@@ -4,7 +4,7 @@ import { CloseIcon } from '@chakra-ui/icons';
 import { Box, Card, CardBody, IconButton, Text } from '@chakra-ui/react';
 import { Node } from 'reactflow';
 import { useGetStoreDatatype, useGetTaskDataByDataTypeIdentifier } from '../store/Playground.store';
-import PlaygroundDatasetDisplay from './AutocompleteSelectPlaygroundDatasetDisplay';
+import PlaygroundDatasetDisplay from './PlaygroundDatasetDisplay';
 
 function FlowchartSideMenuDatatype({
     selectedNode,
@@ -15,6 +15,8 @@ function FlowchartSideMenuDatatype({
 }) {
     const datatype = useGetStoreDatatype(selectedNode.data.datatypeId);
     const taskData = useGetTaskDataByDataTypeIdentifier(selectedNode.data.datatypeIdentifier);
+
+    console.log({ selectedNode, taskData });
 
     return (
         <Box

@@ -3,13 +3,12 @@ import {
     constructAppNode,
     constructDatatypeNode,
 } from '@/features/ProjectWorkflowPlayground/components/Flowchart.helpers';
-import { IInstanceAndTasks } from '@/features/ProjectWorkflowPlayground/hooks/useGetInstanceAndTasksFromId';
-import { EDefaultBrainlifeServices } from '@/features/ProjectWorkflowPlayground/ProjectWorkflow.types';
 import { IApp, IAppConfig } from '@/models/App.model';
 import { ETaskStatus, ITaskConfig } from '@/models/Instance.model';
 import * as dagre from '@dagrejs/dagre';
 import hash from 'object-hash';
 import { Edge, Node } from 'reactflow';
+import { IInstanceAndTasks } from '../hooks/useGetInstancesAndTasksFromGroupId';
 
 // this combination of inputs ensures uniqueness across all data types: DatatypeId x DatatypeTags. Multiple datasets may have the same identifier
 export function createDatatypeIdentifier(datatypeId: string, datatypeTags: string[]) {
@@ -74,7 +73,7 @@ export function constructNodesFromPipeline(
 
     instancesTasks.forEach(({ tasks }) => {
         tasks.forEach((task) => {
-            if (task.status === ETaskStatus.REMOVED || task.status === ETaskStatus.FAILED) return;
+            if (task.status === ETaskStatus.REMOVED) return;
 
             (task.config?._outputs || []).forEach((output) => {
                 const outputNode = constructDatatypeNode(

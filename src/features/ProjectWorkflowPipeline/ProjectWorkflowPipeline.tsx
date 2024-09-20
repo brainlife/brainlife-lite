@@ -21,13 +21,18 @@ function ProjectWorkflowPipeline() {
     const { projectId } = useParams<{ projectId: string }>();
     const { data: project } = useGetProjectById(projectId);
     const { data: rules, isLoading: getRulesIsLoading, isError: getRulesIsError } = useGetRulesForProject(projectId);
-    const { data: instancesTasks, isLoading, isError } = useGetInstancesAndTasksFromGroupId(project?.group_id);
+    const {
+        data: instancesTasks,
+        isLoading,
+        isError,
+    } = useGetInstancesAndTasksFromGroupId(project?.group_id, 'pipeline');
     const {
         data: datasets,
         isLoading: getDatasetsIsLoading,
         isError: getDatasetsIsError,
     } = useGetDatasetForProject(projectId, undefined);
     const { data: datatypes, isLoading: getDatatypesIsLoading } = useGetAllDatatypes();
+
     const setProjectDatasets = useSetProjectDatasets();
     const clearStore = useClearStore();
     const setTaskInstanceObjs = useSetInstanceTasksObj();

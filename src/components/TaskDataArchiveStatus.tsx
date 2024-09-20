@@ -10,6 +10,7 @@ export enum EDatasetStatus {
     TEMPORARILY_STORED = 'temporarily_stored', // only used in the client
     UNKNOWN = 'unknown', // only used in the client
     WAITING = 'waiting', // only used in the client
+    FAILED_BUT_STORED = 'failed_but_stored', // only used in the client, this means that the app failed to run but this data has been archived
 }
 
 export const DatasetStatusToColor = {
@@ -20,6 +21,9 @@ export const DatasetStatusToColor = {
         color: 'success',
     },
     [EDatasetStatus.FAILED]: {
+        color: 'error',
+    },
+    [EDatasetStatus.FAILED_BUT_STORED]: {
         color: 'error',
     },
     [EDatasetStatus.REMOVED]: {
@@ -36,10 +40,14 @@ export const DatasetStatusToColor = {
     },
 };
 
-function TaskDataArchiveStatus({ datasetStatus = EDatasetStatus.TEMPORARILY_STORED }: { datasetStatus?: string }) {
+function TaskDataArchiveStatus({
+    datasetStatus = EDatasetStatus.TEMPORARILY_STORED,
+}: {
+    datasetStatus?: EDatasetStatus;
+}) {
     const ref = useRef(null);
     const Component = useMemo(() => {
-        const color = DatasetStatusToColor[datasetStatus as EDatasetStatus].color;
+        const color = DatasetStatusToColor[datasetStatus].color;
         switch (datasetStatus) {
             case EDatasetStatus.STORED:
                 return (
@@ -67,6 +75,23 @@ function TaskDataArchiveStatus({ datasetStatus = EDatasetStatus.TEMPORARILY_STOR
                             </Icon>
                             <Icon fontSize="12" color={color}>
                                 <XIcon />
+                            </Icon>
+                        </Box>
+                    </Tooltip>
+                );
+            case EDatasetStatus.FAILED_BUT_STORED:
+                return (
+                    <Tooltip
+                        label="The app has failed, but this data has already been saved in the project (maybe from a previous app run)"
+                        shouldWrapChildren
+                        portalProps={{ containerRef: ref }}
+                    >
+                        <Box mr="1" display="flex" alignItems="center">
+                            <Icon color={color}>
+                                <Database />
+                            </Icon>
+                            <Icon fontSize="12" color={color}>
+                                <CheckIcon />
                             </Icon>
                         </Box>
                     </Tooltip>

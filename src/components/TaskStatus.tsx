@@ -1,3 +1,5 @@
+import { useCreateGraphFromState } from '@/features/ProjectWorkflowPlayground/store/Playground.store';
+import { createGraphAppOrRuleNodes } from '@/features/ProjectWorkflowPlayground/store/Playground.store.helpers';
 import useGetAppById from '@/hooks/useGetAppById';
 import useRemoveTask from '@/hooks/useRemoveTask';
 import useRerunTask from '@/hooks/useRerunTask';
@@ -106,13 +108,12 @@ function TaskStatus({
     textProps?: TextProps;
 }) {
     const { data, isLoading, isError } = useGetAppById(task.config?._app as string);
+    const recreateGraph = useCreateGraphFromState();
     const toast = useToast();
     const { mutate: rerunTask } = useRerunTask();
     const { mutate: stopTask } = useStopTask();
     const { mutate: removeTask } = useRemoveTask();
     const { status_msg = '', status } = task;
-    // const removeTaskById = useRemoveTaskByTaskId();
-    // const initFlowchartNodesAndEdges = useInitFlowchartNodesAndEdges();
 
     const { fontSize, iconSize, padding } = useMemo(() => {
         switch (size) {
@@ -179,28 +180,35 @@ function TaskStatus({
 
     const handleRemoveTask = () => {
         if (!task._id) return;
-        removeTask(task._id, {
-            onSuccess: () => {
-                toast({
-                    title: 'Remove task',
-                    description: 'Requested task remove',
-                    status: 'success',
-                    isClosable: true,
-                    position: 'top-right',
-                });
+        removeTask(
+            {
+                taskId: task._id,
+                instanceId: task.instance_id,
+                groupId: task._group_id,
+            },
+            {
+                onSuccess: () => {
+                    toast({
+                        title: 'Remove task',
+                        description: 'Requested task remove',
+                        status: 'success',
+                        isClosable: true,
+                        position: 'top-right',
+                    });
 
-                // removeTaskById(task);
-                // initFlowchartNodesAndEdges();
-            },
-            onError: () => {
-                toast({
-                    title: 'There was an error',
-                    status: 'error',
-                    isClosable: true,
-                    position: 'top-right',
-                });
-            },
-        });
+                    // removeTaskById(task);
+                    recreateGraph();
+                },
+                onError: () => {
+                    toast({
+                        title: 'There was an error',
+                        status: 'error',
+                        isClosable: true,
+                        position: 'top-right',
+                    });
+                },
+            }
+        );
     };
 
     const showRerunButton = useMemo(() => {
@@ -291,7 +299,7 @@ function TaskStatus({
                                 _hover={{ bgColor: 'gray.500' }}
                                 isRound
                                 bgColor="gray.700"
-                                size="xs"
+                                size="sm"
                                 aria-label="stop"
                                 onClick={handleStopTask}
                                 icon={<PauseOctagon size="20" color="white" />}

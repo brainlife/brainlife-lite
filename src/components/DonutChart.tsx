@@ -47,12 +47,12 @@ export const buildStatusSegements = (taskStatuses: ETaskStatus[]) => {
         [ETaskStatus.STOP_REQUESTED]: {
             label: 'Stop Requested',
             value: 0,
-            color: '#dc3545',
+            color: 'lightgray',
         },
         [ETaskStatus.STOPPED]: {
             label: 'Stopped',
             value: 0,
-            color: '#ffa200',
+            color: 'gray',
         },
         [ETaskStatus.UNKNOWN]: {
             label: 'Unknown',

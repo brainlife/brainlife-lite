@@ -1,7 +1,7 @@
 import { EDatasetStatus } from '@/components/TaskDataArchiveStatus';
 import { ITaskInput } from '@/models/Instance.model';
 import { Card, CardBody } from '@chakra-ui/react';
-import PlaygroundDatasetDisplay from './AutocompleteSelectPlaygroundDatasetDisplay';
+import PlaygroundDatasetDisplay from './PlaygroundDatasetDisplay';
 import { useGetTaskDataForTaskInput } from '../store/Playground.store';
 
 function FlowchartSideMenuAppInput({ taskInput }: { taskInput: ITaskInput }) {
