@@ -13,18 +13,18 @@ import FlowchartSideMenuDatatype from './FlowchartSideMenuDatatype';
 
 function FlowChartSideMenu() {
     const [menuOpen, setMenuOpen] = useState(false);
-    const reactFlowInstance = useReactFlow();
+    const { setNodes, setEdges } = useReactFlow();
     const [selectedNode, setSelectedNode] = useState<Node<INodeData> | Edge<IEdgeData>>();
 
     const onClose = () => {
-        reactFlowInstance.setNodes((nodes) => {
+        setNodes((nodes) => {
             const nodesList = nodes.map((node) => ({
                 ...node,
                 selected: false,
             }));
             return nodesList;
         });
-        reactFlowInstance.setEdges((edges) => {
+        setEdges((edges) => {
             const edgesList = edges.map((edge) => ({
                 ...edge,
                 selected: false,
@@ -35,7 +35,8 @@ function FlowChartSideMenu() {
     };
 
     const handleChange = useCallback(({ nodes }: { nodes: Node[]; edges: Edge[] }) => {
-        if (nodes.length > 0) {
+        if (nodes.length === 1) {
+            if (nodes[0].dragging) return;
             setSelectedNode(nodes[0]);
             setMenuOpen(true);
         } else {

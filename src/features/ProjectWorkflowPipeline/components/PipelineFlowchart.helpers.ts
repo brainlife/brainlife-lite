@@ -144,6 +144,7 @@ export function constructNodesFromPipeline(
                         nodeType: FlowchartNodeType.Edge,
                     },
                     type: 'default',
+                    style: { stroke: 'darkgray', strokeWidth: '2px' },
                 };
                 if (edgesSet.has(edgeId)) return;
                 edgesSet.add(edgeId);
@@ -168,6 +169,7 @@ export function constructNodesFromPipeline(
                         nodeType: FlowchartNodeType.Edge,
                     },
                     type: 'default',
+                    style: { stroke: 'darkgray', strokeWidth: '2px' },
                 };
                 if (edgesSet.has(edgeId)) return;
                 edgesSet.add(edgeId);

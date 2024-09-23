@@ -52,8 +52,9 @@ function Flowchart({ playground }: { playground: IProjectPipelinePlayground }) {
             <ReactFlow
                 onNodesChange={onNodesChange}
                 onEdgesChange={onEdgesChange}
-                nodesDraggable={false}
-                selectionOnDrag={false}
+                nodesDraggable={true}
+                selectionOnDrag={true}
+                selectNodesOnDrag={false}
                 className="react-flow-nodes"
                 fitView
                 minZoom={0.1}
@@ -63,6 +64,7 @@ function Flowchart({ playground }: { playground: IProjectPipelinePlayground }) {
                 nodes={nodes}
                 edges={edges}
                 onError={() => {}}
+                panOnDrag={[0]}
             >
                 <Box>
                     <Heading size="md">Playground: {playground?.name}</Heading>
