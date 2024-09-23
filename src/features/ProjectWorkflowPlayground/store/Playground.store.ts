@@ -1,4 +1,9 @@
-import { DATATYPE_NODE_WIDTH, IFlowchartTask, INodeData } from '@/components/Flowchart/Flowchart.types';
+import {
+    DATATYPE_NODE_WIDTH,
+    FlowchartNodeType,
+    IFlowchartTask,
+    INodeData,
+} from '@/components/Flowchart/Flowchart.types';
 import {
     constructNodesFromPipeline,
     createAppRuleIdentifier,
@@ -18,6 +23,7 @@ import {
     NodeChange,
     OnEdgesChange,
     OnNodesChange,
+    SetCenter,
 } from 'reactflow';
 import { create } from 'zustand';
 import { getLayoutedElements } from '../components/Flowchart.helpers';
@@ -29,6 +35,7 @@ import {
     getTaskDataFromInstanceTaskObj,
 } from './Playground.store.helpers';
 import { IInstanceAndTasks } from '@/features/ProjectWorkflowPipeline/hooks/useGetInstancesAndTasksFromGroupId';
+import { getHeight, getWidth } from '@/components/Flowchart/Flowchart.helpers';
 
 export interface IPlaygroundStore {
     instancesTasksObj: IInstanceAndTasks[];
@@ -39,6 +46,9 @@ export interface IPlaygroundStore {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     dagreGraph: dagre.graphlib.Graph<any> | undefined;
     datatypes: Map<string, IDataType>;
+    meta: {
+        setCenter: SetCenter | undefined;
+    };
 }
 
 export interface IPlaygroundStoreActions {
@@ -51,10 +61,13 @@ export interface IPlaygroundStoreActions {
     onEdgesChange: OnEdgesChange;
     setRules: (rule: IProjectPipelineRule[]) => void;
     // removeNode: (task: ITask) => void;
+    removeStoreTaskByTaskId: (taskId: string) => void;
     addOrUpdateStoreTask: (task: IFlowchartTask | ITask) => void;
     // initFlowchartNodesAndEdges: () => void;
     createGraphFromState: () => void;
     clearStore: () => void;
+    setMeta: (setCenter: SetCenter) => void;
+    focusNode: (nodeId: string) => void;
 }
 
 export const usePlaygroundStore = create<IPlaygroundStore & IPlaygroundStoreActions>()((set, get) => {
@@ -66,6 +79,10 @@ export const usePlaygroundStore = create<IPlaygroundStore & IPlaygroundStoreActi
         flowchartNodes: [],
         flowchartEdges: [],
         datatypes: new Map<string, IDataType>(),
+        meta: {
+            setCenter: undefined,
+            fitView: undefined,
+        },
         clearStore: () => {
             set({
                 dagreGraph: undefined,
@@ -76,6 +93,15 @@ export const usePlaygroundStore = create<IPlaygroundStore & IPlaygroundStoreActi
                 flowchartEdges: [],
                 datatypes: new Map<string, IDataType>(),
             });
+        },
+        setMeta: (setCenter: SetCenter) => {
+            set((state) => ({
+                ...state,
+                meta: {
+                    ...state.meta,
+                    setCenter: setCenter,
+                },
+            }));
         },
         setInstanceTasksObj: (taskInstanceObj) => {
             set((state) => ({
@@ -106,6 +132,17 @@ export const usePlaygroundStore = create<IPlaygroundStore & IPlaygroundStoreActi
                 ...state,
                 flowchartEdges: applyEdgeChanges(changes, state.flowchartEdges),
             }));
+        },
+        focusNode: (nodeId: string) => {
+            const setCenter = get().meta.setCenter;
+            const nodes = get().flowchartNodes;
+            const node = nodes.find((n) => n.id === nodeId);
+            if (!node) return;
+
+            const x = node.position.x + getWidth(node.type as FlowchartNodeType) / 2;
+            const y = node.position.y + getHeight(node.type as FlowchartNodeType) / 2;
+
+            if (setCenter) setCenter(x, y, { zoom: 1, duration: 1000 });
         },
         setProjectDatasets: (datasets) => {
             set((state) => ({
@@ -169,20 +206,25 @@ export const usePlaygroundStore = create<IPlaygroundStore & IPlaygroundStoreActi
                 };
             });
         },
-        // removeNode: () => {
-        //     set((state) => {
-        //         const newTasks = state.instanceTasksObj.tasks.filter((t) => {
-        //             return t._id !== taskToRemove._id;
-        //         });
-        //         return {
-        //             ...state,
-        //             instanceTasksObj: {
-        //                 ...state.instanceTasksObj,
-        //                 tasks: newTasks,
-        //             },
-        //         };
-        //     });
-        // },
+        removeStoreTaskByTaskId: (taskId) => {
+            set((state) => {
+                const newInstancesTasks = [...state.instancesTasksObj];
+                const instanceIndex = newInstancesTasks.findIndex((instanceTasks) =>
+                    instanceTasks.tasks.some((t) => t._id === taskId)
+                );
+                if (instanceIndex < 0) return state;
+
+                newInstancesTasks[instanceIndex] = {
+                    ...newInstancesTasks[instanceIndex],
+                    tasks: [...newInstancesTasks[instanceIndex].tasks.filter((t) => t._id !== taskId)],
+                };
+
+                return {
+                    ...state,
+                    instancesTasksObj: newInstancesTasks,
+                };
+            });
+        },
         relayoutGraph: () => {
             const dagreGraph = get().dagreGraph;
             if (!dagreGraph) return;
@@ -206,7 +248,6 @@ export const usePlaygroundStore = create<IPlaygroundStore & IPlaygroundStoreActi
                     uniqueAppNodes,
                     state.instancesTasksObj
                 );
-                console.log({ nodes, tasks: state.instancesTasksObj });
                 const { layoutedNodes, layoutedEdges } = getLayoutedElements(dagreGraph, nodes, edges);
                 return {
                     ...state,
@@ -218,6 +259,8 @@ export const usePlaygroundStore = create<IPlaygroundStore & IPlaygroundStoreActi
     };
 });
 
+export const useFocusNode = () => usePlaygroundStore((state) => state.focusNode);
+export const useSetMeta = () => usePlaygroundStore((state) => state.setMeta);
 export const useGetStoreDatatype = (datatypeId: string) => {
     const datatypeMap = usePlaygroundStore((state) => state.datatypes);
     return useMemo(() => {
@@ -292,8 +335,7 @@ export const useStoreTaskIdsMap = () => {
 };
 export const useCreateGraphFromState = () => usePlaygroundStore((state) => state.createGraphFromState);
 export const useSetRules = () => usePlaygroundStore((state) => state.setRules);
-// export const useAddOrUpdateTaskByTaskId = () => usePlaygroundStore((state) => state.addOrUpdateTaskByTaskId);
-export const useRemoveTaskByTaskId = () => usePlaygroundStore((state) => state);
+export const useRemoveStoreTaskByTaskId = () => usePlaygroundStore((state) => state.removeStoreTaskByTaskId);
 export const useOnEdgesChange = () => usePlaygroundStore((state) => state.onEdgesChange);
 export const useOnNodesChange = () => usePlaygroundStore((state) => state.onNodesChange);
 export const useSetFlowchartNodes = () => usePlaygroundStore((state) => state.setFlowchartNodes);

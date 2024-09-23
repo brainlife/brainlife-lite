@@ -1,5 +1,7 @@
-import { useCreateGraphFromState } from '@/features/ProjectWorkflowPlayground/store/Playground.store';
-import { createGraphAppOrRuleNodes } from '@/features/ProjectWorkflowPlayground/store/Playground.store.helpers';
+import {
+    useCreateGraphFromState,
+    useRemoveStoreTaskByTaskId,
+} from '@/features/ProjectWorkflowPlayground/store/Playground.store';
 import useGetAppById from '@/hooks/useGetAppById';
 import useRemoveTask from '@/hooks/useRemoveTask';
 import useRerunTask from '@/hooks/useRerunTask';
@@ -21,6 +23,7 @@ import {
 } from '@chakra-ui/react';
 import { AlertCircle, CheckCircle, Hourglass, PauseCircle, PauseOctagon, RotateCw, TrashIcon } from 'lucide-react';
 import { useMemo } from 'react';
+import { useReactFlow } from 'reactflow';
 
 const calculateRemain = (task: ITask, app?: IApp) => {
     const runtimeMean = app?.stats?.runtime_mean || 1;
@@ -108,7 +111,9 @@ function TaskStatus({
     textProps?: TextProps;
 }) {
     const { data, isLoading, isError } = useGetAppById(task.config?._app as string);
+    const removeStoreTaskByTaskId = useRemoveStoreTaskByTaskId();
     const recreateGraph = useCreateGraphFromState();
+    const { fitView } = useReactFlow();
     const toast = useToast();
     const { mutate: rerunTask } = useRerunTask();
     const { mutate: stopTask } = useStopTask();
@@ -195,9 +200,9 @@ function TaskStatus({
                         isClosable: true,
                         position: 'top-right',
                     });
-
-                    // removeTaskById(task);
+                    removeStoreTaskByTaskId(task._id as string);
                     recreateGraph();
+                    fitView();
                 },
                 onError: () => {
                     toast({

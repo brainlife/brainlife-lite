@@ -7,11 +7,12 @@ import { FileCog } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ReactFlowProvider } from 'reactflow';
-import useGetInstancesAndTasksFromGroupId from '../ProjectWorkflowPipeline/hooks/useGetInstancesAndTasksFromGroupId';
 import AddAppModal from './components/AddAppModal';
 import AddDataModal from './components/AddDataModal';
 import ExportToPipelineModal from './components/ExportToPipelineModal';
 import Flowchart from './components/Flowchart';
+import useGetInstanceAndTasksFromId from './hooks/useGetInstanceAndTasksById';
+import useTasksPolling from './hooks/useTasksPolling';
 import './ProjectWorkflowPlayground.styles.css';
 import {
     useClearStore,
@@ -20,7 +21,6 @@ import {
     useSetInstanceTasksObj,
     useSetProjectDatasets,
 } from './store/Playground.store';
-import useTasksPolling from './hooks/useTasksPolling';
 
 function ProjectWorkflowPlayground() {
     const { playgroundId, projectId } = useParams<{ playgroundId: string; projectId: string }>();
@@ -35,11 +35,7 @@ function ProjectWorkflowPlayground() {
             (playground) => playground._id === playgroundId
         );
     }, [project?.pipelines?.playgroundConfig?.playgrounds, playgroundId]);
-    const {
-        data: taskInstanceObj,
-        isLoading,
-        isError,
-    } = useGetInstancesAndTasksFromGroupId(project?.group_id, 'playground');
+    const { data: taskInstanceObj, isLoading, isError } = useGetInstanceAndTasksFromId(playground?.instanceId);
     const { data: datatypes, isLoading: getAllDatatypesIsLoading } = useGetAllDatatypes();
     const {
         data: datasets,
@@ -55,7 +51,7 @@ function ProjectWorkflowPlayground() {
     useEffect(() => {
         if (!taskInstanceObj || !datasets || !datatypes) return;
         clearStore();
-        setTaskInstanceObjs([...taskInstanceObj]);
+        setTaskInstanceObjs([{ ...taskInstanceObj }]);
         setDatatypes(datatypes);
         setPlaygroundDatasets(datasets.datasets || []);
         createGraphFromState();
@@ -70,9 +66,8 @@ function ProjectWorkflowPlayground() {
         setDatatypes,
     ]);
 
-    const pollingData = useTasksPolling(project?.group_id);
+    const pollingData = useTasksPolling(playground?.instanceId);
     useEffect(() => {
-        // console.log('polling!');
         setTaskInstanceObjs(pollingData);
     }, [pollingData, setTaskInstanceObjs]);
 

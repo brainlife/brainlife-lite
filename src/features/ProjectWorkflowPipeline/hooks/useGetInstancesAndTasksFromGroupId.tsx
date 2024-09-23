@@ -18,7 +18,7 @@ export const getInstancesAndTasksFromGroupIdHelper = async (groupId: number, fil
                 params: {
                     find: JSON.stringify({
                         'config.brainlife': true,
-                        status: { $ne: 'removed' },
+                        // status: { $ne: 'removed' },
                         group_id: groupId,
                         'config.removing': { $exists: false },
                     }),

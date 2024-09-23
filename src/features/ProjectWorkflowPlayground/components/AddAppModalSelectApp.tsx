@@ -1,6 +1,5 @@
-import { ENodeType, INodeDatatypeData } from '@/components/Flowchart/Flowchart.types';
+import { FlowchartNodeType, INodeDatatypeData } from '@/components/Flowchart/Flowchart.types';
 import AppsTable from '@/features/Apps/components/AppsTable';
-import { createDatatypeIdentifier } from '@/features/ProjectWorkflowPipeline/components/PipelineFlowchart.helpers';
 import useGetAppByIdAsync from '@/hooks/useGetAppByIdAsync';
 import useGetApps from '@/hooks/useGetApps';
 import useGetDatasetForProject from '@/hooks/useGetDatasetForProject';
@@ -18,6 +17,7 @@ import {
 } from '@chakra-ui/react';
 import React, { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { datatypeTagsMatch } from '../ProjectWorkflow.helpers';
 import { useGetFlowchartNodes } from '../store/Playground.store';
 
 const tableContainerProps: HTMLChakraProps<'div'> = {
@@ -46,7 +46,7 @@ function AddAppModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void
 
     const projectHasData = dataset?.datasets && dataset?.datasets.length > 0;
     const pipelineHasData = useMemo(() => {
-        return nodes.some((node) => node.data.nodeType === ENodeType.DATATYPE);
+        return nodes.some((node) => node.type === FlowchartNodeType.DatatypeNode);
     }, [nodes]);
 
     const { validApps, invalidApps } = useMemo(() => {
@@ -55,15 +55,12 @@ function AddAppModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void
 
         if (nodes.length === 0 || !apps) return { validApps, invalidApps };
 
-        const dataIdentifierMap = new Map<string, { datatypeId: string; datatypeTags: string[] }>();
+        const dataMap = new Map<string, string[]>();
         nodes
-            .filter((n) => n.data.nodeType === ENodeType.DATATYPE)
+            .filter((n) => n.type === FlowchartNodeType.DatatypeNode)
             .forEach((node) => {
                 const nodeData = node.data as INodeDatatypeData;
-                dataIdentifierMap.set(nodeData.datatypeIdentifier, {
-                    datatypeId: nodeData.datatypeId,
-                    datatypeTags: nodeData.datatypeTags,
-                });
+                dataMap.set(nodeData.datatypeId, nodeData.datatypeTags);
             });
 
         for (const app of apps) {
@@ -77,11 +74,11 @@ function AddAppModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void
             if (
                 app.inputs.every((input) => input.optional) &&
                 app.inputs.every((input) => {
-                    const identifier = createDatatypeIdentifier(
-                        getDatatypeIdFromInput(input) || '',
-                        input.datatype_tags || []
-                    );
-                    return !dataIdentifierMap.has(identifier);
+                    const datatypeId = getDatatypeIdFromInput(input);
+                    if (!datatypeId) return true;
+                    const tags = dataMap.get(datatypeId);
+                    if (!tags) return true;
+                    return !datatypeTagsMatch(input.datatype_tags || [], tags || []);
                 })
             ) {
                 invalidApps.add(app._id);
@@ -91,12 +88,10 @@ function AddAppModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void
             let isValid = true;
             for (const input of app.inputs) {
                 if (input.optional) continue;
-                const identifier = createDatatypeIdentifier(
-                    getDatatypeIdFromInput(input) || '',
-                    input.datatype_tags || []
-                );
 
-                if (!dataIdentifierMap.has(identifier)) {
+                const datatypeId = getDatatypeIdFromInput(input);
+                const tags = dataMap.get(datatypeId || '');
+                if (!tags || !datatypeId || !datatypeTagsMatch(input.datatype_tags || [], tags || [])) {
                     isValid = false;
                     break;
                 }

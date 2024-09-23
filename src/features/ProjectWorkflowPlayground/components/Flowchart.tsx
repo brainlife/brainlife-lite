@@ -12,6 +12,7 @@ import {
     useGetInstancesTasksObj,
     useOnEdgesChange,
     useOnNodesChange,
+    useSetMeta,
 } from '../store/Playground.store';
 import FlowchartAppNode from './FlowchartAppNode';
 import FlowchartDatatypeNode from './FlowchartDatatypeNode';
@@ -22,17 +23,21 @@ export const nodeTypes = {
 };
 
 function Flowchart({ playground }: { playground: IProjectPipelinePlayground }) {
-    const reactFlowInstance = useReactFlow();
+    const { fitView, setCenter } = useReactFlow();
     const instanceTasksObj = useGetInstancesTasksObj();
-
+    const setMeta = useSetMeta();
     const onEdgesChange = useOnEdgesChange();
     const onNodesChange = useOnNodesChange();
     const nodes = useGetFlowchartNodes();
     const edges = useGetFlowchartEdges();
 
     useEffect(() => {
-        reactFlowInstance.fitView();
-    }, [reactFlowInstance]);
+        setMeta(setCenter);
+    }, [fitView, setCenter, setMeta]);
+
+    useEffect(() => {
+        fitView();
+    }, [fitView]);
 
     if (instanceTasksObj.length === 0) {
         return (

@@ -37,6 +37,7 @@ function FlowchartSideMenuAppInput({ taskInput }: { taskInput: ITaskInput }) {
                         subject={subject}
                         session={session}
                         taskId={taskData.taskId}
+                        datatypeTags={taskData.datatypeTags || []}
                         datatypeId={taskData.datatypeId}
                         datasetId={taskData.datasetId}
                         tags={taskData.tags}

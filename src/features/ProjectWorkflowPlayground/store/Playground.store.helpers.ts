@@ -127,9 +127,15 @@ export function getTaskDataForTaskInput(taskInput: ITaskInput, taskData: ITaskDa
             taskInput.datatype_tags || []
         );
 
-        // inputs take in the secondary tasks as arguments. If there was a validation step, we need to compare that ID instead
-        const aTaskId = aTaskData.dtvTaskId ? aTaskData.dtvTaskId : aTaskData.taskId;
-        return taskInput.task_id === aTaskId && aTaskData.datatypeIdentifier === taskInputDataIdentifier;
+        // There are three cases:
+        // 1. If there was a validation step (dtvTask), we need to compare that taskk ID instead.
+        // 2. HOWEVER there is an exception, which is when a task is dependent on another app to finish before it can start. It seems that in this case, the data from the previous
+        // app is fed into the next app without waiting for the secondary validation to run. In this case, the input references the original task.
+        // 3. No validation task was run. In this case, we just compare the normal task ID
+        return (
+            (aTaskData.dtvTaskId === taskInput.task_id || aTaskData.taskId === taskInput.task_id) &&
+            aTaskData.datatypeIdentifier === taskInputDataIdentifier
+        );
     });
 }
 
@@ -183,8 +189,8 @@ export const createGraphAppOrRuleNodes = (
         return uniqueAppNodes;
     } else {
         const taskConfigMap = new Map<string, IFlowchartTask>();
-        const allTasks = instancesTasks
-            .reduce((acc, curr) => [...acc, ...curr.tasks], [] as IFlowchartTask[])
+        const validTasks = instancesTasks
+            .reduce((acc, { tasks }) => [...acc, ...tasks], [] as IFlowchartTask[])
             .filter(
                 (t) =>
                     t.status !== ETaskStatus.REMOVED &&
@@ -193,7 +199,7 @@ export const createGraphAppOrRuleNodes = (
                     !t.service?.startsWith('brainlife/validator-') &&
                     t.service !== 'brainlife/app-archive-secondary'
             );
-        allTasks.forEach((task) => {
+        validTasks.forEach((task) => {
             if (!task?.config?._app) return;
             const appId = typeof task.config._app === 'string' ? task.config._app : task.config._app._id;
             const appRuleIdentifier = createAppRuleIdentifier(appId, task.config);

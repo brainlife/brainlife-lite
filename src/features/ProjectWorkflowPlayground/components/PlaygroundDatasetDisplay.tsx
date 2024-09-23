@@ -39,7 +39,7 @@ function PlaygroundDatasetDisplay({
             return dataStatus;
         } else if (task?.status === ETaskStatus.RUNNING || task?.status === ETaskStatus.RUNNING_SYNC) {
             return EDatasetStatus.RUNNING;
-        } else if (task?.status === ETaskStatus.WAITING) {
+        } else if (task?.status === ETaskStatus.WAITING || task?.status === ETaskStatus.REQUESTED) {
             return EDatasetStatus.WAITING;
         } else if (task?.status === ETaskStatus.FAILED) {
             if (datasetId) {
@@ -58,6 +58,8 @@ function PlaygroundDatasetDisplay({
         return <Skeleton mb="2" w="100%" h="60px" />;
     }
 
+    const source = dataset?.prov?.task?.name || task?.name;
+
     return (
         <Box>
             <Box display="flex" justifyContent="space-between" alignItems="center" py="2">
@@ -65,13 +67,18 @@ function PlaygroundDatasetDisplay({
                     <Box display="flex" alignItems="center">
                         <TaskDataArchiveStatus datasetStatus={displayedStatus} />
                         {subject && (
-                            <Text fontSize="sm">
+                            <Text fontSize="sm" whiteSpace="nowrap">
                                 SUBJECT <b>{subject}</b>
                             </Text>
                         )}
                         {session && (
-                            <Text fontSize="sm" ml="1">
+                            <Text fontSize="sm" ml="1" whiteSpace="nowrap">
                                 / SESSION <b>{session}</b>
+                            </Text>
+                        )}
+                        {source && (
+                            <Text ml="4" fontSize="xs" color="muted">
+                                Source: {source}
                             </Text>
                         )}
                     </Box>

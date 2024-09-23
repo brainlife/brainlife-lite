@@ -1,4 +1,4 @@
-import { ENodeType, IEdgeData } from '@/components/Flowchart/Flowchart.types';
+import { FlowchartNodeType, IEdgeData, IFlowchartTask } from '@/components/Flowchart/Flowchart.types';
 import {
     constructAppNode,
     constructDatatypeNode,
@@ -111,7 +111,8 @@ export function constructNodesFromPipeline(
         });
     });
 
-    uniqueAppNodes.forEach(({ appId, appConfig, appInputs, appOutputs }) => {
+    const allTasks = instancesTasks.reduce((acc, curr) => [...acc, ...curr.tasks], [] as IFlowchartTask[]);
+    uniqueAppNodes.forEach(({ appId, appConfig }) => {
         const appNode = constructAppNode(appId, appConfig, nodesSet);
         if (!appNode) return;
 
@@ -121,52 +122,58 @@ export function constructNodesFromPipeline(
             ...appNode,
         } as dagre.Label);
 
-        appInputs.forEach((input) => {
-            const datanodeId = createDatatypeIdentifier(input.datatype as string, input.datatype_tags || []);
-            const edgeId = `${datanodeId}->${appNode.id}`;
-            const edge: Edge<IEdgeData> = {
-                id: edgeId,
-                source: datanodeId,
-                sourceHandle: `${datanodeId}:output`,
-                target: appNode.id,
-                targetHandle: `${appNode.id}:input`,
-                data: {
-                    sourceId: datanodeId,
-                    sourceNodeType: ENodeType.DATATYPE,
-                    targetId: appNode.id,
-                    targetNodeType: ENodeType.APP,
-                    nodeType: ENodeType.EDGE,
-                },
-                type: 'default',
-            };
-            if (edgesSet.has(edgeId)) return;
-            edgesSet.add(edgeId);
-            edges.push(edge);
-            dagreGraph.setEdge(edge.source as string, edge.target as string);
+        const tasksForThisAppNode = allTasks.filter((task) => {
+            return task.status !== ETaskStatus.REMOVED && task.appRuleIdentifier === appNode.id;
         });
 
-        appOutputs.forEach((output) => {
-            const datanodeId = createDatatypeIdentifier(output.datatype as string, output.datatype_tags || []);
-            const edgeId = `${datanodeId}->${appNode.id}`;
-            const edge: Edge<IEdgeData> = {
-                id: edgeId,
-                source: appNode.id,
-                sourceHandle: `${appNode.id}:output`,
-                target: datanodeId,
-                targetHandle: `${datanodeId}:input`,
-                data: {
-                    sourceId: appNode.id,
-                    sourceNodeType: ENodeType.APP,
-                    targetId: datanodeId,
-                    targetNodeType: ENodeType.DATATYPE,
-                    nodeType: ENodeType.EDGE,
-                },
-                type: 'default',
-            };
-            if (edgesSet.has(edgeId)) return;
-            edgesSet.add(edgeId);
-            edges.push(edge);
-            dagreGraph.setEdge(edge.source as string, edge.target as string);
+        tasksForThisAppNode.forEach((task) => {
+            (task.config?._inputs || []).forEach((input) => {
+                const dataNodeId = createDatatypeIdentifier(input.datatype as string, input.datatype_tags || []);
+                const edgeId = `${dataNodeId}->${appNode.id}`;
+                const edge: Edge<IEdgeData> = {
+                    id: edgeId,
+                    source: dataNodeId,
+                    sourceHandle: `${dataNodeId}:output`,
+                    target: appNode.id,
+                    targetHandle: `${appNode.id}:input`,
+                    data: {
+                        sourceId: dataNodeId,
+                        sourceNodeType: FlowchartNodeType.DatatypeNode,
+                        targetId: appNode.id,
+                        targetNodeType: FlowchartNodeType.AppNode,
+                        nodeType: FlowchartNodeType.Edge,
+                    },
+                    type: 'default',
+                };
+                if (edgesSet.has(edgeId)) return;
+                edgesSet.add(edgeId);
+                edges.push(edge);
+                dagreGraph.setEdge(edge.source as string, edge.target as string);
+            });
+
+            (task.config?._outputs || []).forEach((output) => {
+                const dataNodeId = createDatatypeIdentifier(output.datatype as string, output.datatype_tags || []);
+                const edgeId = `${dataNodeId}->${appNode.id}`;
+                const edge: Edge<IEdgeData> = {
+                    id: edgeId,
+                    source: appNode.id,
+                    sourceHandle: `${appNode.id}:output`,
+                    target: dataNodeId,
+                    targetHandle: `${dataNodeId}:input`,
+                    data: {
+                        sourceId: appNode.id,
+                        sourceNodeType: FlowchartNodeType.AppNode,
+                        targetId: dataNodeId,
+                        targetNodeType: FlowchartNodeType.DatatypeNode,
+                        nodeType: FlowchartNodeType.Edge,
+                    },
+                    type: 'default',
+                };
+                if (edgesSet.has(edgeId)) return;
+                edgesSet.add(edgeId);
+                edges.push(edge);
+                dagreGraph.setEdge(edge.source as string, edge.target as string);
+            });
         });
     });
 

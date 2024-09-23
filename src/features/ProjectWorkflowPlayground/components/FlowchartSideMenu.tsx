@@ -1,15 +1,15 @@
-import { Box, Slide, Text } from '@chakra-ui/react';
-import { useCallback, useState } from 'react';
-import { Edge, Node, useOnSelectionChange, useReactFlow } from 'reactflow';
-import FlowchartSideMenuApp from './FlowchartSideMenuApp';
-import FlowchartSideMenuDatatype from './FlowchartSideMenuDatatype';
 import {
-    ENodeType,
+    FlowchartNodeType,
     IEdgeData,
     INodeAppData,
     INodeData,
     INodeDatatypeData,
 } from '@/components/Flowchart/Flowchart.types';
+import { Box, Slide, Text } from '@chakra-ui/react';
+import { useCallback, useState } from 'react';
+import { Edge, Node, useOnSelectionChange, useReactFlow } from 'reactflow';
+import FlowchartSideMenuApp from './FlowchartSideMenuApp';
+import FlowchartSideMenuDatatype from './FlowchartSideMenuDatatype';
 
 function FlowChartSideMenu() {
     const [menuOpen, setMenuOpen] = useState(false);
@@ -50,9 +50,9 @@ function FlowChartSideMenu() {
     return (
         <Slide direction="left" in={menuOpen} style={{ zIndex: 10, width: '40vw' }}>
             <Box color="white" h="100%" display="block" width="40vw" maxW="40vw" bg="gray.600">
-                {selectedNode?.data?.nodeType === ENodeType.APP ? (
+                {selectedNode?.type === FlowchartNodeType.AppNode ? (
                     <FlowchartSideMenuApp selectedNode={selectedNode as Node<INodeAppData>} onClose={onClose} />
-                ) : selectedNode?.data?.nodeType === ENodeType.DATATYPE ? (
+                ) : selectedNode?.type === FlowchartNodeType.DatatypeNode ? (
                     <FlowchartSideMenuDatatype
                         selectedNode={selectedNode as Node<INodeDatatypeData>}
                         onClose={onClose}

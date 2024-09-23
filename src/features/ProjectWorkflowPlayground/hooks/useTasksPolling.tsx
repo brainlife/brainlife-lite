@@ -1,19 +1,18 @@
-import {
-    getInstancesAndTasksFromGroupIdHelper,
-    IInstanceAndTasks,
-} from '@/features/ProjectWorkflowPipeline/hooks/useGetInstancesAndTasksFromGroupId';
+import { IInstanceAndTasks } from '@/features/ProjectWorkflowPipeline/hooks/useGetInstancesAndTasksFromGroupId';
 import { useEffect, useState } from 'react';
+import { getInstanceAndTasksByIdHelper } from './useGetInstanceAndTasksById';
 
-function useTasksPolling(groupId: number | undefined) {
+function useTasksPolling(instanceId: string | undefined) {
     const [instancesTasks, setInstancesTasks] = useState<IInstanceAndTasks[]>([]);
     useEffect(() => {
         const interval = setInterval(async () => {
-            if (!groupId) return;
-            const res = await getInstancesAndTasksFromGroupIdHelper(groupId, 'playground');
-            setInstancesTasks(res);
-        }, 15000); // every 15 seconds
+            if (!instanceId) return;
+            // const res = await getInstanceAndTasksByIdHelper(instanceId);
+            // setInstancesTasks([res]);
+            // console.log('polling!');
+        }, 30000); // every 30 seconds
         return () => clearInterval(interval);
-    }, [groupId]);
+    }, [instanceId]);
 
     return instancesTasks;
 }

@@ -14,7 +14,7 @@ const queryClient = new QueryClient({
     },
 });
 
-if (import.meta.env.mode === 'production') {
+if (import.meta.env.MODE === 'production') {
     updateAuth();
 } else {
     updateAuthDev();

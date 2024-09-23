@@ -8,7 +8,7 @@ function useRemoveTask() {
     return useMutation<
         AxiosResponse<{ message: string }>,
         AxiosError,
-        { taskId?: string; instanceId: string; groupId?: string },
+        { taskId?: string; instanceId?: string; groupId?: number },
         []
     >({
         mutationFn: ({ taskId }) => {

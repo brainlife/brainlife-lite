@@ -3,7 +3,7 @@ import { ITask } from '@/models/Instance.model';
 import { useEffect, useRef } from 'react';
 
 export interface IWebSocketMessage {
-    headers: any;
+    headers: unknown;
     dinfo: {
         contentType: string;
         queue: string;

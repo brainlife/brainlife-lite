@@ -1,4 +1,4 @@
-import { ENodeType, INodeAppData } from '@/components/Flowchart/Flowchart.types';
+import { FlowchartNodeType, INodeAppData } from '@/components/Flowchart/Flowchart.types';
 import useCreatePipelineRule from '@/hooks/useCreatePipelineRule';
 import { getAppByIdHelper } from '@/hooks/useGetAppById';
 import { IApp } from '@/models/App.model';
@@ -56,7 +56,7 @@ function ExportToPipelineModal({
 
         const buildRules = async () => {
             const rulesToBuild: IProjectPipelineRule[] = [];
-            const appNodes = flowchartNodes.filter((node) => node.data.nodeType === ENodeType.APP);
+            const appNodes = flowchartNodes.filter((node) => node.type === FlowchartNodeType.AppNode);
             const appsToMakeRulesFor: IApp[] = [];
             for (const flowchartNode of appNodes) {
                 const typedNode = flowchartNode as Node<INodeAppData>;

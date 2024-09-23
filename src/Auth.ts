@@ -102,6 +102,7 @@ const updateAuthDev = () => {
     auth.isInitialized = true;
     const url = new URL(window.location.href);
     const jwtFromLocalStorage = localStorage.getItem('jwt');
+    localStorage.removeItem('jwt');
     const newJWTFromURL = url.searchParams.get('jwt');
 
     if (newJWTFromURL) {
@@ -125,6 +126,7 @@ const updateAuth = () => {
     auth.isInitialized = true;
     const url = new URL(window.location.href);
     const jwtFromLocalStorage = localStorage.getItem('jwt');
+    localStorage.removeItem('jwt');
     const newJWTFromURL = url.searchParams.get('jwt');
 
     if (newJWTFromURL) {
@@ -140,7 +142,6 @@ const updateAuth = () => {
         handleJWT(jwtFromLocalStorage);
     } else {
         // not authenticated at all
-        redirectToBrainlifeLogin();
         return;
     }
 };

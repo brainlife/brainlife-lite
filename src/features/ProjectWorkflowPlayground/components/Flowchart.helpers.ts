@@ -4,7 +4,6 @@ import { getHeight } from '@/components/Flowchart/Flowchart.helpers';
 import {
     DATATYPE_NODE_PADDING,
     DATATYPE_NODE_WIDTH,
-    ENodeType,
     FlowchartNodeType,
     IEdgeData,
     INodeAppData,
@@ -20,8 +19,8 @@ import { ETaskStatus } from '@/models/Instance.model';
 import { generateDatatypeId } from '@/utils/Datatype.helpers';
 import * as dagre from '@dagrejs/dagre';
 import { Edge, Node, Position } from 'reactflow';
-import { IInstanceAndTasks } from '../hooks/useGetInstanceAndTasksFromId';
 import { EDefaultBrainlifeServices } from '../ProjectWorkflow.types';
+import { IInstanceAndTasks } from '@/features/ProjectWorkflowPipeline/hooks/useGetInstancesAndTasksFromGroupId';
 
 export function constructDatatypeNode(
     output: { datatype?: string; datatype_tags?: string[]; id?: string },
@@ -36,10 +35,10 @@ export function constructDatatypeNode(
         id: generatedDatatypeId,
         type: FlowchartNodeType.DatatypeNode,
         data: {
-            nodeType: ENodeType.DATATYPE,
             datatypeIdentifier: generatedDatatypeId,
             datatypeId: datatypeId,
             datatypeTags: output.datatype_tags || [],
+            nodeType: FlowchartNodeType.DatatypeNode,
         },
         position: { x: 0, y: 0 },
         width: DATATYPE_NODE_WIDTH,
@@ -60,9 +59,9 @@ export function constructAppNode(appId: string, appConfigs: IAppConfig, nodeIdsS
         type: FlowchartNodeType.AppNode,
         data: {
             appId: appId,
-            nodeType: ENodeType.APP,
             appRuleIdentifier: generatedAppId,
             appConfig: appConfigs,
+            nodeType: FlowchartNodeType.AppNode,
         },
         position: { x: 0, y: 0 },
         width: DATATYPE_NODE_WIDTH * 2 + DATATYPE_NODE_PADDING,
@@ -127,10 +126,10 @@ export function constructAppNodesFromPipeline(
                     targetHandle: `${appNodeId}:input`,
                     data: {
                         sourceId: datatypeId,
-                        sourceNodeType: ENodeType.DATATYPE,
+                        sourceNodeType: FlowchartNodeType.DatatypeNode,
                         targetId: appNodeId,
-                        targetNodeType: ENodeType.APP,
-                        nodeType: ENodeType.EDGE,
+                        targetNodeType: FlowchartNodeType.AppNode,
+                        nodeType: FlowchartNodeType.Edge,
                     },
                     type: edgeType || 'default',
                 };
@@ -152,10 +151,10 @@ export function constructAppNodesFromPipeline(
                     targetHandle: `${generatedId}:input`,
                     data: {
                         sourceId: appNodeId,
-                        sourceNodeType: ENodeType.APP,
+                        sourceNodeType: FlowchartNodeType.AppNode,
                         targetId: datatypeId,
-                        targetNodeType: ENodeType.DATATYPE,
-                        nodeType: ENodeType.EDGE,
+                        targetNodeType: FlowchartNodeType.DatatypeNode,
+                        nodeType: FlowchartNodeType.Edge,
                     },
                     type: edgeType,
                 };

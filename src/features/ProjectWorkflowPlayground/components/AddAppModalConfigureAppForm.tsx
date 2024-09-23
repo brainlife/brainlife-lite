@@ -1,3 +1,4 @@
+import { createAppRuleIdentifier } from '@/features/ProjectWorkflowPipeline/components/PipelineFlowchart.helpers';
 import useCreateTask from '@/hooks/useCreateNewTask';
 import useGetProjectById from '@/hooks/useGetProjectById';
 import { IApp, IDataType } from '@/models/App.model';
@@ -7,15 +8,16 @@ import { Formik } from 'formik';
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { ITaskData } from '../ProjectWorkflow.types';
-import { getCompatibleTaskDataForAppInput, getStoreTaskById, getTaskOutput } from '../store/Playground.store.helpers';
-import { IAddAppModalConfigureInput, IAddAppModalConfigureOutput, IConfigureAppConfig } from './AddAppModal.types';
-import AddAppModalConfigureAppFormComponents from './AddAppModalConfigureAppFormComponents';
 import {
     useAddOrUpdateStoreTask,
     useCreateGraphFromState,
+    useFocusNode,
     useGetInstancesTasksObj,
     useGetTaskData,
 } from '../store/Playground.store';
+import { getCompatibleTaskDataForAppInput, getStoreTaskById, getTaskOutput } from '../store/Playground.store.helpers';
+import { IAddAppModalConfigureInput, IAddAppModalConfigureOutput, IConfigureAppConfig } from './AddAppModal.types';
+import AddAppModalConfigureAppFormComponents from './AddAppModalConfigureAppFormComponents';
 
 const validationFunction = ({
     inputsConfig,
@@ -81,6 +83,7 @@ function AddAppModalConfigureAppForm({
     onBack: () => void;
     onClose: () => void;
 }) {
+    const focusNode = useFocusNode();
     const { projectId } = useParams<{ projectId: string }>();
     const addOrUpdateStoreTask = useAddOrUpdateStoreTask();
     const createGraphFromState = useCreateGraphFromState();
@@ -439,6 +442,8 @@ function AddAppModalConfigureAppForm({
                 });
                 addOrUpdateStoreTask(res.data.task);
                 createGraphFromState();
+                const appId = createAppRuleIdentifier(res.data.task.config?._app as string, res.data.task.config);
+                focusNode(appId);
                 onClose();
             },
             onError: () => {
