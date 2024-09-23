@@ -7,9 +7,9 @@ function useTasksPolling(instanceId: string | undefined) {
     useEffect(() => {
         const interval = setInterval(async () => {
             if (!instanceId) return;
-            // const res = await getInstanceAndTasksByIdHelper(instanceId);
-            // setInstancesTasks([res]);
-            // console.log('polling!');
+            const res = await getInstanceAndTasksByIdHelper(instanceId);
+            setInstancesTasks([res]);
+            console.log('polling!');
         }, 30000); // every 30 seconds
         return () => clearInterval(interval);
     }, [instanceId]);
