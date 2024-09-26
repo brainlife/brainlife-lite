@@ -26,16 +26,7 @@ function AutocompleteOption({
                 selectOption(data);
             }}
         >
-            <PlaygroundDatasetDisplay
-                datatypeId={taskData.datatypeId}
-                datatypeTags={taskData.datatypeTags}
-                subject={taskData.subject}
-                tags={taskData.tags}
-                taskId={taskData.taskId}
-                datasetId={taskData.datasetId}
-                session={taskData.session}
-                id={taskData.id}
-            />
+            <PlaygroundDatasetDisplay {...taskData} />
         </Box>
     );
 }
@@ -119,17 +110,7 @@ function AutocompleteSelectPlaygroundDatasetsForApp({
                 {selectedTaskData.map((taskData) => (
                     <Card key={taskData.taskDataIdentifier} mb="1">
                         <CardBody py="1" px="4">
-                            <PlaygroundDatasetDisplay
-                                datatypeId={taskData.datatypeId}
-                                datatypeTags={taskData.datatypeTags}
-                                subject={taskData.subject}
-                                tags={taskData.tags}
-                                datasetId={taskData.datasetId}
-                                session={taskData.session}
-                                taskId={taskData.taskId}
-                                id={taskData.taskDataIdentifier}
-                                onDelete={handleRemoveDataset}
-                            />
+                            <PlaygroundDatasetDisplay {...taskData} onDelete={handleRemoveDataset} />
                         </CardBody>
                     </Card>
                 ))}

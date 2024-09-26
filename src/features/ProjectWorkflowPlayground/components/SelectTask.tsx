@@ -4,7 +4,7 @@ import { IFlowchartTask } from '@/components/Flowchart/Flowchart.types';
 import { Box, Text } from '@chakra-ui/react';
 import { createFilter, GroupBase, OptionProps, SingleValue } from 'chakra-react-select';
 import { useMemo } from 'react';
-import { useGetTasksForAppIdentifier } from '../store/Playground.store';
+import { useGetPrimaryTasksForAppIdentifier } from '../store/Playground.store';
 import TaskStatus from '../../../components/TaskStatus';
 
 function AutocompleteOption({
@@ -66,8 +66,24 @@ const filterConfig = {
     ignoreAccents: true,
     stringify: (option: { label: string; value: any; data: any }) => {
         const { name, config } = option.value as IFlowchartTask;
+
+        let subject = '';
+        let session = '';
+        if (config?._rule?.subject) {
+            subject = config?._rule?.subject;
+            session = config?._rule?.session || '';
+        } else {
+            for (const input of config?._inputs || []) {
+                if (input?.meta?.subject) {
+                    subject = input?.meta?.subject || '';
+                    session = input?.meta?.session || '';
+                    break;
+                }
+            }
+        }
+
         // formatting doesn't matter here: we only want to show the strings that are rendered in the output so that they can be searched
-        return `${config?._rule?.subject ?? ''} ${config?._rule?.session ?? ''} ${name ?? ''}`;
+        return `${subject ?? ''} ${session ?? ''} ${name ?? ''}`;
     },
     trim: true,
 };
@@ -81,7 +97,7 @@ function SelectTask({
     selectedTask: IFlowchartTask;
     onChange: (task: IFlowchartTask) => void;
 }) {
-    const tasks = useGetTasksForAppIdentifier(identifier);
+    const tasks = useGetPrimaryTasksForAppIdentifier(identifier);
 
     const handleChange = (newValue: SingleValue<IAutocompleteBaseOption<IFlowchartTask>>) => {
         if (!newValue?.value) return;
@@ -90,7 +106,7 @@ function SelectTask({
 
     const options = useMemo(() => {
         return tasks.map((task) => ({
-            label: task?.config?._rule?.subject || '',
+            label: task?.config?._rule?.subject || '', // the exact string here doesnt really matter as we override it in our custom component
             value: task,
         }));
     }, [tasks]);
@@ -104,7 +120,7 @@ function SelectTask({
         } else {
             const reducedString = (selectedTask.config?._inputs || []).reduce((acc, curr) => {
                 const subjectString = curr.meta?.subject ? `${curr.meta.subject}` : 'No Subject';
-                const sessionString = curr.meta?.session ? `${curr.meta.session}` : 'No Session';
+                const sessionString = curr.meta?.session ? `${curr.meta.session}` : 'No session';
                 return `${acc}Subject: ${subjectString} / Session: ${sessionString}, `;
             }, '');
             selectedOptionString = reducedString.slice(0, reducedString.length - 2);

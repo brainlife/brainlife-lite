@@ -59,16 +59,16 @@ export function initRulePropertiesFromAppInputOutputs(app: IApp) {
 export function buildRuleConfigFromAppAndTaskConfig(app: IApp, config: ITask['config']) {
     const newConfig: IProjectPipelineRule['config'] = {};
 
-    if (!config || !app.config) return config;
+    if (!config || !app.config) return newConfig;
     for (const key in app.config) {
         const appConfigForKey = app.config[key];
         if (appConfigForKey === undefined || appConfigForKey.type === 'input') continue;
 
         const taskConfigValue = config[key];
-        if (taskConfigValue !== undefined || taskConfigValue !== null) {
-            newConfig[key] = config[key];
-        } else {
+        if (taskConfigValue === undefined || taskConfigValue === null) {
             newConfig[key] = app.config[key].default;
+        } else {
+            newConfig[key] = config[key];
         }
     }
 

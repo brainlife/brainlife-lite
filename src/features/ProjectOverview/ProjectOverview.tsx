@@ -96,12 +96,7 @@ function ProjectOverview() {
 
     return (
         <Box mb={20}>
-            <Breadcrumbs
-                breadcrumbItems={[
-                    { name: 'Projects', path: '/projects', isActive: false },
-                    { name: projectData?.name || '', isActive: true },
-                ]}
-            />
+            <Breadcrumbs breadcrumbItems={[{ name: 'Projects', path: '/projects' }, { name: projectData?.name }]} />
             <Box my={4} mb={8} display="flex">
                 <Box mr="8" display="flex" alignItems="start">
                     <Avatar src={projectData?.avatar} size="lg" />

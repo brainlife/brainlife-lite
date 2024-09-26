@@ -2,11 +2,16 @@ import { IWebSocketMessage } from '@/hooks/useWebSocket';
 import { initWebsocket, unsubscribeWebsocket } from '@/websocketManager';
 import { useCallback, useEffect } from 'react';
 import { useAddOrUpdateStoreTask, useCreateGraphFromState, useStoreTaskIdsMap } from '../store/Playground.store';
+import { EBrainlifeServiceName, ETaskStatus } from '@/models/Instance.model';
+import { useQueryClient } from '@tanstack/react-query';
+import { useParams } from 'react-router-dom';
 
 function useTasksWebsocket(instanceId: string | undefined) {
     const addOrUpdateTaskById = useAddOrUpdateStoreTask();
     const initFlowchartNodesAndEdges = useCreateGraphFromState();
     const taskIdsMap = useStoreTaskIdsMap();
+    const queryClient = useQueryClient();
+    const { projectId } = useParams<{ projectId: string }>();
 
     const handleOnOpen = useCallback((e: Event) => {
         console.log('ONOPEN', e);
@@ -18,13 +23,20 @@ function useTasksWebsocket(instanceId: string | undefined) {
             if (e.dinfo.exchange !== 'wf.task') return;
             const websocketTask = e.msg;
             if (!websocketTask.instance_id) return;
-            if (websocketTask.service?.startsWith('brainlife/validator-')) {
+            if (websocketTask.service?.startsWith(EBrainlifeServiceName.STARTSWITHVALIDATORSTR)) {
                 // if (websocketTask.status !== foundTask.status && websocketTask.status === 'finished') {
                 //     // load products
                 // }
                 addOrUpdateTaskById(websocketTask);
-            } else if (websocketTask.service === 'brainlife/app-archive-secondary') {
+            } else if (websocketTask.service === EBrainlifeServiceName.BRAINLIFEAPPARCHIVESECONDARY) {
                 // set secondary task
+            } else if (websocketTask.service === EBrainlifeServiceName.BRAINLIFEAPPARCHIVE) {
+                // the archive task status is being updated, if it's finished then we should trigger a requery of datasets as new ones have been added
+                if (websocketTask.status === ETaskStatus.FINISHED) {
+                    queryClient.refetchQueries({
+                        queryKey: ['dataset', projectId, undefined],
+                    });
+                }
             } else if (websocketTask.config?._tid) {
                 addOrUpdateTaskById(websocketTask);
                 const hasTask = taskIdsMap.has(websocketTask._id || '');
@@ -34,7 +46,7 @@ function useTasksWebsocket(instanceId: string | undefined) {
                 }
             }
         },
-        [addOrUpdateTaskById, initFlowchartNodesAndEdges, taskIdsMap]
+        [addOrUpdateTaskById, initFlowchartNodesAndEdges, projectId, queryClient, taskIdsMap]
     );
 
     const handleOnClose = useCallback((e?: CloseEvent) => {

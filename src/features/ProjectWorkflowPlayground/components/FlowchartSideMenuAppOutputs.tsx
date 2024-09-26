@@ -14,13 +14,9 @@ function FlowchartSideMenuAppOutputs({ taskId, taskOutput }: { taskId: string; t
                 {taskDataForTaskOutput.map((taskData) => (
                     <PlaygroundDatasetDisplay
                         key={taskData.taskDataIdentifier}
-                        subject={subject}
-                        session={session}
-                        datatypeId={taskData.datatypeId}
-                        taskId={taskData.taskId}
-                        datasetId={taskData.datasetId}
-                        datatypeTags={taskData.datatypeTags || []}
-                        tags={taskData.tags}
+                        {...taskData}
+                        subject={subject || taskData.subject}
+                        session={session || taskData.session}
                     />
                 ))}
             </CardBody>

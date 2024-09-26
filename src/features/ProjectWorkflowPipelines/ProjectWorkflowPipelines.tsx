@@ -1,5 +1,6 @@
+import Breadcrumbs from '@/components/Breadcrumbs';
 import useGetProjectById from '@/hooks/useGetProjectById';
-import { Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, Heading, Tab, TabList, Tabs, Text } from '@chakra-ui/react';
+import { Box, Heading, Tab, TabList, Tabs } from '@chakra-ui/react';
 import { useMemo } from 'react';
 import { Link, matchPath, Outlet, useLocation, useParams } from 'react-router-dom';
 
@@ -20,32 +21,21 @@ function ProjectWorkflowPipelines() {
 
     return (
         <Box mb="12">
-            <Breadcrumb mb="4">
-                <BreadcrumbItem>
-                    <BreadcrumbLink color="primary" as={Link} to="/projects">
-                        Projects
-                    </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbItem>
-                    <BreadcrumbLink color="primary" as={Link} to={`/projects/${projectId}`}>
-                        {data?.name}
-                    </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbItem>
-                    <BreadcrumbLink color="primary" as={Link} to={`/projects/${projectId}/workflow`}>
-                        Workflow
-                    </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbItem>
-                    <Text color="secondary">Processing</Text>
-                </BreadcrumbItem>
-            </Breadcrumb>
+            <Breadcrumbs
+                mb="4"
+                breadcrumbItems={[
+                    { name: 'Projects', path: '/projects' },
+                    { name: data?.name, path: `/projects/${projectId}` },
+                    { name: 'Workflow', path: `/projects/${projectId}/workflow` },
+                    { name: 'Processing' },
+                ]}
+            />
             <Box display="flex" justifyContent="space-between" mb="4" alignItems="start">
                 <Heading color="primary" size="md">
                     Data Processing
                 </Heading>
             </Box>
-            <Box mb="2">
+            <Box>
                 <Tabs index={currentIndex} size="lg" variant="enclosed">
                     <TabList>
                         <Tab as={Link} to="playground">

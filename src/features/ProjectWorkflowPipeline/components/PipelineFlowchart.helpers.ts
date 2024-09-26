@@ -2,6 +2,8 @@ import { FlowchartNodeType, IEdgeData, IFlowchartTask } from '@/components/Flowc
 import {
     constructAppNode,
     constructDatatypeNode,
+    constructInputEdgeNode,
+    constructOutputEdgeNode,
 } from '@/features/ProjectWorkflowPlayground/components/Flowchart.helpers';
 import { IApp, IAppConfig } from '@/models/App.model';
 import { ETaskStatus, ITaskConfig } from '@/models/Instance.model';
@@ -59,6 +61,7 @@ export function createAppRuleIdentifier(appId: string | undefined, appConfigs: I
 export function constructNodesFromPipeline(
     dagreGraph: dagre.graphlib.Graph,
     uniqueAppNodes: {
+        ruleId: string | undefined;
         appId: string;
         appConfig: IAppConfig;
         appInputs: IApp['inputs'];
@@ -71,48 +74,45 @@ export function constructNodesFromPipeline(
     const edges: Edge<IEdgeData>[] = [];
     const edgesSet = new Set<string>();
 
-    instancesTasks.forEach(({ tasks }) => {
-        tasks.forEach((task) => {
-            if (task.status === ETaskStatus.REMOVED) return;
+    const allTasks = instancesTasks
+        .reduce((acc, curr) => [...acc, ...curr.tasks], [] as IFlowchartTask[])
+        .filter((t) => t.status !== ETaskStatus.REMOVED);
 
-            (task.config?._outputs || []).forEach((output) => {
-                const outputNode = constructDatatypeNode(
-                    {
-                        datatype: output.datatype,
-                        id: output.id,
-                        datatype_tags: output.datatype_tags,
-                    },
-                    nodesSet
-                );
-                if (!outputNode) return;
-                nodesSet.add(outputNode.id);
-                nodes.push(outputNode);
-                dagreGraph.setNode(outputNode.id, {
-                    ...outputNode,
-                } as dagre.Label);
-            });
-            (task.config?._inputs || []).forEach((input) => {
-                const inputNode = constructDatatypeNode(
-                    {
-                        id: input.id,
-                        datatype: input.datatype,
-                        datatype_tags: input.datatype_tags,
-                    },
-                    nodesSet
-                );
-                if (!inputNode) return;
-                nodesSet.add(inputNode.id);
-                nodes.push(inputNode);
-                if (!inputNode) return;
-                dagreGraph.setNode(inputNode.id, {
-                    ...inputNode,
-                } as dagre.Label);
-            });
+    // this iteration will generate all the datatype nodes including those added by the stager
+    allTasks.forEach((task) => {
+        (task.config?._outputs || []).forEach((output) => {
+            const outputNode = constructDatatypeNode(
+                {
+                    datatype: output.datatype,
+                    id: output.id,
+                    datatype_tags: output.datatype_tags,
+                },
+                nodesSet
+            );
+            if (!outputNode) return;
+            nodes.push(outputNode);
+            dagreGraph.setNode(outputNode.id, {
+                ...outputNode,
+            } as dagre.Label);
+        });
+        (task.config?._inputs || []).forEach((input) => {
+            const inputNode = constructDatatypeNode(
+                {
+                    id: input.id,
+                    datatype: input.datatype,
+                    datatype_tags: input.datatype_tags,
+                },
+                nodesSet
+            );
+            if (!inputNode) return;
+            nodes.push(inputNode);
+            dagreGraph.setNode(inputNode.id, {
+                ...inputNode,
+            } as dagre.Label);
         });
     });
 
-    const allTasks = instancesTasks.reduce((acc, curr) => [...acc, ...curr.tasks], [] as IFlowchartTask[]);
-    uniqueAppNodes.forEach(({ appId, appConfig }) => {
+    uniqueAppNodes.forEach(({ appId, appConfig, appInputs, appOutputs }) => {
         const appNode = constructAppNode(appId, appConfig, nodesSet);
         if (!appNode) return;
 
@@ -122,61 +122,109 @@ export function constructNodesFromPipeline(
             ...appNode,
         } as dagre.Label);
 
+        // instead of iterating over appInpouts, we iterate over all tasks and their inputs for a specific app identififer.
+        // this is because the taskinputs map to the specific data type and its tags while the app inputs just reference some generic data type
         const tasksForThisAppNode = allTasks.filter((task) => {
-            return task.status !== ETaskStatus.REMOVED && task.appRuleIdentifier === appNode.id;
+            return task.appRuleIdentifier === appNode.id;
         });
 
-        tasksForThisAppNode.forEach((task) => {
-            (task.config?._inputs || []).forEach((input) => {
-                const dataNodeId = createDatatypeIdentifier(input.datatype as string, input.datatype_tags || []);
-                const edgeId = `${dataNodeId}->${appNode.id}`;
-                const edge: Edge<IEdgeData> = {
-                    id: edgeId,
-                    source: dataNodeId,
-                    sourceHandle: `${dataNodeId}:output`,
-                    target: appNode.id,
-                    targetHandle: `${appNode.id}:input`,
-                    data: {
-                        sourceId: dataNodeId,
-                        sourceNodeType: FlowchartNodeType.DatatypeNode,
-                        targetId: appNode.id,
-                        targetNodeType: FlowchartNodeType.AppNode,
-                        nodeType: FlowchartNodeType.Edge,
+        if (tasksForThisAppNode.length === 0) {
+            // app has no tasks, we need to create datatype nodes and edges from the app inputs/outputs
+            appInputs.forEach((input) => {
+                const datatypeNode = constructDatatypeNode(
+                    {
+                        id: input.id,
+                        datatype: input.datatype as string,
+                        datatype_tags: input.datatype_tags,
                     },
-                    type: 'default',
-                    style: { stroke: 'darkgray', strokeWidth: '2px' },
-                };
-                if (edgesSet.has(edgeId)) return;
-                edgesSet.add(edgeId);
-                edges.push(edge);
-                dagreGraph.setEdge(edge.source as string, edge.target as string);
-            });
+                    nodesSet
+                );
+                if (!datatypeNode) return;
+                nodes.push(datatypeNode);
+                dagreGraph.setNode(datatypeNode.id, {
+                    ...datatypeNode,
+                } as dagre.Label);
 
-            (task.config?._outputs || []).forEach((output) => {
-                const dataNodeId = createDatatypeIdentifier(output.datatype as string, output.datatype_tags || []);
-                const edgeId = `${dataNodeId}->${appNode.id}`;
-                const edge: Edge<IEdgeData> = {
-                    id: edgeId,
-                    source: appNode.id,
-                    sourceHandle: `${appNode.id}:output`,
-                    target: dataNodeId,
-                    targetHandle: `${dataNodeId}:input`,
-                    data: {
-                        sourceId: appNode.id,
-                        sourceNodeType: FlowchartNodeType.AppNode,
-                        targetId: dataNodeId,
-                        targetNodeType: FlowchartNodeType.DatatypeNode,
-                        nodeType: FlowchartNodeType.Edge,
-                    },
-                    type: 'default',
-                    style: { stroke: 'darkgray', strokeWidth: '2px' },
-                };
-                if (edgesSet.has(edgeId)) return;
-                edgesSet.add(edgeId);
-                edges.push(edge);
-                dagreGraph.setEdge(edge.source as string, edge.target as string);
+                const edgeNode = constructInputEdgeNode(appNode.id, input, edgesSet);
+                if (!edgeNode) return;
+                edges.push(edgeNode);
+                edgesSet.add(edgeNode.id);
+                dagreGraph.setEdge(edgeNode.source as string, edgeNode.target as string);
             });
-        });
+            appOutputs.forEach((output) => {
+                const datatypeNode = constructDatatypeNode(
+                    {
+                        id: output.id,
+                        datatype: output.datatype as string,
+                        datatype_tags: output.datatype_tags,
+                    },
+                    nodesSet
+                );
+                if (!datatypeNode) return;
+                nodes.push(datatypeNode);
+                dagreGraph.setNode(datatypeNode.id, {
+                    ...datatypeNode,
+                } as dagre.Label);
+
+                const edgeNode = constructOutputEdgeNode(appNode.id, output, edgesSet);
+                if (!edgeNode) return;
+                edges.push(edgeNode);
+                edgesSet.add(edgeNode.id);
+                dagreGraph.setEdge(edgeNode.source as string, edgeNode.target as string);
+            });
+        } else {
+            tasksForThisAppNode.forEach((task) => {
+                (task.config?._inputs || []).forEach((input) => {
+                    const edgeNode = constructInputEdgeNode(appNode.id, input, edgesSet);
+                    if (!edgeNode) return;
+                    edges.push(edgeNode);
+                    edgesSet.add(edgeNode.id);
+                    dagreGraph.setEdge(edgeNode.source as string, edgeNode.target as string);
+                });
+
+                (task.config?._outputs || []).forEach((output) => {
+                    const edgeNode = constructOutputEdgeNode(appNode.id, output, edgesSet);
+                    if (!edgeNode) return;
+                    edges.push(edgeNode);
+                    edgesSet.add(edgeNode.id);
+                    dagreGraph.setEdge(edgeNode.source as string, edgeNode.target as string);
+                });
+            });
+        }
+
+        // (appOutputs || []).forEach((output) => {
+        //     const outputNode = constructDatatypeNode(
+        //         {
+        //             datatype: output.datatype as string,
+        //             id: output.id,
+        //             datatype_tags: output.datatype_tags,
+        //         },
+        //         nodesSet
+        //     );
+        //     if (!outputNode) return;
+        //     nodesSet.add(outputNode.id);
+        //     nodes.push(outputNode);
+        //     dagreGraph.setNode(outputNode.id, {
+        //         ...outputNode,
+        //     } as dagre.Label);
+        // });
+        // (appInputs || []).forEach((input) => {
+        //     const inputNode = constructDatatypeNode(
+        //         {
+        //             id: input.id,
+        //             datatype: input.datatype as string,
+        //             datatype_tags: input.datatype_tags,
+        //         },
+        //         nodesSet
+        //     );
+        //     if (!inputNode) return;
+        //     nodesSet.add(inputNode.id);
+        //     nodes.push(inputNode);
+        //     if (!inputNode) return;
+        //     dagreGraph.setNode(inputNode.id, {
+        //         ...inputNode,
+        //     } as dagre.Label);
+        // });
     });
 
     dagre.layout(dagreGraph);

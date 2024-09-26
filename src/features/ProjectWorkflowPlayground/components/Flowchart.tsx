@@ -22,9 +22,9 @@ export const nodeTypes = {
     [FlowchartNodeType.DatatypeNode]: FlowchartDatatypeNode,
 };
 
-function Flowchart({ playground }: { playground: IProjectPipelinePlayground }) {
+function Flowchart({ playground }: { playground?: IProjectPipelinePlayground }) {
     const { fitView, setCenter } = useReactFlow();
-    const instanceTasksObj = useGetInstancesTasksObj();
+    const instancesTasksObj = useGetInstancesTasksObj();
     const setMeta = useSetMeta();
     const onEdgesChange = useOnEdgesChange();
     const onNodesChange = useOnNodesChange();
@@ -39,16 +39,19 @@ function Flowchart({ playground }: { playground: IProjectPipelinePlayground }) {
         fitView();
     }, [fitView]);
 
-    if (instanceTasksObj.length === 0) {
+    if (instancesTasksObj.length === 0) {
         return (
             <Box>
-                <Text color="error">This pipeline has no instance. Please delete it, and create a new one.</Text>
+                <Text color="error">
+                    This {playground ? 'playground' : 'pipeline'} has no instance. Please delete it, and create a new
+                    one.
+                </Text>
             </Box>
         );
     }
 
     return (
-        <div style={{ width: '100%', height: '100%' }}>
+        <Box width="100%" height="100%">
             <ReactFlow
                 onNodesChange={onNodesChange}
                 onEdgesChange={onEdgesChange}
@@ -66,30 +69,16 @@ function Flowchart({ playground }: { playground: IProjectPipelinePlayground }) {
                 onError={() => {}}
                 panOnDrag={[0]}
             >
-                <Box>
-                    <Heading size="md">Playground: {playground?.name}</Heading>
-                </Box>
-                {instanceTasksObj.length === 0 && (
-                    <Box
-                        width="100%"
-                        h="100%"
-                        display="flex"
-                        alignItems="center"
-                        justifyContent="center"
-                        flexDirection="column"
-                    >
-                        <Text color="warning">
-                            This pipeline does not have any data or apps. To get started, click on the button on the top
-                            right to add data.
-                        </Text>
-                        <Text color="warning">Once you have data, you can start adding apps to process the data.</Text>
+                {playground && (
+                    <Box ml="4" mt="4">
+                        <Heading size="md">Playground: {playground?.name}</Heading>
                     </Box>
                 )}
                 <MiniMap position="bottom-right" pannable />
                 <Background variant={BackgroundVariant.Dots} size={1} />
                 <FlowChartSideMenu />
             </ReactFlow>
-        </div>
+        </Box>
     );
 }
 

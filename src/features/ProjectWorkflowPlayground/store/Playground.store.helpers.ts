@@ -1,6 +1,6 @@
 import { IApp, IAppConfig, IDataType } from '@/models/App.model';
 import { IDataset } from '@/models/Dataset.model';
-import { ETaskStatus, ITask, ITaskInput, ITaskOutput } from '@/models/Instance.model';
+import { EBrainlifeServiceName, ETaskStatus, ITask, ITaskInput, ITaskOutput } from '@/models/Instance.model';
 import { datatypeTagsMatch } from '../ProjectWorkflow.helpers';
 import { ITaskData } from '../ProjectWorkflow.types';
 import {
@@ -12,8 +12,8 @@ import { IProjectPipelineRule } from '@/models/Pipeline.model';
 import { IFlowchartTask } from '@/components/Flowchart/Flowchart.types';
 import { IInstanceAndTasks } from '@/features/ProjectWorkflowPipeline/hooks/useGetInstancesAndTasksFromGroupId';
 
-// an instanceTasks object is synonymous with a playground.
-// a playground references a single instance, which has multiple tasks
+// Create a core singular truth describing all the TaskData objects that exist within the context of this playground.
+// We assign identifiers to them as brainlife itself doesn't have a clear definition of TaskData
 export function getTaskDataFromInstanceTaskObj(
     instancesTasks: IInstanceAndTasks[],
     datasets: IDataset[],
@@ -28,11 +28,11 @@ export function getTaskDataFromInstanceTaskObj(
 
     instancesTasks.forEach(({ tasks }) => {
         tasks.forEach((task) => {
-            if (
-                task.follow_task_id ||
-                task.service?.startsWith('brainlife/validator-') ||
-                task.service === 'brainlife/app-archive-secondary'
-            ) {
+            if (task.status === ETaskStatus.REMOVED || task.status === ETaskStatus.REMOVE_REQUESTED) {
+                return;
+            }
+
+            if (task.follow_task_id || isSecondaryTask(task.service || '')) {
                 secondaryTasks.push(task);
                 return;
             }
@@ -62,6 +62,7 @@ export function getTaskDataFromInstanceTaskObj(
                     return provMatches && dataset.prov?.output_id === output.id;
                 }
             });
+            // data validation task, run if the datatype supports a validator
             const dtvTask = secondaryTasks.find(({ follow_task_id = '', service = '', config }) => {
                 const secondaryOutput = (config?._outputs || [])[0];
                 return (
@@ -71,6 +72,16 @@ export function getTaskDataFromInstanceTaskObj(
                     secondaryOutput?.id === output.id
                 );
             });
+
+            // data archive task, run if the app is set to archive the data once the validation of the app output is complete.
+            // this is dependant on the dtvTask existing, unless the datatype does not support a validator
+            const dtaTask = secondaryTasks.find(({ service = '', deps_config }) => {
+                const sourceTaskId = deps_config?.[0]?.task;
+                if (!sourceTaskId) return false;
+                const taskDataId = dtvTask?._id ? dtvTask?._id : primaryTask._id;
+                return service.startsWith(EBrainlifeServiceName.BRAINLIFEAPPARCHIVE) && sourceTaskId === taskDataId;
+            });
+
             // TODO: handle secondary task
             // eslint-disable-next-line @typescript-eslint/no-unused-vars
             const secondaryTask: ITask | undefined = undefined;
@@ -86,7 +97,7 @@ export function getTaskDataFromInstanceTaskObj(
                 datasetId: foundDataset?._id,
                 id: output.id,
                 datatypeId: output.datatype,
-                datatypeTags: output.datatype_tags || [],
+                datatypeTags: (foundDataset?.datatype_tags || output.datatype_tags || []).sort(),
                 subject: (foundDataset?.meta?.subject ||
                     primaryTask.config?._rule?.subject ||
                     output.meta?.subject) as string,
@@ -96,6 +107,7 @@ export function getTaskDataFromInstanceTaskObj(
                 tags: output.tags || [],
                 desc: foundDataset?.desc || '',
                 dtvTaskId: dtvTask?._id,
+                dtaTaskId: dtaTask?._id,
                 secondaryTaskId: undefined,
                 taskId: primaryTask?._id,
                 datatypeIdentifier: createDatatypeIdentifier(output.datatype, output.datatype_tags || []),
@@ -163,12 +175,21 @@ export const getTaskOutput = (taskId: string, outputId: string, instancesTasksOb
     return task?.config?._outputs?.find((output) => output.id === outputId);
 };
 
-// if we have rules, then we create nodes based on those rules and rule configs.
-// if we don't have rules, then we create nodes based on unnique tasks.
+export const isSecondaryTask = (taskServiceName: string) => {
+    return (
+        taskServiceName.startsWith(EBrainlifeServiceName.STARTSWITHVALIDATORSTR) ||
+        taskServiceName === EBrainlifeServiceName.BRAINLIFEAPPARCHIVE ||
+        taskServiceName === EBrainlifeServiceName.BRAINLIFEAPPARCHIVESECONDARY
+    );
+};
+
+// if we have rules, then we create nodes based on those rules and rule configs and any apps that dont fit under those rules
+// if we don't have rules, then we just create nodes based on unnique tasks.
 export const createGraphAppOrRuleNodes = (
     rules: (IProjectPipelineRule & { appRuleIdentifier: string })[],
     instancesTasks: IInstanceAndTasks[]
 ): {
+    ruleId: string | undefined;
     appId: string;
     appConfig: IAppConfig;
     appInputs: IApp['inputs'];
@@ -177,9 +198,10 @@ export const createGraphAppOrRuleNodes = (
     if (rules.length > 0) {
         const uniqueAppNodes = rules
             .filter((r) => !r.removed)
-            .map(({ app, config }) => {
+            .map(({ _id, app, config }) => {
                 if (typeof app === 'string') throw new Error('app must be an object');
                 return {
+                    ruleId: _id,
                     appId: app?._id as string,
                     appConfig: config as IAppConfig,
                     appInputs: app?.inputs || [],
@@ -207,6 +229,7 @@ export const createGraphAppOrRuleNodes = (
         });
         return Array.from(taskConfigMap).map(([, task]) => {
             return {
+                ruleId: undefined,
                 appId: task.config?._app as string,
                 appConfig: task.config as IAppConfig,
                 appInputs: (task.config?._inputs || []) as IApp['inputs'],

@@ -22,7 +22,7 @@ export function DataTableDatypeCell({ column, row, getValue }: CellContext<IData
                     noOfLines={3}
                     name={value}
                     supportsJupyterNotebook={hasGroupAnalysis}
-                    datatypeTags={datatypeTags}
+                    datatypeTags={[...datatypeTags, ...datatypeTags, ...datatypeTags, ...datatypeTags]}
                 />
             </Box>
         );

@@ -14,8 +14,8 @@ import {
     createAppRuleIdentifier,
     createDatatypeIdentifier,
 } from '@/features/ProjectWorkflowPipeline/components/PipelineFlowchart.helpers';
-import { IAppConfig } from '@/models/App.model';
-import { ETaskStatus } from '@/models/Instance.model';
+import { IApp, IAppConfig } from '@/models/App.model';
+import { ETaskStatus, ITaskInput, ITaskOutput } from '@/models/Instance.model';
 import { generateDatatypeId } from '@/utils/Datatype.helpers';
 import * as dagre from '@dagrejs/dagre';
 import { Edge, Node, Position } from 'reactflow';
@@ -30,7 +30,7 @@ export function constructDatatypeNode(
     if (!datatypeId || typeof datatypeId !== 'string' || !output.id) return;
     // we want to use a datatype id that is unique based on the datatype and datatype tags
     const generatedDatatypeId = createDatatypeIdentifier(datatypeId, output.datatype_tags || []);
-    if (nodeIdsSet.has(generatedDatatypeId)) return;
+    if (nodeIdsSet.has(generatedDatatypeId)) return undefined;
     const node: Node<INodeDatatypeData> = {
         id: generatedDatatypeId,
         type: FlowchartNodeType.DatatypeNode,
@@ -51,9 +51,7 @@ export function constructAppNode(appId: string, appConfigs: IAppConfig, nodeIdsS
     // set app as node
     if (!appId || typeof appId !== 'string') return;
     const generatedAppId = createAppRuleIdentifier(appId, appConfigs);
-
-    if (nodeIdsSet.has(generatedAppId)) return;
-
+    if (nodeIdsSet.has(generatedAppId)) return undefined;
     const node: Node<INodeAppData> = {
         id: generatedAppId,
         type: FlowchartNodeType.AppNode,
@@ -67,7 +65,64 @@ export function constructAppNode(appId: string, appConfigs: IAppConfig, nodeIdsS
         width: DATATYPE_NODE_WIDTH * 2 + DATATYPE_NODE_PADDING,
         height: getHeight(FlowchartNodeType.AppNode),
     };
+    nodeIdsSet.add(generatedAppId);
     return node;
+}
+
+export function constructInputEdgeNode(
+    appId: string,
+    inputOutput: ITaskInput | IApp['inputs'][0],
+    edgesIdSet: Set<string>
+) {
+    const dataNodeId = createDatatypeIdentifier(inputOutput.datatype as string, inputOutput.datatype_tags || []);
+    const edgeId = `${dataNodeId}->${appId}`;
+    if (edgesIdSet.has(edgeId)) return undefined;
+    const edge: Edge<IEdgeData> = {
+        id: edgeId,
+        source: dataNodeId,
+        sourceHandle: `${dataNodeId}:output`,
+        target: appId,
+        targetHandle: `${appId}:input`,
+        data: {
+            sourceId: dataNodeId,
+            sourceNodeType: FlowchartNodeType.DatatypeNode,
+            targetId: appId,
+            targetNodeType: FlowchartNodeType.AppNode,
+            nodeType: FlowchartNodeType.Edge,
+        },
+        type: 'default',
+        style: { stroke: 'darkgray', strokeWidth: '2px' },
+    };
+    edgesIdSet.add(edgeId);
+    return edge;
+}
+
+export function constructOutputEdgeNode(
+    appId: string,
+    output: ITaskOutput | IApp['outputs'][0],
+    edgesIdSet: Set<string>
+) {
+    const dataNodeId = createDatatypeIdentifier(output.datatype as string, output.datatype_tags || []);
+    const edgeId = `${dataNodeId}->${appId}`;
+    if (edgesIdSet.has(edgeId)) return undefined;
+    const edge: Edge<IEdgeData> = {
+        id: edgeId,
+        source: appId,
+        sourceHandle: `${appId}:output`,
+        target: dataNodeId,
+        targetHandle: `${dataNodeId}:input`,
+        data: {
+            sourceId: appId,
+            sourceNodeType: FlowchartNodeType.AppNode,
+            targetId: dataNodeId,
+            targetNodeType: FlowchartNodeType.DatatypeNode,
+            nodeType: FlowchartNodeType.Edge,
+        },
+        type: 'default',
+        style: { stroke: 'darkgray', strokeWidth: '2px' },
+    };
+    edgesIdSet.add(edgeId);
+    return edge;
 }
 
 export function constructAppNodesFromPipeline(

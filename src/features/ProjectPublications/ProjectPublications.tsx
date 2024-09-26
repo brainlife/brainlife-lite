@@ -1,10 +1,11 @@
-import { Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, Button, Heading, Text } from '@chakra-ui/react';
-import useGetPublicationsByProjectId from '@hooks/useGetPublicationsByProjectId';
-import ProjectPublicationsListItem from '@features/ProjectPublications/components/ProjectPublicationsListItem';
-import { Link, useParams } from 'react-router-dom';
-import ProjectPublicationsSkeleton from '@features/ProjectPublications/components/ProjectPublicationsSkeleton';
-import { AddIcon } from '@chakra-ui/icons';
+import Breadcrumbs from '@/components/Breadcrumbs';
 import useGetProjectById from '@/hooks/useGetProjectById';
+import { AddIcon } from '@chakra-ui/icons';
+import { Box, Button, Heading, Text } from '@chakra-ui/react';
+import ProjectPublicationsListItem from '@features/ProjectPublications/components/ProjectPublicationsListItem';
+import ProjectPublicationsSkeleton from '@features/ProjectPublications/components/ProjectPublicationsSkeleton';
+import useGetPublicationsByProjectId from '@hooks/useGetPublicationsByProjectId';
+import { Link, useParams } from 'react-router-dom';
 
 function ProjectPublications() {
     const { projectId } = useParams<{ projectId: string }>();
@@ -29,21 +30,14 @@ function ProjectPublications() {
 
     return (
         <Box mb="12">
-            <Breadcrumb mb="4">
-                <BreadcrumbItem>
-                    <BreadcrumbLink color="primary" as={Link} to="/projects">
-                        Projects
-                    </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbItem>
-                    <BreadcrumbLink color="primary" as={Link} to={`/projects/${projectId}`}>
-                        {project?.name}
-                    </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbItem>
-                    <Text color="secondary">Publications</Text>
-                </BreadcrumbItem>
-            </Breadcrumb>
+            <Breadcrumbs
+                mb="4"
+                breadcrumbItems={[
+                    { name: 'Projects', path: '/projects' },
+                    { name: project?.name, path: `/projects/${projectId}` },
+                    { name: 'Publications' },
+                ]}
+            />
             <Box mb="4" display="flex" justifyContent="space-between" alignItems="start">
                 <Heading size="md" color="primary">
                     Publications for this project

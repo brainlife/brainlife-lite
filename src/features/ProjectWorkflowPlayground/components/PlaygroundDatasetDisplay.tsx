@@ -1,11 +1,13 @@
 import Datatype from '@/components/Datatype';
 import TaskDataArchiveStatus, { EDatasetStatus } from '@/components/TaskDataArchiveStatus';
 import useGetDataTypeById from '@/hooks/useGetDataTypeById';
+import { ETaskStatus } from '@/models/Instance.model';
 import { CloseIcon } from '@chakra-ui/icons';
 import { Badge, Box, IconButton, Skeleton, Text } from '@chakra-ui/react';
 import { useMemo } from 'react';
+import { ITaskData } from '../ProjectWorkflow.types';
 import { useGetProjectDatasetByDatasetId, useGetStoreTaskByTaskId } from '../store/Playground.store';
-import { ETaskStatus } from '@/models/Instance.model';
+import { isSecondaryTask } from '../store/Playground.store.helpers';
 
 function PlaygroundDatasetDisplay({
     datatypeId,
@@ -13,46 +15,60 @@ function PlaygroundDatasetDisplay({
     subject = '',
     session = '',
     datatypeTags = [],
-    dataStatus,
     datasetId = '',
+    dtvTaskId = '',
     taskId = '',
+    dtaTaskId = '',
+    showDatatype = true,
+    taskDataIdentifier = '',
+    overrideDisplayedStatus = undefined,
     onDelete,
-    id,
-}: {
-    id?: string;
-    datatypeId?: string;
-    session?: string;
-    subject?: string;
-    datatypeTags?: string[];
-    tags?: string[];
-    datasetId?: string;
-    taskId?: string;
-    dataStatus?: EDatasetStatus;
+}: Omit<ITaskData, 'taskDataIdentifier' | 'datatypeIdentifier' | 'desc' | 'datatype' | 'secondaryTaskId'> & {
+    taskDataIdentifier?: string; // we make this optional as we only need it if onDelete is provided
+    overrideDisplayedStatus?: EDatasetStatus;
+    showDatatype?: boolean;
     onDelete?: (id: string) => void;
 }) {
     const { data, isLoading } = useGetDataTypeById(datatypeId);
     const dataset = useGetProjectDatasetByDatasetId(datasetId);
     const task = useGetStoreTaskByTaskId(taskId);
+    const dtvTask = useGetStoreTaskByTaskId(dtvTaskId);
+    const dtaTask = useGetStoreTaskByTaskId(dtaTaskId);
 
     const displayedStatus = useMemo(() => {
-        if (dataStatus) {
-            return dataStatus;
-        } else if (task?.status === ETaskStatus.RUNNING || task?.status === ETaskStatus.RUNNING_SYNC) {
-            return EDatasetStatus.RUNNING;
-        } else if (task?.status === ETaskStatus.WAITING || task?.status === ETaskStatus.REQUESTED) {
-            return EDatasetStatus.WAITING;
-        } else if (task?.status === ETaskStatus.FAILED) {
-            if (datasetId) {
-                return EDatasetStatus.FAILED_BUT_STORED;
-            } else {
-                return EDatasetStatus.FAILED;
-            }
-        } else if (dataset?.status) {
-            return dataset?.status;
+        if (overrideDisplayedStatus) {
+            return overrideDisplayedStatus;
         }
 
-        return undefined;
-    }, [dataStatus, dataset?.status, datasetId, task?.status]);
+        // this defines the hierarchy that we care about in terms of status important: dta > dtv > task
+        // tHe existence of a dta task implies dtv success, the existence of a dtv task implies task success
+        const taskToCompare = dtaTask || dtvTask || task;
+        const taskIsSecondary = isSecondaryTask(taskToCompare?.service || '');
+
+        switch (taskToCompare?.status) {
+            case ETaskStatus.RUNNING:
+            case ETaskStatus.RUNNING_SYNC:
+                return EDatasetStatus.RUNNING;
+            case ETaskStatus.WAITING:
+            case ETaskStatus.REQUESTED:
+                return EDatasetStatus.WAITING;
+            case ETaskStatus.FAILED:
+                if (taskIsSecondary && task?.status !== ETaskStatus.FAILED) {
+                    // if the task is secondary and the primary task did not fail, we know the app ran and was successful but data was not correctly stored for whatever reason.
+                    // However, the data may or may not have a datasetId already.
+                    // Apparently it is possible for an app to fail, but still spawn a secondary task.
+                    return EDatasetStatus.FAILED_BUT_APP_SUCCEEDED;
+                }
+                // if the task is not secondary, then we know the data was correctly stored
+                return datasetId ? EDatasetStatus.FAILED_BUT_STORED : EDatasetStatus.FAILED;
+            case ETaskStatus.FINISHED:
+            default:
+                if (dataset?.status && dataset.status === EDatasetStatus.FAILED) {
+                    return EDatasetStatus.FAILED_BUT_APP_SUCCEEDED;
+                }
+                return dataset?.status;
+        }
+    }, [overrideDisplayedStatus, dtaTask, dtvTask, task, datasetId, dataset?.status]);
 
     if (isLoading) {
         return <Skeleton mb="2" w="100%" h="60px" />;
@@ -83,12 +99,14 @@ function PlaygroundDatasetDisplay({
                         )}
                     </Box>
                     <Box>
-                        <Datatype
-                            size="sm"
-                            name={data?.name || ''}
-                            supportsJupyterNotebook={data?.groupAnalysis || false}
-                            datatypeTags={datatypeTags || []}
-                        />
+                        {showDatatype && (
+                            <Datatype
+                                size="sm"
+                                name={data?.name || ''}
+                                supportsJupyterNotebook={data?.groupAnalysis || false}
+                                datatypeTags={datatypeTags || []}
+                            />
+                        )}
                     </Box>
                     {tags.length > 0 && (
                         <Box display="flex" flexWrap="wrap" mt="2">
@@ -100,10 +118,10 @@ function PlaygroundDatasetDisplay({
                         </Box>
                     )}
                 </Box>
-                {id && onDelete && (
+                {taskDataIdentifier && onDelete && (
                     <Box ml="4">
                         <IconButton
-                            onClick={() => onDelete(id)}
+                            onClick={() => onDelete(taskDataIdentifier)}
                             colorScheme="red"
                             size="xs"
                             aria-label="delete"

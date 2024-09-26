@@ -43,9 +43,9 @@ function ProjectOverviewEdit() {
         <Box>
             <Breadcrumbs
                 breadcrumbItems={[
-                    { name: 'Projects', path: '/projects', isActive: false },
-                    { name: data?.name || '', path: `/projects/${projectId}`, isActive: false },
-                    { name: 'Edit', isActive: true },
+                    { name: 'Projects', path: '/projects' },
+                    { name: data?.name || '', path: `/projects/${projectId}` },
+                    { name: 'Edit' },
                 ]}
             />
             <Heading mt={'2'} size="md" color="primary" mb="4">

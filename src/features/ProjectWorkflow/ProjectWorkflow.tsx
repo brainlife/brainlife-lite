@@ -1,11 +1,8 @@
 import Breadcrumbs from '@/components/Breadcrumbs';
 import useGetProjectById from '@/hooks/useGetProjectById';
-import { Box, Card, CardBody, Heading, Icon, Text } from '@chakra-ui/react';
-import { useParams } from 'react-router-dom';
-import DatasetsSummary from './components/DatasetsSummary';
-import ProjectWorkflowOverviewJobSummary from './components/ProjectWorkflowOverviewJobSummary';
-import ResourceStatusSummary from './components/ResourceStatusSummary';
+import { Box, Heading, Icon, Text } from '@chakra-ui/react';
 import { Construction } from 'lucide-react';
+import { useParams } from 'react-router-dom';
 
 function ProjectWorkflow() {
     const { projectId } = useParams<{ projectId: string }>();
@@ -16,9 +13,9 @@ function ProjectWorkflow() {
             <Breadcrumbs
                 mb="2"
                 breadcrumbItems={[
-                    { name: 'Projects', path: '/projects', isActive: false },
-                    { name: data?.name || '', path: `/projects/${projectId}`, isActive: false },
-                    { name: 'Workflow', isActive: true },
+                    { name: 'Projects', path: '/projects' },
+                    { name: data?.name || '', path: `/projects/${projectId}` },
+                    { name: 'Workflow' },
                 ]}
             />
             <Box>

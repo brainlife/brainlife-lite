@@ -45,6 +45,7 @@ function DisplayAppInputsOutputs({ app }: { app: IApp | undefined | null }) {
                         <Datatype
                             datatypeTags={output.datatype_tags || []}
                             key={output._id}
+                            datatypesPass={output.datatype_tags_pass || undefined}
                             supportsJupyterNotebook={false}
                             name={(output.datatype as IDataType)?.name || ''}
                             size="xs"

@@ -8,7 +8,7 @@ function DatasetsPage() {
         <Box display="flex">
             <Sidebar />
             <Box pt="4" margin={AppRoutesStyles.margin}>
-                <Breadcrumbs mb="2" breadcrumbItems={[{ name: 'Datasets', isActive: true }]} />
+                <Breadcrumbs mb="2" breadcrumbItems={[{ name: 'Datasets' }]} />
                 <Heading size="md" color="primary">
                     Home of the future Datasets Page
                 </Heading>

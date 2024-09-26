@@ -1,8 +1,9 @@
-import { Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, Heading, Skeleton, Text } from '@chakra-ui/react';
-import { Link, useParams } from 'react-router-dom';
 import { getAuth } from '@/Auth';
-import useGetProjectById from '@hooks/useGetProjectById';
+import Breadcrumbs from '@/components/Breadcrumbs';
+import { Box, Heading, Skeleton, Text } from '@chakra-ui/react';
 import ProjectPublicationNewForm from '@features/ProjectPublicationNew/components/ProjectPublicationNewForm';
+import useGetProjectById from '@hooks/useGetProjectById';
+import { useParams } from 'react-router-dom';
 
 function ProjectPublicationNew() {
     const { projectId } = useParams<{ projectId: string }>();
@@ -29,26 +30,15 @@ function ProjectPublicationNew() {
 
     return (
         <Box>
-            <Breadcrumb mb="4">
-                <BreadcrumbItem>
-                    <BreadcrumbLink color="primary" as={Link} to="/projects">
-                        Projects
-                    </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbItem>
-                    <BreadcrumbLink color="primary" as={Link} to={`/projects/${projectId}`}>
-                        <Text color="primary">{data?.name}</Text>
-                    </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbItem>
-                    <BreadcrumbLink color="primary" as={Link} to={`/projects/${projectId}/publications`}>
-                        <Text color="primary">Publications</Text>
-                    </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbItem>
-                    <Text color="secondary">New</Text>
-                </BreadcrumbItem>
-            </Breadcrumb>
+            <Breadcrumbs
+                mb="4"
+                breadcrumbItems={[
+                    { name: 'Projects', path: '/projects' },
+                    { name: data?.name, path: `/projects/${projectId}` },
+                    { name: 'Publications', path: `/projects/${projectId}/publications` },
+                    { name: 'New' },
+                ]}
+            />
             <Box>
                 <Heading size="md" color="primary" mb="4">
                     New Publication

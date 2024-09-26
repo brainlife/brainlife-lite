@@ -16,8 +16,6 @@ function FlowchartSideMenuDatatype({
     const datatype = useGetStoreDatatype(selectedNode.data.datatypeId);
     const taskData = useGetTaskDataByDataTypeIdentifier(selectedNode.data.datatypeIdentifier);
 
-    console.log({ selectedNode, taskData });
-
     return (
         <Box
             height="100vh"
@@ -57,23 +55,13 @@ function FlowchartSideMenuDatatype({
                         No data
                     </Text>
                 )}
-                {taskData.map(
-                    ({ taskDataIdentifier, datasetId, datatypeTags, datatypeId, subject, taskId, session, tags }) => (
-                        <Card mb="2" key={taskDataIdentifier}>
-                            <CardBody px="4" py="2">
-                                <PlaygroundDatasetDisplay
-                                    datasetId={datasetId}
-                                    datatypeTags={datatypeTags}
-                                    datatypeId={datatypeId}
-                                    subject={subject}
-                                    taskId={taskId}
-                                    session={session}
-                                    tags={tags}
-                                />
-                            </CardBody>
-                        </Card>
-                    )
-                )}
+                {taskData.map((taskData) => (
+                    <Card mb="2" key={taskData.taskDataIdentifier}>
+                        <CardBody px="4" py="2">
+                            <PlaygroundDatasetDisplay {...taskData} />
+                        </CardBody>
+                    </Card>
+                ))}
             </Box>
         </Box>
     );

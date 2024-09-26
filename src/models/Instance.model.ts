@@ -18,7 +18,7 @@ export interface ITaskInput {
     tags?: string[];
     task_id?: string;
     create_date?: string;
-    prov?: any;
+    prov?: unknown;
     archive?: {
         project?: string;
         desc?: string;
@@ -43,6 +43,12 @@ export interface ITaskOutput {
         project?: string;
         desc?: string;
     };
+}
+
+export enum EBrainlifeServiceName {
+    STARTSWITHVALIDATORSTR = 'brainlife/validator-',
+    BRAINLIFEAPPARCHIVE = 'brainlife/app-archive',
+    BRAINLIFEAPPARCHIVESECONDARY = 'brainlife/app-archive-secondary',
 }
 
 export enum ETaskStatus {
@@ -105,10 +111,10 @@ export interface ITaskConfig {
 }
 export interface ITask {
     commit_id?: string;
-    config?: { [key: string]: any } & ITaskConfig;
+    config?: { [key: string]: unknown } & ITaskConfig;
     create_date?: string;
-    deps?: any[];
-    deps_config?: { [key: string]: string | string[] }[];
+    deps?: unknown[];
+    deps_config?: ({ [key: string]: string | string[] } & { task?: string; subdirs?: string[]; _id?: string })[];
     desc?: string;
     gids?: number[];
     handle_date?: string;

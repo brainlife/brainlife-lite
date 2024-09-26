@@ -1,4 +1,15 @@
-import { Box, Icon, Spinner, Tooltip } from '@chakra-ui/react';
+import {
+    Box,
+    Icon,
+    Spinner,
+    Step,
+    StepIndicator,
+    Stepper,
+    StepSeparator,
+    StepTitle,
+    Text,
+    Tooltip,
+} from '@chakra-ui/react';
 import { AlertTriangle, CheckIcon, Database, HelpCircle, Hourglass, Minus, XIcon } from 'lucide-react';
 import { useMemo, useRef } from 'react';
 
@@ -11,6 +22,7 @@ export enum EDatasetStatus {
     UNKNOWN = 'unknown', // only used in the client
     WAITING = 'waiting', // only used in the client
     FAILED_BUT_STORED = 'failed_but_stored', // only used in the client, this means that the app failed to run but this data has been archived
+    FAILED_BUT_APP_SUCCEEDED = 'failed_but_app_succeeded', // only used in the client, this means that the app was successful but the data archive task itself failed
 }
 
 export const DatasetStatusToColor = {
@@ -38,6 +50,9 @@ export const DatasetStatusToColor = {
     [EDatasetStatus.WAITING]: {
         color: 'primary.400',
     },
+    [EDatasetStatus.FAILED_BUT_APP_SUCCEEDED]: {
+        color: 'error',
+    },
 };
 
 function TaskDataArchiveStatus({
@@ -62,10 +77,64 @@ function TaskDataArchiveStatus({
                         </Box>
                     </Tooltip>
                 );
+            case EDatasetStatus.FAILED_BUT_APP_SUCCEEDED:
+                return (
+                    <Tooltip
+                        label={
+                            <Box p="2">
+                                <Stepper index={1} size="small">
+                                    <Step>
+                                        <StepIndicator border="0px" background="transparent !important">
+                                            <Icon color="success">
+                                                <CheckIcon />
+                                            </Icon>
+                                        </StepIndicator>
+                                        <Box>
+                                            <StepTitle>App Run</StepTitle>
+                                        </Box>
+                                        <StepSeparator />
+                                    </Step>
+                                    <Step>
+                                        <StepIndicator border="0px">
+                                            <Icon color="error">
+                                                <XIcon />
+                                            </Icon>
+                                        </StepIndicator>
+                                        <Box>
+                                            <StepTitle>
+                                                <Text color="error">Stored in project</Text>
+                                            </StepTitle>
+                                        </Box>
+                                    </Step>
+                                </Stepper>
+                                <Text fontSize="xs" mt="2">
+                                    Although the app was successful and the data was created, it was not saved to the
+                                    project due to an error
+                                </Text>
+                            </Box>
+                        }
+                        shouldWrapChildren
+                        portalProps={{ containerRef: ref }}
+                    >
+                        <Box mr="1" display="flex" alignItems="center">
+                            <Icon color={color}>
+                                <Database />
+                            </Icon>
+                            <Box display="flex" flexDirection="column">
+                                <Icon fontSize="10" color={color}>
+                                    <CheckIcon />
+                                </Icon>
+                                <Icon fontSize="12" color={color}>
+                                    <XIcon />
+                                </Icon>
+                            </Box>
+                        </Box>
+                    </Tooltip>
+                );
             case EDatasetStatus.FAILED:
                 return (
                     <Tooltip
-                        label="This data was created but it was not saved to project data due to error."
+                        label="There was an error. This data was not successfully created"
                         shouldWrapChildren
                         portalProps={{ containerRef: ref }}
                     >
@@ -82,7 +151,41 @@ function TaskDataArchiveStatus({
             case EDatasetStatus.FAILED_BUT_STORED:
                 return (
                     <Tooltip
-                        label="The app has failed, but this data has already been saved in the project (maybe from a previous app run)"
+                        label={
+                            <Box p="2">
+                                <Stepper index={1} size="small">
+                                    <Step>
+                                        <StepIndicator border="0px" background="transparent !important">
+                                            <Icon color="error">
+                                                <XIcon />
+                                            </Icon>
+                                        </StepIndicator>
+                                        <Box>
+                                            <StepTitle>
+                                                <Text color="error">App Run</Text>
+                                            </StepTitle>
+                                        </Box>
+                                        <StepSeparator />
+                                    </Step>
+                                    <Step>
+                                        <StepIndicator border="0px">
+                                            <Icon color="success">
+                                                <CheckIcon />
+                                            </Icon>
+                                        </StepIndicator>
+                                        <Box>
+                                            <StepTitle>
+                                                <Text>Stored in project</Text>
+                                            </StepTitle>
+                                        </Box>
+                                    </Step>
+                                </Stepper>
+                                <Text fontSize="xs" mt="2">
+                                    The app has failed, but this data already exists in the project (maybe from a
+                                    previous app run)
+                                </Text>
+                            </Box>
+                        }
                         shouldWrapChildren
                         portalProps={{ containerRef: ref }}
                     >
@@ -90,9 +193,14 @@ function TaskDataArchiveStatus({
                             <Icon color={color}>
                                 <Database />
                             </Icon>
-                            <Icon fontSize="12" color={color}>
-                                <CheckIcon />
-                            </Icon>
+                            <Box display="flex" flexDirection="column">
+                                <Icon fontSize="10" color={color}>
+                                    <XIcon />
+                                </Icon>
+                                <Icon fontSize="10" color={color}>
+                                    <CheckIcon />
+                                </Icon>
+                            </Box>
                         </Box>
                     </Tooltip>
                 );

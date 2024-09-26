@@ -4,38 +4,37 @@ import { Box, Code, Text } from '@chakra-ui/react';
 import { useMemo } from 'react';
 
 function DisplayAppConfigs({
-    taskConfig = {},
-    appConfig = {},
+    newConfig = {},
+    originalConfig = {},
     showAdvanced,
 }: {
-    taskConfig: ITask['config'];
-    appConfig: IApp['config'];
+    newConfig: ITask['config'] | IApp['config'];
+    originalConfig: IApp['config'];
     showAdvanced?: boolean; // if undefined, show all
 }) {
     const displayConfigsList = useMemo(() => {
-        return Object.entries(taskConfig || {})
-            .map(([key, value]) => {
-                const appInputConfigs = Object.entries(appConfig || {}).find(([configKey]) => configKey === key);
-
+        return Object.entries(newConfig || {})
+            .map(([key, taskValue]) => {
+                const appConfigs = Object.entries(originalConfig || {}).find(([appKey]) => appKey === key);
                 return {
-                    configKey: key,
-                    value,
-                    appInputConfigs: appInputConfigs ? appInputConfigs[1] : undefined,
+                    taskKey: key,
+                    value: taskValue,
+                    appValue: appConfigs ? appConfigs[1] : undefined,
                 };
             })
-            .filter(({ configKey, value, appInputConfigs }) => {
+            .filter(({ taskKey: configKey, value, appValue }) => {
                 if (configKey[0] === '_') return false;
                 if (value && value.toString().startsWith('..')) return false;
-                if (appInputConfigs?.type === 'input') return false;
+                if (appValue?.type === 'input') return false;
                 if (showAdvanced) {
-                    if (appInputConfigs?.advanced !== true) return false;
+                    if (appValue?.advanced !== true) return false;
                 } else if (showAdvanced === false) {
-                    if (appInputConfigs?.advanced === true) return false;
+                    if (appValue?.advanced === true) return false;
                 }
                 return true;
             })
-            .sort((a, b) => (a.appInputConfigs?._order || 0) - (b.appInputConfigs?._order || 0));
-    }, [taskConfig, appConfig, showAdvanced]);
+            .sort((a, b) => (a.appValue?._order || 0) - (b.appValue?._order || 0));
+    }, [newConfig, originalConfig, showAdvanced]);
 
     return (
         <Code fontSize="xs" w="100%" p="2" maxH="130px" overflowY="auto" pb="0">
@@ -44,14 +43,14 @@ function DisplayAppConfigs({
                     No configurations
                 </Text>
             )}
-            {displayConfigsList.map(({ configKey, value, appInputConfigs }, index) => {
-                const defaultDifferentFromValue = appInputConfigs?.default !== value;
-                const defaultVal = appInputConfigs?.default?.toString() ? appInputConfigs.default.toString() : '';
+            {displayConfigsList.map(({ taskKey: configKey, value, appValue }, index) => {
+                const defaultDifferentFromValue = appValue?.default !== value;
+                const defaultVal = appValue?.default?.toString() ? appValue.default.toString() : '';
 
                 return (
                     <Box key={index} w="100%" display="flex" justifyContent="space-between">
                         <Box w="32%">{configKey}</Box>
-                        <Box w="32%">{value.toString() || <Text color="warning">empty</Text>}</Box>
+                        <Box w="32%">{(value as any).toString() || <Text color="warning">empty</Text>}</Box>
                         <Box w="32%">
                             {defaultDifferentFromValue && (
                                 <Text display="inline">

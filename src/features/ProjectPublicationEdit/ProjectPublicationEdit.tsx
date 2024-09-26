@@ -1,3 +1,4 @@
+import Breadcrumbs from '@/components/Breadcrumbs';
 import {
     Accordion,
     AccordionButton,
@@ -5,18 +6,15 @@ import {
     AccordionItem,
     AccordionPanel,
     Box,
-    Breadcrumb,
-    BreadcrumbItem,
-    BreadcrumbLink,
     Heading,
     Skeleton,
     Text,
 } from '@chakra-ui/react';
-import { Link, useParams } from 'react-router-dom';
-import useGetProjectById from '@hooks/useGetProjectById';
-import useGetPublicationById from '@hooks/useGetPublicationById';
 import ProjectPublicationEditDetails from '@features/ProjectPublicationEdit/components/ProjectPublicationEditDetails';
 import ProjectPublicationEditReleases from '@features/ProjectPublicationEdit/components/ProjectPublicationEditReleases';
+import useGetProjectById from '@hooks/useGetProjectById';
+import useGetPublicationById from '@hooks/useGetPublicationById';
+import { useParams } from 'react-router-dom';
 
 function ProjectPublicationEdit() {
     const { publicationId, projectId } = useParams<{ projectId: string; publicationId: string }>();
@@ -38,30 +36,15 @@ function ProjectPublicationEdit() {
 
     return (
         <Box mb="10rem">
-            <Breadcrumb my="4">
-                <BreadcrumbItem>
-                    <BreadcrumbLink color="primary" as={Link} to="/projects">
-                        Projects
-                    </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbItem>
-                    <BreadcrumbLink color="primary" as={Link} to={`/projects/${projectId}/publications`}>
-                        <Text color="primary">{data?.name}</Text>
-                    </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbItem>
-                    <BreadcrumbLink
-                        color="primary"
-                        as={Link}
-                        to={`/projects/${projectId}/publications/${publication?._id}`}
-                    >
-                        <Text color="primary">{publication?.name}</Text>
-                    </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbItem>
-                    <Text color="secondary">Edit</Text>
-                </BreadcrumbItem>
-            </Breadcrumb>
+            <Breadcrumbs
+                mb="4"
+                breadcrumbItems={[
+                    { name: 'Projects', path: '/projects' },
+                    { name: data?.name, path: `/projects/${projectId}/publications` },
+                    { name: publication?.name, path: `/projects/${projectId}/publications/${publication?._id}` },
+                    { name: 'Edit' },
+                ]}
+            />
             <Box>
                 <Heading color="primary" size="md" mb="4">
                     Edit Publication

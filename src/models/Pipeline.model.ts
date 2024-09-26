@@ -57,12 +57,6 @@ export interface IProjectPipeline {
 export interface IProjectPipelineRule {
     active?: boolean;
     app?: string | IApp;
-    acrhive?: {
-        [key: string]: {
-            do?: boolean;
-            desc?: string;
-        };
-    };
     branch?: string;
     config?: { [key: string]: any } & ITaskConfig;
     create_date?: string;

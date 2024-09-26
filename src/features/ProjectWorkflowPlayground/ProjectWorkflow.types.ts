@@ -18,6 +18,7 @@ export interface ITaskData {
     desc?: string;
     datatype?: IDataType;
     dtvTaskId?: string;
+    dtaTaskId?: string;
     secondaryTaskId?: string;
     taskId?: string;
 }

@@ -27,7 +27,7 @@ import { useEffect, useState } from 'react';
 import { Node } from 'reactflow';
 import TaskStatus from '../../../components/TaskStatus';
 import useTasksWebsocket from '../hooks/useTasksWebsocket';
-import { useGetTasksForAppIdentifier } from '../store/Playground.store';
+import { useGetPrimaryTasksForAppIdentifier } from '../store/Playground.store';
 import DisplayAppConfigs from './DisplayAppConfigs';
 import DisplayAppInputsOutputs from './DisplayAppInputsOutputs';
 import './FlowchartSideMenuApp.styles.css';
@@ -38,7 +38,7 @@ import SelectTask from './SelectTask';
 function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<INodeAppData>; onClose: () => void }) {
     const { data: app, isLoading, isError } = useGetAppById(selectedNode.data.appId);
     const [tabIndex, setTabIndex] = useState(0);
-    const tasks = useGetTasksForAppIdentifier(selectedNode.data.appRuleIdentifier);
+    const tasks = useGetPrimaryTasksForAppIdentifier(selectedNode.data.appRuleIdentifier);
 
     const [selectedTaskIndex, setSelectedTaskIndex] = useState(0);
 
@@ -117,8 +117,8 @@ function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<IN
                                 <AccordionPanel p="0" px="2" bgColor="gray.100">
                                     <DisplayAppConfigs
                                         showAdvanced={false}
-                                        taskConfig={selectedNode?.data.appConfig}
-                                        appConfig={app?.config}
+                                        newConfig={selectedNode?.data.appConfig}
+                                        originalConfig={app?.config}
                                     />
                                 </AccordionPanel>
                             </AccordionItem>
@@ -132,8 +132,8 @@ function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<IN
                                 <AccordionPanel p="0" px="2" bgColor="gray.100">
                                     <DisplayAppConfigs
                                         showAdvanced={true}
-                                        taskConfig={selectedNode.data.appConfig}
-                                        appConfig={app?.config}
+                                        newConfig={selectedNode.data.appConfig}
+                                        originalConfig={app?.config}
                                     />
                                 </AccordionPanel>
                             </AccordionItem>

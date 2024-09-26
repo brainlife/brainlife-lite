@@ -13,6 +13,7 @@ import {
     useCreateGraphFromState,
     useFocusNode,
     useGetInstancesTasksObj,
+    useGetPlayground,
     useGetTaskData,
 } from '../store/Playground.store';
 import { getCompatibleTaskDataForAppInput, getStoreTaskById, getTaskOutput } from '../store/Playground.store.helpers';
@@ -84,6 +85,7 @@ function AddAppModalConfigureAppForm({
     onClose: () => void;
 }) {
     const focusNode = useFocusNode();
+    const playground = useGetPlayground();
     const { projectId } = useParams<{ projectId: string }>();
     const addOrUpdateStoreTask = useAddOrUpdateStoreTask();
     const createGraphFromState = useCreateGraphFromState();
@@ -96,7 +98,7 @@ function AddAppModalConfigureAppForm({
     const [initialOutputsConfig] = useState<IAddAppModalConfigureOutput>({
         notes: '',
         archive: false,
-        archiveDesc: '',
+        archiveDesc: `${playground?.name} - (Playground ID: ${playground?._id})`,
         tags: [],
     });
     const { mutate, isPending } = useCreateTask();

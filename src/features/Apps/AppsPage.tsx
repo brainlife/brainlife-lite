@@ -9,7 +9,7 @@ function AppsPage() {
         <Box display="flex">
             <Sidebar />
             <Box pt="4" margin={AppRoutesStyles.margin} w="100%">
-                <Breadcrumbs mb="2" breadcrumbItems={[{ name: 'Apps', isActive: true }]} />
+                <Breadcrumbs mb="2" breadcrumbItems={[{ name: 'Apps' }]} />
                 <Heading size="md" color="primary">
                     Apps Page
                 </Heading>

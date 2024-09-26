@@ -1,7 +1,8 @@
-import { Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, Text } from '@chakra-ui/react';
+import Breadcrumbs from '@/components/Breadcrumbs';
+import { Box } from '@chakra-ui/react';
 import useGetProjectById from '@hooks/useGetProjectById';
 import { useMemo } from 'react';
-import { Link, matchPath, Outlet, useLocation, useParams } from 'react-router-dom';
+import { matchPath, Outlet, useLocation, useParams } from 'react-router-dom';
 
 function ProjectWorkflowData() {
     const { projectId } = useParams<{ projectId: string }>();
@@ -16,27 +17,14 @@ function ProjectWorkflowData() {
 
     return (
         <Box>
-            <Breadcrumb mb="4">
-                <BreadcrumbItem>
-                    <BreadcrumbLink color="primary" as={Link} to="/projects">
-                        Projects
-                    </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbItem>
-                    <BreadcrumbLink color="primary" as={Link} to={`/projects/${projectId}/workflow`}>
-                        {data?.name}
-                    </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbItem>
-                    <BreadcrumbLink color="primary" as={Link} to={`/projects/${projectId}`}>
-                        Workflow
-                    </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbItem>
-                    <Text color="secondary">{currentIndex === 0 ? 'Data Objects' : 'Subject Data'}</Text>
-                </BreadcrumbItem>
-            </Breadcrumb>
-
+            <Breadcrumbs
+                breadcrumbItems={[
+                    { name: 'Projects', path: '/projects' },
+                    { name: data?.name, path: `/projects/${projectId}/workflow` },
+                    { name: 'Workflow', path: `/projects/${projectId}` },
+                    { name: currentIndex === 0 ? 'Data Objects' : 'Subject Data' },
+                ]}
+            />
             <Outlet />
         </Box>
     );

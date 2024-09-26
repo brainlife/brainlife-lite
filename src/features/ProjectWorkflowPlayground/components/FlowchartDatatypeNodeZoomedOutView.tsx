@@ -14,7 +14,14 @@ const HEIGHT = getHeight(FlowchartNodeType.DatatypeNode);
 function FlowchartDatatypeNodeZoomedOutView({ data, id }: NodeProps<INodeDatatypeData>) {
     const { data: datatype } = useGetDataTypeById(data?.datatypeId);
     const taskData = useGetTaskDataByDataTypeIdentifier(data.datatypeIdentifier);
-    const mappedTasks = useGetStoreTasksByTaskIds(taskData.map((t) => t.taskId || ''));
+    const mappedTasks = useGetStoreTasksByTaskIds(
+        taskData.map((t) => {
+            if (t.dtaTaskId) return t.dtaTaskId;
+            if (t.dtvTaskId) return t.dtvTaskId;
+            if (t.taskId) return t.taskId;
+            return '';
+        })
+    );
 
     const runProgress = useMemo(() => {
         return buildStatusSegements(mappedTasks.map((task) => task?.status).filter((x) => !!x));
@@ -27,7 +34,7 @@ function FlowchartDatatypeNodeZoomedOutView({ data, id }: NodeProps<INodeDatatyp
                 maxW="450px"
                 textAlign="center"
                 whiteSpace="nowrap"
-                marginBottom="10px"
+                marginBottom="25px"
                 position="absolute"
                 left={-175}
                 bottom="100"
@@ -53,11 +60,13 @@ function FlowchartDatatypeNodeZoomedOutView({ data, id }: NodeProps<INodeDatatyp
                 width={WIDTH}
                 className="zoomed-out-datatype-node-container"
                 height={HEIGHT}
-                bgColor="gray.400"
+                bgColor="gray.300"
                 borderRadius="50%"
                 color="white"
             >
-                <DonutChart height="150px" fontSize="30px" width="150px" segments={runProgress} />
+                <div style={{ marginTop: '2px', marginLeft: '1px' }}>
+                    <DonutChart height="145px" fontSize="30px" width="145px" segments={runProgress} />
+                </div>
             </Box>
 
             <Handle style={{ zIndex: 999 }} type="source" id={`${id}:output`} position={Position.Right} />

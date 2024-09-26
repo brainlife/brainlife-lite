@@ -60,6 +60,7 @@ export interface IDatatypeDisplay {
     descNoOfLines?: number;
     validator?: boolean;
     descShowMoreProps?: LinkProps;
+    datatypesPass?: string;
 }
 
 function Datatype({
@@ -77,6 +78,7 @@ function Datatype({
     descTextProps = {},
     validator = false,
     descShowMoreProps = {},
+    datatypesPass = '',
 }: IDatatypeDisplay) {
     const computedColor = useMemo(() => {
         if (!name) return '#000000';
@@ -87,37 +89,43 @@ function Datatype({
         return formatDatatypeToShortName(name);
     }, [name]);
 
-    const { fontSize, badgeSize } = useMemo(() => {
+    const { fontSize, badgeSize, margin } = useMemo(() => {
         switch (size) {
             case 'xxs':
                 return {
                     fontSize: '8px',
                     badgeSize: '6px',
+                    margin: '1px,',
                 };
             case 'xs':
                 return {
                     fontSize: 'xs',
-                    badgeSize: 'x-small',
+                    badgeSize: '8px',
+                    margin: '1px',
                 };
             case 'sm':
                 return {
                     fontSize: 'sm',
-                    badgeSize: 'smaller',
+                    badgeSize: '10px',
+                    margin: '1px',
                 };
             case 'md':
                 return {
                     fontsize: 'md',
-                    badgeSize: 'small',
+                    badgeSize: '12px',
+                    margin: '1px',
                 };
             case 'lg':
                 return {
                     fontSize: 'lg',
-                    badgeSize: 'medium',
+                    badgeSize: '14px',
+                    margin: '4px',
                 };
             case 'xl':
                 return {
-                    fontSize: '2.5rem',
-                    badgeSize: '2rem',
+                    fontSize: '2rem',
+                    badgeSize: '26px',
+                    margin: '4px',
                 };
             default:
                 return {
@@ -159,12 +167,26 @@ function Datatype({
                             )}
                             {useShortName ? shortname : name}
                         </Text>
+                        {datatypesPass && (
+                            <Badge
+                                variant="solid"
+                                m="1px"
+                                fontSize={badgeSize}
+                                colorScheme="primary"
+                                px="4px"
+                                whiteSpace="break-spaces"
+                                overflowWrap="anywhere"
+                                {...datatypeTagProps}
+                            >
+                                +All {datatypesPass} tags
+                            </Badge>
+                        )}
                         {datatypeTags.map((tag) => {
                             if (typeof tag === 'string') {
                                 return (
                                     <Badge
                                         variant="solid"
-                                        m="1px"
+                                        m={margin}
                                         fontSize={badgeSize}
                                         colorScheme="primary"
                                         key={tag}
@@ -180,7 +202,7 @@ function Datatype({
                                 return (
                                     <Badge
                                         variant="solid"
-                                        m="1px"
+                                        m={margin}
                                         fontSize={badgeSize}
                                         colorScheme="primary"
                                         key={tag._id}
