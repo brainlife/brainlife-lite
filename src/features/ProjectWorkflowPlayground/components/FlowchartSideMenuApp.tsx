@@ -117,7 +117,7 @@ function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<IN
                                 <AccordionPanel p="0" px="2" bgColor="gray.100">
                                     <DisplayAppConfigs
                                         showAdvanced={false}
-                                        newConfig={selectedNode?.data.appConfig}
+                                        newConfig={selectedNode?.data.config}
                                         originalConfig={app?.config}
                                     />
                                 </AccordionPanel>
@@ -132,7 +132,7 @@ function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<IN
                                 <AccordionPanel p="0" px="2" bgColor="gray.100">
                                     <DisplayAppConfigs
                                         showAdvanced={true}
-                                        newConfig={selectedNode.data.appConfig}
+                                        newConfig={selectedNode.data.config}
                                         originalConfig={app?.config}
                                     />
                                 </AccordionPanel>

@@ -20,8 +20,8 @@ function ProjectWorkflowData() {
             <Breadcrumbs
                 breadcrumbItems={[
                     { name: 'Projects', path: '/projects' },
-                    { name: data?.name, path: `/projects/${projectId}/workflow` },
-                    { name: 'Workflow', path: `/projects/${projectId}` },
+                    { name: data?.name, path: `/projects/${projectId}` },
+                    { name: 'Workflow', path: `/projects/${projectId}/workflow` },
                     { name: currentIndex === 0 ? 'Data Objects' : 'Subject Data' },
                 ]}
             />

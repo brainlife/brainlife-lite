@@ -4,6 +4,7 @@ import {
     constructPipelineNodes,
     constructPlaygroundNodes,
     createAppRuleIdentifier,
+    createDatatypeIdentifier,
 } from '@/features/ProjectWorkflowPipeline/components/PipelineFlowchart.helpers';
 import { IInstanceAndTasks } from '@/features/ProjectWorkflowPipeline/hooks/useGetInstancesAndTasksFromGroupId';
 import { IApp, IAppConfig, IDataType } from '@/models/App.model';
@@ -33,11 +34,12 @@ import {
     getTaskDataFromInstanceTaskObj,
     isSecondaryTask,
 } from './Playground.store.helpers';
+import { datatypeTagsMatch } from '../ProjectWorkflow.helpers';
 
 export interface IPlaygroundStore {
     instancesTasksObj: IInstanceAndTasks[];
     rules: (IProjectPipelineRule & { appRuleIdentifier: string })[];
-    projectDatasets: IDataset[];
+    projectDatasets: (IDataset & { datatypeIdentifier: string })[];
     flowchartNodes: Node<INodeData>[];
     flowchartEdges: Edge[];
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -92,6 +94,7 @@ export const usePlaygroundStore = create<IPlaygroundStore & IPlaygroundStoreActi
                 flowchartNodes: [],
                 flowchartEdges: [],
                 datatypes: new Map<string, IDataType>(),
+                playground: undefined,
             });
         },
         setPlayground(playground) {
@@ -153,7 +156,10 @@ export const usePlaygroundStore = create<IPlaygroundStore & IPlaygroundStoreActi
         setProjectDatasets: (datasets) => {
             set((state) => ({
                 ...state,
-                projectDatasets: datasets,
+                projectDatasets: datasets.map((d) => ({
+                    ...d,
+                    datatypeIdentifier: createDatatypeIdentifier(d.datatype?._id as string, d.datatype_tags || []),
+                })),
             }));
         },
         setRules: (rules) => {
@@ -411,4 +417,13 @@ export const useGetTaskDataByDataTypeIdentifier = (datatypeIdentifier: string) =
     return useMemo(() => {
         return taskData.filter((t) => t.datatypeIdentifier === datatypeIdentifier);
     }, [taskData, datatypeIdentifier]);
+};
+export const useGetStoreDatasetsByDataTypeIdentifier = (datatypeId: string, datatypeTags: string[]) => {
+    const datasets = usePlaygroundStore((state) => state.projectDatasets);
+
+    return useMemo(() => {
+        return datasets.filter(
+            (d) => d.datatype?._id === datatypeId && datatypeTagsMatch(datatypeTags, d.datatype_tags || [])
+        );
+    }, [datasets, datatypeId, datatypeTags]);
 };

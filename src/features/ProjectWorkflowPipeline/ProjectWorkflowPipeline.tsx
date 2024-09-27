@@ -33,7 +33,7 @@ function ProjectWorkflowPipeline() {
     const setRules = useSetRules();
     const setDatatypes = useSetDatatypes();
     useEffect(() => {
-        if (!instancesTasks || !rules || !datatypes) return;
+        if (!instancesTasks || !rules?.rules || !datatypes) return;
         setTaskInstanceObjs([...instancesTasks]);
         setDatatypes(datatypes);
         setRules(rules.rules);
@@ -43,6 +43,7 @@ function ProjectWorkflowPipeline() {
     const clearStore = useClearStore();
     useEffect(() => {
         return () => {
+            console.log('clear');
             clearStore();
         };
     }, [clearStore]);

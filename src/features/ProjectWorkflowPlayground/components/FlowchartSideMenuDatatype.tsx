@@ -3,7 +3,11 @@ import { INodeDatatypeData } from '@/components/Flowchart/Flowchart.types';
 import { CloseIcon } from '@chakra-ui/icons';
 import { Box, Card, CardBody, IconButton, Text } from '@chakra-ui/react';
 import { Node } from 'reactflow';
-import { useGetStoreDatatype, useGetTaskDataByDataTypeIdentifier } from '../store/Playground.store';
+import {
+    useGetStoreDatasetsByDataTypeIdentifier,
+    useGetStoreDatatype,
+    useGetTaskDataByDataTypeIdentifier,
+} from '../store/Playground.store';
 import PlaygroundDatasetDisplay from './PlaygroundDatasetDisplay';
 
 function FlowchartSideMenuDatatype({
@@ -15,6 +19,13 @@ function FlowchartSideMenuDatatype({
 }) {
     const datatype = useGetStoreDatatype(selectedNode.data.datatypeId);
     const taskData = useGetTaskDataByDataTypeIdentifier(selectedNode.data.datatypeIdentifier);
+
+    const datasets = useGetStoreDatasetsByDataTypeIdentifier(
+        selectedNode.data.datatypeId,
+        selectedNode.data.datatypeTags || []
+    );
+
+    console.log({ datasets });
 
     return (
         <Box

@@ -24,13 +24,35 @@ export const getInstanceAndTasksByIdHelper = async (instanceId: string) => {
     });
     return {
         instance: instanceRes.data.instances[0],
-        tasks: tasksRes.data.tasks.map((t) => ({
-            ...t,
-            appRuleIdentifier: createAppRuleIdentifier(t.config?._app as string, t.config),
-        })),
+        tasks: tasksRes.data.tasks.map((task) => {
+            return {
+                ...task,
+                appRuleIdentifier: createAppRuleIdentifier(task.config?._app as string, task.config),
+                config: task.config,
+            };
+        }),
     };
 };
 
+// /**
+//  * Temporary fix: freesurfer adds two datatype tags https://github.com/brainlife/app-freesurfer/blob/7.3.2/freesurfer.sh#L84-L89
+//  * however the task output itself does not reflect this. We have to update in the frontend
+//  * TODO: fix this in the BE so that the output reflects the updated thalamic_nuclei and hippocampal tags
+//  */
+// const taskConfig = task.config;
+// if (task.config?._app === '5fe1056057aacd480f2f8e48' || task.config?._app === '62fa925519b13f0a0edd5c7c') {
+//     // the two freesurfer apps
+//     const updatedConfig = { ...task.config };
+//     updatedConfig._outputs?.forEach((output) => {
+//         console.log(output.datatype_tags);
+//         if (updatedConfig.thalamicnuclei) {
+//             output.datatype_tags = [...(output.datatype_tags || []), 'thalamic_nuclei'];
+//         }
+//         if (updatedConfig.hippocampal) {
+//             output.datatype_tags = [...(output.datatype_tags || []), 'hippocampal'];
+//         }
+//     });
+// }
 function useGetInstanceAndTasksFromId(instanceId?: string) {
     return useQuery<Promise<IInstanceAndTasks>, AxiosError, IInstanceAndTasks, [string, string, string | undefined]>({
         queryKey: ['instance', 'tasks', instanceId],
