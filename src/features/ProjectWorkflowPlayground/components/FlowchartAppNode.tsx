@@ -1,175 +1,103 @@
-import Datatype from '@/components/Datatype';
+import DonutChart, { buildStatusSegements } from '@/components/DonutChart';
 import { getHeight, getWidth } from '@/components/Flowchart/Flowchart.helpers';
-import {
-    DATATYPE_NODE_PADDING,
-    DATATYPE_NODE_WIDTH,
-    FlowchartNodeType,
-    INodeAppData,
-    ZOOM_THRESHOLD,
-} from '@/components/Flowchart/Flowchart.types';
+import { ENodeType, INodeAppData } from '@/components/Flowchart/Flowchart.types';
 import useGetAppById from '@/hooks/useGetAppById';
-import { Box, Heading, Skeleton, Text } from '@chakra-ui/react';
-import { useEffect } from 'react';
-import { Handle, NodeProps, Position, useStore, useUpdateNodeInternals } from 'reactflow';
-import { useGetRuleByIdentifier } from '../store/Playground.store';
-import FlowchartAppNodeZoomedOutView from './FlowChartAppNodeZoomedOutView';
-import './FlowchartNode.styles.css';
+import { WarningIcon } from '@chakra-ui/icons';
+import { Box, Heading, Icon, SkeletonCircle } from '@chakra-ui/react';
+import { useEffect, useMemo } from 'react';
+import { Handle, NodeProps, Position, useUpdateNodeInternals } from 'reactflow';
+import { useGetPrimaryTasksForAppIdentifier } from '../store/Playground.store';
 
-const WIDTH = getWidth(FlowchartNodeType.AppNode);
-const HEIGHT = getHeight(FlowchartNodeType.AppNode);
+const WIDTH = getWidth(ENodeType.APP);
+const HEIGHT = getHeight(ENodeType.APP);
 
 function FlowchartAppNode(props: NodeProps<INodeAppData>) {
     const { id, data } = props;
     const { data: app, isLoading, isError } = useGetAppById(data.appId);
-    const rule = useGetRuleByIdentifier(data.appRuleIdentifier);
     const updateNodeInternals = useUpdateNodeInternals();
-    const showZoomedOutView = useStore((s) => s.transform[2] < ZOOM_THRESHOLD);
 
     useEffect(() => {
         updateNodeInternals(id);
     }, [id, updateNodeInternals, app]);
 
-    if (isLoading || data === undefined) {
+    const tasks = useGetPrimaryTasksForAppIdentifier(data.appRuleIdentifier);
+
+    useEffect(() => {
+        updateNodeInternals(id);
+    }, [id, updateNodeInternals]);
+
+    const runProgress = useMemo(() => {
+        return buildStatusSegements(tasks.map((task) => task.status).filter((x) => !!x));
+    }, [tasks]);
+
+    if (isError) {
         return (
-            <Skeleton width={`${WIDTH}px`} height={`${HEIGHT}px`} className="app-node-container">
-                <Text>Loading</Text>
-            </Skeleton>
+            <>
+                <Box
+                    display="flex"
+                    alignItems="center"
+                    justifyContent="center"
+                    width={WIDTH}
+                    className="zoomed-out-app-node-container"
+                    height={HEIGHT}
+                    borderRadius="50%"
+                    bgColor="error"
+                    color="white"
+                >
+                    <Box position="absolute">
+                        <Icon fontSize="5rem">
+                            <WarningIcon />
+                        </Icon>
+                    </Box>
+                </Box>
+            </>
         );
     }
 
-    if (data === null || isError) {
+    if (isLoading) {
         return (
-            <Box width={`${WIDTH}px`} height={`${HEIGHT}px`} className="app-node-container">
-                <Text>App not found</Text>
-            </Box>
+            <>
+                <Handle style={{ zIndex: 999 }} type="target" id={`${id}:input`} position={Position.Left} />
+                <SkeletonCircle width={WIDTH} height={HEIGHT} />
+                <Handle style={{ zIndex: 999 }} type="source" id={`${id}:output`} position={Position.Right} />
+            </>
         );
-    }
-    if (showZoomedOutView) {
-        return <FlowchartAppNodeZoomedOutView app={app} node={props} />;
     }
 
     return (
         <>
-            <Box zIndex={1} width={`${WIDTH}px`} height={`${HEIGHT}px`} className="app-node-container">
-                <Box
-                    paddingX={`${DATATYPE_NODE_PADDING / 2}px`}
-                    height={`${(HEIGHT / 16) * 2}px`}
-                    display="flex"
-                    alignItems="center"
-                >
-                    <Heading marginRight="auto" noOfLines={2} fontSize="12px">
-                        {app?.name || ''}
-                    </Heading>
-                </Box>
-                <Box
-                    display="flex"
-                    alignItems="center"
-                    justifyContent="space-between"
-                    height={`${(HEIGHT / 16) * 2}px`}
-                >
-                    <Box width="50%">
-                        <Text fontWeight="bold" paddingLeft={`${DATATYPE_NODE_PADDING / 2}px`} fontSize="8px">
-                            Inputs ({app?.inputs.length || 0})
-                        </Text>
-                    </Box>
-                    <Box width={`${DATATYPE_NODE_PADDING * 2 + DATATYPE_NODE_PADDING / 2}px`}></Box>
-                    <Box width="50%">
-                        <Text fontWeight="bold" paddingLeft={`${DATATYPE_NODE_PADDING / 2}px`} fontSize="8px">
-                            Outputs ({app?.outputs.length || 0})
-                        </Text>
-                    </Box>
-                </Box>
-                <Box display="flex" height={`${(HEIGHT / 16) * 9}px`}>
-                    <Box width={`${DATATYPE_NODE_WIDTH}px`}>
-                        <Box
-                            bgColor="currBgColor"
-                            h="100%"
-                            borderTopRightRadius="md"
-                            borderBottomRightRadius="md"
-                            paddingX={`${DATATYPE_NODE_PADDING / 2}px`}
-                        >
-                            <Box overflowY="auto" maxH="calc(100% - 2px)" className="nowheel" py="1">
-                                {(app?.inputs || []).map((input, index) => {
-                                    if (!input || !input.datatype || typeof input.datatype === 'string') return <></>;
-                                    const datatype = input.datatype;
-
-                                    return (
-                                        <Datatype
-                                            key={index}
-                                            noOfLines={10}
-                                            name={datatype?.name || ''}
-                                            optional={input.optional || false}
-                                            datatypeTags={[]}
-                                            supportsJupyterNotebook={datatype?.groupAnalysis || false}
-                                            size="xxs"
-                                            textProps={{
-                                                lineHeight: '10px',
-                                            }}
-                                        />
-                                    );
-                                })}
-                            </Box>
-                        </Box>
-                        <Handle style={{ zIndex: 999 }} type="target" id={`${id}:input`} position={Position.Left} />
-                    </Box>
-                    <Box width={`${DATATYPE_NODE_PADDING * 2 + DATATYPE_NODE_PADDING / 2}px`}></Box>
-                    <Box width={`${DATATYPE_NODE_WIDTH}px`}>
-                        <Box
-                            bgColor="currBgColor"
-                            h="100%"
-                            borderTopLeftRadius="md"
-                            borderBottomLeftRadius="md"
-                            paddingX={`${DATATYPE_NODE_PADDING / 2}px`}
-                        >
-                            {/* for some reason the content is blurry if overflowY is set as the parent node, so i need to set it as a child node instead */}
-                            <Box overflowY="auto" maxH="calc(100% - 2px)" className="nowheel" py="1">
-                                {(app?.outputs || []).map((output, index) => {
-                                    if (!output || !output.datatype || typeof output.datatype === 'string')
-                                        return <></>;
-                                    const datatype = output.datatype;
-
-                                    return (
-                                        <Datatype
-                                            key={index}
-                                            noOfLines={10}
-                                            name={datatype?.name || ''}
-                                            datatypeTags={[]}
-                                            supportsJupyterNotebook={datatype?.groupAnalysis || false}
-                                            size="xxs"
-                                            textProps={{
-                                                lineHeight: '10px',
-                                            }}
-                                        />
-                                    );
-                                })}
-                            </Box>
-                        </Box>
-                        <Handle style={{ zIndex: 999 }} type="source" id={`${id}:output`} position={Position.Right} />
-                    </Box>
-                </Box>
-                <Box height={`${(HEIGHT / 16) * 3}px`} display="flex" flexDirection="column">
-                    <Box h="30%"></Box>
-                    <Box h="70%">
-                        {/* <TaskStatus
-                            task={task}
-                            size="xs"
-                            showDetails={false}
-                            boxProps={{
-                                h: '100%',
-                                px: '2',
-                                borderTopRadius: 0,
-                            }}
-                            textProps={{
-                                overflow: 'hidden',
-                                whiteSpace: 'nowrap',
-                                maxH: `20px`,
-                                maxW: `${WIDTH - 30}px`,
-                                textOverflow: 'ellipsis',
-                            }}
-                        /> */}
-                    </Box>
-                </Box>
+            <Box
+                width="450px"
+                maxW="450px"
+                whiteSpace="wrap"
+                marginBottom="10px"
+                color="primary"
+                position="absolute"
+                left={-125}
+                bottom="220"
+                display="flex"
+                justifyContent="center"
+                flexDirection="column"
+                textAlign="center"
+                alignItems="center"
+            >
+                <Heading fontSize="3rem">{app?.name || ''}</Heading>
             </Box>
+            <Handle style={{ zIndex: 999 }} type="target" id={`${id}:input`} position={Position.Left} />
+            <Box
+                display="flex"
+                alignItems="center"
+                justifyContent="center"
+                width={WIDTH}
+                className="zoomed-out-app-node-container"
+                height={HEIGHT}
+                borderRadius="50%"
+                bgColor="blue.700"
+                color="white"
+            >
+                <DonutChart height="250px" fontSize="50px" width="250px" segments={runProgress} />
+            </Box>
+            <Handle style={{ zIndex: 999 }} type="source" id={`${id}:output`} position={Position.Right} />
         </>
     );
 }

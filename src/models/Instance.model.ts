@@ -67,7 +67,7 @@ export enum ETaskStatus {
     UNKNOWN = 'unknown', // created and only used in the client
 }
 
-export interface ITaskConfig {
+export type ITaskConfig = { [key: string]: unknown } & {
     datasets?: {
         id?: string;
         outdir?: string;
@@ -108,10 +108,11 @@ export interface ITaskConfig {
         _id?: string;
     };
     validator_task?: ITask; // is this deprecated? Not sure if this is still used
-}
+};
+
 export interface ITask {
     commit_id?: string;
-    config?: { [key: string]: unknown } & ITaskConfig;
+    config?: ITaskConfig;
     create_date?: string;
     deps?: unknown[];
     deps_config?: ({ [key: string]: string | string[] } & { task?: string; subdirs?: string[]; _id?: string })[];

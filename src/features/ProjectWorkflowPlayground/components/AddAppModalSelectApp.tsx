@@ -1,4 +1,4 @@
-import { FlowchartNodeType, INodeDatatypeData } from '@/components/Flowchart/Flowchart.types';
+import { ENodeType, INodeDatatypeData } from '@/components/Flowchart/Flowchart.types';
 import AppsTable from '@/features/Apps/components/AppsTable';
 import useGetAppByIdAsync from '@/hooks/useGetAppByIdAsync';
 import useGetApps from '@/hooks/useGetApps';
@@ -46,7 +46,7 @@ function AddAppModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void
 
     const projectHasData = dataset?.datasets && dataset?.datasets.length > 0;
     const pipelineHasData = useMemo(() => {
-        return nodes.some((node) => node.type === FlowchartNodeType.DatatypeNode);
+        return nodes.some((node) => node.data.nodeType === ENodeType.DATATYPE);
     }, [nodes]);
 
     const { validApps, invalidApps } = useMemo(() => {
@@ -57,7 +57,7 @@ function AddAppModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void
 
         const dataMap = new Map<string, string[]>();
         nodes
-            .filter((n) => n.type === FlowchartNodeType.DatatypeNode)
+            .filter((n) => n.data.nodeType === ENodeType.DATATYPE)
             .forEach((node) => {
                 const nodeData = node.data as INodeDatatypeData;
                 dataMap.set(nodeData.datatypeId, nodeData.datatypeTags);

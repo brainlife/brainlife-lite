@@ -1,16 +1,22 @@
-import { IApp, IAppConfig, IDataType } from '@/models/App.model';
-import { IDataset } from '@/models/Dataset.model';
-import { EBrainlifeServiceName, ETaskStatus, ITask, ITaskInput, ITaskOutput } from '@/models/Instance.model';
-import { datatypeTagsMatch } from '../ProjectWorkflow.helpers';
-import { ITaskData } from '../ProjectWorkflow.types';
+import { IFlowchartTask } from '@/components/Flowchart/Flowchart.types';
 import {
     createAppRuleIdentifier,
     createDatatypeIdentifier,
     createTaskDataUniqueIdentifier,
 } from '@/features/ProjectWorkflowPipeline/components/PipelineFlowchart.helpers';
-import { IProjectPipelineRule } from '@/models/Pipeline.model';
-import { IFlowchartTask } from '@/components/Flowchart/Flowchart.types';
 import { IInstanceAndTasks } from '@/features/ProjectWorkflowPipeline/hooks/useGetInstancesAndTasksFromGroupId';
+import { IApp, IDataType } from '@/models/App.model';
+import { IDataset } from '@/models/Dataset.model';
+import {
+    EBrainlifeServiceName,
+    ETaskStatus,
+    ITask,
+    ITaskConfig,
+    ITaskInput,
+    ITaskOutput,
+} from '@/models/Instance.model';
+import { datatypeTagsMatch } from '../ProjectWorkflow.helpers';
+import { ITaskData } from '../ProjectWorkflow.types';
 
 // Create a core singular truth describing all the TaskData objects that exist within the context of this playground.
 // We assign identifiers to them as brainlife itself doesn't have a clear definition of TaskData
@@ -185,56 +191,37 @@ export const isSecondaryTask = (taskServiceName: string) => {
 
 // if we have rules, then we create nodes based on those rules and rule configs and any apps that dont fit under those rules
 // if we don't have rules, then we just create nodes based on unnique tasks.
-export const createGraphAppOrRuleNodes = (
-    rules: (IProjectPipelineRule & { appRuleIdentifier: string })[],
+export const createPlaygroundAppNodes = (
     instancesTasks: IInstanceAndTasks[]
 ): {
-    ruleId: string | undefined;
     appId: string;
-    appConfig: IAppConfig;
-    appInputs: IApp['inputs'];
-    appOutputs: IApp['outputs'];
+    taskConfig: ITaskConfig;
+    taskInputs: ITaskInput[];
+    taskOutputs: ITaskOutput[];
 }[] => {
-    if (rules.length > 0) {
-        const uniqueAppNodes = rules
-            .filter((r) => !r.removed)
-            .map(({ _id, app, config }) => {
-                if (typeof app === 'string') throw new Error('app must be an object');
-                return {
-                    ruleId: _id,
-                    appId: app?._id as string,
-                    appConfig: config as IAppConfig,
-                    appInputs: app?.inputs || [],
-                    appOutputs: app?.outputs || [],
-                };
-            });
-        return uniqueAppNodes;
-    } else {
-        const taskConfigMap = new Map<string, IFlowchartTask>();
-        const validTasks = instancesTasks
-            .reduce((acc, { tasks }) => [...acc, ...tasks], [] as IFlowchartTask[])
-            .filter(
-                (t) =>
-                    t.status !== ETaskStatus.REMOVED &&
-                    t.status !== ETaskStatus.REMOVE_REQUESTED &&
-                    !t.follow_task_id &&
-                    !t.service?.startsWith('brainlife/validator-') &&
-                    t.service !== 'brainlife/app-archive-secondary'
-            );
-        validTasks.forEach((task) => {
-            if (!task?.config?._app) return;
-            const appId = typeof task.config._app === 'string' ? task.config._app : task.config._app._id;
-            const appRuleIdentifier = createAppRuleIdentifier(appId, task.config);
-            taskConfigMap.set(appRuleIdentifier, task);
-        });
-        return Array.from(taskConfigMap).map(([, task]) => {
-            return {
-                ruleId: undefined,
-                appId: task.config?._app as string,
-                appConfig: task.config as IAppConfig,
-                appInputs: (task.config?._inputs || []) as IApp['inputs'],
-                appOutputs: (task.config?._outputs || []) as IApp['outputs'],
-            };
-        });
-    }
+    const taskConfigMap = new Map<string, IFlowchartTask>();
+    const validTasks = instancesTasks
+        .reduce((acc, { tasks }) => [...acc, ...tasks], [] as IFlowchartTask[])
+        .filter(
+            (t) =>
+                t.status !== ETaskStatus.REMOVED &&
+                t.status !== ETaskStatus.REMOVE_REQUESTED &&
+                !t.follow_task_id &&
+                !t.service?.startsWith('brainlife/validator-') &&
+                t.service !== 'brainlife/app-archive-secondary'
+        );
+    validTasks.forEach((task) => {
+        if (!task?.config?._app) return;
+        const appId = typeof task.config._app === 'string' ? task.config._app : task.config._app._id;
+        const appRuleIdentifier = createAppRuleIdentifier(appId, task.config);
+        taskConfigMap.set(appRuleIdentifier, task);
+    });
+    return Array.from(taskConfigMap).map(([, task]) => {
+        return {
+            appId: task.config?._app as string,
+            taskConfig: task.config as ITaskConfig,
+            taskInputs: task.config?._inputs || [],
+            taskOutputs: task.config?._outputs || [],
+        };
+    });
 };

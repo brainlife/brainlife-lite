@@ -1,13 +1,11 @@
+import { getHeight, getWidth } from '@/components/Flowchart/Flowchart.helpers';
+import { DATATYPE_NODE_WIDTH, IFlowchartTask, INodeData } from '@/components/Flowchart/Flowchart.types';
 import {
-    DATATYPE_NODE_WIDTH,
-    FlowchartNodeType,
-    IFlowchartTask,
-    INodeData,
-} from '@/components/Flowchart/Flowchart.types';
-import {
-    constructNodesFromPipeline,
+    constructPipelineNodes,
+    constructPlaygroundNodes,
     createAppRuleIdentifier,
 } from '@/features/ProjectWorkflowPipeline/components/PipelineFlowchart.helpers';
+import { IInstanceAndTasks } from '@/features/ProjectWorkflowPipeline/hooks/useGetInstancesAndTasksFromGroupId';
 import { IApp, IAppConfig, IDataType } from '@/models/App.model';
 import { IDataset } from '@/models/Dataset.model';
 import { ETaskStatus, ITask, ITaskInput, ITaskOutput } from '@/models/Instance.model';
@@ -28,15 +26,13 @@ import {
 import { create } from 'zustand';
 import { getLayoutedElements } from '../components/Flowchart.helpers';
 import {
-    createGraphAppOrRuleNodes,
+    createPlaygroundAppNodes,
     getCompatibleTaskDataForAppInput,
     getTaskDataForTaskInput,
     getTaskDataForTaskOutput,
     getTaskDataFromInstanceTaskObj,
     isSecondaryTask,
 } from './Playground.store.helpers';
-import { IInstanceAndTasks } from '@/features/ProjectWorkflowPipeline/hooks/useGetInstancesAndTasksFromGroupId';
-import { getHeight, getWidth } from '@/components/Flowchart/Flowchart.helpers';
 
 export interface IPlaygroundStore {
     instancesTasksObj: IInstanceAndTasks[];
@@ -149,8 +145,8 @@ export const usePlaygroundStore = create<IPlaygroundStore & IPlaygroundStoreActi
             const node = nodes.find((n) => n.id === nodeId);
             if (!node) return;
 
-            const x = node.position.x + getWidth(node.type as FlowchartNodeType) / 2;
-            const y = node.position.y + getHeight(node.type as FlowchartNodeType) / 2;
+            const x = node.position.x + getWidth(node.data.nodeType) / 2;
+            const y = node.position.y + getHeight(node.data.nodeType) / 2;
 
             if (setCenter) setCenter(x, y, { zoom: 1, duration: 1000 });
         },
@@ -252,12 +248,32 @@ export const usePlaygroundStore = create<IPlaygroundStore & IPlaygroundStoreActi
                     align: 'DR',
                 });
 
-                const uniqueAppNodes = createGraphAppOrRuleNodes(state.rules, state.instancesTasksObj);
-                const { nodes, edges } = constructNodesFromPipeline(
-                    dagreGraph,
-                    uniqueAppNodes,
-                    state.instancesTasksObj
-                );
+                let nodes: Node[] = [];
+                let edges: Edge[] = [];
+                if (state.playground) {
+                    // With the playground, we want to create the nodes based on the TASKS, not the apps.
+                    // This is because the user runs individual tasks, so we already know what data is selected.
+                    // Later, we will use the selected datatypes to infer what the user wants the pipeline to look like
+                    const playgroundTaskAppNodes = createPlaygroundAppNodes(state.instancesTasksObj);
+                    const { nodes: playgroundNodes, edges: playgroundEdges } = constructPlaygroundNodes(
+                        dagreGraph,
+                        playgroundTaskAppNodes,
+                        state.instancesTasksObj
+                    );
+                    nodes = playgroundNodes;
+                    edges = playgroundEdges;
+                } else {
+                    // With the pipeline, we want to build the nodes based on the APPS, as we do not know
+                    // ahead of time what tasks exist or what data is being selected.
+                    // We also may need to deal with the ambiguous case of multiple valid datatype candidates for arule
+                    const { nodes: pipelineNodes, edges: pipelineEdges } = constructPipelineNodes(
+                        dagreGraph,
+                        state.rules
+                    );
+                    nodes = pipelineNodes;
+                    edges = pipelineEdges;
+                }
+
                 const { layoutedNodes, layoutedEdges } = getLayoutedElements(dagreGraph, nodes, edges);
                 return {
                     ...state,

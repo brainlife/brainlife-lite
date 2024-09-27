@@ -1,20 +1,20 @@
-import { FlowchartNodeType, DATATYPE_NODE_WIDTH, DATATYPE_NODE_PADDING, DATATYPE_NODE_HEIGHT } from './Flowchart.types';
+import { DATATYPE_NODE_HEIGHT, DATATYPE_NODE_PADDING, DATATYPE_NODE_WIDTH, ENodeType } from './Flowchart.types';
 
-export const getWidth = (type: FlowchartNodeType) => {
+export const getWidth = (type: ENodeType) => {
     switch (type) {
-        case FlowchartNodeType.AppNode:
+        case ENodeType.APP:
             return DATATYPE_NODE_WIDTH * 2 + DATATYPE_NODE_PADDING;
-        case FlowchartNodeType.DatatypeNode:
+        case ENodeType.DATATYPE:
         default:
             return DATATYPE_NODE_WIDTH;
     }
 };
 
-export const getHeight = (type: FlowchartNodeType) => {
+export const getHeight = (type: ENodeType) => {
     switch (type) {
-        case FlowchartNodeType.AppNode:
+        case ENodeType.APP:
             return DATATYPE_NODE_HEIGHT * 2;
-        case FlowchartNodeType.DatatypeNode:
+        case ENodeType.DATATYPE:
         default:
             return DATATYPE_NODE_HEIGHT;
     }

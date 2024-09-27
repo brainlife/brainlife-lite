@@ -9,8 +9,6 @@ function FlowchartSideMenuAppInput({ taskInput }: { taskInput: ITaskInput }) {
     const subject = taskInput?.meta?.subject as string | undefined;
     const session = taskInput?.meta?.session as string | undefined;
 
-    console.log({ taskInput });
-
     // we have an input but there is no associated task data. This means that the associated task data has been removed (most likely unstaged)
     if (taskDataForTaskInput.length === 0) {
         return (

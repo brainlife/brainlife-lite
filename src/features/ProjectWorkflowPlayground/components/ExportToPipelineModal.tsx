@@ -1,4 +1,4 @@
-import { FlowchartNodeType, INodeAppData } from '@/components/Flowchart/Flowchart.types';
+import { ENodeType, INodeAppData } from '@/components/Flowchart/Flowchart.types';
 import useCreatePipelineRule from '@/hooks/useCreatePipelineRule';
 import { getAppByIdHelper } from '@/hooks/useGetAppById';
 import { IApp } from '@/models/App.model';
@@ -56,7 +56,7 @@ function ExportToPipelineModal({
 
         const buildRules = async () => {
             const rulesToBuild: IProjectPipelineRule[] = [];
-            const appNodes = flowchartNodes.filter((node) => node.type === FlowchartNodeType.AppNode);
+            const appNodes = flowchartNodes.filter((node) => node.type === ENodeType.APP);
             const appsToMakeRulesFor: IApp[] = [];
             for (const flowchartNode of appNodes) {
                 const typedNode = flowchartNode as Node<INodeAppData>;
@@ -70,13 +70,13 @@ function ExportToPipelineModal({
                 const rule: IProjectPipelineRule = {
                     ...initRulePropertiesFromAppInputOutputs(app),
                     app: typedNode.data.appId,
-                    name: `Rule generated from playground: ${playground.name}`,
+                    name: `${app.name} (Generated from playground: ${playground.name})`,
                     branch: app.github_branch,
                     _id: undefined,
                     active: true,
                     project: projectId,
                     stats: {},
-                    config: buildRuleConfigFromAppAndTaskConfig(app, typedNode.data.appConfig),
+                    config: buildRuleConfigFromAppAndTaskConfig(app, typedNode.data.config),
                 };
                 removeUndefinedOrNullProperties(rule.input_subject);
                 removeUndefinedOrNullProperties(rule.input_multicount);

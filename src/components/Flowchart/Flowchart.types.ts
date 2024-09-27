@@ -1,5 +1,4 @@
-import { IAppConfig } from '@/models/App.model';
-import { ITask } from '@/models/Instance.model';
+import { ITask, ITaskConfig } from '@/models/Instance.model';
 
 export const DATATYPE_NODE_HEIGHT = 100;
 export const DATATYPE_NODE_WIDTH = 100;
@@ -13,15 +12,21 @@ export enum FlowchartNodeType {
     Edge = 'Edge',
 }
 
+export enum ENodeType {
+    APP = 'APP',
+    DATATYPE = 'DATATYPE',
+    EDGE = 'EDGE',
+}
+
 export interface INodeData {
-    nodeType: FlowchartNodeType;
+    nodeType: ENodeType;
     ignoreLayout?: boolean;
 }
 
 export type INodeAppData = INodeData & {
     appId: string;
     appRuleIdentifier: string;
-    appConfig: IAppConfig;
+    config: ITaskConfig;
 };
 
 export type INodeDatatypeData = INodeData & {
@@ -32,10 +37,10 @@ export type INodeDatatypeData = INodeData & {
 
 export interface IEdgeData {
     sourceId: string;
-    sourceNodeType: FlowchartNodeType;
+    sourceNodeType: ENodeType;
     targetId: string;
-    targetNodeType: FlowchartNodeType;
-    nodeType: FlowchartNodeType;
+    targetNodeType: ENodeType;
+    nodeType: ENodeType;
 }
 
 export type IFlowchartTask = ITask & { appRuleIdentifier: string };
