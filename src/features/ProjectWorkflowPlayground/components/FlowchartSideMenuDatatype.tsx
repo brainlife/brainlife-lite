@@ -4,11 +4,12 @@ import { CloseIcon } from '@chakra-ui/icons';
 import { Box, Card, CardBody, IconButton, Text } from '@chakra-ui/react';
 import { Node } from 'reactflow';
 import {
-    useGetStoreDatasetsByDataTypeIdentifier,
+    useGetStoreDatasetsByDataType,
     useGetStoreDatatype,
     useGetTaskDataByDataTypeIdentifier,
 } from '../store/Playground.store';
 import PlaygroundDatasetDisplay from './PlaygroundDatasetDisplay';
+import { useMemo } from 'react';
 
 function FlowchartSideMenuDatatype({
     selectedNode,
@@ -17,15 +18,24 @@ function FlowchartSideMenuDatatype({
     selectedNode: Node<INodeDatatypeData>;
     onClose: () => void;
 }) {
+    console.log({ selectedNode });
     const datatype = useGetStoreDatatype(selectedNode.data.datatypeId);
-    const taskData = useGetTaskDataByDataTypeIdentifier(selectedNode.data.datatypeIdentifier);
-
-    const datasets = useGetStoreDatasetsByDataTypeIdentifier(
+    const taskData = useGetTaskDataByDataTypeIdentifier(
         selectedNode.data.datatypeId,
-        selectedNode.data.datatypeTags || []
+        selectedNode.data.datatypeTags || [],
+        selectedNode.data.datatypeIdentifier,
+        selectedNode.data.datatypeTagsPass
+    );
+    const datasets = useGetStoreDatasetsByDataType(
+        selectedNode.data.datatypeId,
+        selectedNode.data.datatypeTags || [],
+        selectedNode.data.datatypeIdentifier,
+        selectedNode.data.datatypeTagsPass
     );
 
-    console.log({ datasets });
+    const datasetsMinusTaskData = useMemo(() => {
+        return datasets.filter((d) => !taskData.some((t) => t.datasetId === d._id));
+    }, [taskData, datasets]);
 
     return (
         <Box
@@ -61,18 +71,42 @@ function FlowchartSideMenuDatatype({
                 </IconButton>
             </Box>
             <Box bgColor="white" color="black" borderRadius="md" p="4" flexGrow="1" mt="2">
-                {taskData.length === 0 && (
+                {taskData.length === 0 && datasets.length === 0 && (
                     <Text color="warning" size="sm">
                         No data
                     </Text>
                 )}
-                {taskData.map((taskData) => (
-                    <Card mb="2" key={taskData.taskDataIdentifier}>
-                        <CardBody px="4" py="2">
-                            <PlaygroundDatasetDisplay {...taskData} />
-                        </CardBody>
-                    </Card>
-                ))}
+                {taskData.length > 0 && (
+                    <>
+                        <Text my="2">Data used by Pipeline:</Text>
+                        {taskData.map((taskData) => (
+                            <Card mb="2" key={taskData.taskDataIdentifier}>
+                                <CardBody px="4" py="2">
+                                    <PlaygroundDatasetDisplay {...taskData} />
+                                </CardBody>
+                            </Card>
+                        ))}
+                    </>
+                )}
+                {datasetsMinusTaskData.length > 0 && (
+                    <>
+                        <Text my="2">Data in project (unused by pipeline):</Text>
+                        {datasetsMinusTaskData.map((dataset) => (
+                            <Card mb="2" key={dataset._id}>
+                                <CardBody px="4" py="2">
+                                    <PlaygroundDatasetDisplay
+                                        subject={dataset.meta?.subject}
+                                        session={dataset.meta?.session}
+                                        datatypeId={dataset.datatype?._id || ''}
+                                        datasetId={dataset._id}
+                                        tags={dataset.tags}
+                                        datatypeTags={dataset.datatype_tags?.sort()}
+                                    />
+                                </CardBody>
+                            </Card>
+                        ))}
+                    </>
+                )}
             </Box>
         </Box>
     );

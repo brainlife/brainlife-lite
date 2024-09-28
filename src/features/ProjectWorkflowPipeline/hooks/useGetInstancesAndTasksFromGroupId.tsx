@@ -1,5 +1,5 @@
 import axiosInstance from '@/axios.config';
-import { IInstance, ITask } from '@/models/Instance.model';
+import { IInstance, ITask, ITaskConfig } from '@/models/Instance.model';
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { createAppRuleIdentifier } from '../components/PipelineFlowchart.helpers';
@@ -9,6 +9,21 @@ export interface IInstanceAndTasks {
     instance: IInstance;
     tasks: IFlowchartTask[];
 }
+
+export const modifyIncomingFreesurferConfig = (appId: string | undefined, config: ITaskConfig | undefined) => {
+    const updatedConfig = { ...(config || {}) };
+    if (appId === '62fa925519b13f0a0edd5c7c' || appId === '5fe1056057aacd480f2f8e48') {
+        updatedConfig._outputs?.forEach((output) => {
+            if (updatedConfig.thalamicnuclei) {
+                output.datatype_tags = [...(output.datatype_tags || []), 'thalamic_nuclei'];
+            }
+            if (updatedConfig.hippocampal) {
+                output.datatype_tags = [...(output.datatype_tags || []), 'hippocampal'];
+            }
+        });
+    }
+    return updatedConfig;
+};
 
 export const getInstancesAndTasksFromGroupIdHelper = async (groupId: number, filterBy: 'playground' | 'pipeline') => {
     try {
@@ -48,10 +63,13 @@ export const getInstancesAndTasksFromGroupIdHelper = async (groupId: number, fil
             );
             instanceTasks.push({
                 instance,
-                tasks: tasksRes.data.tasks.map((t) => ({
-                    ...t,
-                    appRuleIdentifier: createAppRuleIdentifier(t.config?._app as string, t.config),
-                })),
+                tasks: tasksRes.data.tasks.map((t) => {
+                    return {
+                        ...t,
+                        appRuleIdentifier: createAppRuleIdentifier(t.config?._app as string, t.config),
+                        config: modifyIncomingFreesurferConfig(t.config?._app as string, t.config),
+                    };
+                }),
             });
         }
 

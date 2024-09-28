@@ -33,10 +33,10 @@ function ProjectWorkflowPipeline() {
     const setRules = useSetRules();
     const setDatatypes = useSetDatatypes();
     useEffect(() => {
-        if (!instancesTasks || !rules?.rules || !datatypes) return;
+        if (!instancesTasks || !rules || !datatypes) return;
         setTaskInstanceObjs([...instancesTasks]);
         setDatatypes(datatypes);
-        setRules(rules.rules);
+        setRules(rules);
         createGraphFromState();
     }, [instancesTasks, createGraphFromState, setTaskInstanceObjs, rules, setRules, setDatatypes, datatypes]);
 

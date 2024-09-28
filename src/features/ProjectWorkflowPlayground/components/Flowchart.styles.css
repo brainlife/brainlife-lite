@@ -2,24 +2,24 @@
     .react-flow__node-AppNode.selected {
         & .app-node-container {
             outline: 10px solid;
-            outline-color: var(--chakra-colors-gray-300);
+            outline-color: var(--chakra-colors-gray-200);
         }
 
         & .zoomed-out-app-node-container {
             outline: 20px solid;
-            outline-color: var(--chakra-colors-gray-300);
+            outline-color: var(--chakra-colors-gray-200);
         }
     }
 
     .react-flow__node-DatatypeNode.selected {
         & .datatype-node-container {
             outline: 12px solid;
-            outline-color: var(--chakra-colors-gray-300);
+            outline-color: var(--chakra-colors-gray-200);
         }
 
         & .zoomed-out-datatype-node-container {
             outline: 18px solid;
-            outline-color: var(--chakra-colors-gray-300);
+            outline-color: var(--chakra-colors-gray-200);
         }
     }
 }

@@ -32,6 +32,7 @@ export type INodeAppData = INodeData & {
 export type INodeDatatypeData = INodeData & {
     datatypeId: string;
     datatypeTags: string[];
+    datatypeTagsPass: string | undefined;
     datatypeIdentifier: string;
 };
 

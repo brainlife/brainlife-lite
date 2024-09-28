@@ -167,20 +167,6 @@ function Datatype({
                             )}
                             {useShortName ? shortname : name}
                         </Text>
-                        {datatypesPass && (
-                            <Badge
-                                variant="solid"
-                                m="1px"
-                                fontSize={badgeSize}
-                                colorScheme="primary"
-                                px="4px"
-                                whiteSpace="break-spaces"
-                                overflowWrap="anywhere"
-                                {...datatypeTagProps}
-                            >
-                                +All {datatypesPass} tags
-                            </Badge>
-                        )}
                         {datatypeTags.map((tag) => {
                             if (typeof tag === 'string') {
                                 return (
@@ -216,6 +202,20 @@ function Datatype({
                                 );
                             }
                         })}
+                        {datatypesPass && (
+                            <Badge
+                                variant="solid"
+                                m="1px"
+                                fontSize={badgeSize}
+                                bgColor="primary.900"
+                                px="4px"
+                                whiteSpace="break-spaces"
+                                overflowWrap="anywhere"
+                                {...datatypeTagProps}
+                            >
+                                +All {datatypesPass} tags
+                            </Badge>
+                        )}
                     </Box>
                 }
             />

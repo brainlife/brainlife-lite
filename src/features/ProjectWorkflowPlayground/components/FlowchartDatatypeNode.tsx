@@ -3,17 +3,37 @@ import DonutChart, { buildStatusSegements } from '@/components/DonutChart';
 import { getHeight, getWidth } from '@/components/Flowchart/Flowchart.helpers';
 import { ENodeType, INodeDatatypeData } from '@/components/Flowchart/Flowchart.types';
 import useGetDataTypeById from '@/hooks/useGetDataTypeById';
-import { Box } from '@chakra-ui/react';
+import { Box, Text } from '@chakra-ui/react';
 import { useMemo } from 'react';
 import { Handle, NodeProps, Position } from 'reactflow';
-import { useGetStoreTasksByTaskIds, useGetTaskDataByDataTypeIdentifier } from '../store/Playground.store';
+import {
+    useGetStoreDatasetsByDataType,
+    useGetStoreTasksByTaskIds,
+    useGetTaskDataByDataTypeIdentifier,
+} from '../store/Playground.store';
 
 const WIDTH = getWidth(ENodeType.DATATYPE);
 const HEIGHT = getHeight(ENodeType.DATATYPE);
 
 function FlowchartDatatypeNode({ data, id }: NodeProps<INodeDatatypeData>) {
     const { data: datatype } = useGetDataTypeById(data?.datatypeId);
-    const taskData = useGetTaskDataByDataTypeIdentifier(data.datatypeIdentifier);
+    const taskData = useGetTaskDataByDataTypeIdentifier(
+        data.datatypeId,
+        data.datatypeTags,
+        data.datatypeIdentifier,
+        data.datatypeTagsPass
+    );
+    const datasets = useGetStoreDatasetsByDataType(
+        data.datatypeId,
+        data.datatypeTags,
+        data.datatypeIdentifier,
+        data.datatypeTagsPass
+    );
+
+    const datasetsMinusTaskData = useMemo(() => {
+        return datasets.filter((d) => !taskData.some((t) => t.datasetId === d._id));
+    }, [taskData, datasets]);
+
     const mappedTasks = useGetStoreTasksByTaskIds(
         taskData.map((t) => {
             if (t.dtaTaskId) return t.dtaTaskId;
@@ -50,6 +70,7 @@ function FlowchartDatatypeNode({ data, id }: NodeProps<INodeDatatypeData>) {
                     name={datatype?.name || ''}
                     supportsJupyterNotebook={datatype?.groupAnalysis || false}
                     datatypeTags={data?.datatypeTags || []}
+                    datatypesPass={data?.datatypeTagsPass}
                 />
             </Box>
             <Handle style={{ zIndex: 999 }} type="target" id={`${id}:input`} position={Position.Left} />
@@ -64,6 +85,11 @@ function FlowchartDatatypeNode({ data, id }: NodeProps<INodeDatatypeData>) {
                 borderRadius="50%"
                 color="white"
             >
+                <Box position="absolute">
+                    <Text fontSize="3rem" color="gray.500">
+                        {datasetsMinusTaskData.length + taskData.length}
+                    </Text>
+                </Box>
                 <div style={{ marginTop: '2px', marginLeft: '1px' }}>
                     <DonutChart height="145px" fontSize="30px" width="145px" segments={runProgress} />
                 </div>

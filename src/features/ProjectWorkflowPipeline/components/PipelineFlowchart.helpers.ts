@@ -80,15 +80,14 @@ export function constructPipelineNodes(
         .filter((r) => !r.removed)
         .forEach(({ app, input_selection = {} }) => {
             if (!app || typeof app === 'string') throw new Error('app is undefined');
-            const { inputs, outputs } = app;
-            inputs.forEach((input) => {
-                if (!input.id) return;
-                if (input_selection[input.id] === 'ignore') return;
+            const { outputs, inputs } = app;
+            outputs.forEach((output) => {
                 const datatypeNode = constructDatatypeNode(
                     {
-                        id: input.id,
-                        datatype: input.datatype as string,
-                        datatype_tags: input.datatype_tags,
+                        id: output.id,
+                        datatype: output.datatype as string,
+                        datatype_tags: output.datatype_tags,
+                        datatypeTagsPass: output.datatype_tags_pass ?? undefined,
                     },
                     nodesSet
                 );
@@ -98,12 +97,16 @@ export function constructPipelineNodes(
                     ...datatypeNode,
                 } as dagre.Label);
             });
-            outputs.forEach((output) => {
+
+            inputs.forEach((input) => {
+                if (!input.id) return;
+                if (input_selection[input.id] === 'ignore') return;
                 const datatypeNode = constructDatatypeNode(
                     {
-                        id: output.id,
-                        datatype: output.datatype as string,
-                        datatype_tags: output.datatype_tags,
+                        id: input.id,
+                        datatype: input.datatype as string,
+                        datatype_tags: input.datatype_tags,
+                        datatypeTagsPass: undefined,
                     },
                     nodesSet
                 );
@@ -205,6 +208,7 @@ export function constructPlaygroundNodes(
                     datatype: output.datatype,
                     id: output.id,
                     datatype_tags: output.datatype_tags,
+                    datatypeTagsPass: undefined,
                 },
                 nodesSet
             );
@@ -220,6 +224,7 @@ export function constructPlaygroundNodes(
                     id: input.id,
                     datatype: input.datatype,
                     datatype_tags: input.datatype_tags,
+                    datatypeTagsPass: undefined,
                 },
                 nodesSet
             );

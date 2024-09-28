@@ -21,7 +21,7 @@ import * as dagre from '@dagrejs/dagre';
 import { Edge, Node, Position } from 'reactflow';
 
 export function constructDatatypeNode(
-    output: { datatype?: string; datatype_tags?: string[]; id?: string },
+    output: { datatype?: string; datatype_tags?: string[]; id?: string; datatypeTagsPass: string | undefined },
     nodeIdsSet: Set<string>
 ) {
     const datatypeId = output.datatype;
@@ -37,11 +37,13 @@ export function constructDatatypeNode(
             datatypeId: datatypeId,
             datatypeTags: output.datatype_tags || [],
             nodeType: ENodeType.DATATYPE,
+            datatypeTagsPass: output.datatypeTagsPass,
         },
         position: { x: 0, y: 0 },
         width: DATATYPE_NODE_WIDTH,
         height: getHeight(ENodeType.DATATYPE),
     };
+    nodeIdsSet.add(generatedDatatypeId);
     return node;
 }
 

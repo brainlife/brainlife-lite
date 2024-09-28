@@ -412,18 +412,39 @@ export const useGetProjectDatasets = () => usePlaygroundStore((state) => state.p
 export const useGetFlowchartNodes = () => usePlaygroundStore((state) => state.flowchartNodes);
 export const useGetFlowchartEdges = () => usePlaygroundStore((state) => state.flowchartEdges);
 
-export const useGetTaskDataByDataTypeIdentifier = (datatypeIdentifier: string) => {
+export const useGetTaskDataByDataTypeIdentifier = (
+    datatypeId: string,
+    datatypeTags: string[],
+    datatypeIdentifier: string,
+    datatypeTagsPass?: string
+) => {
     const taskData = useGetTaskData();
     return useMemo(() => {
-        return taskData.filter((t) => t.datatypeIdentifier === datatypeIdentifier);
-    }, [taskData, datatypeIdentifier]);
+        if (datatypeTagsPass) {
+            return taskData.filter(
+                (t) => t.datatype?._id === datatypeId && datatypeTagsMatch(datatypeTags, t.datatypeTags || [])
+            );
+        } else {
+            return taskData.filter((t) => t.datatypeIdentifier === datatypeIdentifier);
+        }
+    }, [datatypeTagsPass, taskData, datatypeId, datatypeTags, datatypeIdentifier]);
 };
-export const useGetStoreDatasetsByDataTypeIdentifier = (datatypeId: string, datatypeTags: string[]) => {
+export const useGetStoreDatasetsByDataType = (
+    datatypeId: string,
+    datatypeTags: string[],
+    datatypeIdentifier: string,
+    datatypeTagsPass?: string
+) => {
     const datasets = usePlaygroundStore((state) => state.projectDatasets);
 
     return useMemo(() => {
-        return datasets.filter(
-            (d) => d.datatype?._id === datatypeId && datatypeTagsMatch(datatypeTags, d.datatype_tags || [])
-        );
-    }, [datasets, datatypeId, datatypeTags]);
+        if (datatypeTagsPass) {
+            // as this flag is true, we may receive any number of datatype tags. Therefore we do not know which tags to filter by and we just return all data
+            return datasets.filter(
+                (d) => d.datatype?._id === datatypeId && datatypeTagsMatch(datatypeTags, d.datatype_tags || [])
+            );
+        } else {
+            return datasets.filter((d) => d.datatypeIdentifier === datatypeIdentifier);
+        }
+    }, [datasets, datatypeId, datatypeIdentifier, datatypeTags, datatypeTagsPass]);
 };

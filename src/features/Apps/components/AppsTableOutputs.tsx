@@ -22,7 +22,8 @@ export function AppsTableOutputsCell({ getValue }: CellContext<IBrainlifeLiteApp
                         datatypeTags={output.datatype_tags || []}
                         name={datatype?.name || ''}
                         supportsJupyterNotebook={datatype?.groupAnalysis || false}
-                        noOfLines={2}
+                        noOfLines={3}
+                        datatypesPass={output.datatype_tags_pass || ''}
                     />
                 );
             })}
