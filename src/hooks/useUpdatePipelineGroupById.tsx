@@ -80,6 +80,15 @@ function useUpdatePipelineGroupById() {
                     desc: `${playground.name} - (Playground ID: ${playground._id})`,
                 });
 
+                // const abc = { ...updatedPipeline };
+                // abc.items = [
+                //     { id: '0', type: 'rule', ruleId: '66f85be9774d6f044d2090cd' },
+                //     { id: '1', type: 'rule', ruleId: '66f85be9774d6f044d2090ca' },
+                //     { id: '2', type: 'rule', ruleId: '66f85be9774d6f044d2090c6' },
+                //     { id: '3', type: 'rule', ruleId: '66f85be9774d6f044d2090c2' },
+                //     { id: '4', type: 'rule', ruleId: '66f85be9774d6f044d2090be' },
+                // ];
+
                 return axiosInstance.put(
                     `${import.meta.env.VITE_WAREHOUSE_API_URL}rule/order/${projectId}`,
                     updatedPipeline

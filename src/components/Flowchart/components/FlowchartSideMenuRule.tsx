@@ -25,17 +25,17 @@ import {
 import { File } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Node } from 'reactflow';
-import TaskStatus from '../../../components/TaskStatus';
-import useTasksWebsocket from '../hooks/useTasksWebsocket';
-import { useGetPrimaryTasksForAppIdentifier } from '../store/Playground.store';
-import DisplayAppConfigs from './DisplayAppConfigs';
-import DisplayAppInputsOutputs from './DisplayAppInputsOutputs';
+import TaskStatus from '../../TaskStatus';
+import useTasksWebsocket from '../../../features/ProjectWorkflowPlayground/hooks/useTasksWebsocket';
+import DisplayAppConfigs from '../../DisplayAppConfigs';
+import DisplayAppInputsOutputs from '../../DisplayAppInputsOutputs';
 import './FlowchartSideMenuApp.styles.css';
 import FlowchartSideMenuAppInputs from './FlowchartSideMenuAppInput';
 import FlowchartSideMenuAppOutputs from './FlowchartSideMenuAppOutputs';
-import SelectTask from './SelectTask';
+import FlowchartSideMenuSelectTask from './FlowchartSideMenuSelectTask';
+import { useGetPrimaryTasksForAppIdentifier } from '@/components/Flowchart/store/Flowchart.store.getters';
 
-function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<INodeAppData>; onClose: () => void }) {
+function FlowchartSideMenuRule({ onClose, selectedNode }: { selectedNode: Node<INodeAppData>; onClose: () => void }) {
     const { data: app, isLoading, isError } = useGetAppById(selectedNode.data.appId);
     const [tabIndex, setTabIndex] = useState(0);
     const tasks = useGetPrimaryTasksForAppIdentifier(selectedNode.data.appRuleIdentifier);
@@ -145,7 +145,7 @@ function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<IN
                 {tasks.length === 0 && <Text color="warning">No tasks found.</Text>}
                 {selectedTask && (
                     <>
-                        <SelectTask
+                        <FlowchartSideMenuSelectTask
                             identifier={selectedNode.data.appRuleIdentifier}
                             selectedTask={selectedTask}
                             onChange={(task) => {
@@ -237,4 +237,4 @@ function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<IN
     );
 }
 
-export default FlowchartSideMenuApp;
+export default FlowchartSideMenuRule;

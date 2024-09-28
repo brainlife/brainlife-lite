@@ -1,3 +1,4 @@
+import { INodeAppData } from '@/components/Flowchart/Flowchart.types';
 import { IApp } from '@/models/App.model';
 import { ITask } from '@/models/Instance.model';
 import { IProjectPipelineRule } from '@/models/Pipeline.model';
@@ -25,11 +26,12 @@ export function initEmptyRule(): IProjectPipelineRule {
     };
 }
 
-export function initRulePropertiesFromAppInputOutputs(app: IApp) {
+export function initRulePropertiesFromAppInputOutputs(app: IApp, node: INodeAppData) {
     const rule: IProjectPipelineRule = initEmptyRule();
 
     app.inputs.forEach((input) => {
         const inputId = input.id;
+        const nodeInput = node.config._inputs?.find((nodeInput) => nodeInput.id === inputId);
         if (!inputId) return;
 
         if (rule.input_tags && !rule.input_tags[inputId]) rule.input_tags[inputId] = [];
@@ -40,7 +42,8 @@ export function initRulePropertiesFromAppInputOutputs(app: IApp) {
             rule.input_multicount[inputId] = input.multi ? '1' : null;
         }
 
-        if (rule.extra_datatype_tags && !rule.extra_datatype_tags[inputId]) rule.extra_datatype_tags[inputId] = [];
+        if (rule.extra_datatype_tags && !rule.extra_datatype_tags[inputId])
+            rule.extra_datatype_tags[inputId] = nodeInput?.datatype_tags || [];
         if (rule.input_selection && rule.input_selection[inputId] === undefined && input.optional)
             rule.input_selection[inputId] = 'ignore';
     });

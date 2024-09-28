@@ -1,51 +1,52 @@
 import Datatype from '@/components/Datatype';
 import DonutChart, { buildStatusSegements } from '@/components/DonutChart';
-import { getHeight, getWidth } from '@/components/Flowchart/Flowchart.helpers';
 import { ENodeType, INodeDatatypeData } from '@/components/Flowchart/Flowchart.types';
 import useGetDataTypeById from '@/hooks/useGetDataTypeById';
 import { Box, Text } from '@chakra-ui/react';
 import { useMemo } from 'react';
 import { Handle, NodeProps, Position } from 'reactflow';
+import { ETaskStatus } from '@/models/Instance.model';
 import {
+    useGetTaskDataByDataType,
     useGetStoreDatasetsByDataType,
     useGetStoreTasksByTaskIds,
-    useGetTaskDataByDataTypeIdentifier,
-} from '../store/Playground.store';
+} from '@/components/Flowchart/store/Flowchart.store.getters';
+import { getHeight, getWidth } from '@/components/Flowchart/Flowchart.utils';
 
 const WIDTH = getWidth(ENodeType.DATATYPE);
 const HEIGHT = getHeight(ENodeType.DATATYPE);
 
 function FlowchartDatatypeNode({ data, id }: NodeProps<INodeDatatypeData>) {
     const { data: datatype } = useGetDataTypeById(data?.datatypeId);
-    const taskData = useGetTaskDataByDataTypeIdentifier(
-        data.datatypeId,
-        data.datatypeTags,
-        data.datatypeIdentifier,
-        data.datatypeTagsPass
-    );
-    const datasets = useGetStoreDatasetsByDataType(
-        data.datatypeId,
-        data.datatypeTags,
-        data.datatypeIdentifier,
-        data.datatypeTagsPass
-    );
+    const taskData = useGetTaskDataByDataType(data.datatypeId, data.datatypeTags, data.datatypeTagsPass);
+    const datasets = useGetStoreDatasetsByDataType(data.datatypeId, data.datatypeTags);
 
     const datasetsMinusTaskData = useMemo(() => {
         return datasets.filter((d) => !taskData.some((t) => t.datasetId === d._id));
     }, [taskData, datasets]);
 
-    const mappedTasks = useGetStoreTasksByTaskIds(
-        taskData.map((t) => {
-            if (t.dtaTaskId) return t.dtaTaskId;
-            if (t.dtvTaskId) return t.dtvTaskId;
-            if (t.taskId) return t.taskId;
-            return '';
-        })
-    );
+    const mappedTasks = useGetStoreTasksByTaskIds(taskData.map((t) => t.taskId || ''));
+    const mappedDtvTasks = useGetStoreTasksByTaskIds(taskData.map((t) => t.dtvTaskId || ''));
+    const mappedDtaTasks = useGetStoreTasksByTaskIds(taskData.map((t) => t.dtaTaskId || ''));
 
     const runProgress = useMemo(() => {
-        return buildStatusSegements(mappedTasks.map((task) => task?.status).filter((x) => !!x));
-    }, [mappedTasks]);
+        return buildStatusSegements(
+            mappedTasks
+                .map((task, index) => {
+                    if (mappedTasks[index]?.status === ETaskStatus.RUNNING) {
+                        return task?.status;
+                    } else if (mappedDtvTasks[index]?.status === ETaskStatus.RUNNING) {
+                        return mappedDtvTasks[index]?.status;
+                    } else if (mappedDtaTasks[index]?.status === ETaskStatus.RUNNING) {
+                        return mappedDtaTasks[index]?.status;
+                    } else {
+                        const selectedTask = mappedDtaTasks[index] || mappedDtvTasks[index] || mappedTasks[index];
+                        return selectedTask?.status;
+                    }
+                })
+                .filter((x) => !!x)
+        );
+    }, [mappedTasks, mappedDtvTasks, mappedDtaTasks]);
 
     return (
         <>

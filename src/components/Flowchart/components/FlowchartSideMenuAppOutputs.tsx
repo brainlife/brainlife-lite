@@ -1,7 +1,7 @@
 import { ITaskOutput } from '@/models/Instance.model';
 import { Card, CardBody } from '@chakra-ui/react';
-import PlaygroundDatasetDisplay from './PlaygroundDatasetDisplay';
-import { useGetTaskDataForTaskOutput } from '../store/Playground.store';
+import FlowchartDatasetDisplay from './FlowchartDatasetDisplay';
+import { useGetTaskDataForTaskOutput } from '@/components/Flowchart/store/Flowchart.store.getters';
 
 function FlowchartSideMenuAppOutputs({ taskId, taskOutput }: { taskId: string; taskOutput: ITaskOutput }) {
     const taskDataForTaskOutput = useGetTaskDataForTaskOutput(taskId, taskOutput);
@@ -12,8 +12,8 @@ function FlowchartSideMenuAppOutputs({ taskId, taskOutput }: { taskId: string; t
         <Card p="0" m="1px" mb="2">
             <CardBody py="1" px="4">
                 {taskDataForTaskOutput.map((taskData) => (
-                    <PlaygroundDatasetDisplay
-                        key={taskData.taskDataIdentifier}
+                    <FlowchartDatasetDisplay
+                        key={taskData.taskDataId}
                         {...taskData}
                         subject={subject || taskData.subject}
                         session={session || taskData.session}

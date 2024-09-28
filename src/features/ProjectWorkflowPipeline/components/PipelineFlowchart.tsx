@@ -1,5 +1,5 @@
 import { nodeTypes } from '@/features/ProjectWorkflowPlayground/components/Flowchart';
-import FlowChartSideMenu from '@/features/ProjectWorkflowPlayground/components/FlowchartSideMenu';
+import FlowChartSideMenu from '@/components/Flowchart/components/FlowchartSideMenu';
 import {
     useGetFlowchartEdges,
     useGetFlowchartNodes,

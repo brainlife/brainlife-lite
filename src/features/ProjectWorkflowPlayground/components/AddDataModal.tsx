@@ -19,9 +19,9 @@ import {
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import useStageData from '../hooks/useStageData';
-import { useGetInstancesTasksObj, useGetTaskData } from '../store/Playground.store';
 import TableSkeleton from '@/components/TableSkeleton';
 import DataTable from '@/features/ProjectWorkflowData/components/DataTable';
+import { useGetInstancesTasksObj, useGetTaskData } from '@/components/Flowchart/store/Flowchart.store.getters';
 
 function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isOpen: boolean; onClose: () => void }) {
     const { projectId } = useParams<{ projectId: string }>();

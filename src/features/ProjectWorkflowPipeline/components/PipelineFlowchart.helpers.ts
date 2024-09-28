@@ -5,13 +5,7 @@ import {
     INodeAppData,
     INodeDatatypeData,
 } from '@/components/Flowchart/Flowchart.types';
-import {
-    constructAppNode,
-    constructDatatypeNode,
-    constructInputEdgeNode,
-    constructOutputEdgeNode,
-} from '@/features/ProjectWorkflowPlayground/components/Flowchart.helpers';
-import { datatypeTagsMatch } from '@/features/ProjectWorkflowPlayground/ProjectWorkflow.helpers';
+import { datatypeTagsMatch } from '@/utils/Datatype.helpers';
 import { IAppConfig } from '@/models/App.model';
 import { ETaskStatus, ITaskConfig, ITaskInput, ITaskOutput } from '@/models/Instance.model';
 import { IProjectPipelineRule } from '@/models/Pipeline.model';
@@ -19,32 +13,13 @@ import * as dagre from '@dagrejs/dagre';
 import hash from 'object-hash';
 import { Edge, Node } from 'reactflow';
 import { IInstanceAndTasks } from '../hooks/useGetInstancesAndTasksFromGroupId';
-
-// this combination of inputs ensures uniqueness across all data types: DatatypeId x DatatypeTags. Multiple datasets may have the same identifier
-export function createDatatypeIdentifier(datatypeId: string, datatypeTags: string[]) {
-    return hash(
-        {
-            datatypeId,
-            datatypeTags: datatypeTags || [],
-        },
-        { unorderedArrays: true, unorderedObjects: true }
-    );
-}
-
-// this combination of inputs ensures uniqueness across all taskData. This is more of a convenience ID - no two taskData items should have the same identifier
-export function createTaskDataUniqueIdentifier(
-    datasetId: string | undefined,
-    taskId: string,
-    datatypeId: string,
-    datatypeTags: string[]
-) {
-    return hash({
-        datasetId,
-        taskId,
-        datatypeId,
-        datatypeTags,
-    });
-}
+import {
+    constructDatatypeNode,
+    constructPipelineAppNode,
+    constructInputEdgeNode,
+    constructOutputEdgeNode,
+    constructAppNode,
+} from '@/components/Flowchart/Flowchart.utils';
 
 // this combination of inputs ensures uniqueness across all app rules. Multiple tasks may have this same identifier
 export function createAppRuleIdentifier(appId: string | undefined, appConfigs: IAppConfig | ITaskConfig | undefined) {
@@ -54,6 +29,15 @@ export function createAppRuleIdentifier(appId: string | undefined, appConfigs: I
         if (newconfig[key] === '') delete newconfig[key];
         if (typeof newconfig[key] === 'string' && newconfig[key].startsWith('..')) delete newconfig[key];
     }
+    if (newconfig._inputs) {
+        newconfig._inputs = newconfig._inputs.map((input: ITaskInput) => {
+            return {
+                datatypeId: input.datatype,
+                datatypeTags: input.datatype_tags || [],
+            };
+        });
+    }
+
     return hash(
         {
             appId,
@@ -61,7 +45,7 @@ export function createAppRuleIdentifier(appId: string | undefined, appConfigs: I
         },
         {
             unorderedArrays: true,
-            excludeKeys: (key) => ['_tid', '_outputs', '_inputs', '_rule', '_app', 'input'].includes(key),
+            excludeKeys: (key) => ['_tid', '_outputs', '_rule', '_app', 'input'].includes(key),
         }
     );
 }
@@ -77,16 +61,19 @@ export function constructPipelineNodes(
 
     // start by generating datatype nodes
     rules
-        .filter((r) => !r.removed)
-        .forEach(({ app, input_selection = {} }) => {
+        .filter((r) => !r.removed && r.active)
+        .forEach(({ app, input_selection = {}, extra_datatype_tags = {}, archive = {} }) => {
             if (!app || typeof app === 'string') throw new Error('app is undefined');
             const { outputs, inputs } = app;
             outputs.forEach((output) => {
+                if (!archive[output.id || ''].do) return;
                 const datatypeNode = constructDatatypeNode(
                     {
                         id: output.id,
                         datatype: output.datatype as string,
-                        datatype_tags: output.datatype_tags,
+                        datatype_tags: output.datatype_tags_pass
+                            ? [...extra_datatype_tags[output.datatype_tags_pass], ...(output.datatype_tags || [])]
+                            : output.datatype_tags || [],
                         datatypeTagsPass: output.datatype_tags_pass ?? undefined,
                     },
                     nodesSet
@@ -101,11 +88,19 @@ export function constructPipelineNodes(
             inputs.forEach((input) => {
                 if (!input.id) return;
                 if (input_selection[input.id] === 'ignore') return;
+                // if (
+                //     nodes.find(
+                //         (n) =>
+                //             (n.data as INodeDatatypeData).datatypeId === (input.datatype as string) &&
+                //             datatypeTagsMatch(input.datatype_tags || [], (n.data as INodeDatatypeData).datatypeTags)
+                //     )
+                // )
+                //     return false;
                 const datatypeNode = constructDatatypeNode(
                     {
                         id: input.id,
                         datatype: input.datatype as string,
-                        datatype_tags: input.datatype_tags,
+                        datatype_tags: extra_datatype_tags[input.id] || input.datatype_tags,
                         datatypeTagsPass: undefined,
                     },
                     nodesSet
@@ -121,16 +116,32 @@ export function constructPipelineNodes(
     // generate app nodes and connect to all valid datatype nodes
     rules
         .filter((r) => !r.removed)
-        .forEach(({ input_selection = {}, app, _id: ruleId, config }) => {
+        .forEach(({ input_selection = {}, extra_datatype_tags = {}, app, _id: ruleId, config, active }) => {
             if (!app || typeof app === 'string') throw new Error('app is undefined');
             const { _id: appId, inputs, outputs } = app;
-            const appNode = constructAppNode(ruleId, appId, config as ITaskConfig, nodesSet);
+            const appNode = constructPipelineAppNode(
+                ruleId as string,
+                appId,
+                {
+                    ...config,
+                    _inputs: inputs.map((input) => {
+                        const extraDatatypeTags = (extra_datatype_tags[input.id || ''] ?? []) as string[];
+                        return {
+                            datatype: input.datatype as string,
+                            datatype_tags: [...(input.datatype_tags || []), ...extraDatatypeTags],
+                        };
+                    }),
+                } as ITaskConfig,
+                nodesSet
+            );
             if (!appNode) return;
             nodesSet.add(appNode.id);
             nodes.push(appNode);
             dagreGraph.setNode(appNode.id, {
                 ...appNode,
             } as dagre.Label);
+
+            if (!active) return;
 
             inputs.forEach((input) => {
                 if (!input.id) return;
@@ -139,14 +150,15 @@ export function constructPipelineNodes(
                 nodes.forEach((node) => {
                     if (node.data.nodeType !== ENodeType.DATATYPE) return;
                     const typedNode = node.data as INodeDatatypeData;
+                    const ruleInputDatatypeTags = extra_datatype_tags[input.id || ''] || input.datatype_tags || [];
 
                     if (
                         typedNode.datatypeId === input.datatype &&
-                        datatypeTagsMatch(input.datatype_tags || [], typedNode.datatypeTags) &&
+                        datatypeTagsMatch(ruleInputDatatypeTags, typedNode.datatypeTags, false) &&
                         !outputs.find((output) => {
                             return (
                                 output.datatype === typedNode.datatypeId &&
-                                datatypeTagsMatch(output.datatype_tags || [], typedNode.datatypeTags)
+                                datatypeTagsMatch(output.datatype_tags || [], typedNode.datatypeTags, false)
                             );
                         })
                     ) {
@@ -165,7 +177,14 @@ export function constructPipelineNodes(
             });
 
             outputs.forEach((output) => {
-                const edgeNode = constructOutputEdgeNode(appNode.id, output, edgesSet);
+                const edgeNode = constructOutputEdgeNode(
+                    appNode.id,
+                    output.datatype as string,
+                    output.datatype_tags_pass
+                        ? [...extra_datatype_tags[output.datatype_tags_pass], ...(output.datatype_tags || [])]
+                        : output.datatype_tags || [],
+                    edgesSet
+                );
                 if (!edgeNode) return;
                 edges.push(edgeNode);
                 edgesSet.add(edgeNode.id);
@@ -267,7 +286,12 @@ export function constructPlaygroundNodes(
             });
 
             (task.config?._outputs || []).forEach((output) => {
-                const edgeNode = constructOutputEdgeNode(appNode.id, output, edgesSet);
+                const edgeNode = constructOutputEdgeNode(
+                    appNode.id,
+                    output.datatype as string,
+                    output.datatype_tags || [],
+                    edgesSet
+                );
                 if (!edgeNode) return;
                 edges.push(edgeNode);
                 edgesSet.add(edgeNode.id);

@@ -1,37 +1,31 @@
 import Datatype from '@/components/Datatype';
 import { INodeDatatypeData } from '@/components/Flowchart/Flowchart.types';
 import { CloseIcon } from '@chakra-ui/icons';
-import { Box, Card, CardBody, IconButton, Text } from '@chakra-ui/react';
-import { Node } from 'reactflow';
-import {
-    useGetStoreDatasetsByDataType,
-    useGetStoreDatatype,
-    useGetTaskDataByDataTypeIdentifier,
-} from '../store/Playground.store';
-import PlaygroundDatasetDisplay from './PlaygroundDatasetDisplay';
+import { IconButton, Input, Card, CardBody, Box, Text } from '@chakra-ui/react';
 import { useMemo } from 'react';
+import { Node } from 'reactflow';
+import FlowchartDatasetDisplay from './FlowchartDatasetDisplay';
+import {
+    useGetStoreDatatype,
+    useGetTaskDataByDataType,
+    useGetStoreDatasetsByDataType,
+} from '@/components/Flowchart/store/Flowchart.store.getters';
 
-function FlowchartSideMenuDatatype({
+function FlowchartSideMenuPipelineDatatype({
     selectedNode,
     onClose,
 }: {
     selectedNode: Node<INodeDatatypeData>;
     onClose: () => void;
 }) {
-    console.log({ selectedNode });
     const datatype = useGetStoreDatatype(selectedNode.data.datatypeId);
-    const taskData = useGetTaskDataByDataTypeIdentifier(
+    const taskData = useGetTaskDataByDataType(
         selectedNode.data.datatypeId,
         selectedNode.data.datatypeTags || [],
         selectedNode.data.datatypeIdentifier,
         selectedNode.data.datatypeTagsPass
     );
-    const datasets = useGetStoreDatasetsByDataType(
-        selectedNode.data.datatypeId,
-        selectedNode.data.datatypeTags || [],
-        selectedNode.data.datatypeIdentifier,
-        selectedNode.data.datatypeTagsPass
-    );
+    const datasets = useGetStoreDatasetsByDataType(selectedNode.data.datatypeId, selectedNode.data.datatypeTags || []);
 
     const datasetsMinusTaskData = useMemo(() => {
         return datasets.filter((d) => !taskData.some((t) => t.datasetId === d._id));
@@ -44,10 +38,19 @@ function FlowchartSideMenuDatatype({
             display="flex"
             flexDirection="column"
             p="4"
+            pt="0"
             overflowY="auto"
             className="flowchart-sidemenu-scrollbar"
         >
-            <Box display="flex" justifyContent="space-between">
+            <Box
+                pt="4"
+                display="flex"
+                justifyContent="space-between"
+                position="sticky"
+                top="0"
+                zIndex={999}
+                bgColor="gray.600"
+            >
                 <Box width="100%" mb="4">
                     <Datatype
                         size="lg"
@@ -70,7 +73,8 @@ function FlowchartSideMenuDatatype({
                     <CloseIcon />
                 </IconButton>
             </Box>
-            <Box bgColor="white" color="black" borderRadius="md" p="4" flexGrow="1" mt="2">
+            <Box bgColor="white" color="black" borderRadius="sm" p="4" flexGrow="1" mt="2">
+                <Input placeholder="search subjects..." />
                 {taskData.length === 0 && datasets.length === 0 && (
                     <Text color="warning" size="sm">
                         No data
@@ -78,11 +82,11 @@ function FlowchartSideMenuDatatype({
                 )}
                 {taskData.length > 0 && (
                     <>
-                        <Text my="2">Data used by Pipeline:</Text>
+                        <Text my="2">Data processed in Pipeline:</Text>
                         {taskData.map((taskData) => (
-                            <Card mb="2" key={taskData.taskDataIdentifier}>
+                            <Card mb="2" key={taskData.taskDataId}>
                                 <CardBody px="4" py="2">
-                                    <PlaygroundDatasetDisplay {...taskData} />
+                                    <FlowchartDatasetDisplay {...taskData} />
                                 </CardBody>
                             </Card>
                         ))}
@@ -94,7 +98,7 @@ function FlowchartSideMenuDatatype({
                         {datasetsMinusTaskData.map((dataset) => (
                             <Card mb="2" key={dataset._id}>
                                 <CardBody px="4" py="2">
-                                    <PlaygroundDatasetDisplay
+                                    <FlowchartDatasetDisplay
                                         subject={dataset.meta?.subject}
                                         session={dataset.meta?.session}
                                         datatypeId={dataset.datatype?._id || ''}
@@ -112,4 +116,4 @@ function FlowchartSideMenuDatatype({
     );
 }
 
-export default FlowchartSideMenuDatatype;
+export default FlowchartSideMenuPipelineDatatype;

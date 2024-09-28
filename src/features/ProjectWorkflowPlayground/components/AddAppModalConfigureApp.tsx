@@ -2,7 +2,7 @@ import ExpandableText from '@/components/ExpandableText';
 import { IApp } from '@/models/App.model';
 import { Box, Heading, ModalBody, Text } from '@chakra-ui/react';
 import AddAppModalConfigureAppForm from './AddAppModalConfigureAppForm';
-import DisplayAppInputsOutputs from './DisplayAppInputsOutputs';
+import DisplayAppInputsOutputs from '../../../components/DisplayAppInputsOutputs';
 
 function AddAppModalConfigureApp({
     selectedApp,

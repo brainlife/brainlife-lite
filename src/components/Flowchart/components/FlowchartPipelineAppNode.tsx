@@ -1,17 +1,17 @@
 import DonutChart, { buildStatusSegements } from '@/components/DonutChart';
-import { getHeight, getWidth } from '@/components/Flowchart/Flowchart.helpers';
 import { ENodeType, INodeAppData } from '@/components/Flowchart/Flowchart.types';
+import { getHeight, getWidth } from '@/components/Flowchart/Flowchart.utils';
+import { useGetTasksByRuleId } from '@/components/Flowchart/store/Flowchart.store.getters';
 import useGetAppById from '@/hooks/useGetAppById';
 import { WarningIcon } from '@chakra-ui/icons';
 import { Box, Heading, Icon, SkeletonCircle } from '@chakra-ui/react';
 import { useEffect, useMemo } from 'react';
 import { Handle, NodeProps, Position, useUpdateNodeInternals } from 'reactflow';
-import { useGetPrimaryTasksForAppIdentifier } from '../store/Playground.store';
 
 const WIDTH = getWidth(ENodeType.APP);
 const HEIGHT = getHeight(ENodeType.APP);
 
-function FlowchartAppNode(props: NodeProps<INodeAppData>) {
+function PipelineFlowchartAppNode(props: NodeProps<INodeAppData>) {
     const { id, data } = props;
     const { data: app, isLoading, isError } = useGetAppById(data.appId);
     const updateNodeInternals = useUpdateNodeInternals();
@@ -20,7 +20,7 @@ function FlowchartAppNode(props: NodeProps<INodeAppData>) {
         updateNodeInternals(id);
     }, [id, updateNodeInternals, app]);
 
-    const tasks = useGetPrimaryTasksForAppIdentifier(data.appRuleIdentifier);
+    const tasks = useGetTasksByRuleId(data?.ruleId);
 
     useEffect(() => {
         updateNodeInternals(id);
@@ -102,4 +102,4 @@ function FlowchartAppNode(props: NodeProps<INodeAppData>) {
     );
 }
 
-export default FlowchartAppNode;
+export default PipelineFlowchartAppNode;

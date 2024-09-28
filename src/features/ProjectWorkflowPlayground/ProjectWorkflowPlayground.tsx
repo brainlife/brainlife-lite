@@ -11,18 +11,16 @@ import { ReactFlowProvider } from 'reactflow';
 import AddAppModal from './components/AddAppModal';
 import AddDataModal from './components/AddDataModal';
 import ExportToPipelineModal from './components/ExportToPipelineModal';
-import Flowchart from './components/Flowchart';
 import useGetInstanceAndTasksFromId from './hooks/useGetInstanceAndTasksById';
 import useTasksPolling from './hooks/useTasksPolling';
-import './ProjectWorkflowPlayground.styles.css';
+import Flowchart from '@/components/Flowchart/Flowchart';
+import { useCreateGraphFromState, useClearStore } from '@/components/Flowchart/store/Flowchart.store.actions';
 import {
-    useClearStore,
-    useCreateGraphFromState,
-    useSetDatatypes,
     useSetInstancesTasksObj,
+    useSetDatatypes,
     useSetPlayground,
     useSetProjectDatasets,
-} from './store/Playground.store';
+} from '@/components/Flowchart/store/Flowchart.store.setters';
 
 function ProjectWorkflowPlayground() {
     const { playgroundId, projectId } = useParams<{ playgroundId: string; projectId: string }>();

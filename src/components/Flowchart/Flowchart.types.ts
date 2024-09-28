@@ -8,6 +8,7 @@ export const ZOOM_THRESHOLD = 0.6;
 
 export enum FlowchartNodeType {
     AppNode = 'AppNode',
+    PipelineAppNode = 'PipelineAppNode',
     DatatypeNode = 'DatatypeNode',
     Edge = 'Edge',
 }
@@ -23,7 +24,14 @@ export interface INodeData {
     ignoreLayout?: boolean;
 }
 
+export type INodeRuleData = INodeData & {
+    ruleId: string;
+    appRuleIdentifier: string;
+    config: ITaskConfig;
+};
+
 export type INodeAppData = INodeData & {
+    ruleId?: string;
     appId: string;
     appRuleIdentifier: string;
     config: ITaskConfig;
@@ -33,7 +41,6 @@ export type INodeDatatypeData = INodeData & {
     datatypeId: string;
     datatypeTags: string[];
     datatypeTagsPass: string | undefined;
-    datatypeIdentifier: string;
 };
 
 export interface IEdgeData {

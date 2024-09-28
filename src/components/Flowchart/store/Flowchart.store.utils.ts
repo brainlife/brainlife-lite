@@ -1,24 +1,14 @@
-import { IFlowchartTask } from '@/components/Flowchart/Flowchart.types';
-import {
-    createAppRuleIdentifier,
-    createDatatypeIdentifier,
-    createTaskDataUniqueIdentifier,
-} from '@/features/ProjectWorkflowPipeline/components/PipelineFlowchart.helpers';
+// Create a core singular truth describing all the TaskData objects that exist within the context of this playground.
+
 import { IInstanceAndTasks } from '@/features/ProjectWorkflowPipeline/hooks/useGetInstancesAndTasksFromGroupId';
+import { ITaskData } from '@/features/ProjectWorkflowPlayground/ProjectWorkflow.types';
 import { IApp, IDataType } from '@/models/App.model';
 import { IDataset } from '@/models/Dataset.model';
-import {
-    EBrainlifeServiceName,
-    ETaskStatus,
-    ITask,
-    ITaskConfig,
-    ITaskInput,
-    ITaskOutput,
-} from '@/models/Instance.model';
-import { datatypeTagsMatch } from '../ProjectWorkflow.helpers';
-import { ITaskData } from '../ProjectWorkflow.types';
+import { EBrainlifeServiceName, ETaskStatus, ITask, ITaskInput, ITaskOutput } from '@/models/Instance.model';
+import { datatypesAreCompatible, datatypeTagsMatch } from '@/utils/Datatype.helpers';
+import { isSecondaryTask } from '@/utils/Task.helpers';
+import { v4 as uuid } from 'uuid';
 
-// Create a core singular truth describing all the TaskData objects that exist within the context of this playground.
 // We assign identifiers to them as brainlife itself doesn't have a clear definition of TaskData
 export function getTaskDataFromInstanceTaskObj(
     instancesTasks: IInstanceAndTasks[],
@@ -94,12 +84,7 @@ export function getTaskDataFromInstanceTaskObj(
 
             if (!primaryTask._id || !output.datatype) return;
             taskData.push({
-                taskDataIdentifier: createTaskDataUniqueIdentifier(
-                    foundDataset?._id,
-                    primaryTask._id,
-                    output.datatype,
-                    output.datatype_tags || []
-                ),
+                taskDataId: uuid(),
                 datasetId: foundDataset?._id,
                 id: output.id,
                 datatypeId: output.datatype,
@@ -116,7 +101,6 @@ export function getTaskDataFromInstanceTaskObj(
                 dtaTaskId: dtaTask?._id,
                 secondaryTaskId: undefined,
                 taskId: primaryTask?._id,
-                datatypeIdentifier: createDatatypeIdentifier(output.datatype, output.datatype_tags || []),
                 datatype: datatypes.get(output.datatype),
             });
         });
@@ -129,7 +113,7 @@ export function getCompatibleTaskDataForAppInput(appInput: IApp['inputs'][0], ta
     return taskData.filter(({ datatypeId, datatypeTags }) => {
         return (
             (appInput.datatype as IDataType)?._id === datatypeId &&
-            datatypeTagsMatch(appInput.datatype_tags || [], datatypeTags || [])
+            datatypeTagsMatch(appInput.datatype_tags || [], datatypeTags || [], false)
         );
     });
 }
@@ -140,11 +124,6 @@ export function getTaskDataForTaskInput(taskInput: ITaskInput, taskData: ITaskDa
             return taskInput.dataset_id === aTaskData.datasetId;
         }
 
-        const taskInputDataIdentifier = createDatatypeIdentifier(
-            taskInput.datatype || '',
-            taskInput.datatype_tags || []
-        );
-
         // There are three cases:
         // 1. If there was a validation step (dtvTask), we need to compare that taskk ID instead.
         // 2. HOWEVER there is an exception, which is when a task is dependent on another app to finish before it can start. It seems that in this case, the data from the previous
@@ -152,7 +131,17 @@ export function getTaskDataForTaskInput(taskInput: ITaskInput, taskData: ITaskDa
         // 3. No validation task was run. In this case, we just compare the normal task ID
         return (
             (aTaskData.dtvTaskId === taskInput.task_id || aTaskData.taskId === taskInput.task_id) &&
-            aTaskData.datatypeIdentifier === taskInputDataIdentifier
+            datatypesAreCompatible(
+                {
+                    datatypeId: taskInput.datatype as string,
+                    datatypeTags: taskInput.datatype_tags || [],
+                },
+                {
+                    datatypeId: aTaskData.datatypeId,
+                    datatypeTags: aTaskData.datatypeTags || [],
+                },
+                true
+            )
         );
     });
 }
@@ -179,49 +168,4 @@ export const getStoreTaskById = (taskId: string, instancesTasksObj: IInstanceAnd
 export const getTaskOutput = (taskId: string, outputId: string, instancesTasksObj: IInstanceAndTasks[]) => {
     const task = getStoreTaskById(taskId, instancesTasksObj);
     return task?.config?._outputs?.find((output) => output.id === outputId);
-};
-
-export const isSecondaryTask = (taskServiceName: string) => {
-    return (
-        taskServiceName.startsWith(EBrainlifeServiceName.STARTSWITHVALIDATORSTR) ||
-        taskServiceName === EBrainlifeServiceName.BRAINLIFEAPPARCHIVE ||
-        taskServiceName === EBrainlifeServiceName.BRAINLIFEAPPARCHIVESECONDARY
-    );
-};
-
-// if we have rules, then we create nodes based on those rules and rule configs and any apps that dont fit under those rules
-// if we don't have rules, then we just create nodes based on unnique tasks.
-export const createPlaygroundAppNodes = (
-    instancesTasks: IInstanceAndTasks[]
-): {
-    appId: string;
-    taskConfig: ITaskConfig;
-    taskInputs: ITaskInput[];
-    taskOutputs: ITaskOutput[];
-}[] => {
-    const taskConfigMap = new Map<string, IFlowchartTask>();
-    const validTasks = instancesTasks
-        .reduce((acc, { tasks }) => [...acc, ...tasks], [] as IFlowchartTask[])
-        .filter(
-            (t) =>
-                t.status !== ETaskStatus.REMOVED &&
-                t.status !== ETaskStatus.REMOVE_REQUESTED &&
-                !t.follow_task_id &&
-                !t.service?.startsWith('brainlife/validator-') &&
-                t.service !== 'brainlife/app-archive-secondary'
-        );
-    validTasks.forEach((task) => {
-        if (!task?.config?._app) return;
-        const appId = typeof task.config._app === 'string' ? task.config._app : task.config._app._id;
-        const appRuleIdentifier = createAppRuleIdentifier(appId, task.config);
-        taskConfigMap.set(appRuleIdentifier, task);
-    });
-    return Array.from(taskConfigMap).map(([, task]) => {
-        return {
-            appId: task.config?._app as string,
-            taskConfig: task.config as ITaskConfig,
-            taskInputs: task.config?._inputs || [],
-            taskOutputs: task.config?._outputs || [],
-        };
-    });
 };

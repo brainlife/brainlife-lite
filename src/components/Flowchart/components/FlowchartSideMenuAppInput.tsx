@@ -1,8 +1,8 @@
 import { EDatasetStatus } from '@/components/TaskDataArchiveStatus';
 import { ITaskInput } from '@/models/Instance.model';
 import { Card, CardBody } from '@chakra-ui/react';
-import PlaygroundDatasetDisplay from './PlaygroundDatasetDisplay';
-import { useGetTaskDataForTaskInput } from '../store/Playground.store';
+import FlowchartDatasetDisplay from './FlowchartDatasetDisplay';
+import { useGetTaskDataForTaskInput } from '@/components/Flowchart/store/Flowchart.store.getters';
 
 function FlowchartSideMenuAppInput({ taskInput }: { taskInput: ITaskInput }) {
     const taskDataForTaskInput = useGetTaskDataForTaskInput(taskInput);
@@ -14,7 +14,7 @@ function FlowchartSideMenuAppInput({ taskInput }: { taskInput: ITaskInput }) {
         return (
             <Card p="0" m="1px" mb="2">
                 <CardBody py="1" px="4">
-                    <PlaygroundDatasetDisplay
+                    <FlowchartDatasetDisplay
                         overrideDisplayedStatus={EDatasetStatus.REMOVED}
                         subject={subject}
                         session={session}
@@ -32,8 +32,8 @@ function FlowchartSideMenuAppInput({ taskInput }: { taskInput: ITaskInput }) {
         <Card p="0" m="1px" mb="2">
             <CardBody py="1" px="4">
                 {taskDataForTaskInput.map((taskData) => (
-                    <PlaygroundDatasetDisplay
-                        key={taskData.taskDataIdentifier}
+                    <FlowchartDatasetDisplay
+                        key={taskData.taskDataId}
                         {...taskData}
                         subject={subject || taskData.subject}
                         session={session || taskData.session}

@@ -1,7 +1,7 @@
 import Datatype, { IDatatypeDisplay } from '@/components/Datatype';
 import useGetDatasetForProject from '@/hooks/useGetDatasetForProject';
 import useGetSubjectsForProject from '@/hooks/useGetSubjectsForProject';
-import { generateDatatypeId } from '@/utils/Datatype.helpers';
+import { createDatatypeIdentifier } from '@/utils/Datatype.helpers';
 import { Box, Skeleton, Stat, StatHelpText, StatLabel, StatNumber, Text, Link as ChakraLink } from '@chakra-ui/react';
 import prettyBytes from 'pretty-bytes';
 import { useMemo } from 'react';
@@ -22,7 +22,7 @@ function DatasetsSummary() {
     const aggregatedDatatypes = useMemo(() => {
         const datasets = new Map<string, { dataset: IDatatypeDisplay; count: number }>();
         (data?.datasets || []).forEach((dataset) => {
-            const id = generateDatatypeId(dataset?.datatype?._id || '', dataset?.datatype_tags || []);
+            const id = createDatatypeIdentifier(dataset?.datatype?._id || '', dataset?.datatype_tags || []);
             const datasetFromMap = datasets.get(id);
             if (datasetFromMap) {
                 datasets.set(id, { ...datasetFromMap, count: datasetFromMap.count + 1 });

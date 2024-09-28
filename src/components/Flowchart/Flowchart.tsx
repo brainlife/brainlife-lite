@@ -1,24 +1,21 @@
 import { FlowchartNodeType } from '@/components/Flowchart/Flowchart.types';
-import FlowChartSideMenu from '@/features/ProjectWorkflowPlayground/components/FlowchartSideMenu';
+import FlowchartAppNode from '@/components/Flowchart/components/FlowchartAppNode';
+import FlowchartDatatypeNode from '@/components/Flowchart/components/FlowchartDatatypeNode';
+import PipelineFlowchartAppNode from '@/components/Flowchart/components/FlowchartPipelineAppNode';
+import FlowChartSideMenu from '@/components/Flowchart/components/FlowchartSideMenu';
 import { IProjectPipelinePlayground } from '@/models/Pipeline.model';
 import { Box, Heading, Text } from '@chakra-ui/react';
-import '@features/ProjectWorkflowPlayground/components/Flowchart.styles.css';
+import '@components/Flowchart/Flowchart.styles.css';
 import React, { useEffect } from 'react';
 import ReactFlow, { Background, BackgroundVariant, MiniMap, useReactFlow } from 'reactflow';
 import 'reactflow/dist/style.css';
-import {
-    useGetFlowchartEdges,
-    useGetFlowchartNodes,
-    useGetInstancesTasksObj,
-    useOnEdgesChange,
-    useOnNodesChange,
-    useSetMeta,
-} from '../store/Playground.store';
-import FlowchartAppNode from './FlowchartAppNode';
-import FlowchartDatatypeNode from './FlowchartDatatypeNode';
+import { useOnEdgesChange, useOnNodesChange } from './store/Flowchart.store.actions';
+import { useGetInstancesTasksObj, useGetFlowchartNodes, useGetFlowchartEdges } from './store/Flowchart.store.getters';
+import { useSetMeta } from './store/Flowchart.store.setters';
 
 export const nodeTypes = {
     [FlowchartNodeType.AppNode]: FlowchartAppNode,
+    [FlowchartNodeType.PipelineAppNode]: PipelineFlowchartAppNode,
     [FlowchartNodeType.DatatypeNode]: FlowchartDatatypeNode,
 };
 
@@ -39,13 +36,10 @@ function Flowchart({ playground }: { playground?: IProjectPipelinePlayground }) 
         fitView();
     }, [fitView]);
 
-    if (instancesTasksObj.length === 0) {
+    if (instancesTasksObj.length === 0 && !!playground) {
         return (
             <Box>
-                <Text color="error">
-                    This {playground ? 'playground' : 'pipeline'} has no instance. Please delete it, and create a new
-                    one.
-                </Text>
+                <Text color="error">This playground has no instance. Please delete it, and create a new one.</Text>
             </Box>
         );
     }
@@ -60,7 +54,7 @@ function Flowchart({ playground }: { playground?: IProjectPipelinePlayground }) 
                 selectNodesOnDrag={false}
                 className="react-flow-nodes"
                 fitView
-                minZoom={0.1}
+                minZoom={0.05}
                 maxZoom={4}
                 multiSelectionKeyCode={null}
                 nodeTypes={nodeTypes}

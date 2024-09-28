@@ -8,17 +8,23 @@ import { Formik } from 'formik';
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { ITaskData } from '../ProjectWorkflow.types';
-import {
-    useAddOrUpdateStoreTask,
-    useCreateGraphFromState,
-    useFocusNode,
-    useGetInstancesTasksObj,
-    useGetPlayground,
-    useGetTaskData,
-} from '../store/Playground.store';
-import { getCompatibleTaskDataForAppInput, getStoreTaskById, getTaskOutput } from '../store/Playground.store.helpers';
 import { IAddAppModalConfigureInput, IAddAppModalConfigureOutput, IConfigureAppConfig } from './AddAppModal.types';
 import AddAppModalConfigureAppFormComponents from './AddAppModalConfigureAppFormComponents';
+import {
+    useFocusNode,
+    useAddOrUpdateStoreTask,
+    useCreateGraphFromState,
+} from '@/components/Flowchart/store/Flowchart.store.actions';
+import {
+    useGetPlayground,
+    useGetInstancesTasksObj,
+    useGetTaskData,
+} from '@/components/Flowchart/store/Flowchart.store.getters';
+import {
+    getCompatibleTaskDataForAppInput,
+    getTaskOutput,
+    getStoreTaskById,
+} from '@/components/Flowchart/store/Flowchart.store.utils';
 
 const validationFunction = ({
     inputsConfig,
@@ -113,7 +119,7 @@ function AddAppModalConfigureAppForm({
             let selectedTaskData: ITaskData[] = [];
 
             getCompatibleTaskDataForAppInput(input, playgroundTaskData).forEach((taskData) => {
-                if (allSelectedTaskData.find((x) => x.taskDataIdentifier === taskData.taskDataIdentifier)) return;
+                if (allSelectedTaskData.find((x) => x.taskDataId === taskData.taskDataId)) return;
                 allSelectedTaskData.push(taskData);
                 selectedTaskData.push(taskData);
             });

@@ -5,11 +5,14 @@ import { ETaskStatus } from '@/models/Instance.model';
 import { CloseIcon } from '@chakra-ui/icons';
 import { Badge, Box, IconButton, Skeleton, Text } from '@chakra-ui/react';
 import { useMemo } from 'react';
-import { ITaskData } from '../ProjectWorkflow.types';
-import { useGetProjectDatasetByDatasetId, useGetStoreTaskByTaskId } from '../store/Playground.store';
-import { isSecondaryTask } from '../store/Playground.store.helpers';
+import { ITaskData } from '../../../features/ProjectWorkflowPlayground/ProjectWorkflow.types';
+import { isSecondaryTask } from '@/utils/Task.helpers';
+import {
+    useGetProjectDatasetByDatasetId,
+    useGetStoreTaskByTaskId,
+} from '@/components/Flowchart/store/Flowchart.store.getters';
 
-function PlaygroundDatasetDisplay({
+function FlowchartDatasetDisplay({
     datatypeId,
     tags = [],
     subject = '',
@@ -20,11 +23,11 @@ function PlaygroundDatasetDisplay({
     taskId = '',
     dtaTaskId = '',
     showDatatype = true,
-    taskDataIdentifier = '',
+    taskDataId = '',
     overrideDisplayedStatus = undefined,
     onDelete,
-}: Omit<ITaskData, 'taskDataIdentifier' | 'datatypeIdentifier' | 'desc' | 'datatype' | 'secondaryTaskId'> & {
-    taskDataIdentifier?: string; // we make this optional as we only need it if onDelete is provided
+}: Omit<ITaskData, 'taskDataId' | 'desc' | 'datatype' | 'secondaryTaskId'> & {
+    taskDataId?: string; // we make this optional as we only need it if onDelete is provided
     overrideDisplayedStatus?: EDatasetStatus;
     showDatatype?: boolean;
     onDelete?: (id: string) => void;
@@ -42,7 +45,16 @@ function PlaygroundDatasetDisplay({
 
         // this defines the hierarchy that we care about in terms of status important: dta > dtv > task
         // tHe existence of a dta task implies dtv success, the existence of a dtv task implies task success
-        const taskToCompare = dtaTask || dtvTask || task;
+        let taskToCompare;
+        if (task?.status === ETaskStatus.RUNNING) {
+            taskToCompare = task;
+        } else if (dtvTask?.status === ETaskStatus.RUNNING) {
+            taskToCompare = dtvTask;
+        } else if (dtaTask?.status === ETaskStatus.RUNNING) {
+            taskToCompare = dtaTask;
+        } else {
+            taskToCompare = dtaTask || dtvTask || task;
+        }
         const taskIsSecondary = isSecondaryTask(taskToCompare?.service || '');
 
         switch (taskToCompare?.status) {
@@ -118,10 +130,10 @@ function PlaygroundDatasetDisplay({
                         </Box>
                     )}
                 </Box>
-                {taskDataIdentifier && onDelete && (
+                {taskDataId && onDelete && (
                     <Box ml="4">
                         <IconButton
-                            onClick={() => onDelete(taskDataIdentifier)}
+                            onClick={() => onDelete(taskDataId)}
                             colorScheme="red"
                             size="xs"
                             aria-label="delete"
@@ -135,4 +147,4 @@ function PlaygroundDatasetDisplay({
     );
 }
 
-export default PlaygroundDatasetDisplay;
+export default FlowchartDatasetDisplay;

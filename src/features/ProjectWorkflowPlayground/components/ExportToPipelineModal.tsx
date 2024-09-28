@@ -21,12 +21,12 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Node } from 'reactflow';
-import { useGetFlowchartNodes } from '../store/Playground.store';
 import {
     buildRuleConfigFromAppAndTaskConfig,
     initRulePropertiesFromAppInputOutputs,
     removeUndefinedOrNullProperties,
 } from './ExportToPipelineModal.helpers';
+import { useGetFlowchartNodes } from '@/components/Flowchart/store/Flowchart.store.getters';
 
 function ExportToPipelineModal({
     isOpen,
@@ -56,7 +56,7 @@ function ExportToPipelineModal({
 
         const buildRules = async () => {
             const rulesToBuild: IProjectPipelineRule[] = [];
-            const appNodes = flowchartNodes.filter((node) => node.type === ENodeType.APP);
+            const appNodes = flowchartNodes.filter((node) => node.data.nodeType === ENodeType.APP);
             const appsToMakeRulesFor: IApp[] = [];
             for (const flowchartNode of appNodes) {
                 const typedNode = flowchartNode as Node<INodeAppData>;
@@ -68,12 +68,12 @@ function ExportToPipelineModal({
                 }
                 appsToMakeRulesFor.push(app);
                 const rule: IProjectPipelineRule = {
-                    ...initRulePropertiesFromAppInputOutputs(app),
+                    ...initRulePropertiesFromAppInputOutputs(app, flowchartNode.data as INodeAppData),
                     app: typedNode.data.appId,
                     name: `${app.name} (Generated from playground: ${playground.name})`,
                     branch: app.github_branch,
                     _id: undefined,
-                    active: true,
+                    active: false,
                     project: projectId,
                     stats: {},
                     config: buildRuleConfigFromAppAndTaskConfig(app, typedNode.data.config),

@@ -1,10 +1,10 @@
 import Datatype from '@/components/Datatype';
 import { IDataType } from '@/models/App.model';
 import { Box, Button, Heading, Text } from '@chakra-ui/react';
-import { useGetCompatibleDataForTaskInput } from '../store/Playground.store';
 import { IAddAppModalConfigureInput } from './AddAppModal.types';
-import AutocompleteSelectPlaygroundDatasetsForApp from './AutocompleteSelectPlaygroundDatasetsForApp';
+import AddAppModalAutocompleteSelectTaskDataForApp from './AddAppModalAutocompleteSelectTaskDataForApp';
 import { ITaskData } from '../ProjectWorkflow.types';
+import { useGetCompatibleDataForTaskInput } from '@/components/Flowchart/store/Flowchart.store.getters';
 
 function AddAppModalConfigureAppFormComponentsInputs({
     onUpdateInputConfiguration,
@@ -59,7 +59,7 @@ function AddAppModalConfigureAppFormComponentsInputs({
                     </Button>
                 )}
             </Box>
-            <AutocompleteSelectPlaygroundDatasetsForApp
+            <AddAppModalAutocompleteSelectTaskDataForApp
                 input={configureInput.input}
                 selectedTaskData={configureInput.selectedTaskData}
                 onUpdateSelectedTaskData={handleUpdateSelectedTaskData}

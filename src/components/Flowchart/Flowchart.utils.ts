@@ -1,7 +1,8 @@
-/* eslint-disable no-case-declarations */
-
-import { getHeight } from '@/components/Flowchart/Flowchart.helpers';
+import { ITaskConfig } from '@/models/Instance.model';
+import * as dagre from '@dagrejs/dagre';
+import { Edge, Node, Position } from 'reactflow';
 import {
+    DATATYPE_NODE_HEIGHT,
     DATATYPE_NODE_PADDING,
     DATATYPE_NODE_WIDTH,
     ENodeType,
@@ -10,15 +11,29 @@ import {
     INodeAppData,
     INodeData,
     INodeDatatypeData,
-} from '@/components/Flowchart/Flowchart.types';
-import {
-    createAppRuleIdentifier,
-    createDatatypeIdentifier,
-} from '@/features/ProjectWorkflowPipeline/components/PipelineFlowchart.helpers';
-import { IApp } from '@/models/App.model';
-import { ITaskConfig, ITaskOutput } from '@/models/Instance.model';
-import * as dagre from '@dagrejs/dagre';
-import { Edge, Node, Position } from 'reactflow';
+} from './Flowchart.types';
+import { createDatatypeIdentifier } from '@/utils/Datatype.helpers';
+import { createAppRuleIdentifier } from '@/features/ProjectWorkflowPipeline/components/PipelineFlowchart.helpers';
+
+export const getWidth = (type: ENodeType) => {
+    switch (type) {
+        case ENodeType.APP:
+            return DATATYPE_NODE_WIDTH * 2 + DATATYPE_NODE_PADDING;
+        case ENodeType.DATATYPE:
+        default:
+            return DATATYPE_NODE_WIDTH;
+    }
+};
+
+export const getHeight = (type: ENodeType) => {
+    switch (type) {
+        case ENodeType.APP:
+            return DATATYPE_NODE_HEIGHT * 2;
+        case ENodeType.DATATYPE:
+        default:
+            return DATATYPE_NODE_HEIGHT;
+    }
+};
 
 export function constructDatatypeNode(
     output: { datatype?: string; datatype_tags?: string[]; id?: string; datatypeTagsPass: string | undefined },
@@ -33,7 +48,6 @@ export function constructDatatypeNode(
         id: generatedDatatypeId,
         type: FlowchartNodeType.DatatypeNode,
         data: {
-            datatypeIdentifier: generatedDatatypeId,
             datatypeId: datatypeId,
             datatypeTags: output.datatype_tags || [],
             nodeType: ENodeType.DATATYPE,
@@ -44,6 +58,34 @@ export function constructDatatypeNode(
         height: getHeight(ENodeType.DATATYPE),
     };
     nodeIdsSet.add(generatedDatatypeId);
+    return node;
+}
+
+export function constructPipelineAppNode(
+    ruleId: string,
+    appId: string,
+    taskConfigs: ITaskConfig,
+    nodeIdsSet: Set<string>
+) {
+    // set app as node
+    if (!appId || typeof appId !== 'string') return;
+    const generatedAppId = createAppRuleIdentifier(appId, taskConfigs);
+    if (nodeIdsSet.has(ruleId)) return undefined;
+    const node: Node<INodeAppData> = {
+        id: ruleId,
+        type: FlowchartNodeType.PipelineAppNode,
+        data: {
+            ruleId: ruleId,
+            appId: appId,
+            appRuleIdentifier: generatedAppId,
+            config: taskConfigs,
+            nodeType: ENodeType.APP,
+        },
+        position: { x: 0, y: 0 },
+        width: DATATYPE_NODE_WIDTH * 2 + DATATYPE_NODE_PADDING,
+        height: getHeight(ENodeType.APP),
+    };
+    nodeIdsSet.add(generatedAppId);
     return node;
 }
 
@@ -62,6 +104,7 @@ export function constructAppNode(
         id: appNodeId,
         type: FlowchartNodeType.AppNode,
         data: {
+            ruleId: ruleId,
             appId: appId,
             appRuleIdentifier: generatedAppId,
             config: taskConfigs,
@@ -106,10 +149,11 @@ export function constructInputEdgeNode(
 
 export function constructOutputEdgeNode(
     appId: string,
-    output: ITaskOutput | IApp['outputs'][0],
+    datatypeId: string,
+    datatypeTags: string[],
     edgesIdSet: Set<string>
 ) {
-    const dataNodeId = createDatatypeIdentifier(output.datatype as string, output.datatype_tags || []);
+    const dataNodeId = createDatatypeIdentifier(datatypeId as string, datatypeTags || []);
     const edgeId = `${dataNodeId}->${appId}`;
     if (edgesIdSet.has(edgeId)) return undefined;
     const edge: Edge<IEdgeData> = {

@@ -1,10 +1,11 @@
 import { IWebSocketMessage } from '@/hooks/useWebSocket';
 import { initWebsocket, unsubscribeWebsocket } from '@/websocketManager';
 import { useCallback, useEffect } from 'react';
-import { useAddOrUpdateStoreTask, useCreateGraphFromState, useStoreTaskIdsMap } from '../store/Playground.store';
 import { EBrainlifeServiceName, ETaskStatus } from '@/models/Instance.model';
 import { useQueryClient } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
+import { useAddOrUpdateStoreTask, useCreateGraphFromState } from '@/components/Flowchart/store/Flowchart.store.actions';
+import { useStoreTaskIdsMap } from '@/components/Flowchart/store/Flowchart.store.getters';
 
 function useTasksWebsocket(instanceId: string | undefined) {
     const addOrUpdateTaskById = useAddOrUpdateStoreTask();

@@ -5,8 +5,8 @@ import { Box, Card, CardBody, FormControl, FormErrorMessage } from '@chakra-ui/r
 import { createFilter, GroupBase, OptionProps } from 'chakra-react-select';
 import { useMemo } from 'react';
 import { ITaskData } from '../ProjectWorkflow.types';
-import { useGetCompatibleDataForTaskInput } from '../store/Playground.store';
-import PlaygroundDatasetDisplay from './PlaygroundDatasetDisplay';
+import FlowchartDatasetDisplay from '../../../components/Flowchart/components/FlowchartDatasetDisplay';
+import { useGetCompatibleDataForTaskInput } from '@/components/Flowchart/store/Flowchart.store.getters';
 
 function AutocompleteOption({
     innerProps,
@@ -15,7 +15,7 @@ function AutocompleteOption({
     selectOption,
 }: OptionProps<IAutocompleteBaseOption<ITaskData>, true, GroupBase<IAutocompleteBaseOption<ITaskData>>>) {
     const taskData = data.value;
-
+    1;
     return (
         <Box
             ref={innerRef}
@@ -26,7 +26,7 @@ function AutocompleteOption({
                 selectOption(data);
             }}
         >
-            <PlaygroundDatasetDisplay {...taskData} />
+            <FlowchartDatasetDisplay {...taskData} />
         </Box>
     );
 }
@@ -46,7 +46,7 @@ const filterConfig = {
     trim: true,
 };
 
-function AutocompleteSelectPlaygroundDatasetsForApp({
+function AddAppModalAutocompleteSelectTaskDataForApp({
     onUpdateSelectedTaskData,
     input,
     selectedTaskData = [],
@@ -62,17 +62,14 @@ function AutocompleteSelectPlaygroundDatasetsForApp({
     const compatibleTaskDataForInput = useGetCompatibleDataForTaskInput(input);
     const isMulti = input.multi || false;
 
-    const handleRemoveDataset = (taskDataIdentifier: string) => {
-        const filtered = selectedTaskData.filter((selected) => selected.taskDataIdentifier !== taskDataIdentifier);
+    const handleRemoveDataset = (taskDataId: string) => {
+        const filtered = selectedTaskData.filter((selected) => selected.taskDataId !== taskDataId);
         onUpdateSelectedTaskData(filtered);
     };
 
     const options: IAutocompleteBaseOption<ITaskData>[] = useMemo(() => {
         return compatibleTaskDataForInput
-            .filter(
-                (taskData) =>
-                    !selectedTaskData.find((selected) => selected.taskDataIdentifier === taskData.taskDataIdentifier)
-            )
+            .filter((taskData) => !selectedTaskData.find((selected) => selected.taskDataId === taskData.taskDataId))
             .map((taskData) => {
                 return {
                     label: taskData.desc || '',
@@ -108,9 +105,9 @@ function AutocompleteSelectPlaygroundDatasetsForApp({
             </FormControl>
             <Box mt="2">
                 {selectedTaskData.map((taskData) => (
-                    <Card key={taskData.taskDataIdentifier} mb="1">
+                    <Card key={taskData.taskDataId} mb="1">
                         <CardBody py="1" px="4">
-                            <PlaygroundDatasetDisplay {...taskData} onDelete={handleRemoveDataset} />
+                            <FlowchartDatasetDisplay {...taskData} onDelete={handleRemoveDataset} />
                         </CardBody>
                     </Card>
                 ))}
@@ -119,4 +116,4 @@ function AutocompleteSelectPlaygroundDatasetsForApp({
     );
 }
 
-export default AutocompleteSelectPlaygroundDatasetsForApp;
+export default AddAppModalAutocompleteSelectTaskDataForApp;

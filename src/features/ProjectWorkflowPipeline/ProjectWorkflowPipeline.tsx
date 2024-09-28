@@ -6,16 +6,15 @@ import { Box, Skeleton, Text } from '@chakra-ui/react';
 import { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { ReactFlowProvider } from 'reactflow';
-import Flowchart from '../ProjectWorkflowPlayground/components/Flowchart';
-import {
-    useClearStore,
-    useCreateGraphFromState,
-    useSetDatatypes,
-    useSetInstancesTasksObj,
-    useSetProjectDatasets,
-    useSetRules,
-} from '../ProjectWorkflowPlayground/store/Playground.store';
 import useGetInstancesAndTasksFromGroupId from './hooks/useGetInstancesAndTasksFromGroupId';
+import Flowchart from '@/components/Flowchart/Flowchart';
+import { useCreateGraphFromState, useClearStore } from '@/components/Flowchart/store/Flowchart.store.actions';
+import {
+    useSetInstancesTasksObj,
+    useSetRules,
+    useSetDatatypes,
+    useSetProjectDatasets,
+} from '@/components/Flowchart/store/Flowchart.store.setters';
 
 function ProjectWorkflowPipeline() {
     const { projectId } = useParams<{ projectId: string }>();

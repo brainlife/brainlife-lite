@@ -1,5 +1,6 @@
 .react-flow {
-    .react-flow__node-AppNode.selected {
+    .react-flow__node-AppNode.selected,
+    .react-flow__node-PipelineAppNode.selected {
         & .app-node-container {
             outline: 10px solid;
             outline-color: var(--chakra-colors-gray-200);

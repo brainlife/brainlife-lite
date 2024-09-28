@@ -1,7 +1,3 @@
-import {
-    useCreateGraphFromState,
-    useRemoveStoreTaskByTaskId,
-} from '@/features/ProjectWorkflowPlayground/store/Playground.store';
 import useGetAppById from '@/hooks/useGetAppById';
 import useRemoveTask from '@/hooks/useRemoveTask';
 import useRerunTask from '@/hooks/useRerunTask';
@@ -24,6 +20,7 @@ import {
 import { AlertCircle, CheckCircle, Hourglass, PauseCircle, PauseOctagon, RotateCw, TrashIcon } from 'lucide-react';
 import { useMemo } from 'react';
 import { useReactFlow } from 'reactflow';
+import { useCreateGraphFromState, useRemoveStoreTaskByTaskId } from './Flowchart/store/Flowchart.store.actions';
 
 const calculateRemain = (task: ITask, app?: IApp) => {
     const runtimeMean = app?.stats?.runtime_mean || 1;

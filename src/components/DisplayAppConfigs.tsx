@@ -45,12 +45,18 @@ function DisplayAppConfigs({
             )}
             {displayConfigsList.map(({ taskKey: configKey, value, appValue }, index) => {
                 const defaultDifferentFromValue = appValue?.default !== value;
-                const defaultVal = appValue?.default?.toString() ? appValue.default.toString() : '';
+
+                let defaultVal;
+                if (appValue.default === null || appValue.default === undefined) {
+                    defaultVal = '';
+                } else {
+                    defaultVal = appValue.default.toString();
+                }
 
                 return (
                     <Box key={index} w="100%" display="flex" justifyContent="space-between">
                         <Box w="32%">{configKey}</Box>
-                        <Box w="32%">{(value as any).toString() || <Text color="warning">empty</Text>}</Box>
+                        <Box w="32%">{((value as unknown) || '').toString() || <Text color="warning">empty</Text>}</Box>
                         <Box w="32%">
                             {defaultDifferentFromValue && (
                                 <Text display="inline">
