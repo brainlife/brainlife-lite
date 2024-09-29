@@ -74,7 +74,7 @@ function FlowchartDatatypeNode({ data, id }: NodeProps<INodeDatatypeData>) {
                 alignItems="center"
                 justifyContent="center"
                 width={WIDTH}
-                className="zoomed-out-datatype-node-container"
+                className="datatype-node-container"
                 height={HEIGHT}
                 bgColor="gray.300"
                 borderRadius="50%"

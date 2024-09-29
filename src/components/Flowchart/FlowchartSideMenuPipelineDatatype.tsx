@@ -8,7 +8,7 @@ import FlowchartDatasetDisplay from './FlowchartDatasetDisplay';
 import {
     useGetStoreDatatype,
     useGetTaskDataByDataType,
-    useGetStoreDatasetsByDataType,
+    useGetStoreCompatibleDatasets,
 } from '@/components/Flowchart/store/Flowchart.store.getters';
 
 function FlowchartSideMenuPipelineDatatype({
@@ -22,10 +22,9 @@ function FlowchartSideMenuPipelineDatatype({
     const taskData = useGetTaskDataByDataType(
         selectedNode.data.datatypeId,
         selectedNode.data.datatypeTags || [],
-        selectedNode.data.datatypeIdentifier,
         selectedNode.data.datatypeTagsPass
     );
-    const datasets = useGetStoreDatasetsByDataType(selectedNode.data.datatypeId, selectedNode.data.datatypeTags || []);
+    const datasets = useGetStoreCompatibleDatasets(selectedNode.data.datatypeId, selectedNode.data.datatypeTags || []);
 
     const datasetsMinusTaskData = useMemo(() => {
         return datasets.filter((d) => !taskData.some((t) => t.datasetId === d._id));

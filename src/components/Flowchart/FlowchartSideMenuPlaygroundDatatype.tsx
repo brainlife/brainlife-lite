@@ -1,15 +1,10 @@
 import Datatype from '@/components/Datatype';
 import { INodeDatatypeData } from '@/components/Flowchart/Flowchart.types';
+import { useGetStoreDatatype, useGetTaskDataByDataType } from '@/components/Flowchart/store/Flowchart.store.getters';
 import { CloseIcon } from '@chakra-ui/icons';
 import { Box, Card, CardBody, IconButton, Text } from '@chakra-ui/react';
-import { useMemo } from 'react';
 import { Node } from 'reactflow';
 import FlowchartDatasetDisplay from './FlowchartDatasetDisplay';
-import {
-    useGetStoreDatatype,
-    useGetTaskDataByDataType,
-    useGetStoreDatasetsByDataType,
-} from '@/components/Flowchart/store/Flowchart.store.getters';
 
 function FlowchartSideMenuPlaygroundDatatype({
     selectedNode,
@@ -24,11 +19,6 @@ function FlowchartSideMenuPlaygroundDatatype({
         selectedNode.data.datatypeTags || [],
         selectedNode.data.datatypeTagsPass
     );
-    const datasets = useGetStoreDatasetsByDataType(selectedNode.data.datatypeId, selectedNode.data.datatypeTags || []);
-
-    const datasetsMinusTaskData = useMemo(() => {
-        return datasets.filter((d) => !taskData.some((t) => t.datasetId === d._id));
-    }, [taskData, datasets]);
 
     return (
         <Box
@@ -73,7 +63,7 @@ function FlowchartSideMenuPlaygroundDatatype({
                 </IconButton>
             </Box>
             <Box bgColor="white" color="black" borderRadius="sm" p="4" flexGrow="1" mt="2">
-                {taskData.length === 0 && datasets.length === 0 && (
+                {taskData.length === 0 && (
                     <Text color="warning" size="sm">
                         No data
                     </Text>
@@ -85,25 +75,6 @@ function FlowchartSideMenuPlaygroundDatatype({
                             <Card mb="2" key={taskData.taskDataId}>
                                 <CardBody px="4" py="2">
                                     <FlowchartDatasetDisplay {...taskData} />
-                                </CardBody>
-                            </Card>
-                        ))}
-                    </>
-                )}
-                {datasetsMinusTaskData.length > 0 && (
-                    <>
-                        <Text my="2">Data in project (unused by pipeline):</Text>
-                        {datasetsMinusTaskData.map((dataset) => (
-                            <Card mb="2" key={dataset._id}>
-                                <CardBody px="4" py="2">
-                                    <FlowchartDatasetDisplay
-                                        subject={dataset.meta?.subject}
-                                        session={dataset.meta?.session}
-                                        datatypeId={dataset.datatype?._id || ''}
-                                        datasetId={dataset._id}
-                                        tags={dataset.tags}
-                                        datatypeTags={dataset.datatype_tags?.sort()}
-                                    />
                                 </CardBody>
                             </Card>
                         ))}

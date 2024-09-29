@@ -2,20 +2,19 @@ import axiosInstance from '@/axios.config';
 import { IProjectPipelineRule } from '@/models/Pipeline.model';
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { IApp } from '@/models/App.model';
 
 export const modifyIncomingFreesurferConfig = (rule: IProjectPipelineRule) => {
-    const ruleApp = rule.app as IApp;
-    if (ruleApp._id === '62fa925519b13f0a0edd5c7c' || ruleApp._id === '5fe1056057aacd480f2f8e48') {
-        ruleApp.outputs.forEach((output) => {
-            if (rule.config?.thalamicnuclei) {
-                output.datatype_tags = [...(output.datatype_tags || []), 'thalamic_nuclei'];
-            }
-            if (rule.config?.hippocampal) {
-                output.datatype_tags = [...(output.datatype_tags || []), 'hippocampal'];
-            }
-        });
-    }
+    // const ruleApp = rule.app as IApp;
+    // if (ruleApp._id === '62fa925519b13f0a0edd5c7c' || ruleApp._id === '5fe1056057aacd480f2f8e48') {
+    //     ruleApp.outputs.forEach((output) => {
+    //         if (rule.config?.thalamicnuclei) {
+    //             output.datatype_tags = [...(output.datatype_tags || []), 'thalamic_nuclei'];
+    //         }
+    //         if (rule.config?.hippocampal) {
+    //             output.datatype_tags = [...(output.datatype_tags || []), 'hippocampal'];
+    //         }
+    //     });
+    // }
     return rule;
 };
 

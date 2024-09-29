@@ -50,7 +50,7 @@ export const useGetTaskDataByDataType = (datatypeId: string, datatypeTags: strin
             return taskData.filter((t) =>
                 datatypesAreCompatible(
                     { datatypeId: datatypeId, datatypeTags: datatypeTags },
-                    { datatypeId: t.datatype as string, datatypeTags: t.datatypeTags },
+                    { datatypeId: t.datatype?._id, datatypeTags: t.datatypeTags },
                     false
                 )
             );
@@ -65,32 +65,18 @@ export const useGetTaskDataByDataType = (datatypeId: string, datatypeTags: strin
         }
     }, [datatypeTagsPass, taskData, datatypeId, datatypeTags]);
 };
-export const useGetStoreDatasetsByDataType = (
-    datatypeId: string,
-    datatypeTags: string[],
-    datatypeTagsPass?: string
-) => {
+export const useGetStoreCompatibleDatasets = (datatypeId: string, datatypeTags: string[]) => {
     const datasets = useFlowchartStore((state) => state.projectDatasets);
 
     return useMemo(() => {
-        if (datatypeTagsPass) {
-            return datasets.filter((d) =>
-                datatypesAreCompatible(
-                    { datatypeId: datatypeId, datatypeTags: datatypeTags },
-                    { datatypeId: d.datatype as string, datatypeTags: d.datatype_tags },
-                    false
-                )
-            );
-        } else {
-            return datasets.filter((d) =>
-                datatypesAreCompatible(
-                    { datatypeId: datatypeId, datatypeTags: datatypeTags },
-                    { datatypeId: d.datatype as string, datatypeTags: d.datatype_tags },
-                    true
-                )
-            );
-        }
-    }, [datasets, datatypeId, datatypeTags, datatypeTagsPass]);
+        return datasets.filter((d) =>
+            datatypesAreCompatible(
+                { datatypeId: datatypeId, datatypeTags: datatypeTags },
+                { datatypeId: d.datatype?._id, datatypeTags: d.datatype_tags },
+                false
+            )
+        );
+    }, [datasets, datatypeId, datatypeTags]);
 };
 
 export const useGetProjectDatasetByDatasetId = (datasetId: string | undefined) => {

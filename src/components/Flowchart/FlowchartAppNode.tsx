@@ -38,7 +38,7 @@ function FlowchartAppNode(props: NodeProps<INodeAppData>) {
                     alignItems="center"
                     justifyContent="center"
                     width={WIDTH}
-                    className="zoomed-out-app-node-container"
+                    className="app-node-container"
                     height={HEIGHT}
                     borderRadius="50%"
                     bgColor="error"
@@ -89,7 +89,7 @@ function FlowchartAppNode(props: NodeProps<INodeAppData>) {
                 alignItems="center"
                 justifyContent="center"
                 width={WIDTH}
-                className="zoomed-out-app-node-container"
+                className="app-node-container"
                 height={HEIGHT}
                 borderRadius="50%"
                 bgColor="blue.700"

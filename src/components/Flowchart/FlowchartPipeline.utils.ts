@@ -26,6 +26,7 @@ export function constructPipelineNodes(
         .forEach(({ app, input_selection = {}, extra_datatype_tags = {}, archive = {} }) => {
             if (!app || typeof app === 'string') throw new Error('app is undefined');
             const { outputs, inputs } = app;
+            console.log({ app });
             outputs.forEach((output) => {
                 if (!archive[output.id || ''].do) return;
 

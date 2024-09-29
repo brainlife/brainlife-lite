@@ -11,18 +11,19 @@ export interface IInstanceAndTasks {
 }
 
 export const modifyIncomingFreesurferConfig = (appId: string | undefined, config: ITaskConfig | undefined) => {
-    const updatedConfig = { ...(config || {}) };
-    if (appId === '62fa925519b13f0a0edd5c7c' || appId === '5fe1056057aacd480f2f8e48') {
-        updatedConfig._outputs?.forEach((output) => {
-            if (updatedConfig.thalamicnuclei) {
-                output.datatype_tags = [...(output.datatype_tags || []), 'thalamic_nuclei'];
-            }
-            if (updatedConfig.hippocampal) {
-                output.datatype_tags = [...(output.datatype_tags || []), 'hippocampal'];
-            }
-        });
-    }
-    return updatedConfig;
+    // const updatedConfig = { ...(config || {}) };
+    // if (appId === '62fa925519b13f0a0edd5c7c' || appId === '5fe1056057aacd480f2f8e48') {
+    //     updatedConfig._outputs?.forEach((output) => {
+    //         if (updatedConfig.thalamicnuclei) {
+    //             output.datatype_tags = [...(output.datatype_tags || []), 'thalamic_nuclei'];
+    //         }
+    //         if (updatedConfig.hippocampal) {
+    //             output.datatype_tags = [...(output.datatype_tags || []), 'hippocampal'];
+    //         }
+    //     });
+    // }
+    // return updatedConfig;
+    return config;
 };
 
 export const getInstancesAndTasksFromGroupIdHelper = async (groupId: number, filterBy: 'playground' | 'pipeline') => {

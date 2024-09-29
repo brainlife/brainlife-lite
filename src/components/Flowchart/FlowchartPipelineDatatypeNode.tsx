@@ -8,7 +8,7 @@ import { Handle, NodeProps, Position } from 'reactflow';
 import { ETaskStatus } from '@/models/Instance.model';
 import {
     useGetTaskDataByDataType,
-    useGetStoreDatasetsByDataType,
+    useGetStoreCompatibleDatasets,
     useGetStoreTasksByTaskIds,
 } from '@/components/Flowchart/store/Flowchart.store.getters';
 import { getHeight, getWidth } from '@/components/Flowchart/Flowchart.utils';
@@ -19,12 +19,13 @@ const HEIGHT = getHeight(ENodeType.DATATYPE);
 function FlowchartPipelineDatatypeNode({ data, id }: NodeProps<INodeDatatypeData>) {
     const { data: datatype } = useGetDataTypeById(data?.datatypeId);
     const taskData = useGetTaskDataByDataType(data.datatypeId, data.datatypeTags, data.datatypeTagsPass);
-    const datasets = useGetStoreDatasetsByDataType(data.datatypeId, data.datatypeTags);
-    console.log({ data });
+    const datasets = useGetStoreCompatibleDatasets(data.datatypeId, data.datatypeTags);
 
     const datasetsMinusTaskData = useMemo(() => {
         return datasets.filter((d) => !taskData.some((t) => t.datasetId === d._id));
     }, [taskData, datasets]);
+
+    if (data.datatypeId === '58c33bcee13a50849b25879a') console.log({ taskData, datasets, datasetsMinusTaskData });
 
     const mappedTasks = useGetStoreTasksByTaskIds(taskData.map((t) => t.taskId || ''));
     const mappedDtvTasks = useGetStoreTasksByTaskIds(taskData.map((t) => t.dtvTaskId || ''));
@@ -81,7 +82,7 @@ function FlowchartPipelineDatatypeNode({ data, id }: NodeProps<INodeDatatypeData
                 alignItems="center"
                 justifyContent="center"
                 width={WIDTH}
-                className="zoomed-out-datatype-node-container"
+                className="datatype-node-container"
                 height={HEIGHT}
                 bgColor="gray.300"
                 borderRadius="50%"
