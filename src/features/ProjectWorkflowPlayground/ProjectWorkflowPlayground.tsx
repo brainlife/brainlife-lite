@@ -1,25 +1,26 @@
+import Breadcrumbs from '@/components/Breadcrumbs';
+import useGetAllDatatypes from '@/hooks/useGetAllDatatypes';
 import useGetDatasetForProject from '@/hooks/useGetDatasetForProject';
 import useGetProjectById from '@/hooks/useGetProjectById';
 import { AddIcon } from '@chakra-ui/icons';
-import { Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, Button, Skeleton, Text } from '@chakra-ui/react';
+import { Box, Button, Skeleton, Text } from '@chakra-ui/react';
 import { FileCog } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { ReactFlowProvider } from 'reactflow';
 import AddAppModal from './components/AddAppModal';
 import AddDataModal from './components/AddDataModal';
 import ExportToPipelineModal from './components/ExportToPipelineModal';
-import useGetInstanceAndTasksFromId from './hooks/useGetInstanceAndTasksFromId';
-import './ProjectWorkflowPlayground.styles.css';
+import useGetInstanceAndTasksFromId from './hooks/useGetInstanceAndTasksById';
+import useTasksPolling from './hooks/useTasksPolling';
+import Flowchart from '@/components/Flowchart/Flowchart';
+import { useCreateGraphFromState, useClearStore } from '@/components/Flowchart/store/Flowchart.store.actions';
 import {
-    useClearStore,
-    useCreateGraphFromState,
+    useSetInstancesTasksObj,
     useSetDatatypes,
-    useSetInstanceTasksObj,
+    useSetPlayground,
     useSetProjectDatasets,
-} from './store/Playground.store';
-import Flowchart from './components/Flowchart';
-import useGetAllDatatypes from '@/hooks/useGetAllDatatypes';
+} from '@/components/Flowchart/store/Flowchart.store.setters';
 
 function ProjectWorkflowPlayground() {
     const { playgroundId, projectId } = useParams<{ playgroundId: string; projectId: string }>();
@@ -36,34 +37,50 @@ function ProjectWorkflowPlayground() {
     }, [project?.pipelines?.playgroundConfig?.playgrounds, playgroundId]);
     const { data: taskInstanceObj, isLoading, isError } = useGetInstanceAndTasksFromId(playground?.instanceId);
     const { data: datatypes, isLoading: getAllDatatypesIsLoading } = useGetAllDatatypes();
+
+    const setTaskInstanceObjs = useSetInstancesTasksObj();
+    const createGraphFromState = useCreateGraphFromState();
+    const setDatatypes = useSetDatatypes();
+    const setPlayground = useSetPlayground();
     const {
         data: datasets,
         isLoading: getDatasetsIsLoading,
         isError: getDatasetsIsError,
     } = useGetDatasetForProject(projectId, undefined);
-
-    const setTaskInstanceObjs = useSetInstanceTasksObj();
-    const setPlaygroundDatasets = useSetProjectDatasets();
-    const createGraphFromState = useCreateGraphFromState();
-    const setDatatypes = useSetDatatypes();
-    const clearStore = useClearStore();
     useEffect(() => {
-        if (!taskInstanceObj || !datasets || !datatypes) return;
-        clearStore();
+        if (!taskInstanceObj || !datatypes) return;
+        if (playground) setPlayground(playground);
         setTaskInstanceObjs([{ ...taskInstanceObj }]);
         setDatatypes(datatypes);
-        setPlaygroundDatasets(datasets.datasets || []);
         createGraphFromState();
     }, [
         taskInstanceObj,
         setTaskInstanceObjs,
-        datasets,
-        setPlaygroundDatasets,
         createGraphFromState,
-        clearStore,
         datatypes,
         setDatatypes,
+        setPlayground,
+        playground,
     ]);
+
+    const clearStore = useClearStore();
+    useEffect(() => {
+        return () => {
+            console.log('clear');
+            clearStore();
+        };
+    }, [clearStore]);
+
+    const setPlaygroundDatasets = useSetProjectDatasets();
+    useEffect(() => {
+        setPlaygroundDatasets(datasets?.datasets || []);
+    }, [datasets, setPlaygroundDatasets]);
+
+    const pollingData = useTasksPolling(playground?.instanceId);
+    useEffect(() => {
+        if (pollingData.length === 0) return;
+        setTaskInstanceObjs(pollingData);
+    }, [pollingData, setTaskInstanceObjs]);
 
     const handleCloseModal = useCallback(() => {
         setAddAppModalIsOpen(false);
@@ -91,32 +108,16 @@ function ProjectWorkflowPlayground() {
 
     return (
         <ReactFlowProvider>
-            <Box h="40px" display="flex" justifyContent="space-between" mb="6">
-                <Breadcrumb className="wrap-breadcrumb">
-                    <BreadcrumbItem>
-                        <BreadcrumbLink color="primary" as={Link} to="/projects">
-                            Projects
-                        </BreadcrumbLink>
-                    </BreadcrumbItem>
-                    <BreadcrumbItem>
-                        <BreadcrumbLink color="primary" as={Link} to={`/projects/${projectId}`}>
-                            {project?.name}
-                        </BreadcrumbLink>
-                    </BreadcrumbItem>
-                    <BreadcrumbItem>
-                        <BreadcrumbLink color="primary" as={Link} to={`/projects/${projectId}/workflow`}>
-                            Workflow
-                        </BreadcrumbLink>
-                    </BreadcrumbItem>
-                    <BreadcrumbItem>
-                        <BreadcrumbLink color="primary" as={Link} to={`/projects/${projectId}/workflow/processing`}>
-                            Processing
-                        </BreadcrumbLink>
-                    </BreadcrumbItem>
-                    <BreadcrumbItem>
-                        <Text color="secondary">{playground?.name || ''}</Text>
-                    </BreadcrumbItem>
-                </Breadcrumb>
+            <Box display="flex" justifyContent="space-between" alignItems="center" mb="4">
+                <Breadcrumbs
+                    breadcrumbItems={[
+                        { name: 'Projects', path: '/projects' },
+                        { name: project?.name, path: `/projects/${projectId}` },
+                        { name: 'Workflow', path: `/projects/${projectId}/workflow` },
+                        { name: 'Processing', path: `/projects/${projectId}/workflow/processing` },
+                        { name: playground?.name },
+                    ]}
+                />
                 <Box display="flex" flexWrap="nowrap">
                     <AddDataModal
                         instanceId={playground.instanceId || ''}
@@ -166,11 +167,11 @@ function ProjectWorkflowPlayground() {
                         size="sm"
                         leftIcon={<FileCog />}
                     >
-                        Export to pipeline
+                        Export to pipeline (experimental)
                     </Button>
                 </Box>
             </Box>
-            <Box height="calc(100vh - 56px - 40px)">
+            <Box height="calc(100vh - 56px - 40px)" border="2px solid" borderColor="gray.300">
                 <Flowchart playground={playground} />
             </Box>
         </ReactFlowProvider>

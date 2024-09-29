@@ -21,12 +21,12 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Node } from 'reactflow';
-import { useGetFlowchartNodes } from '../store/Playground.store';
 import {
     buildRuleConfigFromAppAndTaskConfig,
     initRulePropertiesFromAppInputOutputs,
     removeUndefinedOrNullProperties,
 } from './ExportToPipelineModal.helpers';
+import { useGetFlowchartNodes } from '@/components/Flowchart/store/Flowchart.store.getters';
 
 function ExportToPipelineModal({
     isOpen,
@@ -68,15 +68,15 @@ function ExportToPipelineModal({
                 }
                 appsToMakeRulesFor.push(app);
                 const rule: IProjectPipelineRule = {
-                    ...initRulePropertiesFromAppInputOutputs(app),
+                    ...initRulePropertiesFromAppInputOutputs(app, flowchartNode.data as INodeAppData),
                     app: typedNode.data.appId,
-                    name: `Rule generated from playground: ${playground.name}`,
+                    name: `${app.name} (Generated from playground: ${playground.name})`,
                     branch: app.github_branch,
                     _id: undefined,
-                    active: true,
+                    active: false,
                     project: projectId,
                     stats: {},
-                    config: buildRuleConfigFromAppAndTaskConfig(app, typedNode.data.appConfig),
+                    config: buildRuleConfigFromAppAndTaskConfig(app, typedNode.data.config),
                 };
                 removeUndefinedOrNullProperties(rule.input_subject);
                 removeUndefinedOrNullProperties(rule.input_multicount);
@@ -91,8 +91,7 @@ function ExportToPipelineModal({
                     const app = appsToMakeRulesFor.find((app) => app._id === rule.app);
                     const appname = app?.name || 'unknown';
                     setProgressText(`Adding ${appname} to the pipeline`);
-                    const res = await mutateAsync(rule);
-                    console.log({ res });
+                    await mutateAsync(rule);
                 }
                 setProgressText('All done!');
                 setIsComplete(true);

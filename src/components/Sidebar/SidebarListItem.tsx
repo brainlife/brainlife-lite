@@ -1,5 +1,5 @@
-import { Box, Button, Heading, Text } from '@chakra-ui/react';
-import { Link, useLocation } from 'react-router-dom';
+import { Box } from '@chakra-ui/react';
+import { useLocation } from 'react-router-dom';
 import { isSelected } from './Sidebar.helpers';
 import { ISidebarItem } from './Sidebar.types';
 import SidebarListButton from './SidebarListButton';
@@ -33,6 +33,7 @@ function SidebarListItem({
 
                     return (
                         <SidebarListButton
+                            key={child.path}
                             name={child.name}
                             description={child.description}
                             icon={

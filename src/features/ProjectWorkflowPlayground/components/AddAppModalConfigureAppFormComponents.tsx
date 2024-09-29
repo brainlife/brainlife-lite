@@ -77,7 +77,7 @@ function AddAppModalConfigureAppFormComponents({
 
     return (
         <form onSubmit={handleSubmit}>
-            <Stack divider={<StackDivider />} spacing="4" mt="8" mb="10" mx="1" flexGrow={1}>
+            <Stack divider={<StackDivider />} spacing="4" mt="4" mb="10" mx="1" flexGrow={1}>
                 <Box>
                     <Heading color="primary" size="sm" textTransform="uppercase">
                         Select Inputs

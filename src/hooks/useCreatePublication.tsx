@@ -11,14 +11,7 @@ function useCreatePublication() {
         },
         mutationKey: ['publications'],
         onSuccess: (res) => {
-            const newQueryData = {
-                ...res,
-                data: {
-                    count: 1,
-                    projects: [res.data],
-                },
-            };
-            queryClient.setQueryData(['project', res.data._id], newQueryData);
+            queryClient.setQueryData(['project', res.data._id], res.data);
         },
     });
 }

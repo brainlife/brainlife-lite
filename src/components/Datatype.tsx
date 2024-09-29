@@ -1,8 +1,7 @@
 import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
-import { QuestionIcon } from '@chakra-ui/icons';
-import { Badge, BadgeProps, Box, Icon, Text, TextProps, Tooltip } from '@chakra-ui/react';
+import { Badge, BadgeProps, Box, Icon, LinkProps, Text, TextProps, Tooltip } from '@chakra-ui/react';
 import ExpandableText from '@components/ExpandableText';
-import { BookCheck } from 'lucide-react';
+import { BookCheck, HelpCircle, ShieldCheck } from 'lucide-react';
 import { useMemo } from 'react';
 
 /**
@@ -56,8 +55,12 @@ export interface IDatatypeDisplay {
     description?: string;
     size?: 'xxs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl';
     textProps?: TextProps;
+    descTextProps?: TextProps;
     datatypeTagProps?: BadgeProps;
     descNoOfLines?: number;
+    validator?: boolean;
+    descShowMoreProps?: LinkProps;
+    datatypesPass?: string;
 }
 
 function Datatype({
@@ -72,6 +75,10 @@ function Datatype({
     size = 'sm',
     textProps = {},
     datatypeTagProps = {},
+    descTextProps = {},
+    validator = false,
+    descShowMoreProps = {},
+    datatypesPass = '',
 }: IDatatypeDisplay) {
     const computedColor = useMemo(() => {
         if (!name) return '#000000';
@@ -82,37 +89,43 @@ function Datatype({
         return formatDatatypeToShortName(name);
     }, [name]);
 
-    const { fontSize, badgeSize } = useMemo(() => {
+    const { fontSize, badgeSize, margin } = useMemo(() => {
         switch (size) {
             case 'xxs':
                 return {
                     fontSize: '8px',
                     badgeSize: '6px',
+                    margin: '1px,',
                 };
             case 'xs':
                 return {
                     fontSize: 'xs',
-                    badgeSize: 'x-small',
+                    badgeSize: '8px',
+                    margin: '1px',
                 };
             case 'sm':
                 return {
                     fontSize: 'sm',
-                    badgeSize: 'smaller',
+                    badgeSize: '10px',
+                    margin: '1px',
                 };
             case 'md':
                 return {
                     fontsize: 'md',
-                    badgeSize: 'small',
+                    badgeSize: '12px',
+                    margin: '1px',
                 };
             case 'lg':
                 return {
                     fontSize: 'lg',
-                    badgeSize: 'medium',
+                    badgeSize: '14px',
+                    margin: '4px',
                 };
             case 'xl':
                 return {
-                    fontSize: '2.5rem',
-                    badgeSize: 'larger',
+                    fontSize: '2rem',
+                    badgeSize: '26px',
+                    margin: '4px',
                 };
             default:
                 return {
@@ -133,12 +146,21 @@ function Datatype({
                         <Text color={computedColor} display="inline" mr="2px" fontSize={fontSize}>
                             {optional && (
                                 <Tooltip label="This datatype is optional">
-                                    <QuestionIcon mr="2px" fontSize="12px" _hover={{ cursor: 'pointer' }} />
+                                    <Icon fontSize={fontSize} _hover={{ cursor: 'pointer' }}>
+                                        <HelpCircle style={{ display: 'inline', marginRight: '2px' }} />
+                                    </Icon>
+                                </Tooltip>
+                            )}
+                            {validator && (
+                                <Tooltip label="This datatype support validation">
+                                    <Icon fontSize={fontSize} _hover={{ cursor: 'pointer' }}>
+                                        <ShieldCheck style={{ display: 'inline', marginRight: '2px' }} />
+                                    </Icon>
                                 </Tooltip>
                             )}
                             {supportsJupyterNotebook && (
                                 <Tooltip label="This datatype supports group analyses">
-                                    <Icon fontSize={fontSize}>
+                                    <Icon fontSize={fontSize} _hover={{ cursor: 'pointer' }}>
                                         <BookCheck style={{ display: 'inline', marginRight: '2px' }} />
                                     </Icon>
                                 </Tooltip>
@@ -150,7 +172,7 @@ function Datatype({
                                 return (
                                     <Badge
                                         variant="solid"
-                                        m="1px"
+                                        m={margin}
                                         fontSize={badgeSize}
                                         colorScheme="primary"
                                         key={tag}
@@ -166,7 +188,7 @@ function Datatype({
                                 return (
                                     <Badge
                                         variant="solid"
-                                        m="1px"
+                                        m={margin}
                                         fontSize={badgeSize}
                                         colorScheme="primary"
                                         key={tag._id}
@@ -180,14 +202,29 @@ function Datatype({
                                 );
                             }
                         })}
+                        {datatypesPass && (
+                            <Badge
+                                variant="solid"
+                                m="1px"
+                                fontSize={badgeSize}
+                                bgColor="primary.900"
+                                px="4px"
+                                whiteSpace="break-spaces"
+                                overflowWrap="anywhere"
+                                {...datatypeTagProps}
+                            >
+                                +All {datatypesPass} tags
+                            </Badge>
+                        )}
                     </Box>
                 }
             />
             {description && (
                 <ExpandableText
                     noOfLines={descNoOfLines}
+                    showMoreTextProps={descShowMoreProps}
                     text={
-                        <Text fontSize={fontSize} color="muted">
+                        <Text fontSize={fontSize} color="muted" {...descTextProps}>
                             {description}
                         </Text>
                     }

@@ -1,11 +1,11 @@
-import useGetLoggedInUser from '@/hooks/useGetLoggedInUser';
-import { Avatar, Box, Button, Skeleton, Text } from '@chakra-ui/react';
-import SidebarListItem from './SidebarListItem';
-import { AddIcon } from '@chakra-ui/icons';
-import SidebarListItemPopupMenu from './SidebarListItemPopupMenu';
-import { LogIn, LogOut } from 'lucide-react';
 import { getAuth, redirectToBrainlifeLogin } from '@/Auth';
+import useGetLoggedInUser from '@/hooks/useGetLoggedInUser';
+import { AddIcon } from '@chakra-ui/icons';
+import { Avatar, Box, Skeleton, Text } from '@chakra-ui/react';
+import { LogIn, LogOut } from 'lucide-react';
 import SidebarListButton from './SidebarListButton';
+import SidebarListItem from './SidebarListItem';
+import SidebarListItemPopupMenu from './SidebarListItemPopupMenu';
 
 function SidebarFooter() {
     const { isAuthenticated } = getAuth();

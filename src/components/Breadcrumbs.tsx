@@ -2,21 +2,37 @@ import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbProps, Text } fro
 import { Link } from 'react-router-dom';
 
 interface IBreadcrumbItem {
-    name: string;
+    name: string | undefined;
     path?: string;
-    isActive: boolean;
 }
 
 function Breadcrumbs({ breadcrumbItems, ...rest }: { breadcrumbItems: IBreadcrumbItem[] } & BreadcrumbProps) {
     return (
         <Breadcrumb {...rest}>
-            {breadcrumbItems.map((item) => (
-                <BreadcrumbItem key={item.name}>
-                    {item.isActive ? (
-                        <Text color="gray.700">{item.name}</Text>
+            {breadcrumbItems.map(({ name = '', path = '' }, index) => (
+                <BreadcrumbItem key={index}>
+                    {/* we assume the last item is active */}
+                    {index === breadcrumbItems.length - 1 ? (
+                        <Text
+                            maxW="200px"
+                            whiteSpace="nowrap"
+                            textOverflow="ellipsis"
+                            overflow="hidden"
+                            color="secondary.600"
+                        >
+                            {name}
+                        </Text>
                     ) : (
-                        <BreadcrumbLink as={Link} color="gray.400" to={item.path}>
-                            {item.name}
+                        <BreadcrumbLink
+                            maxW="200px"
+                            whiteSpace="nowrap"
+                            textOverflow="ellipsis"
+                            overflow="hidden"
+                            as={Link}
+                            color="primary"
+                            to={path}
+                        >
+                            {name}
                         </BreadcrumbLink>
                     )}
                 </BreadcrumbItem>

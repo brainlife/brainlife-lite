@@ -1,6 +1,5 @@
 import { ENodeType, INodeDatatypeData } from '@/components/Flowchart/Flowchart.types';
 import AppsTable from '@/features/Apps/components/AppsTable';
-import { createDatatypeIdentifier } from '@/features/ProjectWorkflowPipeline/components/PipelineFlowchart.helpers';
 import useGetAppByIdAsync from '@/hooks/useGetAppByIdAsync';
 import useGetApps from '@/hooks/useGetApps';
 import useGetDatasetForProject from '@/hooks/useGetDatasetForProject';
@@ -18,7 +17,8 @@ import {
 } from '@chakra-ui/react';
 import React, { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { useGetFlowchartNodes } from '../store/Playground.store';
+import { datatypeTagsMatch } from '@/utils/Datatype.helpers';
+import { useGetFlowchartNodes } from '@/components/Flowchart/store/Flowchart.store.getters';
 
 const tableContainerProps: HTMLChakraProps<'div'> = {
     width: '100%',
@@ -55,15 +55,12 @@ function AddAppModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void
 
         if (nodes.length === 0 || !apps) return { validApps, invalidApps };
 
-        const dataIdentifierMap = new Map<string, { datatypeId: string; datatypeTags: string[] }>();
+        const dataMap = new Map<string, string[]>();
         nodes
             .filter((n) => n.data.nodeType === ENodeType.DATATYPE)
             .forEach((node) => {
                 const nodeData = node.data as INodeDatatypeData;
-                dataIdentifierMap.set(nodeData.datatypeIdentifier, {
-                    datatypeId: nodeData.datatypeId,
-                    datatypeTags: nodeData.datatypeTags,
-                });
+                dataMap.set(nodeData.datatypeId, nodeData.datatypeTags);
             });
 
         for (const app of apps) {
@@ -77,11 +74,11 @@ function AddAppModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void
             if (
                 app.inputs.every((input) => input.optional) &&
                 app.inputs.every((input) => {
-                    const identifier = createDatatypeIdentifier(
-                        getDatatypeIdFromInput(input) || '',
-                        input.datatype_tags || []
-                    );
-                    return !dataIdentifierMap.has(identifier);
+                    const datatypeId = getDatatypeIdFromInput(input);
+                    if (!datatypeId) return true;
+                    const tags = dataMap.get(datatypeId);
+                    if (!tags) return true;
+                    return !datatypeTagsMatch(input.datatype_tags || [], tags || [], false);
                 })
             ) {
                 invalidApps.add(app._id);
@@ -91,12 +88,10 @@ function AddAppModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void
             let isValid = true;
             for (const input of app.inputs) {
                 if (input.optional) continue;
-                const identifier = createDatatypeIdentifier(
-                    getDatatypeIdFromInput(input) || '',
-                    input.datatype_tags || []
-                );
 
-                if (!dataIdentifierMap.has(identifier)) {
+                const datatypeId = getDatatypeIdFromInput(input);
+                const tags = dataMap.get(datatypeId || '');
+                if (!tags || !datatypeId || !datatypeTagsMatch(input.datatype_tags || [], tags || [], false)) {
                     isValid = false;
                     break;
                 }
@@ -188,7 +183,7 @@ function AddAppModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void
                 </Button>
                 <Text fontSize="xs" color="muted" fontWeight="normal" mx="8">
                     Use the table to select the app you want to add. You can group and filter by different fields.{' '}
-                    <b>Only apps compatible with data in this pipeline will be available.</b>
+                    <b>Only apps compatible with data in this pipeline will be selectable.</b>
                 </Text>
                 <Button
                     w="140px"

@@ -7,15 +7,24 @@ import { Formik } from 'formik';
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { ITaskData } from '../ProjectWorkflow.types';
-import { getCompatibleTaskDataForAppInput, getStoreTaskById, getTaskOutput } from '../store/Playground.store.helpers';
 import { IAddAppModalConfigureInput, IAddAppModalConfigureOutput, IConfigureAppConfig } from './AddAppModal.types';
 import AddAppModalConfigureAppFormComponents from './AddAppModalConfigureAppFormComponents';
 import {
+    useFocusNode,
     useAddOrUpdateStoreTask,
     useCreateGraphFromState,
-    useGetInstanceTasksObj,
+} from '@/components/Flowchart/store/Flowchart.store.actions';
+import {
+    useGetPlayground,
+    useGetInstancesTasksObj,
     useGetTaskData,
-} from '../store/Playground.store';
+} from '@/components/Flowchart/store/Flowchart.store.getters';
+import {
+    getCompatibleTaskDataForAppInput,
+    getTaskOutput,
+    getStoreTaskById,
+} from '@/components/Flowchart/store/Flowchart.store.utils';
+import { createAppRuleIdentifier } from '@/components/Flowchart/FlowchartPlayground.utils';
 
 const validationFunction = ({
     inputsConfig,
@@ -81,19 +90,21 @@ function AddAppModalConfigureAppForm({
     onBack: () => void;
     onClose: () => void;
 }) {
+    const focusNode = useFocusNode();
+    const playground = useGetPlayground();
     const { projectId } = useParams<{ projectId: string }>();
     const addOrUpdateStoreTask = useAddOrUpdateStoreTask();
     const createGraphFromState = useCreateGraphFromState();
     const toast = useToast();
     const { data: project } = useGetProjectById(projectId);
     const isInitialized = useRef(false);
-    const instancesTasks = useGetInstanceTasksObj(); // as this is in the playground, we only expect to use the first one
+    const instancesTasks = useGetInstancesTasksObj(); // as this is in the playground, we only expect to use the first one
     const [initialInputsConfig, setInitialInputsConfig] = useState<IAddAppModalConfigureInput[]>([]);
     const [initialAppConfig, setInitialAppConfig] = useState<IConfigureAppConfig[]>([]);
     const [initialOutputsConfig] = useState<IAddAppModalConfigureOutput>({
         notes: '',
         archive: false,
-        archiveDesc: '',
+        archiveDesc: `${playground?.name} - (Playground ID: ${playground?._id})`,
         tags: [],
     });
     const { mutate, isPending } = useCreateTask();
@@ -108,7 +119,7 @@ function AddAppModalConfigureAppForm({
             let selectedTaskData: ITaskData[] = [];
 
             getCompatibleTaskDataForAppInput(input, playgroundTaskData).forEach((taskData) => {
-                if (allSelectedTaskData.find((x) => x.taskDataIdentifier === taskData.taskDataIdentifier)) return;
+                if (allSelectedTaskData.find((x) => x.taskDataId === taskData.taskDataId)) return;
                 allSelectedTaskData.push(taskData);
                 selectedTaskData.push(taskData);
             });
@@ -228,7 +239,7 @@ function AddAppModalConfigureAppForm({
                 const inputConfig = inputsConfig.find(({ input }) => input.id === config.input_id);
                 if (!inputConfig) return;
 
-                configToBuild[configKey] = inputConfig.input.multi ? [] : '';
+                configToBuild[configKey] = inputConfig.input.multi ? [] : undefined;
 
                 inputConfig.selectedTaskData.forEach(({ taskId, dtvTaskId, id }) => {
                     let selectedTaskId = taskId;
@@ -437,8 +448,10 @@ function AddAppModalConfigureAppForm({
                     status: 'success',
                     isClosable: true,
                 });
-                addOrUpdateStoreTask(instancesTasks[0].instance._id as string, res.data.task);
+                addOrUpdateStoreTask(res.data.task);
                 createGraphFromState();
+                const appId = createAppRuleIdentifier(res.data.task.config?._app as string, res.data.task.config);
+                focusNode(appId);
                 onClose();
             },
             onError: () => {

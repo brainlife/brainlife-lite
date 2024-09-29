@@ -6,8 +6,7 @@ export enum EDefaultBrainlifeServices {
 }
 
 export interface ITaskData {
-    taskDataIdentifier: string;
-    datatypeIdentifier: string;
+    taskDataId: string;
     datasetId?: string;
     datatypeId?: string;
     datatypeTags?: string[];
@@ -18,6 +17,7 @@ export interface ITaskData {
     desc?: string;
     datatype?: IDataType;
     dtvTaskId?: string;
+    dtaTaskId?: string;
     secondaryTaskId?: string;
     taskId?: string;
 }

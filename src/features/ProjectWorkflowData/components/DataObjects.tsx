@@ -1,4 +1,3 @@
-import TableSkeleton from '@/components/TableSkeleton';
 import { AddIcon } from '@chakra-ui/icons';
 import { Box, Button, Heading, Skeleton, Text } from '@chakra-ui/react';
 import useGetDatasetForProject from '@hooks/useGetDatasetForProject';

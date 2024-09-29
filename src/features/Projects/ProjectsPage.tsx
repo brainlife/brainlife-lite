@@ -21,7 +21,7 @@ function ProjectsPage() {
             <Box display="flex">
                 <Sidebar />
                 <Box margin={AppRoutesStyles.margin} w="100%">
-                    <Breadcrumbs mt="4" breadcrumbItems={[{ name: 'Projects', isActive: true }]} />
+                    <Breadcrumbs mt="4" breadcrumbItems={[{ name: 'Projects' }]} />
                     <PublicProjects />
                 </Box>
             </Box>
@@ -32,7 +32,7 @@ function ProjectsPage() {
         <Box display="flex">
             <Sidebar />
             <Box margin={AppRoutesStyles.margin} w="100%">
-                <Breadcrumbs mt="4" breadcrumbItems={[{ name: 'Projects', isActive: true }]} />
+                <Breadcrumbs mt="4" breadcrumbItems={[{ name: 'Projects' }]} />
                 <Tabs mt="4" index={currentIndex} colorScheme="primary" mb="6" variant="enclosed" size="lg">
                     <TabList>
                         <Tab as={Link} to="/projects/myprojects">

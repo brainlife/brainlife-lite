@@ -1,0 +1,17 @@
+.react-flow {
+    .react-flow__node-AppNode.selected,
+    .react-flow__node-PipelineAppNode.selected {
+        & .app-node-container {
+            outline: 40px solid;
+            outline-color: var(--chakra-colors-gray-200);
+        }
+    }
+
+    .react-flow__node-DatatypeNode.selected,
+    .react-flow__node-PipelineDatatypeNode.selected {
+        & .datatype-node-container {
+            outline: 30px solid;
+            outline-color: var(--chakra-colors-gray-200);
+        }
+    }
+}

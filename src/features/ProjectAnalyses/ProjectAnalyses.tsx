@@ -1,5 +1,6 @@
+import Breadcrumbs from '@/components/Breadcrumbs';
 import { AddIcon } from '@chakra-ui/icons';
-import { Box, Breadcrumb, BreadcrumbItem, BreadcrumbLink, Button, Heading, Skeleton, Text } from '@chakra-ui/react';
+import { Box, Button, Heading, Skeleton, Text } from '@chakra-ui/react';
 import ProjectAnalysesModalNew from '@features/ProjectAnalyses/components/ProjectAnalysesModalNew';
 import ProjectAnalysisListItem from '@features/ProjectAnalyses/components/ProjectAnalysisListItem';
 import useGetAnalysisInstance from '@hooks/useGetAnalysisInstance';
@@ -10,7 +11,7 @@ import { ITask } from '@models/Instance.model';
 import { useQueryClient } from '@tanstack/react-query';
 import { AxiosResponse } from 'axios';
 import { useCallback, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 
 function ProjectAnalyses() {
     const queryClient = useQueryClient();
@@ -90,21 +91,14 @@ function ProjectAnalyses() {
 
     return (
         <Box mb="12">
-            <Breadcrumb mb="4">
-                <BreadcrumbItem>
-                    <BreadcrumbLink color="primary" as={Link} to="/projects">
-                        Projects
-                    </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbItem>
-                    <BreadcrumbLink color="primary" as={Link} to={`/projects/${projectId}`}>
-                        {project?.name}
-                    </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbItem>
-                    <Text color="secondary">Analyses</Text>
-                </BreadcrumbItem>
-            </Breadcrumb>
+            <Breadcrumbs
+                mb="4"
+                breadcrumbItems={[
+                    { name: 'Projects', path: '/projects' },
+                    { name: project?.name, path: `/projects/${projectId}` },
+                    { name: 'Analyses' },
+                ]}
+            />
             <Box display="flex" justifyContent="space-between" mb="4" alignItems="start">
                 <Heading color="primary" size="md">
                     Analyses for this Project

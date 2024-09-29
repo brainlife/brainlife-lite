@@ -9,6 +9,7 @@ export interface ITaskInput {
     meta?: {
         [key: string]: string | number | number[] | string[] | undefined | boolean;
         subject?: string;
+        session?: string;
         dim?: number[];
         pixdim?: number[];
     };
@@ -17,7 +18,7 @@ export interface ITaskInput {
     tags?: string[];
     task_id?: string;
     create_date?: string;
-    prov?: any;
+    prov?: unknown;
     archive?: {
         project?: string;
         desc?: string;
@@ -44,6 +45,12 @@ export interface ITaskOutput {
     };
 }
 
+export enum EBrainlifeServiceName {
+    STARTSWITHVALIDATORSTR = 'brainlife/validator-',
+    BRAINLIFEAPPARCHIVE = 'brainlife/app-archive',
+    BRAINLIFEAPPARCHIVESECONDARY = 'brainlife/app-archive-secondary',
+}
+
 export enum ETaskStatus {
     OK = 'ok',
     FINISHED = 'finished',
@@ -60,14 +67,14 @@ export enum ETaskStatus {
     UNKNOWN = 'unknown', // created and only used in the client
 }
 
-export interface ITaskConfig {
+export type ITaskConfig = { [key: string]: unknown } & {
     datasets?: {
         id?: string;
         outdir?: string;
         project?: string;
         storage?: string;
         storage_config?: { [key: string]: string };
-    }[];
+    }[]; // i believe this property only appears for app stage tasks
     _inputs?: ITaskInput[];
     _outputs?: ITaskOutput[];
     requests?: {
@@ -101,13 +108,14 @@ export interface ITaskConfig {
         _id?: string;
     };
     validator_task?: ITask; // is this deprecated? Not sure if this is still used
-}
+};
+
 export interface ITask {
     commit_id?: string;
-    config?: { [key: string]: any } & ITaskConfig;
+    config?: ITaskConfig;
     create_date?: string;
-    deps?: any[];
-    deps_config?: { [key: string]: string | string[] }[];
+    deps?: unknown[];
+    deps_config?: ({ [key: string]: string | string[] } & { task?: string; subdirs?: string[]; _id?: string })[];
     desc?: string;
     gids?: number[];
     handle_date?: string;

@@ -1,8 +1,9 @@
 import axiosInstance from '@/axios.config';
+import { createAppRuleIdentifier } from '@/components/Flowchart/FlowchartPlayground.utils';
+import { IInstanceAndTasks } from '@/features/ProjectWorkflowPipeline/hooks/useGetInstancesAndTasksFromGroupId';
 import { ITask } from '@/models/Instance.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError, AxiosResponse } from 'axios';
-import { IInstanceAndTasks } from '@/features/ProjectWorkflowPlayground/hooks/useGetInstanceAndTasksFromId';
 
 function useStageData() {
     const queryClient = useQueryClient();
@@ -28,7 +29,16 @@ function useStageData() {
 
             const queryDataUpdate: IInstanceAndTasks = {
                 ...queryData,
-                tasks: [...queryData.tasks, res.data.task],
+                tasks: [
+                    ...queryData.tasks,
+                    {
+                        ...res.data.task,
+                        appRuleIdentifier: createAppRuleIdentifier(
+                            res.data.task.config?._app as string,
+                            res.data.task.config
+                        ),
+                    },
+                ],
             };
 
             queryClient.setQueryData(['instance', 'tasks', instanceId], queryDataUpdate);

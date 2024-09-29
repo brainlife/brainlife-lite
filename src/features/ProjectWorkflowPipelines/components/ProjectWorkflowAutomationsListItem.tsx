@@ -1,6 +1,7 @@
 import ConfirmationModal from '@/components/ConfirmationModal';
-import useDeletePlayground, { PIPELINE_ERRORS } from '@/hooks/useDeletePipelineGroup';
-import useUpdatePipelineGroupById from '@/hooks/useUpdatePlaygroundById';
+import useDeletePlayground, { PIPELINE_ERRORS } from '@/hooks/useDeletePlayground';
+import useUpdatePipelineGroupById from '@/hooks/useUpdatePipelineGroupById';
+
 import {
     Accordion,
     AccordionButton,
@@ -44,7 +45,8 @@ function ProjectWorkflowPlaygroundListItem({
     }, [name]);
 
     const handleSave = (valToSave: string) => {
-        if (!pipeline.items || pipeline.items.length === 0) return;
+        if (!pipeline || !pipeline.playgroundConfig?.playgrounds || pipeline.playgroundConfig.playgrounds.length === 0)
+            return;
         if (!projectId) return;
 
         const updatedPlayground: IProjectPipelinePlayground = {

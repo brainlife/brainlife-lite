@@ -1,10 +1,9 @@
+import Breadcrumbs from '@/components/Breadcrumbs';
+import CopyButtonCitation from '@/components/CopyButton/CopyButtonCitation';
 import {
     Accordion,
     Badge,
     Box,
-    Breadcrumb,
-    BreadcrumbItem,
-    BreadcrumbLink,
     Button,
     Card,
     Heading,
@@ -14,19 +13,18 @@ import {
     Skeleton,
     Text,
 } from '@chakra-ui/react';
+import AvatarProfileProjectUser from '@components/AvatarProfile/AvatarProfileProjectUser';
+import Citation from '@components/Citation';
+import ExpandableText from '@components/ExpandableText';
+import Markdown from '@components/Markdown/Markdown';
+import ProjectPublicationShowLicenseInfo from '@components/ProjectPublicationLicenseInfo/ProjectPublicationShowLicenseInfo';
+import ProjectPublicationRelease from '@features/ProjectPublication/components/ProjectPublicationRelease';
+import useGetProjectById from '@hooks/useGetProjectById';
+import useGetPublicationById from '@hooks/useGetPublicationById';
 import { Edit } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import AvatarProfileProjectUser from '@components/AvatarProfile/AvatarProfileProjectUser';
-import ExpandableText from '@components/ExpandableText';
-import Markdown from '@components/Markdown/Markdown';
-import useGetProjectById from '@hooks/useGetProjectById';
-import useGetPublicationById from '@hooks/useGetPublicationById';
-import ProjectPublicationRelease from '@features/ProjectPublication/components/ProjectPublicationRelease';
 import ProjectPublicationSidePanel, { EPublicationTab } from './ProjectPublicationSidePanel';
-import Citation from '@components/Citation';
-import CopyButtonCitation from '@/components/CopyButton/CopyButtonCitation';
-import ProjectPublicationShowLicenseInfo from '@components/ProjectPublicationLicenseInfo/ProjectPublicationShowLicenseInfo';
 
 let debounce: NodeJS.Timeout;
 
@@ -173,26 +171,14 @@ function ProjectPublication() {
     return (
         <Box mb="20">
             <Box>
-                <Breadcrumb>
-                    <BreadcrumbItem>
-                        <BreadcrumbLink as={Link} to="/projects" color="primary">
-                            Projects
-                        </BreadcrumbLink>
-                    </BreadcrumbItem>
-                    <BreadcrumbItem>
-                        <BreadcrumbLink as={Link} to={`/projects/${projectId}`} color="primary">
-                            {project?.name}
-                        </BreadcrumbLink>
-                    </BreadcrumbItem>
-                    <BreadcrumbItem>
-                        <BreadcrumbLink as={Link} to={`/projects/${projectId}/publications`} color="primary">
-                            Publications
-                        </BreadcrumbLink>
-                    </BreadcrumbItem>
-                    <BreadcrumbItem>
-                        <Text color="secondary">{publication?.name}</Text>
-                    </BreadcrumbItem>
-                </Breadcrumb>
+                <Breadcrumbs
+                    breadcrumbItems={[
+                        { name: 'Projects', path: '/projects' },
+                        { name: project?.name, path: `/projects/${projectId}` },
+                        { name: 'Publications', path: `/projects/${projectId}/publications` },
+                        { name: publication?.name },
+                    ]}
+                />
             </Box>
             <Box display="flex" alignItems="flex-end">
                 <Box flexGrow="1">

@@ -19,6 +19,8 @@ import {
 } from '@chakra-ui/react';
 import { AlertCircle, CheckCircle, Hourglass, PauseCircle, PauseOctagon, RotateCw, TrashIcon } from 'lucide-react';
 import { useMemo } from 'react';
+import { useReactFlow } from 'reactflow';
+import { useCreateGraphFromState, useRemoveStoreTaskByTaskId } from './Flowchart/store/Flowchart.store.actions';
 
 const calculateRemain = (task: ITask, app?: IApp) => {
     const runtimeMean = app?.stats?.runtime_mean || 1;
@@ -106,13 +108,14 @@ function TaskStatus({
     textProps?: TextProps;
 }) {
     const { data, isLoading, isError } = useGetAppById(task.config?._app as string);
+    const removeStoreTaskByTaskId = useRemoveStoreTaskByTaskId();
+    const recreateGraph = useCreateGraphFromState();
+    const { fitView } = useReactFlow();
     const toast = useToast();
     const { mutate: rerunTask } = useRerunTask();
     const { mutate: stopTask } = useStopTask();
     const { mutate: removeTask } = useRemoveTask();
     const { status_msg = '', status } = task;
-    // const removeTaskById = useRemoveTaskByTaskId();
-    // const initFlowchartNodesAndEdges = useInitFlowchartNodesAndEdges();
 
     const { fontSize, iconSize, padding } = useMemo(() => {
         switch (size) {
@@ -179,28 +182,35 @@ function TaskStatus({
 
     const handleRemoveTask = () => {
         if (!task._id) return;
-        removeTask(task._id, {
-            onSuccess: () => {
-                toast({
-                    title: 'Remove task',
-                    description: 'Requested task remove',
-                    status: 'success',
-                    isClosable: true,
-                    position: 'top-right',
-                });
-
-                // removeTaskById(task);
-                // initFlowchartNodesAndEdges();
+        removeTask(
+            {
+                taskId: task._id,
+                instanceId: task.instance_id,
+                groupId: task._group_id,
             },
-            onError: () => {
-                toast({
-                    title: 'There was an error',
-                    status: 'error',
-                    isClosable: true,
-                    position: 'top-right',
-                });
-            },
-        });
+            {
+                onSuccess: () => {
+                    toast({
+                        title: 'Remove task',
+                        description: 'Requested task remove',
+                        status: 'success',
+                        isClosable: true,
+                        position: 'top-right',
+                    });
+                    removeStoreTaskByTaskId(task._id as string);
+                    recreateGraph();
+                    fitView();
+                },
+                onError: () => {
+                    toast({
+                        title: 'There was an error',
+                        status: 'error',
+                        isClosable: true,
+                        position: 'top-right',
+                    });
+                },
+            }
+        );
     };
 
     const showRerunButton = useMemo(() => {
@@ -275,40 +285,37 @@ function TaskStatus({
                             <IconButton
                                 mr="1"
                                 ml="2"
-                                colorScheme="transparent"
-                                _hover={{ color: 'gray.300' }}
-                                color="white"
+                                _hover={{ bgColor: 'gray.500' }}
                                 isRound
-                                size="xs"
+                                bgColor="gray.700"
+                                size="sm"
                                 aria-label="rerun"
                                 onClick={handleRerunTask}
-                                icon={<RotateCw size="20" />}
+                                icon={<RotateCw size="20" color="white" />}
                             />
                         )}
                         {showStopButton && (
                             <IconButton
                                 mr="1"
                                 ml="2"
-                                colorScheme="transparent"
-                                _hover={{ color: 'gray.300' }}
-                                color="white"
+                                _hover={{ bgColor: 'gray.500' }}
                                 isRound
-                                size="xs"
+                                bgColor="gray.700"
+                                size="sm"
                                 aria-label="stop"
                                 onClick={handleStopTask}
-                                icon={<PauseOctagon size="20" />}
+                                icon={<PauseOctagon size="20" color="white" />}
                             />
                         )}
                         {showRemoveButton && (
                             <IconButton
-                                colorScheme="transparent"
-                                _hover={{ color: 'gray.300' }}
-                                color="white"
+                                _hover={{ bgColor: 'gray.500' }}
                                 isRound
-                                size="xs"
+                                bgColor="gray.700"
+                                size="sm"
                                 aria-label="remove task"
                                 onClick={handleRemoveTask}
-                                icon={<TrashIcon size="20" />}
+                                icon={<TrashIcon size="20" color="white" />}
                             />
                         )}
                     </>

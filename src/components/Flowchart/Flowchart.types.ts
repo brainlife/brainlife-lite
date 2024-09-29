@@ -1,16 +1,17 @@
-import { IAppConfig } from '@/models/App.model';
-import { ITask } from '@/models/Instance.model';
+import { ITask, ITaskConfig } from '@/models/Instance.model';
 
 export const DATATYPE_NODE_HEIGHT = 100;
 export const DATATYPE_NODE_WIDTH = 100;
 export const DATATYPE_NODE_PADDING = 6;
 
-export const ZOOM_THRESHOLD = 0.4;
+export const ZOOM_THRESHOLD = 0.6;
 
 export enum FlowchartNodeType {
     AppNode = 'AppNode',
+    PipelineAppNode = 'PipelineAppNode',
     DatatypeNode = 'DatatypeNode',
-    AppDatatypeNode = 'AppDatatypeNode',
+    PipelineDatatypeNode = 'PipelineDatatypeNode',
+    Edge = 'Edge',
 }
 
 export enum ENodeType {
@@ -24,16 +25,23 @@ export interface INodeData {
     ignoreLayout?: boolean;
 }
 
+export type INodeRuleData = INodeData & {
+    ruleId: string;
+    appRuleIdentifier: string;
+    config: ITaskConfig;
+};
+
 export type INodeAppData = INodeData & {
+    ruleId?: string;
     appId: string;
     appRuleIdentifier: string;
-    appConfig: IAppConfig;
+    config: ITaskConfig;
 };
 
 export type INodeDatatypeData = INodeData & {
     datatypeId: string;
     datatypeTags: string[];
-    datatypeIdentifier: string;
+    datatypeTagsPass: string | undefined;
 };
 
 export interface IEdgeData {

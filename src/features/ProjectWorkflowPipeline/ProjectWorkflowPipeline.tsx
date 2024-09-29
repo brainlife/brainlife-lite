@@ -1,59 +1,61 @@
+import useGetAllDatatypes from '@/hooks/useGetAllDatatypes';
+import useGetDatasetForProject from '@/hooks/useGetDatasetForProject';
 import useGetProjectById from '@/hooks/useGetProjectById';
+import useGetRulesForProject from '@/hooks/useGetRulesForProject';
 import { Box, Skeleton, Text } from '@chakra-ui/react';
+import { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { ReactFlowProvider } from 'reactflow';
-import PipelineFlowchart from './components/PipelineFlowchart';
-import { useEffect } from 'react';
 import useGetInstancesAndTasksFromGroupId from './hooks/useGetInstancesAndTasksFromGroupId';
+import Flowchart from '@/components/Flowchart/Flowchart';
+import { useCreateGraphFromState, useClearStore } from '@/components/Flowchart/store/Flowchart.store.actions';
 import {
-    useClearStore,
-    useCreateGraphFromState,
-    useSetDatatypes,
-    useSetInstanceTasksObj,
-    useSetProjectDatasets,
+    useSetInstancesTasksObj,
     useSetRules,
-} from '../ProjectWorkflowPlayground/store/Playground.store';
-import useGetRulesForProject from '@/hooks/useGetRulesForProject';
-import useGetDatasetForProject from '@/hooks/useGetDatasetForProject';
-import useGetAllDatatypes from '@/hooks/useGetAllDatatypes';
+    useSetDatatypes,
+    useSetProjectDatasets,
+} from '@/components/Flowchart/store/Flowchart.store.setters';
 
 function ProjectWorkflowPipeline() {
     const { projectId } = useParams<{ projectId: string }>();
     const { data: project } = useGetProjectById(projectId);
     const { data: rules, isLoading: getRulesIsLoading, isError: getRulesIsError } = useGetRulesForProject(projectId);
-    const { data: instancesTasks, isLoading, isError } = useGetInstancesAndTasksFromGroupId(project?.group_id);
+    const {
+        data: instancesTasks,
+        isLoading,
+        isError,
+    } = useGetInstancesAndTasksFromGroupId(project?.group_id, 'pipeline');
+    const { data: datatypes, isLoading: getDatatypesIsLoading } = useGetAllDatatypes();
+
+    const setTaskInstanceObjs = useSetInstancesTasksObj();
+    const createGraphFromState = useCreateGraphFromState();
+    const setRules = useSetRules();
+    const setDatatypes = useSetDatatypes();
+    useEffect(() => {
+        if (!instancesTasks || !rules || !datatypes) return;
+        setTaskInstanceObjs([...instancesTasks]);
+        setDatatypes(datatypes);
+        setRules(rules);
+        createGraphFromState();
+    }, [instancesTasks, createGraphFromState, setTaskInstanceObjs, rules, setRules, setDatatypes, datatypes]);
+
+    const clearStore = useClearStore();
+    useEffect(() => {
+        return () => {
+            console.log('clear');
+            clearStore();
+        };
+    }, [clearStore]);
+
     const {
         data: datasets,
         isLoading: getDatasetsIsLoading,
         isError: getDatasetsIsError,
     } = useGetDatasetForProject(projectId, undefined);
-    const { data: datatypes, isLoading: getDatatypesIsLoading } = useGetAllDatatypes();
     const setProjectDatasets = useSetProjectDatasets();
-    const clearStore = useClearStore();
-    const setTaskInstanceObjs = useSetInstanceTasksObj();
-    const createGraphFromState = useCreateGraphFromState();
-    const setRules = useSetRules();
-    const setDatatypes = useSetDatatypes();
     useEffect(() => {
-        if (!instancesTasks || !rules || !datasets || !datatypes) return;
-        clearStore();
-        setTaskInstanceObjs(instancesTasks);
-        setDatatypes(datatypes);
-        setRules(rules.rules);
-        setProjectDatasets(datasets.datasets || []);
-        createGraphFromState();
-    }, [
-        instancesTasks,
-        createGraphFromState,
-        setTaskInstanceObjs,
-        rules,
-        setRules,
-        datasets,
-        setProjectDatasets,
-        setDatatypes,
-        datatypes,
-        clearStore,
-    ]);
+        setProjectDatasets(datasets?.datasets || []);
+    }, [datasets, setProjectDatasets]);
 
     if (isLoading || getRulesIsLoading || getDatasetsIsLoading || getDatatypesIsLoading) {
         return <Skeleton height="calc(100vh - 16px - 58px - 40px - 40px - 48px)" w="100%" />;
@@ -69,8 +71,14 @@ function ProjectWorkflowPipeline() {
 
     return (
         <ReactFlowProvider>
-            <Box height="calc(100vh - 16px - 58px - 40px - 40px - 48px)">
-                <PipelineFlowchart />
+            <Box
+                height="calc(100vh - 209px)"
+                border="1px solid"
+                borderColor="gray.300"
+                borderTopLeftRadius="0px"
+                borderTopRightRadius="0px"
+            >
+                <Flowchart />
             </Box>
         </ReactFlowProvider>
     );
