@@ -13,7 +13,7 @@ import {
     INodeDatatypeData,
 } from './Flowchart.types';
 import { createDatatypeIdentifier } from '@/utils/Datatype.helpers';
-import { createAppRuleIdentifier } from '@/features/ProjectWorkflowPipeline/components/PipelineFlowchart.helpers';
+import { createAppRuleIdentifier } from './FlowchartPlayground.utils';
 
 export const getWidth = (type: ENodeType) => {
     switch (type) {
@@ -47,6 +47,32 @@ export function constructDatatypeNode(
     const node: Node<INodeDatatypeData> = {
         id: generatedDatatypeId,
         type: FlowchartNodeType.DatatypeNode,
+        data: {
+            datatypeId: datatypeId,
+            datatypeTags: output.datatype_tags || [],
+            nodeType: ENodeType.DATATYPE,
+            datatypeTagsPass: output.datatypeTagsPass,
+        },
+        position: { x: 0, y: 0 },
+        width: DATATYPE_NODE_WIDTH,
+        height: getHeight(ENodeType.DATATYPE),
+    };
+    nodeIdsSet.add(generatedDatatypeId);
+    return node;
+}
+
+export function constructPipelineDatatypeNode(
+    output: { datatype?: string; datatype_tags?: string[]; id?: string; datatypeTagsPass: string | undefined },
+    nodeIdsSet: Set<string>
+) {
+    const datatypeId = output.datatype;
+    if (!datatypeId || typeof datatypeId !== 'string' || !output.id) return;
+    // we want to use a datatype id that is unique based on the datatype and datatype tags
+    const generatedDatatypeId = createDatatypeIdentifier(datatypeId, output.datatype_tags || []);
+    if (nodeIdsSet.has(generatedDatatypeId)) return undefined;
+    const node: Node<INodeDatatypeData> = {
+        id: generatedDatatypeId,
+        type: FlowchartNodeType.PipelineDatatypeNode,
         data: {
             datatypeId: datatypeId,
             datatypeTags: output.datatype_tags || [],

@@ -154,7 +154,6 @@ export const useFlowchartStore = create<IFlowchartStore & IFlowchartStoreActions
                 rules: rules.map((r) => {
                     const { app, extra_datatype_tags = {}, config = {} } = r;
                     const ruleApp = app as IApp;
-
                     const newConfig: ITaskConfig = {
                         ...config,
                         _inputs: ruleApp.inputs.map((input) => {

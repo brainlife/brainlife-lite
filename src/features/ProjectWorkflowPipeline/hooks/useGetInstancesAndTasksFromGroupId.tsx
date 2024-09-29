@@ -2,8 +2,8 @@ import axiosInstance from '@/axios.config';
 import { IInstance, ITask, ITaskConfig } from '@/models/Instance.model';
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { createAppRuleIdentifier } from '../components/PipelineFlowchart.helpers';
 import { IFlowchartTask } from '@/components/Flowchart/Flowchart.types';
+import { createAppRuleIdentifier } from '@/components/Flowchart/FlowchartPlayground.utils';
 
 export interface IInstanceAndTasks {
     instance: IInstance;

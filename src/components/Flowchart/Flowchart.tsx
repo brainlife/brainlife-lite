@@ -1,8 +1,8 @@
 import { FlowchartNodeType } from '@/components/Flowchart/Flowchart.types';
-import FlowchartAppNode from '@/components/Flowchart/components/FlowchartAppNode';
-import FlowchartDatatypeNode from '@/components/Flowchart/components/FlowchartDatatypeNode';
-import PipelineFlowchartAppNode from '@/components/Flowchart/components/FlowchartPipelineAppNode';
-import FlowChartSideMenu from '@/components/Flowchart/components/FlowchartSideMenu';
+import FlowchartAppNode from '@/components/Flowchart/FlowchartAppNode';
+import FlowchartDatatypeNode from '@/components/Flowchart/FlowchartDatatypeNode';
+import PipelineFlowchartAppNode from '@/components/Flowchart/FlowchartPipelineAppNode';
+import FlowChartSideMenu from '@/components/Flowchart/FlowchartSideMenu';
 import { IProjectPipelinePlayground } from '@/models/Pipeline.model';
 import { Box, Heading, Text } from '@chakra-ui/react';
 import '@components/Flowchart/Flowchart.styles.css';
@@ -12,11 +12,13 @@ import 'reactflow/dist/style.css';
 import { useOnEdgesChange, useOnNodesChange } from './store/Flowchart.store.actions';
 import { useGetInstancesTasksObj, useGetFlowchartNodes, useGetFlowchartEdges } from './store/Flowchart.store.getters';
 import { useSetMeta } from './store/Flowchart.store.setters';
+import FlowchartPipelineDatatypeNode from './FlowchartPipelineDatatypeNode';
 
 export const nodeTypes = {
     [FlowchartNodeType.AppNode]: FlowchartAppNode,
     [FlowchartNodeType.PipelineAppNode]: PipelineFlowchartAppNode,
     [FlowchartNodeType.DatatypeNode]: FlowchartDatatypeNode,
+    [FlowchartNodeType.PipelineDatatypeNode]: FlowchartPipelineDatatypeNode,
 };
 
 function Flowchart({ playground }: { playground?: IProjectPipelinePlayground }) {

@@ -88,7 +88,9 @@ export function getTaskDataFromInstanceTaskObj(
                 datasetId: foundDataset?._id,
                 id: output.id,
                 datatypeId: output.datatype,
-                datatypeTags: (foundDataset?.datatype_tags || output.datatype_tags || []).sort(),
+                // this should be (dataset.datatype_tags || output.datatype_tags) but the BE does not handle datatype tags
+                // added by the app itself (so the task inputs/outputs are not udpated with the latest datatype tags)
+                datatypeTags: (output.datatype_tags || []).sort(),
                 subject: (foundDataset?.meta?.subject ||
                     primaryTask.config?._rule?.subject ||
                     output.meta?.subject) as string,

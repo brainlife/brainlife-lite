@@ -4,8 +4,7 @@ import { IFlowchartTask } from '@/components/Flowchart/Flowchart.types';
 import { Box, Text } from '@chakra-ui/react';
 import { createFilter, GroupBase, OptionProps, SingleValue } from 'chakra-react-select';
 import { useMemo } from 'react';
-import TaskStatus from '../../TaskStatus';
-import { useGetPrimaryTasksForAppIdentifier } from '@/components/Flowchart/store/Flowchart.store.getters';
+import TaskStatus from '../TaskStatus';
 
 function AutocompleteOption({
     innerProps,
@@ -89,16 +88,14 @@ const filterConfig = {
 };
 
 function FlowchartSideMenuSelectTask({
-    identifier,
     selectedTask,
     onChange,
+    tasks,
 }: {
-    identifier: string;
+    tasks: IFlowchartTask[];
     selectedTask: IFlowchartTask;
     onChange: (task: IFlowchartTask) => void;
 }) {
-    const tasks = useGetPrimaryTasksForAppIdentifier(identifier);
-
     const handleChange = (newValue: SingleValue<IAutocompleteBaseOption<IFlowchartTask>>) => {
         if (!newValue?.value) return;
         onChange(newValue.value);

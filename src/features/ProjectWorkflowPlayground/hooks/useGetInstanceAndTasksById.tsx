@@ -1,5 +1,5 @@
 import axiosInstance from '@/axios.config';
-import { createAppRuleIdentifier } from '@/features/ProjectWorkflowPipeline/components/PipelineFlowchart.helpers';
+import { createAppRuleIdentifier } from '@/components/Flowchart/FlowchartPlayground.utils';
 import { IInstanceAndTasks } from '@/features/ProjectWorkflowPipeline/hooks/useGetInstancesAndTasksFromGroupId';
 import { IInstance, ITask, ITaskConfig } from '@models/Instance.model';
 import { useQuery } from '@tanstack/react-query';

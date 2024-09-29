@@ -1,4 +1,3 @@
-import { createAppRuleIdentifier } from '@/features/ProjectWorkflowPipeline/components/PipelineFlowchart.helpers';
 import useCreateTask from '@/hooks/useCreateNewTask';
 import useGetProjectById from '@/hooks/useGetProjectById';
 import { IApp, IDataType } from '@/models/App.model';
@@ -25,6 +24,7 @@ import {
     getTaskOutput,
     getStoreTaskById,
 } from '@/components/Flowchart/store/Flowchart.store.utils';
+import { createAppRuleIdentifier } from '@/components/Flowchart/FlowchartPlayground.utils';
 
 const validationFunction = ({
     inputsConfig,

@@ -5,10 +5,10 @@ import * as dagre from '@dagrejs/dagre';
 import { Edge, Node } from 'reactflow';
 import { ENodeType, IEdgeData, INodeAppData, INodeDatatypeData } from './Flowchart.types';
 import {
-    constructDatatypeNode,
     constructInputEdgeNode,
     constructOutputEdgeNode,
     constructPipelineAppNode,
+    constructPipelineDatatypeNode,
 } from './Flowchart.utils';
 
 export function constructPipelineNodes(
@@ -33,7 +33,7 @@ export function constructPipelineNodes(
                     ? [...extra_datatype_tags[output.datatype_tags_pass]]
                     : [];
 
-                const datatypeNode = constructDatatypeNode(
+                const datatypeNode = constructPipelineDatatypeNode(
                     {
                         id: output.id,
                         datatype: output.datatype as string,
@@ -60,7 +60,7 @@ export function constructPipelineNodes(
                 //     )
                 // )
                 //     return false;
-                const datatypeNode = constructDatatypeNode(
+                const datatypeNode = constructPipelineDatatypeNode(
                     {
                         id: input.id,
                         datatype: input.datatype as string,

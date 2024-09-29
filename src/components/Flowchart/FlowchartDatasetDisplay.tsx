@@ -5,7 +5,7 @@ import { ETaskStatus } from '@/models/Instance.model';
 import { CloseIcon } from '@chakra-ui/icons';
 import { Badge, Box, IconButton, Skeleton, Text } from '@chakra-ui/react';
 import { useMemo } from 'react';
-import { ITaskData } from '../../../features/ProjectWorkflowPlayground/ProjectWorkflow.types';
+import { ITaskData } from '../../features/ProjectWorkflowPlayground/ProjectWorkflow.types';
 import { isSecondaryTask } from '@/utils/Task.helpers';
 import {
     useGetProjectDatasetByDatasetId,
@@ -116,7 +116,7 @@ function FlowchartDatasetDisplay({
                                 size="sm"
                                 name={data?.name || ''}
                                 supportsJupyterNotebook={data?.groupAnalysis || false}
-                                datatypeTags={datatypeTags || []}
+                                datatypeTags={dataset?.datatype_tags || datatypeTags || []}
                             />
                         )}
                     </Box>

@@ -16,10 +16,11 @@ import { getHeight, getWidth } from '@/components/Flowchart/Flowchart.utils';
 const WIDTH = getWidth(ENodeType.DATATYPE);
 const HEIGHT = getHeight(ENodeType.DATATYPE);
 
-function FlowchartDatatypeNode({ data, id }: NodeProps<INodeDatatypeData>) {
+function FlowchartPipelineDatatypeNode({ data, id }: NodeProps<INodeDatatypeData>) {
     const { data: datatype } = useGetDataTypeById(data?.datatypeId);
     const taskData = useGetTaskDataByDataType(data.datatypeId, data.datatypeTags, data.datatypeTagsPass);
     const datasets = useGetStoreDatasetsByDataType(data.datatypeId, data.datatypeTags);
+    console.log({ data });
 
     const datasetsMinusTaskData = useMemo(() => {
         return datasets.filter((d) => !taskData.some((t) => t.datasetId === d._id));
@@ -101,4 +102,4 @@ function FlowchartDatatypeNode({ data, id }: NodeProps<INodeDatatypeData>) {
     );
 }
 
-export default FlowchartDatatypeNode;
+export default FlowchartPipelineDatatypeNode;

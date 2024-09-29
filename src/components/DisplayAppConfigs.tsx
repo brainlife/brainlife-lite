@@ -60,7 +60,8 @@ function DisplayAppConfigs({
                         <Box w="32%">
                             {defaultDifferentFromValue && (
                                 <Text display="inline">
-                                    (default: <span style={{ color: defaultVal ? '' : 'warning' }}>{defaultVal}</span>)
+                                    (default:{' '}
+                                    <span style={{ color: defaultVal ? '' : 'orange' }}>{defaultVal || 'none'}</span>)
                                 </Text>
                             )}
                         </Box>

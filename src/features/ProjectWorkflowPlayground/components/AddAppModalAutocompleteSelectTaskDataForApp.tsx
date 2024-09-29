@@ -5,7 +5,7 @@ import { Box, Card, CardBody, FormControl, FormErrorMessage } from '@chakra-ui/r
 import { createFilter, GroupBase, OptionProps } from 'chakra-react-select';
 import { useMemo } from 'react';
 import { ITaskData } from '../ProjectWorkflow.types';
-import FlowchartDatasetDisplay from '../../../components/Flowchart/components/FlowchartDatasetDisplay';
+import FlowchartDatasetDisplay from '../../../components/Flowchart/FlowchartDatasetDisplay';
 import { useGetCompatibleDataForTaskInput } from '@/components/Flowchart/store/Flowchart.store.getters';
 
 function AutocompleteOption({

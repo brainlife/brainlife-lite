@@ -23,22 +23,24 @@ import {
     Text,
 } from '@chakra-ui/react';
 import { File } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Node } from 'reactflow';
-import TaskStatus from '../../TaskStatus';
-import useTasksWebsocket from '../../../features/ProjectWorkflowPlayground/hooks/useTasksWebsocket';
-import DisplayAppConfigs from '../../DisplayAppConfigs';
-import DisplayAppInputsOutputs from '../../DisplayAppInputsOutputs';
+import TaskStatus from '../TaskStatus';
+import useTasksWebsocket from '../../features/ProjectWorkflowPlayground/hooks/useTasksWebsocket';
+import DisplayAppConfigs from '../DisplayAppConfigs';
+import DisplayAppInputsOutputs from '../DisplayAppInputsOutputs';
 import './FlowchartSideMenuApp.styles.css';
 import FlowchartSideMenuAppInputs from './FlowchartSideMenuAppInput';
 import FlowchartSideMenuAppOutputs from './FlowchartSideMenuAppOutputs';
 import FlowchartSideMenuSelectTask from './FlowchartSideMenuSelectTask';
-import { useGetPrimaryTasksForAppIdentifier } from '@/components/Flowchart/store/Flowchart.store.getters';
+import { useGetRuleByRuleId, useGetTasksByRuleId } from '@/components/Flowchart/store/Flowchart.store.getters';
+import { IApp } from '@/models/App.model';
 
-function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<INodeAppData>; onClose: () => void }) {
+function FlowchartSideMenuRule({ onClose, selectedNode }: { selectedNode: Node<INodeAppData>; onClose: () => void }) {
     const { data: app, isLoading, isError } = useGetAppById(selectedNode.data.appId);
     const [tabIndex, setTabIndex] = useState(0);
-    const tasks = useGetPrimaryTasksForAppIdentifier(selectedNode.data.appRuleIdentifier);
+    const rule = useGetRuleByRuleId(selectedNode.data.ruleId || '');
+    const tasks = useGetTasksByRuleId(selectedNode.data.ruleId);
 
     const [selectedTaskIndex, setSelectedTaskIndex] = useState(0);
 
@@ -48,6 +50,18 @@ function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<IN
 
     const selectedTask = tasks[selectedTaskIndex];
     useTasksWebsocket(selectedTask?.instance_id);
+
+    const ruleAppWithUpdatedInputsOutputs = useMemo(() => {
+        const newApp = { ...(app as IApp) };
+        newApp.inputs = newApp.inputs.map((input) => {
+            const extraDatatypeTags = (rule?.extra_datatype_tags?.[input.id || ''] ?? []) as string[];
+            return {
+                ...input,
+                datatype_tags: [...(input.datatype_tags || []), ...extraDatatypeTags],
+            };
+        });
+        return newApp;
+    }, [app, rule]);
 
     if (isLoading) {
         return <Skeleton w="100%" h="calc(100̦vh - 30px)" />;
@@ -102,7 +116,7 @@ function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<IN
                                     </AccordionButton>
                                 </h2>
                                 <AccordionPanel p="0" px="2" bgColor="gray.100">
-                                    <DisplayAppInputsOutputs app={app} />
+                                    <DisplayAppInputsOutputs app={ruleAppWithUpdatedInputsOutputs} />
                                 </AccordionPanel>
                             </AccordionItem>
                             <AccordionItem>
@@ -146,7 +160,7 @@ function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<IN
                 {selectedTask && (
                     <>
                         <FlowchartSideMenuSelectTask
-                            identifier={selectedNode.data.appRuleIdentifier}
+                            tasks={tasks}
                             selectedTask={selectedTask}
                             onChange={(task) => {
                                 const newIndex = tasks.findIndex((t) => t._id === task?._id) || 0;
@@ -237,4 +251,4 @@ function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<IN
     );
 }
 
-export default FlowchartSideMenuApp;
+export default FlowchartSideMenuRule;
