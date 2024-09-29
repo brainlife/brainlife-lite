@@ -180,7 +180,7 @@ export function constructOutputEdgeNode(
     edgesIdSet: Set<string>
 ) {
     const dataNodeId = createDatatypeIdentifier(datatypeId as string, datatypeTags || []);
-    const edgeId = `${dataNodeId}->${appId}`;
+    const edgeId = `${appId}->${dataNodeId}`;
     if (edgesIdSet.has(edgeId)) return undefined;
     const edge: Edge<IEdgeData> = {
         id: edgeId,

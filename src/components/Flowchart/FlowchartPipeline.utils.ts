@@ -53,14 +53,6 @@ export function constructPipelineNodes(
             inputs.forEach((input) => {
                 if (!input.id) return;
                 if (input_selection[input.id] === 'ignore') return;
-                // if (
-                //     nodes.find(
-                //         (n) =>
-                //             (n.data as INodeDatatypeData).datatypeId === (input.datatype as string) &&
-                //             datatypeTagsMatch(input.datatype_tags || [], (n.data as INodeDatatypeData).datatypeTags)
-                //     )
-                // )
-                //     return false;
                 const datatypeNode = constructPipelineDatatypeNode(
                     {
                         id: input.id,
@@ -115,24 +107,20 @@ export function constructPipelineNodes(
                 nodes.forEach((node) => {
                     if (node.data.nodeType !== ENodeType.DATATYPE) return;
                     const typedNode = node.data as INodeDatatypeData;
-                    const ruleInputDatatypeTags = extra_datatype_tags[input.id || ''] || input.datatype_tags || [];
+                    const ruleInputDatatypeTags = [
+                        ...(extra_datatype_tags[input.id || ''] || []),
+                        ...(input.datatype_tags || []),
+                    ];
 
                     if (
                         datatypesAreCompatible(
                             { datatypeId: input.datatype as string, datatypeTags: ruleInputDatatypeTags },
                             { datatypeId: typedNode.datatypeId, datatypeTags: typedNode.datatypeTags },
                             false
-                        ) &&
-                        !outputs.find((output) => {
-                            return datatypesAreCompatible(
-                                { datatypeId: output.datatype as string, datatypeTags: output.datatype_tags },
-                                { datatypeId: typedNode.datatypeId, datatypeTags: typedNode.datatypeTags },
-                                false
-                            );
-                        })
+                        )
                     ) {
                         const edgeNode = constructInputEdgeNode(
-                            appNode.id,
+                            ruleId as string,
                             typedNode.datatypeId,
                             typedNode.datatypeTags,
                             edgesSet
@@ -147,7 +135,7 @@ export function constructPipelineNodes(
 
             outputs.forEach((output) => {
                 const edgeNode = constructOutputEdgeNode(
-                    appNode.id,
+                    ruleId as string,
                     output.datatype as string,
                     output.datatype_tags_pass
                         ? [...extra_datatype_tags[output.datatype_tags_pass], ...(output.datatype_tags || [])]
