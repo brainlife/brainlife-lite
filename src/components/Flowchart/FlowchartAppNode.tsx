@@ -7,6 +7,7 @@ import { WarningIcon } from '@chakra-ui/icons';
 import { Box, Heading, Icon, SkeletonCircle } from '@chakra-ui/react';
 import { useEffect, useMemo } from 'react';
 import { Handle, NodeProps, Position, useUpdateNodeInternals } from 'reactflow';
+import './FlowchartNode.styles.css';
 
 const WIDTH = getWidth(ENodeType.APP);
 const HEIGHT = getHeight(ENodeType.APP);
@@ -84,17 +85,7 @@ function FlowchartAppNode(props: NodeProps<INodeAppData>) {
                 <Heading fontSize="3rem">{app?.name || ''}</Heading>
             </Box>
             <Handle style={{ zIndex: 999 }} type="target" id={`${id}:input`} position={Position.Left} />
-            <Box
-                display="flex"
-                alignItems="center"
-                justifyContent="center"
-                width={WIDTH}
-                className="app-node-container"
-                height={HEIGHT}
-                borderRadius="50%"
-                bgColor="blue.700"
-                color="white"
-            >
+            <Box width={WIDTH} height={HEIGHT} className="app-node-container">
                 <DonutChart height="250px" fontSize="50px" width="250px" segments={runProgress} />
             </Box>
             <Handle style={{ zIndex: 999 }} type="source" id={`${id}:output`} position={Position.Right} />

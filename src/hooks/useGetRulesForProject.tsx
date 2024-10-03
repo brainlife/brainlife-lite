@@ -40,7 +40,6 @@ function useGetRulesForProject(projectId?: string) {
             rules.map((rule) => ({
                 ...modifyIncomingFreesurferConfig(rule),
             }));
-            console.log({ rules });
             return rules;
         },
         enabled: !!projectId,

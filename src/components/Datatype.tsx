@@ -61,6 +61,7 @@ export interface IDatatypeDisplay {
     validator?: boolean;
     descShowMoreProps?: LinkProps;
     datatypesPass?: string;
+    skipped?: boolean;
 }
 
 function Datatype({
@@ -79,6 +80,7 @@ function Datatype({
     validator = false,
     descShowMoreProps = {},
     datatypesPass = '',
+    skipped = false,
 }: IDatatypeDisplay) {
     const computedColor = useMemo(() => {
         if (!name) return '#000000';
@@ -143,25 +145,43 @@ function Datatype({
                 showMoreTextProps={{ fontSize: fontSize }}
                 text={
                     <Box wordBreak="break-word" {...textProps}>
-                        <Text color={computedColor} display="inline" mr="2px" fontSize={fontSize}>
+                        {skipped && (
+                            <Badge
+                                variant="solid"
+                                fontSize={fontSize}
+                                display="inline-block"
+                                mr="2"
+                                verticalAlign="middle"
+                                colorScheme="gray"
+                            >
+                                IGNORE
+                            </Badge>
+                        )}
+                        <Text
+                            color={skipped ? 'muted' : computedColor}
+                            display="inline-block"
+                            verticalAlign="middle"
+                            mr="2px"
+                            fontSize={fontSize}
+                        >
                             {optional && (
                                 <Tooltip label="This datatype is optional">
                                     <Icon fontSize={fontSize} _hover={{ cursor: 'pointer' }}>
-                                        <HelpCircle style={{ display: 'inline', marginRight: '2px' }} />
+                                        <HelpCircle style={{ display: 'inline', marginRight: margin }} />
                                     </Icon>
                                 </Tooltip>
                             )}
                             {validator && (
                                 <Tooltip label="This datatype support validation">
                                     <Icon fontSize={fontSize} _hover={{ cursor: 'pointer' }}>
-                                        <ShieldCheck style={{ display: 'inline', marginRight: '2px' }} />
+                                        <ShieldCheck style={{ display: 'inline', marginRight: margin }} />
                                     </Icon>
                                 </Tooltip>
                             )}
                             {supportsJupyterNotebook && (
                                 <Tooltip label="This datatype supports group analyses">
                                     <Icon fontSize={fontSize} _hover={{ cursor: 'pointer' }}>
-                                        <BookCheck style={{ display: 'inline', marginRight: '2px' }} />
+                                        <BookCheck style={{ display: 'inline', marginRight: margin }} />
                                     </Icon>
                                 </Tooltip>
                             )}

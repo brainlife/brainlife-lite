@@ -167,7 +167,7 @@ function ProjectWorkflowPlayground() {
                         size="sm"
                         leftIcon={<FileCog />}
                     >
-                        Export to pipeline (experimental)
+                        Make into pipeline (experimental)
                     </Button>
                 </Box>
             </Box>

@@ -22,8 +22,8 @@ function DisplayAppConfigs({
                     appValue: appConfigs ? appConfigs[1] : undefined,
                 };
             })
-            .filter(({ taskKey: configKey, value, appValue }) => {
-                if (configKey[0] === '_') return false;
+            .filter(({ taskKey, value, appValue }) => {
+                if (taskKey[0] === '_') return false;
                 if (value && value.toString().startsWith('..')) return false;
                 if (appValue?.type === 'input') return false;
                 if (showAdvanced) {
@@ -37,7 +37,7 @@ function DisplayAppConfigs({
     }, [newConfig, originalConfig, showAdvanced]);
 
     return (
-        <Code fontSize="xs" w="100%" p="2" maxH="130px" overflowY="auto" pb="0">
+        <Code fontSize="xs" w="100%" p="2" maxH="130px" overflowY="auto" pb="0" bgColor="currBgColor">
             {displayConfigsList.length === 0 && (
                 <Text fontSize="xs" color="warning">
                     No configurations

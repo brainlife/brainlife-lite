@@ -11,6 +11,7 @@ import { ETaskStatus } from '@/models/Instance.model';
 import { Box, Text } from '@chakra-ui/react';
 import { useMemo } from 'react';
 import { Handle, NodeProps, Position } from 'reactflow';
+import './FlowchartNode.styles.css';
 
 const WIDTH = getWidth(ENodeType.DATATYPE);
 const HEIGHT = getHeight(ENodeType.DATATYPE);
@@ -69,17 +70,7 @@ function FlowchartDatatypeNode({ data, id }: NodeProps<INodeDatatypeData>) {
                 />
             </Box>
             <Handle style={{ zIndex: 999 }} type="target" id={`${id}:input`} position={Position.Left} />
-            <Box
-                display="flex"
-                alignItems="center"
-                justifyContent="center"
-                width={WIDTH}
-                className="datatype-node-container"
-                height={HEIGHT}
-                bgColor="gray.300"
-                borderRadius="50%"
-                color="white"
-            >
+            <Box width={WIDTH} height={HEIGHT} className="datatype-node-container">
                 <Box position="absolute">
                     <Text fontSize="3rem" color="gray.500">
                         {taskData.length}

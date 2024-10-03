@@ -1,8 +1,9 @@
 import Datatype from '@/components/Datatype';
 import { IApp, IDataType } from '@/models/App.model';
+import { IProjectPipelineRule } from '@/models/Pipeline.model';
 import { Heading, Box, Text } from '@chakra-ui/react';
 
-function DisplayAppInputsOutputs({ app }: { app: IApp | undefined | null }) {
+function DisplayAppInputsOutputs({ app, rule }: { app: IApp | undefined | null; rule?: IProjectPipelineRule }) {
     if (!app) {
         return (
             <Box>
@@ -21,16 +22,20 @@ function DisplayAppInputsOutputs({ app }: { app: IApp | undefined | null }) {
                     </Text>
                 )}
                 <Box>
-                    {app.inputs.map((input) => (
-                        <Datatype
-                            datatypeTags={input.datatype_tags || []}
-                            key={input._id}
-                            supportsJupyterNotebook={false}
-                            name={(input.datatype as IDataType)?.name || ''}
-                            size="xs"
-                            optional={input.optional}
-                        />
-                    ))}
+                    {app.inputs.map((input) => {
+                        const isSkipped = !!rule && rule?.input_selection?.[input?.id || ''] === 'ignore';
+                        return (
+                            <Datatype
+                                datatypeTags={input.datatype_tags || []}
+                                key={input._id}
+                                supportsJupyterNotebook={false}
+                                name={(input.datatype as IDataType)?.name || ''}
+                                size="sm"
+                                optional={input.optional}
+                                skipped={isSkipped}
+                            />
+                        );
+                    })}
                 </Box>
             </Box>
             <Box w="50%">
@@ -41,17 +46,21 @@ function DisplayAppInputsOutputs({ app }: { app: IApp | undefined | null }) {
                             No outputs
                         </Text>
                     )}
-                    {app.outputs.map((output) => (
-                        <Datatype
-                            datatypeTags={output.datatype_tags || []}
-                            key={output._id}
-                            datatypesPass={output.datatype_tags_pass || undefined}
-                            supportsJupyterNotebook={false}
-                            name={(output.datatype as IDataType)?.name || ''}
-                            size="xs"
-                            optional={output.optional}
-                        />
-                    ))}
+                    {app.outputs.map((output) => {
+                        const isSkipped = !!rule && !rule?.archive?.[output?.id || '']?.do;
+                        return (
+                            <Datatype
+                                datatypeTags={output.datatype_tags || []}
+                                key={output._id}
+                                datatypesPass={output.datatype_tags_pass || undefined}
+                                supportsJupyterNotebook={false}
+                                name={(output.datatype as IDataType)?.name || ''}
+                                size="sm"
+                                optional={output.optional}
+                                skipped={isSkipped}
+                            />
+                        );
+                    })}
                 </Box>
             </Box>
         </Box>

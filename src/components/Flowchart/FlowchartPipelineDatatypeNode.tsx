@@ -25,8 +25,6 @@ function FlowchartPipelineDatatypeNode({ data, id }: NodeProps<INodeDatatypeData
         return datasets.filter((d) => !taskData.some((t) => t.datasetId === d._id));
     }, [taskData, datasets]);
 
-    if (data.datatypeId === '58c33bcee13a50849b25879a') console.log({ taskData, datasets, datasetsMinusTaskData });
-
     const mappedTasks = useGetStoreTasksByTaskIds(taskData.map((t) => t.taskId || ''));
     const mappedDtvTasks = useGetStoreTasksByTaskIds(taskData.map((t) => t.dtvTaskId || ''));
     const mappedDtaTasks = useGetStoreTasksByTaskIds(taskData.map((t) => t.dtaTaskId || ''));
@@ -77,17 +75,7 @@ function FlowchartPipelineDatatypeNode({ data, id }: NodeProps<INodeDatatypeData
                 />
             </Box>
             <Handle style={{ zIndex: 999 }} type="target" id={`${id}:input`} position={Position.Left} />
-            <Box
-                display="flex"
-                alignItems="center"
-                justifyContent="center"
-                width={WIDTH}
-                className="datatype-node-container"
-                height={HEIGHT}
-                bgColor="gray.300"
-                borderRadius="50%"
-                color="white"
-            >
+            <Box width={WIDTH} height={HEIGHT} className="datatype-node-container">
                 <Box position="absolute">
                     <Text fontSize="3rem" color="gray.500">
                         {datasetsMinusTaskData.length + taskData.length}

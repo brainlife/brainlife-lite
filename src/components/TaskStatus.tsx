@@ -15,6 +15,7 @@ import {
     Spinner,
     Text,
     TextProps,
+    Tooltip,
     useToast,
 } from '@chakra-ui/react';
 import { AlertCircle, CheckCircle, Hourglass, PauseCircle, PauseOctagon, RotateCw, TrashIcon } from 'lucide-react';
@@ -282,41 +283,47 @@ function TaskStatus({
                 {showActions && (
                     <>
                         {showRerunButton && (
-                            <IconButton
-                                mr="1"
-                                ml="2"
-                                _hover={{ bgColor: 'gray.500' }}
-                                isRound
-                                bgColor="gray.700"
-                                size="sm"
-                                aria-label="rerun"
-                                onClick={handleRerunTask}
-                                icon={<RotateCw size="20" color="white" />}
-                            />
+                            <Tooltip label="Rerun this task">
+                                <IconButton
+                                    mr="1"
+                                    ml="2"
+                                    _hover={{ bgColor: 'gray.500' }}
+                                    isRound
+                                    bgColor="gray.700"
+                                    size="sm"
+                                    aria-label="rerun"
+                                    onClick={handleRerunTask}
+                                    icon={<RotateCw size="20" color="white" />}
+                                />
+                            </Tooltip>
                         )}
                         {showStopButton && (
-                            <IconButton
-                                mr="1"
-                                ml="2"
-                                _hover={{ bgColor: 'gray.500' }}
-                                isRound
-                                bgColor="gray.700"
-                                size="sm"
-                                aria-label="stop"
-                                onClick={handleStopTask}
-                                icon={<PauseOctagon size="20" color="white" />}
-                            />
+                            <Tooltip label="Stop this task">
+                                <IconButton
+                                    mr="1"
+                                    ml="2"
+                                    _hover={{ bgColor: 'gray.500' }}
+                                    isRound
+                                    bgColor="gray.700"
+                                    size="sm"
+                                    aria-label="stop"
+                                    onClick={handleStopTask}
+                                    icon={<PauseOctagon size="20" color="white" />}
+                                />
+                            </Tooltip>
                         )}
                         {showRemoveButton && (
-                            <IconButton
-                                _hover={{ bgColor: 'gray.500' }}
-                                isRound
-                                bgColor="gray.700"
-                                size="sm"
-                                aria-label="remove task"
-                                onClick={handleRemoveTask}
-                                icon={<TrashIcon size="20" color="white" />}
-                            />
+                            <Tooltip label="Remove this task">
+                                <IconButton
+                                    _hover={{ bgColor: 'gray.500' }}
+                                    isRound
+                                    bgColor="gray.700"
+                                    size="sm"
+                                    aria-label="remove task"
+                                    onClick={handleRemoveTask}
+                                    icon={<TrashIcon size="20" color="white" />}
+                                />
+                            </Tooltip>
                         )}
                     </>
                 )}

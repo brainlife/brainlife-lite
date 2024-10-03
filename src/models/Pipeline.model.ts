@@ -66,7 +66,8 @@ export interface IProjectPipelineRule {
     handle_date?: string;
     input_multicount?: { [key: string]: string | null };
     input_project_override?: { [key: string]: any };
-    input_selection?: { [key: string]: string };
+    // false unintuitively means that the input is to be used, "ignore" means to skip
+    input_selection?: { [key: string]: 'ignore' | false };
     input_session?: { [key: string]: string | null };
     input_subject?: { [key: string]: string | null };
     input_tags?: { [key: string]: any[] };

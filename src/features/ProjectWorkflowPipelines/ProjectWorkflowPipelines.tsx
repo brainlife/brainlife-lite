@@ -20,7 +20,7 @@ function ProjectWorkflowPipelines() {
     }
 
     return (
-        <Box mb="12">
+        <Box>
             <Breadcrumbs
                 mb="4"
                 breadcrumbItems={[

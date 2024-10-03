@@ -1,10 +1,10 @@
 import DonutChart, { buildStatusSegements } from '@/components/DonutChart';
 import { ENodeType, INodeAppData } from '@/components/Flowchart/Flowchart.types';
 import { getHeight, getWidth } from '@/components/Flowchart/Flowchart.utils';
-import { useGetTasksByRuleId } from '@/components/Flowchart/store/Flowchart.store.getters';
+import { useGetRuleByRuleId, useGetTasksByRuleId } from '@/components/Flowchart/store/Flowchart.store.getters';
 import useGetAppById from '@/hooks/useGetAppById';
 import { WarningIcon } from '@chakra-ui/icons';
-import { Box, Heading, Icon, SkeletonCircle } from '@chakra-ui/react';
+import { Box, Heading, Icon, SkeletonCircle, Text } from '@chakra-ui/react';
 import { useEffect, useMemo } from 'react';
 import { Handle, NodeProps, Position, useUpdateNodeInternals } from 'reactflow';
 
@@ -15,6 +15,7 @@ function PipelineFlowchartAppNode(props: NodeProps<INodeAppData>) {
     const { id, data } = props;
     const { data: app, isLoading, isError } = useGetAppById(data.appId);
     const updateNodeInternals = useUpdateNodeInternals();
+    const rule = useGetRuleByRuleId(data?.ruleId);
 
     useEffect(() => {
         updateNodeInternals(id);
@@ -54,7 +55,7 @@ function PipelineFlowchartAppNode(props: NodeProps<INodeAppData>) {
         );
     }
 
-    if (isLoading) {
+    if (isLoading || !rule) {
         return (
             <>
                 <Handle style={{ zIndex: 999 }} type="target" id={`${id}:input`} position={Position.Left} />
@@ -85,16 +86,16 @@ function PipelineFlowchartAppNode(props: NodeProps<INodeAppData>) {
             </Box>
             <Handle style={{ zIndex: 999 }} type="target" id={`${id}:input`} position={Position.Left} />
             <Box
-                display="flex"
-                alignItems="center"
-                justifyContent="center"
                 width={WIDTH}
-                className="app-node-container"
                 height={HEIGHT}
-                borderRadius="50%"
-                bgColor="blue.700"
-                color="white"
+                className="app-node-container"
+                bgColor={rule.active ? 'gray.600 !important' : 'gray.400 !important'}
             >
+                <Box position="absolute">
+                    <Text fontSize="2rem" color="gray.600">
+                        INACTIVE
+                    </Text>
+                </Box>
                 <DonutChart height="250px" fontSize="50px" width="250px" segments={runProgress} />
             </Box>
             <Handle style={{ zIndex: 999 }} type="source" id={`${id}:output`} position={Position.Right} />

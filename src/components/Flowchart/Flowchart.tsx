@@ -4,15 +4,16 @@ import FlowchartDatatypeNode from '@/components/Flowchart/FlowchartDatatypeNode'
 import PipelineFlowchartAppNode from '@/components/Flowchart/FlowchartPipelineAppNode';
 import FlowChartSideMenu from '@/components/Flowchart/FlowchartSideMenu';
 import { IProjectPipelinePlayground } from '@/models/Pipeline.model';
-import { Box, Heading, Text } from '@chakra-ui/react';
+import { Box, Button, Heading, Text } from '@chakra-ui/react';
 import '@components/Flowchart/Flowchart.styles.css';
 import React, { useEffect } from 'react';
 import ReactFlow, { Background, BackgroundVariant, MiniMap, useReactFlow } from 'reactflow';
 import 'reactflow/dist/style.css';
-import { useOnEdgesChange, useOnNodesChange } from './store/Flowchart.store.actions';
-import { useGetInstancesTasksObj, useGetFlowchartNodes, useGetFlowchartEdges } from './store/Flowchart.store.getters';
-import { useSetMeta } from './store/Flowchart.store.setters';
 import FlowchartPipelineDatatypeNode from './FlowchartPipelineDatatypeNode';
+import { useOnEdgesChange, useOnNodesChange } from './store/Flowchart.store.actions';
+import { useGetFlowchartEdges, useGetFlowchartNodes, useGetInstancesTasksObj } from './store/Flowchart.store.getters';
+import { useSetMeta } from './store/Flowchart.store.setters';
+import { PlusCircle, Search } from 'lucide-react';
 
 export const nodeTypes = {
     [FlowchartNodeType.AppNode]: FlowchartAppNode,
@@ -65,10 +66,29 @@ function Flowchart({ playground }: { playground?: IProjectPipelinePlayground }) 
                 onError={() => {}}
                 panOnDrag={[0]}
             >
-                {playground && (
+                {playground ? (
                     <Box ml="4" mt="4">
                         <Heading size="md">Playground: {playground?.name}</Heading>
                     </Box>
+                ) : (
+                    <>
+                        <Button
+                            zIndex={999999999999999}
+                            top="2"
+                            size="sm"
+                            colorScheme="primary"
+                            right="2"
+                            w="120px"
+                            position="absolute"
+                        >
+                            <PlusCircle style={{ marginRight: '4px' }} />
+                            Add Rule
+                        </Button>
+                        <Button zIndex={999999999999999} right="2" size="sm" top="12" w="120px" position="absolute">
+                            <Search style={{ marginRight: '4px' }} />
+                            Find Rule
+                        </Button>
+                    </>
                 )}
                 <MiniMap position="bottom-right" pannable />
                 <Background variant={BackgroundVariant.Dots} size={1} />
