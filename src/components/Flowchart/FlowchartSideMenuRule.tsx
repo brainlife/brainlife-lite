@@ -1,6 +1,6 @@
 import ExpandableText from '@/components/ExpandableText';
 import { INodeAppData } from '@/components/Flowchart/Flowchart.types';
-import { useGetRuleByRuleId, useGetTasksByRuleId } from '@/components/Flowchart/store/Flowchart.store.getters';
+import { useGetRuleByRuleId } from '@/components/Flowchart/store/Flowchart.store.getters';
 import useGetAppById from '@/hooks/useGetAppById';
 import { IApp } from '@/models/App.model';
 import { CloseIcon } from '@chakra-ui/icons';
@@ -14,36 +14,26 @@ import {
     Box,
     Button,
     Card,
-    Divider,
     Heading,
     IconButton,
     Skeleton,
     Text,
 } from '@chakra-ui/react';
+import { EditIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Node } from 'reactflow';
-import useTasksWebsocket from '../../features/ProjectWorkflowPlayground/hooks/useTasksWebsocket';
 import DisplayAppConfigs from '../DisplayAppConfigs';
 import DisplayAppInputsOutputs from '../DisplayAppInputsOutputs';
 import './FlowchartSideMenuApp.styles.css';
-import FlowchartSideMenuAppTask from './FlowchartSideMenuAppTask';
+import FlowchartSideMenuRuleApps from './FlowchartSideMenuRuleApps';
 import FlowchartSideMenuRuleSummary from './FlowchartSideMenuRuleSummary';
-import FlowchartSideMenuSelectTask from './FlowchartSideMenuSelectTask';
-import { EditIcon } from 'lucide-react';
 
 function FlowchartSideMenuRule({ onClose, selectedNode }: { selectedNode: Node<INodeAppData>; onClose: () => void }) {
     const { data: app, isLoading, isError } = useGetAppById(selectedNode.data.appId);
     const rule = useGetRuleByRuleId(selectedNode.data.ruleId || '');
-    const tasks = useGetTasksByRuleId(selectedNode.data.ruleId);
-    const [view, setView] = useState<'rule' | 'app'>('rule');
+    const [view, setView] = useState<'apps' | 'rule'>('rule');
+    const [selectedTaskId, setSelectedTaskId] = useState<string | null | undefined>(); // null means we reset selection, undefined means not found
 
-    const [selectedTaskIndex, setSelectedTaskIndex] = useState(0);
-
-    useEffect(() => {
-        setSelectedTaskIndex(0);
-    }, [selectedNode]);
-
-    const selectedTask = tasks[selectedTaskIndex];
     // useTasksWebsocket(selectedTask?.instance_id);
 
     const ruleAppWithUpdatedInputsOutputs = useMemo(() => {
@@ -57,6 +47,20 @@ function FlowchartSideMenuRule({ onClose, selectedNode }: { selectedNode: Node<I
         });
         return newApp;
     }, [app, rule]);
+
+    const handleSelectTask = (taskId: string) => {
+        setSelectedTaskId(taskId);
+        setView('apps');
+    };
+
+    const handleSwitchViewToApps = () => {
+        setSelectedTaskId(null);
+        setView('apps');
+    };
+
+    useEffect(() => {
+        setSelectedTaskId(null);
+    }, [rule?._id]);
 
     if (isLoading) {
         return <Skeleton w="100%" h="calc(100̦vh - 30px)" />;
@@ -83,7 +87,7 @@ function FlowchartSideMenuRule({ onClose, selectedNode }: { selectedNode: Node<I
         >
             <Box display="flex" justifyContent="space-between">
                 <Box display="flex" justifyContent="space-between">
-                    <Button size="sm" colorScheme="orange" mr="4" w="180px">
+                    <Button size="sm" colorScheme="orange" mr="4" w="120px">
                         <EditIcon style={{ marginRight: '8px' }} size="20" />
                         Edit Rule
                     </Button>
@@ -158,20 +162,19 @@ function FlowchartSideMenuRule({ onClose, selectedNode }: { selectedNode: Node<I
                 </Card>
             </Box>
             <Box bgColor="white" borderRadius="md" p="4" flexGrow="1" mt="2">
-                {view === 'rule' && <FlowchartSideMenuRuleSummary ruleId={selectedNode.data.ruleId} />}
-                {view === 'app' && selectedTask && (
-                    <>
-                        <FlowchartSideMenuSelectTask
-                            tasks={tasks}
-                            selectedTask={selectedTask}
-                            onChange={(task) => {
-                                const newIndex = tasks.findIndex((t) => t._id === task?._id) || 0;
-                                setSelectedTaskIndex(newIndex);
-                            }}
-                        />
-                        <Divider my="4" />
-                        <FlowchartSideMenuAppTask {...selectedTask} />
-                    </>
+                {view === 'rule' ? (
+                    <FlowchartSideMenuRuleSummary
+                        ruleId={selectedNode.data.ruleId}
+                        onChangeViewToApps={handleSwitchViewToApps}
+                        onSelectTask={handleSelectTask}
+                    />
+                ) : (
+                    <FlowchartSideMenuRuleApps
+                        ruleId={selectedNode.data.ruleId}
+                        onChangeView={setView}
+                        selectedTaskId={selectedTaskId}
+                        onSelectTask={setSelectedTaskId}
+                    />
                 )}
             </Box>
         </Box>

@@ -1,4 +1,5 @@
 import axiosInstance from '@/axios.config';
+import { ETaskStatus } from '@/models/Instance.model';
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError, AxiosResponse } from 'axios';
 
@@ -18,6 +19,8 @@ export interface IRuleLogGroup {
         expectedMultiCount: string;
         datasetCandidateIds: string[];
     };
+    taskStatus?: ETaskStatus;
+    taskId: string;
 }
 
 export interface IRuleLog {

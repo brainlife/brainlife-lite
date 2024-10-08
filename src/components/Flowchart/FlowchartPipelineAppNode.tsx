@@ -1,11 +1,11 @@
-import DonutChart, { buildStatusSegements } from '@/components/DonutChart';
+import DonutChart, { IDonutChartSegment } from '@/components/DonutChart';
 import { ENodeType, INodeAppData } from '@/components/Flowchart/Flowchart.types';
 import { getHeight, getWidth } from '@/components/Flowchart/Flowchart.utils';
-import { useGetRuleByRuleId, useGetTasksByRuleId } from '@/components/Flowchart/store/Flowchart.store.getters';
+import { useGetRuleByRuleId } from '@/components/Flowchart/store/Flowchart.store.getters';
 import useGetAppById from '@/hooks/useGetAppById';
 import { WarningIcon } from '@chakra-ui/icons';
 import { Box, Heading, Icon, SkeletonCircle, Text } from '@chakra-ui/react';
-import { useEffect, useMemo } from 'react';
+import { useEffect } from 'react';
 import { Handle, NodeProps, Position, useUpdateNodeInternals } from 'reactflow';
 
 const WIDTH = getWidth(ENodeType.APP);
@@ -21,16 +21,33 @@ function PipelineFlowchartAppNode(props: NodeProps<INodeAppData>) {
         updateNodeInternals(id);
     }, [id, updateNodeInternals, app]);
 
-    const tasks = useGetTasksByRuleId(data?.ruleId);
-
     useEffect(() => {
         updateNodeInternals(id);
     }, [id, updateNodeInternals]);
 
-    const runProgress = useMemo(() => {
-        return buildStatusSegements(tasks.map((task) => task.status).filter((x) => !!x));
-    }, [tasks]);
-
+    const numRunning = (rule?.stats?.counts?.running || 0) - (rule?.stats?.tasks?.failed || 0);
+    const statsAsList: IDonutChartSegment[] = [
+        {
+            label: 'Complete',
+            value: rule?.stats?.counts?.archived || 0,
+            color: '#28a745',
+        },
+        {
+            label: 'Running',
+            value: numRunning < 0 ? 0 : numRunning,
+            color: '#007bff',
+        },
+        {
+            label: 'Failed',
+            value: rule?.stats?.tasks?.failed || 0,
+            color: '#dc3545',
+        },
+        {
+            label: 'Waiting',
+            value: rule?.stats?.counts?.waiting || 0,
+            color: 'lightgray',
+        },
+    ];
     if (isError) {
         return (
             <>
@@ -96,7 +113,7 @@ function PipelineFlowchartAppNode(props: NodeProps<INodeAppData>) {
                         INACTIVE
                     </Text>
                 </Box>
-                <DonutChart height="250px" fontSize="50px" width="250px" segments={runProgress} />
+                <DonutChart height="250px" fontSize="50px" width="250px" segments={statsAsList} />
             </Box>
             <Handle style={{ zIndex: 999 }} type="source" id={`${id}:output`} position={Position.Right} />
         </>

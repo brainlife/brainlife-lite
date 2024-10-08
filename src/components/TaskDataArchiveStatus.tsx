@@ -134,7 +134,7 @@ function TaskDataArchiveStatus({
             case EDatasetStatus.FAILED:
                 return (
                     <Tooltip
-                        label="There was an error. This data was not successfully created"
+                        label="The app producing this data failed. Please check the app that produced this data for errors."
                         shouldWrapChildren
                         portalProps={{ containerRef: ref }}
                     >

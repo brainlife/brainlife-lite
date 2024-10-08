@@ -3,7 +3,7 @@ import { Box, Heading, IconButton, Text, Tooltip, Link, Badge, Avatar } from '@c
 import { CellContext, HeaderContext } from '@tanstack/react-table';
 import { ArrowDownAZ, ArrowDownZA } from 'lucide-react';
 
-export function AppsTableNameCell({ getValue, column, row }: CellContext<IBrainlifeLiteApp, string>) {
+export function AppsTableNameCell({ getValue, row }: CellContext<IBrainlifeLiteApp, string>) {
     const value = getValue();
     const isDeprecated = !!row.original.deprecated_by;
 
@@ -21,13 +21,7 @@ export function AppsTableNameCell({ getValue, column, row }: CellContext<IBrainl
                             Deprecated
                         </Badge>
                     )}
-                    <Text
-                        fontWeight="bold"
-                        fontSize="md"
-                        lineHeight="normal"
-                        whiteSpace="wrap"
-                        color={column.getIsSorted() ? 'primary' : 'undefined'}
-                    >
+                    <Text fontWeight="bold" fontSize="md" lineHeight="normal" whiteSpace="wrap">
                         {value}
                     </Text>
                 </Box>
@@ -63,7 +57,6 @@ export function AppsTableNameHeader({ table, column }: HeaderContext<IBrainlifeL
                             onClick={() => {
                                 table.setSorting([{ id: 'name', desc: true }]);
                             }}
-                            colorScheme="primary"
                             aria-label="sort-asc"
                             variant="ghost"
                             icon={<ArrowDownAZ size="20" />}
@@ -74,7 +67,6 @@ export function AppsTableNameHeader({ table, column }: HeaderContext<IBrainlifeL
                             onClick={() => {
                                 table.setSorting([{ id: 'name', desc: false }]);
                             }}
-                            colorScheme="primary"
                             aria-label="sort-desc"
                             variant="ghost"
                             icon={<ArrowDownZA size="20" />}

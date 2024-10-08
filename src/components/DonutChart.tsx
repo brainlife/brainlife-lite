@@ -32,7 +32,7 @@ export const buildStatusSegements = (taskStatuses: ETaskStatus[]) => {
         [ETaskStatus.WAITING]: {
             label: 'Waiting',
             value: 0,
-            color: '#ffc107',
+            color: 'lightgray',
         },
         [ETaskStatus.FAILED]: {
             label: 'Failed',

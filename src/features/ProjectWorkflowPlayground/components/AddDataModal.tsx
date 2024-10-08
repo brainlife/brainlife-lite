@@ -15,6 +15,7 @@ import {
     Text,
     Link as ChakraLink,
     useToast,
+    HTMLChakraProps,
 } from '@chakra-ui/react';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -22,6 +23,12 @@ import useStageData from '../hooks/useStageData';
 import TableSkeleton from '@/components/TableSkeleton';
 import DataTable from '@/features/ProjectWorkflowData/components/DataTable';
 import { useGetInstancesTasksObj, useGetTaskData } from '@/components/Flowchart/store/Flowchart.store.getters';
+
+const tableContainerProps: HTMLChakraProps<'div'> = {
+    width: '100%',
+    maxHeight: 'calc(100vh - 268px)',
+    overflowY: 'auto',
+};
 
 function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isOpen: boolean; onClose: () => void }) {
     const { projectId } = useParams<{ projectId: string }>();
@@ -116,8 +123,8 @@ function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isO
             <ModalContent>
                 <ModalHeader py="2" mx="16">
                     <Box>
-                        <Heading mb="1" size="md">
-                            Add Data to Pipeline
+                        <Heading mt="2" size="md">
+                            Add Data to Playground
                         </Heading>
                         {projectHasData && (
                             <Text fontSize="md" color="muted">
@@ -135,14 +142,12 @@ function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isO
                                 <TableSkeleton />
                             ) : projectHasData ? (
                                 <DataTable
-                                    tableContainerProps={{
-                                        width: '100%',
-                                    }}
+                                    tableContainerProps={tableContainerProps}
                                     onSelectItems={setSelectedRows}
                                     stickyFooter={false}
                                     numTotalItems={validDatasets.length}
                                     sizeTotalItems={size}
-                                    datasets={dataset.datasets || []}
+                                    datasets={[...(dataset.datasets || [])]}
                                     disabledDatasetIds={invalidDatasets}
                                 />
                             ) : (

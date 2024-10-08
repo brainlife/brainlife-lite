@@ -95,7 +95,9 @@ export interface IProjectPipelineRule {
             running?: number;
             archived?: number;
         };
-        tasks?: { [key: string]: any };
+        tasks?: {
+            failed?: number;
+        };
     };
     subject_match?: string;
     update_date?: string;

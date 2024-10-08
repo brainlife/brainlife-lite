@@ -22,11 +22,12 @@ import { AlertCircle, CheckCircle, Hourglass, PauseCircle, PauseOctagon, RotateC
 import { useMemo } from 'react';
 import { useReactFlow } from 'reactflow';
 import { useCreateGraphFromState, useRemoveStoreTaskByTaskId } from './Flowchart/store/Flowchart.store.actions';
+import { IFlowchartTask } from './Flowchart/Flowchart.types';
 
-const calculateRemain = (task: ITask, app?: IApp) => {
+const calculateRemain = (task?: ITask, app?: IApp) => {
     const runtimeMean = app?.stats?.runtime_mean || 1;
     const runtimeSTD = app?.stats?.runtime_std || 1;
-    const runtime = new Date().getTime() - new Date(task.start_date || '').getTime();
+    const runtime = new Date().getTime() - new Date(task?.start_date || '').getTime();
     const newRemain = runtime / (runtimeMean + runtimeSTD / 3);
     const roundedRemain = Math.round(newRemain * 100);
     return roundedRemain < 0 ? 0 : roundedRemain;
@@ -101,14 +102,14 @@ function TaskStatus({
     showActions = false,
     showDetails = false,
 }: {
-    task: ITask;
+    task: ITask | IFlowchartTask | undefined;
     size?: 'xs' | 'sm' | 'md' | 'lg';
     showDetails?: boolean;
     showActions?: boolean;
     boxProps?: BoxProps;
     textProps?: TextProps;
 }) {
-    const { data, isLoading, isError } = useGetAppById(task.config?._app as string);
+    const { data, isLoading, isError } = useGetAppById(task?.config?._app as string);
     const removeStoreTaskByTaskId = useRemoveStoreTaskByTaskId();
     const recreateGraph = useCreateGraphFromState();
     const { fitView } = useReactFlow();
@@ -116,7 +117,8 @@ function TaskStatus({
     const { mutate: rerunTask } = useRerunTask();
     const { mutate: stopTask } = useStopTask();
     const { mutate: removeTask } = useRemoveTask();
-    const { status_msg = '', status } = task;
+    const statusMsg = task?.status_msg || '';
+    const status = task?.status || ETaskStatus.UNKNOWN;
 
     const { fontSize, iconSize, padding } = useMemo(() => {
         switch (size) {
@@ -136,7 +138,7 @@ function TaskStatus({
     }, [iconSize, status]);
 
     const handleRerunTask = () => {
-        if (!task._id) return;
+        if (!task?._id) return;
         rerunTask(task._id, {
             onSuccess: () => {
                 toast({
@@ -159,7 +161,7 @@ function TaskStatus({
     };
 
     const handleStopTask = () => {
-        if (!task._id) return;
+        if (!task?._id) return;
         stopTask(task._id, {
             onSuccess: () => {
                 toast({
@@ -182,7 +184,7 @@ function TaskStatus({
     };
 
     const handleRemoveTask = () => {
-        if (!task._id) return;
+        if (!task?._id) return;
         removeTask(
             {
                 taskId: task._id,
@@ -216,20 +218,20 @@ function TaskStatus({
 
     const showRerunButton = useMemo(() => {
         return (
-            task.status === ETaskStatus.FAILED ||
-            task.status === ETaskStatus.FINISHED ||
-            task.status === ETaskStatus.REMOVED ||
-            task.status === ETaskStatus.STOPPED
+            task?.status === ETaskStatus.FAILED ||
+            task?.status === ETaskStatus.FINISHED ||
+            task?.status === ETaskStatus.REMOVED ||
+            task?.status === ETaskStatus.STOPPED
         );
-    }, [task.status]);
+    }, [task?.status]);
 
     const showStopButton = useMemo(() => {
-        return task.status === ETaskStatus.REQUESTED || task.status === ETaskStatus.RUNNING;
-    }, [task.status]);
+        return task?.status === ETaskStatus.REQUESTED || task?.status === ETaskStatus.RUNNING;
+    }, [task?.status]);
 
     const showRemoveButton = useMemo(() => {
-        return task.status !== ETaskStatus.REMOVED && task.status !== ETaskStatus.REMOVE_REQUESTED;
-    }, [task.status]);
+        return task?.status !== ETaskStatus.REMOVED && task?.status !== ETaskStatus.REMOVE_REQUESTED;
+    }, [task?.status]);
 
     if (data === null || isError) {
         return (
@@ -267,14 +269,14 @@ function TaskStatus({
                     <Heading textTransform="uppercase" fontSize={fontSize}>
                         {status || ''}
                     </Heading>
-                    {showDetails && task.status === ETaskStatus.RUNNING && (
+                    {showDetails && task?.status === ETaskStatus.RUNNING && (
                         <Box mt="1">
                             <Progress size={size} value={remain} w="100%" />
                         </Box>
                     )}
                     {showDetails && (
                         <Text mt="1" fontSize={fontSize} {...textProps}>
-                            {status_msg.trim()}
+                            {statusMsg.trim()}
                         </Text>
                     )}
                 </Box>

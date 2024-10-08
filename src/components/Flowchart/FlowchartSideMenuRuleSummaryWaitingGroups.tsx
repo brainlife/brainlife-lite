@@ -30,10 +30,10 @@ function FlowchartSideMenuRuleSummaryWaitingGroups({
 
     return (
         <Card p="0">
-            <CardHeader p="3" pb="1">
+            <CardHeader p="2" pb="0">
                 <Heading fontSize="12px">{group.groupId}</Heading>
             </CardHeader>
-            <CardBody p="3" pt="0">
+            <CardBody p="2" pt="0">
                 <Text fontSize="12px">Missing Inputs:</Text>
                 {missingInputs.map((input, index) => (
                     <DatatypeFromStore

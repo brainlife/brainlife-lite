@@ -1,6 +1,6 @@
 import useGetProjectById from '@/hooks/useGetProjectById';
 import { Box, Skeleton, Text } from '@chakra-ui/react';
-import ProjectWorkflowPlaygroundListItem from '@features/ProjectWorkflowPipelines/components/ProjectWorkflowAutomationsListItem';
+import ProjectWorkflowPlaygroundListItem from '@/features/ProjectWorkflowProcessing/components/ProjectWorkflowAutomationsListItem';
 import { IProjectPipeline } from '@models/Pipeline.model';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';

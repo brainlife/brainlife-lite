@@ -266,6 +266,7 @@ function AppsTable({
             rowsPerPage={table.getState().pagination.pageSize}
             pageIndex={table.getState().pagination.pageIndex}
             totalPages={table.getPageCount()}
+            hasDisabledItems={!!disabledIds}
             onToggleShowDisabledColumns={handleToggleShowDisabledColumns}
             numTotalItems={numTotalItems}
             onPaginate={(index) => {

@@ -22,7 +22,7 @@ import { useGetFlowchartNodes } from '@/components/Flowchart/store/Flowchart.sto
 
 const tableContainerProps: HTMLChakraProps<'div'> = {
     width: '100%',
-    maxHeight: 'calc(100vh - 278px)',
+    maxHeight: 'calc(100vh - 286px)',
     overflowY: 'auto',
 };
 

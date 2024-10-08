@@ -3,7 +3,7 @@ import useGetAllDatatypes from '@/hooks/useGetAllDatatypes';
 import useGetDatasetForProject from '@/hooks/useGetDatasetForProject';
 import useGetProjectById from '@/hooks/useGetProjectById';
 import { AddIcon } from '@chakra-ui/icons';
-import { Box, Button, Skeleton, Text } from '@chakra-ui/react';
+import { Badge, Box, Button, Heading, Skeleton, Text } from '@chakra-ui/react';
 import { FileCog } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
@@ -108,71 +108,93 @@ function ProjectWorkflowPlayground() {
 
     return (
         <ReactFlowProvider>
-            <Box display="flex" justifyContent="space-between" alignItems="center" mb="4">
-                <Breadcrumbs
-                    breadcrumbItems={[
-                        { name: 'Projects', path: '/projects' },
-                        { name: project?.name, path: `/projects/${projectId}` },
-                        { name: 'Workflow', path: `/projects/${projectId}/workflow` },
-                        { name: 'Processing', path: `/projects/${projectId}/workflow/processing` },
-                        { name: playground?.name },
-                    ]}
-                />
-                <Box display="flex" flexWrap="nowrap">
-                    <AddDataModal
-                        instanceId={playground.instanceId || ''}
-                        isOpen={addDataModalIsOpen}
-                        onClose={() => setAddDataModalIsOpen(false)}
-                    />
-                    <Button
-                        leftIcon={<AddIcon />}
-                        size="sm"
-                        colorScheme="primary"
-                        onClick={() => setAddDataModalIsOpen(true)}
-                    >
-                        Data
-                    </Button>
-                    <AddAppModal isOpen={addAppModalIsOpen} onClose={handleCloseModal} />
-                    <Button
-                        onClick={() => setAddAppModalIsOpen(true)}
-                        leftIcon={<AddIcon />}
-                        size="sm"
-                        colorScheme="primary"
-                        ml="1"
-                    >
-                        App
-                    </Button>
-                    {/* <Button
-                        onClick={() => setAddAppModalIsOpen(true)}
-                        leftIcon={<AddIcon />}
-                        size="sm"
-                        colorScheme="purple"
-                        ml="1"
-                    >
-                        Group
-                    </Button> */}
-                    {exportToPipelineModalIsOpen && (
-                        // we only want the code to execute in ExportToPipelineModal if the modal is open so we
-                        // prevent it from rendering unless the modal is open
-                        <ExportToPipelineModal
-                            playground={playground}
-                            isOpen={exportToPipelineModalIsOpen}
-                            handleClose={() => setExportToPipelineModalIsOpen(false)}
+            <Breadcrumbs
+                mb="4"
+                breadcrumbItems={[
+                    { name: 'Projects', path: '/projects' },
+                    { name: project?.name, path: `/projects/${projectId}` },
+                    { name: 'Workflow', path: `/projects/${projectId}/workflow` },
+                    { name: 'Processing', path: `/projects/${projectId}/workflow/processing` },
+                    { name: playground?.name },
+                ]}
+            />
+            <Box height="calc(100vh - 56px - 30px)" border="2px solid" borderColor="gray.300">
+                <Flowchart mode="playground">
+                    <Box ml="4" mt="4" position="absolute">
+                        <Heading size="md">Playground: {playground?.name}</Heading>
+                    </Box>
+                    <Box>
+                        <AddDataModal
+                            instanceId={playground.instanceId || ''}
+                            isOpen={addDataModalIsOpen}
+                            onClose={() => setAddDataModalIsOpen(false)}
                         />
-                    )}
-                    <Button
-                        onClick={() => setExportToPipelineModalIsOpen(true)}
-                        colorScheme="secondary"
-                        ml="1"
-                        size="sm"
-                        leftIcon={<FileCog />}
-                    >
-                        Make into pipeline (experimental)
-                    </Button>
-                </Box>
-            </Box>
-            <Box height="calc(100vh - 56px - 40px)" border="2px solid" borderColor="gray.300">
-                <Flowchart playground={playground} />
+                        <Button
+                            position="absolute"
+                            right="2"
+                            top="0.5rem"
+                            zIndex={5}
+                            leftIcon={<AddIcon />}
+                            size="sm"
+                            w="80px"
+                            colorScheme="primary"
+                            onClick={() => setAddDataModalIsOpen(true)}
+                        >
+                            Data
+                        </Button>
+                        <AddAppModal isOpen={addAppModalIsOpen} onClose={handleCloseModal} />
+                        <Button
+                            position="absolute"
+                            onClick={() => setAddAppModalIsOpen(true)}
+                            leftIcon={<AddIcon />}
+                            size="sm"
+                            top="3rem"
+                            zIndex={5}
+                            right="2"
+                            w="80px"
+                            colorScheme="primary"
+                        >
+                            App
+                        </Button>
+                        {exportToPipelineModalIsOpen && (
+                            // we only want the code to execute in ExportToPipelineModal if the modal is open so we
+                            // prevent it from rendering unless the modal is open
+                            <ExportToPipelineModal
+                                playground={playground}
+                                isOpen={exportToPipelineModalIsOpen}
+                                handleClose={() => setExportToPipelineModalIsOpen(false)}
+                            />
+                        )}
+                        <Badge>
+                            <Button
+                                onClick={() => setExportToPipelineModalIsOpen(true)}
+                                colorScheme="secondary"
+                                position="absolute"
+                                top="6.2rem"
+                                zIndex={5}
+                                right="2"
+                                w="160px"
+                                size="sm"
+                                display="flex"
+                                leftIcon={<FileCog />}
+                            >
+                                Generate Pipeline
+                                <Box
+                                    position="absolute"
+                                    top="-12px"
+                                    zIndex={99}
+                                    fontSize="10px"
+                                    bgColor="secondary.700"
+                                    padding="1"
+                                    borderRadius="4px"
+                                    right={0}
+                                >
+                                    experimental
+                                </Box>
+                            </Button>
+                        </Badge>
+                    </Box>
+                </Flowchart>
             </Box>
         </ReactFlowProvider>
     );

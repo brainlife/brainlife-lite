@@ -13,6 +13,7 @@ function TablePagination<T>({
     onRowsPerPageChange,
     SummaryFooterComponent = <></>,
     stickyFooter,
+    hasDisabledItems = false,
     onToggleShowDisabledColumns,
     tableContainerProps = {},
 }: PropsWithChildren<{
@@ -26,6 +27,7 @@ function TablePagination<T>({
     stickyFooter: boolean;
     onToggleShowDisabledColumns?: () => void;
     SummaryFooterComponent?: JSX.Element;
+    hasDisabledItems?: boolean;
     tableContainerProps?: BoxProps;
 }>) {
     const isSelectable = useMemo(() => {
@@ -46,7 +48,7 @@ function TablePagination<T>({
                     />
                 </Experimental_CssVarsProvider>
                 <Box display="flex" alignItems="center">
-                    {isSelectable && (
+                    {isSelectable && hasDisabledItems && (
                         <Box mr="2">
                             <Button
                                 onClick={onToggleShowDisabledColumns}

@@ -41,8 +41,8 @@ function AddAppModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
             <ModalContent>
                 <ModalHeader py="2" mx="16">
                     <Box>
-                        <Heading mb="1" size="md">
-                            Run App in Pipeline
+                        <Heading mt="2" size="md">
+                            Add App to Playground
                         </Heading>
                     </Box>
                     <Tabs index={appModalState === 'SELECT' ? 0 : 1} my="4" variant="enclosed">

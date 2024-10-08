@@ -12,20 +12,20 @@ function AutocompleteOption({
     data,
     selectOption,
 }: OptionProps<IAutocompleteBaseOption<IFlowchartTask>, false, GroupBase<IAutocompleteBaseOption<IFlowchartTask>>>) {
-    const task = data.value;
+    const task = data?.value;
 
     const subjectSessionList = useMemo(() => {
-        if (task.config?._rule) {
+        if (task?.config?._rule) {
             const subject = task.config?._rule?.subject;
             const session = task.config?._rule?.session;
             return [{ subject: subject, session: session }];
         } else {
-            return (task.config?._inputs || []).map((input) => ({
+            return (task?.config?._inputs || []).map((input) => ({
                 subject: input?.meta?.subject,
                 session: input?.meta?.session,
             }));
         }
-    }, [task.config?._inputs, task.config?._rule]);
+    }, [task?.config?._inputs, task?.config?._rule]);
 
     return (
         <Box
@@ -93,10 +93,10 @@ function FlowchartSideMenuSelectTask({
     tasks,
 }: {
     tasks: IFlowchartTask[];
-    selectedTask: IFlowchartTask;
+    selectedTask: IFlowchartTask | null;
     onChange: (task: IFlowchartTask) => void;
 }) {
-    const handleChange = (newValue: SingleValue<IAutocompleteBaseOption<IFlowchartTask>>) => {
+    const handleChange = (newValue: SingleValue<IAutocompleteBaseOption<IFlowchartTask> | null>) => {
         if (!newValue?.value) return;
         onChange(newValue.value);
     };
@@ -109,13 +109,15 @@ function FlowchartSideMenuSelectTask({
     }, [tasks]);
 
     const mappedSelectedOption = useMemo(() => {
+        if (!selectedTask) return null;
+
         let selectedOptionString = '';
-        if (selectedTask.config?._rule) {
+        if (selectedTask?.config?._rule) {
             const subject = selectedTask?.config?._rule?.subject || 'No subject';
             const session = selectedTask?.config?._rule?.session || 'No session';
             selectedOptionString = `Subject: ${subject} / Session: ${session}`;
         } else {
-            const reducedString = (selectedTask.config?._inputs || []).reduce((acc, curr) => {
+            const reducedString = (selectedTask?.config?._inputs || []).reduce((acc, curr) => {
                 const subjectString = curr.meta?.subject ? `${curr.meta.subject}` : 'No Subject';
                 const sessionString = curr.meta?.session ? `${curr.meta.session}` : 'No session';
                 return `${acc}Subject: ${subjectString} / Session: ${sessionString}, `;
@@ -135,6 +137,7 @@ function FlowchartSideMenuSelectTask({
                     Option: AutocompleteOption,
                 }}
                 options={options}
+                placeholder="Select task..."
                 filterOption={createFilter(filterConfig)}
                 selectedOption={mappedSelectedOption}
                 onChange={handleChange}

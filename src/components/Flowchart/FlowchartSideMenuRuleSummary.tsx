@@ -1,44 +1,70 @@
 import useGetRuleLogByRuleId, { IRuleLogGroup } from '@/hooks/useGetRuleLog';
+import { ETaskStatus } from '@/models/Instance.model';
 import {
     Box,
+    Button,
     Heading,
     Skeleton,
     SkeletonCircle,
     SkeletonText,
-    Stat,
-    StatHelpText,
-    StatLabel,
-    StatNumber,
     Step,
     StepIndicator,
     Stepper,
     StepSeparator,
     StepStatus,
+    Tag,
+    TagLeftIcon,
     Text,
+    Tooltip,
 } from '@chakra-ui/react';
+import { AlertCircle, HelpCircle } from 'lucide-react';
 import { useMemo } from 'react';
 import FlowchartSideMenuRuleSummaryWaitingGroups from './FlowchartSideMenuRuleSummaryWaitingGroups';
 import { useGetRuleByRuleId } from './store/Flowchart.store.getters';
 
 export type IRuleLogGroupWithId = IRuleLogGroup & { groupId: string };
 
-function FlowchartSideMenuRuleSummary({ ruleId }: { ruleId: string | undefined }) {
+function FlowchartSideMenuRuleSummary({
+    ruleId,
+    onChangeViewToApps,
+    onSelectTask,
+}: {
+    ruleId: string | undefined;
+    onChangeViewToApps: () => void;
+    onSelectTask: (taskId: string) => void;
+}) {
     const rule = useGetRuleByRuleId(ruleId);
-    console.log(rule);
     const { data, isLoading, isError } = useGetRuleLogByRuleId(ruleId);
 
-    const numGroups = data?.root?.groupCount ?? 0;
-    const { waitingGroups, archivedGroups, ambiguousGroups, processingGroups } = useMemo(() => {
+    const { waitingGroups, archivedGroups, ambiguousGroups, processingGroups, failedGroups } = useMemo(() => {
         const waitingGroups: IRuleLogGroupWithId[] = [];
         const archivedGroups: IRuleLogGroupWithId[] = [];
         const ambiguousGroups: IRuleLogGroupWithId[] = [];
         const processingGroups: IRuleLogGroupWithId[] = [];
+        const failedGroups: IRuleLogGroupWithId[] = [];
         Object.entries(data?.groups || {}).forEach(([groupId, group]) => {
-            if (group.state === 'waiting') waitingGroups.push({ groupId: groupId, ...group });
-            else if (group.state === 'archived') archivedGroups.push({ groupId: groupId, ...group });
-            else if (group.state === 'ambiguous') ambiguousGroups.push({ groupId: groupId, ...group });
-            else if (group.state === 'processing' || group.state === 'submitted')
-                processingGroups.push({ groupId: groupId, ...group });
+            switch (group.state) {
+                case 'waiting':
+                case 'toomanytasks':
+                    waitingGroups.push({ groupId: groupId, ...group });
+                    break;
+                case 'ambiguous':
+                    ambiguousGroups.push({ groupId: groupId, ...group });
+                    break;
+                case 'submitted':
+                case 'processing':
+                    if (group.taskStatus === ETaskStatus.RUNNING || group.taskStatus === ETaskStatus.RUNNING_SYNC) {
+                        processingGroups.push({ groupId: groupId, ...group });
+                    } else if (group.taskStatus === ETaskStatus.FAILED) {
+                        failedGroups.push({ groupId: groupId, ...group });
+                    }
+                    break;
+                case 'archived':
+                    archivedGroups.push({ groupId: groupId, ...group });
+                    break;
+                default:
+                    break;
+            }
         });
 
         return {
@@ -46,6 +72,7 @@ function FlowchartSideMenuRuleSummary({ ruleId }: { ruleId: string | undefined }
             archivedGroups,
             ambiguousGroups,
             processingGroups,
+            failedGroups,
         };
     }, [data?.groups]);
 
@@ -91,15 +118,11 @@ function FlowchartSideMenuRuleSummary({ ruleId }: { ruleId: string | undefined }
 
     return (
         <Box color="black" h="100%" w="100%">
-            <Box mb="4">
-                <Stat>
-                    <StatLabel fontSize="1rem">Total Tracked Groups:</StatLabel>
-                    {isLoading ? <Skeleton h="40px" /> : <StatNumber mx="2">{numGroups}</StatNumber>}
-                    <StatHelpText fontSize="sm" color="muted">
-                        Brainlife processes data by unique subject/session groupings. This number represents all
-                        subject/session groupings considered for processing by this rule.
-                    </StatHelpText>
-                </Stat>
+            <Box w="100%" display="flex" justifyContent="space-between" alignItems="center" mb="4">
+                <Heading size="md">Rule Summary:</Heading>
+                <Button w="180px" onClick={() => onChangeViewToApps()}>
+                    View all jobs
+                </Button>
             </Box>
 
             <Stepper index={4} orientation="vertical">
@@ -116,17 +139,16 @@ function FlowchartSideMenuRuleSummary({ ruleId }: { ruleId: string | undefined }
 
                     <Box>
                         <Box mb="2">
-                            <Heading size="sm" mb="1">
-                                WAITING FOR DATA
-                            </Heading>
+                            <Heading size="sm">WAITING FOR DATA</Heading>
                             <Text fontSize="xs" color="muted">
-                                Brainlife processes data by unique subject/session groupings. This number represents all
-                                groups considered for processing by this rule.
+                                Waiting on required inputs in order to process the data with this app. Note: If the
+                                input data are coming from another app that is currently processing, this app will
+                                automatically run once that app has completed successfully.
                             </Text>
                         </Box>
                         <Box display="flex" flexWrap="wrap">
                             {waitingGroups.map((group) => (
-                                <Box key={group.groupId} m="2">
+                                <Box key={group.groupId} m="1">
                                     <FlowchartSideMenuRuleSummaryWaitingGroups group={group} rule={rule} />
                                 </Box>
                             ))}
@@ -140,20 +162,53 @@ function FlowchartSideMenuRuleSummary({ ruleId }: { ruleId: string | undefined }
                         <StepStatus
                             complete={
                                 <Box fontSize={ambiguousGroups.length > 999 ? 'sm' : '1.5rem'}>
-                                    {ambiguousGroups.length}
+                                    {ambiguousGroups.length + failedGroups.length}
                                 </Box>
                             }
                         />
                     </StepIndicator>
 
                     <Box>
-                        <Heading size="sm" mb="1">
-                            REQUIRES ACTION
-                        </Heading>
-                        <Text fontSize="xs" color="muted">
-                            Brainlife processes data by unique subject/session groupings. This number represents all
-                            groups considered for processing by this rule.
-                        </Text>
+                        <Box>
+                            <Heading size="sm">REQUIRES ATTENTION</Heading>
+                            <Text fontSize="xs" color="muted">
+                                Some apps have failed or there are issues that need to be addressed in order to continue
+                                processing
+                            </Text>
+                        </Box>
+                        <Box display="flex" flexWrap="wrap">
+                            {failedGroups.map((group) => (
+                                <Box key={group.groupId} m="1">
+                                    <Tag
+                                        onClick={() => onSelectTask(group.taskId)}
+                                        bgColor="error"
+                                        color="currBgColor"
+                                        size="lg"
+                                        cursor="pointer"
+                                        _hover={{ bgColor: 'red.500' }}
+                                    >
+                                        <Tooltip label="There was an error processing this task">
+                                            <TagLeftIcon fontSize="20">
+                                                <AlertCircle />
+                                            </TagLeftIcon>
+                                        </Tooltip>
+                                        {group.groupId || ''}
+                                    </Tag>
+                                </Box>
+                            ))}
+                            {ambiguousGroups.map((group) => (
+                                <Box key={group.groupId} m="1">
+                                    <Tag bgColor="warning" color="currBgColor" size="lg">
+                                        <Tooltip label="There are multiple inputs that fit this app.">
+                                            <TagLeftIcon fontSize="20">
+                                                <HelpCircle />
+                                            </TagLeftIcon>
+                                        </Tooltip>
+                                        {group.groupId || ''}
+                                    </Tag>
+                                </Box>
+                            ))}
+                        </Box>
                     </Box>
 
                     <StepSeparator style={{ left: `calc(3rem / 2 - 1px)`, top: `calc(3rem + 4px)` }} />
@@ -170,13 +225,26 @@ function FlowchartSideMenuRuleSummary({ ruleId }: { ruleId: string | undefined }
                     </StepIndicator>
 
                     <Box>
-                        <Heading size="sm" mb="1">
-                            PROCESSING
-                        </Heading>
+                        <Heading size="sm">PROCESSING</Heading>
                         <Text fontSize="xs" color="muted">
-                            Brainlife processes data by unique subject/session groupings. This number represents all
-                            groups considered for processing by this rule.
+                            This data is currently being processed or is ready to be processed
                         </Text>
+                        <Box>
+                            {processingGroups.map((group) => (
+                                <Box key={group.groupId} m="1">
+                                    <Tag
+                                        onClick={() => onSelectTask(group.taskId)}
+                                        bgColor="primary.400"
+                                        color="currBgColor"
+                                        size="lg"
+                                        cursor="pointer"
+                                        _hover={{ bgColor: 'primary.700' }}
+                                    >
+                                        {group.groupId || ''}
+                                    </Tag>
+                                </Box>
+                            ))}
+                        </Box>
                     </Box>
 
                     <StepSeparator style={{ left: `calc(3rem / 2 - 1px)`, top: `calc(3rem + 4px)` }} />
@@ -193,13 +261,26 @@ function FlowchartSideMenuRuleSummary({ ruleId }: { ruleId: string | undefined }
                     </StepIndicator>
 
                     <Box>
-                        <Heading size="sm" mb="1">
-                            COMPLETE
-                        </Heading>
+                        <Heading size="sm">COMPLETE</Heading>
                         <Text fontSize="xs" color="muted">
-                            Brainlife processes data by unique subject/session groupings. This number represents all
-                            groups considered for processing by this rule.
+                            Processing complete
                         </Text>
+                        <Box display="flex" flexWrap="wrap">
+                            {archivedGroups.map((group) => (
+                                <Box key={group.groupId} m="1">
+                                    <Tag
+                                        onClick={() => onSelectTask(group.taskId)}
+                                        bgColor="success"
+                                        color="currBgColor"
+                                        size="lg"
+                                        cursor="pointer"
+                                        _hover={{ bgColor: 'green.700' }}
+                                    >
+                                        {group.groupId || ''}
+                                    </Tag>
+                                </Box>
+                            ))}
+                        </Box>
                     </Box>
 
                     <StepSeparator style={{ left: `calc(3rem / 2 - 1px)`, top: `calc(3rem + 4px)` }} />
