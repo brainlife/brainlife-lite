@@ -1,17 +1,11 @@
 import { IApp } from '@/models/App.model';
-import { IProjectPipelineRule } from '@/models/Pipeline.model';
+import { IRule } from '@/models/Pipeline.model';
 import { Card, CardBody, CardHeader, Heading, Text } from '@chakra-ui/react';
 import { useMemo } from 'react';
 import DatatypeFromStore from '../DatatypeFromStore';
 import { IRuleLogGroupWithId } from './FlowchartSideMenuRuleSummary';
 
-function FlowchartSideMenuRuleSummaryWaitingGroups({
-    group,
-    rule,
-}: {
-    group: IRuleLogGroupWithId;
-    rule: IProjectPipelineRule;
-}) {
+function FlowchartSideMenuRuleSummaryWaitingGroups({ group, rule }: { group: IRuleLogGroupWithId; rule: IRule }) {
     const missingInputs = useMemo(() => {
         return (group.missingDataForInputIds || [])
             .map((inputId) => {

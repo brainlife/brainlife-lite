@@ -141,6 +141,7 @@ function FlowchartSideMenuSelectTask({
                 filterOption={createFilter(filterConfig)}
                 selectedOption={mappedSelectedOption}
                 onChange={handleChange}
+                noOptionsMessage="No tasks for this rule"
             />
         </Box>
     );

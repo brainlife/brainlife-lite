@@ -1,12 +1,12 @@
 import axiosInstance from '@/axios.config';
-import { IProjectPipelineRule } from '@/models/Pipeline.model';
+import { IRule } from '@/models/Pipeline.model';
 import { useMutation } from '@tanstack/react-query';
 import { AxiosError, AxiosResponse } from 'axios';
 
 function useCreatePipelineRule() {
-    return useMutation<AxiosResponse<IProjectPipelineRule>, AxiosError, IProjectPipelineRule, undefined>({
+    return useMutation<AxiosResponse<IRule>, AxiosError, IRule, undefined>({
         mutationFn: (rule) => {
-            return axiosInstance.post<IProjectPipelineRule>(`${import.meta.env.VITE_WAREHOUSE_API_URL}rule`, rule);
+            return axiosInstance.post<IRule>(`${import.meta.env.VITE_WAREHOUSE_API_URL}rule`, rule);
         },
     });
 }

@@ -2,7 +2,7 @@ import { IInstanceAndTasks } from '@/features/ProjectWorkflowPipeline/hooks/useG
 import { IApp, IDataType } from '@/models/App.model';
 import { IDataset } from '@/models/Dataset.model';
 import { ITask, ITaskConfig } from '@/models/Instance.model';
-import { IProjectPipelinePlayground, IProjectPipelineRule } from '@/models/Pipeline.model';
+import { IProjectPipelinePlayground, IRule } from '@/models/Pipeline.model';
 import * as dagre from '@dagrejs/dagre';
 import {
     applyEdgeChanges,
@@ -27,7 +27,7 @@ import {
 
 export interface IFlowchartStore {
     instancesTasksObj: IInstanceAndTasks[];
-    rules: (IProjectPipelineRule & { appRuleIdentifier: string })[];
+    rules: (IRule & { appRuleIdentifier: string })[];
     projectDatasets: IDataset[];
     flowchartNodes: Node<INodeData>[];
     flowchartEdges: Edge<IEdgeData>[];
@@ -48,7 +48,7 @@ export interface IFlowchartStoreActions {
     setDatatypes: (datatypes: IDataType[]) => void;
     onNodesChange: OnNodesChange;
     onEdgesChange: OnEdgesChange;
-    setRules: (rule: IProjectPipelineRule[]) => void;
+    setRules: (rule: IRule[]) => void;
     // removeNode: (task: ITask) => void;
     removeStoreTaskByTaskId: (taskId: string) => void;
     addOrUpdateStoreTask: (task: IFlowchartTask | ITask) => void;

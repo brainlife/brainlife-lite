@@ -1,5 +1,5 @@
 import { ITaskConfig } from '@/models/Instance.model';
-import { IProjectPipelineRule } from '@/models/Pipeline.model';
+import { IRule } from '@/models/Pipeline.model';
 import { datatypesAreCompatible } from '@/utils/Datatype.helpers';
 import * as dagre from '@dagrejs/dagre';
 import { Edge, Node } from 'reactflow';
@@ -13,7 +13,7 @@ import {
 
 export function constructPipelineNodes(
     dagreGraph: dagre.graphlib.Graph,
-    rules: (IProjectPipelineRule & { appRuleIdentifier: string })[]
+    rules: (IRule & { appRuleIdentifier: string })[]
 ) {
     const nodes: Node<INodeDatatypeData | INodeAppData>[] = [];
     const nodesSet = new Set<string>();

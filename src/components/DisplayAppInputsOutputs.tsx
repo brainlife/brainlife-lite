@@ -1,9 +1,9 @@
 import Datatype from '@/components/Datatype';
 import { IApp, IDataType } from '@/models/App.model';
-import { IProjectPipelineRule } from '@/models/Pipeline.model';
+import { IRule } from '@/models/Pipeline.model';
 import { Heading, Box, Text } from '@chakra-ui/react';
 
-function DisplayAppInputsOutputs({ app, rule }: { app: IApp | undefined | null; rule?: IProjectPipelineRule }) {
+function DisplayAppInputsOutputs({ app, rule }: { app: IApp | undefined | null; rule?: IRule }) {
     if (!app) {
         return (
             <Box>
@@ -27,7 +27,7 @@ function DisplayAppInputsOutputs({ app, rule }: { app: IApp | undefined | null; 
                         return (
                             <Datatype
                                 datatypeTags={input.datatype_tags || []}
-                                key={input._id}
+                                key={input.id}
                                 supportsJupyterNotebook={false}
                                 name={(input.datatype as IDataType)?.name || ''}
                                 size="sm"
@@ -51,7 +51,7 @@ function DisplayAppInputsOutputs({ app, rule }: { app: IApp | undefined | null; 
                         return (
                             <Datatype
                                 datatypeTags={output.datatype_tags || []}
-                                key={output._id}
+                                key={output.id}
                                 datatypesPass={output.datatype_tags_pass || undefined}
                                 supportsJupyterNotebook={false}
                                 name={(output.datatype as IDataType)?.name || ''}

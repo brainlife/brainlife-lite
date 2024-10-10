@@ -21,13 +21,13 @@ function AddAppModalConfigureAppFormComponentsInputs({
     const taskDataCompatibleWithInput = useGetCompatibleDataForTaskInput(configureInput.input);
 
     const handleUpdateSelectedTaskData = (selectedData: ITaskData[]) => {
-        if (!configureInput.input._id) return;
-        onUpdateInputConfiguration(configureInput.input._id, selectedData);
+        if (!configureInput.input.id) return;
+        onUpdateInputConfiguration(configureInput.input.id, selectedData);
     };
 
     const selectAllValidDatasets = () => {
-        if (!configureInput.input._id) return;
-        onUpdateInputConfiguration(configureInput.input._id, taskDataCompatibleWithInput);
+        if (!configureInput.input.id) return;
+        onUpdateInputConfiguration(configureInput.input.id, taskDataCompatibleWithInput);
     };
 
     return (

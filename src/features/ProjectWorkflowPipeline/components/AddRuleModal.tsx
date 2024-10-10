@@ -3,7 +3,6 @@ import {
     Box,
     Heading,
     Modal,
-    ModalBody,
     ModalCloseButton,
     ModalContent,
     ModalHeader,
@@ -14,7 +13,7 @@ import {
 } from '@chakra-ui/react';
 import { useCallback, useState } from 'react';
 import AddRuleModalConfigureRule from './AddRuleModalConfigureRule';
-import AddRuleModalSelectRule from './AddRuleModalSelectRule';
+import AddRuleModalSelectApp from './AddRuleModalSelectApp';
 
 function AddRuleModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
     const [ruleModalState, setRuleModalState] = useState<'SELECT' | 'CONFIGURE'>('SELECT');
@@ -28,6 +27,7 @@ function AddRuleModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => voi
 
     const handleMoveFromSelect = useCallback((app: IApp) => {
         setSelectedApp(app);
+        console.log({ app });
         setRuleModalState('CONFIGURE');
     }, []);
 
@@ -37,7 +37,7 @@ function AddRuleModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => voi
     };
 
     return (
-        <Modal isOpen={isOpen} onClose={onClose} size="full">
+        <Modal isOpen={isOpen} onClose={handleClose} size="full">
             <ModalOverlay />
             <ModalContent>
                 <ModalHeader py="2" mx="16">
@@ -61,12 +61,15 @@ function AddRuleModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => voi
                         </TabList>
                     </Tabs>
                 </ModalHeader>
-                <ModalCloseButton color="red" />
-                <ModalCloseButton />
+                <ModalCloseButton mr="16" color="error" />
                 {ruleModalState === 'SELECT' ? (
-                    <AddRuleModalSelectRule onClose={handleClose} onNext={handleMoveFromSelect} />
+                    <AddRuleModalSelectApp onClose={handleClose} onNext={handleMoveFromSelect} />
                 ) : (
-                    <AddRuleModalConfigureRule onBack={handleBackToSelectPhase} selectedApp={selectedApp} />
+                    <AddRuleModalConfigureRule
+                        onBack={handleBackToSelectPhase}
+                        onClose={handleClose}
+                        selectedApp={selectedApp as IApp}
+                    />
                 )}
             </ModalContent>
         </Modal>

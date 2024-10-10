@@ -17,7 +17,7 @@ export function AppsTableInputsCell({ getValue }: CellContext<IBrainlifeLiteApp,
                 const datatype = input.datatype as IDataType;
                 return (
                     <Datatype
-                        key={input._id}
+                        key={input.id}
                         datatypeTags={input.datatype_tags || []}
                         optional={input.optional}
                         name={datatype?.name || ''}

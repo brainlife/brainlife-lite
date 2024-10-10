@@ -41,7 +41,7 @@ function AddAppModalConfigureAppFormComponents({
     const updateInputConfiguration = useCallback(
         (inputId: string, selectedTaskData: ITaskData[]) => {
             const update = [...values.inputsConfig];
-            const foundIndex = update.findIndex(({ input }) => input._id === inputId);
+            const foundIndex = update.findIndex(({ input }) => input.id === inputId);
             if (foundIndex < 0) return;
 
             update[foundIndex] = {
@@ -188,8 +188,7 @@ function AddAppModalConfigureAppFormComponents({
                 alignItems="flex-end"
                 display="flex"
                 my="0"
-                pb="4"
-                pt="4"
+                py="4"
                 position="sticky"
                 bottom="0"
                 bgColor="currBgColor"

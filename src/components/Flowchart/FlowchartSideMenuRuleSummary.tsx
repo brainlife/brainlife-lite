@@ -198,8 +198,14 @@ function FlowchartSideMenuRuleSummary({
                             ))}
                             {ambiguousGroups.map((group) => (
                                 <Box key={group.groupId} m="1">
-                                    <Tag bgColor="warning" color="currBgColor" size="lg">
-                                        <Tooltip label="There are multiple inputs that fit this app.">
+                                    <Tag
+                                        bgColor="warning"
+                                        color="currBgColor"
+                                        size="lg"
+                                        cursor="pointer"
+                                        _hover={{ bgColor: 'yellow.600' }}
+                                    >
+                                        <Tooltip label="There are multiple valid inputs for this subject. Click to resolve this issue">
                                             <TagLeftIcon fontSize="20">
                                                 <HelpCircle />
                                             </TagLeftIcon>

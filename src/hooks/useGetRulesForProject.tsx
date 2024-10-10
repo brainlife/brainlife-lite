@@ -1,9 +1,9 @@
 import axiosInstance from '@/axios.config';
-import { IProjectPipelineRule } from '@/models/Pipeline.model';
+import { IRule } from '@/models/Pipeline.model';
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 
-export const modifyIncomingFreesurferConfig = (rule: IProjectPipelineRule) => {
+export const modifyIncomingFreesurferConfig = (rule: IRule) => {
     // const ruleApp = rule.app as IApp;
     // if (ruleApp._id === '62fa925519b13f0a0edd5c7c' || ruleApp._id === '5fe1056057aacd480f2f8e48') {
     //     ruleApp.outputs.forEach((output) => {
@@ -19,10 +19,10 @@ export const modifyIncomingFreesurferConfig = (rule: IProjectPipelineRule) => {
 };
 
 function useGetRulesForProject(projectId?: string) {
-    return useQuery<IProjectPipelineRule[], AxiosError, IProjectPipelineRule[], [string, string | undefined]>({
+    return useQuery<IRule[], AxiosError, IRule[], [string, string | undefined]>({
         queryKey: ['rules', projectId],
         queryFn: async () => {
-            const res = await axiosInstance.get<{ count: number; rules: IProjectPipelineRule[] }>(
+            const res = await axiosInstance.get<{ count: number; rules: IRule[] }>(
                 `${import.meta.env.VITE_WAREHOUSE_API_URL}rule`,
                 {
                     params: {

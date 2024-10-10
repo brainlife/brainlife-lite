@@ -1,4 +1,5 @@
 import AppsTable from '@/features/Apps/components/AppsTable';
+import useGetAppByIdAsync from '@/hooks/useGetAppByIdAsync';
 import useGetApps from '@/hooks/useGetApps';
 import { IApp } from '@/models/App.model';
 import { Button, HTMLChakraProps, ModalBody, ModalFooter, Skeleton, Text, Box } from '@chakra-ui/react';
@@ -10,9 +11,16 @@ const tableContainerProps: HTMLChakraProps<'div'> = {
     overflowY: 'auto',
 };
 
-function AddRuleModalSelectRule({ onNext, onClose }: { onNext: (app: IApp) => void; onClose: () => void }) {
+function AddRuleModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void; onClose: () => void }) {
     const { data: apps, isLoading: getAppsIsLoading, isError: getAppsIsError } = useGetApps();
+    const { mutateAsync, isPending } = useGetAppByIdAsync();
     const [selectedApp, setSelectedApp] = useState<IApp>();
+
+    const handleSelectApp = async () => {
+        const app = await mutateAsync(selectedApp?._id);
+        if (!app) return;
+        onNext(app);
+    };
 
     if (getAppsIsError) {
         return <Text color="error">There was an error getting apps. Please refresh the page and try again.</Text>;
@@ -53,8 +61,9 @@ function AddRuleModalSelectRule({ onNext, onClose }: { onNext: (app: IApp) => vo
                 <Button
                     w="140px"
                     colorScheme="primary"
-                    onClick={() => onNext(selectedApp as IApp)}
+                    onClick={handleSelectApp}
                     isDisabled={selectedApp === undefined}
+                    isLoading={isPending}
                 >
                     Select App
                 </Button>
@@ -63,4 +72,4 @@ function AddRuleModalSelectRule({ onNext, onClose }: { onNext: (app: IApp) => vo
     );
 }
 
-export default AddRuleModalSelectRule;
+export default AddRuleModalSelectApp;

@@ -34,6 +34,7 @@ export interface IAutocompleteSingle<T> {
     components?: Partial<
         SelectComponentsConfig<IAutocompleteBaseOption<T>, false, GroupBase<IAutocompleteBaseOption<T>>>
     >;
+    noOptionsMessage?: string;
     filterOption?:
         | ((
               option: {
@@ -61,6 +62,7 @@ function AutocompleteSingle<T>({
     chakraStyles,
     components,
     filterOption,
+    noOptionsMessage = 'No options',
 }: IAutocompleteSingle<T>) {
     return (
         <Box>
@@ -84,6 +86,7 @@ function AutocompleteSingle<T>({
                     isLoading={isLoading}
                     isDisabled={isDisabled}
                     formatOptionLabel={formatLabel}
+                    noOptionsMessage={() => <>{noOptionsMessage}</>}
                 />
             </FormControl>
         </Box>

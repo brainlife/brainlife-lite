@@ -148,10 +148,9 @@ function Datatype({
                         {skipped && (
                             <Badge
                                 variant="solid"
-                                fontSize={fontSize}
+                                fontSize={badgeSize}
                                 display="inline-block"
-                                mr="2"
-                                verticalAlign="middle"
+                                mr="1"
                                 colorScheme="gray"
                             >
                                 IGNORE
@@ -194,7 +193,7 @@ function Datatype({
                                         variant="solid"
                                         m={margin}
                                         fontSize={badgeSize}
-                                        colorScheme="primary"
+                                        colorScheme={skipped ? 'gray' : 'primary'}
                                         key={tag}
                                         px="4px"
                                         whiteSpace="break-spaces"
@@ -210,7 +209,7 @@ function Datatype({
                                         variant="solid"
                                         m={margin}
                                         fontSize={badgeSize}
-                                        colorScheme="primary"
+                                        colorScheme={skipped ? 'gray' : 'primary'}
                                         key={tag._id}
                                         px="4px"
                                         whiteSpace="break-spaces"

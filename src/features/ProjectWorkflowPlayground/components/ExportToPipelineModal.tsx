@@ -2,7 +2,7 @@ import { ENodeType, INodeAppData } from '@/components/Flowchart/Flowchart.types'
 import useCreatePipelineRule from '@/hooks/useCreatePipelineRule';
 import { getAppByIdHelper } from '@/hooks/useGetAppById';
 import { IApp } from '@/models/App.model';
-import { IProjectPipelinePlayground, IProjectPipelineRule } from '@/models/Pipeline.model';
+import { IProjectPipelinePlayground, IRule } from '@/models/Pipeline.model';
 import {
     Box,
     Button,
@@ -55,7 +55,7 @@ function ExportToPipelineModal({
         isInitialized.current = true;
 
         const buildRules = async () => {
-            const rulesToBuild: IProjectPipelineRule[] = [];
+            const rulesToBuild: IRule[] = [];
             const appNodes = flowchartNodes.filter((node) => node.data.nodeType === ENodeType.APP);
             const appsToMakeRulesFor: IApp[] = [];
             for (const flowchartNode of appNodes) {
@@ -67,7 +67,7 @@ function ExportToPipelineModal({
                     app = appRes;
                 }
                 appsToMakeRulesFor.push(app);
-                const rule: IProjectPipelineRule = {
+                const rule: IRule = {
                     ...initRulePropertiesFromAppInputOutputs(app, flowchartNode.data as INodeAppData),
                     app: typedNode.data.appId,
                     name: `${app.name} (Generated from playground: ${playground.name})`,

@@ -5,7 +5,7 @@ import { IInstance, ITask, ITaskConfig } from './Instance.model';
 export interface IProjectPipelineGroupItem {
     type?: 'rule';
     ruleId?: string;
-    rule?: IProjectPipelineRule; // this property is only added in the client in order to expand out the rule
+    rule?: IRule; // this property is only added in the client in order to expand out the rule
     id?: string;
 }
 
@@ -54,7 +54,7 @@ export interface IProjectPipeline {
     };
 }
 
-export interface IProjectPipelineRule {
+export interface IRule {
     active?: boolean;
     app?: string | IApp;
     branch?: string;
@@ -71,7 +71,6 @@ export interface IProjectPipelineRule {
     input_session?: { [key: string]: string | null };
     input_subject?: { [key: string]: string | null };
     input_tags?: { [key: string]: any[] };
-    input_dataset_tags?: { [key: string]: any[] };
     name?: string;
     archive?: {
         [key: string]: {

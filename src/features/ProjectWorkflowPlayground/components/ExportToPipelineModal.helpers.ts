@@ -1,9 +1,9 @@
 import { INodeAppData } from '@/components/Flowchart/Flowchart.types';
 import { IApp } from '@/models/App.model';
 import { ITask } from '@/models/Instance.model';
-import { IProjectPipelineRule } from '@/models/Pipeline.model';
+import { IRule } from '@/models/Pipeline.model';
 
-export function initEmptyRule(): IProjectPipelineRule {
+export function initEmptyRule(): IRule {
     return {
         // app tab stuff
         config: {},
@@ -27,7 +27,7 @@ export function initEmptyRule(): IProjectPipelineRule {
 }
 
 export function initRulePropertiesFromAppInputOutputs(app: IApp, node: INodeAppData) {
-    const rule: IProjectPipelineRule = initEmptyRule();
+    const rule: IRule = initEmptyRule();
 
     app.inputs.forEach((input) => {
         const inputId = input.id;
@@ -60,7 +60,7 @@ export function initRulePropertiesFromAppInputOutputs(app: IApp, node: INodeAppD
 }
 
 export function buildRuleConfigFromAppAndTaskConfig(app: IApp, config: ITask['config']) {
-    const newConfig: IProjectPipelineRule['config'] = {};
+    const newConfig: IRule['config'] = {};
 
     if (!config || !app.config) return newConfig;
     for (const key in app.config) {

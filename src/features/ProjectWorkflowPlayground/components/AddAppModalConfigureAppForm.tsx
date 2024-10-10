@@ -25,6 +25,7 @@ import {
     getStoreTaskById,
 } from '@/components/Flowchart/store/Flowchart.store.utils';
 import { createAppRuleIdentifier } from '@/components/Flowchart/FlowchartPlayground.utils';
+import { appConfigsAsList } from './AddAppModal.utils';
 
 const validationFunction = ({
     inputsConfig,
@@ -123,7 +124,7 @@ function AddAppModalConfigureAppForm({
                 allSelectedTaskData.push(taskData);
                 selectedTaskData.push(taskData);
             });
-            // if multi is true, we dont select anything by default. If multi is false,we only select one if there is only one datatype to select
+            // if multi is true, we dont select anything by default. If multi is false, we only select one if there is only one datatype to select ("autoselect feature")
             if (selectedTaskData.length > 1) {
                 selectedTaskData = [];
             }
@@ -135,41 +136,8 @@ function AddAppModalConfigureAppForm({
         });
         setInitialInputsConfig(initialInputsConfig);
 
-        const configsAsList = Object.entries(selectedApp.config || {});
-        configsAsList.push(
-            [
-                'preferredResource',
-                {
-                    type: 'preferred-resource',
-                    default: '',
-                    optional: true,
-                    _order: configsAsList.length + 1,
-                    advanced: true,
-                },
-            ],
-            [
-                'githubBranch',
-                {
-                    type: 'github-branch',
-                    default: selectedApp.github_branch,
-                    optional: true,
-                    _order: configsAsList.length + 2,
-                    advanced: true,
-                },
-            ]
-        );
-
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        const appConfigs = configsAsList
-            .map(([key, value]) => {
-                return {
-                    configKey: key,
-                    config: value,
-                    value: value.default,
-                };
-            })
-            .sort((a, b) => ((a.config._order || 0) > (b.config._order || 0) ? 1 : -1));
-        setInitialAppConfig(appConfigs);
+        const configsList = appConfigsAsList(selectedApp);
+        setInitialAppConfig(configsList);
     }, [playgroundTaskData, selectedApp]);
 
     function getPrimaryAndDependantPaths(

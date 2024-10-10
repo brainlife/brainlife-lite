@@ -27,6 +27,7 @@ function AddAppModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
 
     const handleMoveFromSelect = useCallback((app: IApp) => {
         setSelectedApp(app);
+        console.log({ app });
         setAppModalState('CONFIGURE');
     }, []);
 
