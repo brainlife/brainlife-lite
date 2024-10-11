@@ -1,5 +1,6 @@
 import { IConfigureAppConfig } from '@/features/ProjectWorkflowPlayground/components/AddAppModal.types';
 import AddAppModalConfigureAppFormComponentsConfigs from '@/features/ProjectWorkflowPlayground/components/AddAppModalConfigureAppFormComponentsConfigs';
+import { IApp } from '@/models/App.model';
 import {
     Accordion,
     AccordionButton,
@@ -12,8 +13,7 @@ import {
 } from '@chakra-ui/react';
 import { FormikErrors } from 'formik';
 import { Fragment } from 'react';
-import { IRuleInputControl, IRuleOutputControl } from './AddRuleModal.types';
-import { IApp } from '@/models/App.model';
+import { IRuleModalConfigureState } from './AddRuleModal.types';
 
 function AddRuleModalConfigureRuleFormComponentsAppConfigs({
     appConfigs,
@@ -24,19 +24,7 @@ function AddRuleModalConfigureRuleFormComponentsAppConfigs({
     appConfigs: IConfigureAppConfig[];
     onUpdateAppConfig: (configKey: string, value: IConfigureAppConfig['value']) => void;
     selectedApp: IApp;
-    errors: FormikErrors<{
-        globalInputSubjectFilter: string | undefined;
-        globalInputSessionFilter: string | undefined;
-        appConfigs: IConfigureAppConfig[];
-        ruleInputSettings: {
-            input: IApp['inputs'][0];
-            value: IRuleInputControl;
-        }[];
-        ruleOutputSettings: {
-            output: IApp['outputs'][0];
-            value: IRuleOutputControl;
-        }[];
-    }>;
+    errors: FormikErrors<IRuleModalConfigureState>;
 }) {
     return (
         <Box>

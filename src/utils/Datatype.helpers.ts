@@ -21,25 +21,26 @@ export const datatypesAreCompatible = (
 
     return (
         datatypeInput.datatypeId === datatypeComparison.datatypeId &&
-        datatypeTagsMatch(datatypeInput.datatypeTags, datatypeComparison.datatypeTags, exact)
+        tagsMatch(datatypeInput.datatypeTags, datatypeComparison.datatypeTags, exact)
     );
 };
 
-// we are assuming that SPECIFIC => GENERIC is ok, i.e. t1 [ACPC_ALIGNED] => t1
-// we are assuming that GENERIC => SPECIFIC is not ok, i.e. t1 => t1 [ACPC_ALIGNED]
-export const datatypeTagsMatch = (inputDatatypeTags: string[], datatypeTagsToCompare: string[], exact: boolean) => {
+// we make the assumption that for datatype tags, SPECIFIC => GENERIC is ok, i.e. t1 [ACPC_ALIGNED] => t1
+// we make the assumption that for datatype tags, we are assuming that GENERIC => SPECIFIC is not ok, i.e. t1 => t1 [ACPC_ALIGNED]
+// this function is also compatible with regular user tags
+export const tagsMatch = (inputTags: string[], tagsToCompare: string[], exact: boolean) => {
     if (exact) {
-        const sortedA = inputDatatypeTags.sort();
-        const sortedB = datatypeTagsToCompare.sort();
+        const sortedA = inputTags.sort();
+        const sortedB = tagsToCompare.sort();
         return (
             sortedA.length === sortedB.length && sortedA.every((datatypeTagA, index) => datatypeTagA === sortedB[index])
         );
     }
-    return inputDatatypeTags.every((datatypeTagToCompare) => {
-        if (datatypeTagToCompare[0] === '!') {
-            return !datatypeTagsToCompare.includes(datatypeTagToCompare.substring(1));
+    return inputTags.every((inputTagsToCompare) => {
+        if (inputTagsToCompare[0] === '!') {
+            return !tagsToCompare.includes(inputTagsToCompare.substring(1));
         } else {
-            return datatypeTagsToCompare.includes(datatypeTagToCompare);
+            return tagsToCompare.includes(inputTagsToCompare);
         }
     });
 };

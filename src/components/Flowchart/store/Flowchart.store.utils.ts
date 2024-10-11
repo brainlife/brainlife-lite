@@ -5,7 +5,7 @@ import { ITaskData } from '@/features/ProjectWorkflowPlayground/ProjectWorkflow.
 import { IApp, IDataType } from '@/models/App.model';
 import { IDataset } from '@/models/Dataset.model';
 import { EBrainlifeServiceName, ETaskStatus, ITask, ITaskInput, ITaskOutput } from '@/models/Instance.model';
-import { datatypesAreCompatible, datatypeTagsMatch } from '@/utils/Datatype.helpers';
+import { datatypesAreCompatible, tagsMatch } from '@/utils/Datatype.helpers';
 import { isSecondaryTask } from '@/utils/Task.helpers';
 import { v4 as uuid } from 'uuid';
 
@@ -115,7 +115,7 @@ export function getCompatibleTaskDataForAppInput(appInput: IApp['inputs'][0], ta
     return taskData.filter(({ datatypeId, datatypeTags }) => {
         return (
             (appInput.datatype as IDataType)?._id === datatypeId &&
-            datatypeTagsMatch(appInput.datatype_tags || [], datatypeTags || [], false)
+            tagsMatch(appInput.datatype_tags || [], datatypeTags || [], false)
         );
     });
 }

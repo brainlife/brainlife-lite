@@ -223,10 +223,10 @@ function Datatype({
                         })}
                         {datatypesPass && (
                             <Badge
-                                variant="solid"
+                                variant="subtle"
                                 m="1px"
                                 fontSize={badgeSize}
-                                bgColor="primary.900"
+                                colorScheme="primary"
                                 px="4px"
                                 whiteSpace="break-spaces"
                                 overflowWrap="anywhere"

@@ -1,12 +1,11 @@
 import { IConfigureAppConfig } from '@/features/ProjectWorkflowPlayground/components/AddAppModal.types';
+import { appConfigsAsList } from '@/features/ProjectWorkflowPlayground/components/AddAppModal.utils';
 import { IApp } from '@/models/App.model';
-import { Box } from '@chakra-ui/react';
+import { composeOutputTag } from '@/utils/Rule.utils';
 import { Formik } from 'formik';
 import { useEffect, useState } from 'react';
-import AddRuleModalConfigureRuleFormComponents from './AddRuleModalConfigureRuleFormComponents';
-import { appConfigsAsList } from '@/features/ProjectWorkflowPlayground/components/AddAppModal.utils';
 import { IRuleInputControl, IRuleOutputControl } from './AddRuleModal.types';
-import { composeOutputTag } from '@/utils/Rule.utils';
+import AddRuleModalConfigureRuleFormComponents from './AddRuleModalConfigureRuleFormComponents';
 
 function AddRuleModalConfigureRuleForm({
     selectedApp,
@@ -44,9 +43,9 @@ function AddRuleModalConfigureRuleForm({
                 filterByExtraDatatypeTags: [],
                 includeInput: !input.optional,
                 inputMulticount: input.multi ? 1 : null,
-                inputProjectOverride: null,
-                inputSubject: null,
-                inputSession: null,
+                inputProjectOverride: undefined,
+                inputSubject: undefined,
+                inputSession: undefined,
                 filterByTags: [],
             },
         }));
@@ -66,29 +65,27 @@ function AddRuleModalConfigureRuleForm({
     }, []);
 
     return (
-        <Box>
-            <Formik
-                initialValues={{
-                    appConfigs,
-                    ruleInputSettings,
-                    ruleOutputSettings,
-                    globalInputSubjectFilter,
-                    globalInputSessionFilter,
-                }}
-                enableReinitialize
-                validateOnMount
-                onSubmit={() => {}}
-            >
-                {(props) => (
-                    <AddRuleModalConfigureRuleFormComponents
-                        {...props}
-                        selectedApp={selectedApp}
-                        onBack={onBack}
-                        isLoading={false}
-                    />
-                )}
-            </Formik>
-        </Box>
+        <Formik
+            initialValues={{
+                appConfigs,
+                ruleInputSettings,
+                ruleOutputSettings,
+                globalInputSubjectFilter,
+                globalInputSessionFilter,
+            }}
+            enableReinitialize
+            validateOnMount
+            onSubmit={() => {}}
+        >
+            {(props) => (
+                <AddRuleModalConfigureRuleFormComponents
+                    {...props}
+                    selectedApp={selectedApp}
+                    onBack={onBack}
+                    isLoading={false}
+                />
+            )}
+        </Formik>
     );
 }
 

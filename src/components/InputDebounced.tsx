@@ -1,6 +1,9 @@
 import { Input, InputProps } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
 
+/**
+ * NOTE: The onDebouncedChange callback handler must be wrapped in a useCallback in order to avoid infinite rerenders
+ */
 function InputDebounced({
     onDebouncedChange,
     ...inputProps

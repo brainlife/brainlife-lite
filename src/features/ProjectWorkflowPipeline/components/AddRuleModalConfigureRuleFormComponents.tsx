@@ -58,39 +58,6 @@ function AddRuleModalConfigureRuleFormComponents({
         }
     };
 
-    const updateInputSubjectFilter = useCallback(
-        (value: string) => {
-            setFieldValue('globalInputSubjectFilter', value);
-        },
-        [setFieldValue]
-    );
-
-    const updateInputSessionFilter = useCallback(
-        (value: string) => {
-            setFieldValue('globalInputSessionFilter', value);
-        },
-        [setFieldValue]
-    );
-
-    const updateInputConfiguration = useCallback(
-        (inputId: string, value: IRuleInputControl) => {
-            const update = [...values.ruleInputSettings];
-            const foundIndex = update.findIndex(({ input }) => input.id === inputId);
-            if (foundIndex < 0) return;
-
-            update[foundIndex] = {
-                ...update[foundIndex],
-                value: {
-                    ...update[foundIndex],
-                    ...value,
-                },
-            };
-
-            setFieldValue('ruleInputSettings', update);
-        },
-        [setFieldValue, values.ruleInputSettings]
-    );
-
     const updateAppConfig = useCallback(
         (configKey: string, value: IConfigureAppConfig['value']) => {
             const update = [...values.appConfigs];
@@ -106,7 +73,7 @@ function AddRuleModalConfigureRuleFormComponents({
     );
 
     return (
-        <Box>
+        <Box width="100%" flexGrow={1} display="flex" flexDirection="column">
             <Stepper my="6" index={activeStep}>
                 <Step key={0}>
                     <StepIndicator>
@@ -152,31 +119,31 @@ function AddRuleModalConfigureRuleFormComponents({
                 </Step>
             </Stepper>
 
-            {activeStep === 0 ? (
-                <Box my="4">
-                    <AddRuleModalConfigureRuleFormComponentsAppConfigs
-                        onUpdateAppConfig={updateAppConfig}
-                        selectedApp={selectedApp}
-                        appConfigs={values.appConfigs}
-                        errors={errors}
-                    />
-                </Box>
-            ) : activeStep === 1 ? (
-                <Box my="4">
-                    <AddRuleModalConfigureRuleFormComponentsInputs
-                        inputs={values.ruleInputSettings}
-                        sessionFilter={values.globalInputSessionFilter}
-                        subjectFilter={values.globalInputSubjectFilter}
-                        onUpdateGlobalSubjectFilter={updateInputSubjectFilter}
-                        onUpdateGlobalSessionFilter={updateInputSessionFilter}
-                        onUpdateInput={updateInputConfiguration}
-                    />
-                </Box>
-            ) : (
-                <Box my="4">
-                    <AddRuleModalConfigureRuleFormComponentsOutputs />
-                </Box>
-            )}
+            <Box flexGrow="1" mb="10" px="1">
+                {activeStep === 0 ? (
+                    <Box my="4">
+                        <AddRuleModalConfigureRuleFormComponentsAppConfigs
+                            onUpdateAppConfig={updateAppConfig}
+                            selectedApp={selectedApp}
+                            appConfigs={values.appConfigs}
+                            errors={errors}
+                        />
+                    </Box>
+                ) : activeStep === 1 ? (
+                    <Box my="4">
+                        <AddRuleModalConfigureRuleFormComponentsInputs
+                            inputs={values.ruleInputSettings}
+                            sessionFilter={values.globalInputSessionFilter}
+                            subjectFilter={values.globalInputSubjectFilter}
+                            setFieldValue={setFieldValue}
+                        />
+                    </Box>
+                ) : (
+                    <Box my="4">
+                        <AddRuleModalConfigureRuleFormComponentsOutputs />
+                    </Box>
+                )}
+            </Box>
 
             <Box
                 justifyContent="space-between"

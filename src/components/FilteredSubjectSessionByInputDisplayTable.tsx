@@ -1,6 +1,6 @@
 import useGetDatasetForProject from '@/hooks/useGetDatasetForProject';
 import { IDataset } from '@/models/Dataset.model';
-import { datatypesAreCompatible } from '@/utils/Datatype.helpers';
+import { datatypesAreCompatible, tagsMatch } from '@/utils/Datatype.helpers';
 import {
     Badge,
     Box,
@@ -20,22 +20,35 @@ import {
 import { AlertCircle, CheckCircle, CircleSlash } from 'lucide-react';
 import { useMemo } from 'react';
 import Datatype from './Datatype';
+import { stringMatchesRegex } from './FilteredSubjectSessionGlobalDisplayTable';
 
-function FilteredSubjectSessionsPreviewTable({
+function FilteredSubjectSessionByInputDisplayTable({
     projectId,
     input,
+    globalSessionFilter,
+    globalSubjectFilter,
+    datatypeTagFilters,
+    tagFilters,
+    inputSubject,
+    inputSession,
 }: {
     projectId: string;
     input: { datatypeId: string; datatypeTags: string[] };
     datatypeTagFilters: string[];
     tagFilters: string[];
+    globalSubjectFilter: string | undefined;
+    globalSessionFilter: string | undefined;
+    inputSubject: string | undefined;
+    inputSession: string | undefined;
 }) {
     const { data: datasets, isLoading, isError } = useGetDatasetForProject(projectId, undefined);
 
     const { subjectSessionCases } = useMemo(() => {
         if (!datasets) return { subjectSessionCases: [] };
-        const map = new Map<string, IDataset[]>();
-        // first pass: extract unique subject/session groups and columns
+        const map = new Map<
+            string,
+            { numIncluded: number; subjectSessionCount: { dataset: IDataset; included: boolean }[] }
+        >();
         datasets.datasets.forEach((dataset) => {
             if (!dataset.meta?.subject && !dataset.meta?.session) return;
 
@@ -48,18 +61,71 @@ function FilteredSubjectSessionsPreviewTable({
 
             const sessionString = dataset.meta.session ? `/${dataset.meta.session}` : '';
             const subjectSession = `${dataset.meta.subject || ''}${sessionString}`;
+
+            // if we have filtered it out by subject/session, then we dont want to show it
+            if (globalSubjectFilter || globalSessionFilter) {
+                if (
+                    !stringMatchesRegex(dataset.meta.subject, globalSubjectFilter) ||
+                    !stringMatchesRegex(dataset.meta.session, globalSessionFilter)
+                ) {
+                    return;
+                }
+            }
+
+            if (inputSubject || inputSession) {
+                if (
+                    !stringMatchesRegex(dataset.meta.subject, inputSubject) ||
+                    !stringMatchesRegex(dataset.meta.session, inputSession)
+                ) {
+                    return;
+                }
+            }
+
+            // we dont want to show the dataset if its not relevant
             if (!datatypesAreCompatible(input, datasetDatatypeObj, false)) {
                 if (map.get(subjectSession) === undefined) {
-                    map.set(subjectSession, []);
+                    map.set(subjectSession, { numIncluded: 0, subjectSessionCount: [] });
                 }
                 return;
             }
 
-            const candidates = map.get(subjectSession);
-            if (candidates === undefined) {
-                map.set(subjectSession, [dataset]);
+            const subjectSessionFromMap = map.get(subjectSession);
+            let isIncluded = true;
+            if (datatypeTagFilters.length > 0) {
+                isIncluded = datatypesAreCompatible(
+                    {
+                        ...input,
+                        datatypeTags: [...input.datatypeTags, ...datatypeTagFilters],
+                    },
+                    datasetDatatypeObj,
+                    false
+                );
+            }
+            if (isIncluded && tagFilters.length > 0) {
+                isIncluded = tagsMatch(tagFilters, dataset.tags || [], false);
+            }
+
+            if (subjectSessionFromMap === undefined) {
+                map.set(subjectSession, {
+                    subjectSessionCount: [
+                        {
+                            dataset,
+                            included: isIncluded,
+                        },
+                    ],
+                    numIncluded: isIncluded ? 1 : 0,
+                });
             } else {
-                map.set(subjectSession, [...candidates, dataset]);
+                map.set(subjectSession, {
+                    subjectSessionCount: [
+                        ...subjectSessionFromMap.subjectSessionCount,
+                        {
+                            dataset,
+                            included: isIncluded,
+                        },
+                    ],
+                    numIncluded: isIncluded ? ++subjectSessionFromMap.numIncluded : subjectSessionFromMap.numIncluded,
+                });
             }
         });
 
@@ -69,7 +135,7 @@ function FilteredSubjectSessionsPreviewTable({
                 candidates,
             })),
         };
-    }, [datasets, input]);
+    }, [datasets, datatypeTagFilters, globalSessionFilter, globalSubjectFilter, input, tagFilters]);
 
     if (isError) {
         return (
@@ -92,7 +158,7 @@ function FilteredSubjectSessionsPreviewTable({
     }
 
     return (
-        <Card p="6" pr="0" variant="outline" h="100%" flex="1 1 0" overflowY="auto">
+        <Card p="3" pr="0" variant="outline" h="100%" flex="1 1 0" overflowY="hidden" boxShadow="none">
             <TableContainer h="100%" overflowY="auto" pr="6">
                 <Table size="sm">
                     <Thead>
@@ -106,7 +172,7 @@ function FilteredSubjectSessionsPreviewTable({
                         {subjectSessionCases.map(({ subjectSession, candidates }, index) => (
                             <Tr key={index}>
                                 <Td pl="4">
-                                    {candidates.length === 0 ? (
+                                    {candidates.numIncluded === 0 ? (
                                         <Tooltip
                                             placement="top"
                                             label={`${subjectSession} does not have any compatible data for this input`}
@@ -115,7 +181,7 @@ function FilteredSubjectSessionsPreviewTable({
                                                 <CircleSlash />
                                             </Icon>
                                         </Tooltip>
-                                    ) : candidates.length === 1 ? (
+                                    ) : candidates.numIncluded === 1 ? (
                                         <Tooltip placement="top" label="Ready for processing">
                                             <Icon fontSize="1.4rem" color="success">
                                                 <CheckCircle />
@@ -124,7 +190,7 @@ function FilteredSubjectSessionsPreviewTable({
                                     ) : (
                                         <Tooltip
                                             placement="top"
-                                            label={`${subjectSession} has ${candidates.length} candidates for this input. Add some filters to reduce the number of candidates.`}
+                                            label={`${subjectSession} has ${candidates.numIncluded} candidates for this input. Add some filters to reduce the number of candidates.`}
                                         >
                                             <Icon fontSize="1.4rem" color="error">
                                                 <AlertCircle />
@@ -134,21 +200,21 @@ function FilteredSubjectSessionsPreviewTable({
                                 </Td>
                                 <Td>{subjectSession}</Td>
                                 <Td>
-                                    {candidates.length === 0 && (
+                                    {candidates.subjectSessionCount.length === 0 && (
                                         <Text color="warning" fontSize="xs">
                                             No compatible data found
                                         </Text>
                                     )}
                                     <Box>
-                                        {candidates.map((candidate) => (
-                                            <Box key={candidate._id} display="flex" alignItems="center">
+                                        {candidates.subjectSessionCount.map(({ included, dataset }) => (
+                                            <Box key={dataset._id} display="flex" alignItems="center">
                                                 <Datatype
-                                                    skipped={true}
-                                                    name={candidate.datatype?.name || ''}
-                                                    datatypeTags={candidate.datatype_tags || []}
-                                                    supportsJupyterNotebook={candidate.datatype?.groupAnalysis || false}
+                                                    skipped={!included}
+                                                    name={dataset.datatype?.name || ''}
+                                                    datatypeTags={dataset.datatype_tags || []}
+                                                    supportsJupyterNotebook={dataset.datatype?.groupAnalysis || false}
                                                 />
-                                                {candidate.tags?.map((tag) => (
+                                                {dataset.tags?.map((tag) => (
                                                     <Badge
                                                         variant="outline"
                                                         m="1px"
@@ -176,4 +242,4 @@ function FilteredSubjectSessionsPreviewTable({
     );
 }
 
-export default FilteredSubjectSessionsPreviewTable;
+export default FilteredSubjectSessionByInputDisplayTable;
