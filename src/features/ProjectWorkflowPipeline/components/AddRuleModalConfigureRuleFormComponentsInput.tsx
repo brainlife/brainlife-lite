@@ -16,6 +16,7 @@ import {
     FormControl,
     FormLabel,
     Heading,
+    Input,
     Tag,
     TagCloseButton,
     TagLabel,
@@ -26,6 +27,7 @@ import { FormikHelpers } from 'formik';
 import { useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { IRuleInputControl, IRuleModalConfigureState } from './AddRuleModal.types';
+import DeletableDatasetTag from '@/components/DeletableDatasetTag';
 
 function AddRuleModalConfigureRuleFormComponentsInput({
     input,
@@ -60,6 +62,8 @@ function AddRuleModalConfigureRuleFormComponentsInput({
         },
         [index, input.id, setFieldValue]
     );
+
+    console.log({ value });
 
     return (
         <Card my="4" variant="outline">
@@ -98,32 +102,21 @@ function AddRuleModalConfigureRuleFormComponentsInput({
                             />
                         </Tag>
                     ))}
-                </Box>
-                <Box mt="1">
                     {value.filterByTags.map((tag) => (
-                        <Tag
+                        <DeletableDatasetTag
                             key={tag}
-                            variant="outline"
-                            fontSize="14px"
-                            textTransform="uppercase"
-                            fontWeight="bold"
-                            minH="0"
-                            borderRadius="2px"
-                            marginRight="4px"
-                        >
-                            <TagLabel>{tag}</TagLabel>
-                            <TagCloseButton
-                                width="1.1rem"
-                                height="1.1rem"
-                                onClick={() => {
+                            tagCloseButtonProps={{
+                                onClick: () => {
                                     if (!input.id) return;
                                     setFieldValue(
                                         `ruleInputSettings.${index}.value.filterByTags`,
                                         value.filterByTags.filter((t) => t !== tag)
                                     );
-                                }}
-                            />
-                        </Tag>
+                                },
+                            }}
+                        >
+                            {tag}
+                        </DeletableDatasetTag>
                     ))}
                 </Box>
             </CardHeader>
@@ -154,6 +147,27 @@ function AddRuleModalConfigureRuleFormComponentsInput({
                         )}
                         {value.includeInput && (
                             <Box my="2">
+                                {input.multi && (
+                                    <FormControl my="2">
+                                        <Heading fontSize="sm">Input</Heading>
+                                        <Text color="muted" fontSize="sm">
+                                            This input can take multiple datasets. Enter the number of the expected
+                                            number of datasets for each subject/session
+                                        </Text>
+                                        <Input
+                                            placeholder="Number of inputs"
+                                            size="sm"
+                                            type="number"
+                                            value={value.inputMultiCount}
+                                            onChange={(e) => {
+                                                const newVal = e.target.value;
+                                                const num = parseInt(newVal);
+                                                if (!input.id) return;
+                                                setFieldValue(`ruleInputSettings.${index}.value.inputMultiCount`, num);
+                                            }}
+                                        />
+                                    </FormControl>
+                                )}
                                 <FormControl my="2">
                                     <Heading fontSize="sm">Add data tag filters</Heading>
                                     <Text fontSize="sm" color="muted" mb="1">
@@ -161,6 +175,7 @@ function AddRuleModalConfigureRuleFormComponentsInput({
                                         is also supported (<b style={{ margin: '0 1px' }}>!</b>acpc_aligned)
                                     </Text>
                                     <CreatableSelect
+                                        size="sm"
                                         placeholder="Add new data tag filter"
                                         onCreateOption={(newVal) => {
                                             if (!input.id) return;
@@ -180,6 +195,7 @@ function AddRuleModalConfigureRuleFormComponentsInput({
                                         (<b style={{ margin: '0 1px' }}>!</b>9/24/2024)
                                     </Text>
                                     <CreatableSelect
+                                        size="sm"
                                         placeholder="Add new tag filter"
                                         onCreateOption={(newVal) => {
                                             if (!input.id) return;
@@ -196,7 +212,7 @@ function AddRuleModalConfigureRuleFormComponentsInput({
                                     <Accordion borderColor="transparent" allowToggle>
                                         <AccordionItem>
                                             <AccordionButton>
-                                                <Box flexGrow={1} py="1">
+                                                <Box flexGrow={1}>
                                                     <Heading size="sm" textAlign="start">
                                                         Advanced settings
                                                     </Heading>
@@ -211,6 +227,7 @@ function AddRuleModalConfigureRuleFormComponentsInput({
                                                         will be used
                                                     </Text>
                                                     <InputDebounced
+                                                        size="sm"
                                                         placeholder="^100 will submit apps for all subjects that start with 100"
                                                         value={value.inputSubject || undefined}
                                                         onDebouncedChange={updateInputSSubject}
@@ -223,6 +240,7 @@ function AddRuleModalConfigureRuleFormComponentsInput({
                                                         will be used
                                                     </Text>
                                                     <InputDebounced
+                                                        size="sm"
                                                         placeholder="02 will submit apps for all sessions that contain 02"
                                                         value={value.inputSession}
                                                         onDebouncedChange={updateInputSession}

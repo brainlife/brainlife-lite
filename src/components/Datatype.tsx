@@ -1,7 +1,7 @@
 import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
 import { Badge, BadgeProps, Box, Icon, LinkProps, Text, TextProps, Tooltip } from '@chakra-ui/react';
 import ExpandableText from '@components/ExpandableText';
-import { BookCheck, HelpCircle, ShieldCheck } from 'lucide-react';
+import { BookCheck, HelpCircle, Layers2, Layers3, ShieldCheck } from 'lucide-react';
 import { useMemo } from 'react';
 
 /**
@@ -62,6 +62,7 @@ export interface IDatatypeDisplay {
     descShowMoreProps?: LinkProps;
     datatypesPass?: string;
     skipped?: boolean;
+    multi?: boolean;
 }
 
 function Datatype({
@@ -81,6 +82,7 @@ function Datatype({
     descShowMoreProps = {},
     datatypesPass = '',
     skipped = false,
+    multi = false,
 }: IDatatypeDisplay) {
     const computedColor = useMemo(() => {
         if (!name) return '#000000';
@@ -103,31 +105,31 @@ function Datatype({
                 return {
                     fontSize: 'xs',
                     badgeSize: '8px',
-                    margin: '1px',
+                    margin: '2px',
                 };
             case 'sm':
                 return {
                     fontSize: 'sm',
                     badgeSize: '10px',
-                    margin: '1px',
+                    margin: '3px',
                 };
             case 'md':
                 return {
                     fontsize: 'md',
                     badgeSize: '12px',
-                    margin: '1px',
+                    margin: '4px',
                 };
             case 'lg':
                 return {
                     fontSize: 'lg',
                     badgeSize: '14px',
-                    margin: '4px',
+                    margin: '5px',
                 };
             case 'xl':
                 return {
                     fontSize: '2rem',
                     badgeSize: '26px',
-                    margin: '4px',
+                    margin: '6px',
                 };
             default:
                 return {
@@ -147,40 +149,48 @@ function Datatype({
                     <Box wordBreak="break-word" {...textProps}>
                         {skipped && (
                             <Badge
-                                variant="solid"
+                                variant="subtle"
                                 fontSize={badgeSize}
                                 display="inline-block"
                                 mr="1"
+                                p="2px"
                                 colorScheme="gray"
                             >
                                 IGNORE
                             </Badge>
                         )}
                         <Text
-                            color={skipped ? 'muted' : computedColor}
+                            color={skipped ? 'gray' : computedColor}
                             display="inline-block"
                             verticalAlign="middle"
                             mr="2px"
                             fontSize={fontSize}
                         >
+                            {multi && (
+                                <Tooltip label="This datatype takes multiple datasets as an input">
+                                    <Icon fontSize={fontSize} _hover={{ cursor: 'pointer' }} marginRight={margin}>
+                                        <Layers3 style={{ display: 'inline !important' }} />
+                                    </Icon>
+                                </Tooltip>
+                            )}
                             {optional && (
                                 <Tooltip label="This datatype is optional">
-                                    <Icon fontSize={fontSize} _hover={{ cursor: 'pointer' }}>
-                                        <HelpCircle style={{ display: 'inline', marginRight: margin }} />
+                                    <Icon fontSize={fontSize} _hover={{ cursor: 'pointer' }} marginRight={margin}>
+                                        <HelpCircle />
                                     </Icon>
                                 </Tooltip>
                             )}
                             {validator && (
                                 <Tooltip label="This datatype support validation">
-                                    <Icon fontSize={fontSize} _hover={{ cursor: 'pointer' }}>
-                                        <ShieldCheck style={{ display: 'inline', marginRight: margin }} />
+                                    <Icon fontSize={fontSize} _hover={{ cursor: 'pointer' }} marginRight={margin}>
+                                        <ShieldCheck />
                                     </Icon>
                                 </Tooltip>
                             )}
                             {supportsJupyterNotebook && (
                                 <Tooltip label="This datatype supports group analyses">
-                                    <Icon fontSize={fontSize} _hover={{ cursor: 'pointer' }}>
-                                        <BookCheck style={{ display: 'inline', marginRight: margin }} />
+                                    <Icon fontSize={fontSize} _hover={{ cursor: 'pointer' }} marginRight={margin}>
+                                        <BookCheck />
                                     </Icon>
                                 </Tooltip>
                             )}
@@ -190,8 +200,8 @@ function Datatype({
                             if (typeof tag === 'string') {
                                 return (
                                     <Badge
-                                        variant="solid"
                                         m={margin}
+                                        variant="solid"
                                         fontSize={badgeSize}
                                         colorScheme={skipped ? 'gray' : 'primary'}
                                         key={tag}
@@ -206,8 +216,8 @@ function Datatype({
                             } else {
                                 return (
                                     <Badge
-                                        variant="solid"
                                         m={margin}
+                                        variant="solid"
                                         fontSize={badgeSize}
                                         colorScheme={skipped ? 'gray' : 'primary'}
                                         key={tag._id}

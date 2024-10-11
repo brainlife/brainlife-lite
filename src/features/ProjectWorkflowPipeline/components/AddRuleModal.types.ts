@@ -6,7 +6,7 @@ export interface IRuleInputControl {
     // maps to input_selection, elect to ignore input (only for optional values, though that's only enforced on the FE right now)
     // This is really counterintuitive but basically the backend expects either: boolean = use the input, "ignore" = don't use the input
     includeInput: boolean;
-    inputMulticount: number | null;
+    inputMultiCount: number | undefined;
     inputProjectOverride: string | undefined; // purposely unused for now
     inputSubject: string | undefined; // constrain to using just one subject
     inputSession: string | undefined; // constrain to using just one session
@@ -23,6 +23,6 @@ export interface IRuleModalConfigureState {
     appConfigs: IConfigureAppConfig[];
     ruleInputSettings: { value: IRuleInputControl; input: IApp['inputs'][0] }[];
     ruleOutputSettings: { value: IRuleOutputControl; output: IApp['outputs'][0] }[];
-    globalInputSubjectFilter: string;
-    globalInputSessionFilter: string;
+    globalInputSubjectFilter: string | undefined;
+    globalInputSessionFilter: string | undefined;
 }

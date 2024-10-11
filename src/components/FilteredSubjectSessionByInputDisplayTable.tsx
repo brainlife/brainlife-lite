@@ -1,23 +1,7 @@
 import useGetDatasetForProject from '@/hooks/useGetDatasetForProject';
 import { IDataset } from '@/models/Dataset.model';
 import { datatypesAreCompatible, tagsMatch } from '@/utils/Datatype.helpers';
-import {
-    Badge,
-    Box,
-    Card,
-    Icon,
-    Skeleton,
-    Table,
-    TableContainer,
-    Tbody,
-    Td,
-    Text,
-    Th,
-    Thead,
-    Tooltip,
-    Tr,
-} from '@chakra-ui/react';
-import { AlertCircle, CheckCircle, CircleSlash } from 'lucide-react';
+import { Badge, Box, Card, Skeleton, Table, TableContainer, Tbody, Td, Text, Th, Thead, Tr } from '@chakra-ui/react';
 import { useMemo } from 'react';
 import Datatype from './Datatype';
 import { stringMatchesRegex } from './FilteredSubjectSessionGlobalDisplayTable';
@@ -135,7 +119,16 @@ function FilteredSubjectSessionByInputDisplayTable({
                 candidates,
             })),
         };
-    }, [datasets, datatypeTagFilters, globalSessionFilter, globalSubjectFilter, input, tagFilters]);
+    }, [
+        datasets,
+        datatypeTagFilters,
+        globalSessionFilter,
+        globalSubjectFilter,
+        input,
+        inputSession,
+        inputSubject,
+        tagFilters,
+    ]);
 
     if (isError) {
         return (
@@ -169,72 +162,70 @@ function FilteredSubjectSessionByInputDisplayTable({
                         </Tr>
                     </Thead>
                     <Tbody>
-                        {subjectSessionCases.map(({ subjectSession, candidates }, index) => (
-                            <Tr key={index}>
-                                <Td pl="4">
-                                    {candidates.numIncluded === 0 ? (
-                                        <Tooltip
-                                            placement="top"
-                                            label={`${subjectSession} does not have any compatible data for this input`}
-                                        >
-                                            <Icon fontSize="1.4rem" color="warning">
-                                                <CircleSlash />
-                                            </Icon>
-                                        </Tooltip>
-                                    ) : candidates.numIncluded === 1 ? (
-                                        <Tooltip placement="top" label="Ready for processing">
-                                            <Icon fontSize="1.4rem" color="success">
-                                                <CheckCircle />
-                                            </Icon>
-                                        </Tooltip>
-                                    ) : (
-                                        <Tooltip
-                                            placement="top"
-                                            label={`${subjectSession} has ${candidates.numIncluded} candidates for this input. Add some filters to reduce the number of candidates.`}
-                                        >
-                                            <Icon fontSize="1.4rem" color="error">
-                                                <AlertCircle />
-                                            </Icon>
-                                        </Tooltip>
-                                    )}
-                                </Td>
-                                <Td>{subjectSession}</Td>
-                                <Td>
-                                    {candidates.subjectSessionCount.length === 0 && (
-                                        <Text color="warning" fontSize="xs">
-                                            No compatible data found
+                        {subjectSessionCases.map(({ subjectSession, candidates }, index) => {
+                            let infoMessage = '';
+                            let rowColor = '';
+                            let textColor = '';
+                            if (candidates.numIncluded === 0) {
+                                infoMessage = `No compatible data for this input`;
+                                textColor = 'yellow.600';
+                            } else if (candidates.numIncluded === 1) {
+                                infoMessage = `Ready for processing`;
+                                rowColor = `green.50`;
+                                textColor = 'green.900';
+                            } else {
+                                infoMessage = `${candidates.numIncluded} candidate datasets found for this input. Please apply filters to reduce the number of candidate datasets.`;
+                                rowColor = `red.50`;
+                                textColor = 'red.900';
+                            }
+
+                            return (
+                                <Tr key={index} bgColor={rowColor}>
+                                    <Td color="muted">
+                                        <Text fontSize="xs" color={textColor} maxW="300px" whiteSpace="wrap">
+                                            {infoMessage}
                                         </Text>
-                                    )}
-                                    <Box>
-                                        {candidates.subjectSessionCount.map(({ included, dataset }) => (
-                                            <Box key={dataset._id} display="flex" alignItems="center">
-                                                <Datatype
-                                                    skipped={!included}
-                                                    name={dataset.datatype?.name || ''}
-                                                    datatypeTags={dataset.datatype_tags || []}
-                                                    supportsJupyterNotebook={dataset.datatype?.groupAnalysis || false}
-                                                />
-                                                {dataset.tags?.map((tag) => (
-                                                    <Badge
-                                                        variant="outline"
-                                                        m="1px"
-                                                        fontSize="10px"
-                                                        lineHeight="normal"
-                                                        marginTop="3px"
-                                                        key={tag}
-                                                        px="4px"
-                                                        whiteSpace="break-spaces"
-                                                        overflowWrap="anywhere"
-                                                    >
-                                                        {tag}
-                                                    </Badge>
-                                                ))}
-                                            </Box>
-                                        ))}
-                                    </Box>
-                                </Td>
-                            </Tr>
-                        ))}
+                                    </Td>
+                                    <Td>{subjectSession}</Td>
+                                    <Td>
+                                        {candidates.subjectSessionCount.length === 0 && (
+                                            <Text color="warning" fontSize="xs">
+                                                No data
+                                            </Text>
+                                        )}
+                                        <Box>
+                                            {candidates.subjectSessionCount.map(({ included, dataset }) => (
+                                                <Box key={dataset._id} display="flex" alignItems="center">
+                                                    <Datatype
+                                                        skipped={!included}
+                                                        name={dataset.datatype?.name || ''}
+                                                        datatypeTags={dataset.datatype_tags || []}
+                                                        supportsJupyterNotebook={
+                                                            dataset.datatype?.groupAnalysis || false
+                                                        }
+                                                    />
+                                                    {dataset.tags?.map((tag) => (
+                                                        <Badge
+                                                            variant="outline"
+                                                            m="1px"
+                                                            fontSize="10px"
+                                                            lineHeight="normal"
+                                                            marginTop="3px"
+                                                            key={tag}
+                                                            px="4px"
+                                                            whiteSpace="break-spaces"
+                                                            overflowWrap="anywhere"
+                                                        >
+                                                            {tag}
+                                                        </Badge>
+                                                    ))}
+                                                </Box>
+                                            ))}
+                                        </Box>
+                                    </Td>
+                                </Tr>
+                            );
+                        })}
                     </Tbody>
                 </Table>
             </TableContainer>

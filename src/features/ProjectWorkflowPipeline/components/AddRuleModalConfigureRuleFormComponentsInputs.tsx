@@ -52,7 +52,7 @@ function AddRuleModalConfigureRuleFormComponentsInputs({
                     <AccordionItem>
                         <AccordionButton>
                             <Box display="flex" flexDirection="column" textAlign="left" flexGrow="1">
-                                <Heading mb="1" size="md">
+                                <Heading mb="1" size="sm">
                                     Rule Subject/Session Filters
                                 </Heading>
                                 <Text color="muted" fontSize="sm">
@@ -70,6 +70,7 @@ function AddRuleModalConfigureRuleFormComponentsInputs({
                                             Subject Filter Regex
                                         </Heading>
                                         <InputDebounced
+                                            size="sm"
                                             mb="4"
                                             value={subjectFilter}
                                             onDebouncedChange={updateSubjectFilter}
@@ -81,6 +82,7 @@ function AddRuleModalConfigureRuleFormComponentsInputs({
                                             Session Filter Regex
                                         </Heading>
                                         <InputDebounced
+                                            size="sm"
                                             value={sessionFilter}
                                             onDebouncedChange={updateSessionFilter}
                                             placeholder="02 will submit apps for all sessions that contain 02"
@@ -100,6 +102,7 @@ function AddRuleModalConfigureRuleFormComponentsInputs({
                 </Accordion>
             </Card>
 
+            {inputs.length === 0 && <Text color="warning">This app has no inputs</Text>}
             {inputs.map(({ input, value }, index) => (
                 <AddRuleModalConfigureRuleFormComponentsInput
                     key={input.id}

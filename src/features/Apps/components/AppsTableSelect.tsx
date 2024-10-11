@@ -8,10 +8,9 @@ export function AppsTableSelectCell({ row, table }: CellContext<IBrainlifeLiteAp
 
     const handleSelect = useCallback(
         (e: ChangeEvent<HTMLInputElement>) => {
-            table.toggleAllRowsSelected(false);
             row.toggleSelected(e.target.checked);
         },
-        [row, table]
+        [row]
     );
 
     // this is just for disable styling, the actual logic is already implemented via enableRowSelection

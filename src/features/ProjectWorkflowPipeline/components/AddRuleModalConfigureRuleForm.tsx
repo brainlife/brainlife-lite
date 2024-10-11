@@ -4,7 +4,7 @@ import { IApp } from '@/models/App.model';
 import { composeOutputTag } from '@/utils/Rule.utils';
 import { Formik } from 'formik';
 import { useEffect, useState } from 'react';
-import { IRuleInputControl, IRuleOutputControl } from './AddRuleModal.types';
+import { IRuleInputControl, IRuleModalConfigureState, IRuleOutputControl } from './AddRuleModal.types';
 import AddRuleModalConfigureRuleFormComponents from './AddRuleModalConfigureRuleFormComponents';
 
 function AddRuleModalConfigureRuleForm({
@@ -42,7 +42,7 @@ function AddRuleModalConfigureRuleForm({
                 id: input.id as string,
                 filterByExtraDatatypeTags: [],
                 includeInput: !input.optional,
-                inputMulticount: input.multi ? 1 : null,
+                inputMultiCount: input.multi ? 1 : undefined,
                 inputProjectOverride: undefined,
                 inputSubject: undefined,
                 inputSession: undefined,
@@ -64,6 +64,10 @@ function AddRuleModalConfigureRuleForm({
         setRuleOutputSettings(outputs);
     }, []);
 
+    const handleSubmit = (values: IRuleModalConfigureState) => {
+        console.log({ values });
+    };
+
     return (
         <Formik
             initialValues={{
@@ -75,7 +79,7 @@ function AddRuleModalConfigureRuleForm({
             }}
             enableReinitialize
             validateOnMount
-            onSubmit={() => {}}
+            onSubmit={handleSubmit}
         >
             {(props) => (
                 <AddRuleModalConfigureRuleFormComponents

@@ -140,7 +140,10 @@ function AddRuleModalConfigureRuleFormComponents({
                     </Box>
                 ) : (
                     <Box my="4">
-                        <AddRuleModalConfigureRuleFormComponentsOutputs />
+                        <AddRuleModalConfigureRuleFormComponentsOutputs
+                            outputs={values.ruleOutputSettings}
+                            setFieldValue={setFieldValue}
+                        />
                     </Box>
                 )}
             </Box>
@@ -158,7 +161,7 @@ function AddRuleModalConfigureRuleFormComponents({
                     Back
                 </Button>
                 <Button width="180px" colorScheme="primary" onClick={handleForward}>
-                    Next
+                    {activeStep === 2 ? 'Create rule' : 'Next'}
                 </Button>
             </Box>
         </Box>

@@ -215,6 +215,7 @@ function AppsTable({
             if (!disabledIds || !row.original._id) return true;
             return !disabledIds.has(row.original._id);
         },
+        enableMultiRowSelection: false,
         meta: {
             disabledDatasetIds: disabledIds,
         },

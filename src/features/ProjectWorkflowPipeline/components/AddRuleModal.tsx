@@ -27,7 +27,6 @@ function AddRuleModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => voi
 
     const handleMoveFromSelect = useCallback((app: IApp) => {
         setSelectedApp(app);
-        console.log({ app });
         setRuleModalState('CONFIGURE');
     }, []);
 

@@ -23,6 +23,7 @@ export function AppsTableInputsCell({ getValue }: CellContext<IBrainlifeLiteApp,
                         name={datatype?.name || ''}
                         supportsJupyterNotebook={datatype?.groupAnalysis || false}
                         noOfLines={2}
+                        multi={input.multi}
                     />
                 );
             })}

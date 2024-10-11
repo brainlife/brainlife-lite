@@ -99,7 +99,7 @@ function ProjectWorkflowPipeline() {
                             <PlusCircle style={{ marginRight: '4px' }} />
                             Add Rule
                         </Button>
-                        <Button zIndex={5} right="2" size="sm" top="12" w="120px" position="absolute">
+                        <Button isDisabled zIndex={5} right="2" size="sm" top="12" w="120px" position="absolute">
                             <Search style={{ marginRight: '4px' }} />
                             Find Rule
                         </Button>
