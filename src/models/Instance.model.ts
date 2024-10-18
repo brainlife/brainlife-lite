@@ -67,6 +67,7 @@ export enum ETaskStatus {
     UNKNOWN = 'unknown', // created and only used in the client
 }
 
+// aside from the properties listed here, the ITaskConfig object can contain app specific specifications
 export type ITaskConfig = { [key: string]: unknown } & {
     datasets?: {
         id?: string;

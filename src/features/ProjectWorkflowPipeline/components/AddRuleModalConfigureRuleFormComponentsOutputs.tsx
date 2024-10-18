@@ -32,10 +32,11 @@ function AddRuleModalConfigureRuleFormComponentsOutputs({
 
                 return (
                     <Card key={output.id} my="4">
-                        <CardHeader>
+                        <CardHeader pb="0">
                             <Box display="flex" alignItems="center">
                                 <Datatype
                                     size="lg"
+                                    skipped={!value.includeOutput}
                                     name={datatype.name || ''}
                                     datatypeTags={output.datatype_tags || []}
                                     supportsJupyterNotebook={datatype.groupAnalysis || false}
@@ -65,8 +66,8 @@ function AddRuleModalConfigureRuleFormComponentsOutputs({
                                 )}
                             </Box>
                         </CardHeader>
-                        <CardBody>
-                            <FormControl mb="4" display="flex" alignItems="center">
+                        <CardBody pt="0">
+                            <FormControl my="4" display="flex" alignItems="center">
                                 <Checkbox
                                     size="lg"
                                     isChecked={value.includeOutput}

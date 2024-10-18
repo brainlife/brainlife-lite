@@ -4,6 +4,7 @@ import {
     Box,
     Button,
     Heading,
+    Link,
     Step,
     StepIcon,
     StepIndicator,
@@ -74,18 +75,18 @@ function AddRuleModalConfigureRuleFormComponents({
 
     return (
         <Box width="100%" flexGrow={1} display="flex" flexDirection="column">
-            <Stepper my="6" index={activeStep}>
+            <Stepper mt="4" index={activeStep}>
                 <Step key={0}>
                     <StepIndicator>
                         <StepStatus complete={<StepIcon />} incomplete={<StepNumber />} active={<StepNumber />} />
                     </StepIndicator>
 
-                    <Box>
+                    <Link onClick={() => setActiveStep(0)}>
                         <Heading size="sm">App Settings</Heading>
                         <Text color="muted" fontSize="sm">
                             Settings configuring how the app should process data
                         </Text>
-                    </Box>
+                    </Link>
 
                     <StepSeparator />
                 </Step>
@@ -94,12 +95,12 @@ function AddRuleModalConfigureRuleFormComponents({
                         <StepStatus complete={<StepIcon />} incomplete={<StepNumber />} active={<StepNumber />} />
                     </StepIndicator>
 
-                    <Box>
+                    <Link onClick={() => setActiveStep(1)}>
                         <Heading size="sm">Inputs</Heading>
                         <Text color="muted" fontSize="sm">
                             Configure and filter data that the app takes as input
                         </Text>
-                    </Box>
+                    </Link>
 
                     <StepSeparator />
                 </Step>
@@ -108,12 +109,12 @@ function AddRuleModalConfigureRuleFormComponents({
                         <StepStatus complete={<StepIcon />} incomplete={<StepNumber />} active={<StepNumber />} />
                     </StepIndicator>
 
-                    <Box>
+                    <Link onClick={() => setActiveStep(2)}>
                         <Heading size="sm">Outputs</Heading>
                         <Text color="muted" fontSize="sm">
                             Archive generated data
                         </Text>
-                    </Box>
+                    </Link>
 
                     <StepSeparator />
                 </Step>
@@ -121,7 +122,7 @@ function AddRuleModalConfigureRuleFormComponents({
 
             <Box flexGrow="1" mb="10" px="1">
                 {activeStep === 0 ? (
-                    <Box my="4">
+                    <Box my="4" w={{ base: '100%', md: '50%' }}>
                         <AddRuleModalConfigureRuleFormComponentsAppConfigs
                             onUpdateAppConfig={updateAppConfig}
                             selectedApp={selectedApp}
@@ -158,10 +159,10 @@ function AddRuleModalConfigureRuleFormComponents({
                 bgColor="currBgColor"
             >
                 <Button width="180px" colorScheme="red" onClick={handleBack}>
-                    Back
+                    {activeStep === 0 ? 'Back to Select App' : 'Back'}
                 </Button>
                 <Button width="180px" colorScheme="primary" onClick={handleForward}>
-                    {activeStep === 2 ? 'Create rule' : 'Next'}
+                    {activeStep === 2 ? 'Create Rule' : 'Next'}
                 </Button>
             </Box>
         </Box>

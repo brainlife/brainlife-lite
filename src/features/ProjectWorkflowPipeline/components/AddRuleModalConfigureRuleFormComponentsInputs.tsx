@@ -45,63 +45,79 @@ function AddRuleModalConfigureRuleFormComponentsInputs({
         [setFieldValue]
     );
 
+    console.log({ sessionFilter, subjectFilter });
+
     return (
         <Box>
+            <Heading size="sm" color="primary">
+                Apply Filters To Select Subjects and/or Sessions
+            </Heading>
+            <Text color="muted" fontSize="sm" mb="2">
+                Use the inputs below to identify subjects and sessions to analyze for this rule. Brainlife will use
+                regex to select and filter subjects and sessions.
+            </Text>
             <Card p="0" variant="outline">
                 <Accordion allowToggle borderColor="transparent">
                     <AccordionItem>
-                        <AccordionButton>
-                            <Box display="flex" flexDirection="column" textAlign="left" flexGrow="1">
-                                <Heading mb="1" size="sm">
-                                    Rule Subject/Session Filters
-                                </Heading>
-                                <Text color="muted" fontSize="sm">
-                                    Apply regex filters to the data to include orexclude certain subjects and/or
-                                    sessions. Leave this blank to process all subjects and sessions.
-                                </Text>
-                            </Box>
-                            <AccordionIcon />
-                        </AccordionButton>
-                        <AccordionPanel>
-                            <Box display="flex" justifyContent="space-between" my="2">
-                                <Box width="40%" display="flex" flexDirection="column" minH="240px">
-                                    <FormControl>
-                                        <Heading size="xs" mb="1">
-                                            Subject Filter Regex
+                        {({ isExpanded }) => (
+                            <>
+                                <AccordionButton>
+                                    <Box flexGrow={1}>
+                                        <Heading size="xs" textAlign="left">
+                                            {isExpanded ? 'Hide' : 'Show'} Subject and Session Filters
                                         </Heading>
-                                        <InputDebounced
-                                            size="sm"
-                                            mb="4"
-                                            value={subjectFilter}
-                                            onDebouncedChange={updateSubjectFilter}
-                                            placeholder="^100 will submit apps for all subjects that start with 100"
-                                        />
-                                    </FormControl>
-                                    <FormControl>
-                                        <Heading size="xs" mb="1">
-                                            Session Filter Regex
-                                        </Heading>
-                                        <InputDebounced
-                                            size="sm"
-                                            value={sessionFilter}
-                                            onDebouncedChange={updateSessionFilter}
-                                            placeholder="02 will submit apps for all sessions that contain 02"
-                                        />
-                                    </FormControl>
-                                </Box>
-                                <Box width="55%" display="flex" flexDirection="column">
-                                    <FilteredSubjectSessionGlobalDisplayTable
-                                        projectId={projectId || ''}
-                                        subjectFilterRegex={subjectFilter}
-                                        sessionFilterRegex={sessionFilter}
-                                    />
-                                </Box>
-                            </Box>
-                        </AccordionPanel>
+                                    </Box>
+                                    <AccordionIcon />
+                                </AccordionButton>
+                                <AccordionPanel>
+                                    <Box display="flex" justifyContent="space-between" my="2">
+                                        <Box width="40%" display="flex" flexDirection="column" minH="240px">
+                                            <FormControl>
+                                                <Heading size="xs" mb="1">
+                                                    Subject Filter
+                                                </Heading>
+                                                <InputDebounced
+                                                    size="sm"
+                                                    mb="4"
+                                                    value={subjectFilter}
+                                                    onDebouncedChange={updateSubjectFilter}
+                                                    placeholder="^100 will submit apps for all subjects that start with 100"
+                                                />
+                                            </FormControl>
+                                            <FormControl>
+                                                <Heading size="xs" mb="1">
+                                                    Session Filter
+                                                </Heading>
+                                                <InputDebounced
+                                                    size="sm"
+                                                    value={sessionFilter}
+                                                    onDebouncedChange={updateSessionFilter}
+                                                    placeholder="02 will submit apps for all sessions that contain 02"
+                                                />
+                                            </FormControl>
+                                        </Box>
+                                        <Box width="55%" display="flex" flexDirection="column">
+                                            <FilteredSubjectSessionGlobalDisplayTable
+                                                projectId={projectId || ''}
+                                                subjectFilterRegex={subjectFilter}
+                                                sessionFilterRegex={sessionFilter}
+                                            />
+                                        </Box>
+                                    </Box>
+                                </AccordionPanel>
+                            </>
+                        )}
                     </AccordionItem>
                 </Accordion>
             </Card>
 
+            <Heading mt="4" size="sm" color="primary">
+                Configure Inputs
+            </Heading>
+            <Text fontSize="sm" color="muted">
+                Brainlife will search each subject/session for the specified inputs below. If a subject/session has
+                multiple of the same datatype, you can use the filters below to select the desired data.
+            </Text>
             {inputs.length === 0 && <Text color="warning">This app has no inputs</Text>}
             {inputs.map(({ input, value }, index) => (
                 <AddRuleModalConfigureRuleFormComponentsInput

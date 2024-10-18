@@ -49,6 +49,7 @@ export interface IFlowchartStoreActions {
     onNodesChange: OnNodesChange;
     onEdgesChange: OnEdgesChange;
     setRules: (rule: IRule[]) => void;
+    addOrUpdateStoreRule: (rule: IRule) => void;
     // removeNode: (task: ITask) => void;
     removeStoreTaskByTaskId: (taskId: string) => void;
     addOrUpdateStoreTask: (task: IFlowchartTask | ITask) => void;
@@ -172,6 +173,27 @@ export const useFlowchartStore = create<IFlowchartStore & IFlowchartStoreActions
                 }),
             }));
         },
+        addOrUpdateStoreRule: (rule) => {
+            set((state) => {
+                const newRules = [...state.rules];
+                const ruleIndex = newRules.findIndex((r) => r._id === rule._id);
+                if (ruleIndex < 0) {
+                    newRules.push({
+                        ...rule,
+                        appRuleIdentifier: createAppRuleIdentifier((rule.app as IApp)._id, rule.config),
+                    });
+                } else {
+                    newRules[ruleIndex] = {
+                        ...newRules[ruleIndex],
+                        ...rule,
+                    };
+                }
+                return {
+                    ...state,
+                    rules: newRules,
+                };
+            });
+        },
         setDatatypes: (datatypes) => {
             const map = get().datatypes;
             for (const datatype of datatypes) {
@@ -266,7 +288,7 @@ export const useFlowchartStore = create<IFlowchartStore & IFlowchartStoreActions
                 } else {
                     // With the pipeline, we want to build the nodes based on the APPS, as we do not know
                     // ahead of time what tasks exist or what data is being selected.
-                    // We also may need to deal with the ambiguous case of multiple valid datatype candidates for arule
+                    // We also may need to deal with the ambiguous case of multiple valid datatype candidates for a rule
                     const { nodes: pipelineNodes, edges: pipelineEdges } = constructPipelineNodes(
                         dagreGraph,
                         state.rules

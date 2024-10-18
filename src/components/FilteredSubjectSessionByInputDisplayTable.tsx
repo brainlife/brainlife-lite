@@ -1,7 +1,22 @@
 import useGetDatasetForProject from '@/hooks/useGetDatasetForProject';
 import { IDataset } from '@/models/Dataset.model';
 import { datatypesAreCompatible, tagsMatch } from '@/utils/Datatype.helpers';
-import { Badge, Box, Card, Skeleton, Table, TableContainer, Tbody, Td, Text, Th, Thead, Tr } from '@chakra-ui/react';
+import {
+    Badge,
+    Box,
+    Card,
+    Icon,
+    Skeleton,
+    Table,
+    TableContainer,
+    Tbody,
+    Td,
+    Text,
+    Th,
+    Thead,
+    Tr,
+} from '@chakra-ui/react';
+import { AlertTriangle, CheckCircle, CircleSlash } from 'lucide-react';
 import { useMemo } from 'react';
 import Datatype from './Datatype';
 import { stringMatchesRegex } from './FilteredSubjectSessionGlobalDisplayTable';
@@ -114,10 +129,12 @@ function FilteredSubjectSessionByInputDisplayTable({
         });
 
         return {
-            subjectSessionCases: Array.from(map).map(([subjectSession, candidates]) => ({
-                subjectSession: subjectSession,
-                candidates,
-            })),
+            subjectSessionCases: Array.from(map)
+                .map(([subjectSession, candidates]) => ({
+                    subjectSession: subjectSession,
+                    candidates,
+                }))
+                .sort((a, b) => b.candidates.numIncluded - a.candidates.numIncluded),
         };
     }, [
         datasets,
@@ -157,8 +174,8 @@ function FilteredSubjectSessionByInputDisplayTable({
                     <Thead>
                         <Tr>
                             <Th>Status</Th>
-                            <Th>Subject / Session</Th>
                             <Th>Compatible Data</Th>
+                            <Th>Subject / Session</Th>
                         </Tr>
                     </Thead>
                     <Tbody>
@@ -166,27 +183,35 @@ function FilteredSubjectSessionByInputDisplayTable({
                             let infoMessage = '';
                             let rowColor = '';
                             let textColor = '';
+                            let icon;
                             if (candidates.numIncluded === 0) {
                                 infoMessage = `No compatible data for this input`;
                                 textColor = 'yellow.600';
+                                icon = <CircleSlash color="orange" />;
                             } else if (candidates.numIncluded === 1) {
                                 infoMessage = `Ready for processing`;
                                 rowColor = `green.50`;
                                 textColor = 'green.900';
+                                icon = <CheckCircle color="green" />;
                             } else {
-                                infoMessage = `${candidates.numIncluded} candidate datasets found for this input. Please apply filters to reduce the number of candidate datasets.`;
+                                infoMessage = `Warning: Ambiguous! ${candidates.numIncluded} candidate datasets found for this input. Use filters to select the appropriate datasets.`;
                                 rowColor = `red.50`;
                                 textColor = 'red.900';
+                                icon = <AlertTriangle color="red" />;
                             }
 
                             return (
                                 <Tr key={index} bgColor={rowColor}>
-                                    <Td color="muted">
-                                        <Text fontSize="xs" color={textColor} maxW="300px" whiteSpace="wrap">
-                                            {infoMessage}
-                                        </Text>
+                                    <Td>
+                                        <Box display="flex" alignItems="center">
+                                            <Icon mr="2" fontSize="1.4rem">
+                                                {icon}
+                                            </Icon>
+                                            <Text fontSize="xs" color={textColor} maxW="300px" whiteSpace="wrap">
+                                                {infoMessage}
+                                            </Text>
+                                        </Box>
                                     </Td>
-                                    <Td>{subjectSession}</Td>
                                     <Td>
                                         {candidates.subjectSessionCount.length === 0 && (
                                             <Text color="warning" fontSize="xs">
@@ -194,8 +219,11 @@ function FilteredSubjectSessionByInputDisplayTable({
                                             </Text>
                                         )}
                                         <Box>
-                                            {candidates.subjectSessionCount.map(({ included, dataset }) => (
+                                            {candidates.subjectSessionCount.map(({ included, dataset }, index) => (
                                                 <Box key={dataset._id} display="flex" alignItems="center">
+                                                    <Text fontSize="12px" mr="4px">
+                                                        ({index + 1})
+                                                    </Text>
                                                     <Datatype
                                                         skipped={!included}
                                                         name={dataset.datatype?.name || ''}
@@ -223,6 +251,7 @@ function FilteredSubjectSessionByInputDisplayTable({
                                             ))}
                                         </Box>
                                     </Td>
+                                    <Td>{subjectSession}</Td>
                                 </Tr>
                             );
                         })}

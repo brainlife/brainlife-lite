@@ -78,7 +78,7 @@ function AddAppModalConfigureAppFormComponents({
     return (
         <form onSubmit={handleSubmit}>
             <Stack divider={<StackDivider />} spacing="4" mt="4" mb="10" mx="1" flexGrow={1}>
-                <Box>
+                <Box w={{ base: '100%', md: '50%' }}>
                     <Heading color="primary" size="md" textTransform="uppercase">
                         Select Inputs
                     </Heading>
@@ -102,7 +102,7 @@ function AddAppModalConfigureAppFormComponents({
                         })}
                     </Box>
                 </Box>
-                <Box>
+                <Box w={{ base: '100%', md: '50%' }}>
                     <Heading size="md" textTransform="uppercase" mb="2" color="primary">
                         App Settings
                     </Heading>
@@ -165,7 +165,7 @@ function AddAppModalConfigureAppFormComponents({
                         </Accordion>
                     </Card>
                 </Box>
-                <Box>
+                <Box w={{ base: '100%', md: '50%' }}>
                     <Heading size="md" textTransform="uppercase" mb="2" color="primary">
                         Output Settings
                     </Heading>

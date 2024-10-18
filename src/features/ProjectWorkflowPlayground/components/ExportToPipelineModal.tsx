@@ -1,4 +1,5 @@
 import { ENodeType, INodeAppData } from '@/components/Flowchart/Flowchart.types';
+import { useGetFlowchartNodes } from '@/components/Flowchart/store/Flowchart.store.getters';
 import useCreatePipelineRule from '@/hooks/useCreatePipelineRule';
 import { getAppByIdHelper } from '@/hooks/useGetAppById';
 import { IApp } from '@/models/App.model';
@@ -21,12 +22,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Node } from 'reactflow';
-import {
-    buildRuleConfigFromAppAndTaskConfig,
-    initRulePropertiesFromAppInputOutputs,
-    removeUndefinedOrNullProperties,
-} from './ExportToPipelineModal.helpers';
-import { useGetFlowchartNodes } from '@/components/Flowchart/store/Flowchart.store.getters';
+import { buildRule } from './ExportToPipelineModal.helpers';
 
 function ExportToPipelineModal({
     isOpen,
@@ -67,20 +63,28 @@ function ExportToPipelineModal({
                     app = appRes;
                 }
                 appsToMakeRulesFor.push(app);
-                const rule: IRule = {
-                    ...initRulePropertiesFromAppInputOutputs(app, flowchartNode.data as INodeAppData),
-                    app: typedNode.data.appId,
-                    name: `${app.name} (Generated from playground: ${playground.name})`,
-                    branch: app.github_branch,
-                    _id: undefined,
-                    active: false,
-                    project: projectId,
-                    stats: {},
-                    config: buildRuleConfigFromAppAndTaskConfig(app, typedNode.data.config),
-                };
-                removeUndefinedOrNullProperties(rule.input_subject);
-                removeUndefinedOrNullProperties(rule.input_multicount);
-                removeUndefinedOrNullProperties(rule.input_session);
+                const rule = buildRule(
+                    `${app.name} (Generated from playground: ${playground.name})`,
+                    projectId,
+                    app,
+                    (flowchartNode.data as INodeAppData)?.config,
+                    ((typedNode.data as INodeAppData).config._inputs || []).map((input) => {
+                        const appInput = app.inputs.find((appInput) => appInput.id === input.id);
+                        const extraDatatypeTagsMinusAppInputTags =
+                            input.datatype_tags?.filter((t) => !(appInput?.datatype_tags || []).includes(t)) || [];
+
+                        return {
+                            id: input.id,
+                            datatype_tags: extraDatatypeTagsMinusAppInputTags,
+                        };
+                    }),
+                    app.outputs.map((output) => ({
+                        id: output.id,
+                        desc: '',
+                        archive: output.archive,
+                        output_tags: undefined,
+                    }))
+                );
                 rulesToBuild.push(rule);
             }
             try {

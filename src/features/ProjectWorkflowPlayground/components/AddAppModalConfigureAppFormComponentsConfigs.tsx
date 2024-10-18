@@ -20,6 +20,8 @@ function AddAppModalConfigureAppFormComponentsConfigs({
 }) {
     const { config: appConfig, configKey, value } = config;
 
+    console.log({ config });
+
     const handleUpdateBoolean = (event: ChangeEvent<HTMLInputElement>) => {
         onUpdateAppConfig(configKey, event.target.checked);
     };
@@ -75,7 +77,7 @@ function AddAppModalConfigureAppFormComponentsConfigs({
                                 size="lg"
                                 mt="1"
                                 mr="4"
-                                checked={value as boolean}
+                                isChecked={value as boolean}
                                 onChange={handleUpdateBoolean}
                             />
                             <Text fontSize="xs" color="muted">

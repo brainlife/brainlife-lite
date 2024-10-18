@@ -6,21 +6,22 @@ import { useEffect, useState } from 'react';
  */
 function InputDebounced({
     onDebouncedChange,
+    value,
     ...inputProps
 }: InputProps & { onDebouncedChange: (val: string) => void }) {
-    const [value, setValue] = useState('');
+    const [debouncedValue, setDebouncedValue] = useState(value);
 
     useEffect(() => {
         const timeout = setTimeout(() => {
-            onDebouncedChange(value);
+            onDebouncedChange(debouncedValue?.toString() || '');
         }, 500);
 
         return () => {
             clearTimeout(timeout);
         };
-    }, [onDebouncedChange, value]);
+    }, [onDebouncedChange, debouncedValue]);
 
-    return <Input {...inputProps} value={value} onChange={(e) => setValue(e.target.value)} />;
+    return <Input {...inputProps} value={debouncedValue} onChange={(e) => setDebouncedValue(e.target.value)} />;
 }
 
 export default InputDebounced;

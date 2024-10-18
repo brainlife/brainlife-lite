@@ -26,9 +26,10 @@ function FlowchartSideMenuRuleApps({
     return (
         <Box color="black">
             <Box w="100%" display="flex" justifyContent="space-between" alignItems="center" mb="4">
-                <Heading size="md">Jobs:</Heading>
+                <Heading size="sm">Jobs:</Heading>
                 <Button
-                    w="180px"
+                    w="140px"
+                    size="sm"
                     onClick={() => {
                         onSelectTask(undefined);
                         onChangeView('rule');

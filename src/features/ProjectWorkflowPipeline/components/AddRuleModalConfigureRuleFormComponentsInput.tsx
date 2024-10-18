@@ -63,14 +63,13 @@ function AddRuleModalConfigureRuleFormComponentsInput({
         [index, input.id, setFieldValue]
     );
 
-    console.log({ value });
-
     return (
         <Card my="4" variant="outline">
             <CardHeader pb="0">
                 <Box display="flex" alignItems="center" flexWrap="wrap">
                     <Datatype
                         size="lg"
+                        skipped={input.optional && !value.includeInput}
                         datatypeTags={input.datatype_tags || []}
                         name={datatype.name || ''}
                         supportsJupyterNotebook={datatype.groupAnalysis || false}
@@ -120,11 +119,11 @@ function AddRuleModalConfigureRuleFormComponentsInput({
                     ))}
                 </Box>
             </CardHeader>
-            <CardBody pt="6">
+            <CardBody pt="0">
                 <Box display="flex" justifyContent="space-between">
                     <Box display="flex" flexDirection="column" w="40%">
                         {input.optional && (
-                            <FormControl mb="4" display="flex" alignItems="center">
+                            <FormControl my="4" display="flex" alignItems="center">
                                 <Checkbox
                                     size="lg"
                                     isChecked={value.includeInput}
@@ -140,7 +139,7 @@ function AddRuleModalConfigureRuleFormComponentsInput({
                                         });
                                     }}
                                 />
-                                <FormLabel m="0" ml="4">
+                                <FormLabel my="0" ml="4">
                                     Use this input
                                 </FormLabel>
                             </FormControl>
@@ -169,10 +168,10 @@ function AddRuleModalConfigureRuleFormComponentsInput({
                                     </FormControl>
                                 )}
                                 <FormControl my="2">
-                                    <Heading fontSize="sm">Add data tag filters</Heading>
+                                    <Heading fontSize="sm">Data tag filters</Heading>
                                     <Text fontSize="sm" color="muted" mb="1">
-                                        Data tags are tags that are used to describe the data format/type. Tag exclusion
-                                        is also supported (<b style={{ margin: '0 1px' }}>!</b>acpc_aligned)
+                                        Data tags are used to describe the format and type of the data. Exclusion is
+                                        also supported (<b style={{ margin: '0 1px' }}>!</b>acpc_aligned)
                                     </Text>
                                     <CreatableSelect
                                         size="sm"
@@ -189,10 +188,10 @@ function AddRuleModalConfigureRuleFormComponentsInput({
                                 </FormControl>
 
                                 <FormControl my="2">
-                                    <Heading fontSize="sm">Add tag filters</Heading>
+                                    <Heading fontSize="sm">User Annotation filters</Heading>
                                     <Text fontSize="sm" color="muted" mb="1">
-                                        Tags are added by the user to annotate the data. Tag exclusion is also supported
-                                        (<b style={{ margin: '0 1px' }}>!</b>9/24/2024)
+                                        Annotations are used to describe the data and is added by the user. Annotation
+                                        exclusion is also supported (<b style={{ margin: '0 1px' }}>!</b>9/24/2024)
                                     </Text>
                                     <CreatableSelect
                                         size="sm"

@@ -1,7 +1,7 @@
 import axiosInstance from '@/axios.config';
 import { ETaskStatus } from '@/models/Instance.model';
 import { useQuery } from '@tanstack/react-query';
-import { AxiosError, AxiosResponse } from 'axios';
+import { AxiosError } from 'axios';
 
 export interface ILog {
     type: 'debug' | 'info';
@@ -38,12 +38,16 @@ export interface IRuleLog {
 }
 
 function useGetRuleLogByRuleId(ruleId?: string) {
-    return useQuery<AxiosResponse<IRuleLog>, AxiosError, IRuleLog, [string, string | undefined]>({
+    return useQuery<IRuleLog | null, AxiosError, IRuleLog | null, [string, string | undefined]>({
         queryKey: ['rulelog', ruleId],
-        queryFn: () => {
-            return axiosInstance.get(`${import.meta.env.VITE_WAREHOUSE_API_URL}rule/log/${ruleId}`);
+        queryFn: async () => {
+            try {
+                const res = await axiosInstance.get(`${import.meta.env.VITE_WAREHOUSE_API_URL}rule/log/${ruleId}`);
+                return res.data;
+            } catch (e) {
+                return null;
+            }
         },
-        select: (data) => data.data,
         enabled: !!ruleId,
     });
 }

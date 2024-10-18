@@ -1,6 +1,5 @@
-import { INodeAppData } from '@/components/Flowchart/Flowchart.types';
 import { IApp } from '@/models/App.model';
-import { ITask } from '@/models/Instance.model';
+import { ITask, ITaskConfig } from '@/models/Instance.model';
 import { IRule } from '@/models/Pipeline.model';
 
 export function initEmptyRule(): IRule {
@@ -18,7 +17,6 @@ export function initEmptyRule(): IRule {
         input_subject: {},
         input_session: {},
         input_tags: {},
-        input_dataset_tags: {},
 
         // output tab stuff
         output_tags: {},
@@ -26,35 +24,130 @@ export function initEmptyRule(): IRule {
     };
 }
 
-export function initRulePropertiesFromAppInputOutputs(app: IApp, node: INodeAppData) {
+export function buildRule(
+    ruleName: string,
+    projectId: string,
+    app: IApp,
+    taskConfig: ITaskConfig,
+    inputSettings: {
+        id?: string;
+        extra_datatype_tags?: string[];
+        input_selection?: boolean;
+        input_multicount?: string | undefined;
+        input_project_override?: string | undefined;
+        input_subject?: string | undefined;
+        input_session?: string | undefined;
+        input_tags?: string[];
+    }[],
+    outputSettings: {
+        id?: string;
+        output_tags?: string[];
+        archive?: boolean;
+        desc?: string;
+    }[],
+    subjectMatch?: string,
+    sessionMatch?: string
+) {
+    const rule: IRule = {
+        ...initRulePropertiesFromAppInputOutputs(app, inputSettings, outputSettings),
+        subject_match: subjectMatch || '',
+        session_match: sessionMatch || '',
+        app: app._id,
+        name: ruleName,
+        branch: app.github_branch,
+        _id: undefined,
+        active: false,
+        project: projectId,
+        stats: {},
+        config: buildRuleConfigFromAppAndTaskConfig(app, taskConfig),
+    };
+    removeUndefinedOrNullProperties(rule.input_subject);
+    removeUndefinedOrNullProperties(rule.input_project_override);
+    removeUndefinedOrNullProperties(rule.input_session);
+
+    return rule;
+}
+
+export function initRulePropertiesFromAppInputOutputs(
+    app: IApp,
+    taskConfigInputs: {
+        id?: string;
+        extra_datatype_tags?: string[];
+        input_selection?: boolean;
+        input_multicount?: string | undefined;
+        input_project_override?: string | undefined;
+        input_subject?: string | undefined;
+        input_session?: string | undefined;
+        input_tags?: string[];
+    }[],
+    taskConfigOutputs: {
+        id?: string;
+        output_tags?: string[];
+        archive?: boolean;
+        desc?: string;
+    }[]
+) {
     const rule: IRule = initEmptyRule();
 
     app.inputs.forEach((input) => {
         const inputId = input.id;
-        const nodeInput = node.config._inputs?.find((nodeInput) => nodeInput.id === inputId);
-        if (!inputId) return;
+        const taskInput = taskConfigInputs?.find((aTaskInput) => aTaskInput.id === inputId);
+        if (!inputId || !taskInput) return;
 
-        if (rule.input_tags && !rule.input_tags[inputId]) rule.input_tags[inputId] = [];
-        if (rule.input_subject && !rule.input_subject[inputId]) rule.input_subject[inputId] = null;
-        if (rule.input_session && !rule.input_session[inputId]) rule.input_session[inputId] = null;
-
-        if (rule.input_multicount && !rule.input_multicount[inputId]) {
-            rule.input_multicount[inputId] = input.multi ? '1' : null;
+        if (rule.input_tags) {
+            rule.input_tags[inputId] = taskInput.input_tags ? taskInput.input_tags : [];
         }
 
-        if (rule.extra_datatype_tags && !rule.extra_datatype_tags[inputId])
-            rule.extra_datatype_tags[inputId] = nodeInput?.datatype_tags || [];
-        if (rule.input_selection && rule.input_selection[inputId] === undefined && input.optional)
-            rule.input_selection[inputId] = 'ignore';
+        if (rule.input_subject) {
+            rule.input_subject[inputId] = taskInput.input_subject ? taskInput.input_subject : null;
+        }
+
+        if (rule.input_session) {
+            rule.input_session[inputId] = taskInput.input_session ? taskInput.input_session : null;
+        }
+
+        if (rule.input_multicount) {
+            if (input.multi) {
+                rule.input_multicount[inputId] =
+                    taskInput.input_multicount !== undefined ? taskInput.input_multicount : '1';
+            } else {
+                rule.input_multicount[inputId] = null;
+            }
+        }
+
+        if (rule.extra_datatype_tags) {
+            rule.extra_datatype_tags[inputId] = taskInput.extra_datatype_tags ? taskInput.extra_datatype_tags : [];
+        }
+
+        if (rule.input_selection) {
+            // this is weird... but the BE expectse this to be either true/false (use) or "ignore" (dont use)
+            rule.input_selection[inputId] = taskInput.input_selection ? false : 'ignore';
+        }
+
+        // we do not want to use this for now
+        if (rule.input_project_override) {
+            rule.input_project_override[inputId] = null;
+        }
     });
 
     app.outputs.forEach((output) => {
         const outputId = output.id;
-        if (!outputId) return;
+        const taskOutput = taskConfigOutputs?.find((aTaskOutput) => aTaskOutput.id === outputId);
+        if (!outputId || !taskOutput) return;
 
         const defaultDateTag = new Date().toLocaleDateString().toString().replace(/\W/g, '_');
-        if (rule.output_tags && !rule.output_tags[outputId]) rule.output_tags[outputId] = [defaultDateTag];
-        if (rule.archive && !rule.archive[outputId]) rule.archive[outputId] = { do: output.archive, desc: '' };
+
+        if (rule.output_tags) {
+            rule.output_tags[outputId] =
+                taskOutput.output_tags && taskOutput.output_tags.length > 0 ? taskOutput.output_tags : [defaultDateTag];
+        }
+
+        if (rule.archive) {
+            rule.archive[outputId] = {
+                do: taskOutput.archive !== undefined ? taskOutput.archive : false,
+                desc: taskOutput.desc ? taskOutput.desc : '',
+            };
+        }
     });
     return rule;
 }

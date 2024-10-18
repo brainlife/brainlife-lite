@@ -12,14 +12,12 @@ import {
     AccordionPanel,
     Badge,
     Box,
-    Button,
     Card,
     Heading,
     IconButton,
     Skeleton,
     Text,
 } from '@chakra-ui/react';
-import { EditIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Node } from 'reactflow';
 import DisplayAppConfigs from '../DisplayAppConfigs';
@@ -85,33 +83,27 @@ function FlowchartSideMenuRule({ onClose, selectedNode }: { selectedNode: Node<I
             overflowY="auto"
             className="flowchart-sidemenu-scrollbar"
         >
-            <Box display="flex" justifyContent="space-between">
-                <Box display="flex" justifyContent="space-between">
-                    <Button size="sm" colorScheme="orange" mr="4" w="120px">
-                        <EditIcon style={{ marginRight: '8px' }} size="20" />
-                        Edit Rule
-                    </Button>
+            <Box display="flex" justifyContent="start" mb="3">
+                <Box width="100%">
+                    <Heading size="sm" mb="1" color="white" whiteSpace="break-spaces">
+                        RULE: {app?.name || ''}
+                        {app?.github && <Badge ml="2">{app.github}</Badge>}
+                        {app?.github_branch && <Badge ml="2">{app.github_branch}</Badge>}
+                    </Heading>
+                    <ExpandableText
+                        noOfLines={1}
+                        showMoreColor="secondary.200"
+                        text={<Text fontSize="sm">{app?.desc_override || app?.desc || 'No description'}</Text>}
+                    />
                 </Box>
                 <IconButton onClick={onClose} size="xs" colorScheme="red" aria-label="close">
                     <CloseIcon />
                 </IconButton>
             </Box>
-            <Box width="100%" my="3">
-                <Heading size="sm" mb="1" color="white" whiteSpace="break-spaces">
-                    RULE: {app?.name || ''}
-                    {app?.github && <Badge ml="2">{app.github}</Badge>}
-                    {app?.github_branch && <Badge ml="2">{app.github_branch}</Badge>}
-                </Heading>
-                <ExpandableText
-                    noOfLines={1}
-                    showMoreColor="secondary.200"
-                    text={<Text fontSize="sm">{app?.desc_override || app?.desc || 'No description'}</Text>}
-                />
-            </Box>
             <Box borderRadius="xl">
                 <Card variant="outline" my="0" mb="2" borderTop="0px" borderBottom="0px" p="2" borderRadius="md">
                     <Box display="block">
-                        <Accordion allowMultiple>
+                        <Accordion allowMultiple defaultIndex={[0]}>
                             <AccordionItem borderColor="transparent">
                                 <h2>
                                     <AccordionButton py="1">
