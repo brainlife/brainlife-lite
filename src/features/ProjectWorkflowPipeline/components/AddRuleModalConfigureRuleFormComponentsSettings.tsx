@@ -15,7 +15,7 @@ import { FormikErrors } from 'formik';
 import { Fragment } from 'react';
 import { IRuleModalConfigureState } from './AddRuleModal.types';
 
-function AddRuleModalConfigureRuleFormComponentsAppConfigs({
+function AddRuleModalConfigureRuleFormComponentsSettings({
     appConfigs,
     errors,
     onUpdateAppConfig,
@@ -84,4 +84,4 @@ function AddRuleModalConfigureRuleFormComponentsAppConfigs({
     );
 }
 
-export default AddRuleModalConfigureRuleFormComponentsAppConfigs;
+export default AddRuleModalConfigureRuleFormComponentsSettings;

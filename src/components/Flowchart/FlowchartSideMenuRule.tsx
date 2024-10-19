@@ -2,63 +2,23 @@ import ExpandableText from '@/components/ExpandableText';
 import { INodeAppData } from '@/components/Flowchart/Flowchart.types';
 import { useGetRuleByRuleId } from '@/components/Flowchart/store/Flowchart.store.getters';
 import useGetAppById from '@/hooks/useGetAppById';
-import { IApp } from '@/models/App.model';
 import { CloseIcon } from '@chakra-ui/icons';
-import {
-    Accordion,
-    AccordionButton,
-    AccordionIcon,
-    AccordionItem,
-    AccordionPanel,
-    Badge,
-    Box,
-    Card,
-    Heading,
-    IconButton,
-    Skeleton,
-    Text,
-} from '@chakra-ui/react';
-import { useEffect, useMemo, useState } from 'react';
+import { Badge, Box, Heading, IconButton, Skeleton, Text } from '@chakra-ui/react';
 import { Node } from 'reactflow';
-import DisplayAppConfigs from '../DisplayAppConfigs';
-import DisplayAppInputsOutputs from '../DisplayAppInputsOutputs';
 import './FlowchartSideMenuApp.styles.css';
-import FlowchartSideMenuRuleApps from './FlowchartSideMenuRuleApps';
-import FlowchartSideMenuRuleSummary from './FlowchartSideMenuRuleSummary';
+import FlowchartSideMenuRuleActions from './FlowchartSideMenuRuleActions';
+import FlowchartSideMenuRuleConfigs from './FlowchartSideMenuRuleConfigs';
+import FlowchartSideMenuRuleDisplay from './FlowchartSideMenuRuleDisplay';
+import { useState } from 'react';
+import FlowchartSideMenuRuleEditForm from './FlowchartSideMenuRuleEditForm';
+import { IApp } from '@/models/App.model';
 
 function FlowchartSideMenuRule({ onClose, selectedNode }: { selectedNode: Node<INodeAppData>; onClose: () => void }) {
     const { data: app, isLoading, isError } = useGetAppById(selectedNode.data.appId);
     const rule = useGetRuleByRuleId(selectedNode.data.ruleId || '');
-    const [view, setView] = useState<'apps' | 'rule'>('rule');
-    const [selectedTaskId, setSelectedTaskId] = useState<string | null | undefined>(); // null means we reset selection, undefined means not found
+    const [editMode, setEditMode] = useState(false);
 
     // useTasksWebsocket(selectedTask?.instance_id);
-
-    const ruleAppWithUpdatedInputsOutputs = useMemo(() => {
-        const newApp = { ...(app as IApp) };
-        newApp.inputs = (newApp.inputs || []).map((input) => {
-            const extraDatatypeTags = (rule?.extra_datatype_tags?.[input.id || ''] ?? []) as string[];
-            return {
-                ...input,
-                datatype_tags: [...(input.datatype_tags || []), ...extraDatatypeTags],
-            };
-        });
-        return newApp;
-    }, [app, rule]);
-
-    const handleSelectTask = (taskId: string) => {
-        setSelectedTaskId(taskId);
-        setView('apps');
-    };
-
-    const handleSwitchViewToApps = () => {
-        setSelectedTaskId(null);
-        setView('apps');
-    };
-
-    useEffect(() => {
-        setSelectedTaskId(null);
-    }, [rule?._id]);
 
     if (isLoading) {
         return <Skeleton w="100%" h="calc(100̦vh - 30px)" />;
@@ -83,8 +43,8 @@ function FlowchartSideMenuRule({ onClose, selectedNode }: { selectedNode: Node<I
             overflowY="auto"
             className="flowchart-sidemenu-scrollbar"
         >
-            <Box display="flex" justifyContent="start" mb="3">
-                <Box width="100%">
+            <Box display="flex" justifyContent="space-between" mb="1">
+                <Box>
                     <Heading size="sm" mb="1" color="white" whiteSpace="break-spaces">
                         RULE: {app?.name || ''}
                         {app?.github && <Badge ml="2">{app.github}</Badge>}
@@ -93,82 +53,27 @@ function FlowchartSideMenuRule({ onClose, selectedNode }: { selectedNode: Node<I
                     <ExpandableText
                         noOfLines={1}
                         showMoreColor="secondary.200"
-                        text={<Text fontSize="sm">{app?.desc_override || app?.desc || 'No description'}</Text>}
+                        text={
+                            <Text fontSize="xs" color="gray.400">
+                                {app?.desc_override || app?.desc || 'No description'}
+                            </Text>
+                        }
                     />
                 </Box>
                 <IconButton onClick={onClose} size="xs" colorScheme="red" aria-label="close">
                     <CloseIcon />
                 </IconButton>
             </Box>
-            <Box borderRadius="xl">
-                <Card variant="outline" my="0" mb="2" borderTop="0px" borderBottom="0px" p="2" borderRadius="md">
-                    <Box display="block">
-                        <Accordion allowMultiple defaultIndex={[0]}>
-                            <AccordionItem borderColor="transparent">
-                                <h2>
-                                    <AccordionButton py="1">
-                                        <Heading fontWeight="bold" fontSize="0.8rem" textTransform="uppercase">
-                                            Inputs & Outputs
-                                        </Heading>
-                                        <AccordionIcon marginLeft="auto" />
-                                    </AccordionButton>
-                                </h2>
-                                <AccordionPanel p="0" px="2">
-                                    <DisplayAppInputsOutputs rule={rule} app={ruleAppWithUpdatedInputsOutputs} />
-                                </AccordionPanel>
-                            </AccordionItem>
-                            <AccordionItem>
-                                <h2>
-                                    <AccordionButton py="1">
-                                        <Heading fontWeight="bold" fontSize="0.8rem" textTransform="uppercase">
-                                            Rule Configs
-                                        </Heading>
-                                        <AccordionIcon marginLeft="auto" />
-                                    </AccordionButton>
-                                </h2>
-                                <AccordionPanel p="0" px="2">
-                                    <DisplayAppConfigs
-                                        showAdvanced={false}
-                                        newConfig={selectedNode?.data.config}
-                                        originalConfig={app?.config}
-                                    />
-                                </AccordionPanel>
-                            </AccordionItem>
-                            <AccordionItem borderBottom="0px">
-                                <AccordionButton py="1">
-                                    <Heading fontWeight="bold" fontSize="0.8rem" textTransform="uppercase">
-                                        Advanced Rule Configs
-                                    </Heading>
-                                    <AccordionIcon marginLeft="auto" />
-                                </AccordionButton>
-                                <AccordionPanel p="0" px="2">
-                                    <DisplayAppConfigs
-                                        showAdvanced={true}
-                                        newConfig={selectedNode.data.config}
-                                        originalConfig={app?.config}
-                                    />
-                                </AccordionPanel>
-                            </AccordionItem>
-                        </Accordion>
-                    </Box>
-                </Card>
-            </Box>
-            <Box bgColor="white" borderRadius="md" p="4" flexGrow="1" mt="2">
-                {view === 'rule' ? (
-                    <FlowchartSideMenuRuleSummary
-                        ruleId={selectedNode.data.ruleId}
-                        onChangeViewToApps={handleSwitchViewToApps}
-                        onSelectTask={handleSelectTask}
-                    />
-                ) : (
-                    <FlowchartSideMenuRuleApps
-                        ruleId={selectedNode.data.ruleId}
-                        onChangeView={setView}
-                        selectedTaskId={selectedTaskId}
-                        onSelectTask={setSelectedTaskId}
-                    />
-                )}
-            </Box>
+
+            {editMode ? (
+                <FlowchartSideMenuRuleEditForm selectedApp={app as IApp} rule={rule} />
+            ) : (
+                <>
+                    <FlowchartSideMenuRuleActions setEditMode={setEditMode} rule={rule} onClose={onClose} />
+                    <FlowchartSideMenuRuleConfigs rule={rule} app={app ?? undefined} selectedNode={selectedNode} />
+                    <FlowchartSideMenuRuleDisplay rule={rule} selectedNode={selectedNode} />
+                </>
+            )}
         </Box>
     );
 }

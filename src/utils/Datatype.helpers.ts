@@ -1,3 +1,4 @@
+import { IDataType } from '@/models/App.model';
 import hash from 'object-hash';
 
 export function formatDatatypeToShortName(datatypeName: string) {
@@ -7,20 +8,24 @@ export function formatDatatypeToShortName(datatypeName: string) {
 }
 
 export const datatypesAreCompatible = (
-    datatypeInput: { datatypeId: string | undefined; datatypeTags: string[] | undefined },
-    datatypeComparison: { datatypeId: string | undefined; datatypeTags: string[] | undefined },
+    datatypeInput: { datatype: string | IDataType | undefined; datatypeTags: string[] | undefined },
+    datatypeComparison: { datatype: string | IDataType | undefined; datatypeTags: string[] | undefined },
     exact: boolean
 ) => {
     if (
-        !datatypeInput.datatypeId ||
-        !datatypeComparison.datatypeId ||
+        !datatypeInput.datatype ||
+        !datatypeComparison.datatype ||
         !datatypeInput.datatypeTags ||
         !datatypeComparison.datatypeTags
     )
         return false;
 
+    const datatypeInputId = getDatatypeIdFromDatatype(datatypeInput.datatype);
+    const datatypeComparisonId = getDatatypeIdFromDatatype(datatypeComparison.datatype);
+    if (!datatypeInputId || !datatypeInputId) return false;
+
     return (
-        datatypeInput.datatypeId === datatypeComparison.datatypeId &&
+        datatypeInputId === datatypeComparisonId &&
         tagsMatch(datatypeInput.datatypeTags, datatypeComparison.datatypeTags, exact)
     );
 };
@@ -54,4 +59,9 @@ export function createDatatypeIdentifier(datatypeId: string, datatypeTags: strin
         },
         { unorderedArrays: true, unorderedObjects: true }
     );
+}
+
+export function getDatatypeIdFromDatatype(datatype: string | IDataType | undefined) {
+    if (typeof datatype === 'string') return datatype;
+    return datatype?._id;
 }

@@ -25,7 +25,8 @@ function PipelineFlowchartAppNode(props: NodeProps<INodeAppData>) {
         updateNodeInternals(id);
     }, [id, updateNodeInternals]);
 
-    const numRunning = (rule?.stats?.counts?.running || 0) - (rule?.stats?.tasks?.failed || 0);
+    const numRunning =
+        (rule?.stats?.counts?.running || 0) - (rule?.stats?.tasks?.failed || 0) - (rule?.stats?.tasks?.requested || 0);
     const statsAsList: IDonutChartSegment[] = [
         {
             label: 'Complete',
@@ -44,7 +45,7 @@ function PipelineFlowchartAppNode(props: NodeProps<INodeAppData>) {
         },
         {
             label: 'Waiting',
-            value: rule?.stats?.counts?.waiting || 0,
+            value: (rule?.stats?.counts?.waiting || 0) + (rule?.stats?.tasks?.requested || 0),
             color: 'lightgray',
         },
     ];
@@ -109,7 +110,7 @@ function PipelineFlowchartAppNode(props: NodeProps<INodeAppData>) {
                 bgColor={rule.active ? 'gray.600 !important' : 'gray.400 !important'}
             >
                 <Box position="absolute">
-                    <Text fontSize="2rem" color="gray.600">
+                    <Text fontSize="1.5rem" color="gray.600">
                         INACTIVE
                     </Text>
                 </Box>

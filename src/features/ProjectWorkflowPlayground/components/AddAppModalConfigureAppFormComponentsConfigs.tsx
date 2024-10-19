@@ -20,8 +20,6 @@ function AddAppModalConfigureAppFormComponentsConfigs({
 }) {
     const { config: appConfig, configKey, value } = config;
 
-    console.log({ config });
-
     const handleUpdateBoolean = (event: ChangeEvent<HTMLInputElement>) => {
         onUpdateAppConfig(configKey, event.target.checked);
     };
@@ -100,7 +98,6 @@ function AddAppModalConfigureAppFormComponentsConfigs({
                             {appConfig.desc || ''}
                         </Text>
                         <Select onChange={handleUpdateEnum} value={value as string} size="sm" borderRadius="sm">
-                            <option value="">Select an option</option>
                             {(appConfig.options || []).map(({ desc, label, value }) => (
                                 <option key={value} value={value}>
                                     {label}

@@ -64,7 +64,7 @@ export interface IRule {
         [key: string]: any[];
     };
     handle_date?: string;
-    input_multicount?: { [key: string]: string | null };
+    input_multicount?: { [key: string]: number | null };
     input_project_override?: { [key: string]: any };
     // false unintuitively means that the input is to be used, "ignore" means to skip
     input_selection?: { [key: string]: 'ignore' | false };
@@ -96,6 +96,7 @@ export interface IRule {
         };
         tasks?: {
             failed?: number;
+            requested?: number;
         };
     };
     subject_match?: string;

@@ -3,7 +3,6 @@ import { ETaskStatus } from '@/models/Instance.model';
 import {
     Box,
     Button,
-    FormLabel,
     Heading,
     Skeleton,
     SkeletonCircle,
@@ -13,22 +12,19 @@ import {
     Stepper,
     StepSeparator,
     StepStatus,
-    Switch,
     Tag,
     TagLeftIcon,
     Text,
     Tooltip,
-    useToast,
 } from '@chakra-ui/react';
-import { AlertCircle, EditIcon, HelpCircle } from 'lucide-react';
+import { AlertCircle, CheckCircle, CircleEllipsis } from 'lucide-react';
 import { useMemo } from 'react';
 import FlowchartSideMenuRuleSummaryWaitingGroups from './FlowchartSideMenuRuleSummaryWaitingGroups';
 import { useGetRuleByRuleId } from './store/Flowchart.store.getters';
-import useDeleteRuleById from '@/hooks/useDeleteRuleById';
 
 export type IRuleLogGroupWithId = IRuleLogGroup & { groupId: string };
 
-function FlowchartSideMenuRuleSummary({
+function FlowchartSideMenuRuleDisplaySummary({
     ruleId,
     onChangeViewToApps,
     onSelectTask,
@@ -38,41 +34,7 @@ function FlowchartSideMenuRuleSummary({
     onSelectTask: (taskId: string) => void;
 }) {
     const rule = useGetRuleByRuleId(ruleId);
-    const { data, isLoading, isError, error } = useGetRuleLogByRuleId(ruleId);
-
-    console.log({ data, isLoading, isError, error });
-
-    const { mutate: deleteRule } = useDeleteRuleById();
-    const toast = useToast();
-
-    const handleDeleteRule = () => {
-        if (!ruleId) return;
-
-        deleteRule(
-            {
-                ruleId,
-                projectId: rule?.project as string,
-            },
-            {
-                onSuccess: () => {
-                    toast({
-                        title: 'Rule deleted',
-                        status: 'success',
-                        isClosable: true,
-                        position: 'top-right',
-                    });
-                },
-                onError: () => {
-                    toast({
-                        title: 'There was an error',
-                        status: 'error',
-                        isClosable: true,
-                        position: 'top-right',
-                    });
-                },
-            }
-        );
-    };
+    const { data, isLoading, isError } = useGetRuleLogByRuleId(ruleId);
 
     const { waitingGroups, archivedGroups, ambiguousGroups, processingGroups, failedGroups } = useMemo(() => {
         const waitingGroups: IRuleLogGroupWithId[] = [];
@@ -91,7 +53,11 @@ function FlowchartSideMenuRuleSummary({
                     break;
                 case 'submitted':
                 case 'processing':
-                    if (group.taskStatus === ETaskStatus.RUNNING || group.taskStatus === ETaskStatus.RUNNING_SYNC) {
+                    if (
+                        group.taskStatus === ETaskStatus.RUNNING ||
+                        group.taskStatus === ETaskStatus.RUNNING_SYNC ||
+                        group.taskStatus === ETaskStatus.REQUESTED
+                    ) {
                         processingGroups.push({ groupId: groupId, ...group });
                     } else if (group.taskStatus === ETaskStatus.FAILED) {
                         failedGroups.push({ groupId: groupId, ...group });
@@ -157,28 +123,13 @@ function FlowchartSideMenuRuleSummary({
     return (
         <Box color="black" h="100%" w="100%">
             <Box w="100%" display="flex" justifyContent="space-between" alignItems="center" mb="2">
-                <Box display="flex" alignItems="center">
-                    <Heading size="sm" mr="2">
-                        {rule.active ? 'ACTIVE' : 'INACTIVE'}
-                    </Heading>
-                    <Switch />
-                </Box>
-                <Box>
-                    <Button size="sm" colorScheme="red" mr="2" onClick={handleDeleteRule}>
-                        Delete Rule
-                    </Button>
-                    <Button size="sm" colorScheme="orange" mr="2">
-                        <EditIcon style={{ marginRight: '8px' }} size="20" />
-                        Edit Rule
-                    </Button>
-                    <Button size="sm" w="140px" onClick={() => onChangeViewToApps()}>
-                        View all jobs
-                    </Button>
-                </Box>
+                <Heading mb="2" size="sm">
+                    Rule Summary:
+                </Heading>
+                <Button size="sm" w="140px" onClick={() => onChangeViewToApps()}>
+                    View all jobs
+                </Button>
             </Box>
-            <Heading mb="2" size="sm">
-                Rule Summary:
-            </Heading>
 
             <Stepper index={4} orientation="vertical">
                 <Step key={0}>
@@ -241,11 +192,11 @@ function FlowchartSideMenuRuleSummary({
                                         _hover={{ bgColor: 'red.500' }}
                                     >
                                         <Tooltip label="There was an error processing this task">
-                                            <TagLeftIcon fontSize="20">
+                                            <TagLeftIcon fontSize="14">
                                                 <AlertCircle />
                                             </TagLeftIcon>
                                         </Tooltip>
-                                        {group.groupId || ''}
+                                        <Heading fontSize="xs">{group.groupId || ''}</Heading>
                                     </Tag>
                                 </Box>
                             ))}
@@ -259,11 +210,11 @@ function FlowchartSideMenuRuleSummary({
                                         _hover={{ bgColor: 'yellow.600' }}
                                     >
                                         <Tooltip label="There are multiple valid inputs for this subject. Click to resolve this issue">
-                                            <TagLeftIcon fontSize="20">
-                                                <HelpCircle />
+                                            <TagLeftIcon fontSize="14">
+                                                <AlertCircle />
                                             </TagLeftIcon>
                                         </Tooltip>
-                                        {group.groupId || ''}
+                                        <Heading fontSize="xs">{group.groupId || ''}</Heading>
                                     </Tag>
                                 </Box>
                             ))}
@@ -284,7 +235,7 @@ function FlowchartSideMenuRuleSummary({
                     </StepIndicator>
 
                     <Box>
-                        <Heading size="xs">PROCESSING</Heading>
+                        <Heading size="xs">READY FOR PROCESSING</Heading>
                         <Text fontSize="xs" color="muted">
                             This data is currently being processed or is ready to be processed
                         </Text>
@@ -293,13 +244,24 @@ function FlowchartSideMenuRuleSummary({
                                 <Box key={group.groupId} m="1">
                                     <Tag
                                         onClick={() => onSelectTask(group.taskId)}
-                                        bgColor="primary.400"
+                                        bgColor={group.taskStatus === ETaskStatus.REQUESTED ? '#50bfff' : 'primary.500'}
                                         color="currBgColor"
                                         size="lg"
                                         cursor="pointer"
-                                        _hover={{ bgColor: 'primary.700' }}
+                                        _hover={{ bgColor: 'primary.500' }}
                                     >
-                                        {group.groupId || ''}
+                                        <Tooltip
+                                            label={
+                                                group.taskStatus === ETaskStatus.REQUESTED
+                                                    ? 'This task is currently requested'
+                                                    : 'This task is currently running'
+                                            }
+                                        >
+                                            <TagLeftIcon fontSize="14">
+                                                <CircleEllipsis />
+                                            </TagLeftIcon>
+                                        </Tooltip>
+                                        <Heading fontSize="xs">{group.groupId || ''}</Heading>
                                     </Tag>
                                 </Box>
                             ))}
@@ -333,7 +295,12 @@ function FlowchartSideMenuRuleSummary({
                                         cursor="pointer"
                                         _hover={{ bgColor: 'green.700' }}
                                     >
-                                        {group.groupId || ''}
+                                        <Tooltip label="This ran successfully">
+                                            <TagLeftIcon fontSize="14">
+                                                <CheckCircle />
+                                            </TagLeftIcon>
+                                        </Tooltip>
+                                        <Heading fontSize="xs">{group.groupId || ''}</Heading>
                                     </Tag>
                                 </Box>
                             ))}
@@ -347,4 +314,4 @@ function FlowchartSideMenuRuleSummary({
     );
 }
 
-export default FlowchartSideMenuRuleSummary;
+export default FlowchartSideMenuRuleDisplaySummary;

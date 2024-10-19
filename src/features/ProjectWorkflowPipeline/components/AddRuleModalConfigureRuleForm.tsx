@@ -14,6 +14,34 @@ import { useParams } from 'react-router-dom';
 import { IRuleInputControl, IRuleModalConfigureState, IRuleOutputControl } from './AddRuleModal.types';
 import AddRuleModalConfigureRuleFormComponents from './AddRuleModalConfigureRuleFormComponents';
 import { useCreateGraphFromState, useFocusNode } from '@/components/Flowchart/store/Flowchart.store.actions';
+import { useQueryClient } from '@tanstack/react-query';
+
+export const addRuleValidationFunction = ({ appConfigs }: IRuleModalConfigureState) => {
+    const errors: {
+        appConfigs?: (string | undefined)[];
+    } = {
+        appConfigs: [],
+    };
+    errors.appConfigs = appConfigs.map(({ config, value }) => {
+        if (config.optional) {
+            return undefined;
+        } else {
+            if (
+                (config.type === 'boolean' ||
+                    config.type === 'number' ||
+                    config.type === 'string' ||
+                    config.type === 'enum') &&
+                (value === undefined || value === null || value === '')
+            ) {
+                return 'This is required';
+            } else {
+                return undefined;
+            }
+        }
+    });
+    if (errors.appConfigs.every((x) => x === undefined)) delete errors.appConfigs;
+    return errors;
+};
 
 function AddRuleModalConfigureRuleForm({
     selectedApp,
@@ -26,6 +54,7 @@ function AddRuleModalConfigureRuleForm({
 }) {
     const toast = useToast();
     const { projectId } = useParams<{ projectId: string }>();
+    const queryClient = useQueryClient();
     const [appConfigs, setAppConfigs] = useState<IConfigureAppConfig[]>([]);
     const [globalInputSubjectFilter, setGlobalInputSubjectFilter] = useState<string>();
     const [globalInputSessionFilter, setGlobalInputSessionFilter] = useState<string>();
@@ -42,7 +71,7 @@ function AddRuleModalConfigureRuleForm({
         }[]
     >([]);
 
-    const { mutate } = useCreatePipelineRule();
+    const { mutate, isPending } = useCreatePipelineRule();
     const addOrUpdateStoreRule = useAddOrUpdateStoreRule();
     const createGraphFromState = useCreateGraphFromState();
     const focusNode = useFocusNode();
@@ -108,7 +137,7 @@ function AddRuleModalConfigureRuleForm({
                 extra_datatype_tags: value.filterByExtraDatatypeTags,
                 input_selection: value.includeInput,
                 input_subject: value.inputSubject,
-                input_multicount: value.inputMultiCount?.toString(),
+                input_multicount: value.inputMultiCount,
                 input_project_override: value.inputProjectOverride,
                 input_session: value.inputSession,
                 input_tags: value.filterByTags,
@@ -123,32 +152,45 @@ function AddRuleModalConfigureRuleForm({
             globalInputSessionFilter
         );
 
-        mutate(rule, {
-            onSuccess: (res) => {
-                toast({
-                    title: `New rule created (${selectedApp.name})!`,
-                    status: 'success',
-                    isClosable: true,
-                    position: 'top-right',
-                });
-                addOrUpdateStoreRule({
-                    ...res.data,
-                    app: selectedApp, // we need the nested app object, but res.data.app gives us the appId so we replace it with the selected app which should be the same
-                });
-                createGraphFromState();
-                focusNode(res?.data?._id as string);
-                onClose();
+        mutate(
+            {
+                rule,
+                projectId,
             },
-            onError: (err) => {
-                console.log({ err });
-                toast({
-                    title: 'There was an error',
-                    status: 'error',
-                    isClosable: true,
-                    position: 'top-right',
-                });
-            },
-        });
+            {
+                onSuccess: (res) => {
+                    toast({
+                        title: `New rule created (${selectedApp.name})!`,
+                        status: 'success',
+                        isClosable: true,
+                        position: 'top-right',
+                    });
+
+                    const updatedRule = {
+                        ...res.data,
+                        app: selectedApp, // we need the nested app object, but res.data.app gives us the appId so we replace it with the selected app which should be the same
+                    };
+
+                    addOrUpdateStoreRule(updatedRule);
+                    const cacheRules = queryClient.getQueryData(['rules', projectId]) as IRule[];
+                    if (cacheRules) {
+                        queryClient.setQueryData(['rules', projectId], [...cacheRules, updatedRule]);
+                    }
+                    createGraphFromState();
+                    focusNode(res?.data?._id as string);
+                    onClose();
+                },
+                onError: (err) => {
+                    console.log({ err });
+                    toast({
+                        title: 'There was an error',
+                        status: 'error',
+                        isClosable: true,
+                        position: 'top-right',
+                    });
+                },
+            }
+        );
     };
 
     return (
@@ -162,6 +204,7 @@ function AddRuleModalConfigureRuleForm({
             }}
             enableReinitialize
             validateOnMount
+            validate={addRuleValidationFunction}
             onSubmit={handleSubmit}
         >
             {(props) => (
@@ -169,7 +212,7 @@ function AddRuleModalConfigureRuleForm({
                     {...props}
                     selectedApp={selectedApp}
                     onBack={onBack}
-                    isLoading={false}
+                    isLoading={isPending}
                 />
             )}
         </Formik>

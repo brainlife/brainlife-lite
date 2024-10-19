@@ -135,11 +135,11 @@ export function getTaskDataForTaskInput(taskInput: ITaskInput, taskData: ITaskDa
             (aTaskData.dtvTaskId === taskInput.task_id || aTaskData.taskId === taskInput.task_id) &&
             datatypesAreCompatible(
                 {
-                    datatypeId: taskInput.datatype as string,
+                    datatype: taskInput.datatype,
                     datatypeTags: taskInput.datatype_tags || [],
                 },
                 {
-                    datatypeId: aTaskData.datatypeId,
+                    datatype: aTaskData.datatypeId,
                     datatypeTags: aTaskData.datatypeTags || [],
                 },
                 true

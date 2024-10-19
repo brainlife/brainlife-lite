@@ -81,7 +81,19 @@ function FilteredSubjectSessionByInputDisplayTable({
             }
 
             // we dont want to show the dataset if its not relevant
-            if (!datatypesAreCompatible(input, datasetDatatypeObj, false)) {
+            if (
+                !datatypesAreCompatible(
+                    {
+                        datatype: input.datatypeId,
+                        datatypeTags: input.datatypeTags,
+                    },
+                    {
+                        datatype: datasetDatatypeId,
+                        datatypeTags: datasetDatatypeTags,
+                    },
+                    false
+                )
+            ) {
                 if (map.get(subjectSession) === undefined) {
                     map.set(subjectSession, { numIncluded: 0, subjectSessionCount: [] });
                 }
@@ -93,10 +105,13 @@ function FilteredSubjectSessionByInputDisplayTable({
             if (datatypeTagFilters.length > 0) {
                 isIncluded = datatypesAreCompatible(
                     {
-                        ...input,
+                        datatype: input.datatypeId,
                         datatypeTags: [...input.datatypeTags, ...datatypeTagFilters],
                     },
-                    datasetDatatypeObj,
+                    {
+                        datatype: datasetDatatypeObj.datatypeId,
+                        datatypeTags: datasetDatatypeObj.datatypeTags,
+                    },
                     false
                 );
             }
@@ -220,7 +235,7 @@ function FilteredSubjectSessionByInputDisplayTable({
                                         )}
                                         <Box>
                                             {candidates.subjectSessionCount.map(({ included, dataset }, index) => (
-                                                <Box key={dataset._id} display="flex" alignItems="center">
+                                                <Box key={dataset._id} display="flex" flexWrap="wrap">
                                                     <Text fontSize="12px" mr="4px">
                                                         ({index + 1})
                                                     </Text>

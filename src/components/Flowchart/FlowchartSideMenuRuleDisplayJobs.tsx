@@ -4,7 +4,7 @@ import FlowchartSideMenuAppTask from './FlowchartSideMenuAppTask';
 import { Dispatch, SetStateAction, useMemo } from 'react';
 import { useGetTasksByRuleId } from './store/Flowchart.store.getters';
 
-function FlowchartSideMenuRuleApps({
+function FlowchartSideMenuRuleDisplayJobs({
     ruleId,
     onChangeView,
     selectedTaskId,
@@ -60,4 +60,4 @@ function FlowchartSideMenuRuleApps({
     );
 }
 
-export default FlowchartSideMenuRuleApps;
+export default FlowchartSideMenuRuleDisplayJobs;

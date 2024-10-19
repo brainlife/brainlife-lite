@@ -206,6 +206,7 @@ function AddAppModalConfigureAppFormComponents({
                                 title: 'There are some errors in the form. Please go back and check that you have inputted everything correctly.',
                                 status: 'warning',
                                 position: 'top-right',
+                                isClosable: true,
                             });
                         }
                     }}

@@ -33,7 +33,7 @@ export function buildRule(
         id?: string;
         extra_datatype_tags?: string[];
         input_selection?: boolean;
-        input_multicount?: string | undefined;
+        input_multicount?: number | undefined;
         input_project_override?: string | undefined;
         input_subject?: string | undefined;
         input_session?: string | undefined;
@@ -74,7 +74,7 @@ export function initRulePropertiesFromAppInputOutputs(
         id?: string;
         extra_datatype_tags?: string[];
         input_selection?: boolean;
-        input_multicount?: string | undefined;
+        input_multicount?: number | undefined;
         input_project_override?: string | undefined;
         input_subject?: string | undefined;
         input_session?: string | undefined;
@@ -109,7 +109,7 @@ export function initRulePropertiesFromAppInputOutputs(
         if (rule.input_multicount) {
             if (input.multi) {
                 rule.input_multicount[inputId] =
-                    taskInput.input_multicount !== undefined ? taskInput.input_multicount : '1';
+                    taskInput.input_multicount !== undefined ? taskInput.input_multicount : 1;
             } else {
                 rule.input_multicount[inputId] = null;
             }

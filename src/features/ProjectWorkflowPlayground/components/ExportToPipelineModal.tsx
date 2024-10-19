@@ -95,7 +95,10 @@ function ExportToPipelineModal({
                     const app = appsToMakeRulesFor.find((app) => app._id === rule.app);
                     const appname = app?.name || 'unknown';
                     setProgressText(`Adding ${appname} to the pipeline`);
-                    await mutateAsync(rule);
+                    await mutateAsync({
+                        rule,
+                        projectId,
+                    });
                 }
                 setProgressText('All done!');
                 setIsComplete(true);

@@ -47,6 +47,7 @@ function AddRuleModalConfigureRuleFormComponentsOutputs({
                                         {value.outputTagsToAdd.map((tag) => (
                                             <DeletableDatasetTag
                                                 key={tag}
+                                                tagProps={{ mx: '5px' }}
                                                 tagCloseButtonProps={{
                                                     onClick: () => {
                                                         const newVal = value.outputTagsToAdd.filter((t) => t !== tag);

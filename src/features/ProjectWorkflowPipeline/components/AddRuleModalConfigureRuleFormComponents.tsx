@@ -13,35 +13,27 @@ import {
     StepSeparator,
     StepStatus,
     Text,
+    useToast,
 } from '@chakra-ui/react';
 import { FormikProps } from 'formik';
 import { useCallback, useState } from 'react';
-import { IRuleInputControl, IRuleOutputControl } from './AddRuleModal.types';
+import { IRuleModalConfigureState } from './AddRuleModal.types';
 import AddRuleModalConfigureRuleFormComponentsInputs from './AddRuleModalConfigureRuleFormComponentsInputs';
 import AddRuleModalConfigureRuleFormComponentsOutputs from './AddRuleModalConfigureRuleFormComponentsOutputs';
-import AddRuleModalConfigureRuleFormComponentsAppConfigs from './AddRuleModalConfigureRuleFormComponentsSettings';
+import AddRuleModalConfigureRuleFormComponentsSettings from './AddRuleModalConfigureRuleFormComponentsSettings';
 
 function AddRuleModalConfigureRuleFormComponents({
     onBack,
     handleSubmit,
     setFieldValue,
+    isValid,
     values,
     errors,
     selectedApp,
-}: FormikProps<{
-    globalInputSubjectFilter: string | undefined;
-    globalInputSessionFilter: string | undefined;
-    appConfigs: IConfigureAppConfig[];
-    ruleInputSettings: {
-        input: IApp['inputs'][0];
-        value: IRuleInputControl;
-    }[];
-    ruleOutputSettings: {
-        output: IApp['outputs'][0];
-        value: IRuleOutputControl;
-    }[];
-}> & { selectedApp: IApp; onBack: () => void; isLoading: boolean }) {
+    isLoading,
+}: FormikProps<IRuleModalConfigureState> & { selectedApp: IApp; onBack: () => void; isLoading: boolean }) {
     const [activeStep, setActiveStep] = useState(0);
+    const toast = useToast();
 
     const handleBack = () => {
         if (activeStep === 0) {
@@ -53,7 +45,16 @@ function AddRuleModalConfigureRuleFormComponents({
 
     const handleForward = () => {
         if (activeStep === 2) {
-            handleSubmit();
+            if (!isValid) {
+                toast({
+                    title: 'There are some errors in the form. Please check the App Settings page and make sure that everything was inputted correctly',
+                    status: 'warning',
+                    position: 'top-right',
+                    isClosable: true,
+                });
+            } else {
+                handleSubmit();
+            }
         } else {
             setActiveStep((prev) => prev + 1);
         }
@@ -123,7 +124,7 @@ function AddRuleModalConfigureRuleFormComponents({
             <Box flexGrow="1" mb="10" px="1">
                 {activeStep === 0 ? (
                     <Box my="4" w={{ base: '100%', md: '50%' }}>
-                        <AddRuleModalConfigureRuleFormComponentsAppConfigs
+                        <AddRuleModalConfigureRuleFormComponentsSettings
                             onUpdateAppConfig={updateAppConfig}
                             selectedApp={selectedApp}
                             appConfigs={values.appConfigs}
@@ -161,7 +162,7 @@ function AddRuleModalConfigureRuleFormComponents({
                 <Button width="180px" colorScheme="red" onClick={handleBack}>
                     {activeStep === 0 ? 'Back to Select App' : 'Back'}
                 </Button>
-                <Button width="180px" colorScheme="primary" onClick={handleForward}>
+                <Button isLoading={isLoading} width="180px" colorScheme="primary" onClick={handleForward}>
                     {activeStep === 2 ? 'Create Rule' : 'Next'}
                 </Button>
             </Box>

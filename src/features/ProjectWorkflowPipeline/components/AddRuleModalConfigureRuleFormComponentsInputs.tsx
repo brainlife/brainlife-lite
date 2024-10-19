@@ -24,8 +24,10 @@ function AddRuleModalConfigureRuleFormComponentsInputs({
     sessionFilter,
     subjectFilter,
     setFieldValue,
+    mode,
 }: {
     inputs: { value: IRuleInputControl; input: IApp['inputs'][0] }[];
+    mode?: 'FULL' | 'NARROW';
     setFieldValue: FormikHelpers<IRuleModalConfigureState>['setFieldValue'];
     sessionFilter?: string;
     subjectFilter?: string;
@@ -44,8 +46,6 @@ function AddRuleModalConfigureRuleFormComponentsInputs({
         },
         [setFieldValue]
     );
-
-    console.log({ sessionFilter, subjectFilter });
 
     return (
         <Box>
