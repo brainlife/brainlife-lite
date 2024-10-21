@@ -1,5 +1,6 @@
 import {
     IRuleInputControl,
+    IRuleModalConfigureState,
     IRuleOutputControl,
 } from '@/features/ProjectWorkflowPipeline/components/AddRuleModal.types';
 import { addRuleValidationFunction } from '@/features/ProjectWorkflowPipeline/components/AddRuleModalConfigureRuleForm';
@@ -7,21 +8,32 @@ import { IConfigureAppConfig } from '@/features/ProjectWorkflowPlayground/compon
 import { appConfigsAsList } from '@/features/ProjectWorkflowPlayground/components/AddAppModal.utils';
 import { IApp } from '@/models/App.model';
 import { IRule } from '@/models/Pipeline.model';
-import { Box, Button } from '@chakra-ui/react';
 import { Formik } from 'formik';
 import { useEffect, useState } from 'react';
 import FlowchartSideMenuRuleEditFormComponents from './FlowchartSideMenuRuleEditFormComponents';
+import { useParams } from 'react-router-dom';
+import { ITaskConfig } from '@/models/Instance.model';
+import { buildRule } from '@/features/ProjectWorkflowPlayground/components/ExportToPipelineModal.helpers';
+import useUpdateRuleById from '@/hooks/useUpdateRuleById';
+import { useToast } from '@chakra-ui/react';
+import { useAddOrUpdateStoreRule } from './store/Flowchart.store.setters';
 
 function FlowchartSideMenuRuleEditForm({
     selectedApp,
     rule,
+    onCancelEdit,
 }: {
     selectedApp: IApp;
-    rule: (IRule & { appRuleIdentifier: string }) | undefined;
+    onCancelEdit: () => void;
+    rule: (IRule & { appRuleIdentifier?: string }) | undefined;
 }) {
+    const { projectId } = useParams<{ projectId: string }>();
+    const updateStoreRule = useAddOrUpdateStoreRule();
+    const toast = useToast();
     const [appConfigs, setAppConfigs] = useState<IConfigureAppConfig[]>([]);
     const [globalInputSubjectFilter, setGlobalInputSubjectFilter] = useState<string>();
     const [globalInputSessionFilter, setGlobalInputSessionFilter] = useState<string>();
+    const { mutate, isPending } = useUpdateRuleById();
     const [ruleInputSettings, setRuleInputSettings] = useState<
         {
             value: IRuleInputControl;
@@ -85,6 +97,75 @@ function FlowchartSideMenuRuleEditForm({
         setRuleOutputSettings(outputs);
     }, []);
 
+    const handleSave = ({
+        appConfigs,
+        globalInputSessionFilter,
+        globalInputSubjectFilter,
+        ruleInputSettings,
+        ruleOutputSettings,
+    }: IRuleModalConfigureState) => {
+        if (!projectId) throw new Error('no project id!');
+        const taskConfig: ITaskConfig = {};
+        appConfigs.forEach(({ configKey, value }) => {
+            taskConfig[configKey] = value;
+        });
+
+        const currentRule = rule;
+        delete currentRule?.appRuleIdentifier;
+
+        const updatedRule: IRule = {
+            ...currentRule,
+            ...buildRule(
+                '',
+                projectId,
+                selectedApp,
+                taskConfig,
+                ruleInputSettings.map(({ input, value }) => ({
+                    id: input.id,
+                    extra_datatype_tags: value.filterByExtraDatatypeTags,
+                    input_selection: value.includeInput,
+                    input_subject: value.inputSubject,
+                    input_multicount: value.inputMultiCount,
+                    input_project_override: value.inputProjectOverride,
+                    input_session: value.inputSession,
+                    input_tags: value.filterByTags,
+                })),
+                ruleOutputSettings.map(({ output, value }) => ({
+                    id: output.id,
+                    output_tags: value.outputTagsToAdd,
+                    archive: value.includeOutput,
+                    desc: value.description,
+                })),
+                globalInputSubjectFilter,
+                globalInputSessionFilter
+            ),
+        };
+
+        mutate(
+            { rule: updatedRule, projectId },
+            {
+                onSuccess: () => {
+                    toast({
+                        title: 'Rule updated',
+                        status: 'success',
+                        isClosable: true,
+                        position: 'top-right',
+                    });
+                    updateStoreRule(updatedRule);
+                    onCancelEdit();
+                },
+                onError: () => {
+                    toast({
+                        title: 'There was an error',
+                        status: 'error',
+                        isClosable: true,
+                        position: 'top-right',
+                    });
+                },
+            }
+        );
+    };
+
     return (
         <Formik
             initialValues={{
@@ -97,10 +178,15 @@ function FlowchartSideMenuRuleEditForm({
             enableReinitialize
             validateOnMount
             validate={addRuleValidationFunction}
-            onSubmit={() => {}}
+            onSubmit={handleSave}
         >
             {(props) => (
-                <FlowchartSideMenuRuleEditFormComponents {...props} selectedApp={selectedApp} isLoading={false} />
+                <FlowchartSideMenuRuleEditFormComponents
+                    {...props}
+                    selectedApp={selectedApp}
+                    onCancelEdit={onCancelEdit}
+                    isLoading={isPending}
+                />
             )}
         </Formik>
     );

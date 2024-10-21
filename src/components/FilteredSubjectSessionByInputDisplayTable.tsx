@@ -234,11 +234,8 @@ function FilteredSubjectSessionByInputDisplayTable({
                                             </Text>
                                         )}
                                         <Box>
-                                            {candidates.subjectSessionCount.map(({ included, dataset }, index) => (
-                                                <Box key={dataset._id} display="flex" flexWrap="wrap">
-                                                    <Text fontSize="12px" mr="4px">
-                                                        ({index + 1})
-                                                    </Text>
+                                            {candidates.subjectSessionCount.map(({ included, dataset }) => (
+                                                <Box key={dataset._id} display="flex" flexWrap="wrap" mb="2">
                                                     <Datatype
                                                         skipped={!included}
                                                         name={dataset.datatype?.name || ''}
@@ -252,7 +249,6 @@ function FilteredSubjectSessionByInputDisplayTable({
                                                             variant="outline"
                                                             m="1px"
                                                             fontSize="10px"
-                                                            lineHeight="normal"
                                                             marginTop="3px"
                                                             key={tag}
                                                             px="4px"

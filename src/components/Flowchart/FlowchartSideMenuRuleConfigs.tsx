@@ -66,7 +66,7 @@ function FlowchartSideMenuRuleConfigs({
                         <AccordionPanel p="0" px="2">
                             <DisplayAppConfigs
                                 showAdvanced={false}
-                                newConfig={selectedNode?.data.config}
+                                newConfig={rule?.config}
                                 originalConfig={app?.config}
                             />
                         </AccordionPanel>
@@ -81,7 +81,7 @@ function FlowchartSideMenuRuleConfigs({
                         <AccordionPanel p="0" px="2">
                             <DisplayAppConfigs
                                 showAdvanced={true}
-                                newConfig={selectedNode.data.config}
+                                newConfig={rule?.config}
                                 originalConfig={app?.config}
                             />
                         </AccordionPanel>

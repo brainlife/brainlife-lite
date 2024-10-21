@@ -80,7 +80,7 @@ function AddRuleModalConfigureRuleFormComponentsOutputs({
                                 />
                                 <FormLabel m="0" ml="4">
                                     Use this output
-                                    <Text color="muted" fontSize="sm">
+                                    <Text color="muted" fontSize="xs">
                                         Checking this option will tell brainlife to run an app on the subject/session if
                                         it detects that the output does not exist in your project.
                                     </Text>
@@ -97,7 +97,7 @@ function AddRuleModalConfigureRuleFormComponentsOutputs({
                                         }}
                                     >
                                         <Heading fontSize="sm">Add tags</Heading>
-                                        <Text fontSize="sm" color="muted" mb="1">
+                                        <Text fontSize="xs" color="muted" mb="1">
                                             Annotate the outputted data
                                         </Text>
                                         <CreatableSelect
@@ -116,7 +116,7 @@ function AddRuleModalConfigureRuleFormComponentsOutputs({
                                     </FormControl>
                                     <FormControl my="3" w={{ base: '100%', md: '50%' }}>
                                         <Heading fontSize="sm">Add Description</Heading>
-                                        <Text fontSize="sm" color="muted" mb="1">
+                                        <Text fontSize="xs" color="muted" mb="1">
                                             Add a description to the output
                                         </Text>
                                         <Textarea

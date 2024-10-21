@@ -1,11 +1,12 @@
 import { IRuleModalConfigureState } from '@/features/ProjectWorkflowPipeline/components/AddRuleModal.types';
 import AddRuleModalConfigureRuleFormComponentsInputs from '@/features/ProjectWorkflowPipeline/components/AddRuleModalConfigureRuleFormComponentsInputs';
+import AddRuleModalConfigureRuleFormComponentsOutputs from '@/features/ProjectWorkflowPipeline/components/AddRuleModalConfigureRuleFormComponentsOutputs';
 import AddRuleModalConfigureRuleFormComponentsSettings from '@/features/ProjectWorkflowPipeline/components/AddRuleModalConfigureRuleFormComponentsSettings';
 import { IConfigureAppConfig } from '@/features/ProjectWorkflowPlayground/components/AddAppModal.types';
 import { IApp } from '@/models/App.model';
-import { Tabs, TabList, Tab, TabPanels, TabPanel, Button, Box } from '@chakra-ui/react';
+import { Box, Button, Tab, TabList, TabPanel, TabPanels, Tabs } from '@chakra-ui/react';
 import { FormikProps } from 'formik';
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 
 function FlowchartSideMenuRuleEditFormComponents({
     isLoading,
@@ -14,10 +15,23 @@ function FlowchartSideMenuRuleEditFormComponents({
     selectedApp,
     handleSubmit,
     setFieldValue,
+    onCancelEdit,
 }: FormikProps<IRuleModalConfigureState> & {
     isLoading: boolean;
     selectedApp: IApp;
+    onCancelEdit: () => void;
 }) {
+    const [hasChanges, setHasChanges] = useState(false);
+
+    const updateField = useCallback(
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any
+        (field: string, value: any) => {
+            setHasChanges(true);
+            return setFieldValue(field, value);
+        },
+        [setFieldValue]
+    );
+
     const updateAppConfig = useCallback(
         (configKey: string, value: IConfigureAppConfig['value']) => {
             const update = [...values.appConfigs];
@@ -27,9 +41,9 @@ function FlowchartSideMenuRuleEditFormComponents({
                 ...update[foundIndex],
                 value,
             };
-            setFieldValue('appConfigs', update);
+            updateField('appConfigs', update);
         },
-        [setFieldValue, values.appConfigs]
+        [updateField, values.appConfigs]
     );
 
     return (
@@ -66,11 +80,14 @@ function FlowchartSideMenuRuleEditFormComponents({
                                 inputs={values.ruleInputSettings}
                                 sessionFilter={values.globalInputSessionFilter}
                                 subjectFilter={values.globalInputSubjectFilter}
-                                setFieldValue={setFieldValue}
+                                setFieldValue={updateField}
                             />
                         </TabPanel>
                         <TabPanel py="0">
-                            <p>three!</p>
+                            <AddRuleModalConfigureRuleFormComponentsOutputs
+                                outputs={values.ruleOutputSettings}
+                                setFieldValue={updateField}
+                            />
                         </TabPanel>
                     </TabPanels>
                 </Tabs>
@@ -78,10 +95,17 @@ function FlowchartSideMenuRuleEditFormComponents({
             </Box>
             <Box display="flex" mt="3" flexDirection="column" justifyContent="flex-end">
                 <Box display="flex" justifyContent="space-between">
-                    <Button w="49%" colorScheme="red">
+                    <Button onClick={onCancelEdit} w="49%" colorScheme="red">
                         Cancel
                     </Button>
-                    <Button w="49%" colorScheme="primary">
+                    <Button
+                        w="49%"
+                        colorScheme="primary"
+                        isDisabled={!hasChanges}
+                        isLoading={isLoading}
+                        type="submit"
+                        onClick={() => handleSubmit()}
+                    >
                         Save
                     </Button>
                 </Box>

@@ -18,6 +18,8 @@ function useUpdateRuleById() {
             const indexToUpdate = rulesUpdate.findIndex((rule) => rule._id === res.data._id);
             if (indexToUpdate < 0) return;
 
+            console.log({ res });
+
             rulesUpdate[indexToUpdate] = {
                 ...rulesUpdate[indexToUpdate],
                 ...res.data,

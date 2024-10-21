@@ -18,6 +18,10 @@ function FlowchartSideMenuRule({ onClose, selectedNode }: { selectedNode: Node<I
     const rule = useGetRuleByRuleId(selectedNode.data.ruleId || '');
     const [editMode, setEditMode] = useState(false);
 
+    const onCancelEdit = () => {
+        setEditMode(false);
+    };
+
     // useTasksWebsocket(selectedTask?.instance_id);
 
     if (isLoading) {
@@ -66,10 +70,12 @@ function FlowchartSideMenuRule({ onClose, selectedNode }: { selectedNode: Node<I
             </Box>
 
             {editMode ? (
-                <FlowchartSideMenuRuleEditForm selectedApp={app as IApp} rule={rule} />
+                <FlowchartSideMenuRuleEditForm selectedApp={app as IApp} onCancelEdit={onCancelEdit} rule={rule} />
             ) : (
                 <>
-                    <FlowchartSideMenuRuleActions setEditMode={setEditMode} rule={rule} onClose={onClose} />
+                    <Box my="1">
+                        <FlowchartSideMenuRuleActions setEditMode={setEditMode} rule={rule} onClose={onClose} />
+                    </Box>
                     <FlowchartSideMenuRuleConfigs rule={rule} app={app ?? undefined} selectedNode={selectedNode} />
                     <FlowchartSideMenuRuleDisplay rule={rule} selectedNode={selectedNode} />
                 </>

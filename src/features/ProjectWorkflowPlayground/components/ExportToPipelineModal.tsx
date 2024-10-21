@@ -85,6 +85,8 @@ function ExportToPipelineModal({
                         output_tags: undefined,
                     }))
                 );
+                rule.stats = {};
+                rule.active = false;
                 rulesToBuild.push(rule);
             }
             try {

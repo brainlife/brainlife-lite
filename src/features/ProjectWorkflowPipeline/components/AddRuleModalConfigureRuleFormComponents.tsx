@@ -31,7 +31,11 @@ function AddRuleModalConfigureRuleFormComponents({
     errors,
     selectedApp,
     isLoading,
-}: FormikProps<IRuleModalConfigureState> & { selectedApp: IApp; onBack: () => void; isLoading: boolean }) {
+}: FormikProps<IRuleModalConfigureState> & {
+    selectedApp: IApp;
+    onBack: () => void;
+    isLoading: boolean;
+}) {
     const [activeStep, setActiveStep] = useState(0);
     const toast = useToast();
 

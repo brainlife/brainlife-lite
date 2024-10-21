@@ -11,6 +11,7 @@ import {
     Card,
     FormControl,
     Heading,
+    Link,
     Text,
 } from '@chakra-ui/react';
 import { useParams } from 'react-router-dom';
@@ -24,10 +25,8 @@ function AddRuleModalConfigureRuleFormComponentsInputs({
     sessionFilter,
     subjectFilter,
     setFieldValue,
-    mode,
 }: {
     inputs: { value: IRuleInputControl; input: IApp['inputs'][0] }[];
-    mode?: 'FULL' | 'NARROW';
     setFieldValue: FormikHelpers<IRuleModalConfigureState>['setFieldValue'];
     sessionFilter?: string;
     subjectFilter?: string;
@@ -53,8 +52,15 @@ function AddRuleModalConfigureRuleFormComponentsInputs({
                 Apply Filters To Select Subjects and/or Sessions
             </Heading>
             <Text color="muted" fontSize="sm" mb="2">
-                Use the inputs below to identify subjects and sessions to analyze for this rule. Brainlife will use
-                regex to select and filter subjects and sessions.
+                Use the inputs below to identify subjects and sessions to analyze for this rule. Brainlife will use{' '}
+                <Link
+                    textDecoration="underline"
+                    target="_blank"
+                    href="https://en.wikipedia.org/wiki/Regular_expression"
+                >
+                    regex
+                </Link>{' '}
+                to select and filter subjects and sessions.
             </Text>
             <Card p="0" variant="outline">
                 <Accordion allowToggle borderColor="transparent">

@@ -119,9 +119,31 @@ function AddRuleModalConfigureRuleFormComponentsInput({
                     ))}
                 </Box>
             </CardHeader>
-            <CardBody pt="0">
-                <Box display="flex" justifyContent="space-between">
-                    <Box display="flex" flexDirection="column" w="40%">
+            <CardBody pt="0" sx={{ containerType: 'inline-size' }}>
+                <Box
+                    display="flex"
+                    justifyContent="space-between"
+                    sx={{
+                        '@container (min-width: 0px)': {
+                            '&': { flexDirection: 'column' },
+                        },
+                        '@container (min-width: 900px)': {
+                            '&': { flexDirection: 'row' },
+                        },
+                    }}
+                >
+                    <Box
+                        display="flex"
+                        flexDirection="column"
+                        sx={{
+                            '@container (min-width: 0px)': {
+                                '&': { width: '100%' },
+                            },
+                            '@container (min-width: 900px)': {
+                                '&': { width: '40%' },
+                            },
+                        }}
+                    >
                         {input.optional && (
                             <FormControl my="4" display="flex" alignItems="center">
                                 <Checkbox
@@ -169,7 +191,7 @@ function AddRuleModalConfigureRuleFormComponentsInput({
                                 )}
                                 <FormControl my="2">
                                     <Heading fontSize="sm">Data tag filters</Heading>
-                                    <Text fontSize="sm" color="muted" mb="1">
+                                    <Text fontSize="xs" color="muted" mb="1">
                                         Data tags are used to describe the format and type of the data. Exclusion is
                                         also supported (<b style={{ margin: '0 1px' }}>!</b>acpc_aligned)
                                     </Text>
@@ -189,7 +211,7 @@ function AddRuleModalConfigureRuleFormComponentsInput({
 
                                 <FormControl my="2">
                                     <Heading fontSize="sm">User Annotation filters</Heading>
-                                    <Text fontSize="sm" color="muted" mb="1">
+                                    <Text fontSize="xs" color="muted" mb="1">
                                         Annotations are used to describe the data and is added by the user. Annotation
                                         exclusion is also supported (<b style={{ margin: '0 1px' }}>!</b>9/24/2024)
                                     </Text>
@@ -210,9 +232,9 @@ function AddRuleModalConfigureRuleFormComponentsInput({
                                 <Card mt="4" boxShadow="none">
                                     <Accordion borderColor="transparent" allowToggle>
                                         <AccordionItem>
-                                            <AccordionButton>
+                                            <AccordionButton p="1" pl="4">
                                                 <Box flexGrow={1}>
-                                                    <Heading size="sm" textAlign="start">
+                                                    <Heading size="xs" textAlign="start">
                                                         Advanced settings
                                                     </Heading>
                                                 </Box>
@@ -221,7 +243,7 @@ function AddRuleModalConfigureRuleFormComponentsInput({
                                             <AccordionPanel>
                                                 <FormControl my="2">
                                                     <Heading fontSize="sm">Override Subject</Heading>
-                                                    <Text fontSize="sm" color="muted" mb="1">
+                                                    <Text fontSize="xs" color="muted" mb="1">
                                                         Instead of running an app on each subject, the specified subject
                                                         will be used
                                                     </Text>
@@ -234,7 +256,7 @@ function AddRuleModalConfigureRuleFormComponentsInput({
                                                 </FormControl>
                                                 <FormControl my="2">
                                                     <Heading fontSize="sm">Override Session</Heading>
-                                                    <Text fontSize="sm" color="muted" mb="1">
+                                                    <Text fontSize="xs" color="muted" mb="1">
                                                         Instead of running an app on each session, the specified session
                                                         will be used
                                                     </Text>
@@ -252,7 +274,18 @@ function AddRuleModalConfigureRuleFormComponentsInput({
                             </Box>
                         )}
                     </Box>
-                    <Box display="flex" flexDirection="column" w="55%">
+                    <Box
+                        display="flex"
+                        flexDirection="column"
+                        sx={{
+                            '@container (min-width: 0px)': {
+                                '&': { width: '100%', minH: value.includeInput ? '250px' : '' },
+                            },
+                            '@container (min-width: 900px)': {
+                                '&': { width: '55%' },
+                            },
+                        }}
+                    >
                         {value.includeInput && projectId && (
                             <>
                                 <Text color="muted" fontSize="sm">

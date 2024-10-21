@@ -122,11 +122,6 @@ function AddRuleModalConfigureRuleForm({
             taskConfig[configKey] = value;
         });
 
-        taskConfig._inputs = ruleInputSettings.map((input) => ({
-            id: input.input.id,
-            datatype_tags: [...(input.input.datatype_tags || []), ...(input.value?.filterByExtraDatatypeTags || [])],
-        }));
-
         const rule: IRule = buildRule(
             '',
             projectId,
@@ -151,6 +146,9 @@ function AddRuleModalConfigureRuleForm({
             globalInputSubjectFilter,
             globalInputSessionFilter
         );
+
+        rule.stats = {};
+        rule.active = false;
 
         mutate(
             {

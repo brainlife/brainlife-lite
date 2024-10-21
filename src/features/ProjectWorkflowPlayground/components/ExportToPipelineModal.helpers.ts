@@ -55,10 +55,7 @@ export function buildRule(
         app: app._id,
         name: ruleName,
         branch: app.github_branch,
-        _id: undefined,
-        active: false,
         project: projectId,
-        stats: {},
         config: buildRuleConfigFromAppAndTaskConfig(app, taskConfig),
     };
     removeUndefinedOrNullProperties(rule.input_subject);
