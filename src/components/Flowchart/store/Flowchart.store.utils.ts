@@ -70,7 +70,7 @@ export function getTaskDataFromInstanceTaskObj(
             });
 
             // data archive task, run if the app is set to archive the data once the validation of the app output is complete.
-            // this is dependant on the dtvTask existing, unless the datatype does not support a validator
+            // this is dependent on the dtvTask existing, unless the datatype does not support a validator
             const dtaTask = secondaryTasks.find(({ service = '', deps_config }) => {
                 const sourceTaskId = deps_config?.[0]?.task;
                 if (!sourceTaskId) return false;
@@ -89,7 +89,7 @@ export function getTaskDataFromInstanceTaskObj(
                 id: output.id,
                 datatypeId: output.datatype,
                 // this should be (dataset.datatype_tags || output.datatype_tags) but the BE does not handle datatype tags
-                // added by the app itself (so the task inputs/outputs are not udpated with the latest datatype tags)
+                // added by the app itself (so the task inputs/outputs are not updated with the latest datatype tags)
                 datatypeTags: (output.datatype_tags || []).sort(),
                 subject: (foundDataset?.meta?.subject ||
                     primaryTask.config?._rule?.subject ||

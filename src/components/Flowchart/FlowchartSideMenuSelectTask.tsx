@@ -103,7 +103,7 @@ function FlowchartSideMenuSelectTask({
 
     const options = useMemo(() => {
         return tasks.map((task) => ({
-            label: task?.config?._rule?.subject || '', // the exact string here doesnt really matter as we override it in our custom component
+            label: task?.config?._rule?.subject || '', // the exact string here doesn't really matter as we override it in our custom component
             value: task,
         }));
     }, [tasks]);
