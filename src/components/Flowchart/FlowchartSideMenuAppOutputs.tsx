@@ -1,5 +1,5 @@
 import { ITaskOutput } from '@/models/Instance.model';
-import { Card, CardBody } from '@chakra-ui/react';
+import { Card, CardBody, Text } from '@chakra-ui/react';
 import FlowchartDatasetDisplay from './FlowchartDatasetDisplay';
 import { useGetTaskDataForTaskOutput } from '@/components/Flowchart/store/Flowchart.store.getters';
 

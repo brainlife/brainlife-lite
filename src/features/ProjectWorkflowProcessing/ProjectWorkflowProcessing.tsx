@@ -1,12 +1,13 @@
 import Breadcrumbs from '@/components/Breadcrumbs';
 import useGetProjectById from '@/hooks/useGetProjectById';
 import { Box, Heading, Tab, TabList, Tabs } from '@chakra-ui/react';
-import { useMemo } from 'react';
-import { Link, matchPath, Outlet, useLocation, useParams } from 'react-router-dom';
+import { useEffect, useMemo } from 'react';
+import { Link, matchPath, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
 
-function ProjectWorkflowPipelines() {
+function ProjectWorkflowProcessing() {
     const { projectId } = useParams<{ projectId: string }>();
     const { data, isLoading } = useGetProjectById(projectId);
+    const navigate = useNavigate();
 
     const { pathname } = useLocation();
     const currentIndex = useMemo(() => {
@@ -15,14 +16,23 @@ function ProjectWorkflowPipelines() {
         return -1;
     }, [pathname]);
 
+    useEffect(() => {
+        if (!data) return;
+        if (pathname === `/projects/${projectId}/workflow/processing`) {
+            if ((data?.pipelines?.items || []).length > 0) {
+                navigate('pipeline', { replace: true });
+            }
+        }
+    }, [data, navigate, pathname, projectId]);
+
     if (isLoading) {
         return <>...loading</>;
     }
 
     return (
-        <Box mb="12">
+        <Box>
             <Breadcrumbs
-                mb="4"
+                mb="1"
                 breadcrumbItems={[
                     { name: 'Projects', path: '/projects' },
                     { name: data?.name, path: `/projects/${projectId}` },
@@ -30,7 +40,7 @@ function ProjectWorkflowPipelines() {
                     { name: 'Processing' },
                 ]}
             />
-            <Box display="flex" justifyContent="space-between" mb="4" alignItems="start">
+            <Box display="flex" justifyContent="space-between" mb="3" alignItems="start">
                 <Heading color="primary" size="md">
                     Data Processing
                 </Heading>
@@ -57,4 +67,4 @@ function ProjectWorkflowPipelines() {
     );
 }
 
-export default ProjectWorkflowPipelines;
+export default ProjectWorkflowProcessing;

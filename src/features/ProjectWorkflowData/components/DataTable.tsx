@@ -113,16 +113,22 @@ function DataTable({
         }
 
         columns.push(
-            columnHelper.accessor('meta.subject', {
-                id: 'subject',
-                size: 15,
-                minSize: 15,
-                maxSize: 15,
-                cell: DataTableSubjectCell,
-                header: DataTableSubjectHeader,
-                enableSorting: true,
-                sortingFn: 'text',
-            }),
+            columnHelper.accessor(
+                ({ meta }) => {
+                    const sessionString = meta?.session ? ` / ${meta?.session}` : '';
+                    return `${meta?.subject || ''}${sessionString}`;
+                },
+                {
+                    id: 'subjectSession',
+                    size: 15,
+                    minSize: 15,
+                    maxSize: 15,
+                    cell: DataTableSubjectCell,
+                    header: DataTableSubjectHeader,
+                    enableSorting: true,
+                    sortingFn: 'text',
+                }
+            ),
             columnHelper.accessor('datatype.name', {
                 id: 'datatype',
                 size: 20,
@@ -216,8 +222,8 @@ function DataTable({
     });
 
     useEffect(() => {
-        table.setGrouping(['subject']);
-        table.setSorting([{ id: 'subject', desc: false }]);
+        table.setGrouping(['subjectSession']);
+        table.setSorting([{ id: 'subjectSession', desc: false }]);
 
         if (onSelectItems) table.getColumn('select')?.setFilterValue(true);
     }, [onSelectItems, table]);

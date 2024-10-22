@@ -30,13 +30,6 @@ function AppsTableHeaderFilterSelectType({
         }));
     }, [appTypes]);
 
-    const selectedValue: SingleValue<IAutocompleteBaseOption<string>> = useMemo(() => {
-        return {
-            label: value,
-            value: value,
-        };
-    }, [value]);
-
     const handleChange = (newValue: SingleValue<IAutocompleteBaseOption<string>>) => {
         onChange(newValue ? newValue.value : null);
     };
@@ -49,17 +42,18 @@ function AppsTableHeaderFilterSelectType({
         );
     }
 
+    const selectedValue = value ? { label: value, value: value } : undefined;
+
     return (
         <Box bgColor="currBgColor">
             <AutocompleteSingle
                 size="sm"
-                placeholder="select type..."
                 chakraStyles={{
                     placeholder: (provided) => ({
                         ...provided,
                         fontSize: 'xs',
                         fontWeight: 'normal',
-                        textTransform: 'none',
+                        textTransform: 'lowercase',
                     }),
                     valueContainer: (provided) => ({
                         ...provided,
@@ -87,6 +81,7 @@ function AppsTableHeaderFilterSelectType({
                 onChange={handleChange}
                 isClearable
                 isLoading={isLoading}
+                placeholder="Select type..."
                 selectedOption={selectedValue}
                 options={options}
             />

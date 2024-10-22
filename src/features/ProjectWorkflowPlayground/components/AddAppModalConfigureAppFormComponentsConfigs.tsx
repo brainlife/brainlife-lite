@@ -75,7 +75,7 @@ function AddAppModalConfigureAppFormComponentsConfigs({
                                 size="lg"
                                 mt="1"
                                 mr="4"
-                                checked={value as boolean}
+                                isChecked={value as boolean}
                                 onChange={handleUpdateBoolean}
                             />
                             <Text fontSize="xs" color="muted">
@@ -98,7 +98,6 @@ function AddAppModalConfigureAppFormComponentsConfigs({
                             {appConfig.desc || ''}
                         </Text>
                         <Select onChange={handleUpdateEnum} value={value as string} size="sm" borderRadius="sm">
-                            <option value="">Select an option</option>
                             {(appConfig.options || []).map(({ desc, label, value }) => (
                                 <option key={value} value={value}>
                                     {label}

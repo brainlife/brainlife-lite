@@ -17,12 +17,12 @@ import {
 } from '@chakra-ui/react';
 import React, { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { datatypeTagsMatch } from '@/utils/Datatype.helpers';
+import { tagsMatch } from '@/utils/Datatype.helpers';
 import { useGetFlowchartNodes } from '@/components/Flowchart/store/Flowchart.store.getters';
 
 const tableContainerProps: HTMLChakraProps<'div'> = {
     width: '100%',
-    maxHeight: 'calc(100vh - 278px)',
+    maxHeight: 'calc(100vh - 286px)',
     overflowY: 'auto',
 };
 
@@ -78,7 +78,7 @@ function AddAppModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void
                     if (!datatypeId) return true;
                     const tags = dataMap.get(datatypeId);
                     if (!tags) return true;
-                    return !datatypeTagsMatch(input.datatype_tags || [], tags || [], false);
+                    return !tagsMatch(input.datatype_tags || [], tags || [], false);
                 })
             ) {
                 invalidApps.add(app._id);
@@ -91,7 +91,7 @@ function AddAppModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void
 
                 const datatypeId = getDatatypeIdFromInput(input);
                 const tags = dataMap.get(datatypeId || '');
-                if (!tags || !datatypeId || !datatypeTagsMatch(input.datatype_tags || [], tags || [], false)) {
+                if (!tags || !datatypeId || !tagsMatch(input.datatype_tags || [], tags || [], false)) {
                     isValid = false;
                     break;
                 }

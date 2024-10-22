@@ -1,6 +1,6 @@
 import { ITaskConfig } from '@/models/Instance.model';
-import { IProjectPipelineRule } from '@/models/Pipeline.model';
-import { datatypesAreCompatible } from '@/utils/Datatype.helpers';
+import { IRule } from '@/models/Pipeline.model';
+import { datatypesAreCompatible, getDatatypeIdFromDatatype } from '@/utils/Datatype.helpers';
 import * as dagre from '@dagrejs/dagre';
 import { Edge, Node } from 'reactflow';
 import { ENodeType, IEdgeData, INodeAppData, INodeDatatypeData } from './Flowchart.types';
@@ -13,7 +13,7 @@ import {
 
 export function constructPipelineNodes(
     dagreGraph: dagre.graphlib.Graph,
-    rules: (IProjectPipelineRule & { appRuleIdentifier: string })[]
+    rules: (IRule & { appRuleIdentifier: string })[]
 ) {
     const nodes: Node<INodeDatatypeData | INodeAppData>[] = [];
     const nodesSet = new Set<string>();
@@ -26,7 +26,6 @@ export function constructPipelineNodes(
         .forEach(({ app, input_selection = {}, extra_datatype_tags = {}, archive = {} }) => {
             if (!app || typeof app === 'string') throw new Error('app is undefined');
             const { outputs, inputs } = app;
-            console.log({ app });
             outputs.forEach((output) => {
                 if (!archive[output.id || ''].do) return;
 
@@ -37,7 +36,7 @@ export function constructPipelineNodes(
                 const datatypeNode = constructPipelineDatatypeNode(
                     {
                         id: output.id,
-                        datatype: output.datatype as string,
+                        datatype: output.datatype,
                         datatype_tags: [...(output.datatype_tags || []), ...addDatatypeTags],
                         datatypeTagsPass: output.datatype_tags_pass ?? undefined,
                     },
@@ -56,7 +55,7 @@ export function constructPipelineNodes(
                 const datatypeNode = constructPipelineDatatypeNode(
                     {
                         id: input.id,
-                        datatype: input.datatype as string,
+                        datatype: input.datatype,
                         datatype_tags: extra_datatype_tags[input.id] || input.datatype_tags,
                         datatypeTagsPass: undefined,
                     },
@@ -84,7 +83,7 @@ export function constructPipelineNodes(
                     _inputs: inputs.map((input) => {
                         const extraDatatypeTags = (extra_datatype_tags[input.id || ''] ?? []) as string[];
                         return {
-                            datatype: input.datatype as string,
+                            datatype: getDatatypeIdFromDatatype(input.datatype),
                             datatype_tags: [...(input.datatype_tags || []), ...extraDatatypeTags],
                         };
                     }),
@@ -114,8 +113,8 @@ export function constructPipelineNodes(
 
                     if (
                         datatypesAreCompatible(
-                            { datatypeId: input.datatype as string, datatypeTags: ruleInputDatatypeTags },
-                            { datatypeId: typedNode.datatypeId, datatypeTags: typedNode.datatypeTags },
+                            { datatype: input.datatype, datatypeTags: ruleInputDatatypeTags },
+                            { datatype: typedNode.datatypeId, datatypeTags: typedNode.datatypeTags },
                             false
                         )
                     ) {
@@ -136,7 +135,7 @@ export function constructPipelineNodes(
             outputs.forEach((output) => {
                 const edgeNode = constructOutputEdgeNode(
                     ruleId as string,
-                    output.datatype as string,
+                    output.datatype,
                     output.datatype_tags_pass
                         ? [...extra_datatype_tags[output.datatype_tags_pass], ...(output.datatype_tags || [])]
                         : output.datatype_tags || [],

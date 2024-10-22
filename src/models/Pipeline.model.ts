@@ -5,7 +5,7 @@ import { IInstance, ITask, ITaskConfig } from './Instance.model';
 export interface IProjectPipelineGroupItem {
     type?: 'rule';
     ruleId?: string;
-    rule?: IProjectPipelineRule; // this property is only added in the client in order to expand out the rule
+    rule?: IRule; // this property is only added in the client in order to expand out the rule
     id?: string;
 }
 
@@ -54,7 +54,7 @@ export interface IProjectPipeline {
     };
 }
 
-export interface IProjectPipelineRule {
+export interface IRule {
     active?: boolean;
     app?: string | IApp;
     branch?: string;
@@ -64,13 +64,13 @@ export interface IProjectPipelineRule {
         [key: string]: any[];
     };
     handle_date?: string;
-    input_multicount?: { [key: string]: string | null };
+    input_multicount?: { [key: string]: number | null };
     input_project_override?: { [key: string]: any };
-    input_selection?: { [key: string]: string };
+    // false unintuitively means that the input is to be used, "ignore" means to skip
+    input_selection?: { [key: string]: 'ignore' | false };
     input_session?: { [key: string]: string | null };
     input_subject?: { [key: string]: string | null };
     input_tags?: { [key: string]: any[] };
-    input_dataset_tags?: { [key: string]: any[] };
     name?: string;
     archive?: {
         [key: string]: {
@@ -94,7 +94,10 @@ export interface IProjectPipelineRule {
             running?: number;
             archived?: number;
         };
-        tasks?: { [key: string]: any };
+        tasks?: {
+            failed?: number;
+            requested?: number;
+        };
     };
     subject_match?: string;
     update_date?: string;

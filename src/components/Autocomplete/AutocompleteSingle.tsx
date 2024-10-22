@@ -9,10 +9,11 @@ import {
     SingleValue,
 } from 'chakra-react-select';
 import { IAutocompleteBaseOption } from './Autocomplete.types';
+import React from 'react';
 
 export interface IAutocompleteSingle<T> {
     options: IAutocompleteBaseOption<T>[];
-    selectedOption: IAutocompleteBaseOption<T>;
+    selectedOption: IAutocompleteBaseOption<T> | null;
     onChange: (
         newValue: SingleValue<IAutocompleteBaseOption<T>>,
         actionMeta: ActionMeta<IAutocompleteBaseOption<T>>
@@ -27,12 +28,13 @@ export interface IAutocompleteSingle<T> {
               formatOptionLabelMeta: FormatOptionLabelMeta<IAutocompleteBaseOption<T>>
           ) => React.ReactNode)
         | undefined;
-    placeholder?: string;
+    placeholder?: React.ReactNode;
     chakraStyles?: ChakraStylesConfig<IAutocompleteBaseOption<T>, false, GroupBase<IAutocompleteBaseOption<T>>>;
     size?: 'sm' | 'md' | 'lg';
     components?: Partial<
         SelectComponentsConfig<IAutocompleteBaseOption<T>, false, GroupBase<IAutocompleteBaseOption<T>>>
     >;
+    noOptionsMessage?: string;
     filterOption?:
         | ((
               option: {
@@ -50,7 +52,7 @@ function AutocompleteSingle<T>({
     onChange,
     selectedOption,
     options,
-    placeholder = 'select',
+    placeholder,
     formatLabel,
     isLoading,
     isDisabled,
@@ -60,6 +62,7 @@ function AutocompleteSingle<T>({
     chakraStyles,
     components,
     filterOption,
+    noOptionsMessage = 'No options',
 }: IAutocompleteSingle<T>) {
     return (
         <Box>
@@ -83,6 +86,7 @@ function AutocompleteSingle<T>({
                     isLoading={isLoading}
                     isDisabled={isDisabled}
                     formatOptionLabel={formatLabel}
+                    noOptionsMessage={() => <>{noOptionsMessage}</>}
                 />
             </FormControl>
         </Box>

@@ -1,23 +1,31 @@
 import { Input, InputProps } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
 
+/**
+ * NOTE: The onDebouncedChange callback handler must be wrapped in a useCallback in order to avoid infinite rerenders
+ */
 function InputDebounced({
     onDebouncedChange,
+    value,
     ...inputProps
 }: InputProps & { onDebouncedChange: (val: string) => void }) {
-    const [value, setValue] = useState('');
+    const [debouncedValue, setDebouncedValue] = useState(value);
+    const [lastEmittedValue, setLastEmittedValue] = useState(value);
 
     useEffect(() => {
         const timeout = setTimeout(() => {
-            onDebouncedChange(value);
+            if (debouncedValue === lastEmittedValue) return;
+
+            onDebouncedChange(debouncedValue?.toString() || '');
+            setLastEmittedValue(debouncedValue?.toString() || '');
         }, 500);
 
         return () => {
             clearTimeout(timeout);
         };
-    }, [onDebouncedChange, value]);
+    }, [onDebouncedChange, debouncedValue, lastEmittedValue]);
 
-    return <Input {...inputProps} value={value} onChange={(e) => setValue(e.target.value)} />;
+    return <Input {...inputProps} value={debouncedValue} onChange={(e) => setDebouncedValue(e.target.value)} />;
 }
 
 export default InputDebounced;

@@ -215,6 +215,7 @@ function AppsTable({
             if (!disabledIds || !row.original._id) return true;
             return !disabledIds.has(row.original._id);
         },
+        enableMultiRowSelection: false,
         meta: {
             disabledDatasetIds: disabledIds,
         },
@@ -266,6 +267,7 @@ function AppsTable({
             rowsPerPage={table.getState().pagination.pageSize}
             pageIndex={table.getState().pagination.pageIndex}
             totalPages={table.getPageCount()}
+            hasDisabledItems={!!disabledIds}
             onToggleShowDisabledColumns={handleToggleShowDisabledColumns}
             numTotalItems={numTotalItems}
             onPaginate={(index) => {

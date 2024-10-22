@@ -1,20 +1,22 @@
+import Flowchart from '@/components/Flowchart/Flowchart';
+import { useClearStore, useCreateGraphFromState } from '@/components/Flowchart/store/Flowchart.store.actions';
+import {
+    useSetDatatypes,
+    useSetInstancesTasksObj,
+    useSetProjectDatasets,
+    useSetRules,
+} from '@/components/Flowchart/store/Flowchart.store.setters';
 import useGetAllDatatypes from '@/hooks/useGetAllDatatypes';
 import useGetDatasetForProject from '@/hooks/useGetDatasetForProject';
 import useGetProjectById from '@/hooks/useGetProjectById';
 import useGetRulesForProject from '@/hooks/useGetRulesForProject';
-import { Box, Skeleton, Text } from '@chakra-ui/react';
-import { useEffect } from 'react';
+import { Box, Button, Skeleton, Text } from '@chakra-ui/react';
+import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { ReactFlowProvider } from 'reactflow';
 import useGetInstancesAndTasksFromGroupId from './hooks/useGetInstancesAndTasksFromGroupId';
-import Flowchart from '@/components/Flowchart/Flowchart';
-import { useCreateGraphFromState, useClearStore } from '@/components/Flowchart/store/Flowchart.store.actions';
-import {
-    useSetInstancesTasksObj,
-    useSetRules,
-    useSetDatatypes,
-    useSetProjectDatasets,
-} from '@/components/Flowchart/store/Flowchart.store.setters';
+import { PlusCircle, Search } from 'lucide-react';
+import AddRuleModal from './components/AddRuleModal';
 
 function ProjectWorkflowPipeline() {
     const { projectId } = useParams<{ projectId: string }>();
@@ -26,6 +28,8 @@ function ProjectWorkflowPipeline() {
         isError,
     } = useGetInstancesAndTasksFromGroupId(project?.group_id, 'pipeline');
     const { data: datatypes, isLoading: getDatatypesIsLoading } = useGetAllDatatypes();
+
+    const [addRuleModalIsOpen, setAddRuleModalIsOpen] = useState(false);
 
     const setTaskInstanceObjs = useSetInstancesTasksObj();
     const createGraphFromState = useCreateGraphFromState();
@@ -71,14 +75,36 @@ function ProjectWorkflowPipeline() {
 
     return (
         <ReactFlowProvider>
-            <Box
-                height="calc(100vh - 209px)"
-                border="1px solid"
-                borderColor="gray.300"
-                borderTopLeftRadius="0px"
-                borderTopRightRadius="0px"
-            >
-                <Flowchart />
+            <Box display="flex" flexDirection="row">
+                <Box
+                    height="calc(100vh - 180px)"
+                    width="100%"
+                    border="1px solid"
+                    borderColor="gray.300"
+                    borderTopLeftRadius="0px"
+                    borderTopRightRadius="0px"
+                >
+                    <Flowchart mode="pipeline">
+                        <AddRuleModal isOpen={addRuleModalIsOpen} onClose={() => setAddRuleModalIsOpen(false)} />
+                        <Button
+                            zIndex={5}
+                            top="2"
+                            size="sm"
+                            colorScheme="primary"
+                            right="2"
+                            w="120px"
+                            onClick={() => setAddRuleModalIsOpen(true)}
+                            position="absolute"
+                        >
+                            <PlusCircle style={{ marginRight: '4px' }} />
+                            Add Rule
+                        </Button>
+                        <Button isDisabled zIndex={5} right="2" size="sm" top="12" w="120px" position="absolute">
+                            <Search style={{ marginRight: '4px' }} />
+                            Find Rule
+                        </Button>
+                    </Flowchart>
+                </Box>
             </Box>
         </ReactFlowProvider>
     );

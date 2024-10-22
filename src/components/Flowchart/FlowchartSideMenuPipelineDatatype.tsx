@@ -1,15 +1,15 @@
 import Datatype from '@/components/Datatype';
 import { INodeDatatypeData } from '@/components/Flowchart/Flowchart.types';
+import {
+    useGetStoreCompatibleDatasets,
+    useGetStoreDatatype,
+    useGetTaskDataByDataType,
+} from '@/components/Flowchart/store/Flowchart.store.getters';
 import { CloseIcon } from '@chakra-ui/icons';
-import { IconButton, Input, Card, CardBody, Box, Text } from '@chakra-ui/react';
+import { Box, Card, CardBody, IconButton, Text } from '@chakra-ui/react';
 import { useMemo } from 'react';
 import { Node } from 'reactflow';
 import FlowchartDatasetDisplay from './FlowchartDatasetDisplay';
-import {
-    useGetStoreDatatype,
-    useGetTaskDataByDataType,
-    useGetStoreCompatibleDatasets,
-} from '@/components/Flowchart/store/Flowchart.store.getters';
 
 function FlowchartSideMenuPipelineDatatype({
     selectedNode,
@@ -73,7 +73,7 @@ function FlowchartSideMenuPipelineDatatype({
                 </IconButton>
             </Box>
             <Box bgColor="white" color="black" borderRadius="sm" p="4" flexGrow="1" mt="2">
-                <Input placeholder="search subjects..." />
+                {/* <Input mb="2" placeholder="search subjects..." /> */}
                 {taskData.length === 0 && datasets.length === 0 && (
                     <Text color="warning" size="sm">
                         No data

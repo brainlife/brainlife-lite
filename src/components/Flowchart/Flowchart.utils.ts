@@ -12,8 +12,9 @@ import {
     INodeData,
     INodeDatatypeData,
 } from './Flowchart.types';
-import { createDatatypeIdentifier } from '@/utils/Datatype.helpers';
+import { createDatatypeIdentifier, getDatatypeIdFromDatatype } from '@/utils/Datatype.helpers';
 import { createAppRuleIdentifier } from './FlowchartPlayground.utils';
+import { IDataType } from '@/models/App.model';
 
 export const getWidth = (type: ENodeType) => {
     switch (type) {
@@ -36,10 +37,15 @@ export const getHeight = (type: ENodeType) => {
 };
 
 export function constructDatatypeNode(
-    output: { datatype?: string; datatype_tags?: string[]; id?: string; datatypeTagsPass: string | undefined },
+    output: {
+        datatype?: string | IDataType;
+        datatype_tags?: string[];
+        id?: string;
+        datatypeTagsPass: string | undefined;
+    },
     nodeIdsSet: Set<string>
 ) {
-    const datatypeId = output.datatype;
+    const datatypeId = getDatatypeIdFromDatatype(output.datatype);
     if (!datatypeId || typeof datatypeId !== 'string' || !output.id) return;
     // we want to use a datatype id that is unique based on the datatype and datatype tags
     const generatedDatatypeId = createDatatypeIdentifier(datatypeId, output.datatype_tags || []);
@@ -62,10 +68,15 @@ export function constructDatatypeNode(
 }
 
 export function constructPipelineDatatypeNode(
-    output: { datatype?: string; datatype_tags?: string[]; id?: string; datatypeTagsPass: string | undefined },
+    output: {
+        datatype?: string | IDataType;
+        datatype_tags?: string[];
+        id?: string;
+        datatypeTagsPass: string | undefined;
+    },
     nodeIdsSet: Set<string>
 ) {
-    const datatypeId = output.datatype;
+    const datatypeId = getDatatypeIdFromDatatype(output.datatype);
     if (!datatypeId || typeof datatypeId !== 'string' || !output.id) return;
     // we want to use a datatype id that is unique based on the datatype and datatype tags
     const generatedDatatypeId = createDatatypeIdentifier(datatypeId, output.datatype_tags || []);
@@ -175,11 +186,14 @@ export function constructInputEdgeNode(
 
 export function constructOutputEdgeNode(
     appId: string,
-    datatypeId: string,
+    datatype: string | IDataType | undefined,
     datatypeTags: string[],
     edgesIdSet: Set<string>
 ) {
-    const dataNodeId = createDatatypeIdentifier(datatypeId as string, datatypeTags || []);
+    const datatypeId = getDatatypeIdFromDatatype(datatype);
+    if (!datatypeId) return undefined;
+
+    const dataNodeId = createDatatypeIdentifier(datatypeId, datatypeTags || []);
     const edgeId = `${appId}->${dataNodeId}`;
     if (edgesIdSet.has(edgeId)) return undefined;
     const edge: Edge<IEdgeData> = {

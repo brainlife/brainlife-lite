@@ -49,16 +49,16 @@ export const useGetTaskDataByDataType = (datatypeId: string, datatypeTags: strin
         if (datatypeTagsPass) {
             return taskData.filter((t) =>
                 datatypesAreCompatible(
-                    { datatypeId: datatypeId, datatypeTags: datatypeTags },
-                    { datatypeId: t.datatype?._id, datatypeTags: t.datatypeTags },
+                    { datatype: datatypeId, datatypeTags: datatypeTags },
+                    { datatype: t.datatype?._id, datatypeTags: t.datatypeTags },
                     false
                 )
             );
         } else {
             return taskData.filter((t) =>
                 datatypesAreCompatible(
-                    { datatypeId: datatypeId, datatypeTags: datatypeTags },
-                    { datatypeId: t.datatype?._id, datatypeTags: t.datatypeTags },
+                    { datatype: datatypeId, datatypeTags: datatypeTags },
+                    { datatype: t.datatype?._id, datatypeTags: t.datatypeTags },
                     true
                 )
             );
@@ -71,8 +71,8 @@ export const useGetStoreCompatibleDatasets = (datatypeId: string, datatypeTags: 
     return useMemo(() => {
         return datasets.filter((d) =>
             datatypesAreCompatible(
-                { datatypeId: datatypeId, datatypeTags: datatypeTags },
-                { datatypeId: d.datatype?._id, datatypeTags: d.datatype_tags },
+                { datatype: datatypeId, datatypeTags: datatypeTags },
+                { datatype: d.datatype?._id, datatypeTags: d.datatype_tags },
                 false
             )
         );
@@ -86,10 +86,11 @@ export const useGetProjectDatasetByDatasetId = (datasetId: string | undefined) =
         return datasets.find((d) => d._id === datasetId);
     }, [datasetId, datasets]);
 };
-export const useGetRuleByRuleId = (ruleId: string) =>
-    useFlowchartStore((state) => {
+export const useGetRuleByRuleId = (ruleId: string | undefined) => {
+    return useFlowchartStore((state) => {
         return state.rules.find((rule) => rule._id === ruleId);
     });
+};
 
 export const useGetTasksByRuleId = (ruleId: string | undefined) => {
     const instanceTasksObj = useFlowchartStore((state) => state.instancesTasksObj);

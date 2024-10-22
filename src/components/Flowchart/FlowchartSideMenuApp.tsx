@@ -1,6 +1,6 @@
 import ExpandableText from '@/components/ExpandableText';
 import { INodeAppData } from '@/components/Flowchart/Flowchart.types';
-import DisplayTaskFiles from '@/components/TaskFiles/DisplayTaskFiles';
+import { useGetPrimaryTasksForAppIdentifier } from '@/components/Flowchart/store/Flowchart.store.getters';
 import useGetAppById from '@/hooks/useGetAppById';
 import { CloseIcon } from '@chakra-ui/icons';
 import {
@@ -14,30 +14,21 @@ import {
     Card,
     Divider,
     Heading,
-    Icon,
     IconButton,
     Skeleton,
-    Tab,
-    TabList,
-    Tabs,
     Text,
 } from '@chakra-ui/react';
-import { File } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Node } from 'reactflow';
-import TaskStatus from '../TaskStatus';
 import useTasksWebsocket from '../../features/ProjectWorkflowPlayground/hooks/useTasksWebsocket';
 import DisplayAppConfigs from '../DisplayAppConfigs';
 import DisplayAppInputsOutputs from '../DisplayAppInputsOutputs';
 import './FlowchartSideMenuApp.styles.css';
-import FlowchartSideMenuAppInputs from './FlowchartSideMenuAppInput';
-import FlowchartSideMenuAppOutputs from './FlowchartSideMenuAppOutputs';
+import FlowchartSideMenuAppTask from './FlowchartSideMenuAppTask';
 import FlowchartSideMenuSelectTask from './FlowchartSideMenuSelectTask';
-import { useGetPrimaryTasksForAppIdentifier } from '@/components/Flowchart/store/Flowchart.store.getters';
 
 function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<INodeAppData>; onClose: () => void }) {
     const { data: app, isLoading, isError } = useGetAppById(selectedNode.data.appId);
-    const [tabIndex, setTabIndex] = useState(0);
     const tasks = useGetPrimaryTasksForAppIdentifier(selectedNode.data.appRuleIdentifier);
 
     const [selectedTaskIndex, setSelectedTaskIndex] = useState(0);
@@ -156,80 +147,7 @@ function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<IN
 
                         <Divider my="4" />
 
-                        <Box mb="2">
-                            <TaskStatus
-                                size="md"
-                                showDetails={true}
-                                boxProps={{ padding: '0.5rem' }}
-                                textProps={{ wordBreak: 'break-all', whiteSpace: 'wrap' }}
-                                task={selectedTask}
-                                showActions
-                            />
-                        </Box>
-
-                        <Card variant="outline" my="0" mb="2" borderTop="0px" borderBottom="0px">
-                            <Box display="block">
-                                <Accordion allowMultiple>
-                                    <AccordionItem>
-                                        <h2>
-                                            <AccordionButton py="1">
-                                                <Icon mr="2">
-                                                    <File />
-                                                </Icon>
-                                                <Box display="flex" flexDirection="column" alignItems="flex-start">
-                                                    <Heading
-                                                        fontWeight="bold"
-                                                        fontSize="0.8rem"
-                                                        textTransform="uppercase"
-                                                    >
-                                                        Files / Logs
-                                                    </Heading>
-                                                    <Text fontSize="xs" textAlign="left">
-                                                        view or download the output files generated
-                                                    </Text>
-                                                </Box>
-                                                <AccordionIcon marginLeft="auto" />
-                                            </AccordionButton>
-                                        </h2>
-                                        <AccordionPanel p="0" px="2">
-                                            <DisplayTaskFiles taskId={selectedTask?._id} />
-                                        </AccordionPanel>
-                                    </AccordionItem>
-                                </Accordion>
-                            </Box>
-                        </Card>
-                        <Tabs
-                            index={tabIndex}
-                            onChange={setTabIndex}
-                            colorScheme="primary"
-                            variant="solid-rounded"
-                            isFitted
-                            size="sm"
-                            my="4"
-                        >
-                            <TabList color="primary" mb="2">
-                                <Tab _hover={{ backgroundColor: 'primary.100' }}>Inputs</Tab>
-                                <Tab _hover={{ backgroundColor: 'primary.100' }}>Outputs</Tab>
-                            </TabList>
-                        </Tabs>
-
-                        {tabIndex === 0 ? (
-                            <Box>
-                                {(selectedTask.config?._inputs || []).map((input) => (
-                                    <FlowchartSideMenuAppInputs key={input.id} taskInput={input} />
-                                ))}
-                            </Box>
-                        ) : (
-                            <Box>
-                                {(selectedTask.config?._outputs || []).map((output, index) => (
-                                    <FlowchartSideMenuAppOutputs
-                                        key={index}
-                                        taskId={selectedTask?._id as string}
-                                        taskOutput={output}
-                                    />
-                                ))}
-                            </Box>
-                        )}
+                        <FlowchartSideMenuAppTask {...selectedTask} />
                     </>
                 )}
             </Box>

@@ -4,7 +4,7 @@ import { Card, CardBody } from '@chakra-ui/react';
 import FlowchartDatasetDisplay from './FlowchartDatasetDisplay';
 import { useGetTaskDataForTaskInput } from '@/components/Flowchart/store/Flowchart.store.getters';
 
-function FlowchartSideMenuAppInput({ taskInput }: { taskInput: ITaskInput }) {
+function FlowchartSideMenuAppInputs({ taskInput }: { taskInput: ITaskInput }) {
     const taskDataForTaskInput = useGetTaskDataForTaskInput(taskInput);
     const subject = taskInput?.meta?.subject as string | undefined;
     const session = taskInput?.meta?.session as string | undefined;
@@ -44,4 +44,4 @@ function FlowchartSideMenuAppInput({ taskInput }: { taskInput: ITaskInput }) {
     );
 }
 
-export default FlowchartSideMenuAppInput;
+export default FlowchartSideMenuAppInputs;

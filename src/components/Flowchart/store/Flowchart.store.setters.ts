@@ -8,3 +8,4 @@ export const useSetFlowchartNodes = () => useFlowchartStore((state) => state.set
 export const useSetFlowchartEdges = () => useFlowchartStore((state) => state.setFlowchartEdges);
 export const useSetInstancesTasksObj = () => useFlowchartStore((state) => state.setInstancesTasksObj);
 export const useSetProjectDatasets = () => useFlowchartStore((state) => state.setProjectDatasets);
+export const useAddOrUpdateStoreRule = () => useFlowchartStore((state) => state.addOrUpdateStoreRule);

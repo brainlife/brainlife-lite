@@ -67,18 +67,21 @@ function useUpdatePipelineGroupById() {
     return useMutation<
         AxiosResponse<{ status: string }>,
         AxiosError,
-        { projectId: string; playground: IProjectPipelinePlayground; pipeline: IProjectPipeline },
+        { projectId: string; playground: IProjectPipelinePlayground | undefined; pipeline: IProjectPipeline },
         [string]
     >({
         mutationFn: async ({ projectId, playground, pipeline }) => {
             try {
-                const updatedPipeline = updatePlaygroundHelper(pipeline, playground);
-                removeUnwantedFields(updatedPipeline);
+                let updatedPipeline = pipeline;
+                if (playground) {
+                    updatedPipeline = updatePlaygroundHelper(pipeline, playground);
+                    await mutateAsync({
+                        _id: playground.instanceId,
+                        desc: `${playground.name} - (Playground ID: ${playground._id})`,
+                    });
+                }
 
-                await mutateAsync({
-                    _id: playground.instanceId,
-                    desc: `${playground.name} - (Playground ID: ${playground._id})`,
-                });
+                removeUnwantedFields(updatedPipeline);
 
                 // const abc = { ...updatedPipeline };
                 // abc.items = [

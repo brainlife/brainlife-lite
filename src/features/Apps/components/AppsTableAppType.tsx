@@ -10,16 +10,12 @@ export function AppsTableAppTypeCell({ getValue, row, column }: CellContext<IBra
         return '';
     } else if (!column.getIsGrouped()) {
         return (
-            <Text color={column.getIsSorted() ? 'primary' : 'undefined'} fontWeight="bold" whiteSpace="wrap">
+            <Text fontWeight="bold" whiteSpace="wrap">
                 {value}
             </Text>
         );
     } else {
-        return (
-            <Text color={column.getIsSorted() ? 'primary' : 'undefined'} fontWeight="bold">
-                {value}
-            </Text>
-        );
+        return <Text fontWeight="bold">{value}</Text>;
     }
 }
 
@@ -32,7 +28,6 @@ export function AppsTableAppTypeHeader({ column, table }: HeaderContext<IBrainli
                 <Box mr="2">
                     {table.getIsAllRowsExpanded() ? (
                         <IconButton
-                            colorScheme="secondary"
                             onClick={table.getToggleAllRowsExpandedHandler()}
                             size="xs"
                             aria-label="collapse"
@@ -41,7 +36,6 @@ export function AppsTableAppTypeHeader({ column, table }: HeaderContext<IBrainli
                         />
                     ) : (
                         <IconButton
-                            colorScheme="secondary"
                             onClick={table.getToggleAllRowsExpandedHandler()}
                             size="xs"
                             aria-label="expand"

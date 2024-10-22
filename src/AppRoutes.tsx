@@ -16,12 +16,12 @@ import ProjectsPage from '@features/Projects/ProjectsPage';
 import ProjectWorkflow from '@features/ProjectWorkflow/ProjectWorkflow';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import CreateProjectPage from '@/CreateProject/CreateProjectPage';
-import ProjectWorkflowPipelines from '@features/ProjectWorkflowPipelines/ProjectWorkflowPipelines';
+import ProjectWorkflowProcessing from '@/features/ProjectWorkflowProcessing/ProjectWorkflowProcessing';
 import AppsPage from './features/Apps/AppsPage';
 import DatasetsPage from './features/Datasets/DatasetsPage';
 import DataSubjects from './features/ProjectWorkflowData/components/DataSubjects';
 import DataObjects from './features/ProjectWorkflowData/components/DataObjects';
-import ProjectWorkflowPlaygroundList from './features/ProjectWorkflowPipelines/components/ProjectWorkflowPlaygroundList';
+import ProjectWorkflowPlaygroundList from './features/ProjectWorkflowProcessing/components/ProjectWorkflowPlaygroundList';
 import ProjectWorkflowPlayground from './features/ProjectWorkflowPlayground/ProjectWorkflowPlayground';
 import ProjectWorkflowPipeline from './features/ProjectWorkflowPipeline/ProjectWorkflowPipeline';
 
@@ -61,7 +61,7 @@ function AppRoutes() {
                     <Route
                         key="workflow-processing"
                         path="workflow/processing"
-                        element={<ProjectWorkflowPipelines />}
+                        element={<ProjectWorkflowProcessing />}
                         children={[
                             <Route
                                 key="workflow-processing-playground"

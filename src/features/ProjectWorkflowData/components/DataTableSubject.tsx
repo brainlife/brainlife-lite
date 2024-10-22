@@ -50,13 +50,13 @@ export function DataTableSubjectHeader({ table, column }: HeaderContext<IDataset
                         if (column.getIsSorted()) {
                             table.resetSorting();
                         } else {
-                            table.setSorting([{ id: 'subject', desc: false }]);
+                            table.setSorting([{ id: 'subjectSession', desc: false }]);
                         }
                     }}
                     color={isSorted ? 'primary' : 'inherit'}
                     size="sm"
                 >
-                    Subject
+                    Subject/Session
                 </Heading>
             </Tooltip>
             {column.getIsSorted() && (
@@ -65,7 +65,7 @@ export function DataTableSubjectHeader({ table, column }: HeaderContext<IDataset
                         <IconButton
                             size="xs"
                             onClick={() => {
-                                table.setSorting([{ id: 'subject', desc: true }]);
+                                table.setSorting([{ id: 'subjectSession', desc: true }]);
                             }}
                             aria-label="sort-asc"
                             variant="ghost"
@@ -75,7 +75,7 @@ export function DataTableSubjectHeader({ table, column }: HeaderContext<IDataset
                         <IconButton
                             size="xs"
                             onClick={() => {
-                                table.setSorting([{ id: 'subject', desc: false }]);
+                                table.setSorting([{ id: 'subjectSession', desc: false }]);
                             }}
                             aria-label="sort-desc"
                             variant="ghost"

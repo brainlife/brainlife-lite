@@ -41,7 +41,7 @@ function AddAppModalConfigureAppFormComponents({
     const updateInputConfiguration = useCallback(
         (inputId: string, selectedTaskData: ITaskData[]) => {
             const update = [...values.inputsConfig];
-            const foundIndex = update.findIndex(({ input }) => input._id === inputId);
+            const foundIndex = update.findIndex(({ input }) => input.id === inputId);
             if (foundIndex < 0) return;
 
             update[foundIndex] = {
@@ -78,8 +78,8 @@ function AddAppModalConfigureAppFormComponents({
     return (
         <form onSubmit={handleSubmit}>
             <Stack divider={<StackDivider />} spacing="4" mt="4" mb="10" mx="1" flexGrow={1}>
-                <Box>
-                    <Heading color="primary" size="sm" textTransform="uppercase">
+                <Box w={{ base: '100%', md: '50%' }}>
+                    <Heading color="primary" size="md" textTransform="uppercase">
                         Select Inputs
                     </Heading>
                     <Box>
@@ -102,8 +102,8 @@ function AddAppModalConfigureAppFormComponents({
                         })}
                     </Box>
                 </Box>
-                <Box>
-                    <Heading size="sm" textTransform="uppercase" mb="2" color="primary">
+                <Box w={{ base: '100%', md: '50%' }}>
+                    <Heading size="md" textTransform="uppercase" mb="2" color="primary">
                         App Settings
                     </Heading>
                     <Box mb="4">
@@ -165,8 +165,8 @@ function AddAppModalConfigureAppFormComponents({
                         </Accordion>
                     </Card>
                 </Box>
-                <Box>
-                    <Heading size="sm" textTransform="uppercase" mb="2" color="primary">
+                <Box w={{ base: '100%', md: '50%' }}>
+                    <Heading size="md" textTransform="uppercase" mb="2" color="primary">
                         Output Settings
                     </Heading>
                     {selectedApp.outputs.length > 0 ? (
@@ -188,8 +188,7 @@ function AddAppModalConfigureAppFormComponents({
                 alignItems="flex-end"
                 display="flex"
                 my="0"
-                pb="4"
-                pt="4"
+                py="4"
                 position="sticky"
                 bottom="0"
                 bgColor="currBgColor"
@@ -207,6 +206,7 @@ function AddAppModalConfigureAppFormComponents({
                                 title: 'There are some errors in the form. Please go back and check that you have inputted everything correctly.',
                                 status: 'warning',
                                 position: 'top-right',
+                                isClosable: true,
                             });
                         }
                     }}

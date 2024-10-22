@@ -2,7 +2,7 @@ import useCreatePlayground from '@/hooks/useCreatePlayground';
 import useGetProjectById from '@/hooks/useGetProjectById';
 import { AddIcon } from '@chakra-ui/icons';
 import { Box, Button, Skeleton, Text, useToast } from '@chakra-ui/react';
-import ProjectWorkflowPlaygroundListItem from '@features/ProjectWorkflowPipelines/components/ProjectWorkflowAutomationsListItem';
+import ProjectWorkflowPlaygroundListItem from '@/features/ProjectWorkflowProcessing/components/ProjectWorkflowAutomationsListItem';
 import { IProjectPipeline } from '@models/Pipeline.model';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';

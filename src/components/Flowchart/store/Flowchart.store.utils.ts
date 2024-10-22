@@ -5,7 +5,7 @@ import { ITaskData } from '@/features/ProjectWorkflowPlayground/ProjectWorkflow.
 import { IApp, IDataType } from '@/models/App.model';
 import { IDataset } from '@/models/Dataset.model';
 import { EBrainlifeServiceName, ETaskStatus, ITask, ITaskInput, ITaskOutput } from '@/models/Instance.model';
-import { datatypesAreCompatible, datatypeTagsMatch } from '@/utils/Datatype.helpers';
+import { datatypesAreCompatible, tagsMatch } from '@/utils/Datatype.helpers';
 import { isSecondaryTask } from '@/utils/Task.helpers';
 import { v4 as uuid } from 'uuid';
 
@@ -70,7 +70,7 @@ export function getTaskDataFromInstanceTaskObj(
             });
 
             // data archive task, run if the app is set to archive the data once the validation of the app output is complete.
-            // this is dependant on the dtvTask existing, unless the datatype does not support a validator
+            // this is dependent on the dtvTask existing, unless the datatype does not support a validator
             const dtaTask = secondaryTasks.find(({ service = '', deps_config }) => {
                 const sourceTaskId = deps_config?.[0]?.task;
                 if (!sourceTaskId) return false;
@@ -89,7 +89,7 @@ export function getTaskDataFromInstanceTaskObj(
                 id: output.id,
                 datatypeId: output.datatype,
                 // this should be (dataset.datatype_tags || output.datatype_tags) but the BE does not handle datatype tags
-                // added by the app itself (so the task inputs/outputs are not udpated with the latest datatype tags)
+                // added by the app itself (so the task inputs/outputs are not updated with the latest datatype tags)
                 datatypeTags: (output.datatype_tags || []).sort(),
                 subject: (foundDataset?.meta?.subject ||
                     primaryTask.config?._rule?.subject ||
@@ -115,7 +115,7 @@ export function getCompatibleTaskDataForAppInput(appInput: IApp['inputs'][0], ta
     return taskData.filter(({ datatypeId, datatypeTags }) => {
         return (
             (appInput.datatype as IDataType)?._id === datatypeId &&
-            datatypeTagsMatch(appInput.datatype_tags || [], datatypeTags || [], false)
+            tagsMatch(appInput.datatype_tags || [], datatypeTags || [], false)
         );
     });
 }
@@ -135,11 +135,11 @@ export function getTaskDataForTaskInput(taskInput: ITaskInput, taskData: ITaskDa
             (aTaskData.dtvTaskId === taskInput.task_id || aTaskData.taskId === taskInput.task_id) &&
             datatypesAreCompatible(
                 {
-                    datatypeId: taskInput.datatype as string,
+                    datatype: taskInput.datatype,
                     datatypeTags: taskInput.datatype_tags || [],
                 },
                 {
-                    datatypeId: aTaskData.datatypeId,
+                    datatype: aTaskData.datatypeId,
                     datatypeTags: aTaskData.datatypeTags || [],
                 },
                 true
