@@ -5,7 +5,6 @@ import ProjectPage from '@features/Project/ProjectPage';
 import ProjectAnalyses from '@features/ProjectAnalyses/ProjectAnalyses';
 import ProjectOverview from '@features/ProjectOverview/ProjectOverview';
 import ProjectOverviewEdit from '@features/ProjectOverviewEdit/ProjectOverviewEdit';
-import ProjectPlayground from '@features/ProjectPlayground/ProjectPlayground';
 import ProjectPublication from '@features/ProjectPublication/ProjectPublication';
 import ProjectPublicationEdit from '@features/ProjectPublicationEdit/ProjectPublicationEdit';
 import ProjectPublicationNew from '@features/ProjectPublicationNew/ProjectPublicationNew';
@@ -18,7 +17,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import CreateProjectPage from '@/CreateProject/CreateProjectPage';
 import ProjectWorkflowProcessing from '@/features/ProjectWorkflowProcessing/ProjectWorkflowProcessing';
 import AppsPage from './features/Apps/AppsPage';
-import DatasetsPage from './features/Datasets/DatasetsPage';
+import CollectionsPage from './features/Collections/CollectionsPage';
 import DataSubjects from './features/ProjectWorkflowData/components/DataSubjects';
 import DataObjects from './features/ProjectWorkflowData/components/DataObjects';
 import ProjectWorkflowPlaygroundList from './features/ProjectWorkflowProcessing/components/ProjectWorkflowPlaygroundList';
@@ -30,7 +29,7 @@ function AppRoutes() {
         <Routes>
             <Route path="/" element={<Navigate replace to="/projects/myprojects" />} />
             <Route path="/apps" element={<AppsPage />} />
-            <Route path="/datasets" element={<DatasetsPage />} />
+            <Route path="/collections" element={<CollectionsPage />} />
             <Route
                 path="/projects"
                 element={<ProjectsPage />}

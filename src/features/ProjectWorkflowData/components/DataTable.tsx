@@ -44,11 +44,14 @@ import { DataTableSelectCell, DataTableSelectHeader } from './DataTableSelect';
 import { DataTableSizeCell, DataTableSizeHeader } from './DataTableSize';
 import { DataTableSubjectCell, DataTableSubjectHeader } from './DataTableSubject';
 import { DataTableTagsCell } from './DataTableTags';
+import { IDataType } from '@/models/App.model';
 
+// This declare module statement affects all files
 declare module '@tanstack/table-core' {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     interface TableMeta<TData extends RowData> {
-        disabledDatasetIds?: Set<string>;
+        disabledDatasetIds?: Set<string>; // just for AppsTable and DataTable
+        datatypesMap?: Map<string, IDataType>;
     }
 }
 
