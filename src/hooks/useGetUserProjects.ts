@@ -53,7 +53,11 @@ function useGetUserProjects() {
         },
         select: (data) => {
             // remove duplication
-            const ownedProjects = data[0].data.projects;
+            const ownedProjects = data[0].data.projects.sort((a, b) => {
+                const aDate = new Date(a.create_date);
+                const bDate = new Date(b.create_date);
+                return bDate.getTime() - aDate.getTime();
+            });
             data[1].data.projects = data[1].data.projects.filter(
                 (x) => !ownedProjects.some((ownedProject) => ownedProject._id === x._id)
             );

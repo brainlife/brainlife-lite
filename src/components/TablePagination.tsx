@@ -44,8 +44,8 @@ function TablePagination<T>({
                     <Pagination
                         size="small"
                         count={totalPages}
-                        boundaryCount={2}
-                        siblingCount={2}
+                        boundaryCount={1}
+                        siblingCount={1}
                         page={pageIndex + 1}
                         onChange={(e, value) => onPaginate(value - 1)}
                     />
@@ -107,13 +107,13 @@ function TablePagination<T>({
                 {...(stickyFooter ? { position: 'sticky', bottom: 0 } : {})}
             >
                 <Box display="flex" alignItems="center" w="100%" h="100%" px="4">
-                    <Box mr="8" display="flex" alignItems="center">
+                    <Box mr="2" display="flex" alignItems="center">
                         <Experimental_CssVarsProvider>
                             <Pagination
                                 size="small"
                                 count={totalPages}
-                                boundaryCount={2}
-                                siblingCount={2}
+                                boundaryCount={1}
+                                siblingCount={1}
                                 page={pageIndex + 1}
                                 onChange={(e, value) => onPaginate(value - 1)}
                             />

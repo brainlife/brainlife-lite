@@ -17,8 +17,9 @@ function useGetDatasetsForCollection(collectionId?: string) {
                     find: JSON.stringify({
                         dldataset: collectionId,
                     }),
-                    // select: 'dataset.meta.subject dataset.meta.session dataset.desc dataset.datatype dataset.datatype_tags dataset.tags',
+                    select: 'dataset.meta.subject dataset.meta.session dataset.desc dataset.datatype dataset.datatype_tags dataset.tags',
                     sort: 'dataset.meta.subject',
+                    limit: 0,
                 },
             });
         },

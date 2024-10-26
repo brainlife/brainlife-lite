@@ -11,23 +11,11 @@ function useCopyDatasetsToProject() {
                 dataset_ids: datasetIds,
                 project: projectToCopyTo,
             }),
-        onSuccess: (res, { projectToCopyTo }) => {
-            const queryData = queryClient.getQueryData(['dataset', projectToCopyTo, undefined]) as AxiosResponse<{
-                count: number;
-                size: number;
-                datasets: IDataset[];
-            }>;
-
-            if (!queryData) return;
-
-            queryClient.setQueryData(['dataset', projectToCopyTo, undefined], {
-                ...queryData,
-                data: {
-                    ...queryData.data,
-                    datasets: [...queryData.data.datasets, ...res.data],
-                },
-            });
-            queryClient.invalidateQueries({ predicate: (query) => query.queryKey.includes('instance') });
+        onSuccess: (_res, { projectToCopyTo }) => {
+            // we use the enabled flag to make sure the query does not run when there is no projectId. The result is that
+            // invalidateQueries does not work: https://github.com/TanStack/query/issues/947 .
+            // we can resolve this issue by removing the query from the cache
+            queryClient.removeQueries({ queryKey: ['dataset', projectToCopyTo, undefined] });
         },
     });
 }

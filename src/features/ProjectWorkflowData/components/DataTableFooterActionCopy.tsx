@@ -1,12 +1,11 @@
+import UserProjectsSelector from '@/components/UserProjectsSelector';
 import useCopyDatasetsToProject from '@/hooks/useCopyDatasetsToProject';
-import useGetUserProjects from '@/hooks/useGetUserProjects';
 import { IDataset } from '@/models/Dataset.model';
 import { IProject } from '@/models/Project.model';
 import {
     Box,
     Button,
     Icon,
-    Input,
     Popover,
     PopoverArrow,
     PopoverBody,
@@ -15,8 +14,7 @@ import {
     PopoverHeader,
     PopoverTrigger,
     Portal,
-    Spinner,
-    Text,
+    Tooltip,
     useToast,
 } from '@chakra-ui/react';
 import { Row } from '@tanstack/react-table';
@@ -28,22 +26,15 @@ function DataTableFooterActionCopy({ selectedItems }: { selectedItems: Row<IData
     const handleCopy = () => {};
     const { projectId } = useParams<{ projectId: string }>();
     const toast = useToast();
-    const { data, isLoading } = useGetUserProjects();
     const { mutate: copyDatasetsToProject, isPending } = useCopyDatasetsToProject();
+    const [selectedProject, setSelectedProject] = useState<IProject>();
 
-    const [searchedValue, setSearchedValue] = useState('');
-
-    const totalProjects = [...(data?.owns?.projects || []), ...(data?.memberOf?.projects || [])];
-
-    const filteredProject = totalProjects.filter(
-        (project) => project._id !== projectId && project.name.toLowerCase().includes(searchedValue.toLowerCase())
-    );
-
-    const handleCopyData = (project: IProject, onClose: () => void) => {
+    const handleCopyData = (onClose: () => void) => {
+        if (!selectedProject?._id) return;
         copyDatasetsToProject(
             {
                 datasetIds: selectedItems.map((item) => item.original._id as string),
-                projectToCopyTo: project._id,
+                projectToCopyTo: selectedProject._id,
             },
             {
                 onSuccess: () => {
@@ -72,19 +63,28 @@ function DataTableFooterActionCopy({ selectedItems }: { selectedItems: Row<IData
     return (
         <Popover
             onClose={() => {
-                setSearchedValue('');
+                setSelectedProject(undefined);
             }}
         >
             {({ onClose }) => (
                 <>
-                    <PopoverTrigger>
-                        <Button onClick={handleCopy} size={{ base: 'xs', xl: 'sm' }} ml="2" colorScheme="primary">
-                            <Icon mr="2">
-                                <Copy />
-                            </Icon>
-                            Copy
-                        </Button>
-                    </PopoverTrigger>
+                    <Tooltip label="Copy data to project">
+                        <Box display="inline-block">
+                            <PopoverTrigger>
+                                <Button
+                                    borderLeftRadius={0}
+                                    onClick={handleCopy}
+                                    size={{ base: 'xs', xl: 'md' }}
+                                    // colorScheme="primary"
+                                    variant="ghost"
+                                >
+                                    <Icon color="primary">
+                                        <Copy />
+                                    </Icon>
+                                </Button>
+                            </PopoverTrigger>
+                        </Box>
+                    </Tooltip>
                     <Portal>
                         <PopoverContent>
                             <PopoverArrow />
@@ -93,33 +93,33 @@ function DataTableFooterActionCopy({ selectedItems }: { selectedItems: Row<IData
                             </PopoverHeader>
                             <PopoverCloseButton />
                             <PopoverBody>
-                                {isLoading || isPending ? (
-                                    <Box w="100%" textAlign="center">
-                                        <Spinner />
-                                    </Box>
-                                ) : (
-                                    <Box>
-                                        <Input
-                                            value={searchedValue}
-                                            onChange={(e) => setSearchedValue(e.target.value)}
-                                            size="sm"
-                                            placeholder="Search for projects"
-                                        />
-                                        <Box my="2" maxH="100px">
-                                            {(filteredProject || []).map((project) => (
-                                                <Box
-                                                    onClick={() => handleCopyData(project, onClose)}
-                                                    _hover={{ bgColor: 'gray.50', cursor: 'pointer' }}
-                                                    key={project._id}
-                                                    py="1"
-                                                    px="2"
-                                                >
-                                                    <Text fontSize="sm">{project.name}</Text>
-                                                </Box>
-                                            ))}
-                                        </Box>
-                                    </Box>
-                                )}
+                                <UserProjectsSelector
+                                    omitProjectFromOptions={projectId}
+                                    onSelectProject={setSelectedProject}
+                                    selectedProject={selectedProject}
+                                />
+                                <Box display="flex" justifyContent="space-between" mt="4">
+                                    <Button
+                                        onClick={() => onClose()}
+                                        variant="solid"
+                                        colorScheme="red"
+                                        size="sm"
+                                        w="48%"
+                                    >
+                                        Cancel
+                                    </Button>
+                                    <Button
+                                        variant="solid"
+                                        colorScheme="primary"
+                                        size="sm"
+                                        w="48%"
+                                        isLoading={isPending}
+                                        onClick={() => handleCopyData(onClose)}
+                                        isDisabled={!selectedProject}
+                                    >
+                                        Submit
+                                    </Button>
+                                </Box>
                             </PopoverBody>
                         </PopoverContent>
                     </Portal>

@@ -41,8 +41,8 @@ function Sidebar() {
             </Box>
 
             <Box overflowY="auto" className="sidebar-scrollbar">
-                {showProjectNavigation && <SidebarProjects />}
                 <SidebarGeneral />
+                {showProjectNavigation && <SidebarProjects />}
             </Box>
 
             <Box flexGrow="1" display="flex" justifyContent="center" alignItems="flex-end" w="100%">

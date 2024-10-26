@@ -7,7 +7,7 @@ import { useMemo } from 'react';
 
 function CollectionPageData() {
     const { collectionId } = useParams<{ collectionId: string }>();
-    const { data } = useGetDatasetsForCollection(collectionId);
+    const { data, isLoading: getDatasetsIsLoading } = useGetDatasetsForCollection(collectionId);
     const { datatypesMap, isLoading } = useGetDatatypesMap();
 
     const datasets = useMemo(() => {
@@ -24,13 +24,12 @@ function CollectionPageData() {
         });
     }, [data, datatypesMap]);
 
-    if (isLoading) {
+    if (isLoading || getDatasetsIsLoading) {
         return <Skeleton h="80vh" w="100%" />;
     }
 
     return (
         <Box>
-            Seeing data
             {(data || []).length === 0 ? (
                 <Text color="warning">No data in this project. Click the Upload Data button to get started.</Text>
             ) : (

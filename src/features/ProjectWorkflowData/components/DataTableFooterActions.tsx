@@ -1,7 +1,19 @@
 import ConfirmationModal from '@/components/ConfirmationModal';
 import useDeleteDatasets from '@/hooks/useDeleteDatasets';
 import { IDataset } from '@/models/Dataset.model';
-import { Box, Button, Icon, Stat, StatLabel, StatNumber, Text, useToast } from '@chakra-ui/react';
+import {
+    Box,
+    Button,
+    Icon,
+    Stack,
+    StackDivider,
+    Stat,
+    StatLabel,
+    StatNumber,
+    Text,
+    Tooltip,
+    useToast,
+} from '@chakra-ui/react';
 import { Row, Table } from '@tanstack/react-table';
 import { Download, Trash } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';
@@ -68,7 +80,7 @@ function DataTableFooterActions({
     return (
         <Box ml="auto" display="flex" alignItems="center">
             {hasSelectedItems && (
-                <Box mr="4">
+                <>
                     <ConfirmationModal
                         isLoading={isPending}
                         isOpen={confirmationModalIsOpen}
@@ -76,25 +88,30 @@ function DataTableFooterActions({
                         title="Are you sure you want to delete the selected datasets?"
                         modalContent={<Text>Once deleted, this action cannot be reversed.</Text>}
                     />
-                    <Button
-                        onClick={() => setConfirmationModalIsOpen(true)}
-                        size={{ base: 'xs', xl: 'sm' }}
-                        ml="2"
-                        colorScheme="red"
-                    >
-                        <Icon mr="2">
-                            <Trash />
-                        </Icon>
-                        Remove
-                    </Button>
-                    <Button size={{ base: 'xs', xl: 'sm' }} ml="2" isDisabled={true}>
-                        <Icon mr="2">
-                            <Download />
-                        </Icon>
-                        Download
-                    </Button>
-                    <DataTableFooterActionCopy selectedItems={selectedItems} />
-                </Box>
+                    <Stack direction="row" divider={<StackDivider sx={{ margin: '0px !important' }} />} mr="4">
+                        <Tooltip label="Delete selected datasets">
+                            <Button
+                                onClick={() => setConfirmationModalIsOpen(true)}
+                                size={{ base: 'xs', xl: 'md' }}
+                                // colorScheme="red"
+                                borderRightRadius={0}
+                                variant="ghost"
+                            >
+                                <Icon color="error">
+                                    <Trash />
+                                </Icon>
+                            </Button>
+                        </Tooltip>
+                        <Tooltip label="Download selected datasets (not yet implemented)">
+                            <Button borderRadius={0} size={{ base: 'xs', xl: 'md' }} variant="ghost">
+                                <Icon>
+                                    <Download />
+                                </Icon>
+                            </Button>
+                        </Tooltip>
+                        <DataTableFooterActionCopy selectedItems={selectedItems} />
+                    </Stack>
+                </>
             )}
             <Stat>
                 <StatLabel fontSize="xs">Total Datasets</StatLabel>
