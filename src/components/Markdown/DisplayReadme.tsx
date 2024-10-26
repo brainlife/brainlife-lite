@@ -5,11 +5,13 @@ function DisplayReadMe({ readmeText = '' }: { readmeText: string | undefined }) 
     return (
         <Box mr={4}>
             {readmeText ? (
-                <Box backgroundColor="currBgColor" p="6" borderRadius="md">
+                <Box backgroundColor="currBgColor" p="3" borderRadius="md">
                     <Markdown markdown={readmeText} />
                 </Box>
             ) : (
-                <Text color="warning">No readme</Text>
+                <Text p="3" color="warning">
+                    No readme
+                </Text>
             )}
         </Box>
     );

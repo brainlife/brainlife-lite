@@ -24,6 +24,7 @@ export function AppsTableInputsCell({ getValue }: CellContext<IBrainlifeLiteApp,
                         supportsJupyterNotebook={datatype?.groupAnalysis || false}
                         noOfLines={2}
                         multi={input.multi}
+                        validator={!!datatype.validator}
                     />
                 );
             })}

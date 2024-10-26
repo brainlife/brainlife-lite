@@ -31,3 +31,15 @@ export interface IDataset {
     _canedit?: boolean;
     _id?: string;
 }
+
+export interface ICollectionDataset {
+    _id?: string;
+    dataset?: {
+        datatype?: IDataType | string;
+        datatype_tags?: string[];
+        desc?: string;
+        meta?: { [key: string]: string | number | boolean };
+        tags?: string[];
+        _id?: string;
+    };
+}

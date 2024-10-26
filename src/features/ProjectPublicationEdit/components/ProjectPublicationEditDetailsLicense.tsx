@@ -3,8 +3,8 @@ import { ChangeEvent, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import useGetPublicationById from '@hooks/useGetPublicationById';
 import useUpdatePublicationById from '@hooks/useUpdatePublicationById';
-import ProjectPublicationShowLicenseInfo from '@components/ProjectPublicationLicenseInfo/ProjectPublicationShowLicenseInfo';
-import { LICENSE_OPTIONS } from '@components/ProjectPublicationLicenseInfo/ProjectPublicationLicenseInfo.types';
+import DisplayLicenseInfo from '@/components/DisplayLicenseInfo/DisplayLicenseInfo';
+import { LICENSE_OPTIONS } from '@/components/DisplayLicenseInfo/DisplayLicenseInfo.types';
 
 function ProjectPublicationEditDetailsLicense() {
     const toast = useToast();
@@ -61,7 +61,7 @@ function ProjectPublicationEditDetailsLicense() {
                     ))}
                 </Select>
             )}
-            <ProjectPublicationShowLicenseInfo licenseId={license} />
+            <DisplayLicenseInfo licenseId={license} />
         </Box>
     );
 }

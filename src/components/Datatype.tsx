@@ -1,7 +1,7 @@
 import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
 import { Badge, BadgeProps, Box, Icon, LinkProps, Text, TextProps, Tooltip } from '@chakra-ui/react';
 import ExpandableText from '@components/ExpandableText';
-import { BookCheck, HelpCircle, Layers2, Layers3, ShieldCheck } from 'lucide-react';
+import { BookCheck, HelpCircle, Layers3, ShieldCheck } from 'lucide-react';
 import { useMemo } from 'react';
 
 /**
@@ -63,6 +63,7 @@ export interface IDatatypeDisplay {
     datatypesPass?: string;
     skipped?: boolean;
     multi?: boolean;
+    tags?: string[];
 }
 
 function Datatype({
@@ -83,6 +84,7 @@ function Datatype({
     datatypesPass = '',
     skipped = false,
     multi = false,
+    tags = [],
 }: IDatatypeDisplay) {
     const computedColor = useMemo(() => {
         if (!name) return '#000000';
@@ -181,7 +183,7 @@ function Datatype({
                                 </Tooltip>
                             )}
                             {validator && (
-                                <Tooltip label="This datatype support validation">
+                                <Tooltip label="This datatype supports validation">
                                     <Icon fontSize={fontSize} _hover={{ cursor: 'pointer' }} marginRight={margin}>
                                         <ShieldCheck />
                                     </Icon>
@@ -245,6 +247,21 @@ function Datatype({
                                 +All {datatypesPass} tags
                             </Badge>
                         )}
+                        {tags.map((tag) => (
+                            <Badge
+                                m={margin}
+                                variant="outline"
+                                fontSize={badgeSize}
+                                colorScheme="gray"
+                                key={tag}
+                                px="4px"
+                                whiteSpace="break-spaces"
+                                overflowWrap="anywhere"
+                                {...datatypeTagProps}
+                            >
+                                {tag}
+                            </Badge>
+                        ))}
                     </Box>
                 }
             />

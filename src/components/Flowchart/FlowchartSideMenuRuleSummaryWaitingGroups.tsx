@@ -1,6 +1,6 @@
 import { IApp } from '@/models/App.model';
 import { IRule } from '@/models/Pipeline.model';
-import { Box, Card, CardBody, CardHeader, Heading, Icon, Text } from '@chakra-ui/react';
+import { Box, Card, CardBody, CardHeader, Heading, Icon, Text, Tooltip } from '@chakra-ui/react';
 import { useMemo } from 'react';
 import DatatypeFromStore from '../DatatypeFromStore';
 import { IRuleLogGroupWithId } from './FlowchartSideMenuRuleDisplaySummary';
@@ -27,9 +27,11 @@ function FlowchartSideMenuRuleSummaryWaitingGroups({ group, rule }: { group: IRu
         <Card p="0" h="100%">
             <CardHeader p="2" pb="0">
                 <Box display="flex" alignItems="center">
-                    <Icon fontSize="14px" mr="1">
-                        <HelpCircle />
-                    </Icon>
+                    <Tooltip label="This subject/session still needs some input data before it can run">
+                        <Icon fontSize="14px" mr="1">
+                            <HelpCircle />
+                        </Icon>
+                    </Tooltip>
                     <Heading fontSize="12px">{group.groupId}</Heading>
                 </Box>
             </CardHeader>

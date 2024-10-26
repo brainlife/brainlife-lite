@@ -1,4 +1,5 @@
 import { IDatatypeDisplay } from '@/components/Datatype';
+import TableFilterHeader from '@/components/TableFilterHeader';
 import TablePagination from '@/components/TablePagination';
 import { IApp, IBrainlifeLiteApp, IDataType } from '@/models/App.model';
 import {
@@ -38,12 +39,12 @@ import { memo, useEffect, useMemo, useState } from 'react';
 import { AppsTableAppTypeCell, AppsTableAppTypeHeader } from './AppsTableAppType';
 import { AppsTableDescriptionCell, AppsTableDescriptionHeader } from './AppsTableDescription';
 import { AppsTableGithubCell, AppsTableGithubHeader } from './AppsTableGithub';
-import AppsTableHeaderFilter from './AppsTableHeaderFilter';
 import { AppsTableInputsCell, AppsTableInputsHeader } from './AppsTableInputs';
 import { AppsTableNameCell, AppsTableNameHeader } from './AppsTableName';
 import { AppsTableOutputsCell, AppsTableOutputsHeader } from './AppsTableOutputs';
 import { AppsTableSelectCell } from './AppsTableSelect';
 import { AppsTableTagsCell, AppsTableTagsHeader } from './AppsTableTags';
+import { IDatatypeDisplayWithId } from './AppsTableHeaderFilterDatatypes';
 
 const columnHelper = createColumnHelper<IBrainlifeLiteApp>();
 
@@ -115,6 +116,9 @@ function AppsTable({
                 enableSorting: true,
                 sortingFn: 'text',
                 filterFn: 'includesString',
+                meta: {
+                    filterVariant: 'text',
+                },
             }),
             columnHelper.accessor('desc', {
                 id: 'Description',
@@ -124,6 +128,9 @@ function AppsTable({
                 cell: AppsTableDescriptionCell,
                 header: AppsTableDescriptionHeader,
                 enableGrouping: false,
+                meta: {
+                    filterVariant: 'text',
+                },
             }),
             columnHelper.accessor('inputs', {
                 id: 'inputs',
@@ -133,14 +140,14 @@ function AppsTable({
                 cell: AppsTableInputsCell,
                 header: AppsTableInputsHeader,
                 filterFn: (row, _columnId, filterValue) => {
-                    const filters = filterValue as (IDatatypeDisplay & { _id: string })[];
+                    const filters = filterValue as IDatatypeDisplayWithId[];
 
                     return filters.every((filter) => {
                         return row.original.inputs.some((input) => (input.datatype as IDataType)?._id === filter._id);
                     });
                 },
                 meta: {
-                    filterVariant: 'select-datatypes',
+                    filterVariant: 'app-select-datatypes',
                 },
                 enableGrouping: false,
             }),
@@ -161,7 +168,7 @@ function AppsTable({
                     });
                 },
                 meta: {
-                    filterVariant: 'select-datatypes',
+                    filterVariant: 'app-select-datatypes',
                 },
                 enableGrouping: false,
             }),
@@ -183,7 +190,7 @@ function AppsTable({
                 header: AppsTableTagsHeader,
                 filterFn: 'arrIncludesAll',
                 meta: {
-                    filterVariant: 'select-tags',
+                    filterVariant: 'app-select-tags',
                 },
                 enableGrouping: false,
             })
@@ -298,11 +305,7 @@ function AppsTable({
                                     <Th fontSize="md" key={header.id} py="0" width={`${header.column.getSize()}%`}>
                                         <Box py="2" display="flex" flexDirection="column">
                                             {flexRender(header.column.columnDef.header, header.getContext())}
-                                            {header.column.getCanFilter() ? (
-                                                <AppsTableHeaderFilter column={header.column} />
-                                            ) : (
-                                                <Box h="32px" my="8px" w="100%"></Box>
-                                            )}
+                                            <TableFilterHeader column={header.column} />
                                         </Box>
                                     </Th>
                                 ))}

@@ -1,18 +1,17 @@
 import { Box, Text, Heading, Link, Image } from '@chakra-ui/react';
 import { useMemo } from 'react';
-import {
-    ILicenseOption,
-    LICENSE_OPTIONS,
-} from '@components/ProjectPublicationLicenseInfo/ProjectPublicationLicenseInfo.types';
+import { ILicenseOption, LICENSE_OPTIONS } from '@/components/DisplayLicenseInfo/DisplayLicenseInfo.types';
 
-function ProjectPublicationShowLicenseInfo({ licenseId }: { licenseId: string | undefined }) {
+function DisplayLicenseInfo({ licenseId }: { licenseId: string | undefined }) {
     const selectedLicense: ILicenseOption | undefined = useMemo(() => {
         if (!licenseId) return undefined;
-        const foundLicense = LICENSE_OPTIONS.find((licenseOption) => licenseOption.id === licenseId);
+        const foundLicense = LICENSE_OPTIONS.find(
+            (licenseOption) => licenseOption.id === licenseId.toLocaleLowerCase()
+        );
         if (!foundLicense) {
             return {
                 id: licenseId,
-                label: `Unknown License - ${licenseId}`,
+                label: `${licenseId}`,
                 description: '',
                 imageURL: '',
                 link: '',
@@ -23,14 +22,16 @@ function ProjectPublicationShowLicenseInfo({ licenseId }: { licenseId: string | 
     }, [licenseId]);
 
     if (!selectedLicense) {
-        return <></>;
+        return <Text color="warning">No license</Text>;
     }
 
     return (
         <Box my="4" borderLeft="10px solid" borderColor="gray.100" pl="4">
             <Box display="flex" alignItems="center" mb="1">
                 {selectedLicense.imageURL && <Image alt="license image" mr="2" src={selectedLicense.imageURL} />}
-                <Heading size="sm">{selectedLicense.label}</Heading>
+                <Heading color="muted" size="sm">
+                    {selectedLicense.label}
+                </Heading>
             </Box>
             <Text color="muted" fontSize="sm">
                 {selectedLicense.description}
@@ -44,4 +45,4 @@ function ProjectPublicationShowLicenseInfo({ licenseId }: { licenseId: string | 
     );
 }
 
-export default ProjectPublicationShowLicenseInfo;
+export default DisplayLicenseInfo;

@@ -1,7 +1,7 @@
-import { LICENSE_OPTIONS } from '@components/ProjectPublicationLicenseInfo/ProjectPublicationLicenseInfo.types';
+import { LICENSE_OPTIONS } from '@/components/DisplayLicenseInfo/DisplayLicenseInfo.types';
 import { FormControl, FormErrorMessage, Select, Heading } from '@chakra-ui/react';
 import { ChangeEvent, FocusEvent, memo } from 'react';
-import ProjectPublicationShowLicenseInfo from '@components/ProjectPublicationLicenseInfo/ProjectPublicationShowLicenseInfo';
+import DisplayLicenseInfo from '@/components/DisplayLicenseInfo/DisplayLicenseInfo';
 
 function ProjectPublicationNewFormComponentLicense({
     value,
@@ -35,7 +35,7 @@ function ProjectPublicationNewFormComponentLicense({
                     </option>
                 ))}
             </Select>
-            <ProjectPublicationShowLicenseInfo licenseId={value} />
+            <DisplayLicenseInfo licenseId={value} />
             <FormErrorMessage>{errorMessage}</FormErrorMessage>
         </FormControl>
     );

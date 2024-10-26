@@ -17,7 +17,7 @@ import AvatarProfileProjectUser from '@components/AvatarProfile/AvatarProfilePro
 import Citation from '@components/Citation';
 import ExpandableText from '@components/ExpandableText';
 import Markdown from '@components/Markdown/Markdown';
-import ProjectPublicationShowLicenseInfo from '@components/ProjectPublicationLicenseInfo/ProjectPublicationShowLicenseInfo';
+import DisplayLicenseInfo from '@/components/DisplayLicenseInfo/DisplayLicenseInfo';
 import ProjectPublicationRelease from '@features/ProjectPublication/components/ProjectPublicationRelease';
 import useGetProjectById from '@hooks/useGetProjectById';
 import useGetPublicationById from '@hooks/useGetPublicationById';
@@ -339,7 +339,7 @@ function ProjectPublication() {
                         License
                     </Heading>
                     <Box>
-                        <ProjectPublicationShowLicenseInfo licenseId={publication?.license || ''} />
+                        <DisplayLicenseInfo licenseId={publication?.license || ''} />
                     </Box>
                 </Box>
             </Box>

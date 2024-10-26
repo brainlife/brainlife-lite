@@ -19,11 +19,9 @@ import { IApp } from '@/models/App.model';
 function FlowchartSideMenuRuleConfigs({
     rule,
     app,
-    selectedNode,
 }: {
     rule: (IRule & { appRuleIdentifier: string }) | undefined;
     app: IApp | undefined;
-    selectedNode: Node<INodeAppData>;
 }) {
     const ruleAppWithUpdatedInputsOutputs = useMemo(() => {
         const newApp = { ...(app as IApp) };

@@ -1,38 +1,58 @@
+import { IAutocompleteBaseOption } from '@/components/Autocomplete/Autocomplete.types';
+import AutocompleteMulti from '@/components/Autocomplete/AutocompleteMulti';
+import { IDatatypeDisplayWithId } from '@/features/Apps/components/AppsTableHeaderFilterDatatypes';
+import useGetDatasetForProject from '@/hooks/useGetDatasetForProject';
+import { IDataType } from '@/models/App.model';
+import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
 import { Box } from '@chakra-ui/react';
 import { MultiValue } from 'chakra-react-select';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
-import useGetDatasetForProject from '@hooks/useGetDatasetForProject';
-import { IAutocompleteBaseOption } from '@/components/Autocomplete/Autocomplete.types';
-import AutocompleteMulti from '@/components/Autocomplete/AutocompleteMulti';
 
-function DataTableFilterSelect({ value, onChange }: { value: string[]; onChange: (vals: string[]) => void }) {
+function DataTableFilterDatatypes({
+    value,
+    onChange,
+}: {
+    value: IDatatypeDisplayWithId[];
+    onChange: (datatypes: IDatatypeDisplayWithId[]) => void;
+}) {
     const { projectId } = useParams<{ projectId: string }>();
-    const { data } = useGetDatasetForProject(projectId, undefined);
+    const { data, isLoading: getDatasetIsLoading } = useGetDatasetForProject(projectId, undefined);
 
-    const allTags = useMemo(() => {
-        if (!data?.datasets) return [];
+    const allDatatypes = useMemo(() => {
+        if (getDatasetIsLoading || !data) return [];
 
-        const distinctTags = new Set<string>();
+        const distinctDatatypes = new Map<string, IDatatypeDisplayWithId>();
 
         for (const dataset of data.datasets) {
-            for (const tag of dataset.tags ?? []) {
-                if (distinctTags.has(tag)) continue;
-                distinctTags.add(tag);
-            }
+            const datatype = dataset.datatype as IDataType;
+            if (!datatype._id) continue;
+            distinctDatatypes.set(datatype._id, {
+                _id: datatype._id,
+                supportsJupyterNotebook: datatype.groupAnalysis || false,
+                name: formatDatatypeToShortName(datatype.name || ''),
+                datatypeTags: datatype.datatype_tags || [],
+                validator: !!datatype.validator,
+            });
         }
-        return Array.from(distinctTags).map((x) => ({ value: x, label: x }));
-    }, [data?.datasets]);
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        return Array.from(distinctDatatypes).map(([_, dataset]) => {
+            return {
+                value: dataset,
+                label: dataset.name,
+            };
+        });
+    }, [data, getDatasetIsLoading]);
 
     const selectedOptions = useMemo(() => {
         if (!value) return [];
         return value.map((x) => ({
             value: x,
-            label: x,
+            label: x.name,
         }));
     }, [value]);
 
-    const handleChange = (newValue: MultiValue<IAutocompleteBaseOption<string>>) => {
+    const handleChange = (newValue: MultiValue<IAutocompleteBaseOption<IDatatypeDisplayWithId>>) => {
         onChange(newValue.map((x) => x.value));
     };
 
@@ -51,9 +71,13 @@ function DataTableFilterSelect({ value, onChange }: { value: string[]; onChange:
                     control: (provided, state) => ({
                         ...provided,
                         h: state.isFocused ? '100%' : '32px',
-                        overflowY: 'auto',
                     }),
-                    valueContainer: (provided) => ({ ...provided, height: '100%', overflowY: 'auto' }),
+                    valueContainer: (provided) => ({
+                        ...provided,
+                        height: '100%',
+                        overflowY: 'auto',
+                        bgColor: 'currBgColor',
+                    }),
                     option: (provided) => ({
                         ...provided,
                         fontSize: 'xs',
@@ -77,10 +101,10 @@ function DataTableFilterSelect({ value, onChange }: { value: string[]; onChange:
                 }}
                 onChange={handleChange}
                 selectedOptions={selectedOptions}
-                options={allTags}
+                options={allDatatypes}
             />
         </Box>
     );
 }
 
-export default DataTableFilterSelect;
+export default DataTableFilterDatatypes;

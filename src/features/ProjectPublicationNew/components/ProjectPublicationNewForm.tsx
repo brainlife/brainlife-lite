@@ -1,6 +1,6 @@
 import { Formik } from 'formik';
 import { useState } from 'react';
-import { IPublication } from '@models/Publication.model';
+import { IFunding, IPublication } from '@models/Publication.model';
 import ProjectPublicationNewFormComponents from '@features/ProjectPublicationNew/components/ProjectPublicationNewFormComponents';
 import ProjectPublicationNewFormModal from '@features/ProjectPublicationNew/components/ProjectPublicationNewFormModal';
 
@@ -50,10 +50,10 @@ function ProjectPublicationNewForm({ userSub }: { userSub: string }) {
                     name: '',
                     desc: '',
                     license: 'ccby.40',
-                    fundings: [],
+                    fundings: [] as IFunding[],
                     tags: [] as string[],
                     authors: userSub ? [userSub] : [],
-                    contributors: [],
+                    contributors: [] as string[],
                     readme: '',
                 }}
                 validate={newPublicationValidationFunction}
