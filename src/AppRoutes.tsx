@@ -23,6 +23,9 @@ import DataObjects from './features/ProjectWorkflowData/components/DataObjects';
 import ProjectWorkflowPlaygroundList from './features/ProjectWorkflowProcessing/components/ProjectWorkflowPlaygroundList';
 import ProjectWorkflowPlayground from './features/ProjectWorkflowPlayground/ProjectWorkflowPlayground';
 import ProjectWorkflowPipeline from './features/ProjectWorkflowPipeline/ProjectWorkflowPipeline';
+import CollectionPage from './features/Collection/CollectionPage';
+import CollectionPageInfo from './features/Collection/components/CollectionPageInfo';
+import CollectionPageData from './features/Collection/components/CollectionPageData';
 
 function AppRoutes() {
     return (
@@ -30,6 +33,15 @@ function AppRoutes() {
             <Route path="/" element={<Navigate replace to="/projects/myprojects" />} />
             <Route path="/apps" element={<AppsPage />} />
             <Route path="/collections" element={<CollectionsPage />} />
+            <Route
+                path="/collections/:collectionId"
+                element={<CollectionPage />}
+                children={[
+                    <Route key="info" path="/collections/:collectionId/info" element={<CollectionPageInfo />} />,
+                    <Route key="data" path="/collections/:collectionId/data" element={<CollectionPageData />} />,
+                    <Route key="collections-index" index element={<Navigate replace to="info" />} />,
+                ]}
+            />
             <Route
                 path="/projects"
                 element={<ProjectsPage />}

@@ -36,7 +36,7 @@ export const SIDEBAR_GENERAL_ITEMS: ISidebarItem[] = [
         path: '/collections',
         icon: <BrainCog />,
         description: 'explore existing collections',
-        matchPath: '/collections',
+        matchPath: ['/collections', '/collections/:collectionId'],
         allowedRoles: undefined,
         children: [],
     },

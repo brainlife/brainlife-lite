@@ -9,6 +9,7 @@ import {
     SkeletonText,
     Step,
     StepIndicator,
+    StepNumber,
     Stepper,
     StepSeparator,
     StepStatus,
@@ -134,11 +135,7 @@ function FlowchartSideMenuRuleDisplaySummary({
             <Stepper index={4} orientation="vertical">
                 <Step key={0}>
                     <StepIndicator w="2.5rem" h="2.5rem">
-                        <StepStatus
-                            complete={
-                                <Box fontSize={waitingGroups.length > 999 ? 'xs' : '1rem'}>{waitingGroups.length}</Box>
-                            }
-                        />
+                        <StepStatus complete={<StepNumber />} incomplete={<StepNumber />} active={<StepNumber />} />
                     </StepIndicator>
 
                     <Box>
@@ -163,13 +160,7 @@ function FlowchartSideMenuRuleDisplaySummary({
                 </Step>
                 <Step key={1}>
                     <StepIndicator w="2.5rem" h="2.5rem">
-                        <StepStatus
-                            complete={
-                                <Box fontSize={ambiguousGroups.length > 999 ? 'xs' : 'rem'}>
-                                    {ambiguousGroups.length + failedGroups.length}
-                                </Box>
-                            }
-                        />
+                        <StepStatus complete={<StepNumber />} incomplete={<StepNumber />} active={<StepNumber />} />
                     </StepIndicator>
 
                     <Box>
@@ -225,13 +216,7 @@ function FlowchartSideMenuRuleDisplaySummary({
                 </Step>
                 <Step key={2}>
                     <StepIndicator w="2.5rem" h="2.5rem">
-                        <StepStatus
-                            complete={
-                                <Box fontSize={processingGroups.length > 999 ? 'xs' : 'rem'}>
-                                    {processingGroups.length}
-                                </Box>
-                            }
-                        />
+                        <StepStatus complete={<StepNumber />} incomplete={<StepNumber />} active={<StepNumber />} />
                     </StepIndicator>
 
                     <Box>
@@ -272,11 +257,7 @@ function FlowchartSideMenuRuleDisplaySummary({
                 </Step>
                 <Step key={3}>
                     <StepIndicator w="2.5rem" h="2.5rem">
-                        <StepStatus
-                            complete={
-                                <Box fontSize={archivedGroups.length > 999 ? 'xs' : 'rem'}>{archivedGroups.length}</Box>
-                            }
-                        />
+                        <StepStatus complete={<StepNumber />} incomplete={<StepNumber />} active={<StepNumber />} />
                     </StepIndicator>
 
                     <Box>

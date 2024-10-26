@@ -4,7 +4,7 @@ import { IBrainlifeLiteApp } from '@/models/App.model';
 import { Box } from '@chakra-ui/react';
 import { Column } from '@tanstack/react-table';
 import { useCallback } from 'react';
-import AppsTableHeaderFilterSelectDatatypes, { IDatatypeDisplayWithId } from './AppsTableHeaderFilterSelectDatatypes';
+import AppsTableHeaderFilterDatatypes, { IDatatypeDisplayWithId } from './AppsTableHeaderFilterDatatypes';
 import AppsTableHeaderFilterSelectTags from './AppsTableHeaderFilterSelectTags';
 import AppsTableHeaderFilterSelectType from './AppsTableHeaderFilterSelectType';
 
@@ -30,9 +30,7 @@ function AppsTableHeaderFilter({ column }: { column: Column<IBrainlifeLiteApp, u
         [column]
     );
 
-    if (filterVariant === 'range') {
-        return <Box my="2">Range filter!</Box>;
-    } else if (filterVariant === 'select-tags') {
+    if (filterVariant === 'select-tags') {
         return (
             <Box my="2">
                 <AppsTableHeaderFilterSelectTags
@@ -44,7 +42,7 @@ function AppsTableHeaderFilter({ column }: { column: Column<IBrainlifeLiteApp, u
     } else if (filterVariant === 'select-datatypes') {
         return (
             <Box my="2">
-                <AppsTableHeaderFilterSelectDatatypes
+                <AppsTableHeaderFilterDatatypes
                     onChange={handleFilterChange}
                     value={(columnFilterValue ?? []) as IDatatypeDisplayWithId[]}
                 />

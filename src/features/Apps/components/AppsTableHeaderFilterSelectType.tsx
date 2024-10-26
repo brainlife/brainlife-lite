@@ -82,7 +82,7 @@ function AppsTableHeaderFilterSelectType({
                 isClearable
                 isLoading={isLoading}
                 placeholder="Select type..."
-                selectedOption={selectedValue}
+                selectedOption={selectedValue ?? null}
                 options={options}
             />
         </Box>

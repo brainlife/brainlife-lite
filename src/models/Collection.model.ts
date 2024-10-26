@@ -1,3 +1,13 @@
+export interface IParticipantInfo {
+    [key: string]: {
+        Description?: string;
+        Units?: string;
+        Levels?: {
+            [key: string]: string;
+        };
+    };
+}
+
 export interface ICollection {
     _id: string;
     dataset_description?: {
@@ -17,5 +27,15 @@ export interface ICollection {
             [key: string]: number;
         };
     };
-    version: string;
+    commit_id?: string;
+    participants_info: IParticipantInfo;
+    version?: string; // this may not exist
+    __v?: number;
+    README?: string;
+    create_date?: string;
+    removed?: boolean;
+    import_count?: number;
+    participants?: {
+        [key: string]: string;
+    }[];
 }

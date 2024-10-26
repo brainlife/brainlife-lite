@@ -1,7 +1,7 @@
 import Datatype from '@/components/Datatype';
 import { IApp, IDataType } from '@/models/App.model';
 import { IRule } from '@/models/Pipeline.model';
-import { Heading, Box, Text } from '@chakra-ui/react';
+import { Box, Heading, Text } from '@chakra-ui/react';
 
 function DisplayAppInputsOutputs({ app, rule }: { app: IApp | undefined | null; rule?: IRule }) {
     if (!app) {
@@ -48,17 +48,21 @@ function DisplayAppInputsOutputs({ app, rule }: { app: IApp | undefined | null; 
                     )}
                     {app.outputs.map((output) => {
                         const isSkipped = !!rule && !rule?.archive?.[output?.id || '']?.do;
+                        console.log({ rule });
+                        const outputTags = rule?.output_tags?.[output?.id || ''] || [];
                         return (
-                            <Datatype
-                                datatypeTags={output.datatype_tags || []}
-                                key={output.id}
-                                datatypesPass={output.datatype_tags_pass || undefined}
-                                supportsJupyterNotebook={false}
-                                name={(output.datatype as IDataType)?.name || ''}
-                                size="sm"
-                                optional={output.optional}
-                                skipped={isSkipped}
-                            />
+                            <Box key={output.id} display="flex" alignItems="center">
+                                <Datatype
+                                    datatypeTags={output.datatype_tags || []}
+                                    datatypesPass={output.datatype_tags_pass || undefined}
+                                    supportsJupyterNotebook={false}
+                                    name={(output.datatype as IDataType)?.name || ''}
+                                    size="sm"
+                                    optional={output.optional}
+                                    skipped={isSkipped}
+                                    tags={outputTags}
+                                />
+                            </Box>
                         );
                     })}
                 </Box>

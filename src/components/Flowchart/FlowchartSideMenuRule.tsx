@@ -76,7 +76,7 @@ function FlowchartSideMenuRule({ onClose, selectedNode }: { selectedNode: Node<I
                     <Box my="1">
                         <FlowchartSideMenuRuleActions setEditMode={setEditMode} rule={rule} onClose={onClose} />
                     </Box>
-                    <FlowchartSideMenuRuleConfigs rule={rule} app={app ?? undefined} selectedNode={selectedNode} />
+                    <FlowchartSideMenuRuleConfigs rule={rule} app={app ?? undefined} />
                     <FlowchartSideMenuRuleDisplay rule={rule} selectedNode={selectedNode} />
                 </>
             )}

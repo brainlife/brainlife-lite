@@ -1,14 +1,13 @@
 import useGetDataladCollections from '@/hooks/useGetDataladCollections';
 import { ICollection } from '@/models/Collection.model';
-import { Box } from '@chakra-ui/react';
+import { Box, Skeleton } from '@chakra-ui/react';
 import { useMemo } from 'react';
 import CollectionsTable from './CollectionsTable';
-import useGetAllDatatypes from '@/hooks/useGetAllDatatypes';
-import { IDataType } from '@/models/App.model';
+import useGetDatatypesMap from '@/hooks/useGetDatatypesMap';
 
 function Collections() {
-    const { data: collections } = useGetDataladCollections();
-    const { data: datatypes } = useGetAllDatatypes();
+    const { data: collections, isLoading: getCollectionsIsLoading } = useGetDataladCollections();
+    const { datatypesMap, isLoading } = useGetDatatypesMap();
 
     const uniqueifiedCollections = useMemo(() => {
         if (!collections) return [];
@@ -34,23 +33,21 @@ function Collections() {
         });
 
         return Array.from(collectionGroups).map(([, collections]) => {
-            const sortedCollections = collections.sort((a, b) => a.version.localeCompare(b.version));
+            const sortedCollections = collections.sort((a, b) => (a?.version || '').localeCompare(b?.version || ''));
             return sortedCollections[sortedCollections.length - 1];
         });
     }, [collections]);
 
-    const datatypesMap = useMemo(() => {
-        const datatypesMap = new Map<string, IDataType>();
-        if (!datatypes) return datatypesMap;
-        datatypes.forEach((datatype) => {
-            if (!datatype._id) return;
-            datatypesMap.set(datatype._id, datatype);
-        });
-        return datatypesMap;
-    }, [datatypes]);
+    if (getCollectionsIsLoading || isLoading) {
+        return (
+            <Box mt="8">
+                <Skeleton h="80vh" w="100%" />
+            </Box>
+        );
+    }
 
     return (
-        <Box>
+        <Box mt="2">
             <CollectionsTable
                 datatypesMap={datatypesMap}
                 numTotalItems={uniqueifiedCollections.length}

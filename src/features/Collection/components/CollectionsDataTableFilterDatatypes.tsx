@@ -1,53 +1,42 @@
 import { IAutocompleteBaseOption } from '@/components/Autocomplete/Autocomplete.types';
 import AutocompleteMulti from '@/components/Autocomplete/AutocompleteMulti';
-import { IDatatypeDisplay } from '@/components/Datatype';
-import useGetApps from '@/hooks/useGetApps';
-import { IDataType } from '@/models/App.model';
+import { IDatatypeDisplayWithId } from '@/features/Apps/components/AppsTableHeaderFilterDatatypes';
+import useGetDatasetsForCollection from '@/hooks/useGetDatasetsForCollection';
+import useGetDatatypesMap from '@/hooks/useGetDatatypesMap';
 import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
 import { Box } from '@chakra-ui/react';
 import { MultiValue } from 'chakra-react-select';
 import { useMemo } from 'react';
+import { useParams } from 'react-router-dom';
 
-export type IDatatypeDisplayWithId = IDatatypeDisplay & { _id: string };
-
-function AppsTableHeaderFilterSelectDatatypes({
+function CollectionsDataTableFilterDatatypes({
     value,
     onChange,
 }: {
     value: IDatatypeDisplayWithId[];
     onChange: (datatypes: IDatatypeDisplayWithId[]) => void;
 }) {
-    const { data } = useGetApps();
+    const { collectionId } = useParams<{ collectionId: string }>();
+    const { data, isLoading: getDatasetIsLoading } = useGetDatasetsForCollection(collectionId);
+    const { datatypesMap, isLoading } = useGetDatatypesMap();
 
     const allDatatypes = useMemo(() => {
-        if (!data) return [];
+        if (getDatasetIsLoading || !data || isLoading) return [];
 
         const distinctDatatypes = new Map<string, IDatatypeDisplayWithId>();
 
-        for (const app of data) {
-            for (const input of app.inputs) {
-                const inputDatatype = input.datatype as IDataType;
-                if (inputDatatype._id && !distinctDatatypes.has(inputDatatype._id)) {
-                    distinctDatatypes.set(inputDatatype._id, {
-                        _id: inputDatatype._id,
-                        supportsJupyterNotebook: inputDatatype?.groupAnalysis || false,
-                        name: formatDatatypeToShortName(inputDatatype?.name || ''),
-                        datatypeTags: inputDatatype.datatype_tags || [],
-                    });
-                }
-            }
-
-            for (const output of app.outputs) {
-                const outputDatatype = output.datatype as IDataType;
-                if (outputDatatype._id && !distinctDatatypes.has(outputDatatype._id)) {
-                    distinctDatatypes.set(outputDatatype._id, {
-                        _id: outputDatatype._id,
-                        supportsJupyterNotebook: outputDatatype?.groupAnalysis || false,
-                        name: formatDatatypeToShortName(outputDatatype?.name || ''),
-                        datatypeTags: outputDatatype.datatype_tags || [],
-                    });
-                }
-            }
+        for (const dataset of data) {
+            const datatypeId = dataset.dataset?.datatype as string;
+            if (!datatypeId) continue;
+            const datatype = datatypesMap.get(datatypeId);
+            if (!datatype) return [];
+            distinctDatatypes.set(datatypeId, {
+                _id: datatypeId,
+                supportsJupyterNotebook: datatype.groupAnalysis || false,
+                name: formatDatatypeToShortName(datatype.name || ''),
+                datatypeTags: datatype.datatype_tags || [],
+                validator: !!datatype.validator,
+            });
         }
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         return Array.from(distinctDatatypes).map(([_, dataset]) => {
@@ -56,7 +45,7 @@ function AppsTableHeaderFilterSelectDatatypes({
                 label: dataset.name,
             };
         });
-    }, [data]);
+    }, [data, datatypesMap, getDatasetIsLoading, isLoading]);
 
     const selectedOptions = useMemo(() => {
         if (!value) return [];
@@ -121,4 +110,4 @@ function AppsTableHeaderFilterSelectDatatypes({
     );
 }
 
-export default AppsTableHeaderFilterSelectDatatypes;
+export default CollectionsDataTableFilterDatatypes;

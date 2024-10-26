@@ -56,7 +56,7 @@ export function DataTableSubjectHeader({ table, column }: HeaderContext<IDataset
                     color={isSorted ? 'primary' : 'inherit'}
                     size="sm"
                 >
-                    Subject/Session
+                    Subj/Sess
                 </Heading>
             </Tooltip>
             {column.getIsSorted() && (

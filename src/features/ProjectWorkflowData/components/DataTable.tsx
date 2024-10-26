@@ -1,12 +1,12 @@
+import TableFilterHeader from '@/components/TableFilterHeader';
 import TablePagination from '@/components/TablePagination';
+import { IDatatypeDisplayWithId } from '@/features/Apps/components/AppsTableHeaderFilterDatatypes';
+import { IDataType } from '@/models/App.model';
 import {
     Box,
     BoxProps,
     Heading,
     IconButton,
-    Stat,
-    StatLabel,
-    StatNumber,
     Table,
     TableContainer,
     Tbody,
@@ -34,17 +34,15 @@ import {
     useReactTable,
 } from '@tanstack/react-table';
 import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react';
-import prettyBytes from 'pretty-bytes';
 import { useEffect, useMemo, useState } from 'react';
 import { DataTableCreateDateCell, DataTableCreateDateHeader } from './DataTableCreateDate';
 import { DataTableDatatypeHeader, DataTableDatypeCell } from './DataTableDatatype';
 import { DataTableDescriptionCell } from './DataTableDescription';
-import DataTableFilterInput from './DataTableFilterInput';
+import DataTableFooterActions from './DataTableFooterActions';
 import { DataTableSelectCell, DataTableSelectHeader } from './DataTableSelect';
 import { DataTableSizeCell, DataTableSizeHeader } from './DataTableSize';
 import { DataTableSubjectCell, DataTableSubjectHeader } from './DataTableSubject';
 import { DataTableTagsCell } from './DataTableTags';
-import { IDataType } from '@/models/App.model';
 
 // This declare module statement affects all files
 declare module '@tanstack/table-core' {
@@ -58,14 +56,6 @@ declare module '@tanstack/table-core' {
 export interface IDataTableNavigation {
     rowsPerPage?: number;
     pageIndex?: number;
-}
-
-//allows us to define custom properties for our columns
-declare module '@tanstack/react-table' {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    interface ColumnMeta<TData extends RowData, TValue> {
-        filterVariant?: 'text' | 'range' | 'select-tags' | 'select-datatypes' | 'select-type';
-    }
 }
 
 const columnHelper = createColumnHelper<IDataset>();
@@ -130,6 +120,9 @@ function DataTable({
                     header: DataTableSubjectHeader,
                     enableSorting: true,
                     sortingFn: 'text',
+                    meta: {
+                        filterVariant: 'text',
+                    },
                 }
             ),
             columnHelper.accessor('datatype.name', {
@@ -139,14 +132,29 @@ function DataTable({
                 maxSize: 20,
                 cell: DataTableDatypeCell,
                 header: DataTableDatatypeHeader,
+                meta: {
+                    filterVariant: 'data-select-datatypes',
+                },
+                filterFn: (row, _columnId, filterValue) => {
+                    const filters = filterValue as IDatatypeDisplayWithId[];
+
+                    return filters.every((filter) => {
+                        return (row.original.datatype as IDataType)._id === filter._id;
+                    });
+                },
             }),
             columnHelper.accessor((val) => val.prov?.task?.name ?? '', {
                 id: 'description',
                 size: 10,
+                minSize: 10,
+                maxSize: 10,
                 enableGrouping: false,
                 cell: DataTableDescriptionCell,
                 filterFn: 'includesString',
                 header: () => <Heading size="sm">Source</Heading>,
+                meta: {
+                    filterVariant: 'text',
+                },
             }),
             columnHelper.accessor('create_date', {
                 id: 'created',
@@ -173,13 +181,13 @@ function DataTable({
             }),
             columnHelper.accessor('tags', {
                 id: 'tags',
-                size: 20,
-                minSize: 20,
-                maxSize: 20,
+                size: 15,
+                minSize: 15,
+                maxSize: 15,
                 enableGrouping: false,
                 filterFn: 'arrIncludesSome',
                 meta: {
-                    filterVariant: 'select-tags',
+                    filterVariant: 'data-select-tags',
                 },
                 cell: DataTableTagsCell,
                 header: () => <Heading size="sm">Tags</Heading>,
@@ -264,16 +272,12 @@ function DataTable({
             }}
             tableContainerProps={tableContainerProps}
             SummaryFooterComponent={
-                <Box ml="auto">
-                    <Stat size="xs">
-                        <StatLabel fontSize="xs">Total Data Objects</StatLabel>
-                        <Box>
-                            <StatNumber mr="2">
-                                {numTotalItems} ({prettyBytes(sizeTotalItems)})
-                            </StatNumber>
-                        </Box>
-                    </Stat>
-                </Box>
+                <DataTableFooterActions
+                    numTotalItems={numTotalItems}
+                    sizeTotalItems={sizeTotalItems}
+                    selectedItems={selectedRows}
+                    table={table}
+                />
             }
             table={table}
         >
@@ -286,11 +290,7 @@ function DataTable({
                                     <Th fontSize="md" key={header.id} py="0" width={`${header.column.getSize()}%`}>
                                         <Box py="2" display="flex" flexDirection="column">
                                             {flexRender(header.column.columnDef.header, header.getContext())}
-                                            {header.column.getCanFilter() ? (
-                                                <DataTableFilterInput column={header.column} />
-                                            ) : (
-                                                <Box h="32px" my="8px" w="100%"></Box>
-                                            )}
+                                            <TableFilterHeader column={header.column} />
                                         </Box>
                                     </Th>
                                 ))}
@@ -301,7 +301,7 @@ function DataTable({
                         {table.getRowModel().rows.map((row) => (
                             <Tr key={row.id}>
                                 {row.getVisibleCells().map((cell) => (
-                                    <Td key={cell.id} bgColor={row.getIsGrouped() ? 'gray.100' : 'gray.50'} p="2">
+                                    <Td key={cell.id} bgColor={row.getIsGrouped() ? 'gray.100' : 'gray.50'}>
                                         <Box display="flex" alignItems="center">
                                             {cell.getIsGrouped() ? (
                                                 <>

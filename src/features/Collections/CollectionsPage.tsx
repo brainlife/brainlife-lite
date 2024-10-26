@@ -8,7 +8,7 @@ function CollectionsPage() {
     return (
         <Box display="flex">
             <Sidebar />
-            <Box pt="4" margin={AppRoutesStyles.margin}>
+            <Box pt="4" margin={AppRoutesStyles.margin} w="100%">
                 <Breadcrumbs mb="2" breadcrumbItems={[{ name: 'Collections' }]} />
                 <Heading size="md" color="primary">
                     Dataset Collections

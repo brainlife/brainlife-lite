@@ -21,7 +21,7 @@ export function CollectionsTableDatatypesCell({
                 if (typeof datatype === 'string') return <Text>{datatype}</Text>;
 
                 return (
-                    <Box display="flex" alignItems="center">
+                    <Box key={datatypeId} display="flex" alignItems="center">
                         <Text color="muted" mr="2">
                             {value}
                         </Text>
