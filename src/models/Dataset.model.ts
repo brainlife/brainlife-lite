@@ -23,7 +23,10 @@ export interface IDataset {
     size?: number;
     status?: EDatasetStatus.STORED | EDatasetStatus.FAILED;
     storage?: string;
-    storage_config?: { [key: string]: string } & { files: { local: string; url: string }[] };
+    storage_config?: { [key: string]: string } & {
+        files?: { local: string; url: string }[];
+        project?: { _id: string; name: string };
+    };
     tags?: string[];
     update_date?: string;
     user_id?: string;

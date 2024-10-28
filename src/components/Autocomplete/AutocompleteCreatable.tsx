@@ -41,7 +41,6 @@ function AutocompleteCreatable<T>({
     noOptionsMessage?: string;
     size?: 'sm' | 'md' | 'lg';
 }) {
-    console.log({ options });
     return (
         <CreatableSelect
             isMulti

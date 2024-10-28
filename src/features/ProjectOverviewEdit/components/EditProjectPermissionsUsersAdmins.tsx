@@ -103,7 +103,7 @@ function EditProjectPermissionsUsersAdmins() {
 
     return (
         <>
-            <Tr>
+            <Tr borderTop="2px solid" borderColor="lightgray">
                 <Td>
                     <Box>
                         <Heading mr="2" mb="2" size="xs">

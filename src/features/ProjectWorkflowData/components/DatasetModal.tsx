@@ -1,12 +1,16 @@
 import { IAutocompleteBaseOption } from '@/components/Autocomplete/Autocomplete.types';
 import AutocompleteCreatable from '@/components/Autocomplete/AutocompleteCreatable';
+import AvatarProfileProjectUser from '@/components/AvatarProfile/AvatarProfileProjectUser';
 import Datatype from '@/components/Datatype';
 import DeletableDatasetTag from '@/components/DeletableDatasetTag';
 import ExpandableText from '@/components/ExpandableText';
+import JSONEditor, { IJSON, IJSONObject } from '@/components/JSONEditor';
 import TaskDataArchiveStatus, { EDatasetStatus } from '@/components/TaskDataArchiveStatus';
 import useGetDatasetTagsInProjectByProjectId from '@/hooks/useGetAllDatasetTagsInProjectByProjectId';
+import useGetAppById from '@/hooks/useGetAppById';
 import useGetDatasetById from '@/hooks/useGetDatasetById';
 import useGetResourcesByIds from '@/hooks/useGetResourcesByIds';
+import useUpdateDatasetById from '@/hooks/useUpdateDatasetById';
 import {
     Badge,
     Box,
@@ -33,11 +37,9 @@ import {
     useToast,
 } from '@chakra-ui/react';
 import { MultiValue } from 'chakra-react-select';
-import { useMemo, useRef, useState } from 'react';
-import { useParams } from 'react-router-dom';
 import prettyBytes from 'pretty-bytes';
-import AvatarProfileProjectUser from '@/components/AvatarProfile/AvatarProfileProjectUser';
-import JSONEditor from '@/components/JSONEditor';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { useParams } from 'react-router-dom';
 
 function DatasetModal({ onClose, isOpen, datasetId }: { onClose: () => void; isOpen: boolean; datasetId?: string }) {
     const { data: dataset, isLoading } = useGetDatasetById(datasetId);
@@ -49,32 +51,41 @@ function DatasetModal({ onClose, isOpen, datasetId }: { onClose: () => void; isO
     const [hasChanges, setHasChanges] = useState(false);
     const toast = useToast();
     const { mutate, isPending } = useUpdateDatasetById();
+    const { data: appThatProducedDataset } = useGetAppById(dataset?.prov?.task?.config?._app as string);
     const [updatedDataset, setUpdatedDataset] = useState<{
-        datatypeTags: string[];
-        subject: string;
-        session: string;
         description: string;
         tags: string[];
-        meta: string;
+        meta: IJSONObject;
+        subject: string;
+        session: string;
     }>({
-        datatypeTags: [],
-        subject: '',
-        session: '',
         description: '',
         tags: [],
-        meta: '',
+        meta: {},
+        subject: '',
+        session: '',
     });
     const ref = useRef(null);
-    const [isValid, setIsValid] = useState(true);
+    const [validState, setValidState] = useState<{
+        isValid: boolean;
+        message: string;
+    }>({
+        isValid: true,
+        message: '',
+    });
 
     useMemo(() => {
         if (!dataset) return;
+        const updateMeta = JSON.parse(JSON.stringify(dataset.meta || {}));
+        delete updateMeta.subject;
+        delete updateMeta.session;
 
         setUpdatedDataset({
-            datatypeTags: dataset.datatype_tags || [],
             description: dataset.desc || '',
             tags: dataset.tags || [],
-            meta: JSON.stringify(dataset.meta, null, 4),
+            meta: updateMeta,
+            subject: dataset?.meta?.subject || '',
+            session: dataset?.meta?.session || '',
         });
     }, [dataset]);
 
@@ -90,6 +101,78 @@ function DatasetModal({ onClose, isOpen, datasetId }: { onClose: () => void; isO
         }));
     };
 
+    const handleSave = () => {
+        if (!dataset?._id || !projectId) return;
+        mutate(
+            {
+                dataset: {
+                    _id: dataset?._id,
+                    desc: updatedDataset.description,
+                    tags: updatedDataset.tags,
+                    meta: {
+                        ...updatedDataset.meta,
+                        subject: updatedDataset.subject || (updatedDataset.meta.subject as string),
+                        session: updatedDataset.session || (updatedDataset.meta.session as string),
+                    },
+                },
+                projectId: projectId,
+            },
+            {
+                onSuccess: () => {
+                    toast({
+                        title: 'Updated dataset',
+                        status: 'success',
+                        isClosable: true,
+                        position: 'top-right',
+                    });
+
+                    setHasChanges(false);
+                    setValidState({
+                        isValid: true,
+                        message: '',
+                    });
+                },
+                onError: () => {
+                    toast({
+                        title: 'There was an error',
+                        status: 'error',
+                        isClosable: true,
+                        position: 'top-right',
+                    });
+                },
+            }
+        );
+    };
+
+    const handleClose = () => {
+        setHasChanges(false);
+        setValidState({
+            isValid: true,
+            message: '',
+        });
+        setUpdatedDataset({
+            description: '',
+            tags: [],
+            meta: {},
+            subject: '',
+            session: '',
+        });
+        onClose();
+    };
+
+    const handleJSONValidate = useCallback((isValid: boolean) => {
+        setHasChanges(true);
+        setValidState({
+            isValid: isValid,
+            message: isValid ? '' : 'Invalid metadata/sidecar JSON!',
+        });
+    }, []);
+
+    const handleJSONChange = useCallback((json: IJSON) => {
+        setHasChanges(true);
+        setUpdatedDataset((prev) => ({ ...prev, meta: json as IJSONObject }));
+    }, []);
+
     const tagOptions = (tags || []).map((tag) => ({
         label: tag,
         value: tag,
@@ -97,7 +180,7 @@ function DatasetModal({ onClose, isOpen, datasetId }: { onClose: () => void; isO
 
     if (isLoading || getResourceIsLoading) {
         return (
-            <Modal isOpen={isOpen} onClose={onClose}>
+            <Modal isOpen={isOpen} onClose={handleClose}>
                 <ModalOverlay />
                 <ModalContent minW="60vw">
                     <ModalHeader>Loading Datatype</ModalHeader>
@@ -110,34 +193,8 @@ function DatasetModal({ onClose, isOpen, datasetId }: { onClose: () => void; isO
         );
     }
 
-    const handleSave = () => {
-        let parsedMeta;
-        try {
-            parsedMeta = JSON.parse(updatedDataset.meta);
-        } catch (error) {
-            toast({
-                title: 'Invalid Metadata!',
-                position: 'top-right',
-                status: 'error',
-                isClosable: true,
-            });
-            return;
-        }
-        mutate(
-            {
-                _id: dataset?._id,
-                meta: parsedMeta,
-                tags: updatedDataset.tags,
-            },
-            {
-                onSuccess: () => {},
-                onError: () => {},
-            }
-        );
-    };
-
     return (
-        <Modal isOpen={isOpen} onClose={onClose}>
+        <Modal isOpen={isOpen} onClose={handleClose}>
             <ModalOverlay />
             <ModalContent minW="60vw">
                 <ModalHeader pr="12">
@@ -172,7 +229,7 @@ function DatasetModal({ onClose, isOpen, datasetId }: { onClose: () => void; isO
                     <ExpandableText
                         textProps={{ color: 'gray.400', fontSize: 'sm' }}
                         showMoreColor="secondary.200"
-                        text={dataset?.desc || ''}
+                        text={dataset?.datatype?.desc || ''}
                         noOfLines={3}
                     />
                 </ModalHeader>
@@ -186,35 +243,9 @@ function DatasetModal({ onClose, isOpen, datasetId }: { onClose: () => void; isO
                                     <TaskDataArchiveStatus datasetStatus={dataset?.status} />
                                 </Box>
                             </Box>
-                            {dataset?.status === EDatasetStatus.STORED && (
-                                <Box display="flex" alignItems="center">
-                                    <Heading size="xs">Storage:</Heading>
-                                    <Text ml="2" fontSize="sm" color="muted">
-                                        {dataset?.storage}
-                                        {dataset.storage_config?.path && <> ({dataset.storage_config?.path})</>}
-                                        {dataset.size && <> ({prettyBytes(dataset?.size || 0)})</>}
-                                    </Text>
-                                    {dataset?.storage === 'copy' ? (
-                                        <Text fontSize="sm">
-                                            This dataset is a copy from {dataset?.storage_config?.project || ''}
-                                        </Text>
-                                    ) : dataset?.storage === 'url' ? (
-                                        <Box>
-                                            <Text fontSize="sm">URL</Text>
-                                            {(dataset.storage_config?.files || []).map((file, index) => (
-                                                <Text fontSize="sm" key={index}>
-                                                    {file.local}: {file.url}
-                                                </Text>
-                                            ))}
-                                        </Box>
-                                    ) : null}
-                                </Box>
-                            )}
-                        </Box>
-                        <Box display="flex" flexDirection="column">
-                            <Box>
+                            <Box mb="3">
                                 {resource?.resources[0].name && (
-                                    <Box display="flex" mb="1">
+                                    <Box display="flex">
                                         <Heading size="xs">Resource Used:</Heading>
                                         <Badge ml="2" variant="outline">
                                             {resource?.resources[0].name || ''}
@@ -222,11 +253,53 @@ function DatasetModal({ onClose, isOpen, datasetId }: { onClose: () => void; isO
                                     </Box>
                                 )}
                             </Box>
-                            <Box ref={ref} display="flex" alignItems="center" height="40px">
-                                <Heading size="xs">Stored by:</Heading>
+                            {dataset?.status === EDatasetStatus.STORED && (
+                                <Box display="flex" alignItems="flex-start">
+                                    <Heading size="xs">Storage ({dataset?.storage}):</Heading>
+                                    <Box ml="2">
+                                        <Box display="flex">
+                                            <Text fontSize="xs">
+                                                {dataset.size && <>Size: {prettyBytes(dataset?.size || 0)}</>}
+                                            </Text>
+                                            <Text fontSize="xs">
+                                                {dataset.storage_config?.path && (
+                                                    <>Path: ({dataset.storage_config?.path})</>
+                                                )}
+                                            </Text>
+                                        </Box>
+                                        {dataset?.storage === 'copy' ? (
+                                            <Text fontSize="xs">
+                                                This dataset is a copy from{' '}
+                                                {dataset?.storage_config?.project?.name || ''}
+                                            </Text>
+                                        ) : dataset?.storage === 'url' ? (
+                                            <Box>
+                                                <Text fontSize="sm">URL</Text>
+                                                {(dataset.storage_config?.files || []).map((file, index) => (
+                                                    <Text fontSize="sm" key={index}>
+                                                        {file.local}: {file.url}
+                                                    </Text>
+                                                ))}
+                                            </Box>
+                                        ) : null}
+                                    </Box>
+                                </Box>
+                            )}
+                        </Box>
+                        <Box display="flex" flexDirection="column">
+                            <Box display="flex">
+                                <Heading size="xs">Produced By:</Heading>
+                                <Badge ml="2" variant="subtle" colorScheme="purple">
+                                    {appThatProducedDataset?.name || ''}
+                                </Badge>
+                            </Box>
+                            <Box ref={ref} display="flex" alignItems="center">
+                                <Heading size="xs" mr="2">
+                                    Created By:
+                                </Heading>
                                 <AvatarProfileProjectUser
                                     containerRef={ref}
-                                    showUsername={false}
+                                    showUsername
                                     userId={dataset?.user_id || ''}
                                 />
                             </Box>
@@ -235,9 +308,9 @@ function DatasetModal({ onClose, isOpen, datasetId }: { onClose: () => void; isO
 
                     <Tabs variant="enclosed" isFitted>
                         <TabList>
-                            <Tab h="40px">Details</Tab>
-                            <Tab h="40px">Provenance</Tab>
-                            <Tab h="40px">Metadata</Tab>
+                            <Tab h="50px">Details</Tab>
+                            <Tab h="50px">Metadata/Sidecar (JSON)</Tab>
+                            <Tab h="50px">Provenance</Tab>
                         </TabList>
                         <TabPanels>
                             <TabPanel px="0">
@@ -250,10 +323,27 @@ function DatasetModal({ onClose, isOpen, datasetId }: { onClose: () => void; isO
                                             <Input
                                                 size="sm"
                                                 placeContent="subject"
-                                                value={updatedDataset?.meta?.subject || ''}
+                                                value={updatedDataset.subject || ''}
                                                 onChange={(e) => {
                                                     setHasChanges(true);
-                                                    setUpdatedDataset((prev) => ({ ...prev, subject: e.target.value }));
+                                                    setValidState((prevIsValid) => {
+                                                        if (prevIsValid.isValid) {
+                                                            return {
+                                                                isValid: e.target.value !== '',
+                                                                message:
+                                                                    e.target.value !== ''
+                                                                        ? ''
+                                                                        : 'Subject should not be empty',
+                                                            };
+                                                        }
+                                                        return prevIsValid;
+                                                    });
+                                                    setUpdatedDataset((prev) => {
+                                                        return {
+                                                            ...prev,
+                                                            subject: e.target.value,
+                                                        };
+                                                    });
                                                 }}
                                             />
                                         </FormControl>
@@ -266,10 +356,15 @@ function DatasetModal({ onClose, isOpen, datasetId }: { onClose: () => void; isO
                                             <Input
                                                 size="sm"
                                                 placeholder="session"
-                                                value={updatedDataset.session}
+                                                value={updatedDataset.session || ''}
                                                 onChange={(e) => {
                                                     setHasChanges(true);
-                                                    setUpdatedDataset((prev) => ({ ...prev, session: e.target.value }));
+                                                    setUpdatedDataset((prev) => {
+                                                        return {
+                                                            ...prev,
+                                                            session: e.target.value,
+                                                        };
+                                                    });
                                                 }}
                                             />
                                         </FormControl>
@@ -307,38 +402,42 @@ function DatasetModal({ onClose, isOpen, datasetId }: { onClose: () => void; isO
                                 </Box>
                                 <Box my="2"></Box>
                             </TabPanel>
-                            <TabPanel>
-                                <Text color="warning">Not yet implemented</Text>
-                            </TabPanel>
                             <TabPanel px="0">
                                 <JSONEditor
-                                    onValidate={(isValid) => {
-                                        setIsValid(isValid);
-                                    }}
+                                    onValidate={handleJSONValidate}
                                     value={updatedDataset.meta}
-                                    onChange={(val) => {
-                                        if (!val) return;
-                                        setHasChanges(true);
-                                        setUpdatedDataset((prev) => ({ ...prev, meta: val }));
-                                    }}
+                                    onChange={handleJSONChange}
                                 />
+                            </TabPanel>
+                            <TabPanel>
+                                <Text color="warning">Not yet implemented</Text>
                             </TabPanel>
                         </TabPanels>
                     </Tabs>
                 </ModalBody>
-                <ModalFooter display="flex" justifyContent="space-between">
-                    <Button onClick={onClose} w="45%" colorScheme="red" size="sm">
-                        Close
-                    </Button>
-                    <Button
-                        onClick={handleSave}
-                        w="45%"
-                        colorScheme="primary"
-                        size="sm"
-                        isDisabled={!hasChanges || !isValid}
-                    >
-                        Save
-                    </Button>
+                <ModalFooter display="flex" flexDirection="column">
+                    <Box display="flex" justifyContent="flex-end" w="100%" mb="1">
+                        <Text color={validState.isValid ? 'muted' : 'error'} fontSize="sm">
+                            {hasChanges && validState.isValid ? 'You have unsaved changes' : validState.message}
+                        </Text>
+                    </Box>
+                    <Box display="flex" justifyContent="space-between" w="100%">
+                        <Button onClick={handleClose} w="45%" colorScheme="red" size="sm">
+                            Close
+                        </Button>
+                        <Box w="45%">
+                            <Button
+                                w="100%"
+                                isLoading={isPending}
+                                onClick={handleSave}
+                                colorScheme="primary"
+                                size="sm"
+                                isDisabled={!hasChanges || !validState.isValid}
+                            >
+                                Save
+                            </Button>
+                        </Box>
+                    </Box>
                 </ModalFooter>
             </ModalContent>
         </Modal>

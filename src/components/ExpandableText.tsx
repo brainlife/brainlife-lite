@@ -50,7 +50,10 @@ function ExpandableText({
                     fontSize="xs"
                     color={showMoreColor}
                     colorScheme="secondary"
-                    onClick={() => setIsExpanded((prev) => !prev)}
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        setIsExpanded((prev) => !prev);
+                    }}
                     {...showMoreTextProps}
                 >
                     {isExpanded ? 'show less' : 'show more'}

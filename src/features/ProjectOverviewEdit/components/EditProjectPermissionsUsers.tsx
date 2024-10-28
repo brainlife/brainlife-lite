@@ -118,7 +118,7 @@ function EditProjectPermissionsUsers() {
                                 </Tr>
                             </Thead>
                             <Tbody>
-                                <Tr>
+                                <Tr borderTop="2px solid" borderColor="lightgray">
                                     <Td py="4">
                                         <Heading size="sm">Public</Heading>
                                     </Td>
