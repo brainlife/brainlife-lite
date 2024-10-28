@@ -18,6 +18,8 @@ function AutocompleteAsync<T>({
     isLoading = false,
     formatLabel,
     components,
+    size = 'md',
+    placeholder = 'Select...',
 }: {
     getOptionsRequest: (userInput: string) => Promise<T[]>;
     selectedOptions: T[];
@@ -28,6 +30,8 @@ function AutocompleteAsync<T>({
     isLoading?: boolean;
     formatLabel?: ((data: T, formatOptionLabelMeta: FormatOptionLabelMeta<T>) => React.ReactNode) | undefined;
     components?: Partial<SelectComponentsConfig<T, true, GroupBase<T>>>;
+    placeholder?: string;
+    size?: 'sm' | 'md' | 'lg';
 }) {
     const promiseOptions = (userInput: string) => getOptionsRequest(userInput);
 
@@ -41,15 +45,21 @@ function AutocompleteAsync<T>({
                         ...provided,
                         backgroundColor: 'currBgColor',
                     }),
+                    noOptionsMessage: (provided) => ({
+                        ...provided,
+                        px: 1,
+                    }),
                 }}
                 isLoading={isLoading}
                 isClearable={isClearable}
+                size={size}
                 name="users"
                 noOptionsMessage={({ inputValue }) =>
                     !inputValue ? 'Start typing to search for users' : `No results found for "${inputValue}"`
                 }
                 value={selectedOptions}
                 menuPortalTarget={document.body}
+                placeholder={placeholder}
                 onChange={onChange}
                 loadOptions={promiseOptions}
                 formatOptionLabel={formatLabel}

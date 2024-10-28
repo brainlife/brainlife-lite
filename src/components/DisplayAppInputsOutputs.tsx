@@ -48,7 +48,6 @@ function DisplayAppInputsOutputs({ app, rule }: { app: IApp | undefined | null; 
                     )}
                     {app.outputs.map((output) => {
                         const isSkipped = !!rule && !rule?.archive?.[output?.id || '']?.do;
-                        console.log({ rule });
                         const outputTags = rule?.output_tags?.[output?.id || ''] || [];
                         return (
                             <Box key={output.id} display="flex" alignItems="center">

@@ -10,7 +10,6 @@ import {
     Stat,
     StatLabel,
     StatNumber,
-    Text,
     Tooltip,
     useToast,
 } from '@chakra-ui/react';
@@ -26,11 +25,13 @@ function DataTableFooterActions({
     sizeTotalItems,
     selectedItems,
     table,
+    showActions = false,
 }: {
     numTotalItems: number;
     sizeTotalItems: number;
     selectedItems: Row<IDataset>[];
     table: Table<IDataset>;
+    showActions?: boolean;
 }) {
     const { mutate, isPending } = useDeleteDatasets();
     const toast = useToast();
@@ -79,14 +80,14 @@ function DataTableFooterActions({
 
     return (
         <Box ml="auto" display="flex" alignItems="center">
-            {hasSelectedItems && (
+            {showActions && hasSelectedItems && (
                 <>
                     <ConfirmationModal
                         isLoading={isPending}
                         isOpen={confirmationModalIsOpen}
                         onClose={onCloseConfirmationModal}
                         title="Are you sure you want to delete the selected datasets?"
-                        modalContent={<Text>Once deleted, this action cannot be reversed.</Text>}
+                        modalContent={<></>}
                     />
                     <Stack direction="row" divider={<StackDivider sx={{ margin: '0px !important' }} />} mr="4">
                         <Tooltip label="Delete selected datasets">

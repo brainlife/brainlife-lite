@@ -1,5 +1,5 @@
 import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
-import { Badge, BadgeProps, Box, Icon, LinkProps, Text, TextProps, Tooltip } from '@chakra-ui/react';
+import { Badge, BadgeProps, Box, Icon, Text, TextProps, Tooltip } from '@chakra-ui/react';
 import ExpandableText from '@components/ExpandableText';
 import { BookCheck, HelpCircle, Layers3, ShieldCheck } from 'lucide-react';
 import { useMemo } from 'react';
@@ -52,14 +52,10 @@ export interface IDatatypeDisplay {
     useShortName?: boolean;
     optional?: boolean;
     noOfLines?: number;
-    description?: string;
     size?: 'xxs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl';
     textProps?: TextProps;
-    descTextProps?: TextProps;
     datatypeTagProps?: BadgeProps;
-    descNoOfLines?: number;
     validator?: boolean;
-    descShowMoreProps?: LinkProps;
     datatypesPass?: string;
     skipped?: boolean;
     multi?: boolean;
@@ -70,17 +66,13 @@ function Datatype({
     supportsJupyterNotebook,
     name,
     datatypeTags,
-    description = '',
     useShortName = true,
     noOfLines = 1,
-    descNoOfLines = 1,
     optional = false,
     size = 'sm',
     textProps = {},
     datatypeTagProps = {},
-    descTextProps = {},
     validator = false,
-    descShowMoreProps = {},
     datatypesPass = '',
     skipped = false,
     multi = false,
@@ -265,17 +257,6 @@ function Datatype({
                     </Box>
                 }
             />
-            {description && (
-                <ExpandableText
-                    noOfLines={descNoOfLines}
-                    showMoreTextProps={descShowMoreProps}
-                    text={
-                        <Text fontSize={fontSize} color="muted" {...descTextProps}>
-                            {description}
-                        </Text>
-                    }
-                />
-            )}
         </>
     );
 }

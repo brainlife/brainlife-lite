@@ -37,9 +37,9 @@ function FlowchartSideMenuRuleDisplaySummary({
     const rule = useGetRuleByRuleId(ruleId);
     const { data, isLoading, isError } = useGetRuleLogByRuleId(ruleId);
 
-    const { waitingGroups, archivedGroups, ambiguousGroups, processingGroups, failedGroups } = useMemo(() => {
+    const { waitingGroups, completeGroups, ambiguousGroups, processingGroups, failedGroups } = useMemo(() => {
         const waitingGroups: IRuleLogGroupWithId[] = [];
-        const archivedGroups: IRuleLogGroupWithId[] = [];
+        const completeGroups: IRuleLogGroupWithId[] = [];
         const ambiguousGroups: IRuleLogGroupWithId[] = [];
         const processingGroups: IRuleLogGroupWithId[] = [];
         const failedGroups: IRuleLogGroupWithId[] = [];
@@ -62,10 +62,12 @@ function FlowchartSideMenuRuleDisplaySummary({
                         processingGroups.push({ groupId: groupId, ...group });
                     } else if (group.taskStatus === ETaskStatus.FAILED) {
                         failedGroups.push({ groupId: groupId, ...group });
+                    } else if (group.taskStatus === ETaskStatus.FINISHED) {
+                        completeGroups.push({ groupId: groupId, ...group });
                     }
                     break;
                 case 'archived':
-                    archivedGroups.push({ groupId: groupId, ...group });
+                    completeGroups.push({ groupId: groupId, ...group });
                     break;
                 default:
                     break;
@@ -74,7 +76,7 @@ function FlowchartSideMenuRuleDisplaySummary({
 
         return {
             waitingGroups,
-            archivedGroups,
+            completeGroups,
             ambiguousGroups,
             processingGroups,
             failedGroups,
@@ -266,7 +268,7 @@ function FlowchartSideMenuRuleDisplaySummary({
                             Processing complete
                         </Text>
                         <Box display="flex" flexWrap="wrap">
-                            {archivedGroups.map((group) => (
+                            {completeGroups.map((group) => (
                                 <Box key={group.groupId} m="1">
                                     <Tag
                                         onClick={() => onSelectTask(group.taskId)}

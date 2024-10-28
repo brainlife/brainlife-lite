@@ -1,5 +1,5 @@
 import { IDataset } from '@/models/Dataset.model';
-import { Checkbox, Tooltip } from '@chakra-ui/react';
+import { Box, Checkbox, Tooltip } from '@chakra-ui/react';
 import { CellContext, HeaderContext } from '@tanstack/react-table';
 import { ChangeEvent, useCallback } from 'react';
 
@@ -8,6 +8,8 @@ export function DataTableSelectCell({ row, table }: CellContext<IDataset, unknow
 
     const updateSelected = useCallback(
         (e: ChangeEvent<HTMLInputElement>) => {
+            e.stopPropagation();
+            e.preventDefault();
             if (disableDatasetIds) {
                 row.subRows.forEach((subrow) => {
                     if (subrow?.original._id && !disableDatasetIds.has(subrow.original._id)) {
@@ -30,31 +32,34 @@ export function DataTableSelectCell({ row, table }: CellContext<IDataset, unknow
         const isIndeterminate = row.subRows.some((row) => row.getIsSelected()) && !isChecked;
 
         return (
-            <Checkbox
-                size="lg"
-                isChecked={isChecked}
-                isIndeterminate={isIndeterminate}
-                onChange={updateSelected}
-                borderColor="primary.200"
-                ml="2"
-            />
+            <Box onClick={(e) => e.stopPropagation()}>
+                <Checkbox
+                    size="lg"
+                    isChecked={isChecked}
+                    isIndeterminate={isIndeterminate}
+                    onChange={updateSelected}
+                    borderColor="primary.200"
+                    ml="2"
+                />
+            </Box>
         );
     } else {
         return (
             <Tooltip
                 label={shouldDisable ? 'This data object is already in the pipeline' : ''}
-                zIndex={999}
                 shouldWrapChildren
                 placement="right"
             >
-                <Checkbox
-                    borderColor="primary.200"
-                    size="lg"
-                    isDisabled={shouldDisable}
-                    isChecked={row.getIsSelected()}
-                    ml="2"
-                    onChange={row.getToggleSelectedHandler()}
-                />
+                <Box onClick={(e) => e.stopPropagation()}>
+                    <Checkbox
+                        borderColor="primary.200"
+                        size="lg"
+                        isDisabled={shouldDisable}
+                        isChecked={row.getIsSelected()}
+                        ml="2"
+                        onChange={row.getToggleSelectedHandler()}
+                    />
+                </Box>
             </Tooltip>
         );
     }

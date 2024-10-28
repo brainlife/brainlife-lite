@@ -1,10 +1,10 @@
 import { Box, Tag, TagCloseButton, TagLabel, Text } from '@chakra-ui/react';
 import { ActionMeta, MultiValue } from 'chakra-react-select';
 import { useMemo } from 'react';
-import { IAutocompleteBaseOption } from './AutocompleteMulti';
 import AutocompleteAsync from './AutocompleteAsync';
 import { IBrainlifeLiteProfile } from '@hooks/useGetUserById';
 import useGetUsersById, { queryUsers } from '@hooks/useGetUsersById';
+import { IAutocompleteBaseOption } from './Autocomplete.types';
 
 let debounce: NodeJS.Timeout;
 
@@ -14,6 +14,8 @@ function AutocompleteSelectUsers({
     onChange,
     isInvalid = false,
     isDisabled = false,
+    placeholder = 'select...',
+    size = 'md',
 }: {
     selectedOptions: string[];
     onChange: (
@@ -23,6 +25,8 @@ function AutocompleteSelectUsers({
     isLoading?: boolean;
     isInvalid?: boolean;
     isDisabled?: boolean;
+    placeholder?: string;
+    size?: 'sm' | 'md' | 'lg';
 }) {
     const { data: allUsers, isLoading: getAllUsersIsLoading, isError: getAllUsersIsError } = useGetUsersById([], true);
 
@@ -77,6 +81,8 @@ function AutocompleteSelectUsers({
                 isInvalid={isInvalid}
                 isDisabled={isDisabled}
                 isClearable={false}
+                size={size}
+                placeholder={placeholder}
                 isLoading={isLoading || getAllUsersIsLoading}
                 selectedOptions={mappedIdsToUsers}
                 getOptionsRequest={getOptions}

@@ -18,6 +18,7 @@ import CopyButtonCitation from '@/components/CopyButton/CopyButtonCitation';
 import Datatype from '@components/Datatype';
 import { IApp } from '@models/App.model';
 import { IPublicationRelease } from '@models/Publication.model';
+import ExpandableText from '@/components/ExpandableText';
 
 const Ref = forwardRef<
     {
@@ -90,7 +91,12 @@ const Ref = forwardRef<
                                                     supportsJupyterNotebook={datatype?.groupAnalysis || false}
                                                     datatypeTags={datatype_tags || []}
                                                     name={datatype?.name || ''}
-                                                    description={datatype?.desc || ''}
+                                                />
+                                                <ExpandableText
+                                                    textProps={{ color: 'gray.200', fontSize: 'sm' }}
+                                                    showMoreColor="secondary.200"
+                                                    text={datatype?.desc || ''}
+                                                    noOfLines={3}
                                                 />
                                             </Box>
                                         ))}

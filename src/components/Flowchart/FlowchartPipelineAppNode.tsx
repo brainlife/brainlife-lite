@@ -25,27 +25,36 @@ function PipelineFlowchartAppNode(props: NodeProps<INodeAppData>) {
         updateNodeInternals(id);
     }, [id, updateNodeInternals]);
 
-    const numRunning =
-        (rule?.stats?.counts?.running || 0) - (rule?.stats?.tasks?.failed || 0) - (rule?.stats?.tasks?.requested || 0);
+    const numReadyForProcessing =
+        (rule?.stats?.tasks?.requested || 0) +
+        (rule?.stats?.tasks?.running || 0) +
+        (rule?.stats?.tasks?.running_sync || 0);
+    const numProcessing = (rule?.stats?.tasks?.running || 0) + (rule?.stats?.tasks?.running_sync || 0);
+    const numComplete = rule?.stats?.tasks?.finished || 0;
     const statsAsList: IDonutChartSegment[] = [
         {
             label: 'Complete',
-            value: rule?.stats?.counts?.archived || 0,
+            value: numComplete,
             color: '#28a745',
         },
         {
-            label: 'Running',
-            value: numRunning < 0 ? 0 : numRunning,
+            label: 'Processing/Ready For Processing',
+            value: numProcessing,
             color: '#007bff',
         },
         {
-            label: 'Failed',
+            label: 'Requested',
+            value: numReadyForProcessing,
+            color: '#50bfff',
+        },
+        {
+            label: 'Requires Attention',
             value: rule?.stats?.tasks?.failed || 0,
             color: '#dc3545',
         },
         {
             label: 'Waiting',
-            value: (rule?.stats?.counts?.waiting || 0) + (rule?.stats?.tasks?.requested || 0),
+            value: rule?.stats?.counts?.waiting || 0,
             color: 'lightgray',
         },
     ];

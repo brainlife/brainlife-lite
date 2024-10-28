@@ -141,15 +141,7 @@ function ProjectOverview() {
                 </Box>
                 {isAdmin && (
                     <Box w="240px" minW="240px" ml={4} textAlign="end">
-                        <Button
-                            leftIcon={<EditIcon size={20} />}
-                            width="200px"
-                            minW="200px"
-                            colorScheme="secondary"
-                            as={Link}
-                            to="edit"
-                            size="md"
-                        >
+                        <Button leftIcon={<EditIcon size={20} />} colorScheme="secondary" as={Link} to="edit" size="sm">
                             Edit project details
                         </Button>
                     </Box>
