@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { IApp } from './App.model';
-import { IInstance, ITask, ITaskConfig } from './Instance.model';
+import { ETaskStatus, IInstance, ITask, ITaskConfig } from './Instance.model';
 
 export interface IProjectPipelineGroupItem {
     type?: 'rule';
@@ -95,8 +95,7 @@ export interface IRule {
             archived?: number;
         };
         tasks?: {
-            failed?: number;
-            requested?: number;
+            [key in ETaskStatus]?: number;
         };
     };
     subject_match?: string;

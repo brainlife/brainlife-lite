@@ -57,7 +57,7 @@ function AvatarProfile({
                         />
                     </PopoverTrigger>
                     <Portal containerRef={containerRef}>
-                        <PopoverContent>
+                        <PopoverContent zIndex={9999999}>
                             <PopoverArrow />
                             <Box>
                                 <Box

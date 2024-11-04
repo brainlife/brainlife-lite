@@ -43,6 +43,7 @@ import { DataTableSelectCell, DataTableSelectHeader } from './DataTableSelect';
 import { DataTableSizeCell, DataTableSizeHeader } from './DataTableSize';
 import { DataTableSubjectCell, DataTableSubjectHeader } from './DataTableSubject';
 import { DataTableTagsCell } from './DataTableTags';
+import DatasetModal from './DatasetModal';
 
 // This declare module statement affects all files
 declare module '@tanstack/table-core' {
@@ -68,6 +69,7 @@ function DataTable({
     stickyFooter = true,
     disabledDatasetIds,
     tableContainerProps = {},
+    showFooterActions = false,
 }: {
     datasets: IDataset[];
     numTotalItems: number;
@@ -76,10 +78,18 @@ function DataTable({
     stickyFooter?: boolean;
     disabledDatasetIds?: Set<string>;
     tableContainerProps?: BoxProps;
+    showFooterActions?: boolean;
 }) {
     const [pagination, setPagination] = useState<PaginationState>({
         pageIndex: 0,
         pageSize: 20,
+    });
+    const [datasetModalState, setDatasetModalState] = useState<{
+        isOpen: boolean;
+        datasetId?: string;
+    }>({
+        isOpen: false,
+        datasetId: undefined,
     });
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
     const [grouping, setGrouping] = useState<GroupingState>([]);
@@ -277,11 +287,17 @@ function DataTable({
                     sizeTotalItems={sizeTotalItems}
                     selectedItems={selectedRows}
                     table={table}
+                    showActions={showFooterActions}
                 />
             }
             table={table}
         >
             <TableContainer bgColor="gray.50" width="100%" borderRadius="md" overflowX="auto">
+                <DatasetModal
+                    isOpen={datasetModalState.isOpen}
+                    datasetId={datasetModalState.datasetId}
+                    onClose={() => setDatasetModalState({ isOpen: false, datasetId: undefined })}
+                />
                 <Table size="sm" style={{ tableLayout: 'fixed', minWidth: '900px' }}>
                     <Thead>
                         {table.getHeaderGroups().map((headerGroup) => (
@@ -299,9 +315,31 @@ function DataTable({
                     </Thead>
                     <Tbody>
                         {table.getRowModel().rows.map((row) => (
-                            <Tr key={row.id}>
+                            <Tr
+                                key={row.id}
+                                bgColor={row.getIsGrouped() ? 'gray.100' : 'gray.50'}
+                                _hover={{
+                                    bgColor: row.getIsGrouped() ? '' : 'gray.200',
+                                    cursor: row.getIsGrouped() ? '' : 'pointer',
+                                }}
+                                _active={{ bgColor: row.getIsGrouped() ? '' : 'gray.300' }}
+                                onClick={() => {
+                                    if (row.getIsGrouped()) return;
+                                    setDatasetModalState({
+                                        isOpen: true,
+                                        datasetId: row.original._id,
+                                    });
+                                }}
+                            >
                                 {row.getVisibleCells().map((cell) => (
-                                    <Td key={cell.id} bgColor={row.getIsGrouped() ? 'gray.100' : 'gray.50'}>
+                                    <Td
+                                        key={cell.id}
+                                        onClick={(e) => {
+                                            if (cell.column.id === 'select') {
+                                                e.stopPropagation();
+                                            }
+                                        }}
+                                    >
                                         <Box display="flex" alignItems="center">
                                             {cell.getIsGrouped() ? (
                                                 <>

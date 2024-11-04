@@ -7,6 +7,7 @@ export function DataTableTagsCell({ getValue }: CellContext<IDataset, unknown>) 
     const tags = getValue<string[]>() ?? [];
     return (
         <ExpandableText
+            textProps={{ whiteSpace: 'wrap', fontSize: 'xs', wordBreak: 'break-word' }}
             text={
                 <Box>
                     {tags.map((tag) => (
@@ -26,7 +27,7 @@ export function DataTableTagsCell({ getValue }: CellContext<IDataset, unknown>) 
                     ))}
                 </Box>
             }
-            noOfLines={3}
+            noOfLines={1}
         />
     );
 }

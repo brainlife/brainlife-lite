@@ -147,7 +147,7 @@ function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isO
                                     stickyFooter={false}
                                     numTotalItems={validDatasets.length}
                                     sizeTotalItems={size}
-                                    datasets={[...(dataset.datasets || [])]}
+                                    datasets={dataset.datasets}
                                     disabledDatasetIds={invalidDatasets}
                                 />
                             ) : (

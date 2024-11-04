@@ -27,7 +27,6 @@ function AppsTableHeaderFilterDatatypes({
         for (const app of data) {
             for (const input of app.inputs) {
                 const inputDatatype = input.datatype as IDataType;
-                console.log({ inputDatatype });
                 if (inputDatatype._id && !distinctDatatypes.has(inputDatatype._id)) {
                     distinctDatatypes.set(inputDatatype._id, {
                         _id: inputDatatype._id,

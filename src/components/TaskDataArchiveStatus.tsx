@@ -66,7 +66,7 @@ function TaskDataArchiveStatus({
         switch (datasetStatus) {
             case EDatasetStatus.STORED:
                 return (
-                    <Tooltip label="Saved to project data" shouldWrapChildren portalProps={{ containerRef: ref }}>
+                    <Tooltip label="Stored" shouldWrapChildren portalProps={{ containerRef: ref }}>
                         <Box mr="1" display="flex" alignItems="center">
                             <Icon color={color}>
                                 <Database />

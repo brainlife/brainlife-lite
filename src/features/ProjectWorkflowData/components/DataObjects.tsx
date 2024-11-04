@@ -4,6 +4,9 @@ import useGetDatasetForProject from '@hooks/useGetDatasetForProject';
 import { useParams } from 'react-router-dom';
 import DataTable from './DataTable';
 
+// noop, we just need this to make table selectable. Selection is handled in DataTable
+const noopSelectItems = () => {};
+
 function DataObjects() {
     const { projectId } = useParams<{ projectId: string }>();
     const {
@@ -22,8 +25,8 @@ function DataObjects() {
                 <Heading size="md" color="primary">
                     Project Data
                 </Heading>
-                <Button h="40px" leftIcon={<AddIcon />} w="200px" size="lg" colorScheme="primary" isDisabled>
-                    Import data
+                <Button leftIcon={<AddIcon />} size="sm" colorScheme="primary" isDisabled>
+                    Upload datasets
                 </Button>
             </Box>
             {dataset?.datasets && dataset.datasets.length === 0 ? (
@@ -31,9 +34,10 @@ function DataObjects() {
             ) : (
                 <DataTable
                     numTotalItems={dataset?.count || 0}
+                    onSelectItems={noopSelectItems}
                     sizeTotalItems={dataset?.size || 0}
                     datasets={dataset?.datasets || []}
-                    onSelectItems={() => {}}
+                    showFooterActions={true}
                     tableContainerProps={{
                         maxW: {
                             base: 'calc(100vw - 270px - 2rem)',

@@ -66,10 +66,11 @@ function TablePagination<T>({
                     )}
                     {showGrouping && (
                         <Box display="flex" alignItems="center">
-                            <Text mr="2" whiteSpace="nowrap">
+                            <Text fontSize="xs" mr="2" whiteSpace="nowrap">
                                 Group table by
                             </Text>
                             <Select
+                                size="sm"
                                 value={table.getState().grouping[0]}
                                 onChange={(e) => {
                                     const value = e.target.value;

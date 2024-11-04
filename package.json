@@ -23,6 +23,7 @@
         "@emotion/styled": "^11.11.5",
         "@fontsource/roboto": "^5.0.8",
         "@fontsource/work-sans": "^5.0.16",
+        "@monaco-editor/react": "^4.6.0",
         "@mui/material": "^5.16.0",
         "@tanstack/react-query": "^5.40.0",
         "@tanstack/react-table": "^8.19.2",
