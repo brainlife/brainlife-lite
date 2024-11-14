@@ -44,6 +44,7 @@ import { DataTableSizeCell, DataTableSizeHeader } from './DataTableSize';
 import { DataTableSubjectCell, DataTableSubjectHeader } from './DataTableSubject';
 import { DataTableTagsCell } from './DataTableTags';
 import DatasetModal from './DatasetModal';
+import { DataTableActions } from './DataTableActions';
 
 // This declare module statement affects all files
 declare module '@tanstack/table-core' {
@@ -201,6 +202,14 @@ function DataTable({
                 },
                 cell: DataTableTagsCell,
                 header: () => <Heading size="sm">Tags</Heading>,
+            }),
+            columnHelper.display({
+                id: 'actions',
+                size: 10,
+                minSize: 10,
+                maxSize: 10,
+                header: () => <></>,
+                cell: DataTableActions,
             })
         );
 
@@ -268,6 +277,7 @@ function DataTable({
 
     return (
         <TablePagination
+            hasDisabledItems={!!disabledDatasetIds}
             stickyFooter={stickyFooter}
             rowsPerPage={table.getState().pagination.pageSize}
             pageIndex={table.getState().pagination.pageIndex}
@@ -335,7 +345,7 @@ function DataTable({
                                     <Td
                                         key={cell.id}
                                         onClick={(e) => {
-                                            if (cell.column.id === 'select') {
+                                            if (cell.column.id === 'select' || cell.column.id === 'actions') {
                                                 e.stopPropagation();
                                             }
                                         }}

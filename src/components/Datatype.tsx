@@ -1,4 +1,5 @@
 import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
+import { CloseIcon } from '@chakra-ui/icons';
 import { Badge, BadgeProps, Box, Icon, Text, TextProps, Tooltip } from '@chakra-ui/react';
 import ExpandableText from '@components/ExpandableText';
 import { BookCheck, HelpCircle, Layers3, ShieldCheck } from 'lucide-react';
@@ -60,6 +61,7 @@ export interface IDatatypeDisplay {
     skipped?: boolean;
     multi?: boolean;
     tags?: string[];
+    onDeleteTag?: (tag: string) => void;
 }
 
 function Datatype({
@@ -77,6 +79,7 @@ function Datatype({
     skipped = false,
     multi = false,
     tags = [],
+    onDeleteTag,
 }: IDatatypeDisplay) {
     const computedColor = useMemo(() => {
         if (!name) return '#000000';
@@ -105,25 +108,25 @@ function Datatype({
                 return {
                     fontSize: 'sm',
                     badgeSize: '10px',
-                    margin: '3px',
+                    margin: '2px',
                 };
             case 'md':
                 return {
                     fontsize: 'md',
                     badgeSize: '12px',
-                    margin: '4px',
+                    margin: '3px',
                 };
             case 'lg':
                 return {
                     fontSize: 'lg',
                     badgeSize: '14px',
-                    margin: '5px',
+                    margin: '3px',
                 };
             case 'xl':
                 return {
                     fontSize: '2rem',
                     badgeSize: '26px',
-                    margin: '6px',
+                    margin: '4px',
                 };
             default:
                 return {
@@ -252,6 +255,14 @@ function Datatype({
                                 {...datatypeTagProps}
                             >
                                 {tag}
+                                {onDeleteTag && (
+                                    <CloseIcon
+                                        ml="4px"
+                                        fontSize="10"
+                                        onClick={() => onDeleteTag(tag)}
+                                        _hover={{ color: 'gray.800', cursor: 'pointer' }}
+                                    />
+                                )}
                             </Badge>
                         ))}
                     </Box>

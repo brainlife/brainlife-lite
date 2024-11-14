@@ -41,12 +41,12 @@ function PublicProjects() {
 
     if (isLoading || isRefetching || !data?.projects || !filteredProjects) {
         return (
-            <>
+            <Box w="100%">
                 <ProjectsLoadingSkeleton />
                 <ProjectsLoadingSkeleton />
                 <ProjectsLoadingSkeleton />
                 <ProjectsLoadingSkeleton />
-            </>
+            </Box>
         );
     }
 

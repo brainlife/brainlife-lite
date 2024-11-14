@@ -1,3 +1,12 @@
+export interface IDatatypeVisualizerOption {
+    docker?: boolean;
+    _id: string;
+    ui?: string;
+    name?: string;
+    desc?: string;
+    avatar?: string;
+}
+
 export interface IDataType {
     _id?: string;
     name?: string;
@@ -13,17 +22,7 @@ export interface IDataType {
     }[];
     admins?: string[];
     validator_branch?: string;
-    uis?: (
-        | {
-              docker?: boolean;
-              _id: string;
-              ui?: string;
-              name?: string;
-              desc?: string;
-              avatar?: string;
-          }
-        | string
-    )[];
+    uis?: (string | IDatatypeVisualizerOption)[];
     groupAnalysis?: boolean;
     bids?: {
         _id: string;

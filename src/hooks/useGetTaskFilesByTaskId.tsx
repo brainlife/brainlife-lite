@@ -1,31 +1,13 @@
 import axiosInstance from '@/axios.config';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
+import { ITaskFile } from './useGetTaskFilesByTaskIdAndParam';
 
-export interface ITaskFile {
-    attrs: {
-        atime?: number;
-        gid?: number;
-        group?: any | null;
-        mode?: number;
-        mode_string?: string;
-        mtime?: number;
-        owner?: string | null;
-        size?: number;
-        uid?: number;
-    };
-    directory?: boolean;
-    filename?: string;
-    link?: boolean;
-    _raw?: string;
-}
-
-function useGetTaskFilesByTaskId(taskId?: string, path?: string) {
-    return useQuery<ITaskFile[], AxiosError, ITaskFile[], [string, string | undefined, string | undefined]>({
-        queryKey: ['taskls', taskId, path],
-        queryFn: async () => {
+function useGetTaskFilesByTaskId() {
+    return useMutation<ITaskFile[], AxiosError, string, [string, string | undefined]>({
+        mutationFn: async (taskId: string) => {
             const res = await axiosInstance.get<{ files: ITaskFile[] }>(
-                `${import.meta.env.VITE_AMARETTI_API_URL}task/ls/${taskId}?p=${path}`
+                `${import.meta.env.VITE_AMARETTI_API_URL}task/ls/${taskId}`
             );
             const files = [...res.data.files].sort((a, b) => {
                 if (a.attrs?.mtime === b.attrs?.mtime) {
@@ -35,7 +17,6 @@ function useGetTaskFilesByTaskId(taskId?: string, path?: string) {
             });
             return files;
         },
-        enabled: !!taskId,
     });
 }
 

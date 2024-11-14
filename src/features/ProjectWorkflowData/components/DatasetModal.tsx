@@ -2,7 +2,6 @@ import { IAutocompleteBaseOption } from '@/components/Autocomplete/Autocomplete.
 import AutocompleteCreatable from '@/components/Autocomplete/AutocompleteCreatable';
 import AvatarProfileProjectUser from '@/components/AvatarProfile/AvatarProfileProjectUser';
 import Datatype from '@/components/Datatype';
-import DeletableDatasetTag from '@/components/DeletableDatasetTag';
 import ExpandableText from '@/components/ExpandableText';
 import JSONEditor, { IJSON, IJSONObject } from '@/components/JSONEditor';
 import TaskDataArchiveStatus, { EDatasetStatus } from '@/components/TaskDataArchiveStatus';
@@ -11,6 +10,7 @@ import useGetAppById from '@/hooks/useGetAppById';
 import useGetDatasetById from '@/hooks/useGetDatasetById';
 import useGetResourcesByIds from '@/hooks/useGetResourcesByIds';
 import useUpdateDatasetById from '@/hooks/useUpdateDatasetById';
+
 import {
     Badge,
     Box,
@@ -40,6 +40,7 @@ import { MultiValue } from 'chakra-react-select';
 import prettyBytes from 'pretty-bytes';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import SelectDatatypeVisualizer from './SelectDatatypeVisualizer';
 
 function DatasetModal({ onClose, isOpen, datasetId }: { onClose: () => void; isOpen: boolean; datasetId?: string }) {
     const { data: dataset, isLoading } = useGetDatasetById(datasetId);
@@ -173,6 +174,14 @@ function DatasetModal({ onClose, isOpen, datasetId }: { onClose: () => void; isO
         setUpdatedDataset((prev) => ({ ...prev, meta: json as IJSONObject }));
     }, []);
 
+    const handleDeleteTag = (tag: string) => {
+        setHasChanges(true);
+        setUpdatedDataset((prev) => ({
+            ...prev,
+            tags: prev.tags.filter((t) => t !== tag),
+        }));
+    };
+
     const tagOptions = (tags || []).map((tag) => ({
         label: tag,
         value: tag,
@@ -198,32 +207,22 @@ function DatasetModal({ onClose, isOpen, datasetId }: { onClose: () => void; isO
             <ModalOverlay />
             <ModalContent minW="60vw">
                 <ModalHeader pr="12">
-                    <Box display="flex" alignItems="center" mb="1" flexWrap="wrap">
-                        <Datatype
-                            size="lg"
-                            name={dataset?.datatype?.name || ''}
-                            datatypeTags={dataset?.datatype_tags || []}
-                            supportsJupyterNotebook={dataset?.datatype?.groupAnalysis || false}
-                            validator={!!dataset?.datatype?.validator}
-                            tags={[]}
-                        />
-                        {updatedDataset.tags.map((tag) => (
-                            <DeletableDatasetTag
-                                key={tag}
-                                tagProps={{ fontSize: 'xs', mx: '5px' }}
-                                tagCloseButtonProps={{
-                                    onClick: () => {
-                                        setHasChanges(true);
-                                        setUpdatedDataset((prev) => ({
-                                            ...prev,
-                                            tags: prev.tags.filter((t) => t !== tag),
-                                        }));
-                                    },
-                                }}
-                            >
-                                {tag}
-                            </DeletableDatasetTag>
-                        ))}
+                    <Box display="flex" justifyContent="space-between">
+                        <Box display="flex" alignItems="center" mb="1" flexWrap="wrap">
+                            <Datatype
+                                size="lg"
+                                noOfLines={3}
+                                name={dataset?.datatype?.name || ''}
+                                datatypeTags={dataset?.datatype_tags || []}
+                                supportsJupyterNotebook={dataset?.datatype?.groupAnalysis || false}
+                                validator={!!dataset?.datatype?.validator}
+                                onDeleteTag={handleDeleteTag}
+                                tags={updatedDataset.tags || []}
+                            />
+                        </Box>
+                        <Box display="flex" alignItems="start">
+                            <SelectDatatypeVisualizer dataset={dataset ?? undefined} />
+                        </Box>
                     </Box>
 
                     <ExpandableText
@@ -287,10 +286,15 @@ function DatasetModal({ onClose, isOpen, datasetId }: { onClose: () => void; isO
                             )}
                         </Box>
                         <Box display="flex" flexDirection="column">
+                            {}
                             <Box display="flex">
                                 <Heading size="xs">Produced By:</Heading>
-                                <Badge ml="2" variant="subtle" colorScheme="purple">
-                                    {appThatProducedDataset?.name || ''}
+                                <Badge
+                                    ml="2"
+                                    variant="subtle"
+                                    colorScheme={appThatProducedDataset?.name ? 'purple' : 'gray'}
+                                >
+                                    {appThatProducedDataset?.name || 'None'}
                                 </Badge>
                             </Box>
                             <Box ref={ref} display="flex" alignItems="center">

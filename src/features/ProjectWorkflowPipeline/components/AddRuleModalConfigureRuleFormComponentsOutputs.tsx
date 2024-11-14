@@ -1,6 +1,5 @@
+import Datatype from '@/components/Datatype';
 import { IApp, IDataType } from '@/models/App.model';
-import { FormikHelpers } from 'formik';
-import { IRuleModalConfigureState, IRuleOutputControl } from './AddRuleModal.types';
 import {
     Box,
     Card,
@@ -13,9 +12,9 @@ import {
     Text,
     Textarea,
 } from '@chakra-ui/react';
-import Datatype from '@/components/Datatype';
 import { CreatableSelect } from 'chakra-react-select';
-import DeletableDatasetTag from '@/components/DeletableDatasetTag';
+import { FormikHelpers } from 'formik';
+import { IRuleModalConfigureState, IRuleOutputControl } from './AddRuleModal.types';
 
 function AddRuleModalConfigureRuleFormComponentsOutputs({
     outputs,
@@ -41,30 +40,13 @@ function AddRuleModalConfigureRuleFormComponentsOutputs({
                                     datatypeTags={output.datatype_tags || []}
                                     supportsJupyterNotebook={datatype.groupAnalysis || false}
                                     datatypesPass={output.datatype_tags_pass || ''}
+                                    tags={value.includeOutput ? value.outputTagsToAdd : []}
+                                    onDeleteTag={(tag) => {
+                                        if (!value.includeOutput) return;
+                                        const newVal = value.outputTagsToAdd.filter((t) => t !== tag);
+                                        setFieldValue(`ruleOutputSettings.${index}.value.outputTagsToAdd`, newVal);
+                                    }}
                                 />
-                                {value.includeOutput ? (
-                                    <>
-                                        {value.outputTagsToAdd.map((tag) => (
-                                            <DeletableDatasetTag
-                                                key={tag}
-                                                tagProps={{ mx: '5px' }}
-                                                tagCloseButtonProps={{
-                                                    onClick: () => {
-                                                        const newVal = value.outputTagsToAdd.filter((t) => t !== tag);
-                                                        setFieldValue(
-                                                            `ruleOutputSettings.${index}.value.outputTagsToAdd`,
-                                                            newVal
-                                                        );
-                                                    },
-                                                }}
-                                            >
-                                                {tag}
-                                            </DeletableDatasetTag>
-                                        ))}
-                                    </>
-                                ) : (
-                                    <></>
-                                )}
                             </Box>
                         </CardHeader>
                         <CardBody pt="0">

@@ -85,7 +85,7 @@ function AddRuleModalConfigureRuleFormComponentsInput({
                             minH="0"
                             borderRadius="2px"
                             colorScheme="primary"
-                            marginRight="2px"
+                            marginRight="4px"
                         >
                             <TagLabel>{tag}</TagLabel>
                             <TagCloseButton
@@ -289,7 +289,7 @@ function AddRuleModalConfigureRuleFormComponentsInput({
                         {value.includeInput && projectId && (
                             <>
                                 <Text color="muted" fontSize="sm">
-                                    Use this table to visualize your filters
+                                    Use the table below to visualize your filters.
                                 </Text>
                                 <FilteredSubjectSessionByInputDisplayTable
                                     projectId={projectId}
