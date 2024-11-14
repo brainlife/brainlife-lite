@@ -42,7 +42,6 @@ function FlowChartSideMenu() {
 
     const handleChange = useCallback(
         ({ nodes }: { nodes: Node[]; edges: Edge[] }) => {
-            console.log({ nodes });
             if (nodes.length === 1) {
                 if (nodes[0].dragging) return;
                 setSelectedNode(nodes[0]);

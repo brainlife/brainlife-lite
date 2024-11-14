@@ -1,4 +1,3 @@
-import AppRoutesStyles from '@/AppRoutes.styles';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { Box } from '@chakra-ui/react';
 import useGetProjectById from '@hooks/useGetProjectById';
@@ -18,7 +17,7 @@ function ProjectWorkflowData() {
 
     return (
         <Box w="100%">
-            <Box sx={AppRoutesStyles.pageContainer}>
+            <Box>
                 <Breadcrumbs
                     breadcrumbItems={[
                         { name: 'Projects', path: '/projects' },

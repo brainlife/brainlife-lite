@@ -286,7 +286,6 @@ function DatasetModal({ onClose, isOpen, datasetId }: { onClose: () => void; isO
                             )}
                         </Box>
                         <Box display="flex" flexDirection="column">
-                            {}
                             <Box display="flex">
                                 <Heading size="xs">Produced By:</Heading>
                                 <Badge
