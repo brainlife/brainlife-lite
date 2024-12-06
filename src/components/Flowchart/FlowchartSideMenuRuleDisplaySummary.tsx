@@ -224,7 +224,8 @@ function FlowchartSideMenuRuleDisplaySummary({
                     <Box>
                         <Heading size="xs">READY FOR PROCESSING</Heading>
                         <Text fontSize="xs" color="muted">
-                            This data is currently being processed or is ready to be processed
+                            This data is currently being processed or is ready to be processed. If the resource is
+                            stuck, check that resources have been assigned to the app and project.
                         </Text>
                         <Box>
                             {processingGroups.map((group) => (

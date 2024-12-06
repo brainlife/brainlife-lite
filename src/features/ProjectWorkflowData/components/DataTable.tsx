@@ -138,9 +138,9 @@ function DataTable({
             ),
             columnHelper.accessor('datatype.name', {
                 id: 'datatype',
-                size: 20,
-                minSize: 20,
-                maxSize: 20,
+                size: 15,
+                minSize: 15,
+                maxSize: 15,
                 cell: DataTableDatypeCell,
                 header: DataTableDatatypeHeader,
                 meta: {
@@ -201,13 +201,13 @@ function DataTable({
                     filterVariant: 'data-select-tags',
                 },
                 cell: DataTableTagsCell,
-                header: () => <Heading size="sm">Tags</Heading>,
+                header: () => <Heading size="sm">Annotations</Heading>,
             }),
             columnHelper.display({
                 id: 'actions',
-                size: 10,
-                minSize: 10,
-                maxSize: 10,
+                size: 15,
+                minSize: 15,
+                maxSize: 15,
                 header: () => <></>,
                 cell: DataTableActions,
             })

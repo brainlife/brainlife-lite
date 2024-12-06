@@ -36,7 +36,7 @@ export const getHeight = (type: ENodeType) => {
     }
 };
 
-export function constructDatatypeNode(
+export function constructPlaygroundDatatypeNode(
     output: {
         datatype?: string | IDataType;
         datatype_tags?: string[];
@@ -126,7 +126,7 @@ export function constructPipelineAppNode(
     return node;
 }
 
-export function constructAppNode(
+export function constructPlaygroundAppNode(
     ruleId: string | undefined,
     appId: string,
     taskConfigs: ITaskConfig,

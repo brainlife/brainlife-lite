@@ -56,7 +56,7 @@ export function constructPipelineNodes(
                     {
                         id: input.id,
                         datatype: input.datatype,
-                        datatype_tags: extra_datatype_tags[input.id] || input.datatype_tags,
+                        datatype_tags: [...(extra_datatype_tags[input.id] || []), ...(input.datatype_tags || [])],
                         datatypeTagsPass: undefined,
                     },
                     nodesSet

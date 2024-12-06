@@ -82,7 +82,7 @@ function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<IN
             <Box mt="2" borderRadius="xl">
                 <Card variant="outline" my="0" mb="2" borderTop="0px" borderBottom="0px" p="2" borderRadius="md">
                     <Box display="block">
-                        <Accordion allowMultiple>
+                        <Accordion allowMultiple defaultIndex={[0]}>
                             <AccordionItem borderColor="transparent">
                                 <h2>
                                     <AccordionButton py="1">

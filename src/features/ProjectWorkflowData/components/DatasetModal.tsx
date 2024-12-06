@@ -104,17 +104,21 @@ function DatasetModal({ onClose, isOpen, datasetId }: { onClose: () => void; isO
 
     const handleSave = () => {
         if (!dataset?._id || !projectId) return;
+
+        const updatedMeta: IJSONObject = {
+            ...updatedDataset.meta,
+            subject: updatedDataset.subject || (updatedDataset.meta.subject as string),
+            session: updatedDataset.session || (updatedDataset.meta.session as string),
+        };
+        if (!updatedMeta.session) delete updatedMeta.session;
+
         mutate(
             {
                 dataset: {
                     _id: dataset?._id,
                     desc: updatedDataset.description,
                     tags: updatedDataset.tags,
-                    meta: {
-                        ...updatedDataset.meta,
-                        subject: updatedDataset.subject || (updatedDataset.meta.subject as string),
-                        session: updatedDataset.session || (updatedDataset.meta.session as string),
-                    },
+                    meta: updatedMeta,
                 },
                 projectId: projectId,
             },

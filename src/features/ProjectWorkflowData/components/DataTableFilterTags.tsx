@@ -40,7 +40,7 @@ function DataTableFilterTags({ value, onChange }: { value: string[]; onChange: (
         <Box bgColor="currBgColor">
             <AutocompleteMulti
                 size="sm"
-                placeholder="select tags..."
+                placeholder="annotations..."
                 chakraStyles={{
                     placeholder: (provided) => ({
                         ...provided,

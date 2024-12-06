@@ -60,7 +60,7 @@ function DataTableFilterDatatypes({
         <Box bgColor="currBgColor">
             <AutocompleteMulti
                 size="sm"
-                placeholder="select tags..."
+                placeholder="datatype tags..."
                 chakraStyles={{
                     placeholder: (provided) => ({
                         ...provided,
