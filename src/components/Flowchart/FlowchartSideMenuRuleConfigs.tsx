@@ -1,20 +1,18 @@
+import { IApp } from '@/models/App.model';
+import { IRule } from '@/models/Pipeline.model';
 import {
-    Card,
     Accordion,
-    AccordionItem,
     AccordionButton,
     AccordionIcon,
+    AccordionItem,
     AccordionPanel,
     Box,
+    Card,
     Heading,
 } from '@chakra-ui/react';
+import { useMemo } from 'react';
 import DisplayAppConfigs from '../DisplayAppConfigs';
 import DisplayAppInputsOutputs from '../DisplayAppInputsOutputs';
-import { IRule } from '@/models/Pipeline.model';
-import { INodeAppData } from './Flowchart.types';
-import { Node } from 'reactflow';
-import { useMemo } from 'react';
-import { IApp } from '@/models/App.model';
 
 function FlowchartSideMenuRuleConfigs({
     rule,
@@ -38,7 +36,7 @@ function FlowchartSideMenuRuleConfigs({
     return (
         <Card variant="outline" my="0" mb="2" borderTop="0px" borderBottom="0px" p="2" borderRadius="md">
             <Box display="block">
-                <Accordion allowMultiple>
+                <Accordion allowMultiple defaultIndex={[0]}>
                     <AccordionItem borderColor="transparent">
                         <h2>
                             <AccordionButton py="1">

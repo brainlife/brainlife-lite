@@ -75,7 +75,7 @@ function AppsTableHeaderFilterDatatypes({
         <Box bgColor="currBgColor">
             <AutocompleteMulti
                 size="sm"
-                placeholder="select tags..."
+                placeholder="datatype..."
                 chakraStyles={{
                     placeholder: (provided) => ({
                         ...provided,

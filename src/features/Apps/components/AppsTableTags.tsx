@@ -27,7 +27,7 @@ export function AppsTableTagsCell({ getValue }: CellContext<IBrainlifeLiteApp, s
 export function AppsTableTagsHeader() {
     return (
         <Box>
-            <Heading size="sm">Tags</Heading>
+            <Heading size="sm">Annotations</Heading>
         </Box>
     );
 }

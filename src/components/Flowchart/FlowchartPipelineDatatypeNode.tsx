@@ -1,17 +1,14 @@
 import Datatype from '@/components/Datatype';
-import DonutChart, { buildStatusSegements } from '@/components/DonutChart';
 import { ENodeType, INodeDatatypeData } from '@/components/Flowchart/Flowchart.types';
+import { getHeight, getWidth } from '@/components/Flowchart/Flowchart.utils';
+import {
+    useGetStoreCompatibleDatasets,
+    useGetTaskDataByDataType,
+} from '@/components/Flowchart/store/Flowchart.store.getters';
 import useGetDataTypeById from '@/hooks/useGetDataTypeById';
 import { Box, Text } from '@chakra-ui/react';
 import { useMemo } from 'react';
 import { Handle, NodeProps, Position } from 'reactflow';
-import { ETaskStatus } from '@/models/Instance.model';
-import {
-    useGetTaskDataByDataType,
-    useGetStoreCompatibleDatasets,
-    useGetStoreTasksByTaskIds,
-} from '@/components/Flowchart/store/Flowchart.store.getters';
-import { getHeight, getWidth } from '@/components/Flowchart/Flowchart.utils';
 
 const WIDTH = getWidth(ENodeType.DATATYPE);
 const HEIGHT = getHeight(ENodeType.DATATYPE);
@@ -24,29 +21,6 @@ function FlowchartPipelineDatatypeNode({ data, id }: NodeProps<INodeDatatypeData
     const datasetsMinusTaskData = useMemo(() => {
         return datasets.filter((d) => !taskData.some((t) => t.datasetId === d._id));
     }, [taskData, datasets]);
-
-    const mappedTasks = useGetStoreTasksByTaskIds(taskData.map((t) => t.taskId || ''));
-    const mappedDtvTasks = useGetStoreTasksByTaskIds(taskData.map((t) => t.dtvTaskId || ''));
-    const mappedDtaTasks = useGetStoreTasksByTaskIds(taskData.map((t) => t.dtaTaskId || ''));
-
-    const runProgress = useMemo(() => {
-        return buildStatusSegements(
-            mappedTasks
-                .map((task, index) => {
-                    if (mappedTasks[index]?.status === ETaskStatus.RUNNING) {
-                        return task?.status;
-                    } else if (mappedDtvTasks[index]?.status === ETaskStatus.RUNNING) {
-                        return mappedDtvTasks[index]?.status;
-                    } else if (mappedDtaTasks[index]?.status === ETaskStatus.RUNNING) {
-                        return mappedDtaTasks[index]?.status;
-                    } else {
-                        const selectedTask = mappedDtaTasks[index] || mappedDtvTasks[index] || mappedTasks[index];
-                        return selectedTask?.status;
-                    }
-                })
-                .filter((x) => !!x)
-        );
-    }, [mappedTasks, mappedDtvTasks, mappedDtaTasks]);
 
     return (
         <>
@@ -81,9 +55,6 @@ function FlowchartPipelineDatatypeNode({ data, id }: NodeProps<INodeDatatypeData
                         {datasetsMinusTaskData.length + taskData.length}
                     </Text>
                 </Box>
-                <div style={{ marginTop: '2px', marginLeft: '1px' }}>
-                    <DonutChart height="145px" fontSize="30px" width="145px" segments={runProgress} />
-                </div>
             </Box>
 
             <Handle style={{ zIndex: 999 }} type="source" id={`${id}:output`} position={Position.Right} />

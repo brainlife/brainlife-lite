@@ -40,7 +40,7 @@ function AppsTableHeaderFilterSelectTags({ value, onChange }: { value: string[];
         <Box bgColor="currBgColor">
             <AutocompleteMulti
                 size="sm"
-                placeholder="select tags..."
+                placeholder="annotations..."
                 chakraStyles={{
                     placeholder: (provided) => ({
                         ...provided,

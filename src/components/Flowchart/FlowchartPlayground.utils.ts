@@ -4,8 +4,8 @@ import { IEdgeData, IFlowchartTask } from './Flowchart.types';
 import hash from 'object-hash';
 import { Edge, Node } from 'reactflow';
 import {
-    constructDatatypeNode,
-    constructAppNode,
+    constructPlaygroundDatatypeNode,
+    constructPlaygroundAppNode,
     constructInputEdgeNode,
     constructOutputEdgeNode,
 } from './Flowchart.utils';
@@ -97,7 +97,7 @@ export function constructPlaygroundNodes(
     // this iteration will generate all the datatype nodes including those added by the stager
     allTasks.forEach((task) => {
         (task.config?._outputs || []).forEach((output) => {
-            const outputNode = constructDatatypeNode(
+            const outputNode = constructPlaygroundDatatypeNode(
                 {
                     datatype: output.datatype,
                     id: output.id,
@@ -113,7 +113,7 @@ export function constructPlaygroundNodes(
             } as dagre.Label);
         });
         (task.config?._inputs || []).forEach((input) => {
-            const inputNode = constructDatatypeNode(
+            const inputNode = constructPlaygroundDatatypeNode(
                 {
                     id: input.id,
                     datatype: input.datatype,
@@ -131,7 +131,7 @@ export function constructPlaygroundNodes(
     });
 
     uniqueAppNodes.forEach(({ appId, taskConfig }) => {
-        const appNode = constructAppNode(undefined, appId, taskConfig, nodesSet);
+        const appNode = constructPlaygroundAppNode(undefined, appId, taskConfig, nodesSet);
         if (!appNode) return;
 
         nodesSet.add(appNode.id);

@@ -217,7 +217,7 @@ function AddRuleModalConfigureRuleFormComponentsInput({
                                     </Text>
                                     <CreatableSelect
                                         size="sm"
-                                        placeholder="Add new tag filter"
+                                        placeholder="Add new annotation filter"
                                         onCreateOption={(newVal) => {
                                             if (!input.id) return;
                                             if (value.filterByTags.includes(newVal)) return;
