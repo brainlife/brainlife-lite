@@ -11,7 +11,7 @@ function useGetDatasetForProject(projectId: string | undefined, subjectId: strin
         { count: number; size: number; datasets: IDataset[] }
     >({
         queryKey: ['dataset', projectId, subjectId],
-        queryFn: () => {
+        queryFn: async () => {
             const find: { [key: string]: boolean | string } = {
                 removed: false,
                 project: projectId as string,
@@ -21,18 +21,27 @@ function useGetDatasetForProject(projectId: string | undefined, subjectId: strin
                 find['meta.subject'] = subjectId;
             }
 
-            return axiosInstance.get(`${import.meta.env.VITE_WAREHOUSE_API_URL}dataset`, {
+            const res = await axiosInstance.get(`${import.meta.env.VITE_WAREHOUSE_API_URL}dataset`, {
                 params: {
                     find: JSON.stringify(find),
                     limit: 0,
                     select: 'create_date datatype_tags prov task desc size tags meta.subject meta.session meta.run status removed project storage',
-                    populate: 'datatype',
+                    populate: JSON.stringify([
+                        'datatype',
+                        {
+                            path: 'datatype',
+                            populate: {
+                                path: 'uis',
+                                model: 'UIs',
+                            },
+                        },
+                    ]),
                     sort: 'meta.subject meta.session -create_date',
                 },
             });
+            return res?.data ? res.data : null;
         },
         refetchOnWindowFocus: false,
-        select: (data) => data.data,
         refetchOnMount: false,
         enabled: !!projectId,
     });

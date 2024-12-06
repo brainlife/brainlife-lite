@@ -118,9 +118,9 @@ function EditProjectPermissionsUsers() {
                                 </Tr>
                             </Thead>
                             <Tbody>
-                                <Tr borderTop="2px solid" borderColor="lightgray">
+                                <Tr>
                                     <Td py="4">
-                                        <Heading size="sm">Public</Heading>
+                                        <Heading size="xs">Public</Heading>
                                     </Td>
                                     <EditProjectPermissionsUsersCellMaybeAllowed text="allowed if project is public or set as listed" />
                                     <EditProjectPermissionsUsersCellNotAllowed />

@@ -17,6 +17,7 @@ export interface IDataset {
         output_id?: string;
         task?: ITask;
         task_id?: string;
+        subdir?: string;
     };
     publications?: string[];
     removed?: boolean;

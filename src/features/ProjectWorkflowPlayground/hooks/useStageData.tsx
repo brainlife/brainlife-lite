@@ -26,6 +26,7 @@ function useStageData() {
             const instanceId = res.data.task.instance_id;
 
             const queryData = queryClient.getQueryData(['instance', 'tasks', instanceId]) as IInstanceAndTasks;
+            if (!queryData) return;
 
             const queryDataUpdate: IInstanceAndTasks = {
                 ...queryData,

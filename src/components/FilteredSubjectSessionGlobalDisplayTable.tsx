@@ -86,33 +86,39 @@ function FilteredSubjectSessionGlobalDisplayTable({
                 </Text>
             ) : (
                 <Text color="muted" fontSize="sm">
-                    Use this table to visualize your filters. For help with regex, visit{' '}
+                    Use the table below to visualize your filters. For help with regex, visit{' '}
                     <Link textDecoration="underline" href="https://regex101.com/" target="_blank">
                         Regex101
                     </Link>
                     .
                 </Text>
             )}
-            <Card p="3" pr="0" variant="outline" h="100%" flex="1 1 0" overflowY="hidden" boxShadow="none">
-                <TableContainer h="100%" overflowY="auto" pr="6">
-                    <Table size="sm">
-                        <Thead>
-                            <Tr>
-                                <Th>Subject</Th>
-                                <Th>Session</Th>
-                            </Tr>
-                        </Thead>
-                        <Tbody>
-                            {subjects.map(({ subjectSession, subjectString, sessionString, isIncluded }) => (
-                                <Tr key={subjectSession} bgColor={isIncluded ? 'green.50' : 'red.50'}>
-                                    <Td>{subjectString}</Td>
-                                    <Td>{sessionString}</Td>
+            {subjects.length === 0 ? (
+                <Text color="warning" fontSize="sm">
+                    No subjects
+                </Text>
+            ) : (
+                <Card p="3" pr="0" variant="outline" h="100%" flex="1 1 0" overflowY="hidden" boxShadow="none">
+                    <TableContainer h="100%" overflowY="auto" pr="6">
+                        <Table size="sm">
+                            <Thead>
+                                <Tr>
+                                    <Th>Subject</Th>
+                                    <Th>Session</Th>
                                 </Tr>
-                            ))}
-                        </Tbody>
-                    </Table>
-                </TableContainer>
-            </Card>
+                            </Thead>
+                            <Tbody>
+                                {subjects.map(({ subjectSession, subjectString, sessionString, isIncluded }) => (
+                                    <Tr key={subjectSession} bgColor={isIncluded ? 'green.50' : 'red.50'}>
+                                        <Td>{subjectString}</Td>
+                                        <Td>{sessionString}</Td>
+                                    </Tr>
+                                ))}
+                            </Tbody>
+                        </Table>
+                    </TableContainer>
+                </Card>
+            )}
         </>
     );
 }

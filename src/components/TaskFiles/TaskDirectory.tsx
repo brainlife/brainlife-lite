@@ -1,4 +1,4 @@
-import useGetTaskFilesByTaskId, { ITaskFile } from '@/hooks/useGetTaskFilesByTaskId';
+import useGetTaskFilesByTaskIdAndParam, { ITaskFile } from '@/hooks/useGetTaskFilesByTaskIdAndParam';
 import { Icon, IconButton, Skeleton, Text, Th, Tr } from '@chakra-ui/react';
 import { Download, Folder, RefreshCcw } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';
@@ -23,7 +23,7 @@ function TaskDirectory({
         isError,
         refetch,
         isRefetching,
-    } = useGetTaskFilesByTaskId(loadDirectory ? taskId : undefined, path);
+    } = useGetTaskFilesByTaskIdAndParam(loadDirectory ? taskId : undefined, path);
     const prettySize = prettyBytes(file.attrs.size || 0);
 
     const handleSelect = () => {

@@ -176,8 +176,10 @@ function FilteredSubjectSessionByInputDisplayTable({
 
     if (subjectSessionCases.length === 0) {
         return (
-            <Box display="flex" justifyContent="center">
-                <Text color="warning">Your project does not contain any data that matches this datatype</Text>
+            <Box display="flex" justifyContent="left">
+                <Text fontSize="sm" color="warning">
+                    Your project does not contain any data that matches this datatype
+                </Text>
             </Box>
         );
     }

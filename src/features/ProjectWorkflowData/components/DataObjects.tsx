@@ -40,10 +40,10 @@ function DataObjects() {
                     showFooterActions={true}
                     tableContainerProps={{
                         maxW: {
-                            base: 'calc(100vw - 270px - 2rem)',
-                            md: 'calc(100vw - 270px - 4rem)',
-                            lg: 'calc(100vw - 270px - 8rem)',
-                            xl: 'calc(100vw - 270px - 12rem)',
+                            base: 'calc(100vw - 1rem)',
+                            md: 'calc(100vw - 2rem)',
+                            lg: 'calc(100vw - 4rem)',
+                            xl: 'calc(100vw - 6rem)',
                         },
                     }}
                 />

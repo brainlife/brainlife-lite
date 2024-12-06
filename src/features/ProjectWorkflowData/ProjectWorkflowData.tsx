@@ -16,15 +16,17 @@ function ProjectWorkflowData() {
     }, [pathname]);
 
     return (
-        <Box>
-            <Breadcrumbs
-                breadcrumbItems={[
-                    { name: 'Projects', path: '/projects' },
-                    { name: data?.name, path: `/projects/${projectId}` },
-                    { name: 'Workflow', path: `/projects/${projectId}/workflow` },
-                    { name: currentIndex === 0 ? 'Data Objects' : 'Subject Data' },
-                ]}
-            />
+        <Box w="100%">
+            <Box>
+                <Breadcrumbs
+                    breadcrumbItems={[
+                        { name: 'Projects', path: '/projects' },
+                        { name: data?.name, path: `/projects/${projectId}` },
+                        { name: 'Workflow', path: `/projects/${projectId}/workflow` },
+                        { name: currentIndex === 0 ? 'Data Objects' : 'Subject Data' },
+                    ]}
+                />
+            </Box>
             <Outlet />
         </Box>
     );

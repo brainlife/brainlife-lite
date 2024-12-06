@@ -1,5 +1,5 @@
 import { getAuth } from '@/Auth';
-import { ITaskFile } from '@/hooks/useGetTaskFilesByTaskId';
+import { ITaskFile } from '@/hooks/useGetTaskFilesByTaskIdAndParam';
 import { Text, Th, Tr, useToast } from '@chakra-ui/react';
 import prettyBytes from 'pretty-bytes';
 

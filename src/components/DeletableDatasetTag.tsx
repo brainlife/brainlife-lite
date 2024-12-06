@@ -23,7 +23,7 @@ function DeletableDatasetTag({
             {...tagProps}
         >
             <TagLabel {...tagLabelProps}>{children}</TagLabel>
-            <TagCloseButton width="1.1rem" height="1.1rem" {...tagCloseButtonProps} />
+            <TagCloseButton width="1.1rem" height="1rem" {...tagCloseButtonProps} />
         </Tag>
     );
 }
