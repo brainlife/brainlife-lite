@@ -6,7 +6,7 @@ import { CloseIcon } from '@chakra-ui/icons';
 import { Badge, Box, IconButton, Skeleton, Text } from '@chakra-ui/react';
 import { useMemo } from 'react';
 import { ITaskData } from '../../features/ProjectWorkflowPlayground/ProjectWorkflow.types';
-import { isSecondaryTask } from '@/utils/Task.helpers';
+import { isSecondaryTaskServiceName } from '@/utils/Task.helpers';
 import {
     useGetProjectDatasetByDatasetId,
     useGetStoreTaskByTaskId,
@@ -55,7 +55,7 @@ function FlowchartDatasetDisplay({
         } else {
             taskToCompare = dtaTask || dtvTask || task;
         }
-        const taskIsSecondary = isSecondaryTask(taskToCompare?.service || '');
+        const taskIsSecondary = isSecondaryTaskServiceName(taskToCompare?.service || '');
 
         switch (taskToCompare?.status) {
             case ETaskStatus.RUNNING:

@@ -19,23 +19,29 @@ import {
     Tooltip,
 } from '@chakra-ui/react';
 import { AlertCircle, CheckCircle, CircleEllipsis } from 'lucide-react';
-import { useMemo } from 'react';
+import { Dispatch, SetStateAction, useMemo } from 'react';
 import FlowchartSideMenuRuleSummaryWaitingGroups from './FlowchartSideMenuRuleSummaryWaitingGroups';
 import { useGetRuleByRuleId } from './store/Flowchart.store.getters';
+import { RuleDisplayView } from './FlowchartSideMenuRuleDisplay';
 
 export type IRuleLogGroupWithId = IRuleLogGroup & { groupId: string };
 
 function FlowchartSideMenuRuleDisplaySummary({
     ruleId,
-    onChangeViewToApps,
-    onSelectTask,
+    onChangeView,
+    onSelectTaskOrGroupId,
 }: {
     ruleId: string | undefined;
-    onChangeViewToApps: () => void;
-    onSelectTask: (taskId: string) => void;
+    onChangeView: Dispatch<SetStateAction<RuleDisplayView>>;
+    onSelectTaskOrGroupId: Dispatch<SetStateAction<null | undefined | string>>;
 }) {
     const rule = useGetRuleByRuleId(ruleId);
     const { data, isLoading, isError } = useGetRuleLogByRuleId(ruleId);
+
+    const openJobView = (taskId: string) => {
+        onSelectTaskOrGroupId(taskId);
+        onChangeView(RuleDisplayView.jobsView);
+    };
 
     const { waitingGroups, completeGroups, ambiguousGroups, processingGroups, failedGroups } = useMemo(() => {
         const waitingGroups: IRuleLogGroupWithId[] = [];
@@ -129,7 +135,7 @@ function FlowchartSideMenuRuleDisplaySummary({
                 <Heading mb="2" size="sm">
                     Rule Summary:
                 </Heading>
-                <Button size="sm" w="140px" onClick={() => onChangeViewToApps()}>
+                <Button size="sm" w="140px" onClick={() => onChangeView(RuleDisplayView.jobsView)}>
                     View all jobs
                 </Button>
             </Box>
@@ -177,7 +183,7 @@ function FlowchartSideMenuRuleDisplaySummary({
                             {failedGroups.map((group) => (
                                 <Box key={group.groupId} m="1">
                                     <Tag
-                                        onClick={() => onSelectTask(group.taskId)}
+                                        onClick={() => openJobView(group.taskId)}
                                         bgColor="error"
                                         color="currBgColor"
                                         size="lg"
@@ -196,6 +202,10 @@ function FlowchartSideMenuRuleDisplaySummary({
                             {ambiguousGroups.map((group) => (
                                 <Box key={group.groupId} m="1">
                                     <Tag
+                                        onClick={() => {
+                                            onSelectTaskOrGroupId(group.groupId);
+                                            onChangeView(RuleDisplayView.resolveAmbiguousCaseView);
+                                        }}
                                         bgColor="warning"
                                         color="currBgColor"
                                         size="lg"
@@ -231,7 +241,7 @@ function FlowchartSideMenuRuleDisplaySummary({
                             {processingGroups.map((group) => (
                                 <Box key={group.groupId} m="1">
                                     <Tag
-                                        onClick={() => onSelectTask(group.taskId)}
+                                        onClick={() => openJobView(group.taskId)}
                                         bgColor={group.taskStatus === ETaskStatus.REQUESTED ? '#50bfff' : 'primary.500'}
                                         color="currBgColor"
                                         size="lg"
@@ -272,7 +282,7 @@ function FlowchartSideMenuRuleDisplaySummary({
                             {completeGroups.map((group) => (
                                 <Box key={group.groupId} m="1">
                                     <Tag
-                                        onClick={() => onSelectTask(group.taskId)}
+                                        onClick={() => openJobView(group.taskId)}
                                         bgColor="success"
                                         color="currBgColor"
                                         size="lg"

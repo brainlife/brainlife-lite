@@ -3,6 +3,7 @@ import FlowchartSideMenuSelectTask from './FlowchartSideMenuSelectTask';
 import FlowchartSideMenuAppTask from './FlowchartSideMenuAppTask';
 import { Dispatch, SetStateAction, useMemo } from 'react';
 import { useGetTasksByRuleId } from './store/Flowchart.store.getters';
+import { RuleDisplayView } from './FlowchartSideMenuRuleDisplay';
 
 function FlowchartSideMenuRuleDisplayJobs({
     ruleId,
@@ -11,9 +12,9 @@ function FlowchartSideMenuRuleDisplayJobs({
     onSelectTask,
 }: {
     ruleId: string | undefined;
-    onChangeView: Dispatch<SetStateAction<'apps' | 'rule'>>;
     selectedTaskId: string | undefined | null;
-    onSelectTask: (taskId: string | undefined) => void | Dispatch<SetStateAction<string | undefined>>;
+    onChangeView: Dispatch<SetStateAction<RuleDisplayView>>;
+    onSelectTask: Dispatch<SetStateAction<null | undefined | string>>;
 }) {
     const tasksForRule = useGetTasksByRuleId(ruleId);
 
@@ -31,8 +32,8 @@ function FlowchartSideMenuRuleDisplayJobs({
                     w="140px"
                     size="sm"
                     onClick={() => {
-                        onSelectTask(undefined);
-                        onChangeView('rule');
+                        onSelectTask(null);
+                        onChangeView(RuleDisplayView.ruleSummaryView);
                     }}
                 >
                     View rule summary

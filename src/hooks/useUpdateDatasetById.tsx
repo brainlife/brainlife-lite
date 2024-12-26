@@ -22,14 +22,14 @@ function useUpdateDatasetById() {
                 };
 
                 // 1. update the useGetDatasetForProject cache
-                const datasetsQueryData = queryClient.getQueryData(['dataset', projectId, undefined]) as AxiosResponse<{
+                const datasetsQueryData = queryClient.getQueryData(['dataset', projectId, undefined]) as {
                     count: number;
                     size: number;
                     datasets: IDataset[];
-                }>;
+                };
                 if (!datasetsQueryData) return;
 
-                const datasetsQueryUpdate = [...datasetsQueryData.data.datasets];
+                const datasetsQueryUpdate = [...datasetsQueryData.datasets];
                 const index = datasetsQueryUpdate.findIndex((d) => d?._id === res.data?._id);
                 if (index < 0) return;
                 datasetsQueryUpdate[index] = {
@@ -39,7 +39,7 @@ function useUpdateDatasetById() {
                 queryClient.setQueryData(['dataset', projectId, undefined], {
                     ...datasetsQueryData,
                     data: {
-                        ...datasetsQueryData.data,
+                        ...datasetsQueryData,
                         datasets: datasetsQueryUpdate,
                     },
                 });

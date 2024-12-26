@@ -48,16 +48,17 @@ function PipelineFlowchartAppNode(props: NodeProps<INodeAppData>) {
             color: '#50bfff',
         },
         {
-            label: 'Requires Attention',
+            label: 'Error',
             value: rule?.stats?.tasks?.failed || 0,
             color: '#dc3545',
         },
         {
-            label: 'Waiting',
+            label: 'Stuck',
             value: rule?.stats?.counts?.waiting || 0,
             color: 'lightgray',
         },
     ];
+
     if (isError) {
         return (
             <>

@@ -127,7 +127,7 @@ function AddRuleModalConfigureRuleFormComponents({
 
             <Box flexGrow="1" mb="10" px="1">
                 {activeStep === 0 ? (
-                    <Box my="4" w={{ base: '100%', md: '50%' }}>
+                    <Box my="4">
                         <AddRuleModalConfigureRuleFormComponentsSettings
                             onUpdateAppConfig={updateAppConfig}
                             selectedApp={selectedApp}

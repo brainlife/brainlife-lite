@@ -137,7 +137,8 @@ function DatasetModal({ onClose, isOpen, datasetId }: { onClose: () => void; isO
                         message: '',
                     });
                 },
-                onError: () => {
+                onError: (err) => {
+                    console.error(err);
                     toast({
                         title: 'There was an error',
                         status: 'error',
@@ -396,12 +397,12 @@ function DatasetModal({ onClose, isOpen, datasetId }: { onClose: () => void; isO
                                 </Box>
                                 <Box my="2">
                                     <FormLabel fontSize="sm" mb="1">
-                                        Tags
+                                        Annotations
                                     </FormLabel>
                                     <AutocompleteCreatable
                                         selectedOptions={[]}
-                                        noOptionsMessage="No existing tags"
-                                        placeholder="Search for tags, or create a new one if it doesn't exist"
+                                        noOptionsMessage="No existing annotations"
+                                        placeholder="Search for annotations to add, or add a new one if it doesn't exist"
                                         onChange={handleAddTag}
                                         options={tagOptions || []}
                                         size="sm"
