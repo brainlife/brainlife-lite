@@ -1,13 +1,8 @@
 import Datatype from '@/components/Datatype';
+import DeletableDatasetTag from '@/components/DeletableDatasetTag';
 import FilteredSubjectSessionByInputDisplayTable from '@/components/FilteredSubjectSessionByInputDisplayTable';
-import InputDebounced from '@/components/InputDebounced';
 import { IApp, IDataType } from '@/models/App.model';
 import {
-    Accordion,
-    AccordionButton,
-    AccordionIcon,
-    AccordionItem,
-    AccordionPanel,
     Box,
     Card,
     CardBody,
@@ -24,10 +19,8 @@ import {
 } from '@chakra-ui/react';
 import { CreatableSelect } from 'chakra-react-select';
 import { FormikHelpers } from 'formik';
-import { useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { IRuleInputControl, IRuleModalConfigureState } from './AddRuleModal.types';
-import DeletableDatasetTag from '@/components/DeletableDatasetTag';
 
 function AddRuleModalConfigureRuleFormComponentsInput({
     input,
@@ -47,21 +40,23 @@ function AddRuleModalConfigureRuleFormComponentsInput({
     const datatype = input.datatype as IDataType;
     const { projectId } = useParams<{ projectId: string }>();
 
-    const updateInputSession = useCallback(
-        (newVal: string) => {
-            if (!input.id) return;
-            setFieldValue(`ruleInputSettings.${index}.value.inputSession`, newVal);
-        },
-        [index, input.id, setFieldValue]
-    );
+    // not sure if we want the input session option
+    // const updateInputSession = useCallback(
+    //     (newVal: string) => {
+    //         if (!input.id) return;
+    //         setFieldValue(`ruleInputSettings.${index}.value.inputSession`, newVal);
+    //     },
+    //     [index, input.id, setFieldValue]
+    // );
 
-    const updateInputSSubject = useCallback(
-        (newVal: string) => {
-            if (!input.id) return;
-            setFieldValue(`ruleInputSettings.${index}.value.inputSubject`, newVal);
-        },
-        [index, input.id, setFieldValue]
-    );
+    // not sure if we want the input subject option
+    // const updateInputSSubject = useCallback(
+    //     (newVal: string) => {
+    //         if (!input.id) return;
+    //         setFieldValue(`ruleInputSettings.${index}.value.inputSubject`, newVal);
+    //     },
+    //     [index, input.id, setFieldValue]
+    // );
 
     return (
         <Card my="4" variant="outline">
@@ -210,7 +205,7 @@ function AddRuleModalConfigureRuleFormComponentsInput({
                                 </FormControl>
 
                                 <FormControl my="2">
-                                    <Heading fontSize="sm">User Annotation filters</Heading>
+                                    <Heading fontSize="sm">Annotation filters</Heading>
                                     <Text fontSize="xs" color="muted" mb="1">
                                         Annotations are used to describe the data and is added by the user. Annotation
                                         exclusion is also supported (<b style={{ margin: '0 1px' }}>!</b>9/24/2024)
@@ -229,7 +224,8 @@ function AddRuleModalConfigureRuleFormComponentsInput({
                                     />
                                 </FormControl>
 
-                                <Card mt="4" boxShadow="none">
+                                {/* not sure if we want the input session/subject option...omit for now */}
+                                {/* <Card mt="4" boxShadow="none">
                                     <Accordion borderColor="transparent" allowToggle>
                                         <AccordionItem>
                                             <AccordionButton p="1" pl="4">
@@ -270,13 +266,14 @@ function AddRuleModalConfigureRuleFormComponentsInput({
                                             </AccordionPanel>
                                         </AccordionItem>
                                     </Accordion>
-                                </Card>
+                                </Card> */}
                             </Box>
                         )}
                     </Box>
                     <Box
                         display="flex"
                         flexDirection="column"
+                        style={{ scrollbarColor: 'initial' }}
                         sx={{
                             '@container (min-width: 0px)': {
                                 '&': { width: '100%', minH: value.includeInput ? '250px' : '' },
@@ -296,6 +293,7 @@ function AddRuleModalConfigureRuleFormComponentsInput({
                                     input={{
                                         datatypeId: (input?.datatype as IDataType)?._id || '',
                                         datatypeTags: input.datatype_tags || [],
+                                        isMulti: input.multi || false,
                                     }}
                                     datatypeTagFilters={value.filterByExtraDatatypeTags}
                                     globalSessionFilter={globalSessionFilter}

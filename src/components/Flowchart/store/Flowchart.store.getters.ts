@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { useFlowchartStore } from './Flowchart.store';
 import { datatypesAreCompatible } from '@/utils/Datatype.helpers';
 import { IFlowchartTask } from '../Flowchart.types';
-import { isSecondaryTask } from '@/utils/Task.helpers';
+import { isSecondaryTaskServiceName } from '@/utils/Task.helpers';
 import {
     getTaskDataFromInstanceTaskObj,
     getTaskDataForTaskInput,
@@ -113,7 +113,7 @@ export const useGetPrimaryTasksForAppIdentifier = (appIdentifier: string) => {
         const matchingTasks: IFlowchartTask[] = [];
         instanceTasksObj.forEach(({ tasks }) => {
             tasks.forEach((task) => {
-                if (task.status === ETaskStatus.REMOVED || isSecondaryTask(task.service || '')) return;
+                if (task.status === ETaskStatus.REMOVED || isSecondaryTaskServiceName(task.service || '')) return;
                 if (task.appRuleIdentifier === appIdentifier) matchingTasks.push(task);
             });
         });

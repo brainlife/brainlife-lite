@@ -5,6 +5,13 @@ import FlowchartSideMenuRuleDisplaySummary from './FlowchartSideMenuRuleDisplayS
 import FlowchartSideMenuRuleDisplayJobs from './FlowchartSideMenuRuleDisplayJobs';
 import { INodeAppData } from './Flowchart.types';
 import { Node } from 'reactflow';
+import FlowchartSideMenuRuleResolveAmbiguousCases from './FlowchartSideMenuRuleResolveAmbiguousCases';
+
+export enum RuleDisplayView {
+    jobsView = 'jobsView',
+    ruleSummaryView = 'ruleSummaryView',
+    resolveAmbiguousCaseView = 'resolveAmbiguousCaseView',
+}
 
 function FlowchartSideMenuRuleDisplay({
     rule,
@@ -17,37 +24,33 @@ function FlowchartSideMenuRuleDisplay({
         | undefined;
     selectedNode: Node<INodeAppData>;
 }) {
-    const [view, setView] = useState<'apps' | 'rule'>('rule');
-    const [selectedTaskId, setSelectedTaskId] = useState<string | null | undefined>(); // null means we reset selection, undefined means not found
-
-    const handleSelectTask = (taskId: string) => {
-        setSelectedTaskId(taskId);
-        setView('apps');
-    };
-
-    const handleSwitchViewToApps = () => {
-        setSelectedTaskId(null);
-        setView('apps');
-    };
-
+    const [view, setView] = useState<RuleDisplayView>(RuleDisplayView.ruleSummaryView);
+    const [selectedTaskOrGroupId, setSelectedTaskOrGroupId] = useState<string | null | undefined>(); // null means we reset selection, undefined means not found
     useEffect(() => {
-        setSelectedTaskId(null);
+        setSelectedTaskOrGroupId(null);
     }, [rule?._id]);
 
     return (
         <Box bgColor="white" borderRadius="md" p="4" flexGrow="1" mt="2">
-            {view === 'rule' ? (
+            {view === RuleDisplayView.ruleSummaryView ? (
                 <FlowchartSideMenuRuleDisplaySummary
                     ruleId={selectedNode.data.ruleId}
-                    onChangeViewToApps={handleSwitchViewToApps}
-                    onSelectTask={handleSelectTask}
+                    onChangeView={setView}
+                    onSelectTaskOrGroupId={setSelectedTaskOrGroupId}
+                />
+            ) : view === RuleDisplayView.resolveAmbiguousCaseView ? (
+                <FlowchartSideMenuRuleResolveAmbiguousCases
+                    ruleId={selectedNode.data.ruleId}
+                    appId={selectedNode.data.appId}
+                    groupId={selectedTaskOrGroupId}
+                    onChangeView={setView}
                 />
             ) : (
                 <FlowchartSideMenuRuleDisplayJobs
                     ruleId={selectedNode.data.ruleId}
                     onChangeView={setView}
-                    selectedTaskId={selectedTaskId}
-                    onSelectTask={setSelectedTaskId}
+                    selectedTaskId={selectedTaskOrGroupId}
+                    onSelectTask={setSelectedTaskOrGroupId}
                 />
             )}
         </Box>

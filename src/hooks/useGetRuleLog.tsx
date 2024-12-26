@@ -18,7 +18,7 @@ export interface IRuleLogGroup {
         inputId: string;
         expectedMultiCount: string;
         datasetCandidateIds: string[];
-    };
+    }[];
     taskStatus?: ETaskStatus;
     taskId: string;
 }

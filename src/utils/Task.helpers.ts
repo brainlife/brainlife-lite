@@ -1,6 +1,6 @@
 import { EBrainlifeServiceName } from '@/models/Instance.model';
 
-export const isSecondaryTask = (taskServiceName: string) => {
+export const isSecondaryTaskServiceName = (taskServiceName: string) => {
     return (
         taskServiceName.startsWith(EBrainlifeServiceName.STARTSWITHVALIDATORSTR) ||
         taskServiceName === EBrainlifeServiceName.BRAINLIFEAPPARCHIVE ||

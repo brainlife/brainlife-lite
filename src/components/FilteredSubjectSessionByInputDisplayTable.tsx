@@ -1,6 +1,6 @@
 import useGetDatasetForProject from '@/hooks/useGetDatasetForProject';
 import { IDataset } from '@/models/Dataset.model';
-import { datatypesAreCompatible, tagsMatch } from '@/utils/Datatype.helpers';
+import { datatypesAreCompatible, formatDatatypeToShortName, tagsMatch } from '@/utils/Datatype.helpers';
 import {
     Badge,
     Box,
@@ -14,12 +14,15 @@ import {
     Text,
     Th,
     Thead,
+    Tooltip,
     Tr,
 } from '@chakra-ui/react';
 import { AlertTriangle, CheckCircle, CircleSlash } from 'lucide-react';
 import { useMemo } from 'react';
 import Datatype from './Datatype';
 import { stringMatchesRegex } from './FilteredSubjectSessionGlobalDisplayTable';
+import React from 'react';
+import { useGetStoreDatatype } from './Flowchart/store/Flowchart.store.getters';
 
 function FilteredSubjectSessionByInputDisplayTable({
     projectId,
@@ -32,7 +35,7 @@ function FilteredSubjectSessionByInputDisplayTable({
     inputSession,
 }: {
     projectId: string;
-    input: { datatypeId: string; datatypeTags: string[] };
+    input: { datatypeId: string; datatypeTags: string[]; isMulti: boolean };
     datatypeTagFilters: string[];
     tagFilters: string[];
     globalSubjectFilter: string | undefined;
@@ -41,9 +44,11 @@ function FilteredSubjectSessionByInputDisplayTable({
     inputSession: string | undefined;
 }) {
     const { data: datasets, isLoading, isError } = useGetDatasetForProject(projectId, undefined);
+    const datatype = useGetStoreDatatype(input.datatypeId);
+    const datatypeName = formatDatatypeToShortName(datatype?.name || '');
 
-    const { subjectSessionCases } = useMemo(() => {
-        if (!datasets) return { subjectSessionCases: [] };
+    const subjectSessionCases = useMemo(() => {
+        if (!datasets) return [];
         const map = new Map<
             string,
             { numIncluded: number; subjectSessionCount: { dataset: IDataset; included: boolean }[] }
@@ -53,15 +58,11 @@ function FilteredSubjectSessionByInputDisplayTable({
 
             const datasetDatatypeId = dataset.datatype?._id || '';
             const datasetDatatypeTags = dataset.datatype_tags || [];
-            const datasetDatatypeObj = {
-                datatypeId: datasetDatatypeId,
-                datatypeTags: datasetDatatypeTags,
-            };
 
             const sessionString = dataset.meta.session ? `/${dataset.meta.session}` : '';
             const subjectSession = `${dataset.meta.subject || ''}${sessionString}`;
 
-            // if we have filtered it out by subject/session, then we dont want to show it
+            // if we have filtered it out by global subject/session, then we dont want to show it
             if (globalSubjectFilter || globalSessionFilter) {
                 if (
                     !stringMatchesRegex(dataset.meta.subject, globalSubjectFilter) ||
@@ -80,7 +81,7 @@ function FilteredSubjectSessionByInputDisplayTable({
                 }
             }
 
-            // we dont want to show the dataset if its not relevant
+            // this table is only for a specific input. If the input doesn't match up for the given subject/session, then we dont want to show it
             if (
                 !datatypesAreCompatible(
                     {
@@ -100,7 +101,7 @@ function FilteredSubjectSessionByInputDisplayTable({
                 return;
             }
 
-            const subjectSessionFromMap = map.get(subjectSession);
+            // this dataset has passed all the previous filters - it is valid
             let isIncluded = true;
             if (datatypeTagFilters.length > 0) {
                 isIncluded = datatypesAreCompatible(
@@ -109,8 +110,8 @@ function FilteredSubjectSessionByInputDisplayTable({
                         datatypeTags: [...input.datatypeTags, ...datatypeTagFilters],
                     },
                     {
-                        datatype: datasetDatatypeObj.datatypeId,
-                        datatypeTags: datasetDatatypeObj.datatypeTags,
+                        datatype: datasetDatatypeId,
+                        datatypeTags: datasetDatatypeTags,
                     },
                     false
                 );
@@ -119,6 +120,7 @@ function FilteredSubjectSessionByInputDisplayTable({
                 isIncluded = tagsMatch(tagFilters, dataset.tags || [], false);
             }
 
+            const subjectSessionFromMap = map.get(subjectSession);
             if (subjectSessionFromMap === undefined) {
                 map.set(subjectSession, {
                     subjectSessionCount: [
@@ -143,14 +145,12 @@ function FilteredSubjectSessionByInputDisplayTable({
             }
         });
 
-        return {
-            subjectSessionCases: Array.from(map)
-                .map(([subjectSession, candidates]) => ({
-                    subjectSession: subjectSession,
-                    candidates,
-                }))
-                .sort((a, b) => b.candidates.numIncluded - a.candidates.numIncluded),
-        };
+        return Array.from(map)
+            .map(([subjectSession, candidates]) => ({
+                subjectSession: subjectSession,
+                candidates,
+            }))
+            .sort((a, b) => b.candidates.numIncluded - a.candidates.numIncluded);
     }, [
         datasets,
         datatypeTagFilters,
@@ -186,86 +186,165 @@ function FilteredSubjectSessionByInputDisplayTable({
 
     return (
         <Card p="3" pr="0" variant="outline" h="100%" flex="1 1 0" overflowY="hidden" boxShadow="none">
-            <TableContainer h="100%" overflowY="auto" pr="6">
+            <TableContainer h="100%" overflowY="auto">
                 <Table size="sm">
                     <Thead>
                         <Tr>
-                            <Th>Status</Th>
-                            <Th>Compatible Data</Th>
-                            <Th>Subject / Session</Th>
+                            <Th>
+                                <Text fontSize="10px">Status</Text>
+                            </Th>
+                            <Th>
+                                <Text fontSize="10px">Subject/Session</Text>
+                            </Th>
+                            <Th>
+                                <Text fontSize="10px">Datatypes</Text>
+                            </Th>
+                            <Th>
+                                <Text fontSize="10px">Data Tags</Text>
+                            </Th>
+                            <Th>
+                                <Text fontSize="10px">Annotations</Text>
+                            </Th>
                         </Tr>
                     </Thead>
                     <Tbody>
-                        {subjectSessionCases.map(({ subjectSession, candidates }, index) => {
+                        {subjectSessionCases.map(({ subjectSession, candidates }) => {
                             let infoMessage = '';
                             let rowColor = '';
                             let textColor = '';
                             let icon;
                             if (candidates.numIncluded === 0) {
-                                infoMessage = `No compatible data for this input`;
-                                textColor = 'yellow.600';
-                                icon = <CircleSlash color="orange" />;
+                                infoMessage = `No compatible ${datatypeName} data`;
+                                textColor = 'gray.600';
+                                icon = <CircleSlash color="gray" />;
                             } else if (candidates.numIncluded === 1) {
                                 infoMessage = `Ready for processing`;
                                 rowColor = `green.50`;
                                 textColor = 'green.900';
                                 icon = <CheckCircle color="green" />;
                             } else {
-                                infoMessage = `Warning: Ambiguous! ${candidates.numIncluded} candidate datasets found for this input. Use filters to select the appropriate datasets.`;
-                                rowColor = `red.50`;
-                                textColor = 'red.900';
-                                icon = <AlertTriangle color="red" />;
+                                infoMessage = `Warning: Ambiguous! ${candidates.numIncluded} ${datatypeName} datasets found for this input. Use filters to select the appropriate ${input.isMulti ? 'datasets' : 'dataset'}.`;
+                                rowColor = `yellow.50`;
+                                textColor = 'yellow.600';
+                                icon = <AlertTriangle color="#b7791f" />;
+                            }
+
+                            if (candidates.subjectSessionCount.length === 0) {
+                                return (
+                                    <Tr key={subjectSession} bgColor={rowColor}>
+                                        <Td>
+                                            <Box display="flex" alignItems="center">
+                                                <Icon mr="2" fontSize="1.4rem">
+                                                    {icon}
+                                                </Icon>
+                                                <Text
+                                                    color={textColor}
+                                                    maxW="300px"
+                                                    whiteSpace="wrap"
+                                                    fontSize="10px"
+                                                    lineHeight="normal"
+                                                >
+                                                    {infoMessage}
+                                                </Text>
+                                            </Box>
+                                        </Td>
+                                        <Td>{subjectSession}</Td>
+                                        <Td></Td>
+                                        <Td></Td>
+                                        <Td></Td>
+                                    </Tr>
+                                );
                             }
 
                             return (
-                                <Tr key={index} bgColor={rowColor}>
-                                    <Td>
-                                        <Box display="flex" alignItems="center">
-                                            <Icon mr="2" fontSize="1.4rem">
-                                                {icon}
-                                            </Icon>
-                                            <Text fontSize="xs" color={textColor} maxW="300px" whiteSpace="wrap">
-                                                {infoMessage}
-                                            </Text>
-                                        </Box>
-                                    </Td>
-                                    <Td>
-                                        {candidates.subjectSessionCount.length === 0 && (
-                                            <Text color="warning" fontSize="xs">
-                                                No data
-                                            </Text>
-                                        )}
-                                        <Box>
-                                            {candidates.subjectSessionCount.map(({ included, dataset }) => (
-                                                <Box key={dataset._id} display="flex" flexWrap="wrap" mb="2">
-                                                    <Datatype
-                                                        skipped={!included}
-                                                        name={dataset.datatype?.name || ''}
-                                                        datatypeTags={dataset.datatype_tags || []}
-                                                        supportsJupyterNotebook={
-                                                            dataset.datatype?.groupAnalysis || false
-                                                        }
-                                                    />
-                                                    {dataset.tags?.map((tag) => (
-                                                        <Badge
-                                                            variant="outline"
-                                                            m="1px"
+                                <React.Fragment key={subjectSession}>
+                                    {candidates.subjectSessionCount.map(({ included, dataset }, index) => (
+                                        <Tr key={dataset._id} bgColor={rowColor}>
+                                            {index === 0 && (
+                                                <Td rowSpan={candidates.subjectSessionCount.length}>
+                                                    <Box display="flex" alignItems="center">
+                                                        <Icon mr="2" fontSize="1.4rem">
+                                                            {icon}
+                                                        </Icon>
+                                                        <Text
+                                                            color={textColor}
+                                                            maxW="300px"
+                                                            whiteSpace="wrap"
                                                             fontSize="10px"
-                                                            marginTop="3px"
-                                                            key={tag}
-                                                            px="4px"
-                                                            whiteSpace="break-spaces"
-                                                            overflowWrap="anywhere"
+                                                            lineHeight="normal"
                                                         >
-                                                            {tag}
-                                                        </Badge>
+                                                            {infoMessage}
+                                                        </Text>
+                                                    </Box>
+                                                </Td>
+                                            )}
+                                            {index === 0 && (
+                                                <Td rowSpan={candidates.subjectSessionCount.length}>
+                                                    {subjectSession}
+                                                </Td>
+                                            )}
+                                            <Td bgColor={included ? '' : 'white'}>
+                                                <Datatype
+                                                    skipped={!included}
+                                                    noOfLines={3}
+                                                    size="xs"
+                                                    name={dataset.datatype?.name || ''}
+                                                    datatypeTags={[]}
+                                                    supportsJupyterNotebook={dataset.datatype?.groupAnalysis || false}
+                                                />
+                                            </Td>
+                                            <Td bgColor={included ? '' : 'white'}>
+                                                <Box display="flex" flexWrap="wrap">
+                                                    {dataset.datatype_tags?.map((tag) => (
+                                                        <Box key={tag}>
+                                                            <Tooltip placement="right" label={tag}>
+                                                                <Badge
+                                                                    colorScheme="primary"
+                                                                    variant="solid"
+                                                                    m="1px"
+                                                                    fontSize="8px"
+                                                                    marginTop="3px"
+                                                                    px="4px"
+                                                                    textTransform="none"
+                                                                    maxWidth="100px"
+                                                                    overflow="hidden"
+                                                                    textOverflow="ellipsis"
+                                                                    overflowWrap="anywhere"
+                                                                >
+                                                                    {tag}
+                                                                </Badge>
+                                                            </Tooltip>
+                                                        </Box>
                                                     ))}
                                                 </Box>
-                                            ))}
-                                        </Box>
-                                    </Td>
-                                    <Td>{subjectSession}</Td>
-                                </Tr>
+                                            </Td>
+                                            <Td bgColor={included ? '' : 'white'}>
+                                                <Box display="flex" flexWrap="wrap">
+                                                    {dataset.tags?.map((tag) => (
+                                                        <Box key={tag}>
+                                                            <Tooltip placement="right" label={tag}>
+                                                                <Badge
+                                                                    variant="outline"
+                                                                    m="1px"
+                                                                    fontSize="8px"
+                                                                    marginTop="3px"
+                                                                    px="4px"
+                                                                    textTransform="none"
+                                                                    maxWidth="100px"
+                                                                    overflow="hidden"
+                                                                    textOverflow="ellipsis"
+                                                                    overflowWrap="anywhere"
+                                                                >
+                                                                    {tag}
+                                                                </Badge>
+                                                            </Tooltip>
+                                                        </Box>
+                                                    ))}
+                                                </Box>
+                                            </Td>
+                                        </Tr>
+                                    ))}
+                                </React.Fragment>
                             );
                         })}
                     </Tbody>

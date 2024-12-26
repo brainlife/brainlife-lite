@@ -7,7 +7,6 @@ import { IRuleLogGroupWithId } from './FlowchartSideMenuRuleDisplaySummary';
 import { HelpCircle } from 'lucide-react';
 
 function FlowchartSideMenuRuleSummaryWaitingGroups({ group, rule }: { group: IRuleLogGroupWithId; rule: IRule }) {
-    console.log({ group });
     const missingInputs = useMemo(() => {
         return (group.missingDataForInputIds || [])
             .map((inputId) => {

@@ -6,7 +6,7 @@ import { IApp, IDataType } from '@/models/App.model';
 import { IDataset } from '@/models/Dataset.model';
 import { EBrainlifeServiceName, ETaskStatus, ITask, ITaskInput, ITaskOutput } from '@/models/Instance.model';
 import { datatypesAreCompatible, tagsMatch } from '@/utils/Datatype.helpers';
-import { isSecondaryTask } from '@/utils/Task.helpers';
+import { isSecondaryTaskServiceName } from '@/utils/Task.helpers';
 import { v4 as uuid } from 'uuid';
 
 // We assign identifiers to them as brainlife itself doesn't have a clear definition of TaskData
@@ -28,7 +28,10 @@ export function getTaskDataFromInstanceTaskObj(
                 return;
             }
 
-            if (task.follow_task_id || isSecondaryTask(task.service || '')) {
+            /**
+             * A task will spawn a secondary task and set its task_id as the follow_task_id in the spawned task
+             */
+            if (task.follow_task_id || isSecondaryTaskServiceName(task.service || '')) {
                 secondaryTasks.push(task);
                 return;
             }
@@ -58,19 +61,19 @@ export function getTaskDataFromInstanceTaskObj(
                     return provMatches && dataset.prov?.output_id === output.id;
                 }
             });
-            // data validation task, run if the datatype supports a validator
+            // if the primary task datatype supports a validator, and that validator has been run, we find it here
             const dtvTask = secondaryTasks.find(({ follow_task_id = '', service = '', config }) => {
                 const secondaryOutput = (config?._outputs || [])[0];
                 return (
-                    service.startsWith('brainlife/validator-') &&
+                    service.startsWith(EBrainlifeServiceName.STARTSWITHVALIDATORSTR) &&
                     follow_task_id === primaryTask._id &&
                     secondaryOutput?.datatype === output.datatype &&
                     secondaryOutput?.id === output.id
                 );
             });
 
-            // data archive task, run if the app is set to archive the data once the validation of the app output is complete.
-            // this is dependent on the dtvTask existing, unless the datatype does not support a validator
+            // if the config has been set to archive the data after a successful run, then the primary task (or dtv task if it exists)
+            // will spawn a secondary task that will archive the data.
             const dtaTask = secondaryTasks.find(({ service = '', deps_config }) => {
                 const sourceTaskId = deps_config?.[0]?.task;
                 if (!sourceTaskId) return false;
