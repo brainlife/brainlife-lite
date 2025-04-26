@@ -1,0 +1,105 @@
+import axiosInstance from '@/axios.config';
+import { useQuery } from '@tanstack/react-query';
+import { AxiosError, AxiosResponse } from 'axios';
+
+export interface IProvTaskNode {
+    idx?: number;
+    appId?: string;
+    desc?: string | null;
+    finishDate?: string;
+    groupId?: number;
+    inputs?: {
+        inputId?: string;
+        subdir?: string;
+        task?: string;
+    }[];
+    validator?: boolean;
+    instanceId?: string;
+    name?: string;
+    resourceId?: string;
+    runtime?: number;
+    service?: string;
+    serviceBranch?: string;
+    taskId?: string;
+    type?: 'output' | 'task' | 'dataset';
+    user?: {
+        email?: string;
+        fullname?: string;
+        sub?: number;
+        username?: string;
+    };
+    _config?: {
+        [key: string]: {
+            v: boolean | string | number;
+            default: boolean | string | number;
+        };
+    };
+    userId?: number;
+    _simplified?: boolean;
+    _important?: boolean;
+}
+
+export interface IProvOutputNode {
+    datatype?: { id?: string; name?: string };
+    datatypeTags?: string[];
+    idx?: number;
+    outputId?: string;
+    subdir?: string;
+    tags?: string[];
+    type?: 'output' | 'task' | 'dataset';
+    _taskId?: string;
+    _validatorIdx?: number;
+    _important?: boolean;
+}
+
+export interface IProvDatasetNode {
+    createDate?: string;
+    datasetId?: string;
+    datatype?: { id?: string; name?: string };
+    datatypeTags?: string[];
+    desc?: string;
+    idx?: number;
+    meta?: { [key: string]: string | number | boolean };
+    project?: {
+        name?: string;
+        _id?: string;
+    };
+    sourceDatasetId?: string;
+    sourceStorage?: string;
+    storage?: string;
+    storageLocation?: string;
+    tags?: string[];
+    type?: 'output' | 'task' | 'dataset';
+    _important?: boolean;
+}
+
+export interface IProv {
+    edges: {
+        from?: number;
+        idx?: number;
+        inputId?: string;
+        outputId?: string;
+        to?: number;
+        _output?: number;
+        _shortcutEdge?: number[];
+        _simplified?: boolean;
+    }[];
+    nodes: (IProvTaskNode | IProvOutputNode | IProvDatasetNode)[];
+}
+
+function useGetDatasetProvenance(datasetId: string | undefined) {
+    return useQuery<AxiosResponse<IProv>, AxiosError, IProv, [string, string | undefined]>({
+        queryKey: ['prov2', datasetId],
+        queryFn: async () => {
+            // this function returns undefined if there's no prov found, so we need to handle that
+            const res = await axiosInstance.get(`${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/prov2/${datasetId}`);
+            return res === undefined ? ({ data: [] } as any) : res;
+        },
+        enabled: !!datasetId,
+        select: (data) => {
+            return data.data;
+        },
+    });
+}
+
+export default useGetDatasetProvenance;

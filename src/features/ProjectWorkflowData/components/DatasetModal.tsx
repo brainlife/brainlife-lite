@@ -41,6 +41,7 @@ import prettyBytes from 'pretty-bytes';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import SelectDatatypeVisualizer from './SelectDatatypeVisualizer';
+import DatasetModalProvenance from './DatasetModalProvenance';
 
 function DatasetModal({ onClose, isOpen, datasetId }: { onClose: () => void; isOpen: boolean; datasetId?: string }) {
     const { data: dataset, isLoading } = useGetDatasetById(datasetId);
@@ -418,7 +419,7 @@ function DatasetModal({ onClose, isOpen, datasetId }: { onClose: () => void; isO
                                 />
                             </TabPanel>
                             <TabPanel>
-                                <Text color="warning">Not yet implemented</Text>
+                                <DatasetModalProvenance dataset={dataset} />
                             </TabPanel>
                         </TabPanels>
                     </Tabs>

@@ -216,18 +216,16 @@ export function constructOutputEdgeNode(
     return edge;
 }
 
-export const getLayoutedElements = (
-    dagreGraph: dagre.graphlib.Graph,
-    nodes: Node<INodeData>[],
-    edges: Edge<IEdgeData>[]
-) => {
+export const getLayoutedElements = (dagreGraph: dagre.graphlib.Graph, nodes: Node[], edges: Edge[]) => {
     const layoutedNodes = nodes.map((node) => {
         if (node.data?.ignoreLayout) return node;
         const nodeWithPosition = dagreGraph.node(node.id);
         const newNode = {
             ...node,
-            targetPosition: Position.Left,
-            sourcePosition: Position.Right,
+            // targetPosition: Position.Left,
+            targetPosition: Position.Top,
+            // sourcePosition: Position.Right,
+            sourcePosition: Position.Bottom,
             position: {
                 // We are shifting the dagre node position (anchor=center center) to the top left
                 // so it matches the React Flow node anchor point (top left).
