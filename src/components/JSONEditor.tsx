@@ -48,7 +48,7 @@ function JSONEditor({
 
     return (
         <Editor
-            height="40vh"
+            height="60vh"
             onChange={(v) => setDebouncedValue(v)}
             language="json"
             value={debouncedValue}

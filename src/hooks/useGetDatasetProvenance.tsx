@@ -59,7 +59,12 @@ export interface IProvDatasetNode {
     datatypeTags?: string[];
     desc?: string;
     idx?: number;
-    meta?: { [key: string]: string | number | boolean };
+    meta?: {
+        [key: string]: string | number | boolean | undefined;
+        subject?: string;
+        session?: string;
+        run?: string;
+    };
     project?: {
         name?: string;
         _id?: string;
@@ -81,7 +86,7 @@ export interface IProv {
         outputId?: string;
         to?: number;
         _output?: number;
-        _shortcutEdge?: number[];
+        _shortcutEdges?: number[];
         _simplified?: boolean;
     }[];
     nodes: (IProvTaskNode | IProvOutputNode | IProvDatasetNode)[];

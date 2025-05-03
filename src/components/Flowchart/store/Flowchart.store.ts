@@ -297,7 +297,7 @@ export const useFlowchartStore = create<IFlowchartStore & IFlowchartStoreActions
                     edges = pipelineEdges;
                 }
 
-                const { layoutedNodes, layoutedEdges } = getLayoutedElements(dagreGraph, nodes, edges);
+                const { layoutedNodes, layoutedEdges } = getLayoutedElements(dagreGraph, nodes, edges, 'LR');
                 return {
                     ...state,
                     flowchartEdges: layoutedEdges,
