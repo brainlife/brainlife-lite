@@ -53,7 +53,7 @@ export interface IDatatypeDisplay {
     useShortName?: boolean;
     optional?: boolean;
     noOfLines?: number;
-    size?: 'xxs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+    size?: 'xxs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl';
     textProps?: TextProps;
     datatypeTagProps?: BadgeProps;
     validator?: boolean;
@@ -128,6 +128,19 @@ function Datatype({
                     badgeSize: '26px',
                     margin: '4px',
                 };
+            case 'xxl':
+                return {
+                    fontSize: '4rem',
+                    badgeSize: '30px',
+                    margin: '8px',
+                };
+            case 'xxxl': {
+                return {
+                    fontSize: '7rem',
+                    badgeSize: '50px',
+                    margin: '20px',
+                };
+            }
             default:
                 return {
                     fontSize: 'sm',

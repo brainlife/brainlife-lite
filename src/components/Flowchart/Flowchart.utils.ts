@@ -232,10 +232,8 @@ export const getLayoutedElements = (
             position: {
                 // We are shifting the dagre node position (anchor=center center) to the top left
                 // so it matches the React Flow node anchor point (top left).
-                // x: nodeWithPosition.x - (node.width as number) / 2,
-                // y: nodeWithPosition.y - (node.height as number) / 2,
-                x: nodeWithPosition.x - 300,
-                y: nodeWithPosition.y - 300,
+                x: nodeWithPosition.x - (node.width as number) / 2,
+                y: nodeWithPosition.y - (node.height as number) / 2,
             },
         };
         return newNode;

@@ -1,0 +1,14 @@
+.detail-box {
+    position: absolute !important; /* Need to do this to visibly put the box over other elements in the flowchart */
+    bottom: 5px;
+    left: 5px;
+    width: 500px;
+    height: 200px;
+    z-index: 999;
+    border-radius: 8px;
+    padding: 0.5rem;
+    max-height: 200px;
+    overflow-y: auto;
+    border: 4px solid;
+    background-color: white;
+}

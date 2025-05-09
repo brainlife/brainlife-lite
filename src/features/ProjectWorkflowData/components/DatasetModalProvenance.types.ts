@@ -8,6 +8,7 @@ export enum EProvenanceFlowchartType {
     OUTPUT = 'outputNode', // output is a reserved word in reactflow, so we have to use outputNode instead
     TASK = 'task',
     STORAGE = 'storage',
+    USER = 'user',
 }
 
 export enum EProvenanceFlowchartSelected {
@@ -19,6 +20,7 @@ export enum EProvenanceFlowchartSelected {
 export interface IProvenanceFlowchartNodeData {
     node: IProv['nodes'][0];
     selected: {
+        // indicates which node is currently selected in the application (this differs based on whether we're viewing the prov graph from a task vs a dataset for example)
         data: IDataset | IApp | ITask;
         type: EProvenanceFlowchartSelected;
     };

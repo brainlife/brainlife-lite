@@ -3,18 +3,21 @@ import { IDataset } from '@/models/Dataset.model';
 import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
 import { Box, Heading } from '@chakra-ui/react';
 import { Handle, NodeProps, Position, useReactFlow } from 'reactflow';
-import { NODE_HEIGHT, NODE_WIDTH } from './DatasetModalProvenance.helpers';
+import { MAX_NUM_OF_LINES, NODE_HEIGHT, NODE_WIDTH } from './DatasetModalProvenance.helpers';
 import { EProvenanceFlowchartSelected, IProvenanceFlowchartNodeData } from './DatasetModalProvenance.types';
+import './DatasetModalProvenanceNode.styles.css';
 
-function DatasetModalProvenanceOutputtNode({ data, id, xPos, yPos }: NodeProps<IProvenanceFlowchartNodeData>) {
+function DatasetModalProvenanceOutputtNode({ data, id }: NodeProps<IProvenanceFlowchartNodeData>) {
     const { setCenter } = useReactFlow();
 
     const nodeData = data.node as IProvOutputNode;
     const { data: selectedData, type: selectedType } = data.selected;
 
     let nodeLabel = '';
-    let datatypeTags: string[] = [];
-    let currentDatsetIsThisOutput = false;
+    const datatypeTags = nodeData.datatypeTags || [];
+    const datatypeName = nodeData.datatype?.name || '';
+
+    let currentDatasetIsThisOutput = false;
 
     if (selectedType === EProvenanceFlowchartSelected.DATASET) {
         // The dataset keeps provenance of what task it was created by
@@ -22,10 +25,9 @@ function DatasetModalProvenanceOutputtNode({ data, id, xPos, yPos }: NodeProps<I
         const datasetOutputId = (selectedData as IDataset)?.prov?.output_id;
         if ((nodeData?._taskId || null) === datasetTaskId && nodeData.outputId === datasetOutputId) {
             nodeLabel = 'This Dataset';
-            currentDatsetIsThisOutput = true;
+            currentDatasetIsThisOutput = true;
         } else {
             nodeLabel = `${nodeData.outputId} ${nodeData.datatype?.name || ''}`;
-            datatypeTags = nodeData.datatypeTags || [];
         }
     }
     const shortName = formatDatatypeToShortName(nodeLabel);
@@ -36,41 +38,45 @@ function DatasetModalProvenanceOutputtNode({ data, id, xPos, yPos }: NodeProps<I
     //     }
     // }, [currentDatsetIsThisOutput, setCenter, xPos, yPos]);
 
-    return (
-        <>
+    if (currentDatasetIsThisOutput) {
+        return (
             <Box width={NODE_WIDTH} height={NODE_HEIGHT} display="flex" alignItems="center" justifyContent="center">
-                <Box
-                    w="750px"
-                    maxW="750px"
-                    position="absolute"
-                    left={-100}
-                    display="flex"
-                    justifyContent="center"
-                    flexDirection="column"
-                    alignItems="center"
-                    textAlign="center"
-                    wordBreak="break-word"
-                >
-                    <Heading fontSize="7rem" color={currentDatsetIsThisOutput ? 'primary' : 'orange'}>
-                        {shortName || ''} Output
+                <Box className="node-container" bgColor="gray.500">
+                    <Heading
+                        fontSize="5rem"
+                        fontWeight="bold"
+                        color="white"
+                        bgColor="gray.500 !important"
+                        noOfLines={MAX_NUM_OF_LINES}
+                        wordBreak="break-word"
+                    >
+                        {shortName || ''} {datatypeTags.length > 0 && `(+${datatypeTags.length})`}
                     </Heading>
                 </Box>
-                <Handle type="target" id={`${id}-target`} position={Position.Top} />
-                <Handle type="source" id={`${id}-source`} position={Position.Bottom} />
+                <Handle type="target" id={`${id}-target`} position={Position.Left} />
+                <Handle type="source" id={`${id}-source`} position={Position.Right} />
             </Box>
-        </>
-    );
-
-    // return (
-    //     <Box sx={{ width: NODE_WIDTH, height: NODE_HEIGHT, backgroundColor: 'red' }}>
-    //         <Handle type="target" id={`${id}-target`} position={Position.Top} />
-    //         <Text>{nodeLabel}</Text>
-    //         <Text>
-    //             OUTPUT (ID: {id} - {(selectedData as IDataset)?.prov?.output_id})
-    //         </Text>
-    //         <Handle type="source" id={`${id}-source`} position={Position.Bottom} />
-    //     </Box>
-    // );
+        );
+    } else {
+        return (
+            <Box width={NODE_WIDTH} height={NODE_HEIGHT} display="flex" alignItems="center" justifyContent="center">
+                <Box className="node-container">
+                    <Heading
+                        fontSize="2rem"
+                        color="gray.300"
+                        noOfLines={MAX_NUM_OF_LINES}
+                        backgroundColor="white"
+                        zIndex={999}
+                        wordBreak="break-word"
+                    >
+                        {shortName || ''} {datatypeTags.length > 0 && `(+${datatypeTags.length})`}
+                    </Heading>
+                </Box>
+                <Handle type="target" id={`${id}-target`} position={Position.Left} />
+                <Handle type="source" id={`${id}-source`} position={Position.Right} />
+            </Box>
+        );
+    }
 }
 
 export default DatasetModalProvenanceOutputtNode;

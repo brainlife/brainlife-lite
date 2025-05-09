@@ -100,7 +100,7 @@ function PipelineFlowchartAppNode(props: NodeProps<INodeAppData>) {
                 maxW="450px"
                 whiteSpace="wrap"
                 marginBottom="10px"
-                color="primary"
+                color="blue.500"
                 position="absolute"
                 left={-125}
                 bottom="220"
@@ -117,13 +117,15 @@ function PipelineFlowchartAppNode(props: NodeProps<INodeAppData>) {
                 width={WIDTH}
                 height={HEIGHT}
                 className="app-node-container"
-                bgColor={rule.active ? 'gray.600 !important' : 'gray.400 !important'}
+                bgColor={rule.active ? 'blue.500 !important' : 'blue.700 !important'}
             >
-                <Box position="absolute">
-                    <Text fontSize="1.5rem" color="gray.600">
-                        INACTIVE
-                    </Text>
-                </Box>
+                {!rule.active && (
+                    <Box position="absolute">
+                        <Text fontSize="1.8rem" color="gray.300">
+                            INACTIVE
+                        </Text>
+                    </Box>
+                )}
                 <DonutChart height="250px" fontSize="50px" width="250px" segments={statsAsList} />
             </Box>
             <Handle style={{ zIndex: 999 }} type="source" id={`${id}:output`} position={Position.Right} />

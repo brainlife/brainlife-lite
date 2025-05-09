@@ -1,6 +1,5 @@
 .app-node-container {
-    background-color: var(--chakra-colors-blue-700);
-    /* border: 4px solid var(--chakra-colors-primary-600); */
+    background-color: var(--chakra-colors-blue-500);
     color: white;
     white-space: wrap;
     border-radius: 50%;

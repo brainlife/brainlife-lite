@@ -420,9 +420,11 @@ function DatasetModal({ onClose, isOpen, datasetId }: { onClose: () => void; isO
                                 />
                             </TabPanel>
                             <TabPanel>
-                                <ReactFlowProvider>
-                                    <DatasetModalProvenance dataset={dataset} />
-                                </ReactFlowProvider>
+                                <Box width="100%" height="60vh" display="block">
+                                    <ReactFlowProvider>
+                                        <DatasetModalProvenance dataset={dataset} />
+                                    </ReactFlowProvider>
+                                </Box>
                             </TabPanel>
                         </TabPanels>
                     </Tabs>

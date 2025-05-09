@@ -34,7 +34,7 @@ export interface IProvTaskNode {
             default: boolean | string | number;
         };
     };
-    userId?: number;
+    userId?: string;
     _simplified?: boolean;
     _important?: boolean;
 }
@@ -84,7 +84,7 @@ export interface IProv {
         idx?: number;
         inputId?: string;
         outputId?: string;
-        to?: number;
+        to?: number | string; // this should return from the BE as a number, but the UI may replace it with a string value
         _output?: number;
         _shortcutEdges?: number[];
         _simplified?: boolean;
