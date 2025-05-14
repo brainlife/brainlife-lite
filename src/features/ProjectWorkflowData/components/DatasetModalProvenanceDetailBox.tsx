@@ -4,7 +4,6 @@ import { Edge, Node, useOnSelectionChange } from 'reactflow';
 import { useCallback, useState } from 'react';
 import { IProvDatasetNode, IProvOutputNode, IProvTaskNode } from '@/hooks/useGetDatasetProvenance';
 import './DatasetModalProvenanceDetailBox.styles.css';
-import Datatype from '@/components/Datatype';
 import DatasetModalProvenanceDetailBoxDataset from './DatasetModalProvenanceDetailBoxDataset';
 import DatasetModalProvenanceDetailBoxOutput from './DatasetModalProvenanceDetailBoxOutput';
 import DatasetModalProvenanceDetailBoxUser from './DatasetModalProvenanceDetailBoxUser';

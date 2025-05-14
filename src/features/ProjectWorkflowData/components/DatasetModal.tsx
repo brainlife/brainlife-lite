@@ -212,7 +212,7 @@ function DatasetModal({ onClose, isOpen, datasetId }: { onClose: () => void; isO
     return (
         <Modal isOpen={isOpen} onClose={handleClose}>
             <ModalOverlay />
-            <ModalContent minW="60vw" maxH="80vh" overflow="auto">
+            <ModalContent minW="80vw" maxH="80vh" overflow="auto">
                 <ModalHeader pr="12">
                     <Box display="flex" justifyContent="space-between">
                         <Box display="flex" alignItems="center" mb="1" flexWrap="wrap">

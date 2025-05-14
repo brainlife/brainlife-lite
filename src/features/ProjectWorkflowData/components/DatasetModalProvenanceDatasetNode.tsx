@@ -9,11 +9,6 @@ import './DatasetModalProvenanceNode.styles.css';
 function DatasetModalProvenanceDatasetNode({ data, id }: NodeProps<IProvenanceFlowchartNodeData>) {
     const nodeData = data.node as IProvDatasetNode;
     const datatypeTags = nodeData.datatypeTags || [];
-    const grpahLabel = nodeData.project?.name || '';
-    const datatypeName = nodeData.datatype?.name || '';
-    const metaSubject = nodeData.meta?.subject;
-    const metaSession = nodeData.meta?.session;
-    const metaRun = nodeData.meta?.run || '';
     const storageMethod = nodeData.storage || '';
 
     return (

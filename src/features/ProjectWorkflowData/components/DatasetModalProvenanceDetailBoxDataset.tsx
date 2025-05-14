@@ -56,7 +56,7 @@ function DatasetModalProvenanceDetailBox({ node }: { node: IProvDatasetNode }) {
                     name={node.datatype?.name || ''}
                 />
             </Box>
-            <Text fontSize="sm" color="muted" mt="4px">
+            <Text fontSize="sm" color="muted">
                 {datatype?.desc || ''}
             </Text>
             <Text fontSize="sm">Project: {node.project?.name || ''}</Text>
