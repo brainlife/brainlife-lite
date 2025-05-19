@@ -1,4 +1,6 @@
+import { IDataType } from '@/models/App.model';
 import { ITaskConfig } from '@/models/Instance.model';
+import { createDatatypeIdentifier, getDatatypeIdFromDatatype } from '@/utils/Datatype.helpers';
 import * as dagre from '@dagrejs/dagre';
 import { Edge, Node, Position } from 'reactflow';
 import {
@@ -9,12 +11,9 @@ import {
     FlowchartNodeType,
     IEdgeData,
     INodeAppData,
-    INodeData,
     INodeDatatypeData,
 } from './Flowchart.types';
-import { createDatatypeIdentifier, getDatatypeIdFromDatatype } from '@/utils/Datatype.helpers';
 import { createAppRuleIdentifier } from './FlowchartPlayground.utils';
-import { IDataType } from '@/models/App.model';
 
 export const getWidth = (type: ENodeType) => {
     switch (type) {
@@ -223,6 +222,7 @@ export const getLayoutedElements = (
     handlePosition: 'TB' | 'LR'
 ) => {
     const layoutedNodes = nodes.map((node) => {
+        if (node.hidden) return node;
         if (node.data?.ignoreLayout) return node;
         const nodeWithPosition = dagreGraph.node(node.id);
         const newNode = {

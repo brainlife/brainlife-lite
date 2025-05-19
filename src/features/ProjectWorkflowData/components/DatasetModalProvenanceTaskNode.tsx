@@ -12,7 +12,7 @@ function DatasetModalProvenanceTaskNode({ data, id }: NodeProps<IProvenanceFlowc
     let nodeLabel = '';
     if (selectedType === EProvenanceFlowchartSelected.APP && (selectedData as IApp)._id === nodeData.appId) {
         nodeLabel = 'This App';
-    } else if (selectedType === EProvenanceFlowchartSelected.TASK && (selectedData as IApp)._id === nodeData.appId) {
+    } else if (selectedType === EProvenanceFlowchartSelected.TASK && (selectedData as IApp)._id === nodeData.taskId) {
         nodeLabel = 'This Task';
     } else if (nodeData.service === 'brainlife/app-noop' || nodeData.service === 'soichih/sca-service-noop') {
         nodeLabel = 'Uploader';
@@ -31,27 +31,6 @@ function DatasetModalProvenanceTaskNode({ data, id }: NodeProps<IProvenanceFlowc
             <Handle type="source" id={`${id}-source`} position={Position.Right} />
         </Box>
     );
-
-    // return (
-    //     <Box
-    //         sx={{
-    //             width: NODE_WIDTH,
-    //             height: NODE_HEIGHT,
-    //             borderColor: 'gray.600',
-    //             borderWidth: '6px',
-    //             backgroundColor: 'white',
-    //             borderRadius: '8px',
-    //             padding: '4px',
-    //         }}
-    //     >
-    //         <Handle type="target" id={`${id}-target`} position={Position.Top} />
-    //         <Text>
-    //             {nodeLabel} | {nodeRuntime ? `${nodeRuntime} mins` : ''}
-    //         </Text>
-    //         <Text>APP (ID: {id})</Text>
-    //         <Handle type="source" id={`${id}-source`} position={Position.Bottom} />
-    //     </Box>
-    // );
 }
 
 export default DatasetModalProvenanceTaskNode;

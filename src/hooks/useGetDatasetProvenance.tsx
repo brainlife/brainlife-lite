@@ -2,8 +2,13 @@ import axiosInstance from '@/axios.config';
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError, AxiosResponse } from 'axios';
 
+export interface IProvNodeMeta {
+    _important?: boolean;
+    _simplified?: boolean;
+}
+
 export interface IProvTaskNode {
-    idx?: number;
+    idx?: number | string; // this should return from the BE as a number, but the UI may replace it with a string value
     appId?: string;
     desc?: string | null;
     finishDate?: string;
@@ -35,21 +40,18 @@ export interface IProvTaskNode {
         };
     };
     userId?: string;
-    _simplified?: boolean;
-    _important?: boolean;
 }
 
 export interface IProvOutputNode {
     datatype?: { id?: string; name?: string };
     datatypeTags?: string[];
-    idx?: number;
+    idx?: number | string; // this should return from the BE as a number, but the UI may replace it with a string value
     outputId?: string;
     subdir?: string;
     tags?: string[];
     type?: 'output' | 'task' | 'dataset';
     _taskId?: string;
     _validatorIdx?: number;
-    _important?: boolean;
 }
 
 export interface IProvDatasetNode {
@@ -58,7 +60,7 @@ export interface IProvDatasetNode {
     datatype?: { id?: string; name?: string };
     datatypeTags?: string[];
     desc?: string;
-    idx?: number;
+    idx?: number | string; // this should return from the BE as a number, but the UI may replace it with a string value
     meta?: {
         [key: string]: string | number | boolean | undefined;
         subject?: string;
@@ -75,21 +77,21 @@ export interface IProvDatasetNode {
     storageLocation?: string;
     tags?: string[];
     type?: 'output' | 'task' | 'dataset';
-    _important?: boolean;
 }
 
 export interface IProv {
     edges: {
-        from?: number;
-        idx?: number;
+        from?: number | string; // this should return from the BE as a number, but the UI may replace it with a string value
+        idx?: number | string; // this should return from the BE as a number, but the UI may replace it with a string value
         inputId?: string;
         outputId?: string;
         to?: number | string; // this should return from the BE as a number, but the UI may replace it with a string value
         _output?: number;
         _shortcutEdges?: number[];
         _simplified?: boolean;
+        _dataset?: number;
     }[];
-    nodes: (IProvTaskNode | IProvOutputNode | IProvDatasetNode)[];
+    nodes: ((IProvTaskNode | IProvOutputNode | IProvDatasetNode) & IProvNodeMeta)[];
 }
 
 function useGetDatasetProvenance(datasetId: string | undefined) {

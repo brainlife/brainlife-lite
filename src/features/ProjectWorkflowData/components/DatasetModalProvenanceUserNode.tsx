@@ -58,7 +58,7 @@ function DatasetModalProvenanceUserNode({ data, id }: NodeProps<IProvenanceFlowc
     return (
         <Box width={NODE_WIDTH} height={NODE_HEIGHT} display="flex" alignItems="center" justifyContent="center">
             <Handle type="target" id={`${id}-target`} position={Position.Left} />
-            <Box className="node-container" color="blue.500">
+            <Box className="node-container" color="blgrayue.700">
                 <Heading fontSize="2rem" noOfLines={MAX_NUM_OF_LINES} wordBreak="break-word">
                     {user?.fullname || ''}
                 </Heading>

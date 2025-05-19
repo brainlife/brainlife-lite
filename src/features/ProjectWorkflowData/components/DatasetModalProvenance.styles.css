@@ -1,4 +1,14 @@
 .react-flow {
+    .react-flow__edge {
+        pointer-events: none;
+    }
+
+    .react-flow__edge-simpleGraphEdge.selected {
+        .react-flow__edge-path {
+            stroke: var(--chakra-colors-gray-600) !important;
+        }
+    }
+
     .react-flow__node-task.selected {
         & .node-container {
             outline: 20px dashed;

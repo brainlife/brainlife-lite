@@ -63,13 +63,19 @@ function DatasetModalProvenanceDetailBox({ node }: { node: IProvDatasetNode }) {
             {node?.meta?.subject && (
                 <Box display="flex" fontSize="small">
                     <Text width="80px">Subject:</Text>
-                    <Text>{node?.meta?.subject && `${node?.meta?.subject}`}</Text>
+                    <Text>{`${node?.meta?.subject}`}</Text>
                 </Box>
             )}
             {node?.meta?.session && (
                 <Box display="flex" fontSize="small">
                     <Text width="80px">Session:</Text>
-                    <Text>{node?.meta?.subject && `${node?.meta?.session}`}</Text>
+                    <Text>{`${node?.meta?.session}`}</Text>
+                </Box>
+            )}
+            {node?.meta?.run && (
+                <Box display="flex" fontSize="small">
+                    <Text width="80px">Run:</Text>
+                    <Text>{`${node?.meta?.run}`}</Text>
                 </Box>
             )}
         </Box>
