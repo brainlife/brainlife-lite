@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import ReactFlow, {
     Background,
     BackgroundVariant,
+    MiniMap,
     useEdgesState,
     useNodesInitialized,
     useNodesState,
@@ -100,6 +101,7 @@ function DatasetModalProvenance({ dataset }: { dataset: IDataset | null | undefi
                 </FormControl>
             </Box>
             <DatasetModalProvenanceDetailBox showFullGraph={showFullGraph} />
+            <MiniMap />
             <Background variant={BackgroundVariant.Dots} />
         </ReactFlow>
     );
