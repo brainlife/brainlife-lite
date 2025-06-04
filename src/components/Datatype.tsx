@@ -1,6 +1,6 @@
 import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
 import { CloseIcon } from '@chakra-ui/icons';
-import { Badge, BadgeProps, Box, Icon, Text, TextProps, Tooltip } from '@chakra-ui/react';
+import { Badge, BadgeProps, Box, Icon, LinkProps, Text, TextProps, Tooltip } from '@chakra-ui/react';
 import ExpandableText from '@components/ExpandableText';
 import { BookCheck, HelpCircle, Layers3, ShieldCheck } from 'lucide-react';
 import { useMemo } from 'react';
@@ -53,13 +53,14 @@ export interface IDatatypeDisplay {
     useShortName?: boolean;
     optional?: boolean;
     noOfLines?: number;
-    size?: 'xxs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+    size?: 'xxs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl';
     textProps?: TextProps;
     datatypeTagProps?: BadgeProps;
     validator?: boolean;
     datatypesPass?: string;
     skipped?: boolean;
     multi?: boolean;
+    showMoreButtonTextProps?: LinkProps;
     tags?: string[];
     onDeleteTag?: (tag: string) => void;
 }
@@ -79,6 +80,7 @@ function Datatype({
     skipped = false,
     multi = false,
     tags = [],
+    showMoreButtonTextProps = {},
     onDeleteTag,
 }: IDatatypeDisplay) {
     const computedColor = useMemo(() => {
@@ -128,6 +130,19 @@ function Datatype({
                     badgeSize: '26px',
                     margin: '4px',
                 };
+            case 'xxl':
+                return {
+                    fontSize: '4rem',
+                    badgeSize: '30px',
+                    margin: '8px',
+                };
+            case 'xxxl': {
+                return {
+                    fontSize: '7rem',
+                    badgeSize: '80px',
+                    margin: '10px',
+                };
+            }
             default:
                 return {
                     fontSize: 'sm',
@@ -141,7 +156,7 @@ function Datatype({
             <ExpandableText
                 noOfLines={noOfLines}
                 textProps={{ whiteSpace: 'break-spaces' }}
-                showMoreTextProps={{ fontSize: fontSize }}
+                showMoreTextProps={{ fontSize: fontSize, ...showMoreButtonTextProps }}
                 text={
                     <Box wordBreak="break-word" {...textProps}>
                         {skipped && (

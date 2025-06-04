@@ -1,4 +1,6 @@
+import { IDataType } from '@/models/App.model';
 import { ITaskConfig } from '@/models/Instance.model';
+import { createDatatypeIdentifier, getDatatypeIdFromDatatype } from '@/utils/Datatype.helpers';
 import * as dagre from '@dagrejs/dagre';
 import { Edge, Node, Position } from 'reactflow';
 import {
@@ -9,12 +11,9 @@ import {
     FlowchartNodeType,
     IEdgeData,
     INodeAppData,
-    INodeData,
     INodeDatatypeData,
 } from './Flowchart.types';
-import { createDatatypeIdentifier, getDatatypeIdFromDatatype } from '@/utils/Datatype.helpers';
 import { createAppRuleIdentifier } from './FlowchartPlayground.utils';
-import { IDataType } from '@/models/App.model';
 
 export const getWidth = (type: ENodeType) => {
     switch (type) {
@@ -218,16 +217,18 @@ export function constructOutputEdgeNode(
 
 export const getLayoutedElements = (
     dagreGraph: dagre.graphlib.Graph,
-    nodes: Node<INodeData>[],
-    edges: Edge<IEdgeData>[]
+    nodes: Node[],
+    edges: Edge[],
+    handlePosition: 'TB' | 'LR'
 ) => {
     const layoutedNodes = nodes.map((node) => {
+        if (node.hidden) return node;
         if (node.data?.ignoreLayout) return node;
         const nodeWithPosition = dagreGraph.node(node.id);
         const newNode = {
             ...node,
-            targetPosition: Position.Left,
-            sourcePosition: Position.Right,
+            targetPosition: handlePosition === 'TB' ? Position.Top : Position.Left,
+            sourcePosition: handlePosition === 'TB' ? Position.Bottom : Position.Right,
             position: {
                 // We are shifting the dagre node position (anchor=center center) to the top left
                 // so it matches the React Flow node anchor point (top left).

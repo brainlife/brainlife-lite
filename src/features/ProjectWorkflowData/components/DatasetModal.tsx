@@ -41,6 +41,8 @@ import prettyBytes from 'pretty-bytes';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import SelectDatatypeVisualizer from './SelectDatatypeVisualizer';
+import DatasetModalProvenance from './DatasetModalProvenance';
+import { ReactFlowProvider } from 'reactflow';
 
 function DatasetModal({ onClose, isOpen, datasetId }: { onClose: () => void; isOpen: boolean; datasetId?: string }) {
     const { data: dataset, isLoading } = useGetDatasetById(datasetId);
@@ -210,7 +212,7 @@ function DatasetModal({ onClose, isOpen, datasetId }: { onClose: () => void; isO
     return (
         <Modal isOpen={isOpen} onClose={handleClose}>
             <ModalOverlay />
-            <ModalContent minW="60vw">
+            <ModalContent minW="80vw" maxH="80vh" overflow="auto">
                 <ModalHeader pr="12">
                     <Box display="flex" justifyContent="space-between">
                         <Box display="flex" alignItems="center" mb="1" flexWrap="wrap">
@@ -418,12 +420,23 @@ function DatasetModal({ onClose, isOpen, datasetId }: { onClose: () => void; isO
                                 />
                             </TabPanel>
                             <TabPanel>
-                                <Text color="warning">Not yet implemented</Text>
+                                <Box width="100%" height="60vh" display="block">
+                                    <ReactFlowProvider>
+                                        <DatasetModalProvenance dataset={dataset} />
+                                    </ReactFlowProvider>
+                                </Box>
                             </TabPanel>
                         </TabPanels>
                     </Tabs>
                 </ModalBody>
-                <ModalFooter display="flex" flexDirection="column">
+                <ModalFooter
+                    zIndex={999}
+                    backgroundColor="white"
+                    position="sticky"
+                    bottom="0"
+                    display="flex"
+                    flexDirection="column"
+                >
                     <Box display="flex" justifyContent="flex-end" w="100%" mb="1">
                         <Text color={validState.isValid ? 'muted' : 'error'} fontSize="sm">
                             {hasChanges && validState.isValid ? 'You have unsaved changes' : validState.message}

@@ -46,7 +46,6 @@ function ProjectWorkflowPipeline() {
     const clearStore = useClearStore();
     useEffect(() => {
         return () => {
-            console.log('clear');
             clearStore();
         };
     }, [clearStore]);
