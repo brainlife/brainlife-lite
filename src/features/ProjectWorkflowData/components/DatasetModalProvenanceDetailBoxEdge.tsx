@@ -6,7 +6,7 @@ import { EProvenanceFlowchartType, IProvenanceFlowchartNodeData } from './Datase
 
 /**
  * This component will only be accessible for simplified graphs. For complex graphs, the custom edges and
- * edge dialog will be unneccessary as outputs/datasets will be their own nodes
+ * edge dialog will be unnecessary as outputs/datasets will be their own nodes
  */
 function DatasetModalProvenanceDetailBoxEdge({ edge }: { edge: IProv['edges'][0] | undefined }) {
     const datatypes = useStore((store) => {
