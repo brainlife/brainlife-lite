@@ -66,7 +66,7 @@ function EditProjectDetailsAvatar() {
                             <>
                                 <LoadingButton
                                     disableElevation
-                                    disabled={data?.avatar === avatar}
+                                    disabled={(data?.avatar || '') === avatar}
                                     onClick={handleSave}
                                     color="info"
                                     size="small"
@@ -76,7 +76,7 @@ function EditProjectDetailsAvatar() {
                                 </LoadingButton>
                                 <Button
                                     onClick={() => setAvatar(data?.avatar || '')}
-                                    disabled={data?.avatar === avatar}
+                                    disabled={(data?.avatar || '') === avatar}
                                     size="small"
                                     color="error"
                                 >

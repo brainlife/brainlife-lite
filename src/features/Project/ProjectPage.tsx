@@ -3,7 +3,7 @@ import Breadcrumbs from '@/components/Breadcrumbs';
 import useGetParticipantsByProjectId from '@/hooks/useGetParticipantsByProjectId';
 import useGetProjectById from '@/hooks/useGetProjectById';
 import useProjectPrivileges from '@/hooks/useProjectPrivileges';
-import { Box, Tab, Tabs, Typography } from '@mui/material';
+import { Box, Skeleton, Tab, Tabs, Typography } from '@mui/material';
 import { SyntheticEvent, useMemo } from 'react';
 import { matchPath, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
 
@@ -57,7 +57,36 @@ function ProjectPage() {
     };
 
     if (projectIsLoading || projectPrivilegesIsLoading || participantsIsLoading) {
-        return <Box>{/* <ProjectPageLoadingSkeleton /> */}</Box>;
+        return (
+            <Box margin={MarginAsList} style={{ paddingTop: '0.5rem' }}>
+                <Skeleton height="20px" />
+                <Skeleton height="40px" />
+                <Box style={{ display: 'flex' }}>
+                    <Skeleton style={{ marginRight: '1rem' }} height="40px" width="140px" />
+                    <Skeleton style={{ marginRight: '1rem' }} height="40px" width="140px" />
+                    <Skeleton style={{ marginRight: '1rem' }} height="40px" width="140px" />
+                    <Skeleton style={{ marginRight: '1rem' }} height="40px" width="140px" />
+                    <Skeleton style={{ marginRight: '1rem' }} height="40px" width="140px" />
+                </Box>
+                <Box style={{ display: 'flex', marginTop: '1rem' }}>
+                    <Skeleton style={{ marginRight: '8px' }} height="20px" width="100px" variant="rounded" />
+                    <Skeleton style={{ marginRight: '8px' }} height="20px" width="100px" variant="rounded" />
+                    <Skeleton style={{ marginRight: '8px' }} height="20px" width="100px" variant="rounded" />
+                </Box>
+                <Box style={{ display: 'flex', justifyContent: 'space-between', marginTop: '1rem' }}>
+                    <Box style={{ width: '70%' }}>
+                        <Skeleton height="12vh" width="100%" sx={{ transformOrigin: '0 0' }} />
+                        <Skeleton height="12vh" width="100%" sx={{ transformOrigin: '0 0' }} />
+                        <Skeleton height="12vh" width="100%" sx={{ transformOrigin: '0 0' }} />
+                        <Skeleton height="12vh" width="100%" sx={{ transformOrigin: '0 0' }} />
+                        <Skeleton height="12vh" width="100%" sx={{ transformOrigin: '0 0' }} />
+                    </Box>
+                    <Box style={{ width: '25%' }}>
+                        <Skeleton height="80vh" width="100%" sx={{ transformOrigin: '0 0' }} />
+                    </Box>
+                </Box>
+            </Box>
+        );
     }
 
     if (isError) {

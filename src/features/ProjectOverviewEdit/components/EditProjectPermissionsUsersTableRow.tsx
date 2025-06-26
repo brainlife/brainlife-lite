@@ -1,22 +1,43 @@
 import useGetProjectById from '@/hooks/useGetProjectById';
 import { IBrainlifeLiteProfile } from '@/hooks/useGetUserById';
 import useUpdateProjectById from '@/hooks/useUpdateProjectById';
+import { IProject } from '@/models/Project.model';
 import { Box, CircularProgress, IconButton, TableCell, TableRow, Typography } from '@mui/material';
 import { Trash2Icon } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { useParams } from 'react-router-dom';
 
-function EditProjectPermissionsUsersAdminsTableRow({ adminProfile }: { adminProfile: IBrainlifeLiteProfile }) {
+function EditProjectPermissionsUsersTableRow({
+    userProfile,
+    role,
+}: {
+    userProfile: IBrainlifeLiteProfile;
+    role: keyof Pick<IProject, 'members' | 'admins' | 'guests'>;
+}) {
     const { mutate, isPending } = useUpdateProjectById();
     const { projectId } = useParams<{ projectId: string }>();
     const { data } = useGetProjectById(projectId);
     const { enqueueSnackbar } = useSnackbar();
 
     const handleRemoveUser = (user: IBrainlifeLiteProfile) => {
-        const update = [...(data?.admins || []).filter((id) => id !== user.sub?.toString())];
+        const projectOwner = data?.user_id;
+        if (!projectOwner) return;
 
-        // error condition
-        if (update.length === 0) {
+        const currentIds = new Set<string>(data[role] || []);
+
+        currentIds.delete(user.sub?.toString() || '');
+
+        // error condition for admins
+        if (role === 'admins' && !currentIds.has(projectOwner)) {
+            enqueueSnackbar({
+                message: 'The project owner cannot be removed as an admin',
+                variant: 'error',
+            });
+            return;
+        }
+
+        // error condition for admins
+        if (role === 'admins' && currentIds.size === 0) {
             enqueueSnackbar({
                 message: 'A project must have at least one admin',
                 variant: 'error',
@@ -25,18 +46,18 @@ function EditProjectPermissionsUsersAdminsTableRow({ adminProfile }: { adminProf
         }
 
         mutate(
-            { _id: projectId, admins: update },
+            { _id: projectId, [role]: Array.from(currentIds) },
             {
                 onSuccess: () => {
                     enqueueSnackbar({
-                        message: 'Removed admin',
+                        message: `Removed user from ${role}`,
                         variant: 'success',
                     });
                 },
                 onError: () => {
                     enqueueSnackbar({
                         variant: 'error',
-                        message: 'There was an error removing the admin',
+                        message: `There was an error removing the user from ${role}`,
                     });
                 },
             }
@@ -44,20 +65,20 @@ function EditProjectPermissionsUsersAdminsTableRow({ adminProfile }: { adminProf
     };
 
     return (
-        <TableRow>
+        <TableRow sx={{ bgcolor: 'white' }}>
             <TableCell color="black" colSpan={7} sx={{ padding: '4px 16px' }}>
                 <Box display="flex" alignItems="center" justifyContent="space-between">
                     <Typography variant="body2">
-                        {adminProfile?.username}
+                        {userProfile?.username}
                         {' <'}
-                        {adminProfile?.email}
+                        {userProfile?.email}
                         {'>'}
                     </Typography>
-                    {removeAdminIsPending ? (
+                    {isPending ? (
                         <CircularProgress size={16} />
                     ) : (
-                        <IconButton onClick={() => handleRemoveUser(adminProfile)} sx={{ padding: 0 }}>
-                            <Trash2Icon color="red" size={16} />
+                        <IconButton onClick={() => handleRemoveUser(userProfile)} sx={{ padding: '4px' }}>
+                            <Trash2Icon color="red" size={14} />
                         </IconButton>
                     )}
                 </Box>
@@ -66,4 +87,4 @@ function EditProjectPermissionsUsersAdminsTableRow({ adminProfile }: { adminProf
     );
 }
 
-export default EditProjectPermissionsUsersAdminsTableRow;
+export default EditProjectPermissionsUsersTableRow;

@@ -11,7 +11,7 @@ import {
     Text,
 } from '@chakra-ui/react';
 import EditProjectDetails from '@features/ProjectOverviewEdit/components/EditProjectDetails';
-import EditProjectPermissions from '@features/ProjectOverviewEdit/components/EditProjectPermissions';
+import EditProjectPermissionsLegacy from '@/features/ProjectOverviewEdit/components/EditProjectPermissionsLegacy';
 import useGetProjectById from '@hooks/useGetProjectById';
 import { Construction } from 'lucide-react';
 import { useParams } from 'react-router-dom';
@@ -80,7 +80,7 @@ function ProjectOverviewEdit() {
                             <AccordionIcon />
                         </AccordionButton>
                         <AccordionPanel>
-                            <EditProjectPermissions />
+                            <EditProjectPermissionsLegacy />
                         </AccordionPanel>
                     </AccordionItem>
                     <AccordionItem isDisabled>

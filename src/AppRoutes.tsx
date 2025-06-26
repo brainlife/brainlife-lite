@@ -126,7 +126,15 @@ function AppRoutes() {
                         path="workflow/processing/playground/:playgroundId"
                         element={<ProjectWorkflowPlayground />}
                     />,
-                    <Route key="analysis" path="analysis" element={<ProjectAnalyses />} />,
+                    <Route
+                        key="analysis"
+                        path="analysis"
+                        element={
+                            <ChakraProvider theme={theme}>
+                                <ProjectAnalyses />
+                            </ChakraProvider>
+                        }
+                    />,
                     <Route
                         key="publications"
                         path="publications"

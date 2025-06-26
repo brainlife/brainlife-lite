@@ -1,14 +1,15 @@
-import { Alert, AlertIcon, Box, Checkbox, Heading, Spinner, Text, useToast } from '@chakra-ui/react';
 import { useParams } from 'react-router-dom';
 import useGetProjectById from '@hooks/useGetProjectById';
 import { ChangeEvent } from 'react';
 import useUpdateProjectById from '@hooks/useUpdateProjectById';
+import { Alert, Box, Checkbox, CircularProgress, Typography } from '@mui/material';
+import { useSnackbar } from 'notistack';
 
 function EditProjectPermissionsParticipantsInfo() {
     const { projectId } = useParams<{ projectId: string }>();
     const { data } = useGetProjectById(projectId);
     const { mutate, isPending } = useUpdateProjectById();
-    const toast = useToast();
+    const { enqueueSnackbar } = useSnackbar();
 
     const handleUpdatePublishParticipantsInfo = (event: ChangeEvent<HTMLInputElement>) => {
         if (!projectId) return;
@@ -20,21 +21,17 @@ function EditProjectPermissionsParticipantsInfo() {
             },
             {
                 onSuccess: (res) => {
-                    toast({
-                        status: 'success',
-                        title: res.data.publishParticipantsInfo
+                    enqueueSnackbar({
+                        variant: 'success',
+                        message: res.data.publishParticipantsInfo
                             ? 'Participants info is set to public, and will be included in publications'
                             : 'Participants info is set to private, and will not be included in publications',
-                        position: 'top-right',
-                        isClosable: true,
                     });
                 },
                 onError: () => {
-                    toast({
-                        status: 'error',
-                        title: 'There was an error',
-                        position: 'top-right',
-                        isClosable: true,
+                    enqueueSnackbar({
+                        variant: 'error',
+                        message: 'There was an error',
                     });
                 },
             }
@@ -42,31 +39,50 @@ function EditProjectPermissionsParticipantsInfo() {
     };
 
     return (
-        <Box bgColor="currBgColor" p="6" borderRadius="lg">
-            {isPending ? (
-                <Spinner color="primary" />
-            ) : (
-                <>
-                    <Checkbox
-                        colorScheme="primary"
-                        isChecked={data?.publishParticipantsInfo}
-                        onChange={handleUpdatePublishParticipantsInfo}
-                    >
-                        <Heading size="xs">Publish participant info</Heading>
-                        <Text color="muted" fontSize="sm">
+        <Box>
+            <Typography variant="body1" gutterBottom>
+                Participant Info Permissions
+            </Typography>
+            <>
+                <Box style={{ display: 'flex' }}>
+                    {isPending ? (
+                        <Box
+                            style={{
+                                width: '42px',
+                                height: '42px',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                marginRight: '8px',
+                            }}
+                        >
+                            <CircularProgress size={14} />
+                        </Box>
+                    ) : (
+                        <Checkbox
+                            style={{ marginRight: '8px' }}
+                            checked={data?.publishParticipantsInfo}
+                            onChange={handleUpdatePublishParticipantsInfo}
+                        />
+                    )}
+                    <Box style={{ display: 'flex', flexDirection: 'column' }}>
+                        <Typography variant="body2">Publish participant info</Typography>
+                        <Typography color="grey" variant="caption">
                             Checking this option will make participant info in this project public and it will include
                             participant info in publications.
-                        </Text>
-                    </Checkbox>
-                    <Alert mt="2" size="sm" status="warning">
-                        <AlertIcon />
-                        <Text fontSize="sm">
-                            Please be sure to only include information authorized by your IRB or consented by your test
-                            subjects. <b>Do not include any identifiable information.</b>
-                        </Text>
-                    </Alert>
-                </>
-            )}
+                        </Typography>
+                    </Box>
+                </Box>
+                <Alert
+                    severity="warning"
+                    sx={{ marginTop: '4px' }}
+                    slotProps={{ message: { style: { fontSize: '12px' } } }}
+                >
+                    Please be sure to only include information authorized by your IRB or consented by your test
+                    subjects. <br />
+                    <b>Do not include any personal identifiable information.</b>
+                </Alert>
+            </>
         </Box>
     );
 }

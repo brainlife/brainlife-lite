@@ -10,9 +10,13 @@ import EditProjectDetailsAvatar from '../ProjectOverviewEdit/components/EditProj
 import EditProjectDetailsDescription from '../ProjectOverviewEdit/components/EditProjectDetailsDescription';
 import EditProjectDetailsName from '../ProjectOverviewEdit/components/EditProjectDetailsName';
 import EditProjectDetailsReadMe from '../ProjectOverviewEdit/components/EditProjectDetailsReadMe';
-import EditProjectPermissionsUsers from '../ProjectOverviewEdit/components/EditProjectPermissionsUsers';
+import EditProjectPermissionsUsersTable from '../ProjectOverviewEdit/components/EditProjectPermissionsUsersTable';
 import ProjectOverviewAccordionItemResourceUsage from './components/ProjectOverviewAccordionItemCitations';
 import ProjectOverviewAccordionItemRelatedArticles from './components/ProjectOverviewAccordionItemRelatedArticles';
+import EditProjectPermissionsAccessPolicy from '../ProjectOverviewEdit/components/EditProjectPermissionsAccessPolicy';
+import EditProjectPermissionsParticipantsInfo from '../ProjectOverviewEdit/components/EditProjectPermissionsParticipantInfo';
+import EditProjectPermissionsAgreement from '../ProjectOverviewEdit/components/EditProjectPermissionsAgreement';
+import EditProjectPermissionsAgreements from '../ProjectOverviewEdit/components/EditProjectPermissionsAgreements';
 
 let debounce: NodeJS.Timeout;
 
@@ -163,13 +167,15 @@ function ProjectOverview() {
                                         Edit name, description, and project avatar
                                     </Typography>
 
-                                    <EditProjectDetailsName />
+                                    <Box mt={3}>
+                                        <EditProjectDetailsName />
+                                    </Box>
 
-                                    <Box mt={2}>
+                                    <Box mt={3}>
                                         <EditProjectDetailsDescription />
                                     </Box>
 
-                                    <Box mt={2}>
+                                    <Box mt={3}>
                                         <EditProjectDetailsAvatar />
                                     </Box>
                                 </Box>
@@ -195,11 +201,25 @@ function ProjectOverview() {
                             </AccordionSummary>
                             <AccordionDetails>
                                 <Box>
-                                    <Typography variant="body2" color="gray" mb={2}>
+                                    <Typography variant="body2" color="gray">
                                         Edit access, project data agreements, and project admins/members/guests
                                     </Typography>
 
-                                    <EditProjectPermissionsUsers />
+                                    <Box mt={3}>
+                                        <EditProjectPermissionsAccessPolicy />
+                                    </Box>
+
+                                    <Box mt={3}>
+                                        <EditProjectPermissionsParticipantsInfo />
+                                    </Box>
+
+                                    <Box mt={3}>
+                                        <EditProjectPermissionsUsersTable />
+                                    </Box>
+
+                                    <Box mt={3}>
+                                        <EditProjectPermissionsAgreements />
+                                    </Box>
                                 </Box>
                             </AccordionDetails>
                         </Accordion>

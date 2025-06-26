@@ -1,28 +1,22 @@
+import LoadingButton from '@/components/LoadingButton';
 import { brainlifeDataUserAgreement } from '@assets/consents/brainlifeDataUserAgreement';
-import { AddIcon } from '@chakra-ui/icons';
-import {
-    Box,
-    Button,
-    ButtonGroup,
-    IconButton,
-    Menu,
-    MenuButton,
-    MenuItem,
-    MenuList,
-    Text,
-    useToast,
-} from '@chakra-ui/react';
 import EditProjectPermissionsAgreement from '@features/ProjectOverviewEdit/components/EditProjectPermissionsAgreement';
 import useGetProjectById from '@hooks/useGetProjectById';
 import useUpdateProjectById from '@hooks/useUpdateProjectById';
+import { Box, ButtonGroup, Menu, MenuItem, Typography } from '@mui/material';
 import { ChevronDown } from 'lucide-react';
+import { useSnackbar } from 'notistack';
+import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 
 function EditProjectPermissionsAgreements() {
-    const toast = useToast();
+    const { enqueueSnackbar } = useSnackbar();
     const { projectId } = useParams<{ projectId: string }>();
     const { data } = useGetProjectById(projectId);
-    const { mutate, isPending } = useUpdateProjectById();
+    const { mutate: addAgreement, isPending: addAgreementIsPending } = useUpdateProjectById();
+    const { mutate: addBrainlifeAgreement, isPending: addBrainlifeAgreementIsPending } = useUpdateProjectById();
+    const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
+    const open = Boolean(anchorEl);
 
     const agreements = data?.agreements || [];
 
@@ -30,26 +24,22 @@ function EditProjectPermissionsAgreements() {
         if (!projectId) return;
         const updatedAgreements = [{ agreement: '', _id: undefined }, ...agreements];
 
-        mutate(
+        addAgreement(
             {
                 _id: projectId,
                 agreements: updatedAgreements,
             },
             {
                 onSuccess: () => {
-                    toast({
-                        title: 'Added new agreement',
-                        status: 'success',
-                        position: 'top-right',
-                        isClosable: true,
+                    enqueueSnackbar({
+                        variant: 'success',
+                        message: 'Added new agreement',
                     });
                 },
                 onError: () => {
-                    toast({
-                        status: 'error',
-                        title: 'There was an error',
-                        position: 'top-right',
-                        isClosable: true,
+                    enqueueSnackbar({
+                        variant: 'error',
+                        message: 'There was an error',
                     });
                 },
             }
@@ -60,26 +50,22 @@ function EditProjectPermissionsAgreements() {
         if (!projectId) return;
 
         const updatedAgreements = [{ agreement: brainlifeDataUserAgreement, _id: undefined }, ...agreements];
-        mutate(
+        addBrainlifeAgreement(
             {
                 _id: projectId,
                 agreements: updatedAgreements,
             },
             {
                 onSuccess: () => {
-                    toast({
-                        title: 'Added new agreement',
-                        status: 'success',
-                        position: 'top-right',
-                        isClosable: true,
+                    enqueueSnackbar({
+                        message: 'Added new agreement',
+                        variant: 'success',
                     });
                 },
                 onError: () => {
-                    toast({
-                        status: 'error',
-                        title: 'There was an error',
-                        position: 'top-right',
-                        isClosable: true,
+                    enqueueSnackbar({
+                        message: 'There was an error',
+                        variant: 'error',
                     });
                 },
             }
@@ -88,37 +74,34 @@ function EditProjectPermissionsAgreements() {
 
     return (
         <Box>
-            <Box mb="4" display="flex" justifyContent="flex-end">
-                <Menu>
-                    {({ isOpen }) => (
-                        <>
-                            <ButtonGroup variant="solid" size="sm" colorScheme="primary" isAttached={true}>
-                                <Button
-                                    borderRight="1px solid white"
-                                    isLoading={isPending}
-                                    onClick={handleAddAgreement}
-                                    leftIcon={<AddIcon />}
-                                >
-                                    Add new agreement
-                                </Button>
-                                <MenuButton
-                                    isActive={isOpen}
-                                    as={IconButton}
-                                    aria-label="more agreement options"
-                                    icon={<ChevronDown />}
-                                />
-                                <MenuList>
-                                    <MenuItem onClick={handleAddBrainlifeDataUserAgreement}>
-                                        Add Brainlife Data User Agreement - Template
-                                    </MenuItem>
-                                </MenuList>
-                            </ButtonGroup>
-                        </>
-                    )}
+            <Box mb="4" display="flex" justifyContent="space-between">
+                <Typography variant="body1" gutterBottom>
+                    Project Description
+                </Typography>
+                <ButtonGroup size="small">
+                    <LoadingButton
+                        sx={{ width: '164px' }}
+                        isLoading={addAgreementIsPending}
+                        onClick={handleAddAgreement}
+                    >
+                        Add new agreement
+                    </LoadingButton>
+                    <LoadingButton
+                        isLoading={addBrainlifeAgreementIsPending}
+                        onClick={(event) => setAnchorEl(event.currentTarget)}
+                        size="small"
+                    >
+                        <ChevronDown />
+                    </LoadingButton>
+                </ButtonGroup>
+                <Menu open={open} anchorEl={anchorEl} onClose={() => setAnchorEl(null)}>
+                    <MenuItem sx={{ fontSize: '14px' }} onClick={handleAddBrainlifeDataUserAgreement}>
+                        Add Brainlife Data User Agreement - Template
+                    </MenuItem>
                 </Menu>
             </Box>
             <Box>
-                {agreements.length === 0 && <Text color="warning">No agreements</Text>}
+                {agreements.length === 0 && <Typography color="warning">No agreements</Typography>}
                 {agreements.map((agreement) => (
                     <EditProjectPermissionsAgreement key={agreement._id} {...agreement} />
                 ))}

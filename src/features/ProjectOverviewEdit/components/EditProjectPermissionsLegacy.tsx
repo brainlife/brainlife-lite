@@ -1,16 +1,16 @@
 import { Box, Text, Link as ChakraLink } from '@chakra-ui/react';
 import EditProjectPermissionsAccessPolicy from '@features/ProjectOverviewEdit/components/EditProjectPermissionsAccessPolicy';
 import EditProjectPermissionsAgreements from '@features/ProjectOverviewEdit/components/EditProjectPermissionsAgreements';
-import EditProjectPermissionsUsers from '@features/ProjectOverviewEdit/components/EditProjectPermissionsUsers';
+import EditProjectPermissionsUsersTable from '@/features/ProjectOverviewEdit/components/EditProjectPermissionsUsersTable';
 import EditProjectPermissionsParticipantsInfo from '@features/ProjectOverviewEdit/components/EditProjectPermissionsParticipantInfo';
 import FormField from '@components/FormField';
 import { Link } from 'react-router-dom';
 
-function EditProjectPermissions() {
+function EditProjectPermissionsLegacy() {
     return (
         <Box my="4">
             <FormField formLabel="User permissions">
-                <EditProjectPermissionsUsers />
+                <EditProjectPermissionsUsersTable />
             </FormField>
             <FormField formLabel="Access">
                 <EditProjectPermissionsAccessPolicy />
@@ -41,4 +41,4 @@ function EditProjectPermissions() {
     );
 }
 
-export default EditProjectPermissions;
+export default EditProjectPermissionsLegacy;

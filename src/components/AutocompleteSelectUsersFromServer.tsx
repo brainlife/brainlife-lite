@@ -1,6 +1,6 @@
 import { IBrainlifeLiteProfile } from '@/hooks/useGetUserById';
 import { queryUsers } from '@/hooks/useGetUsersById';
-import { Autocomplete, Box, CircularProgress, TextField } from '@mui/material';
+import { Autocomplete, CircularProgress, TextField } from '@mui/material';
 import { useEffect, useState } from 'react';
 
 function AutocompleteSelectUsersFromServer({
@@ -46,7 +46,10 @@ function AutocompleteSelectUsersFromServer({
 
     return (
         <Autocomplete
-            onChange={(_, newValue) => onSelectUser(newValue as IBrainlifeLiteProfile)}
+            onChange={(_, newValue) => {
+                if (!newValue) return;
+                onSelectUser(newValue as IBrainlifeLiteProfile);
+            }}
             sx={{
                 width: '100%',
             }}
@@ -55,30 +58,34 @@ function AutocompleteSelectUsersFromServer({
             getOptionLabel={(x) => x.fullname || ''}
             options={users.profiles}
             renderOption={(params, option) => (
-                <li {...params} key={option._id}>
+                <li {...params} style={{ fontSize: '10px' }} key={option._id}>
                     {option.fullname} {`<${option.email}>`}
                 </li>
             )}
+            noOptionsText={<div style={{ fontSize: '10px' }}>no users found</div>}
             renderInput={(params) => (
                 <TextField
                     {...params}
                     slotProps={{
-                        input:
-                            fetchUsersIsLoading || isLoading
-                                ? {
-                                      endAdornment: (
-                                          <Box display="flex" justifyContent="center">
-                                              <CircularProgress color="primary" size={16} />
-                                          </Box>
-                                      ),
-                                  }
-                                : params.InputProps,
+                        input: {
+                            ...params.InputProps,
+                            style: {
+                                fontSize: '10px',
+                            },
+                            endAdornment:
+                                fetchUsersIsLoading || isLoading ? (
+                                    <CircularProgress color="primary" size={16} />
+                                ) : (
+                                    params.InputProps.endAdornment || null
+                                ),
+                        },
                     }}
                     value={value}
                     onChange={(e) => setValue(e.target.value)}
                     size="small"
                     sx={{
                         bgcolor: 'white',
+                        borderRadius: '8px',
                     }}
                     placeholder="add admins..."
                 />
