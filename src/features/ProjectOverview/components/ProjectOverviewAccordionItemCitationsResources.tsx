@@ -1,8 +1,8 @@
-import { Avatar, Box, Heading, Skeleton, Text } from '@chakra-ui/react';
 import { useParams } from 'react-router-dom';
 import CopyButton from '@components/CopyButton/CopyButton';
 import useGetProjectById from '@hooks/useGetProjectById';
 import useGetResourcesByIds from '@hooks/useGetResourcesByIds';
+import { Avatar, Box, Skeleton, Typography } from '@mui/material';
 
 function ProjectOverviewAccordionItemCitationsResources() {
     const { projectId } = useParams<{ projectId: string }>();
@@ -13,46 +13,39 @@ function ProjectOverviewAccordionItemCitationsResources() {
     if (isLoading) {
         return (
             <Box>
-                <Box display="flex" p="3" bgColor="primary.50">
-                    <Heading size="xs" color="muted">
-                        Resources
-                    </Heading>
+                <Box display="flex" p="3">
+                    <Typography>Resources</Typography>
                 </Box>
-                <Skeleton h="20px" />
+                <Skeleton height="20px" />
             </Box>
         );
     }
 
     if (isError) {
-        return <Text color="error">There was an error loading resources</Text>;
+        return <Typography color="error">There was an error loading resources</Typography>;
     }
 
     if ((resourceData?.resources || []).length === 0) {
         return (
-            <Text color="warning" fontSize="sm">
+            <Typography color="warning" fontSize="sm">
                 No resources have been used yet
-            </Text>
+            </Typography>
         );
     }
 
     return (
         <Box>
-            <Box display="flex" p="3" bgColor="primary.50">
-                <Heading size="xs" color="muted">
-                    Resources
-                </Heading>
+            <Box display="flex" p="3">
+                <Typography my={1}>Resources</Typography>
             </Box>
-            <Box maxH="300px" overflowY="auto">
+            <Box maxHeight="300px" sx={{ bgcolor: 'grey.100', px: 2 }} style={{ overflowY: 'auto' }}>
                 {(resourceData?.resources || []).map((resource) => (
-                    <Box key={resource._id} display="flex" my={3} alignItems="center" width="100%">
-                        <Avatar mr="4" size="sm" src={resource.avatar} />
+                    <Box key={resource._id} display="flex" my={2} alignItems="center" width="100%">
+                        <Avatar sx={{ mr: 2 }} src={resource.avatar} />
                         <Box flexGrow={1}>
-                            <Heading size="sm" color="secondary">
-                                {resource?.name || ''}
-                            </Heading>
-                            <Text>{resource?.citation}</Text>
+                            <Typography>{resource?.name || ''}</Typography>
+                            <Typography>{resource?.citation}</Typography>
                         </Box>
-                        {/* this width is needed to stop overflow */}
                         <Box mx="4">
                             <CopyButton tooltip="Copy citation" textToCopy={resource?.citation || ''} />
                         </Box>

@@ -1,44 +1,94 @@
-import { Button, ButtonProps, Box, Heading, Text } from '@chakra-ui/react';
+import { Box, Button, ButtonOwnProps, ButtonProps, Typography } from '@mui/material';
+import { MouseEventHandler } from 'react';
 import { Link } from 'react-router-dom';
+import { ISidebarItem } from './Sidebar.types';
+
+function ButtonThatAcceptsReactRouterDomLink(
+    props: ButtonProps<'link', { component: typeof Link; to: string | undefined }>
+) {
+    return <Button {...props} />;
+}
 
 function SidebarListButton({
     selected,
+    expanded = true,
     icon,
     name,
     description,
     path,
     ...props
-}: ButtonProps & { name: string; selected?: boolean; icon?: JSX.Element; description?: string; path?: string }) {
-    return (
-        <Box mb="1">
-            <Button
-                _hover={{ bgColor: 'gray.600', color: 'white' }}
-                bgColor={selected ? 'gray.600' : ''}
-                colorScheme="white"
-                variant="ghost"
-                w="100%"
-                as={Link}
-                display="flex"
-                justifyContent="start"
-                alignItems="center"
-                py="2"
-                h="100%"
-                to={path}
+}: ButtonOwnProps & {
+    expanded?: boolean;
+    selected?: boolean;
+    onClick?: MouseEventHandler<HTMLButtonElement | HTMLLinkElement>;
+} & Omit<ISidebarItem, 'allowedRoles' | 'matchPath' | 'buttonProps'>) {
+    if (!expanded) {
+        return (
+            <ButtonThatAcceptsReactRouterDomLink
                 {...props}
+                variant="text"
+                component={Link}
+                to={path}
+                sx={{
+                    ':hover': {
+                        bgcolor: 'rgba(255, 255, 255, 0.1)',
+                    },
+                    color: 'white',
+                    py: 2,
+                    bgcolor: selected ? 'rgba(255, 255, 255, 0.26)' : 'initial',
+                    ...props.sx,
+                }}
+                style={{
+                    minWidth: 0,
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    height: '100%',
+                    borderRadius: 0,
+                }}
             >
-                <Box mr="2">{icon}</Box>
-                <Box display="flex" flexDirection="column">
-                    <Heading size="sm" display="flex" alignItems="center">
-                        {name}
-                    </Heading>
-                    {description && (
-                        <Text fontSize="12px" mt="4px" whiteSpace="wrap">
-                            {description}
-                        </Text>
-                    )}
-                </Box>
-            </Button>
-        </Box>
+                <Box>{icon}</Box>
+            </ButtonThatAcceptsReactRouterDomLink>
+        );
+    }
+
+    return (
+        <ButtonThatAcceptsReactRouterDomLink
+            {...props}
+            variant="text"
+            component={Link}
+            to={path}
+            sx={{
+                ':hover': {
+                    bgcolor: 'rgba(255, 255, 255, 0.1)',
+                },
+                color: 'white',
+                py: 1,
+                px: 2,
+                bgcolor: selected ? 'rgba(255, 255, 255, 0.26)' : 'initial',
+                ...props.sx,
+            }}
+            style={{
+                width: '100%',
+                display: 'flex',
+                justifyContent: 'start',
+                alignItems: 'center',
+                height: '100%',
+                borderRadius: 0,
+            }}
+        >
+            <Box sx={{ mr: 2 }}>{icon}</Box>
+            <Box display="flex" flexDirection="column">
+                <Typography variant="body1" style={{ textTransform: 'none', color: 'inherit' }}>
+                    {name}
+                </Typography>
+                {description && (
+                    <Typography variant="caption" style={{ textTransform: 'none', color: 'inherit' }}>
+                        {description}
+                    </Typography>
+                )}
+            </Box>
+        </ButtonThatAcceptsReactRouterDomLink>
     );
 }
 

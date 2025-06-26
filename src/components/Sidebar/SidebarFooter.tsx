@@ -1,13 +1,13 @@
 import { getAuth, redirectToBrainlifeLogin } from '@/Auth';
 import useGetLoggedInUser from '@/hooks/useGetLoggedInUser';
 import { AddIcon } from '@chakra-ui/icons';
-import { Avatar, Box, Skeleton, Text } from '@chakra-ui/react';
-import { LogIn, LogOut } from 'lucide-react';
+import { LogIn, LogOut, X } from 'lucide-react';
 import SidebarListButton from './SidebarListButton';
 import SidebarListItem from './SidebarListItem';
 import SidebarListItemPopupMenu from './SidebarListItemPopupMenu';
+import { Skeleton, Box, Avatar } from '@mui/material';
 
-function SidebarFooter() {
+function SidebarFooter({ expanded }: { expanded: boolean }) {
     const { isAuthenticated } = getAuth();
     const { data, isLoading, isError } = useGetLoggedInUser();
 
@@ -21,46 +21,53 @@ function SidebarFooter() {
     };
 
     if (isLoading) {
-        return <Skeleton py="2" h="40px" w="100%" mx="4" />;
+        return (
+            <Box style={{ width: '100%' }}>
+                <Skeleton variant="rectangular" height={40} width="100%" sx={{ width: '100% !important' }} />
+            </Box>
+        );
     }
 
     if (isError) {
         return (
-            <Text py="2" color="error" mx="4" fontSize="xs">
-                Could not load user profile
-            </Text>
+            <Box style={{ width: '100%' }}>
+                <SidebarListButton
+                    expanded={expanded}
+                    name="Error getting user"
+                    sx={{ color: 'error.light', textWrap: 'nowrap' }}
+                    icon={<X />}
+                    onClick={handleLogin}
+                />
+            </Box>
         );
     }
 
     return (
-        <Box color="gray.200" w="100%" px="4" py="2">
+        <Box sx={{ color: 'grey.200' }} style={{ width: '100%' }}>
             <SidebarListItem
                 path="/projects/new"
                 description=""
                 matchPath=""
                 isVisible={true}
-                children={[]}
                 name="New project"
                 icon={<AddIcon />}
-                buttonProps={{
-                    bgColor: 'primary.600',
-                    _hover: { bgColor: 'primary.500' },
-                }}
+                expanded={expanded}
             />
             {isAuthenticated ? (
                 <SidebarListItemPopupMenu
                     name={data?.fullname || ''}
+                    expanded={expanded}
                     children={[
                         {
-                            path: handleLogout,
+                            onClick: handleLogout,
                             name: 'Logout',
                             icon: <LogOut />,
                         },
                     ]}
-                    icon={<Avatar w="25px" h="25px" src={data?.sub?.toString()} />}
+                    icon={<Avatar sx={{ width: '25px', height: '25px' }} src={data?.sub?.toString()} />}
                 />
             ) : (
-                <SidebarListButton name="Login" icon={<LogIn />} children={[]} display="flex" onClick={handleLogin} />
+                <SidebarListButton expanded={expanded} name="Login" icon={<LogIn />} onClick={handleLogin} />
             )}
         </Box>
     );

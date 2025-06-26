@@ -1,4 +1,4 @@
-import ExpandableText from '@/components/ExpandableText';
+import ExpandableTextChakra from '@/components/ExpandableTextChakra';
 import { IApp } from '@/models/App.model';
 import { Avatar, Badge, Box, Heading, ModalBody, Text } from '@chakra-ui/react';
 import AddRuleModalConfigureRuleForm from './AddRuleModalConfigureRuleForm';
@@ -30,7 +30,7 @@ function AddRuleModalConfigureRule({
                             </Badge>
                         )}
                     </Heading>
-                    <ExpandableText
+                    <ExpandableTextChakra
                         noOfLines={1}
                         showMoreColor="secondary.200"
                         text={

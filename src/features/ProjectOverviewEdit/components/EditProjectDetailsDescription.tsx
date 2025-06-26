@@ -1,12 +1,13 @@
-import { Box, Heading, useToast } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import BLEditableText from '@components/BLEditable/BLEditableText';
 import useGetProjectById from '@hooks/useGetProjectById';
 import useUpdateProjectById from '@hooks/useUpdateProjectById';
+import LoadingButton from '@/components/LoadingButton';
+import { Typography, OutlinedInput, FormControl, Button, Box } from '@mui/material';
+import { useSnackbar } from 'notistack';
 
 function EditProjectDetailsDescription() {
-    const toast = useToast();
+    const { enqueueSnackbar } = useSnackbar();
     const { projectId } = useParams<{ projectId: string }>();
     const { data } = useGetProjectById(projectId);
     const { mutate, isPending } = useUpdateProjectById();
@@ -30,19 +31,15 @@ function EditProjectDetailsDescription() {
             },
             {
                 onSuccess: () => {
-                    toast({
-                        status: 'success',
-                        title: 'Project description updated',
-                        position: 'top-right',
-                        isClosable: true,
+                    enqueueSnackbar({
+                        variant: 'success',
+                        message: 'Project description updated',
                     });
                 },
                 onError: () => {
-                    toast({
-                        status: 'error',
-                        title: 'There was an error',
-                        position: 'top-right',
-                        isClosable: true,
+                    enqueueSnackbar({
+                        variant: 'error',
+                        message: 'There was an error',
                     });
                 },
             }
@@ -51,20 +48,42 @@ function EditProjectDetailsDescription() {
 
     return (
         <Box>
-            <BLEditableText
-                isLoading={isPending}
-                valueToEdit={projectDescription}
-                onSave={handleSave}
-                onChange={handleChange}
-                isTextArea
-                inputProps={{ fontSize: 'md' }}
-                previewProps={{ fontSize: 'md', whiteSpace: 'break-spaces' }}
-                validationFunction={(text: string) =>
-                    text.length > 0
-                        ? { isValid: true, errorMessage: '' }
-                        : { isValid: false, errorMessage: 'Project description is required' }
-                }
-            />
+            <Typography variant="body1" gutterBottom>
+                Project Description
+            </Typography>
+            <Box style={{ display: 'flex' }}>
+                <FormControl fullWidth>
+                    <OutlinedInput
+                        multiline
+                        minRows={3}
+                        size="small"
+                        value={projectDescription}
+                        onChange={(e) => handleChange(e.target.value)}
+                        endAdornment={
+                            <>
+                                <LoadingButton
+                                    disableElevation
+                                    disabled={data?.desc === projectDescription}
+                                    onClick={handleSave}
+                                    color="info"
+                                    size="small"
+                                    isLoading={isPending}
+                                >
+                                    Save
+                                </LoadingButton>
+                                <Button
+                                    onClick={() => setProjectDescription(data?.desc || '')}
+                                    disabled={data?.desc === projectDescription}
+                                    size="small"
+                                    color="error"
+                                >
+                                    Cancel
+                                </Button>
+                            </>
+                        }
+                    />
+                </FormControl>
+            </Box>
         </Box>
     );
 }

@@ -1,4 +1,3 @@
-import Breadcrumbs from '@/components/Breadcrumbs';
 import useGetProjectById from '@/hooks/useGetProjectById';
 import { AddIcon } from '@chakra-ui/icons';
 import { Box, Button, Heading, Text } from '@chakra-ui/react';
@@ -30,14 +29,6 @@ function ProjectPublications() {
 
     return (
         <Box mb="12">
-            <Breadcrumbs
-                mb="4"
-                breadcrumbItems={[
-                    { name: 'Projects', path: '/projects' },
-                    { name: project?.name, path: `/projects/${projectId}` },
-                    { name: 'Publications' },
-                ]}
-            />
             <Box mb="4" display="flex" justifyContent="space-between" alignItems="start">
                 <Heading size="md" color="primary">
                     Publications for this project

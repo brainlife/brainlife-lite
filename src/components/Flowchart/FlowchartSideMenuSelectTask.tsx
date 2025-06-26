@@ -1,5 +1,5 @@
-import { IAutocompleteBaseOption } from '@/components/Autocomplete/Autocomplete.types';
-import AutocompleteSingle from '@/components/Autocomplete/AutocompleteSingle';
+import { IAutocompleteBaseOption } from '@/components/AutocompleteChakra/AutocompleteChakra.types';
+import AutocompleteSingle from '@/components/AutocompleteChakra/AutocompleteSingleChakra';
 import { IFlowchartTask } from '@/components/Flowchart/Flowchart.types';
 import { Box, Text } from '@chakra-ui/react';
 import { createFilter, GroupBase, OptionProps, SingleValue } from 'chakra-react-select';

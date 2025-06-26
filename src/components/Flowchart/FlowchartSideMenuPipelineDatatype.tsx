@@ -10,7 +10,7 @@ import { Box, Card, CardBody, IconButton, Text } from '@chakra-ui/react';
 import { useMemo } from 'react';
 import { Node } from 'reactflow';
 import FlowchartDatasetDisplay from './FlowchartDatasetDisplay';
-import ExpandableText from '../ExpandableText';
+import ExpandableTextChakra from '../ExpandableTextChakra';
 
 function FlowchartSideMenuPipelineDatatype({
     selectedNode,
@@ -59,7 +59,7 @@ function FlowchartSideMenuPipelineDatatype({
                         supportsJupyterNotebook={datatype?.groupAnalysis || false}
                         validator={!!datatype?.validator || false}
                     />
-                    <ExpandableText
+                    <ExpandableTextChakra
                         textProps={{ color: 'gray.200', fontSize: 'sm' }}
                         showMoreColor="secondary.200"
                         text={datatype?.desc || ''}

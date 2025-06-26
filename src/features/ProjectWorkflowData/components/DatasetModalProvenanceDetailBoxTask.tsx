@@ -1,4 +1,4 @@
-import ExpandableText from '@/components/ExpandableText';
+import ExpandableTextChakra from '@/components/ExpandableTextChakra';
 import { IProvTaskNode } from '@/hooks/useGetDatasetProvenance';
 import {
     Accordion,
@@ -35,7 +35,11 @@ function DatasetModalProvenanceDetailBoxTask({ node }: { node: IProvTaskNode }) 
                 </Text>
             </Box>
             <Box mb="8px">
-                <ExpandableText noOfLines={1} text={node.desc || ''} textProps={{ color: 'muted', fontSize: 'xs' }} />
+                <ExpandableTextChakra
+                    noOfLines={1}
+                    text={node.desc || ''}
+                    textProps={{ color: 'muted', fontSize: 'xs' }}
+                />
             </Box>
             {nodeConfigExists ? (
                 <Accordion allowToggle>

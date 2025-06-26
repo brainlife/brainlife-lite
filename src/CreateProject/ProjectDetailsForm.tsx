@@ -31,7 +31,7 @@ function ProjectDetailsForm({ onNext }: { onNext: () => void }) {
                     base: '0.5rem 2rem',
                     md: '0.5rem 6rem',
                     lg: '0.5rem 8rem',
-                    xl: '0.5rem 10rem',
+                    xl: '0.5rem 4rem',
                 }}
             >
                 <Box display="flex" justifyContent="space-between" alignItems="center">

@@ -1,37 +1,33 @@
-import { IconButton, ResponsiveValue, Tooltip, useToast } from '@chakra-ui/react';
+import { IconButton, IconButtonProps, Tooltip } from '@mui/material';
 import { CheckIcon, CopyIcon } from 'lucide-react';
+import { useSnackbar } from 'notistack';
 import { useState } from 'react';
 
 function CopyButton({
     tooltip,
     textToCopy,
-    size = 'sm',
-}: {
+    ...props
+}: IconButtonProps & {
     textToCopy: string;
     tooltip?: string;
-    size?: ResponsiveValue<string>;
 }) {
     const [showIsCopied, setShowIsCopied] = useState(false);
-    const toast = useToast();
+    const { enqueueSnackbar } = useSnackbar();
 
     const handleCopy = () => {
         if (!window.isSecureContext) {
-            toast({
-                title: 'Could not copy in insecure browser',
-                isClosable: true,
-                position: 'top-right',
-                status: 'warning',
+            enqueueSnackbar({
+                message: 'Could not copy in insecure browser',
+                variant: 'warning',
             });
             return;
         }
 
         navigator.clipboard.writeText(textToCopy);
         setShowIsCopied(true);
-        toast({
-            title: 'Copied',
-            isClosable: true,
-            position: 'top-right',
-            status: 'success',
+        enqueueSnackbar({
+            message: 'Copied',
+            variant: 'success',
         });
 
         setTimeout(() => {
@@ -40,15 +36,9 @@ function CopyButton({
     };
 
     return (
-        <Tooltip label={tooltip} placement="left">
-            <IconButton
-                onClick={handleCopy}
-                size={size}
-                variant={showIsCopied ? 'solid' : 'outline'}
-                colorScheme={showIsCopied ? 'green' : 'secondary'}
-                aria-label={tooltip || 'copy'}
-            >
-                {showIsCopied ? <CheckIcon size="18" /> : <CopyIcon size="16" />}
+        <Tooltip title={tooltip} placement="top">
+            <IconButton {...props} onClick={handleCopy} aria-label={tooltip || 'copy'}>
+                {showIsCopied ? <CheckIcon color="green" size="18" /> : <CopyIcon size="16" />}
             </IconButton>
         </Tooltip>
     );

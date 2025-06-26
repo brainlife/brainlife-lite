@@ -1,10 +1,10 @@
-import { Avatar, Box, Heading, Text } from '@chakra-ui/react';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import Citation from '@components/Citation';
 import useGetProjectById from '@hooks/useGetProjectById';
 import CopyButtonCitation from '@/components/CopyButton/CopyButtonCitation';
 import { IApp } from '@/models/App.model';
+import { Avatar, Box, Typography } from '@mui/material';
 
 function ProjectOverviewAccordionItemCitationsApps() {
     const { projectId } = useParams<{ projectId: string }>();
@@ -16,39 +16,37 @@ function ProjectOverviewAccordionItemCitationsApps() {
 
     if (appsUsedToGenerateData.length === 0) {
         return (
-            <Text color="warning" fontSize="sm">
-                No apps have been used yet
-            </Text>
+            <Box>
+                <Box display="flex" mt={1}>
+                    <Typography mb={1}>App citations</Typography>
+                </Box>
+                <Typography color="warning.main">No apps have been used yet</Typography>
+            </Box>
         );
     }
 
     return (
         <Box>
-            <Box display="flex" p="3" bgColor="primary.50">
-                <Heading size="xs" color="muted">
-                    App citations
-                </Heading>
+            <Box display="flex" mt={1}>
+                <Typography mb={1}>App citations</Typography>
             </Box>
-            <Box maxH="300px" overflowY="auto">
+            <Box maxHeight="300px" sx={{ bgcolor: 'grey.100', px: 2 }} style={{ overflowY: 'auto' }}>
                 {appsUsedToGenerateData.map(({ app }) => {
                     const typedApp = app as IApp;
                     return (
                         <Box
                             key={typedApp._id}
                             display="flex"
-                            my={3}
+                            my={2}
                             alignItems="center"
                             justifyContent="space-between"
                         >
-                            <Avatar mr="4" size="sm" src={typedApp.avatar} />
+                            <Avatar sx={{ mr: 2 }} src={typedApp.avatar} />
                             <Box flexGrow={1}>
-                                <Heading size="sm" color="secondary">
-                                    {typedApp?.name || ''}
-                                </Heading>
+                                <Typography>{typedApp?.name || ''}</Typography>
                                 <Citation doi={typedApp?.doi} />
                             </Box>
-                            {/* this width is needed to stop overflow */}
-                            <Box mx="4">
+                            <Box mx={1}>
                                 <CopyButtonCitation doi={typedApp?.doi} />
                             </Box>
                         </Box>

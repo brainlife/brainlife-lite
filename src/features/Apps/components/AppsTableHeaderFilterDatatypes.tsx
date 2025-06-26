@@ -1,5 +1,5 @@
-import { IAutocompleteBaseOption } from '@/components/Autocomplete/Autocomplete.types';
-import AutocompleteMulti from '@/components/Autocomplete/AutocompleteMulti';
+import { IAutocompleteBaseOption } from '@/components/AutocompleteChakra/AutocompleteChakra.types';
+import AutocompleteMulti from '@/components/AutocompleteChakra/AutocompleteMultiChakra';
 import { IDatatypeDisplay } from '@/components/Datatype';
 import useGetApps from '@/hooks/useGetApps';
 import { IDataType } from '@/models/App.model';

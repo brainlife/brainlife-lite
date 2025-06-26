@@ -53,7 +53,8 @@ const getAuth = (): IAuth => {
 
 const redirectToBrainlifeLogin = () => {
     const redirectURL = encodeURIComponent(window.location.pathname);
-    window.location.href = `${import.meta.env.VITE_AUTH_URL_LOGIN}?auth_redirect=${redirectURL}&app=lite`;
+    window.location.href = `https://brainlife.io/auth/#!/signin?app=lite&callback=${encodeURIComponent(redirectURL)}`;
+    // window.location.href = `${import.meta.env.VITE_AUTH_URL_LOGIN}?auth_redirect=${redirectURL}&app=lite`;
 };
 
 const jwtIsExpired = (jwtPayload: JwtPayload) => {

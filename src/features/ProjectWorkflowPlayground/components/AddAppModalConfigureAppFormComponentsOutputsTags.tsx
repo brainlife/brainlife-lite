@@ -1,6 +1,6 @@
-import { IAutocompleteBaseOption } from '@/components/Autocomplete/Autocomplete.types';
+import { IAutocompleteBaseOption } from '@/components/AutocompleteChakra/AutocompleteChakra.types';
 import useGetDatasetTagsInProjectByProjectId from '@/hooks/useGetAllDatasetTagsInProjectByProjectId';
-import AutocompleteCreatable from '@components/Autocomplete/AutocompleteCreatable';
+import AutocompleteCreatable from '@/components/AutocompleteChakra/AutocompleteCreatableChakra';
 import { ActionMeta, MultiValue } from 'chakra-react-select';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';

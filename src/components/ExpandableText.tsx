@@ -1,5 +1,5 @@
-import { Box, Link, LinkProps, TextProps } from '@chakra-ui/react';
-import { useEffect, useRef, useState } from 'react';
+import { Box, Link, Typography, TypographyOwnProps } from '@mui/material';
+import { PropsWithChildren, useEffect, useRef, useState } from 'react';
 
 /**
  * For future reference, this is very finnicky. It will not necessarily sense that the show more button is
@@ -7,57 +7,98 @@ import { useEffect, useRef, useState } from 'react';
  */
 
 function ExpandableText({
-    text,
-    noOfLines,
-    textProps = {},
-    showMoreTextProps = {},
-    showMoreColor = '#0c6cc8',
-}: {
-    text: string | React.ReactNode;
-    noOfLines: number;
-    showMoreColor?: string;
-    textProps?: TextProps;
-    showMoreTextProps?: LinkProps;
-}) {
+    noOfLines = 1,
+    children,
+    ...props
+}: PropsWithChildren<{ noOfLines?: number } & TypographyOwnProps>) {
     const textRef = useRef<HTMLDivElement>(null);
+    const hasRun = useRef(false);
     const [isExpanded, setIsExpanded] = useState(false);
     const [shouldShowExpandButton, setShouldShowExpandButton] = useState(false);
 
-    useEffect(() => {
-        // ugh...i need the setTimeout because without it, the useEffect will run before everything is rendered correctly.
-        // useLayoutEffect does not have any impact
-        if (shouldShowExpandButton) return;
-        setTimeout(() => {
-            const calculateShouldShowExpandButton = textRef.current
-                ? textRef.current.scrollHeight > textRef.current.clientHeight
-                : false;
-            setShouldShowExpandButton(calculateShouldShowExpandButton);
-        }, 0);
+    // useEffect(() => {
+    //     // ugh...i need the setTimeout because without it, the useEffect will run before everything is rendered correctly.
+    //     // useLayoutEffect does not have any impact
+    //     if (shouldShowExpandButton) return;
+    //     setTimeout(() => {
+    //         const calculateShouldShowExpandButton = textRef.current
+    //             ? textRef.current.scrollHeight > textRef.current.clientHeight
+    //             : false;
+    //         setShouldShowExpandButton(calculateShouldShowExpandButton);
+    //     }, 0);
 
-        /**
-         * this will not track textRef.current changes, but we are guaranteed that
-         * the useEffect hook will fire when textRef.current is not null
-         */
-    });
+    //     /**
+    //      * this will not track textRef.current changes, but we are guaranteed that
+    //      * the useEffect hook will fire when textRef.current is not null
+    //      */
+    // });
+
+    useEffect(() => {
+        if (hasRun.current) return;
+        const shouldShowExpandButton = textRef.current
+            ? textRef.current.scrollHeight > textRef.current.clientHeight
+            : false;
+        setTimeout(() => {
+            setShouldShowExpandButton(shouldShowExpandButton);
+            hasRun.current = true;
+        }, 0);
+    }, []);
+
+    // console.log({
+    //     shouldShowExpandButton,
+    //     scrollHeight: textRef.current?.scrollHeight,
+    //     clientHeight: textRef.current?.clientHeight,
+    // });
 
     return (
-        <Box lineHeight="18px">
-            <Box lineHeight="normal" {...textProps} ref={textRef} noOfLines={isExpanded ? undefined : noOfLines}>
-                {text}
-            </Box>
-            {shouldShowExpandButton && (
+        <Box display="flex">
+            <Typography
+                ref={textRef}
+                {...props}
+                sx={{
+                    ...props.sx,
+                    ...(isExpanded
+                        ? {
+                              WebkitLineClamp: 'unset',
+                              WebkitBoxOrient: 'unset',
+                              display: 'unset',
+                              overflow: 'unset',
+                          }
+                        : {
+                              WebkitLineClamp: `${noOfLines}`,
+                              WebkitBoxOrient: 'vertical',
+                              display: '-webkit-box',
+                              overflow: 'hidden',
+                          }),
+                }}
+            >
+                {children}
+                {shouldShowExpandButton && isExpanded && (
+                    <Link
+                        underline="hover"
+                        whiteSpace="nowrap"
+                        variant="caption"
+                        color="blue"
+                        sx={{ ...props.sx, ':hover': { cursor: 'pointer' }, ml: 1 }}
+                        onClick={() => setIsExpanded((prev) => !prev)}
+                    >
+                        show less
+                    </Link>
+                )}
+            </Typography>
+            {shouldShowExpandButton && !isExpanded ? (
                 <Link
-                    fontSize="xs"
-                    color={showMoreColor}
-                    colorScheme="secondary"
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        setIsExpanded((prev) => !prev);
-                    }}
-                    {...showMoreTextProps}
+                    underline="hover"
+                    whiteSpace="nowrap"
+                    variant="caption"
+                    color="blue"
+                    sx={{ ...props.sx, ':hover': { cursor: 'pointer' } }}
+                    onClick={() => setIsExpanded((prev) => !prev)}
                 >
-                    {isExpanded ? 'show less' : 'show more'}
+                    show more
                 </Link>
+            ) : (
+                <></>
             )}
         </Box>
     );

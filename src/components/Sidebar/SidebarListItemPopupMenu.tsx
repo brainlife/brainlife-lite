@@ -1,80 +1,70 @@
-import {
-    Box,
-    Button,
-    ButtonProps,
-    Heading,
-    Menu,
-    MenuButton,
-    MenuItem,
-    MenuList,
-    Portal,
-    Text,
-} from '@chakra-ui/react';
+// import {
+//     Box,
+//     Button,
+//     ButtonProps,
+//     Heading,
+//     Menu,
+//     MenuButton,
+//     MenuItem,
+//     MenuList,
+//     Portal,
+//     Text,
+// } from '@chakra-ui/react';
+
+import { Box, ButtonProps, Menu, MenuItem } from '@mui/material';
+import SidebarListButton from './SidebarListButton';
+import { useState, MouseEvent } from 'react';
 
 function SidebarListItemPopupMenu({
-    buttonProps = {},
     icon,
     name,
-    description = '',
     children = [],
+    expanded,
 }: {
     name: string;
     icon: JSX.Element;
     children: {
         name: string;
         icon: JSX.Element;
-        path: string | (() => void);
+        onClick: () => void;
     }[];
     description?: string;
+    expanded?: boolean;
     buttonProps?: ButtonProps;
 }) {
+    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+    const open = Boolean(anchorEl);
+
+    const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
+        setAnchorEl(event.currentTarget);
+    };
+
+    const handleClose = () => {
+        setAnchorEl(null);
+    };
+
     return (
         <Box>
-            <Menu placement="right">
-                <MenuButton
-                    as={Button}
-                    _hover={{ bgColor: 'gray.600', color: 'white' }}
-                    colorScheme="white"
-                    variant="ghost"
-                    w="100%"
-                    display="flex"
-                    justifyContent="start"
-                    h="100%"
-                    {...buttonProps}
-                >
-                    <Box display="flex" py="2" alignItems="center">
-                        <Box mr="2">{icon}</Box>
-                        <Box display="flex" flexDirection="column">
-                            <Heading size="sm" display="flex" alignItems="center">
-                                {name}
-                            </Heading>
-                            {description && (
-                                <Text fontSize="12px" mt="4px" whiteSpace="wrap">
-                                    {description}
-                                </Text>
-                            )}
-                        </Box>
-                    </Box>
-                </MenuButton>
-                <Portal>
-                    <MenuList zIndex={99999}>
-                        {children.map((child, index) => {
-                            const handleNavigate = () => {
-                                if (typeof child.path === 'string') {
-                                    // TODO: handle path (when creating a settings page)
-                                } else {
-                                    child.path();
-                                }
-                            };
-
-                            return (
-                                <MenuItem key={index} icon={child.icon} onClick={handleNavigate}>
-                                    {child.name}
-                                </MenuItem>
-                            );
-                        })}
-                    </MenuList>
-                </Portal>
+            <SidebarListButton expanded={expanded} name={name} icon={icon} onClick={handleClick} />
+            <Menu
+                anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+                slotProps={{
+                    paper: {
+                        sx: {
+                            minWidth: '200px',
+                        },
+                    },
+                }}
+                open={open}
+                anchorEl={anchorEl}
+                onClose={handleClose}
+            >
+                {children.map((child) => (
+                    <MenuItem key={child.name} onClick={child.onClick}>
+                        <Box>{child.icon}</Box>
+                        {child.name}
+                    </MenuItem>
+                ))}
             </Menu>
         </Box>
     );

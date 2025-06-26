@@ -1,15 +1,13 @@
 import AppRoutesStyles from '@/AppRoutes.styles';
-import Breadcrumbs from '@/components/Breadcrumbs';
-import Sidebar from '@/components/Sidebar/Sidebar';
+import BreadcrumbsChakra from '@/components/BreadcrumbsChakra';
 import { Box, Heading, Text } from '@chakra-ui/react';
 import Apps from './components/Apps';
 
 function AppsPage() {
     return (
-        <Box display="flex">
-            <Sidebar />
+        <Box display="flex" width="100%">
             <Box pt="4" margin={AppRoutesStyles.margin} w="100%">
-                <Breadcrumbs mb="2" breadcrumbItems={[{ name: 'Apps' }]} />
+                <BreadcrumbsChakra mb="2" breadcrumbItems={[{ name: 'Apps' }]} />
                 <Heading size="md" color="primary">
                     Apps Page
                 </Heading>
@@ -17,9 +15,7 @@ function AppsPage() {
                     Apps process data, taking in specific datatypes as input and outputting resulting datatypes.
                 </Text>
 
-                <Box>
-                    <Apps />
-                </Box>
+                <Apps />
             </Box>
         </Box>
     );

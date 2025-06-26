@@ -1,13 +1,14 @@
-import { Avatar, Box, IconButton, useToast } from '@chakra-ui/react';
-import BLEditableText from '@components/BLEditable/BLEditableText';
+import LoadingButton from '@/components/LoadingButton';
+import { Box } from '@chakra-ui/react';
 import useGetProjectById from '@hooks/useGetProjectById';
 import useUpdateProjectById from '@hooks/useUpdateProjectById';
-import { X } from 'lucide-react';
+import { Button, FormControl, OutlinedInput, Typography } from '@mui/material';
+import { useSnackbar } from 'notistack';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 
 function EditProjectDetailsAvatar() {
-    const toast = useToast();
+    const { enqueueSnackbar } = useSnackbar();
     const { projectId } = useParams<{ projectId: string }>();
     const { data } = useGetProjectById(projectId);
     const { mutate, isPending } = useUpdateProjectById();
@@ -22,28 +23,24 @@ function EditProjectDetailsAvatar() {
         setAvatar(text);
     };
 
-    const handleSave = (update: string) => {
+    const handleSave = () => {
         if (!projectId) return;
         mutate(
             {
                 _id: projectId,
-                avatar: update || '',
+                avatar: avatar || '',
             },
             {
                 onSuccess: () => {
-                    toast({
-                        status: 'success',
-                        title: 'Project avatar updated',
-                        position: 'top-right',
-                        isClosable: true,
+                    enqueueSnackbar({
+                        variant: 'success',
+                        message: 'Project avatar updated',
                     });
                 },
                 onError: () => {
-                    toast({
-                        status: 'error',
-                        title: 'There was an error',
-                        position: 'top-right',
-                        isClosable: true,
+                    enqueueSnackbar({
+                        variant: 'error',
+                        message: 'There was an error',
                     });
                 },
             }
@@ -52,29 +49,44 @@ function EditProjectDetailsAvatar() {
 
     return (
         <Box>
+            <Typography variant="body1" gutterBottom>
+                Project Avatar
+            </Typography>
             {data?.avatar && (
-                <Box>
-                    <Avatar size="md" src={data?.avatar || ''} mb="2" />
-                    <IconButton
-                        onClick={() => {
-                            handleSave('');
-                        }}
-                        aria-label="remove"
-                        size="xs"
-                        colorScheme="red"
-                        icon={<X size="16" />}
-                    ></IconButton>
-                </Box>
+                <img src={data.avatar} style={{ width: '50px', height: '50px', marginBottom: '1rem' }} alt="avatar" />
             )}
-            <BLEditableText
-                isLoading={isPending}
-                placeholder="No avatar"
-                valueToEdit={avatar}
-                onSave={() => handleSave(avatar)}
-                onChange={handleChange}
-                inputProps={{ fontSize: 'md' }}
-                previewProps={{ fontSize: 'md', whiteSpace: 'break-spaces' }}
-            />
+            <Box style={{ display: 'flex' }}>
+                <FormControl fullWidth>
+                    <OutlinedInput
+                        size="small"
+                        value={avatar}
+                        placeholder="Image URL for project avatar"
+                        onChange={(e) => handleChange(e.target.value)}
+                        endAdornment={
+                            <>
+                                <LoadingButton
+                                    disableElevation
+                                    disabled={data?.avatar === avatar}
+                                    onClick={handleSave}
+                                    color="info"
+                                    size="small"
+                                    isLoading={isPending}
+                                >
+                                    Save
+                                </LoadingButton>
+                                <Button
+                                    onClick={() => setAvatar(data?.avatar || '')}
+                                    disabled={data?.avatar === avatar}
+                                    size="small"
+                                    color="error"
+                                >
+                                    Cancel
+                                </Button>
+                            </>
+                        }
+                    />
+                </FormControl>
+            </Box>
         </Box>
     );
 }

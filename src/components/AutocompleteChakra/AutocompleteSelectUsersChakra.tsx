@@ -1,10 +1,10 @@
 import { Box, Tag, TagCloseButton, TagLabel, Text } from '@chakra-ui/react';
 import { ActionMeta, MultiValue } from 'chakra-react-select';
 import { useMemo } from 'react';
-import AutocompleteAsync from './AutocompleteAsync';
+import AutocompleteAsync from './AutocompleteAsyncChakra';
 import { IBrainlifeLiteProfile } from '@hooks/useGetUserById';
 import useGetUsersById, { queryUsers } from '@hooks/useGetUsersById';
-import { IAutocompleteBaseOption } from './Autocomplete.types';
+import { IAutocompleteBaseOption } from './AutocompleteChakra.types';
 
 let debounce: NodeJS.Timeout;
 

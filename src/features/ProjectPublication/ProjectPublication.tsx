@@ -1,4 +1,4 @@
-import Breadcrumbs from '@/components/Breadcrumbs';
+import BreadcrumbsChakra from '@/components/BreadcrumbsChakra';
 import CopyButtonCitation from '@/components/CopyButton/CopyButtonCitation';
 import {
     Accordion,
@@ -13,9 +13,9 @@ import {
     Skeleton,
     Text,
 } from '@chakra-ui/react';
-import AvatarProfileProjectUser from '@components/AvatarProfile/AvatarProfileProjectUser';
+import AvatarProfileProjectUserChakra from '@/components/AvatarProfile/AvatarProfileProjectUserChakra';
 import Citation from '@components/Citation';
-import ExpandableText from '@components/ExpandableText';
+import ExpandableTextChakra from '@/components/ExpandableTextChakra';
 import Markdown from '@components/Markdown/Markdown';
 import DisplayLicenseInfo from '@/components/DisplayLicenseInfo/DisplayLicenseInfo';
 import ProjectPublicationRelease from '@features/ProjectPublication/components/ProjectPublicationRelease';
@@ -171,7 +171,7 @@ function ProjectPublication() {
     return (
         <Box mb="20">
             <Box>
-                <Breadcrumbs
+                <BreadcrumbsChakra
                     breadcrumbItems={[
                         { name: 'Projects', path: '/projects' },
                         { name: project?.name, path: `/projects/${projectId}` },
@@ -201,7 +201,7 @@ function ProjectPublication() {
             <Box>
                 <Box display="flex">
                     <Box mr={4} flexGrow={1}>
-                        <ExpandableText
+                        <ExpandableTextChakra
                             noOfLines={3}
                             text={publication?.desc}
                             textProps={{ color: 'muted', my: '2' }}
@@ -250,7 +250,7 @@ function ProjectPublication() {
                                 </Text>
                             )}
                             {(publication?.authors || []).map((author) => (
-                                <AvatarProfileProjectUser showUsername userId={author} key={author} />
+                                <AvatarProfileProjectUserChakra showUsername userId={author} key={author} />
                             ))}
                         </Box>
                         <Box mt="4">
@@ -263,7 +263,7 @@ function ProjectPublication() {
                                 </Text>
                             )}
                             {(publication?.contributors || []).map((contributor) => (
-                                <AvatarProfileProjectUser showUsername userId={contributor} key={contributor} />
+                                <AvatarProfileProjectUserChakra showUsername userId={contributor} key={contributor} />
                             ))}
                         </Box>
                         <Box mt="4">

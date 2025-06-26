@@ -10,22 +10,15 @@ const ProjectOverviewAccordionItemReadMe = forwardRef(function ProjectOverviewAc
     ref: React.ForwardedRef<HTMLDivElement>
 ) {
     return (
-        <AccordionItem ref={ref}>
-            <AccordionButton className="accordion-button">
                 <Box flexGrow={1}>
-                    <Heading size="md" color="primary.500" py={4} textAlign="left">
+                    <Heading size="md" color="primary.500" textAlign="left">
                         ReadMe
                     </Heading>
                 </Box>
-                <AccordionIcon />
-            </AccordionButton>
-            <AccordionPanel pb={4}>
                 <Box mb={4}>
                     {!props.readme && <Text color="warning">No ReadMe</Text>}
                     <Markdown markdown={props?.readme} />
                 </Box>
-            </AccordionPanel>
-        </AccordionItem>
     );
 });
 

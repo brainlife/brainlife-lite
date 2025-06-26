@@ -18,7 +18,7 @@ import CopyButtonCitation from '@/components/CopyButton/CopyButtonCitation';
 import Datatype from '@components/Datatype';
 import { IApp } from '@models/App.model';
 import { IPublicationRelease } from '@models/Publication.model';
-import ExpandableText from '@/components/ExpandableText';
+import ExpandableTextChakra from '@/components/ExpandableTextChakra';
 
 const Ref = forwardRef<
     {
@@ -92,7 +92,7 @@ const Ref = forwardRef<
                                                     datatypeTags={datatype_tags || []}
                                                     name={datatype?.name || ''}
                                                 />
-                                                <ExpandableText
+                                                <ExpandableTextChakra
                                                     textProps={{ color: 'gray.200', fontSize: 'sm' }}
                                                     showMoreColor="secondary.200"
                                                     text={datatype?.desc || ''}

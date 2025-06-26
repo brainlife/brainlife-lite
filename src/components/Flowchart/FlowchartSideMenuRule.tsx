@@ -1,4 +1,4 @@
-import ExpandableText from '@/components/ExpandableText';
+import ExpandableTextChakra from '@/components/ExpandableTextChakra';
 import { INodeAppData } from '@/components/Flowchart/Flowchart.types';
 import { useGetRuleByRuleId } from '@/components/Flowchart/store/Flowchart.store.getters';
 import useGetAppById from '@/hooks/useGetAppById';
@@ -54,7 +54,7 @@ function FlowchartSideMenuRule({ onClose, selectedNode }: { selectedNode: Node<I
                         {app?.github && <Badge ml="2">{app.github}</Badge>}
                         {app?.github_branch && <Badge ml="2">{app.github_branch}</Badge>}
                     </Heading>
-                    <ExpandableText
+                    <ExpandableTextChakra
                         noOfLines={1}
                         showMoreColor="secondary.200"
                         text={

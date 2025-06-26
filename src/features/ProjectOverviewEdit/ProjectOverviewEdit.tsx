@@ -1,4 +1,4 @@
-import Breadcrumbs from '@/components/Breadcrumbs';
+import BreadcrumbsChakra from '@/components/BreadcrumbsChakra';
 import {
     Accordion,
     AccordionButton,
@@ -41,7 +41,7 @@ function ProjectOverviewEdit() {
 
     return (
         <Box>
-            <Breadcrumbs
+            <BreadcrumbsChakra
                 breadcrumbItems={[
                     { name: 'Projects', path: '/projects' },
                     { name: data?.name || '', path: `/projects/${projectId}` },

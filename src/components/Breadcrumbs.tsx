@@ -1,4 +1,5 @@
-import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbProps, Text } from '@chakra-ui/react';
+import { BreadcrumbsProps, Link as MuiLink, Breadcrumbs as MuiBreadCrumbs, LinkProps, Typography } from '@mui/material';
+
 import { Link } from 'react-router-dom';
 
 interface IBreadcrumbItem {
@@ -6,38 +7,47 @@ interface IBreadcrumbItem {
     path?: string;
 }
 
-function Breadcrumbs({ breadcrumbItems, ...rest }: { breadcrumbItems: IBreadcrumbItem[] } & BreadcrumbProps) {
+function LinkThatAcceptsReactRouterDomLink(
+    props: LinkProps<'link', { component: typeof Link; to: string | undefined }>
+) {
+    return <MuiLink {...props} />;
+}
+
+function Breadcrumbs({ breadcrumbs, ...props }: { breadcrumbs: IBreadcrumbItem[] } & BreadcrumbsProps) {
     return (
-        <Breadcrumb {...rest}>
-            {breadcrumbItems.map(({ name = '', path = '' }, index) => (
-                <BreadcrumbItem key={index}>
-                    {/* we assume the last item is active */}
-                    {index === breadcrumbItems.length - 1 ? (
-                        <Text
-                            maxW="200px"
-                            whiteSpace="nowrap"
-                            textOverflow="ellipsis"
-                            overflow="hidden"
-                            color="secondary.600"
+        <MuiBreadCrumbs {...props}>
+            {breadcrumbs.map((breadcrumb, index) => {
+                const isLastItem = index === breadcrumbs.length - 1;
+
+                if (isLastItem) {
+                    return (
+                        <Typography
+                            key={index}
+                            style={{
+                                maxWidth: '200px',
+                                overflow: 'hidden',
+                                textWrap: 'nowrap',
+                                textOverflow: 'ellipsis',
+                            }}
                         >
-                            {name}
-                        </Text>
-                    ) : (
-                        <BreadcrumbLink
-                            maxW="200px"
-                            whiteSpace="nowrap"
-                            textOverflow="ellipsis"
-                            overflow="hidden"
-                            as={Link}
-                            color="primary"
-                            to={path}
-                        >
-                            {name}
-                        </BreadcrumbLink>
-                    )}
-                </BreadcrumbItem>
-            ))}
-        </Breadcrumb>
+                            {breadcrumb.name}
+                        </Typography>
+                    );
+                }
+
+                return (
+                    <LinkThatAcceptsReactRouterDomLink
+                        key={index}
+                        component={Link}
+                        underline={isLastItem ? 'none' : 'hover'}
+                        to={breadcrumb.path}
+                        // color={index === breadcrumbs.length - 1 ? 'secondary.dark' : 'primary.dark'}
+                    >
+                        {breadcrumb.name}
+                    </LinkThatAcceptsReactRouterDomLink>
+                );
+            })}
+        </MuiBreadCrumbs>
     );
 }
 

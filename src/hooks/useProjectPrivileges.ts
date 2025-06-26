@@ -20,7 +20,14 @@ function useProjectPrivileges(projectId: string | undefined) {
         return data.members.includes(userId);
     }, [data, payload]);
 
-    return { isAdmin, isMember, isLoading: isLoading || !isInitialized };
+    const isGuest = useMemo(() => {
+        if (!data?.guests) return false;
+        const userId = payload.sub?.toString();
+        if (!userId) return false;
+        return data.members.includes(userId);
+    }, [data, payload]);
+
+    return { isAdmin, isMember, isGuest, isLoading: isLoading || !isInitialized };
 }
 
 export default useProjectPrivileges;

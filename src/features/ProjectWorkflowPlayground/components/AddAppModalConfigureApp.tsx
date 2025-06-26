@@ -1,4 +1,4 @@
-import ExpandableText from '@/components/ExpandableText';
+import ExpandableTextChakra from '@/components/ExpandableTextChakra';
 import { IApp } from '@/models/App.model';
 import { Box, Heading, ModalBody, Text } from '@chakra-ui/react';
 import AddAppModalConfigureAppForm from './AddAppModalConfigureAppForm';
@@ -17,7 +17,7 @@ function AddAppModalConfigureApp({
         <ModalBody py="0" mb="0" mx="16">
             <Box>
                 <Heading size="md">{selectedApp?.name}</Heading>
-                <ExpandableText
+                <ExpandableTextChakra
                     text={
                         <Text mt="1" fontSize="xs" color="muted">
                             {selectedApp?.desc}

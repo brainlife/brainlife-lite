@@ -1,4 +1,4 @@
-import Breadcrumbs from '@/components/Breadcrumbs';
+import BreadcrumbsChakra from '@/components/BreadcrumbsChakra';
 import { AddIcon } from '@chakra-ui/icons';
 import { Box, Button, Heading, Skeleton, Text } from '@chakra-ui/react';
 import ProjectAnalysesModalNew from '@features/ProjectAnalyses/components/ProjectAnalysesModalNew';
@@ -91,7 +91,7 @@ function ProjectAnalyses() {
 
     return (
         <Box mb="12">
-            <Breadcrumbs
+            <BreadcrumbsChakra
                 mb="4"
                 breadcrumbItems={[
                     { name: 'Projects', path: '/projects' },

@@ -1,16 +1,17 @@
-import { Box, Heading, useToast } from '@chakra-ui/react';
-import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
-import BLEditableText from '@components/BLEditable/BLEditableText';
+import LoadingButton from '@/components/LoadingButton';
 import useGetProjectById from '@hooks/useGetProjectById';
 import useUpdateProjectById from '@hooks/useUpdateProjectById';
+import { Box, Button, FormControl, FormHelperText, OutlinedInput, Typography } from '@mui/material';
+import { useSnackbar } from 'notistack';
+import { useEffect, useState } from 'react';
+import { useParams } from 'react-router-dom';
 
 function EditProjectDetailsName() {
-    const toast = useToast();
     const { projectId } = useParams<{ projectId: string }>();
     const { data } = useGetProjectById(projectId);
     const { mutate, isPending } = useUpdateProjectById();
     const [projectName, setProjectName] = useState('');
+    const { enqueueSnackbar } = useSnackbar();
 
     useEffect(() => {
         if (!data) return;
@@ -30,19 +31,15 @@ function EditProjectDetailsName() {
             },
             {
                 onSuccess: () => {
-                    toast({
-                        status: 'success',
-                        title: 'Project name updated',
-                        position: 'top-right',
-                        isClosable: true,
+                    enqueueSnackbar({
+                        variant: 'success',
+                        message: 'Project name updated',
                     });
                 },
                 onError: () => {
-                    toast({
-                        status: 'error',
-                        title: 'There was an error',
-                        position: 'top-right',
-                        isClosable: true,
+                    enqueueSnackbar({
+                        variant: 'error',
+                        message: 'There was an error',
                     });
                 },
             }
@@ -51,19 +48,41 @@ function EditProjectDetailsName() {
 
     return (
         <Box>
-            <BLEditableText
-                isLoading={isPending}
-                valueToEdit={projectName}
-                onSave={handleSave}
-                onChange={handleChange}
-                inputProps={{ fontSize: 'md' }}
-                previewProps={{ fontSize: 'md' }}
-                validationFunction={(text: string) =>
-                    text.length > 0
-                        ? { isValid: true, errorMessage: '' }
-                        : { isValid: false, errorMessage: 'Project name is required' }
-                }
-            />
+            <Typography variant="body1" gutterBottom>
+                Project name
+            </Typography>
+            <Box style={{ display: 'flex' }}>
+                <FormControl error={projectName === ''} fullWidth>
+                    <OutlinedInput
+                        size="small"
+                        value={projectName}
+                        onChange={(e) => handleChange(e.target.value)}
+                        endAdornment={
+                            <>
+                                <LoadingButton
+                                    disableElevation
+                                    disabled={data?.name === projectName}
+                                    onClick={handleSave}
+                                    color="info"
+                                    size="small"
+                                    isLoading={isPending}
+                                >
+                                    Save
+                                </LoadingButton>
+                                <Button
+                                    onClick={() => setProjectName(data?.name || '')}
+                                    disabled={data?.name === projectName}
+                                    size="small"
+                                    color="error"
+                                >
+                                    Cancel
+                                </Button>
+                            </>
+                        }
+                    />
+                    {projectName === '' && <FormHelperText>Project name is required</FormHelperText>}
+                </FormControl>
+            </Box>
         </Box>
     );
 }

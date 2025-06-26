@@ -8,7 +8,7 @@ function Apps() {
     if (isLoading) {
         return (
             <Box mt="8">
-                <Skeleton h="800px" />
+                <Skeleton h="76vh" />
             </Box>
         );
     }
@@ -22,19 +22,8 @@ function Apps() {
     }
 
     return (
-        <Box mt="2">
-            <AppsTable
-                tableContainerProps={{
-                    maxW: {
-                        base: 'calc(100vw - 270px - 2rem)',
-                        md: 'calc(100vw - 270px - 4rem)',
-                        lg: 'calc(100vw - 270px - 8rem)',
-                        xl: 'calc(100vw - 270px - 12rem)',
-                    },
-                }}
-                apps={data || []}
-                numTotalItems={data?.length || 0}
-            />
+        <Box mt="2" width="100%">
+            <AppsTable apps={data || []} numTotalItems={data?.length || 0} />
         </Box>
     );
 }

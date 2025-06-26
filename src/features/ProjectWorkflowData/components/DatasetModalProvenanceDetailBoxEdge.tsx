@@ -64,16 +64,11 @@ function DatasetModalProvenanceDetailBoxEdge({ edge }: { edge: IProv['edges'][0]
         return datatypes;
     });
 
-    const edges = useStore((store) =>
-        store.edges.filter((e) => e.data?.from === edge?.from && e.data?.to === edge?.to)
-    );
-
     return (
         <Box className="detail-box" borderColor="gray.500">
             <Heading mb="4px" size="sm" color="gray.500">
                 Edge
             </Heading>
-            {/* <Text whiteSpace="pre-wrap">{JSON.stringify(edges, null, 4)}</Text> */}
             {datatypes.length === 0 && <Text color="warning">No info</Text>}
             {datatypes.map((e) => (
                 <Datatype

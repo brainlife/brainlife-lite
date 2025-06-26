@@ -1,4 +1,4 @@
-import Breadcrumbs from '@/components/Breadcrumbs';
+import BreadcrumbsChakra from '@/components/BreadcrumbsChakra';
 import { Box } from '@chakra-ui/react';
 import useGetProjectById from '@hooks/useGetProjectById';
 import { useMemo } from 'react';
@@ -18,7 +18,7 @@ function ProjectWorkflowData() {
     return (
         <Box w="100%">
             <Box>
-                <Breadcrumbs
+                <BreadcrumbsChakra
                     breadcrumbItems={[
                         { name: 'Projects', path: '/projects' },
                         { name: data?.name, path: `/projects/${projectId}` },

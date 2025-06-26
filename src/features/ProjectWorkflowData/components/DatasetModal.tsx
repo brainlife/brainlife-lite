@@ -1,8 +1,8 @@
-import { IAutocompleteBaseOption } from '@/components/Autocomplete/Autocomplete.types';
-import AutocompleteCreatable from '@/components/Autocomplete/AutocompleteCreatable';
-import AvatarProfileProjectUser from '@/components/AvatarProfile/AvatarProfileProjectUser';
+import { IAutocompleteBaseOption } from '@/components/AutocompleteChakra/AutocompleteChakra.types';
+import AutocompleteCreatable from '@/components/AutocompleteChakra/AutocompleteCreatableChakra';
+import AvatarProfileProjectUserChakra from '@/components/AvatarProfile/AvatarProfileProjectUserChakra';
 import Datatype from '@/components/Datatype';
-import ExpandableText from '@/components/ExpandableText';
+import ExpandableTextChakra from '@/components/ExpandableTextChakra';
 import JSONEditor, { IJSON, IJSONObject } from '@/components/JSONEditor';
 import TaskDataArchiveStatus, { EDatasetStatus } from '@/components/TaskDataArchiveStatus';
 import useGetDatasetTagsInProjectByProjectId from '@/hooks/useGetAllDatasetTagsInProjectByProjectId';
@@ -232,7 +232,7 @@ function DatasetModal({ onClose, isOpen, datasetId }: { onClose: () => void; isO
                         </Box>
                     </Box>
 
-                    <ExpandableText
+                    <ExpandableTextChakra
                         textProps={{ color: 'gray.400', fontSize: 'sm' }}
                         showMoreColor="secondary.200"
                         text={dataset?.datatype?.desc || ''}
@@ -307,7 +307,7 @@ function DatasetModal({ onClose, isOpen, datasetId }: { onClose: () => void; isO
                                 <Heading size="xs" mr="2">
                                     Created By:
                                 </Heading>
-                                <AvatarProfileProjectUser
+                                <AvatarProfileProjectUserChakra
                                     containerRef={ref}
                                     showUsername
                                     userId={dataset?.user_id || ''}

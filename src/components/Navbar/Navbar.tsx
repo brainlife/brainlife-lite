@@ -1,7 +1,7 @@
 import { getAuth } from '@/Auth';
 import { AddIcon } from '@chakra-ui/icons';
 import { Box, Button, Heading, Img } from '@chakra-ui/react';
-import AvatarProfileProjectUser from '@components/AvatarProfile/AvatarProfileProjectUser';
+import AvatarProfileProjectUserChakra from '@/components/AvatarProfile/AvatarProfileProjectUserChakra';
 import { Link } from 'react-router-dom';
 import './Navbar.styles.css';
 import logo from '@assets/logo.svg';
@@ -55,7 +55,7 @@ function Navbar() {
                     </Button>
                 </Link>
                 <Link to="#">
-                    <AvatarProfileProjectUser userId={payload?.sub?.toString() || ''} showUsername={false} />
+                    <AvatarProfileProjectUserChakra userId={payload?.sub?.toString() || ''} showUsername={false} />
                 </Link>
                 {/* <ColorModeToggle /> */}
             </Box>

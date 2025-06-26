@@ -2,7 +2,7 @@ import { Box, Checkbox, FormControl, Heading, Text, Textarea } from '@chakra-ui/
 import { ChangeEvent } from 'react';
 import { IAddAppModalConfigureOutput } from './AddAppModal.types';
 import AddAppModalConfigureAppFormComponentsOutputsTags from './AddAppModalConfigureAppFormComponentsOutputsTags';
-import { IAutocompleteBaseOption } from '@/components/Autocomplete/Autocomplete.types';
+import { IAutocompleteBaseOption } from '@/components/AutocompleteChakra/AutocompleteChakra.types';
 import { MultiValue } from 'chakra-react-select';
 
 function AddAppModalConfigureAppFormComponentsOutputs({

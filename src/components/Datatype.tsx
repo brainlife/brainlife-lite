@@ -1,7 +1,7 @@
 import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
 import { CloseIcon } from '@chakra-ui/icons';
 import { Badge, BadgeProps, Box, Icon, LinkProps, Text, TextProps, Tooltip } from '@chakra-ui/react';
-import ExpandableText from '@components/ExpandableText';
+import ExpandableTextChakra from '@/components/ExpandableTextChakra';
 import { BookCheck, HelpCircle, Layers3, ShieldCheck } from 'lucide-react';
 import { useMemo } from 'react';
 
@@ -153,7 +153,7 @@ function Datatype({
 
     return (
         <>
-            <ExpandableText
+            <ExpandableTextChakra
                 noOfLines={noOfLines}
                 textProps={{ whiteSpace: 'break-spaces' }}
                 showMoreTextProps={{ fontSize: fontSize, ...showMoreButtonTextProps }}

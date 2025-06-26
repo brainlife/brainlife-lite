@@ -1,6 +1,6 @@
 import { Box, Card, CardBody, CardHeader, Heading, Link, Text, Tooltip } from '@chakra-ui/react';
 import { AlertTriangle, CheckIcon } from 'lucide-react';
-import ExpandableText from '@components/ExpandableText';
+import ExpandableTextChakra from '@/components/ExpandableTextChakra';
 import useGetResourcesByGroupId from '@hooks/useGetResourcesByGroupId';
 import ProjectOverviewAccordionItemResourcesAvailableSkeleton from '@/features/ProjectWorkflow/components/ProjectOverviewAccordionItemResourcesAvailableSkeleton';
 
@@ -60,7 +60,7 @@ function ProjectOverviewAccordionItemResourcesAvailable({ projectGroupId }: { pr
                             </CardHeader>
                             <CardBody p="3" pt="1">
                                 <Box>
-                                    <ExpandableText
+                                    <ExpandableTextChakra
                                         showMoreColor="primary.800"
                                         textProps={{ color: 'primaryContrast', fontSize: 'sm' }}
                                         text={config?.desc}

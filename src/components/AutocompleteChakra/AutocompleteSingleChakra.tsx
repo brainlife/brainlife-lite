@@ -8,7 +8,7 @@ import {
     SelectComponentsConfig,
     SingleValue,
 } from 'chakra-react-select';
-import { IAutocompleteBaseOption } from './Autocomplete.types';
+import { IAutocompleteBaseOption } from './AutocompleteChakra.types';
 import React from 'react';
 
 export interface IAutocompleteSingle<T> {

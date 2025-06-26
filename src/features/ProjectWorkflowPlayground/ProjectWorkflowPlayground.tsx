@@ -1,4 +1,4 @@
-import Breadcrumbs from '@/components/Breadcrumbs';
+import BreadcrumbsChakra from '@/components/BreadcrumbsChakra';
 import useGetAllDatatypes from '@/hooks/useGetAllDatatypes';
 import useGetDatasetForProject from '@/hooks/useGetDatasetForProject';
 import useGetProjectById from '@/hooks/useGetProjectById';
@@ -108,7 +108,7 @@ function ProjectWorkflowPlayground() {
 
     return (
         <ReactFlowProvider>
-            <Breadcrumbs
+            <BreadcrumbsChakra
                 mb="4"
                 breadcrumbItems={[
                     { name: 'Projects', path: '/projects' },

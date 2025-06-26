@@ -1,18 +1,27 @@
-import { Box, Td, Text } from '@chakra-ui/react';
+import { Box, TableCell, Typography } from '@mui/material';
 import { XIcon } from 'lucide-react';
 
 function EditProjectPermissionsUsersCellNotAllowed({ text }: { text?: string }) {
     return (
-        <Td border="1px solid" borderColor="gray.200" bgColor="red.50" p="0">
+        <TableCell sx={{ bgcolor: '#fff5f5', padding: '8px' }}>
             <Box display="flex" justifyContent="center" alignItems="center">
-                <XIcon color="salmon" />
+                <XIcon color="red" />
                 {text && (
-                    <Text fontSize="xs" ml="2" color="muted" whiteSpace="wrap">
+                    <Typography
+                        style={{
+                            lineHeight: 'normal',
+                            fontSize: '10px',
+                            marginLeft: '2px',
+                            whiteSpace: 'wrap',
+                            textAlign: 'center',
+                            color: 'gray',
+                        }}
+                    >
                         {text}
-                    </Text>
+                    </Typography>
                 )}
             </Box>
-        </Td>
+        </TableCell>
     );
 }
 

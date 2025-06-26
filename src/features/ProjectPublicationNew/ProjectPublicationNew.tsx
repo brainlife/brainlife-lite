@@ -1,5 +1,4 @@
 import { getAuth } from '@/Auth';
-import Breadcrumbs from '@/components/Breadcrumbs';
 import { Box, Heading, Skeleton, Text } from '@chakra-ui/react';
 import ProjectPublicationNewForm from '@features/ProjectPublicationNew/components/ProjectPublicationNewForm';
 import useGetProjectById from '@hooks/useGetProjectById';
@@ -30,22 +29,11 @@ function ProjectPublicationNew() {
 
     return (
         <Box>
-            <Breadcrumbs
-                mb="4"
-                breadcrumbItems={[
-                    { name: 'Projects', path: '/projects' },
-                    { name: data?.name, path: `/projects/${projectId}` },
-                    { name: 'Publications', path: `/projects/${projectId}/publications` },
-                    { name: 'New' },
-                ]}
-            />
-            <Box>
-                <Heading size="md" color="primary" mb="4">
-                    New Publication
-                </Heading>
+            <Heading size="md" color="primary" mb="4">
+                New Publication
+            </Heading>
 
-                <ProjectPublicationNewForm userSub={payload?.sub?.toString() || ''} />
-            </Box>
+            <ProjectPublicationNewForm userSub={payload?.sub?.toString() || ''} />
         </Box>
     );
 }

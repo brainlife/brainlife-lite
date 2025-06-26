@@ -1,4 +1,4 @@
-import ExpandableText from '@/components/ExpandableText';
+import ExpandableTextChakra from '@/components/ExpandableTextChakra';
 import { INodeAppData } from '@/components/Flowchart/Flowchart.types';
 import { useGetPrimaryTasksForAppIdentifier } from '@/components/Flowchart/store/Flowchart.store.getters';
 import useGetAppById from '@/hooks/useGetAppById';
@@ -69,7 +69,7 @@ function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<IN
                         {app?.github && <Badge ml="2">{app.github}</Badge>}
                         {app?.github_branch && <Badge ml="2">{app.github_branch}</Badge>}
                     </Heading>
-                    <ExpandableText
+                    <ExpandableTextChakra
                         noOfLines={1}
                         showMoreColor="secondary.200"
                         text={<Text fontSize="sm">{app?.desc_override || app?.desc || 'No description'}</Text>}

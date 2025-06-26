@@ -26,16 +26,38 @@ import ProjectWorkflowPipeline from './features/ProjectWorkflowPipeline/ProjectW
 import CollectionPage from './features/Collection/CollectionPage';
 import CollectionPageInfo from './features/Collection/components/CollectionPageInfo';
 import CollectionPageData from './features/Collection/components/CollectionPageData';
+import { ChakraProvider } from '@chakra-ui/react';
+import theme from './theme';
+import { ThemeProvider } from '@mui/material';
+import themeMui from './themeMui';
 
 function AppRoutes() {
     return (
         <Routes>
             <Route path="/" element={<Navigate replace to="/projects/myprojects" />} />
-            <Route path="/apps" element={<AppsPage />} />
-            <Route path="/collections" element={<CollectionsPage />} />
+            <Route
+                path="/apps"
+                element={
+                    <ChakraProvider theme={theme}>
+                        <AppsPage />
+                    </ChakraProvider>
+                }
+            />
+            <Route
+                path="/collections"
+                element={
+                    <ChakraProvider theme={theme}>
+                        <CollectionsPage />
+                    </ChakraProvider>
+                }
+            />
             <Route
                 path="/collections/:collectionId"
-                element={<CollectionPage />}
+                element={
+                    <ChakraProvider theme={theme}>
+                        <CollectionPage />
+                    </ChakraProvider>
+                }
                 children={[
                     <Route key="info" path="/collections/:collectionId/info" element={<CollectionPageInfo />} />,
                     <Route key="data" path="/collections/:collectionId/data" element={<CollectionPageData />} />,
@@ -44,7 +66,11 @@ function AppRoutes() {
             />
             <Route
                 path="/projects"
-                element={<ProjectsPage />}
+                element={
+                    <ChakraProvider theme={theme}>
+                        <ProjectsPage />
+                    </ChakraProvider>
+                }
                 children={[
                     <Route key="my-projects" path="/projects/myprojects" element={<MyProjects />} />,
                     <Route key="public-projects" path="/projects/public" element={<PublicProjects />} />,
@@ -54,9 +80,13 @@ function AppRoutes() {
 
             <Route
                 path="/projects/:projectId"
-                element={<ProjectPage />}
+                element={
+                    <ThemeProvider theme={themeMui}>
+                        <ProjectPage />
+                    </ThemeProvider>
+                }
                 children={[
-                    <Route key="overview" index path="" element={<ProjectOverview />} />,
+                    <Route key="overview" index path="overview" element={<ProjectOverview />} />,
                     <Route key="edit" path="edit" element={<ProjectOverviewEdit />} />,
                     <Route key="workflow" path="workflow" element={<ProjectWorkflow />} />,
                     <Route
@@ -97,20 +127,77 @@ function AppRoutes() {
                         element={<ProjectWorkflowPlayground />}
                     />,
                     <Route key="analysis" path="analysis" element={<ProjectAnalyses />} />,
-                    <Route key="publications" path="publications" element={<ProjectPublications />} />,
+                    <Route
+                        key="publications"
+                        path="publications"
+                        element={
+                            <ChakraProvider theme={theme}>
+                                <ProjectPublications />
+                            </ChakraProvider>
+                        }
+                    />,
                     <Route
                         key="publication-edit"
                         path="publications/:publicationId/edit"
-                        element={<ProjectPublicationEdit />}
+                        element={
+                            <ChakraProvider theme={theme}>
+                                <ProjectPublicationEdit />
+                            </ChakraProvider>
+                        }
                     />,
-                    <Route key="publication-new" path="publications/new" element={<ProjectPublicationNew />} />,
-                    <Route key="publication" path="publications/:publicationId" element={<ProjectPublication />} />,
+                    <Route
+                        key="publication-new"
+                        path="publications/new"
+                        element={
+                            <ChakraProvider theme={theme}>
+                                <ProjectPublicationNew />
+                            </ChakraProvider>
+                        }
+                    />,
+                    <Route
+                        key="publication"
+                        path="publications/:publicationId"
+                        element={
+                            <ChakraProvider theme={theme}>
+                                <ProjectPublication />
+                            </ChakraProvider>
+                        }
+                    />,
+                    <Route key="project-index" index element={<Navigate replace to="overview" />} />,
                 ]}
             />
-            <Route path="/projects/new" element={<CreateProjectPage />} />
-            <Route path="/notallowed" element={<ErrorPageNotAllowed />} />
-            <Route path="/notfound" element={<ErrorPageNotFound />} />
-            <Route path="*" element={<ErrorPageNotFound />} />
+            <Route
+                path="/projects/new"
+                element={
+                    <ChakraProvider theme={theme}>
+                        <CreateProjectPage />
+                    </ChakraProvider>
+                }
+            />
+            <Route
+                path="/notallowed"
+                element={
+                    <ChakraProvider theme={theme}>
+                        <ErrorPageNotAllowed />
+                    </ChakraProvider>
+                }
+            />
+            <Route
+                path="/notfound"
+                element={
+                    <ChakraProvider theme={theme}>
+                        <ErrorPageNotFound />
+                    </ChakraProvider>
+                }
+            />
+            <Route
+                path="*"
+                element={
+                    <ChakraProvider theme={theme}>
+                        <ErrorPageNotFound />
+                    </ChakraProvider>
+                }
+            />
         </Routes>
     );
 }

@@ -1,5 +1,5 @@
-import { IAutocompleteBaseOption } from '@/components/Autocomplete/Autocomplete.types';
-import AutocompleteMulti from '@/components/Autocomplete/AutocompleteMulti';
+import { IAutocompleteBaseOption } from '@/components/AutocompleteChakra/AutocompleteChakra.types';
+import AutocompleteMulti from '@/components/AutocompleteChakra/AutocompleteMultiChakra';
 import { IApp } from '@/models/App.model';
 import { Box, Card, CardBody, FormControl, FormErrorMessage } from '@chakra-ui/react';
 import { createFilter, GroupBase, OptionProps } from 'chakra-react-select';

@@ -8,7 +8,7 @@ import {
     Select,
     SelectComponentsConfig,
 } from 'chakra-react-select';
-import { IAutocompleteBaseOption } from './Autocomplete.types';
+import { IAutocompleteBaseOption } from './AutocompleteChakra.types';
 import { FocusEventHandler } from 'react';
 
 export interface IAutocompleteMulti<T> {

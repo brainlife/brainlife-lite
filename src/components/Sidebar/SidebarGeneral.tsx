@@ -1,15 +1,24 @@
-import { Box, Heading } from '@chakra-ui/react';
+import { Box } from '@mui/material';
 import { SIDEBAR_GENERAL_ITEMS } from './Sidebar.types';
 import SidebarListItem from './SidebarListItem';
 
-function SidebarGeneral() {
+function SidebarGeneral({ expanded }: { expanded: boolean }) {
     return (
-        <Box color="gray.200" w="100%" px="4" py="2">
-            <Heading size="sm" px="4" color="gray.400" mb="2">
-                GENERAL
-            </Heading>
+        <Box>
             {SIDEBAR_GENERAL_ITEMS.map((item) => {
-                return <SidebarListItem key={item.name} isVisible={true} {...item} />;
+                return (
+                    <SidebarListItem
+                        expanded={expanded}
+                        key={item.name}
+                        isVisible={true}
+                        buttonProps={{
+                            sx: {
+                                textWrap: 'nowrap',
+                            },
+                        }}
+                        {...item}
+                    />
+                );
             })}
         </Box>
     );
