@@ -10,7 +10,7 @@ import {
     ModalOverlay,
 } from '@chakra-ui/react';
 
-function ConfirmationModal({
+function ConfirmationModalChakra({
     title,
     isOpen,
     onClose,
@@ -47,4 +47,4 @@ function ConfirmationModal({
     );
 }
 
-export default ConfirmationModal;
+export default ConfirmationModalChakra;

@@ -1,4 +1,4 @@
-import { IInstanceAndTasks } from '@/features/ProjectWorkflowPipeline/hooks/useGetInstancesAndTasksFromGroupId';
+import { IInstanceAndTasks } from '@/features/ProjectProcessingPipeline/hooks/useGetInstancesAndTasksFromGroupId';
 import { IApp, IDataType } from '@/models/App.model';
 import { IDataset } from '@/models/Dataset.model';
 import { ITask, ITaskConfig } from '@/models/Instance.model';

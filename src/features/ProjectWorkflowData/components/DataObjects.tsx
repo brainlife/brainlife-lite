@@ -1,5 +1,5 @@
 import { AddIcon } from '@chakra-ui/icons';
-import { Box, Button, Heading, Skeleton, Text } from '@chakra-ui/react';
+import { Box, Button, Skeleton, Text } from '@chakra-ui/react';
 import useGetDatasetForProject from '@hooks/useGetDatasetForProject';
 import { useParams } from 'react-router-dom';
 import DataTable from './DataTable';
@@ -21,10 +21,7 @@ function DataObjects() {
 
     return (
         <Box mt="4" mb={10}>
-            <Box display="flex" justifyContent="space-between" mb="4" alignItems="center">
-                <Heading size="md" color="primary">
-                    Project Data
-                </Heading>
+            <Box display="flex" mb="4" alignItems="center">
                 <Button leftIcon={<AddIcon />} size="sm" colorScheme="primary" isDisabled>
                     Upload datasets
                 </Button>

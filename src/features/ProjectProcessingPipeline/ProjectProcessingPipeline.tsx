@@ -11,14 +11,15 @@ import useGetDatasetForProject from '@/hooks/useGetDatasetForProject';
 import useGetProjectById from '@/hooks/useGetProjectById';
 import useGetRulesForProject from '@/hooks/useGetRulesForProject';
 import { Box, Button, Skeleton, Text } from '@chakra-ui/react';
+import { Typography } from '@mui/material';
+import { Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { ReactFlowProvider } from 'reactflow';
-import useGetInstancesAndTasksFromGroupId from './hooks/useGetInstancesAndTasksFromGroupId';
-import { PlusCircle, Search } from 'lucide-react';
 import AddRuleModal from './components/AddRuleModal';
+import useGetInstancesAndTasksFromGroupId from './hooks/useGetInstancesAndTasksFromGroupId';
 
-function ProjectWorkflowPipeline() {
+function ProjectProcessingPipeline() {
     const { projectId } = useParams<{ projectId: string }>();
     const { data: project } = useGetProjectById(projectId);
     const { data: rules, isLoading: getRulesIsLoading, isError: getRulesIsError } = useGetRulesForProject(projectId);
@@ -28,6 +29,7 @@ function ProjectWorkflowPipeline() {
         isError,
     } = useGetInstancesAndTasksFromGroupId(project?.group_id, 'pipeline');
     const { data: datatypes, isLoading: getDatatypesIsLoading } = useGetAllDatatypes();
+    const navigate = useNavigate();
 
     const [addRuleModalIsOpen, setAddRuleModalIsOpen] = useState(false);
 
@@ -61,7 +63,7 @@ function ProjectWorkflowPipeline() {
     }, [datasets, setProjectDatasets]);
 
     if (isLoading || getRulesIsLoading || getDatasetsIsLoading || getDatatypesIsLoading) {
-        return <Skeleton height="calc(100vh - 16px - 58px - 40px - 40px - 48px)" w="100%" />;
+        return <Skeleton height="calc(100vh - 40px)" w="100%" />;
     }
 
     if (isError || getRulesIsError || getDatasetsIsError) {
@@ -75,33 +77,46 @@ function ProjectWorkflowPipeline() {
     return (
         <ReactFlowProvider>
             <Box display="flex" flexDirection="row">
-                <Box
-                    height="calc(100vh - 180px)"
-                    width="100%"
-                    border="1px solid"
-                    borderColor="gray.300"
-                    borderTopLeftRadius="0px"
-                    borderTopRightRadius="0px"
-                >
+                <Box height="calc(100vh - 40px)" width="100%" bgColor="gray.50">
                     <Flowchart mode="pipeline">
-                        <AddRuleModal isOpen={addRuleModalIsOpen} onClose={() => setAddRuleModalIsOpen(false)} />
-                        <Button
-                            zIndex={5}
-                            top="2"
-                            size="sm"
-                            colorScheme="primary"
-                            right="2"
-                            w="120px"
-                            onClick={() => setAddRuleModalIsOpen(true)}
+                        <Typography style={{ fontWeight: 'bold' }} position="absolute" top="8px" left="8px">
+                            Processing Pipeline
+                        </Typography>
+                        <Box
                             position="absolute"
+                            top="0.5rem"
+                            right="1rem"
+                            display="flex"
+                            flexDirection="column"
+                            width="140px"
                         >
-                            <PlusCircle style={{ marginRight: '4px' }} />
-                            Add Rule
-                        </Button>
-                        <Button isDisabled zIndex={5} right="2" size="sm" top="12" w="120px" position="absolute">
-                            <Search style={{ marginRight: '4px' }} />
-                            Find Rule
-                        </Button>
+                            <AddRuleModal isOpen={addRuleModalIsOpen} onClose={() => setAddRuleModalIsOpen(false)} />
+                            <Button
+                                zIndex={5}
+                                mb={4}
+                                colorScheme="primary"
+                                size="sm"
+                                onClick={() => navigate(`/projects/${projectId}/processing/processes`)}
+                            >
+                                Manage processes
+                            </Button>
+                            <Button
+                                zIndex={5}
+                                mb={1}
+                                size="sm"
+                                colorScheme="orange"
+                                onClick={() => setAddRuleModalIsOpen(true)}
+                            >
+                                Add Rule
+                            </Button>
+                            <Button zIndex={5} mb={1} size="sm" colorScheme="orange" isDisabled>
+                                Add Playground
+                            </Button>
+                            <Button isDisabled zIndex={5} size="sm">
+                                <Search style={{ marginRight: '4px' }} />
+                                Find Rule
+                            </Button>
+                        </Box>
                     </Flowchart>
                 </Box>
             </Box>
@@ -109,4 +124,4 @@ function ProjectWorkflowPipeline() {
     );
 }
 
-export default ProjectWorkflowPipeline;
+export default ProjectProcessingPipeline;

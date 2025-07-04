@@ -28,10 +28,10 @@ function ProjectPage() {
     const selectedTab = useMemo(() => {
         if (matchPath('/projects/:projectId/overview', pathname)) return 0;
         if (matchPath('/projects/:projectId/data', pathname)) return 1;
-        if (matchPath('/projects/:projectId/processing', pathname)) return 2;
+        if (matchPath('/projects/:projectId/processing/*', pathname)) return 2;
         if (matchPath('/projects/:projectId/analysis', pathname)) return 3;
         if (matchPath('/projects/:projectId/publications', pathname)) return 4;
-        return -1;
+        return 0;
     }, [pathname]);
 
     const handleSelectTab = (_event: SyntheticEvent, value: number) => {
@@ -68,23 +68,11 @@ function ProjectPage() {
                     <Skeleton style={{ marginRight: '1rem' }} height="40px" width="140px" />
                     <Skeleton style={{ marginRight: '1rem' }} height="40px" width="140px" />
                 </Box>
-                <Box style={{ display: 'flex', marginTop: '1rem' }}>
-                    <Skeleton style={{ marginRight: '8px' }} height="20px" width="100px" variant="rounded" />
-                    <Skeleton style={{ marginRight: '8px' }} height="20px" width="100px" variant="rounded" />
-                    <Skeleton style={{ marginRight: '8px' }} height="20px" width="100px" variant="rounded" />
-                </Box>
-                <Box style={{ display: 'flex', justifyContent: 'space-between', marginTop: '1rem' }}>
-                    <Box style={{ width: '70%' }}>
-                        <Skeleton height="12vh" width="100%" sx={{ transformOrigin: '0 0' }} />
-                        <Skeleton height="12vh" width="100%" sx={{ transformOrigin: '0 0' }} />
-                        <Skeleton height="12vh" width="100%" sx={{ transformOrigin: '0 0' }} />
-                        <Skeleton height="12vh" width="100%" sx={{ transformOrigin: '0 0' }} />
-                        <Skeleton height="12vh" width="100%" sx={{ transformOrigin: '0 0' }} />
-                    </Box>
-                    <Box style={{ width: '25%' }}>
-                        <Skeleton height="80vh" width="100%" sx={{ transformOrigin: '0 0' }} />
-                    </Box>
-                </Box>
+                <Skeleton
+                    height="75vh"
+                    width="100%"
+                    sx={{ transformOrigin: '0 0', transform: 'none', marginTop: '1rem' }}
+                />
             </Box>
         );
     }
@@ -102,20 +90,20 @@ function ProjectPage() {
             <Box>
                 <Box>
                     <Breadcrumbs breadcrumbs={[{ name: 'Projects', path: '/projects' }, { name: data?.name }]} />
-                    <Typography color="primary.main" variant="h6" mb={1} className="line-clamp-1" fontWeight="bold">
+                    <Typography color="primary.main" variant="h6" className="line-clamp-1" fontWeight="bold">
                         {data?.name}
                     </Typography>
                 </Box>
                 <Tabs
                     value={selectedTab}
-                    sx={{ borderBottom: '1px solid #ccc', minHeight: '20px', marginBottom: '8px' }}
+                    sx={{ borderBottom: '1px solid #ccc', minHeight: '20px' }}
                     onChange={handleSelectTab}
                 >
                     <Tab
                         sx={{
                             fontSize: '0.8rem',
                             color: 'primary.main',
-                            padding: '0px 12px 8px 12px',
+                            padding: '6px 8px',
                             minHeight: '0px',
                         }}
                         label="1. Overview"
@@ -124,7 +112,7 @@ function ProjectPage() {
                         sx={{
                             fontSize: '0.8rem',
                             color: 'primary.main',
-                            padding: '0px 12px 8px 12px',
+                            padding: '6px 8px',
                             minHeight: '0px',
                         }}
                         label="2. Data"
@@ -133,7 +121,7 @@ function ProjectPage() {
                         sx={{
                             fontSize: '0.8rem',
                             color: 'primary.main',
-                            padding: '0px 12px 8px 12px',
+                            padding: '6px 8px',
                             minHeight: '0px',
                         }}
                         label="3. Processing"
@@ -142,7 +130,7 @@ function ProjectPage() {
                         sx={{
                             fontSize: '0.8rem',
                             color: 'primary.main',
-                            padding: '0px 12px 8px 12px',
+                            padding: '6px 8px',
                             minHeight: '0px',
                         }}
                         label="4. Analysis"
@@ -151,10 +139,10 @@ function ProjectPage() {
                         sx={{
                             fontSize: '0.8rem',
                             color: 'primary.main',
-                            padding: '0px 12px 8px 12px',
+                            padding: '6px 8px',
                             minHeight: '0px',
                         }}
-                        label="5. Publication"
+                        label="5. Publications"
                     />
                 </Tabs>
             </Box>

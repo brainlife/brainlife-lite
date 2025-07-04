@@ -44,10 +44,11 @@ function FlowchartSideMenuRule({ onClose, selectedNode }: { selectedNode: Node<I
             display="flex"
             flexDirection="column"
             p="4"
-            overflowY="auto"
+            overflow="hidden"
+            // overflowY="auto"
             className="flowchart-sidemenu-scrollbar"
         >
-            <Box display="flex" justifyContent="space-between" mb="1">
+            <Box display="flex" justifyContent="space-between">
                 <Box>
                     <Heading size="sm" mb="1" color="white" whiteSpace="break-spaces">
                         RULE: {app?.name || ''}
@@ -76,8 +77,10 @@ function FlowchartSideMenuRule({ onClose, selectedNode }: { selectedNode: Node<I
                     <Box my="1">
                         <FlowchartSideMenuRuleActions setEditMode={setEditMode} rule={rule} onClose={onClose} />
                     </Box>
-                    <FlowchartSideMenuRuleConfigs rule={rule} app={app ?? undefined} />
-                    <FlowchartSideMenuRuleDisplay rule={rule} selectedNode={selectedNode} />
+                    <Box overflowY="auto">
+                        <FlowchartSideMenuRuleConfigs rule={rule} app={app ?? undefined} />
+                        <FlowchartSideMenuRuleDisplay rule={rule} selectedNode={selectedNode} />
+                    </Box>
                 </>
             )}
         </Box>

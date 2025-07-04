@@ -1,5 +1,5 @@
-import { IConfigureAppConfig } from '@/features/ProjectWorkflowPlayground/components/AddAppModal.types';
-import AddAppModalConfigureAppFormComponentsConfigs from '@/features/ProjectWorkflowPlayground/components/AddAppModalConfigureAppFormComponentsConfigs';
+import { IConfigureAppConfig } from '@/features/ProjectProcessingPlayground/components/AddAppModal.types';
+import AddAppModalConfigureAppFormComponentsConfigs from '@/features/ProjectProcessingPlayground/components/AddAppModalConfigureAppFormComponentsConfigs';
 import { IApp } from '@/models/App.model';
 import {
     Accordion,
@@ -27,7 +27,7 @@ function AddRuleModalConfigureRuleFormComponentsSettings({
     errors: FormikErrors<IRuleModalConfigureState>;
 }) {
     return (
-        <Box>
+        <Box height="100%" overflowY="auto" px="2">
             {appConfigs.map((config, index) => {
                 const error = errors.appConfigs?.[index] as string | undefined;
 

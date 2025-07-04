@@ -1,4 +1,4 @@
-import { IConfigureAppConfig } from '@/features/ProjectWorkflowPlayground/components/AddAppModal.types';
+import { IConfigureAppConfig } from '@/features/ProjectProcessingPlayground/components/AddAppModal.types';
 import { IApp } from '@/models/App.model';
 import {
     Box,

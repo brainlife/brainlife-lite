@@ -1,4 +1,4 @@
-import { IInstanceAndTasks } from '@/features/ProjectWorkflowPipeline/hooks/useGetInstancesAndTasksFromGroupId';
+import { IInstanceAndTasks } from '@/features/ProjectProcessingPipeline/hooks/useGetInstancesAndTasksFromGroupId';
 import { useEffect, useState } from 'react';
 import { getInstanceAndTasksByIdHelper } from './useGetInstanceAndTasksById';
 

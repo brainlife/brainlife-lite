@@ -2,10 +2,10 @@ import {
     IRuleInputControl,
     IRuleModalConfigureState,
     IRuleOutputControl,
-} from '@/features/ProjectWorkflowPipeline/components/AddRuleModal.types';
-import { addRuleValidationFunction } from '@/features/ProjectWorkflowPipeline/components/AddRuleModalConfigureRuleForm';
-import { IConfigureAppConfig } from '@/features/ProjectWorkflowPlayground/components/AddAppModal.types';
-import { appConfigsAsList } from '@/features/ProjectWorkflowPlayground/components/AddAppModal.utils';
+} from '@/features/ProjectProcessingPipeline/components/AddRuleModal.types';
+import { addRuleValidationFunction } from '@/features/ProjectProcessingPipeline/components/AddRuleModalConfigureRuleForm';
+import { IConfigureAppConfig } from '@/features/ProjectProcessingPlayground/components/AddAppModal.types';
+import { appConfigsAsList } from '@/features/ProjectProcessingPlayground/components/AddAppModal.utils';
 import { IApp } from '@/models/App.model';
 import { IRule } from '@/models/Pipeline.model';
 import { Formik } from 'formik';
@@ -13,7 +13,7 @@ import { useEffect, useState } from 'react';
 import FlowchartSideMenuRuleEditFormComponents from './FlowchartSideMenuRuleEditFormComponents';
 import { useParams } from 'react-router-dom';
 import { ITaskConfig } from '@/models/Instance.model';
-import { buildRule } from '@/features/ProjectWorkflowPlayground/components/ExportToPipelineModal.helpers';
+import { buildRule } from '@/features/ProjectProcessingPlayground/components/ExportToPipelineModal.helpers';
 import useUpdateRuleById from '@/hooks/useUpdateRuleById';
 import { useToast } from '@chakra-ui/react';
 import { useAddOrUpdateStoreRule } from './store/Flowchart.store.setters';

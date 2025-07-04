@@ -5,7 +5,7 @@ import { ETaskStatus } from '@/models/Instance.model';
 import { CloseIcon } from '@chakra-ui/icons';
 import { Badge, Box, IconButton, Skeleton, Text } from '@chakra-ui/react';
 import { useMemo } from 'react';
-import { ITaskData } from '../../features/ProjectWorkflowPlayground/ProjectWorkflow.types';
+import { ITaskData } from '../../features/ProjectProcessingPlayground/ProjectProcessingPlayground.types';
 import { isSecondaryTaskServiceName } from '@/utils/Task.helpers';
 import {
     useGetProjectDatasetByDatasetId,

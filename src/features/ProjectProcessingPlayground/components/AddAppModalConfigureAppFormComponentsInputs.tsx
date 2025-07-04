@@ -3,7 +3,7 @@ import { IDataType } from '@/models/App.model';
 import { Box, Button, Heading, Text } from '@chakra-ui/react';
 import { IAddAppModalConfigureInput } from './AddAppModal.types';
 import AddAppModalAutocompleteSelectTaskDataForApp from './AddAppModalAutocompleteSelectTaskDataForApp';
-import { ITaskData } from '../ProjectWorkflow.types';
+import { ITaskData } from '../ProjectProcessingPlayground.types';
 import { useGetCompatibleDataForTaskInput } from '@/components/Flowchart/store/Flowchart.store.getters';
 
 function AddAppModalConfigureAppFormComponentsInputs({

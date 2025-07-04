@@ -1,5 +1,5 @@
 import { IApp, IAppConfig } from '@/models/App.model';
-import { ITaskData } from '../ProjectWorkflow.types';
+import { ITaskData } from '../ProjectProcessingPlayground.types';
 
 export interface IAddAppModalConfigureInput {
     input: IApp['inputs'][0];

@@ -1,8 +1,8 @@
-import { IRuleModalConfigureState } from '@/features/ProjectWorkflowPipeline/components/AddRuleModal.types';
-import AddRuleModalConfigureRuleFormComponentsInputs from '@/features/ProjectWorkflowPipeline/components/AddRuleModalConfigureRuleFormComponentsInputs';
-import AddRuleModalConfigureRuleFormComponentsOutputs from '@/features/ProjectWorkflowPipeline/components/AddRuleModalConfigureRuleFormComponentsOutputs';
-import AddRuleModalConfigureRuleFormComponentsSettings from '@/features/ProjectWorkflowPipeline/components/AddRuleModalConfigureRuleFormComponentsSettings';
-import { IConfigureAppConfig } from '@/features/ProjectWorkflowPlayground/components/AddAppModal.types';
+import { IRuleModalConfigureState } from '@/features/ProjectProcessingPipeline/components/AddRuleModal.types';
+import AddRuleModalConfigureRuleFormComponentsInputs from '@/features/ProjectProcessingPipeline/components/AddRuleModalConfigureRuleFormComponentsInputs';
+import AddRuleModalConfigureRuleFormComponentsOutputs from '@/features/ProjectProcessingPipeline/components/AddRuleModalConfigureRuleFormComponentsOutputs';
+import AddRuleModalConfigureRuleFormComponentsSettings from '@/features/ProjectProcessingPipeline/components/AddRuleModalConfigureRuleFormComponentsSettings';
+import { IConfigureAppConfig } from '@/features/ProjectProcessingPlayground/components/AddAppModal.types';
 import { IApp } from '@/models/App.model';
 import { Box, Button, Tab, TabList, TabPanel, TabPanels, Tabs } from '@chakra-ui/react';
 import { FormikProps } from 'formik';
@@ -66,8 +66,8 @@ function FlowchartSideMenuRuleEditFormComponents({
                         <Tab>Outputs</Tab>
                     </TabList>
 
-                    <TabPanels overflowY="auto" style={{ scrollbarColor: 'darkgray white' }}>
-                        <TabPanel py="0">
+                    <TabPanels overflowY="hidden" style={{ scrollbarColor: 'darkgray white' }}>
+                        <TabPanel height="100%" px="0" overflowY="hidden">
                             <AddRuleModalConfigureRuleFormComponentsSettings
                                 onUpdateAppConfig={updateAppConfig}
                                 selectedApp={selectedApp}
@@ -75,7 +75,7 @@ function FlowchartSideMenuRuleEditFormComponents({
                                 errors={errors}
                             />
                         </TabPanel>
-                        <TabPanel>
+                        <TabPanel height="100%" px="0" overflowY="hidden">
                             <AddRuleModalConfigureRuleFormComponentsInputs
                                 inputs={values.ruleInputSettings}
                                 sessionFilter={values.globalInputSessionFilter}
@@ -83,7 +83,7 @@ function FlowchartSideMenuRuleEditFormComponents({
                                 setFieldValue={updateField}
                             />
                         </TabPanel>
-                        <TabPanel py="0">
+                        <TabPanel height="100%" px="0" overflowY="hidden">
                             <AddRuleModalConfigureRuleFormComponentsOutputs
                                 outputs={values.ruleOutputSettings}
                                 setFieldValue={updateField}

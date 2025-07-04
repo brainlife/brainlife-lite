@@ -32,11 +32,11 @@ function App() {
                     maxSnack={5}
                 >
                     {/* <CssBaseline /> TODO: ADD THIS BACK LATER */}
-                    <div style={{ display: 'flex', maxWidth: '100vw' }}>
+                    <div style={{ display: 'flex', maxWidth: '100vw', maxHeight: '100vh', overflow: 'hidden' }}>
                         <ThemeProvider theme={themeMui}>
                             <Sidebar />
                         </ThemeProvider>
-                        <div style={{ flexGrow: 1 }}>
+                        <div style={{ flexGrow: 1, overflow: 'auto' }}>
                             <AppRoutes />
                         </div>
                     </div>

@@ -47,7 +47,7 @@ function AddRuleModalConfigureRuleFormComponentsInputs({
     );
 
     return (
-        <Box>
+        <Box height="100%" overflowY="auto" px="2">
             <Heading size="sm" color="primary">
                 Apply Filters To Select Subjects and/or Sessions
             </Heading>

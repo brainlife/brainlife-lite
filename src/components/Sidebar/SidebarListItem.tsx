@@ -15,7 +15,6 @@ function SidebarListItem({
     buttonProps = {},
 }: ISidebarItem & { isVisible: boolean; expanded: boolean }) {
     const { pathname } = useLocation();
-    console.log({ matchPathArgs, pathname });
     const selected = isSelected(matchPathArgs, pathname);
 
     return (

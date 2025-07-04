@@ -1,6 +1,6 @@
 import { ETaskStatus, ITask } from '@/models/Instance.model';
 import { Badge, Box, Card, CardBody, CardFooter, Heading, IconButton, Text, useToast } from '@chakra-ui/react';
-import ConfirmationModal from '@components/ConfirmationModal';
+import ConfirmationModalChakra from '@/components/ConfirmationModalChakra';
 import ProjectAnalysisListItemButton from '@features/ProjectAnalyses/components/ProjectAnalysisListItemButton';
 import ProjectAnalysisListItemModalEdit from '@features/ProjectAnalyses/components/ProjectAnalysisListItemModalEdit';
 import useDeleteTaskById from '@hooks/useDeleteTaskById';
@@ -82,7 +82,7 @@ function ProjectAnalysisListItem({ _id, create_date, name, desc, status, status_
                         >
                             <Edit />
                         </IconButton>
-                        <ConfirmationModal
+                        <ConfirmationModalChakra
                             title="Are you sure you want to delete this analysis?"
                             modalContent={<>This action cannot be undone.</>}
                             isOpen={confirmationModalIsOpen}

@@ -1,4 +1,3 @@
-import useGetProjectById from '@/hooks/useGetProjectById';
 import { AddIcon } from '@chakra-ui/icons';
 import { Box, Button, Heading, Text } from '@chakra-ui/react';
 import ProjectPublicationsListItem from '@features/ProjectPublications/components/ProjectPublicationsListItem';
@@ -9,7 +8,6 @@ import { Link, useParams } from 'react-router-dom';
 function ProjectPublications() {
     const { projectId } = useParams<{ projectId: string }>();
     const { data, isLoading, isError } = useGetPublicationsByProjectId(projectId);
-    const { data: project } = useGetProjectById(projectId);
 
     if (isLoading) {
         return (
@@ -29,11 +27,8 @@ function ProjectPublications() {
 
     return (
         <Box mb="12">
-            <Box mb="4" display="flex" justifyContent="space-between" alignItems="start">
-                <Heading size="md" color="primary">
-                    Publications for this project
-                </Heading>
-                <Button as={Link} to="new" width="200px" colorScheme="primary" leftIcon={<AddIcon />}>
+            <Box my="4" display="flex" alignItems="start">
+                <Button as={Link} to="new" size="sm" colorScheme="primary" leftIcon={<AddIcon />}>
                     New Publication
                 </Button>
             </Box>

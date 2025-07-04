@@ -1,4 +1,4 @@
-import useStageData from '@/features/ProjectWorkflowPlayground/hooks/useStageData';
+import useStageData from '@/features/ProjectProcessingPlayground/hooks/useStageData';
 import useCreateInstance from '@/hooks/useCreateInstance';
 import useGetStagedTaskByDatasetId from '@/hooks/useGetStagedTask';
 import useGetTaskByParams from '@/hooks/useGetTaskByParams';

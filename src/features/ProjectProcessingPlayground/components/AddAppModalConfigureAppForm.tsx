@@ -6,7 +6,7 @@ import { useToast } from '@chakra-ui/react';
 import { Formik } from 'formik';
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { ITaskData } from '../ProjectWorkflow.types';
+import { ITaskData } from '../ProjectProcessingPlayground.types';
 import { IAddAppModalConfigureInput, IAddAppModalConfigureOutput, IConfigureAppConfig } from './AddAppModal.types';
 import AddAppModalConfigureAppFormComponents from './AddAppModalConfigureAppFormComponents';
 import {

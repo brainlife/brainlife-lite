@@ -1,7 +1,7 @@
 import { useAddOrUpdateStoreRule } from '@/components/Flowchart/store/Flowchart.store.setters';
-import { IConfigureAppConfig } from '@/features/ProjectWorkflowPlayground/components/AddAppModal.types';
-import { appConfigsAsList } from '@/features/ProjectWorkflowPlayground/components/AddAppModal.utils';
-import { buildRule } from '@/features/ProjectWorkflowPlayground/components/ExportToPipelineModal.helpers';
+import { IConfigureAppConfig } from '@/features/ProjectProcessingPlayground/components/AddAppModal.types';
+import { appConfigsAsList } from '@/features/ProjectProcessingPlayground/components/AddAppModal.utils';
+import { buildRule } from '@/features/ProjectProcessingPlayground/components/ExportToPipelineModal.helpers';
 import useCreatePipelineRule from '@/hooks/useCreatePipelineRule';
 import { IApp } from '@/models/App.model';
 import { ITaskConfig } from '@/models/Instance.model';

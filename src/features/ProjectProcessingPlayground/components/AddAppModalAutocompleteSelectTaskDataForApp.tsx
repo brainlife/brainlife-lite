@@ -4,7 +4,7 @@ import { IApp } from '@/models/App.model';
 import { Box, Card, CardBody, FormControl, FormErrorMessage } from '@chakra-ui/react';
 import { createFilter, GroupBase, OptionProps } from 'chakra-react-select';
 import { useMemo } from 'react';
-import { ITaskData } from '../ProjectWorkflow.types';
+import { ITaskData } from '../ProjectProcessingPlayground.types';
 import FlowchartDatasetDisplay from '../../../components/Flowchart/FlowchartDatasetDisplay';
 import { useGetCompatibleDataForTaskInput } from '@/components/Flowchart/store/Flowchart.store.getters';
 

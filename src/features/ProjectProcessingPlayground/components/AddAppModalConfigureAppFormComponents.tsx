@@ -20,7 +20,7 @@ import AddAppModalConfigureAppFormComponentsConfigs from './AddAppModalConfigure
 import AddAppModalConfigureAppFormComponentsInputs from './AddAppModalConfigureAppFormComponentsInputs';
 import AddAppModalConfigureAppFormComponentsOutputs from './AddAppModalConfigureAppFormComponentsOutputs';
 import { IApp } from '@/models/App.model';
-import { ITaskData } from '../ProjectWorkflow.types';
+import { ITaskData } from '../ProjectProcessingPlayground.types';
 
 function AddAppModalConfigureAppFormComponents({
     setFieldValue,

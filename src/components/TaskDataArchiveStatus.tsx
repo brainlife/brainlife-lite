@@ -206,11 +206,7 @@ function TaskDataArchiveStatus({
                 );
             case EDatasetStatus.REMOVED:
                 return (
-                    <Tooltip
-                        label="This data was removed from the playground."
-                        shouldWrapChildren
-                        portalProps={{ containerRef: ref }}
-                    >
+                    <Tooltip label="This data was removed." shouldWrapChildren portalProps={{ containerRef: ref }}>
                         <Box mr="1" display="flex" alignItems="center">
                             <Icon color={color}>
                                 <Database />

@@ -91,20 +91,9 @@ function ProjectAnalyses() {
 
     return (
         <Box mb="12">
-            <BreadcrumbsChakra
-                mb="4"
-                breadcrumbItems={[
-                    { name: 'Projects', path: '/projects' },
-                    { name: project?.name, path: `/projects/${projectId}` },
-                    { name: 'Analyses' },
-                ]}
-            />
-            <Box display="flex" justifyContent="space-between" mb="4" alignItems="start">
-                <Heading color="primary" size="md">
-                    Analyses for this Project
-                </Heading>
+            <Box display="flex" my="4" alignItems="start">
                 <ProjectAnalysesModalNew isOpen={newTaskIsOpen} onClose={() => setNewTaskIsOpen(false)} />
-                <Button onClick={() => setNewTaskIsOpen(true)} leftIcon={<AddIcon />} w="200px" colorScheme="primary">
+                <Button onClick={() => setNewTaskIsOpen(true)} leftIcon={<AddIcon />} colorScheme="primary" size="sm">
                     New analysis
                 </Button>
             </Box>

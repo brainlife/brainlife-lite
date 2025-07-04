@@ -1,33 +1,30 @@
-import BreadcrumbsChakra from '@/components/BreadcrumbsChakra';
+import Flowchart from '@/components/Flowchart/Flowchart';
+import { useClearStore, useCreateGraphFromState } from '@/components/Flowchart/store/Flowchart.store.actions';
+import {
+    useSetDatatypes,
+    useSetInstancesTasksObj,
+    useSetPlayground,
+    useSetProjectDatasets,
+} from '@/components/Flowchart/store/Flowchart.store.setters';
 import useGetAllDatatypes from '@/hooks/useGetAllDatatypes';
 import useGetDatasetForProject from '@/hooks/useGetDatasetForProject';
 import useGetProjectById from '@/hooks/useGetProjectById';
 import { AddIcon } from '@chakra-ui/icons';
-import { Badge, Box, Button, Heading, Skeleton, Text } from '@chakra-ui/react';
-import { FileCog } from 'lucide-react';
+import { Box, Button, Skeleton, Text } from '@chakra-ui/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { ReactFlowProvider } from 'reactflow';
 import AddAppModal from './components/AddAppModal';
 import AddDataModal from './components/AddDataModal';
-import ExportToPipelineModal from './components/ExportToPipelineModal';
 import useGetInstanceAndTasksFromId from './hooks/useGetInstanceAndTasksById';
 import useTasksPolling from './hooks/useTasksPolling';
-import Flowchart from '@/components/Flowchart/Flowchart';
-import { useCreateGraphFromState, useClearStore } from '@/components/Flowchart/store/Flowchart.store.actions';
-import {
-    useSetInstancesTasksObj,
-    useSetDatatypes,
-    useSetPlayground,
-    useSetProjectDatasets,
-} from '@/components/Flowchart/store/Flowchart.store.setters';
 
-function ProjectWorkflowPlayground() {
+function ProjectProcessingPlayground() {
     const { playgroundId, projectId } = useParams<{ playgroundId: string; projectId: string }>();
     const { data: project, isLoading: getProjectIsLoading, isError: getProjectIsError } = useGetProjectById(projectId);
     const [addDataModalIsOpen, setAddDataModalIsOpen] = useState(false);
     const [addAppModalIsOpen, setAddAppModalIsOpen] = useState(false);
-    const [exportToPipelineModalIsOpen, setExportToPipelineModalIsOpen] = useState(false);
+    // const [exportToPipelineModalIsOpen, setExportToPipelineModalIsOpen] = useState(false);
 
     const playground = useMemo(() => {
         if (!playgroundId) return;
@@ -66,7 +63,6 @@ function ProjectWorkflowPlayground() {
     const clearStore = useClearStore();
     useEffect(() => {
         return () => {
-            console.log('clear');
             clearStore();
         };
     }, [clearStore]);
@@ -95,7 +91,7 @@ function ProjectWorkflowPlayground() {
     }
 
     if (getProjectIsLoading || isLoading || getDatasetsIsLoading || getAllDatatypesIsLoading) {
-        return <Skeleton height="calc(100vh - 56px)" />;
+        return <Skeleton height="calc(100vh - 40px)" />;
     }
 
     if (!playground || isError || getDatasetsIsError) {
@@ -108,20 +104,10 @@ function ProjectWorkflowPlayground() {
 
     return (
         <ReactFlowProvider>
-            <BreadcrumbsChakra
-                mb="4"
-                breadcrumbItems={[
-                    { name: 'Projects', path: '/projects' },
-                    { name: project?.name, path: `/projects/${projectId}` },
-                    { name: 'Workflow', path: `/projects/${projectId}/workflow` },
-                    { name: 'Processing', path: `/projects/${projectId}/workflow/processing` },
-                    { name: playground?.name },
-                ]}
-            />
-            <Box height="calc(100vh - 56px - 30px)" border="2px solid" borderColor="gray.300">
+            <Box height="calc(100vh - 40px)" mb={8} bgColor="gray.50">
                 <Flowchart mode="playground">
                     <Box ml="4" mt="4" position="absolute">
-                        <Heading size="md">Playground: {playground?.name}</Heading>
+                        <Text fontWeight="bold">Processing Playground</Text>
                     </Box>
                     <Box>
                         <AddDataModal
@@ -156,7 +142,7 @@ function ProjectWorkflowPlayground() {
                         >
                             App
                         </Button>
-                        {exportToPipelineModalIsOpen && (
+                        {/* {exportToPipelineModalIsOpen && (
                             // we only want the code to execute in ExportToPipelineModal if the modal is open so we
                             // prevent it from rendering unless the modal is open
                             <ExportToPipelineModal
@@ -164,8 +150,8 @@ function ProjectWorkflowPlayground() {
                                 isOpen={exportToPipelineModalIsOpen}
                                 handleClose={() => setExportToPipelineModalIsOpen(false)}
                             />
-                        )}
-                        <Badge>
+                        )} */}
+                        {/* <Badge>
                             <Button
                                 onClick={() => setExportToPipelineModalIsOpen(true)}
                                 colorScheme="secondary"
@@ -192,7 +178,7 @@ function ProjectWorkflowPlayground() {
                                     experimental
                                 </Box>
                             </Button>
-                        </Badge>
+                        </Badge> */}
                     </Box>
                 </Flowchart>
             </Box>
@@ -200,4 +186,4 @@ function ProjectWorkflowPlayground() {
     );
 }
 
-export default ProjectWorkflowPlayground;
+export default ProjectProcessingPlayground;

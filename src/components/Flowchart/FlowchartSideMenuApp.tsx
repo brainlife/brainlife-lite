@@ -20,7 +20,7 @@ import {
 } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
 import { Node } from 'reactflow';
-import useTasksWebsocket from '../../features/ProjectWorkflowPlayground/hooks/useTasksWebsocket';
+import useTasksWebsocket from '../../features/ProjectProcessingPlayground/hooks/useTasksWebsocket';
 import DisplayAppConfigs from '../DisplayAppConfigs';
 import DisplayAppInputsOutputs from '../DisplayAppInputsOutputs';
 import './FlowchartSideMenuApp.styles.css';

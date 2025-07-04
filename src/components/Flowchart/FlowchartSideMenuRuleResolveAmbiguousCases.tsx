@@ -1,16 +1,16 @@
-import AddRuleModalConfigureRuleFormComponentsInput from '@/features/ProjectWorkflowPipeline/components/AddRuleModalConfigureRuleFormComponentsInput';
+import AddRuleModalConfigureRuleFormComponentsInput from '@/features/ProjectProcessingPipeline/components/AddRuleModalConfigureRuleFormComponentsInput';
 import useGetAppById from '@/hooks/useGetAppById';
 import { Box, Button, Heading, Text, useToast } from '@chakra-ui/react';
 import { Formik } from 'formik';
 import { Dispatch, SetStateAction, useEffect, useState } from 'react';
 import { RuleDisplayView } from './FlowchartSideMenuRuleDisplay';
 import { useGetRuleByRuleId } from './store/Flowchart.store.getters';
-import { IRuleModalConfigureState } from '@/features/ProjectWorkflowPipeline/components/AddRuleModal.types';
+import { IRuleModalConfigureState } from '@/features/ProjectProcessingPipeline/components/AddRuleModal.types';
 import useGetRuleLogByRuleId from '@/hooks/useGetRuleLog';
 import useUpdateRuleById from '@/hooks/useUpdateRuleById';
 import { IRule } from '@/models/Pipeline.model';
 import { useParams } from 'react-router-dom';
-import { updateRuleWithInputs } from '@/features/ProjectWorkflowPlayground/components/ExportToPipelineModal.helpers';
+import { updateRuleWithInputs } from '@/features/ProjectProcessingPlayground/components/ExportToPipelineModal.helpers';
 import { useAddOrUpdateStoreRule } from './store/Flowchart.store.setters';
 
 function FlowchartSideMenuRuleResolveAmbiguousCases({

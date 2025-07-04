@@ -1,4 +1,4 @@
-import ConfirmationModal from '@/components/ConfirmationModal';
+import ConfirmationModalChakra from '@/components/ConfirmationModalChakra';
 import useDeleteDatasets from '@/hooks/useDeleteDatasets';
 import { IDataset } from '@/models/Dataset.model';
 import {
@@ -82,7 +82,7 @@ function DataTableFooterActions({
         <Box ml="auto" display="flex" alignItems="center">
             {showActions && hasSelectedItems && (
                 <>
-                    <ConfirmationModal
+                    <ConfirmationModalChakra
                         isLoading={isPending}
                         isOpen={confirmationModalIsOpen}
                         onClose={onCloseConfirmationModal}

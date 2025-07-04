@@ -13,16 +13,18 @@ import {
     Stepper,
     StepSeparator,
     StepStatus,
-    Tag,
-    TagLeftIcon,
+    Table,
+    TableContainer,
+    Tbody,
+    Td,
     Text,
     Tooltip,
+    Tr,
 } from '@chakra-ui/react';
-import { AlertCircle, CheckCircle, CircleEllipsis } from 'lucide-react';
 import { Dispatch, SetStateAction, useMemo } from 'react';
+import { RuleDisplayView } from './FlowchartSideMenuRuleDisplay';
 import FlowchartSideMenuRuleSummaryWaitingGroups from './FlowchartSideMenuRuleSummaryWaitingGroups';
 import { useGetRuleByRuleId } from './store/Flowchart.store.getters';
-import { RuleDisplayView } from './FlowchartSideMenuRuleDisplay';
 
 export type IRuleLogGroupWithId = IRuleLogGroup & { groupId: string };
 
@@ -141,164 +143,172 @@ function FlowchartSideMenuRuleDisplaySummary({
             </Box>
 
             <Stepper index={4} orientation="vertical">
-                <Step key={0}>
+                <Step key={0} style={{ width: '100%' }}>
                     <StepIndicator w="2.5rem" h="2.5rem">
                         <StepStatus complete={<StepNumber />} incomplete={<StepNumber />} active={<StepNumber />} />
                     </StepIndicator>
 
-                    <Box>
+                    <Box width="100%">
                         <Box mb="2">
                             <Heading size="xs">WAITING FOR DATA</Heading>
-                            <Text fontSize="xs" color="muted">
+                            <Text fontSize="xs" color="muted" mb="2">
                                 Waiting on required inputs in order to process the data with this app. Note: If the
                                 input data are coming from another app that is currently processing, this app will
                                 automatically run once that app has completed successfully.
                             </Text>
                         </Box>
-                        <Box display="flex" flexWrap="wrap">
-                            {waitingGroups.map((group) => (
-                                <Box key={group.groupId} m="1">
-                                    <FlowchartSideMenuRuleSummaryWaitingGroups group={group} rule={rule} />
-                                </Box>
-                            ))}
-                        </Box>
+
+                        <TableContainer maxHeight="160px" overflowY="auto">
+                            <Table variant="simple" size="sm">
+                                {waitingGroups.map((group, index) => (
+                                    <FlowchartSideMenuRuleSummaryWaitingGroups
+                                        key={group.groupId}
+                                        index={index + 1}
+                                        group={group}
+                                        rule={rule}
+                                    />
+                                ))}
+                            </Table>
+                        </TableContainer>
                     </Box>
 
                     <StepSeparator style={{ left: `calc(2.5rem / 2 - 1px)`, top: `calc(2.5rem + 4px)` }} />
                 </Step>
-                <Step key={1}>
+                <Step key={1} style={{ width: '100%' }}>
                     <StepIndicator w="2.5rem" h="2.5rem">
                         <StepStatus complete={<StepNumber />} incomplete={<StepNumber />} active={<StepNumber />} />
                     </StepIndicator>
 
-                    <Box>
+                    <Box width="100%">
                         <Box>
                             <Heading size="xs">REQUIRES ATTENTION</Heading>
-                            <Text fontSize="xs" color="muted">
+                            <Text fontSize="xs" color="muted" mb="2">
                                 Some apps have failed or there are issues that need to be addressed in order to continue
                                 processing
                             </Text>
                         </Box>
-                        <Box display="flex" flexWrap="wrap">
-                            {failedGroups.map((group) => (
-                                <Box key={group.groupId} m="1">
-                                    <Tag
-                                        onClick={() => openJobView(group.taskId)}
-                                        bgColor="error"
-                                        color="currBgColor"
-                                        size="lg"
-                                        cursor="pointer"
-                                        _hover={{ bgColor: 'red.500' }}
-                                    >
-                                        <Tooltip label="There was an error processing this task">
-                                            <TagLeftIcon fontSize="14">
-                                                <AlertCircle />
-                                            </TagLeftIcon>
+                        <TableContainer maxHeight="160px" overflowY="auto">
+                            <Table variant="simple" size="sm">
+                                <Tbody>
+                                    {failedGroups.map((group, index) => (
+                                        <Tooltip
+                                            label="There was an error processing this task"
+                                            placement="top"
+                                            key={group.groupId}
+                                        >
+                                            <Tr
+                                                bgColor="error"
+                                                color="currBgColor"
+                                                _hover={{ bgColor: 'red.500', cursor: 'pointer' }}
+                                                onClick={() => openJobView(group.taskId)}
+                                            >
+                                                <Td width="50px">{index + 1}</Td>
+                                                <Td>{group.groupId}</Td>
+                                            </Tr>
                                         </Tooltip>
-                                        <Heading fontSize="xs">{group.groupId || ''}</Heading>
-                                    </Tag>
-                                </Box>
-                            ))}
-                            {ambiguousGroups.map((group) => (
-                                <Box key={group.groupId} m="1">
-                                    <Tag
-                                        onClick={() => {
-                                            onSelectTaskOrGroupId(group.groupId);
-                                            onChangeView(RuleDisplayView.resolveAmbiguousCaseView);
-                                        }}
-                                        bgColor="warning"
-                                        color="currBgColor"
-                                        size="lg"
-                                        cursor="pointer"
-                                        _hover={{ bgColor: 'yellow.600' }}
-                                    >
-                                        <Tooltip label="There are multiple valid inputs for this subject. Click to resolve this issue">
-                                            <TagLeftIcon fontSize="14">
-                                                <AlertCircle />
-                                            </TagLeftIcon>
+                                    ))}
+                                    {ambiguousGroups.map((group, index) => (
+                                        <Tooltip
+                                            label="There are multiple valid inputs for this subject. Click to resolve this issue"
+                                            placement="top"
+                                            key={group.groupId}
+                                        >
+                                            <Tr
+                                                onClick={() => {
+                                                    onSelectTaskOrGroupId(group.groupId);
+                                                    onChangeView(RuleDisplayView.resolveAmbiguousCaseView);
+                                                }}
+                                                bgColor="warning"
+                                                color="currBgColor"
+                                                _hover={{ bgColor: 'yellow.600', cursor: 'pointer' }}
+                                            >
+                                                <Td width="50px">{failedGroups.length + index + 1}</Td>
+                                                <Td>{group.groupId}</Td>
+                                            </Tr>
                                         </Tooltip>
-                                        <Heading fontSize="xs">{group.groupId || ''}</Heading>
-                                    </Tag>
-                                </Box>
-                            ))}
-                        </Box>
+                                    ))}
+                                </Tbody>
+                            </Table>
+                        </TableContainer>
                     </Box>
 
                     <StepSeparator style={{ left: `calc(2.5rem / 2 - 1px)`, top: `calc(2.5rem + 4px)` }} />
                 </Step>
-                <Step key={2}>
+                <Step key={2} style={{ width: '100%' }}>
                     <StepIndicator w="2.5rem" h="2.5rem">
                         <StepStatus complete={<StepNumber />} incomplete={<StepNumber />} active={<StepNumber />} />
                     </StepIndicator>
 
-                    <Box>
+                    <Box width="100%">
                         <Heading size="xs">READY FOR PROCESSING</Heading>
-                        <Text fontSize="xs" color="muted">
+                        <Text fontSize="xs" color="muted" mb="2">
                             This data is currently being processed or is ready to be processed. If the resource is
                             stuck, check that resources have been assigned to the app and project.
                         </Text>
-                        <Box>
-                            {processingGroups.map((group) => (
-                                <Box key={group.groupId} m="1">
-                                    <Tag
-                                        onClick={() => openJobView(group.taskId)}
-                                        bgColor={group.taskStatus === ETaskStatus.REQUESTED ? '#50bfff' : 'primary.500'}
-                                        color="currBgColor"
-                                        size="lg"
-                                        cursor="pointer"
-                                        _hover={{ bgColor: 'primary.500' }}
-                                    >
+
+                        <TableContainer maxHeight="160px" overflowY="auto">
+                            <Table variant="simple" size="sm">
+                                <Tbody>
+                                    {processingGroups.map((group, index) => (
                                         <Tooltip
+                                            key={group.groupId}
                                             label={
                                                 group.taskStatus === ETaskStatus.REQUESTED
                                                     ? 'This task is currently requested'
                                                     : 'This task is currently running'
                                             }
                                         >
-                                            <TagLeftIcon fontSize="14">
-                                                <CircleEllipsis />
-                                            </TagLeftIcon>
+                                            <Tr
+                                                onClick={() => openJobView(group.taskId)}
+                                                bgColor={
+                                                    group.taskStatus === ETaskStatus.REQUESTED
+                                                        ? '#50bfff'
+                                                        : 'primary.500'
+                                                }
+                                                color="currBgColor"
+                                                _hover={{ bgColor: 'primary.500', cursor: 'pointer' }}
+                                            >
+                                                <Td width="50px">{index + 1}</Td>
+                                                <Td>{group.groupId}</Td>
+                                            </Tr>
                                         </Tooltip>
-                                        <Heading fontSize="xs">{group.groupId || ''}</Heading>
-                                    </Tag>
-                                </Box>
-                            ))}
-                        </Box>
+                                    ))}
+                                </Tbody>
+                            </Table>
+                        </TableContainer>
                     </Box>
 
                     <StepSeparator style={{ left: `calc(2.5rem / 2 - 1px)`, top: `calc(2.5rem + 4px)` }} />
                 </Step>
-                <Step key={3}>
+                <Step key={3} style={{ width: '100%' }}>
                     <StepIndicator w="2.5rem" h="2.5rem">
                         <StepStatus complete={<StepNumber />} incomplete={<StepNumber />} active={<StepNumber />} />
                     </StepIndicator>
 
-                    <Box>
+                    <Box width="100%">
                         <Heading size="xs">COMPLETE</Heading>
-                        <Text fontSize="xs" color="muted">
+                        <Text fontSize="xs" color="muted" mb="2">
                             Processing complete
                         </Text>
-                        <Box display="flex" flexWrap="wrap">
-                            {completeGroups.map((group) => (
-                                <Box key={group.groupId} m="1">
-                                    <Tag
-                                        onClick={() => openJobView(group.taskId)}
-                                        bgColor="success"
-                                        color="currBgColor"
-                                        size="lg"
-                                        cursor="pointer"
-                                        _hover={{ bgColor: 'green.700' }}
-                                    >
-                                        <Tooltip label="This ran successfully">
-                                            <TagLeftIcon fontSize="14">
-                                                <CheckCircle />
-                                            </TagLeftIcon>
-                                        </Tooltip>
-                                        <Heading fontSize="xs">{group.groupId || ''}</Heading>
-                                    </Tag>
-                                </Box>
-                            ))}
-                        </Box>
+
+                        <TableContainer maxHeight="160px" overflowY="auto">
+                            <Table variant="simple" size="sm">
+                                <Tbody>
+                                    {completeGroups.map((group, index) => (
+                                        <Tr
+                                            onClick={() => openJobView(group.taskId)}
+                                            key={group.groupId}
+                                            bgColor="success"
+                                            color="currBgColor"
+                                            _hover={{ bgColor: 'green.700', cursor: 'pointer' }}
+                                        >
+                                            <Td width="50px">{index + 1}</Td>
+                                            <Td>{group.groupId}</Td>
+                                        </Tr>
+                                    ))}
+                                </Tbody>
+                            </Table>
+                        </TableContainer>
                     </Box>
 
                     <StepSeparator style={{ left: `calc(2.5rem / 2 - 1px)`, top: `calc(2.5rem + 4px)` }} />

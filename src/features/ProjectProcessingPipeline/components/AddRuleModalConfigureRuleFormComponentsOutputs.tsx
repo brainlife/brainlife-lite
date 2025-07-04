@@ -24,7 +24,7 @@ function AddRuleModalConfigureRuleFormComponentsOutputs({
     setFieldValue: FormikHelpers<IRuleModalConfigureState>['setFieldValue'];
 }) {
     return (
-        <Box>
+        <Box height="100%" overflowY="auto" px="2">
             {outputs.length === 0 && <Text color="warning">This app has no outputs</Text>}
             {outputs.map(({ output, value }, index) => {
                 const datatype = output.datatype as IDataType;
