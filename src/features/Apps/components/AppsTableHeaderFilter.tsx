@@ -1,4 +1,4 @@
-import { IDatatypeDisplay } from '@/components/Datatype';
+import { IDatatypeDisplay } from '@/components/DatatypeChakra';
 import InputDebounced from '@/components/InputDebounced';
 import { IBrainlifeLiteApp } from '@/models/App.model';
 import { Box } from '@chakra-ui/react';

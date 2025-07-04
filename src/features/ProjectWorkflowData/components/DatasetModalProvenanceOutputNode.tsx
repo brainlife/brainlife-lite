@@ -1,4 +1,4 @@
-import Datatype from '@/components/Datatype';
+import DatatypeChakra from '@/components/DatatypeChakra';
 import { IProvOutputNode } from '@/hooks/useGetDatasetProvenance';
 import { IDataset } from '@/models/Dataset.model';
 import { Box, Heading } from '@chakra-ui/react';
@@ -47,7 +47,7 @@ function DatasetModalProvenanceOutputtNode({ data, id }: NodeProps<IProvenanceFl
         return (
             <Box width={NODE_WIDTH} height={NODE_HEIGHT} display="flex" alignItems="center" justifyContent="center">
                 <Box className="node-container">
-                    <Datatype
+                    <DatatypeChakra
                         size="xxxl"
                         name={datatypeName}
                         datatypeTags={datatypeTags}

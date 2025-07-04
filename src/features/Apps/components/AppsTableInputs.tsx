@@ -1,4 +1,4 @@
-import Datatype from '@/components/Datatype';
+import DatatypeChakra from '@/components/DatatypeChakra';
 import { IBrainlifeLiteApp, IDataType } from '@/models/App.model';
 import { Box, Heading } from '@chakra-ui/react';
 import { CellContext } from '@tanstack/react-table';
@@ -16,7 +16,7 @@ export function AppsTableInputsCell({ getValue }: CellContext<IBrainlifeLiteApp,
             {(inputs || []).map((input) => {
                 const datatype = input.datatype as IDataType;
                 return (
-                    <Datatype
+                    <DatatypeChakra
                         key={input.id}
                         datatypeTags={input.datatype_tags || []}
                         optional={input.optional}

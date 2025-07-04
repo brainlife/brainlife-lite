@@ -1,7 +1,7 @@
 import { IAutocompleteBaseOption } from '@/components/AutocompleteChakra/AutocompleteChakra.types';
 import AutocompleteCreatable from '@/components/AutocompleteChakra/AutocompleteCreatableChakra';
 import AvatarProfileProjectUserChakra from '@/components/AvatarProfile/AvatarProfileProjectUserChakra';
-import Datatype from '@/components/Datatype';
+import DatatypeChakra from '@/components/DatatypeChakra';
 import ExpandableTextChakra from '@/components/ExpandableTextChakra';
 import JSONEditor, { IJSON, IJSONObject } from '@/components/JSONEditor';
 import TaskDataArchiveStatus, { EDatasetStatus } from '@/components/TaskDataArchiveStatus';
@@ -216,7 +216,7 @@ function DatasetModal({ onClose, isOpen, datasetId }: { onClose: () => void; isO
                 <ModalHeader pr="12">
                     <Box display="flex" justifyContent="space-between">
                         <Box display="flex" alignItems="center" mb="1" flexWrap="wrap">
-                            <Datatype
+                            <DatatypeChakra
                                 size="lg"
                                 noOfLines={3}
                                 name={dataset?.datatype?.name || ''}

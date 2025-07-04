@@ -2,7 +2,7 @@ import { Badge, Box, Card, CardBody, CardFooter, CardHeader, Heading, Text } fro
 import prettyBytes from 'pretty-bytes';
 import { useMemo, useRef } from 'react';
 import AvatarProfileProjectUserChakra from '@/components/AvatarProfile/AvatarProfileProjectUserChakra';
-import Datatype from '@components/Datatype';
+import DatatypeChakra from '@/components/DatatypeChakra';
 import { IGAArchive, IPublication, IPublicationRelease } from '@models/Publication.model';
 
 function ProjectAnalysesModalNewNotebookListItem({
@@ -70,7 +70,7 @@ function ProjectAnalysesModalNewNotebookListItem({
                                     <Text fontSize="xs" width="70px" color="muted">
                                         {prettyBytes(size || 0)}
                                     </Text>
-                                    <Datatype
+                                    <DatatypeChakra
                                         key={_id}
                                         name={datatype?.name || ''}
                                         datatypeTags={datatype_tags || []}

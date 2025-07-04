@@ -1,6 +1,6 @@
 import { IDataset } from '@/models/Dataset.model';
 import { Box, Heading, IconButton, Link, Tooltip } from '@chakra-ui/react';
-import Datatype from '@components/Datatype';
+import DatatypeChakra from '@/components/DatatypeChakra';
 import { CellContext, HeaderContext } from '@tanstack/react-table';
 import { ArrowDownAZ, ArrowDownZA, ChevronsDownUp, ChevronsUpDown } from 'lucide-react';
 
@@ -18,7 +18,7 @@ export function DataTableDatypeCell({ column, row, getValue }: CellContext<IData
     } else {
         return (
             <Box>
-                <Datatype
+                <DatatypeChakra
                     noOfLines={3}
                     name={value}
                     supportsJupyterNotebook={hasGroupAnalysis}

@@ -1,4 +1,4 @@
-import Datatype from '@/components/Datatype';
+import DatatypeChakra from '@/components/DatatypeChakra';
 import TaskDataArchiveStatus, { EDatasetStatus } from '@/components/TaskDataArchiveStatus';
 import useGetDataTypeById from '@/hooks/useGetDataTypeById';
 import { ETaskStatus } from '@/models/Instance.model';
@@ -112,7 +112,7 @@ function FlowchartDatasetDisplay({
                     </Box>
                     <Box>
                         {showDatatype && (
-                            <Datatype
+                            <DatatypeChakra
                                 size="sm"
                                 name={data?.name || ''}
                                 supportsJupyterNotebook={data?.groupAnalysis || false}

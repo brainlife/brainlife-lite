@@ -1,4 +1,4 @@
-import Datatype from '@/components/Datatype';
+import DatatypeChakra from '@/components/DatatypeChakra';
 import DonutChart, { buildStatusSegements } from '@/components/DonutChart';
 import { ENodeType, INodeDatatypeData } from '@/components/Flowchart/Flowchart.types';
 import { getHeight, getWidth } from '@/components/Flowchart/Flowchart.utils';
@@ -59,7 +59,7 @@ function FlowchartDatatypeNode({ data, id }: NodeProps<INodeDatatypeData>) {
                 flexDirection="column"
                 alignItems="center"
             >
-                <Datatype
+                <DatatypeChakra
                     size="xl"
                     noOfLines={10}
                     validator={!!datatype?.validator || false}

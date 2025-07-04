@@ -1,4 +1,4 @@
-import Datatype from '@/components/Datatype';
+import DatatypeChakra from '@/components/DatatypeChakra';
 import { IProv, IProvDatasetNode, IProvOutputNode } from '@/hooks/useGetDatasetProvenance';
 import { Box, Heading, Text } from '@chakra-ui/react';
 import { Edge, Node, useStore } from 'reactflow';
@@ -71,7 +71,7 @@ function DatasetModalProvenanceDetailBoxEdge({ edge }: { edge: IProv['edges'][0]
             </Heading>
             {datatypes.length === 0 && <Text color="warning">No info</Text>}
             {datatypes.map((e) => (
-                <Datatype
+                <DatatypeChakra
                     noOfLines={10}
                     name={e.name}
                     datatypeTags={e.datatypeTags}

@@ -65,7 +65,7 @@ export interface IDatatypeDisplay {
     onDeleteTag?: (tag: string) => void;
 }
 
-function Datatype({
+function DatatypeChakra({
     supportsJupyterNotebook,
     name,
     datatypeTags,
@@ -287,4 +287,4 @@ function Datatype({
     );
 }
 
-export default Datatype;
+export default DatatypeChakra;

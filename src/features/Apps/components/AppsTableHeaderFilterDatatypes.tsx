@@ -1,6 +1,6 @@
 import { IAutocompleteBaseOption } from '@/components/AutocompleteChakra/AutocompleteChakra.types';
 import AutocompleteMulti from '@/components/AutocompleteChakra/AutocompleteMultiChakra';
-import { IDatatypeDisplay } from '@/components/Datatype';
+import { IDatatypeDisplay } from '@/components/DatatypeChakra';
 import useGetApps from '@/hooks/useGetApps';
 import { IDataType } from '@/models/App.model';
 import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';

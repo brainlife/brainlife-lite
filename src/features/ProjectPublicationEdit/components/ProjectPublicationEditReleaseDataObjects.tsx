@@ -1,7 +1,7 @@
 import { AddIcon } from '@chakra-ui/icons';
 import { Box, Button, Heading, Text } from '@chakra-ui/react';
 import { IPublicationRelease } from '@models/Publication.model';
-import Datatype from '@components/Datatype';
+import DatatypeChakra from '@/components/DatatypeChakra';
 
 function ProjectPublicationEditReleaseDataObjects({
     dataObjects,
@@ -26,7 +26,7 @@ function ProjectPublicationEditReleaseDataObjects({
                     </Text>
                 )}
                 {(dataObjects || []).map((dataObject) => (
-                    <Datatype
+                    <DatatypeChakra
                         key={dataObject._id}
                         supportsJupyterNotebook={dataObject?.datatype?.groupAnalysis || false}
                         name={dataObject?.datatype?.name || ''}

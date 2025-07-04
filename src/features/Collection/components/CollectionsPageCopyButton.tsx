@@ -1,4 +1,4 @@
-import Datatype from '@/components/Datatype';
+import DatatypeChakra from '@/components/DatatypeChakra';
 import UserProjectsSelector from '@/components/UserProjectsSelector';
 import useCopyCollectionToProject from '@/hooks/useCopyCollectionToProject';
 import useGetDataladCollectionByCollectionId from '@/hooks/useGetDataladCollectionByCollectionId';
@@ -144,7 +144,7 @@ function CollectionsPageCopyButton() {
                                                     display="block"
                                                     size="lg"
                                                 ></Checkbox>
-                                                <Datatype
+                                                <DatatypeChakra
                                                     name={datatype?.name || ''}
                                                     supportsJupyterNotebook={!!datatype?.groupAnalysis}
                                                     validator={!!datatype?.validator}

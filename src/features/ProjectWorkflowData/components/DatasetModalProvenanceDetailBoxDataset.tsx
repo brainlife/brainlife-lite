@@ -1,4 +1,4 @@
-import Datatype from '@/components/Datatype';
+import DatatypeChakra from '@/components/DatatypeChakra';
 import useGetDatasetById from '@/hooks/useGetDatasetById';
 import { IProvDatasetNode } from '@/hooks/useGetDatasetProvenance';
 import useGetDataTypeById from '@/hooks/useGetDataTypeById';
@@ -45,7 +45,7 @@ function DatasetModalProvenanceDetailBox({ node }: { node: IProvDatasetNode }) {
                 <Text size="small">{prettyBytes(dataset?.size || 0)}</Text>
             </Box>
             <Box>
-                <Datatype
+                <DatatypeChakra
                     size="md"
                     noOfLines={5}
                     supportsJupyterNotebook={datatype?.groupAnalysis || false}

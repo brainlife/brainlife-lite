@@ -1,4 +1,4 @@
-import Datatype from '@/components/Datatype';
+import DatatypeChakra from '@/components/DatatypeChakra';
 import { INodeDatatypeData } from '@/components/Flowchart/Flowchart.types';
 import {
     useGetStoreCompatibleDatasets,
@@ -52,7 +52,7 @@ function FlowchartSideMenuPipelineDatatype({
                 bgColor="gray.600"
             >
                 <Box width="100%" mb="4">
-                    <Datatype
+                    <DatatypeChakra
                         size="lg"
                         name={datatype?.name || ''}
                         datatypeTags={selectedNode.data.datatypeTags || []}

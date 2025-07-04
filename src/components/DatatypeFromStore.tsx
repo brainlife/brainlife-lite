@@ -1,4 +1,4 @@
-import Datatype, { IDatatypeDisplay } from './Datatype';
+import DatatypeChakra, { IDatatypeDisplay } from './DatatypeChakra';
 import { useGetStoreDatatype } from './Flowchart/store/Flowchart.store.getters';
 
 function DatatypeFromStore({ datatypeId, datatypeTags, size }: Partial<IDatatypeDisplay> & { datatypeId: string }) {
@@ -7,7 +7,7 @@ function DatatypeFromStore({ datatypeId, datatypeTags, size }: Partial<IDatatype
     if (!storeDatatype) return <></>;
 
     return (
-        <Datatype
+        <DatatypeChakra
             datatypeTags={datatypeTags || []}
             name={storeDatatype.name || ''}
             supportsJupyterNotebook={storeDatatype.groupAnalysis || false}

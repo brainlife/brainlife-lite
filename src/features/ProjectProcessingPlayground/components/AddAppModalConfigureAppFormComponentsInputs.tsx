@@ -1,4 +1,4 @@
-import Datatype from '@/components/Datatype';
+import DatatypeChakra from '@/components/DatatypeChakra';
 import { IDataType } from '@/models/App.model';
 import { Box, Button, Heading, Text } from '@chakra-ui/react';
 import { IAddAppModalConfigureInput } from './AddAppModal.types';
@@ -38,7 +38,7 @@ function AddAppModalConfigureAppFormComponentsInputs({
                         <Heading size="xs" mr="2" color="primary.400">
                             {configureInput?.input?.id}
                         </Heading>
-                        <Datatype
+                        <DatatypeChakra
                             name={datatype?.name || ''}
                             noOfLines={2}
                             datatypeTags={configureInput?.input?.datatype_tags || []}

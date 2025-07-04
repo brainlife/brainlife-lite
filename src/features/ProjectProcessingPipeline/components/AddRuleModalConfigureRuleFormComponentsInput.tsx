@@ -1,4 +1,4 @@
-import Datatype from '@/components/Datatype';
+import DatatypeChakra from '@/components/DatatypeChakra';
 import DeletableDatasetTag from '@/components/DeletableDatasetTag';
 import FilteredSubjectSessionByInputDisplayTable from '@/components/FilteredSubjectSessionByInputDisplayTable';
 import { IApp, IDataType } from '@/models/App.model';
@@ -62,7 +62,7 @@ function AddRuleModalConfigureRuleFormComponentsInput({
         <Card my="4" variant="outline">
             <CardHeader pb="0">
                 <Box display="flex" alignItems="center" flexWrap="wrap">
-                    <Datatype
+                    <DatatypeChakra
                         size="lg"
                         skipped={input.optional && !value.includeInput}
                         datatypeTags={input.datatype_tags || []}

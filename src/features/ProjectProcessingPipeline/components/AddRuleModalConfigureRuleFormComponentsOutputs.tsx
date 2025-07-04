@@ -1,4 +1,4 @@
-import Datatype from '@/components/Datatype';
+import DatatypeChakra from '@/components/DatatypeChakra';
 import { IApp, IDataType } from '@/models/App.model';
 import {
     Box,
@@ -33,7 +33,7 @@ function AddRuleModalConfigureRuleFormComponentsOutputs({
                     <Card key={output.id} my="4">
                         <CardHeader pb="0">
                             <Box display="flex" alignItems="center">
-                                <Datatype
+                                <DatatypeChakra
                                     size="lg"
                                     skipped={!value.includeOutput}
                                     name={datatype.name || ''}

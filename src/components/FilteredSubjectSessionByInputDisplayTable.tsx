@@ -19,7 +19,7 @@ import {
 } from '@chakra-ui/react';
 import { AlertTriangle, CheckCircle, CircleSlash } from 'lucide-react';
 import { useMemo } from 'react';
-import Datatype from './Datatype';
+import DatatypeChakra from './DatatypeChakra';
 import { stringMatchesRegex } from './FilteredSubjectSessionGlobalDisplayTable';
 import React from 'react';
 import { useGetStoreDatatype } from './Flowchart/store/Flowchart.store.getters';
@@ -284,7 +284,7 @@ function FilteredSubjectSessionByInputDisplayTable({
                                                 </Td>
                                             )}
                                             <Td bgColor={included ? '' : 'white'}>
-                                                <Datatype
+                                                <DatatypeChakra
                                                     skipped={!included}
                                                     noOfLines={3}
                                                     size="xs"

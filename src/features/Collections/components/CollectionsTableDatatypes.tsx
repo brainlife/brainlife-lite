@@ -1,4 +1,4 @@
-import Datatype from '@/components/Datatype';
+import DatatypeChakra from '@/components/DatatypeChakra';
 import { IDataType } from '@/models/App.model';
 import { ICollection } from '@/models/Collection.model';
 import { Box, Heading, Text } from '@chakra-ui/react';
@@ -25,7 +25,7 @@ export function CollectionsTableDatatypesCell({
                         <Text color="muted" mr="2">
                             {value}
                         </Text>
-                        <Datatype
+                        <DatatypeChakra
                             name={datatype.name || ''}
                             datatypeTags={[]}
                             supportsJupyterNotebook={datatype.groupAnalysis || false}

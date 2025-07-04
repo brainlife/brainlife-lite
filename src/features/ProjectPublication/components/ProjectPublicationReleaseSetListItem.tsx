@@ -1,6 +1,6 @@
 import { Box, Text } from '@chakra-ui/react';
 import { IPublicationReleaseSet } from '@models/Publication.model';
-import Datatype from '@components/Datatype';
+import DatatypeChakra from '@/components/DatatypeChakra';
 import prettyBytes from 'pretty-bytes';
 import { useMemo } from 'react';
 
@@ -12,7 +12,7 @@ function ProjectPublicationReleaseSetListItem({ _id, datatype, datatype_tags, si
 
     return (
         <Box whiteSpace="break-spaces" key={_id} display="flex" alignItems="center">
-            <Datatype
+            <DatatypeChakra
                 supportsJupyterNotebook={datatype?.groupAnalysis || false}
                 name={datatype?.name || ''}
                 datatypeTags={datatype_tags || []}
