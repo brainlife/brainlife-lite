@@ -2,7 +2,7 @@ import ExpandableText from '@/components/ExpandableText';
 import '@features/ProjectOverview/ProjectOverview.styles.css';
 import useGetProjectById from '@hooks/useGetProjectById';
 import { Box, Chip, Link, Typography } from '@mui/material';
-import { forwardRef, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 
 const ProjectOverviewAccordionItemRelatedArticles = function ProjectOverviewAccordionItemRelatedArticles(props) {

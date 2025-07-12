@@ -143,7 +143,7 @@ function EditProjectPermissionsUsersTableRole({
             {(data?.[role] || []).map((userId) => {
                 const userProfile = allUsers?.profiles.find((profile) => profile.sub?.toString() === userId);
                 if (!userId || !userProfile) return null;
-                return <EditProjectPermissionsUsersTableRow role={role} userProfile={userProfile} />;
+                return <EditProjectPermissionsUsersTableRow key={userId} role={role} userProfile={userProfile} />;
             })}
         </>
     );

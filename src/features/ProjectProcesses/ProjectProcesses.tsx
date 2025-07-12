@@ -1,59 +1,34 @@
-import {
-    Box,
-    Button,
-    Checkbox,
-    Chip,
-    CircularProgress,
-    IconButton,
-    Paper,
-    Table,
-    TableBody,
-    TableCell,
-    TableContainer,
-    TableHead,
-    TableRow,
-    Typography,
-} from '@mui/material';
-import { AlertCircle, CheckCircle, ChevronLeft, ChevronUp, FilterIcon, XCircle } from 'lucide-react';
-import { useState } from 'react';
+import useGetProjectById from '@/hooks/useGetProjectById';
+import { Alert, Box, Button, Chip, Typography } from '@mui/material';
+import { ChevronLeft, FilterIcon } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import ProcessesTable from './components/ProcessesTable';
 import SidePanel from './components/SidePanel';
-
-const dummyData: {
-    id: string;
-    subject: string;
-    automation: string;
-    resource: string;
-    status: string;
-    session: string;
-    startDate: string;
-    lastUpdated: string;
-}[] = [];
-for (let i = 0; i < 100; i++) {
-    const randNum = Math.random();
-    dummyData.push({
-        id: `100${Math.floor(i / 2)}${i % 2 === 0 ? '1' : '2'}`,
-        subject: `100${Math.floor(i / 2)}`,
-        automation: 'Multi Atlas Transfer Tool',
-        resource: 'Quartz 2 @ IU',
-        status: randNum <= 0.5 ? (randNum <= 0.35 ? 'failed' : 'running') : randNum >= 0.65 ? 'success' : 'collision',
-        session: i % 2 === 0 ? '1' : '2',
-        startDate: '01-07-2025',
-        lastUpdated: '07-02-2025',
-    });
-}
-
-console.log({ dummyData });
+import useProcessesTableState from './hooks/useProcessesTableState';
+import useSidePanelSize from './hooks/useSidePanelState';
 
 function ProjectProcesses() {
     const { projectId } = useParams<{ projectId: string }>();
+    const { data } = useGetProjectById(projectId);
     const navigate = useNavigate();
+    const pageRef = useRef<HTMLDivElement>(null);
+    const sidePanelPxTop = pageRef.current ? pageRef.current.offsetTop : 0;
 
+    const table = useProcessesTableState(data?.group_id);
     const [selectedRow, setSelectedRow] = useState<null | string>(null);
 
+    const sidePanelRef = useRef<HTMLDivElement>(null);
+    const panelSizeProps = useSidePanelSize(sidePanelRef);
+
+    const task = useMemo(() => {
+        if (!selectedRow) return undefined;
+        return table.getRow(selectedRow)?.original;
+    }, [table, selectedRow]);
+
     return (
-        <Box sx={{ display: 'flex', height: '88vh', overflow: 'hidden' }}>
-            <Box sx={{ marginRight: '12px', height: '100%', overflow: 'hidden', flexGrow: 1 }}>
+        <Box sx={{ height: '100%', display: 'flex', overflow: 'hidden' }} ref={pageRef}>
+            <Box sx={{ height: '100%', overflow: 'hidden', flexGrow: 1 }}>
                 {/* <Alert variant="standard" severity="error" slotProps={{ message: { style: { width: '100%' } } }}>
                     <Box style={{ display: 'flex', justifyContent: 'space-between' }}>
                         <Typography variant="body2" sx={{ paddingRight: '1rem' }}>
@@ -84,7 +59,14 @@ function ProjectProcesses() {
                         </Box>
                     </Box>
                 </Alert> */}
-                <Box style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Box
+                    style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        marginRight: '10px',
+                    }}
+                >
                     <Button
                         sx={{ my: 1 }}
                         onClick={() => navigate('/projects/' + projectId + '/processing')}
@@ -115,140 +97,16 @@ function ProjectProcesses() {
                     />
                 </Box>
 
-                <TableContainer
-                    sx={{ overflow: 'auto', height: 'calc(100% - 78px)', scrollbarColor: 'grey white' }}
-                    component={Paper}
-                >
-                    <Table size="small" stickyHeader>
-                        <TableHead>
-                            <TableRow>
-                                <TableCell sx={{ padding: 0 }}></TableCell>
-                                <TableCell sx={{ padding: 0 }}>
-                                    <Checkbox sx={{ padding: '4px 8px', color: 'primary.main' }} size="small" />
-                                </TableCell>
-                                <TableCell sx={{ padding: 0 }}>
-                                    <Box style={{ display: 'flex', whiteSpace: 'nowrap', alignItems: 'center' }}>
-                                        Job
-                                        <IconButton>
-                                            <ChevronUp size={14} />
-                                        </IconButton>
-                                        <IconButton>
-                                            <FilterIcon size={14} />
-                                        </IconButton>
-                                    </Box>
-                                </TableCell>
-                                <TableCell sx={{ padding: 0 }}>
-                                    <Box style={{ display: 'flex', whiteSpace: 'nowrap', alignItems: 'center' }}>
-                                        Automation
-                                        <IconButton>
-                                            <ChevronUp size={14} />
-                                        </IconButton>
-                                        <IconButton>
-                                            <FilterIcon size={14} />
-                                        </IconButton>
-                                    </Box>
-                                </TableCell>
-                                <TableCell sx={{ padding: 0 }}>
-                                    <Box style={{ display: 'flex', whiteSpace: 'nowrap', alignItems: 'center' }}>
-                                        Resource
-                                        <IconButton>
-                                            <ChevronUp size={14} />
-                                        </IconButton>
-                                        <IconButton>
-                                            <FilterIcon size={14} />
-                                        </IconButton>
-                                    </Box>
-                                </TableCell>
-                                <TableCell sx={{ padding: 0 }}>
-                                    <Box style={{ display: 'flex', whiteSpace: 'nowrap', alignItems: 'center' }}>
-                                        Start Date
-                                        <IconButton>
-                                            <ChevronUp size={14} />
-                                        </IconButton>
-                                        <IconButton>
-                                            <FilterIcon size={14} />
-                                        </IconButton>
-                                    </Box>
-                                </TableCell>
-                                <TableCell sx={{ padding: 0 }}>
-                                    <Box style={{ display: 'flex', whiteSpace: 'nowrap', alignItems: 'center' }}>
-                                        Last Updated
-                                        <IconButton>
-                                            <ChevronUp size={14} />
-                                        </IconButton>
-                                        <IconButton>
-                                            <FilterIcon size={14} />
-                                        </IconButton>
-                                    </Box>
-                                </TableCell>
-                            </TableRow>
-                        </TableHead>
-                        <TableBody>
-                            {dummyData.map((data) => (
-                                <TableRow
-                                    key={data.id}
-                                    onClick={() => {
-                                        if (selectedRow === data.id) {
-                                            setSelectedRow(null);
-                                        } else {
-                                            setSelectedRow(data.id);
-                                        }
-                                    }}
-                                    sx={{
-                                        color: selectedRow === data.id ? 'white' : 'primary.main',
-                                        bgcolor:
-                                            selectedRow === data.id
-                                                ? 'secondary.dark'
-                                                : data.status === 'success'
-                                                  ? '#edf7ed'
-                                                  : data.status === 'running'
-                                                    ? '#e5f6fd'
-                                                    : data.status === 'failed'
-                                                      ? '#fdeded'
-                                                      : data.status === 'collision'
-                                                        ? '#faf8ec'
-                                                        : 'primary',
-                                        ':hover': {
-                                            bgcolor: selectedRow === data.id ? 'secondary.dark' : 'lightgray',
-                                            cursor: 'pointer',
-                                        },
-                                    }}
-                                >
-                                    <TableCell sx={{ padding: '4px 8px' }}>
-                                        {data.status === 'success' ? (
-                                            <CheckCircle color="green" size={16} />
-                                        ) : data.status === 'running' ? (
-                                            <CircularProgress color="primary" size={16} />
-                                        ) : data.status === 'failed' ? (
-                                            <XCircle color="red" size={16} />
-                                        ) : data.status === 'collision' ? (
-                                            <AlertCircle size={16} />
-                                        ) : // <AlertCircle color="orange" size={16} />
-                                        null}
-                                    </TableCell>
-                                    <TableCell sx={{ padding: 0, color: 'inherit' }}>
-                                        <Checkbox sx={{ padding: '4px 8px', color: 'primary.main' }} size="small" />
-                                    </TableCell>
-                                    <TableCell sx={{ padding: 0, color: 'inherit' }}>
-                                        {data.subject} / {data.session}
-                                    </TableCell>
-                                    <TableCell sx={{ padding: 0, color: 'inherit' }}>
-                                        <Typography className="line-clamp-1">{data.automation}</Typography>
-                                    </TableCell>
-                                    <TableCell sx={{ padding: 0, color: 'inherit' }}>{data.resource}</TableCell>
-                                    <TableCell sx={{ padding: 0, color: 'inherit' }}>
-                                        {new Date(data.startDate).toDateString()}
-                                    </TableCell>
-                                    <TableCell sx={{ padding: 0, color: 'inherit' }}>
-                                        {new Date(data.lastUpdated).toDateString()}
-                                    </TableCell>
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
-                </TableContainer>
+                <ProcessesTable table={table} onSelectRow={setSelectedRow} selectedRow={selectedRow} />
             </Box>
-            <SidePanel selectedRow={selectedRow} />
+            <Box sx={{ height: `calc(100vh - ${sidePanelPxTop}px)` }}>
+                <SidePanel
+                    selectedTask={task}
+                    ref={sidePanelRef}
+                    onCloseSidePanel={() => setSelectedRow(null)}
+                    {...panelSizeProps}
+                />
+            </Box>
         </Box>
     );
 }

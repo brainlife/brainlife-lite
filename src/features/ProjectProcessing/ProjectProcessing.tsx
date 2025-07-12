@@ -26,7 +26,7 @@ import ProjectProcessingPipeline from '../ProjectProcessingPipeline/ProjectProce
 function ProjectProcessing() {
     const { projectId } = useParams<{ projectId: string }>();
     const { data, isLoading } = useGetProjectById(projectId);
-    const { data: rules, isLoading: getRulesIsLoading, isError: getRulesIsError } = useGetRulesForProject(projectId);
+    const { data: rules, isLoading: getRulesIsLoading } = useGetRulesForProject(projectId);
     const { enqueueSnackbar } = useSnackbar();
     const { mutate, isPending } = useCreatePlayground(projectId);
     const navigate = useNavigate();

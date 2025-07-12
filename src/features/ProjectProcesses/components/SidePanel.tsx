@@ -1,62 +1,64 @@
-import { Box, Icon, Stepper, Typography } from '@mui/material';
+import { IFlowchartTask } from '@/components/Flowchart/Flowchart.types';
+import { Box, Icon } from '@mui/material';
 import { GripVertical } from 'lucide-react';
-import { useState } from 'react';
-import TaskStep from './TaskStep';
+import { forwardRef, useEffect } from 'react';
+import SidePanelContents from './SidePanelContents';
 
-function SidePanel({ selectedRow }: { selectedRow: string | null }) {
-    const [expanded, setExpanded] = useState([false, false, true]);
+const Ref = forwardRef(function SidePanel(
+    {
+        selectedTask,
+        width,
+        expanded,
+        onToggleExpand,
+        onStartResizing,
+        onCloseSidePanel,
+    }: {
+        selectedTask: IFlowchartTask | undefined;
+        width: number;
+        expanded: boolean;
+        onToggleExpand: () => void;
+        onStartResizing: (mouseDownEvent: React.MouseEvent<HTMLDivElement>) => void;
+        onCloseSidePanel: () => void;
+    },
+    ref
+) {
+    useEffect(() => {
+        if (expanded && !selectedTask) {
+            onToggleExpand();
+        } else if (!expanded && selectedTask) {
+            onToggleExpand();
+        }
+    }, [expanded, onToggleExpand, selectedTask]);
 
     return (
         <Box
+            ref={ref}
+            style={{ transition: '300ms ease-in-out' }}
             sx={{
-                width: selectedRow ? '40vw' : '0px',
-                transition: '300ms ease-in-out',
+                height: '100%',
+                width: width,
                 display: 'flex',
                 overflow: 'hidden',
             }}
         >
             <Box
                 sx={{
-                    ':hover': { cursor: 'pointer' },
+                    ':hover': { cursor: 'col-resize' },
                     height: '100%',
                     width: '12px',
-                    bgcolor: 'lightgray',
+                    bgcolor: '#f1f1f1',
                     display: 'flex',
                     alignItems: 'center',
                 }}
+                onMouseDown={onStartResizing}
             >
                 <Icon sx={{ position: 'relative', left: '-6px' }}>
                     <GripVertical color="grey" />
                 </Icon>
             </Box>
-            <Box sx={{ pt: 2, pl: 2, pr: 2, pb: 4, width: '100%', overflowY: 'auto' }}>
-                <Typography variant="h6">1001 / 1</Typography>
-                <Stepper orientation="vertical" activeStep={2} nonLinear>
-                    <TaskStep
-                        taskName="FSL Anat (T1)"
-                        defaultExpanded={false}
-                        status="success"
-                        branchName="brainlife/app-fsl-anat"
-                        version="v1.1"
-                    />
-                    <TaskStep
-                        taskName="FreeSurfer 7.3.2"
-                        defaultExpanded={false}
-                        status="success"
-                        branchName="brainlife/app-freesurfer"
-                        version="7.3.2"
-                    />
-                    <TaskStep
-                        taskName="Multi-Atlas Transfer Tool"
-                        defaultExpanded={true}
-                        status="in-progress"
-                        branchName="bacaron/multiatlastt"
-                        version="0.0.10"
-                    />
-                </Stepper>
-            </Box>
+            <SidePanelContents selectedTask={selectedTask} onCloseSidePanel={onCloseSidePanel} />
         </Box>
     );
-}
+});
 
-export default SidePanel;
+export default Ref;

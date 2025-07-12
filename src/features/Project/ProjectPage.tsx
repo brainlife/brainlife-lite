@@ -56,6 +56,25 @@ function ProjectPage() {
         }
     };
 
+    const selectedProcessingTab = useMemo(() => {
+        if (matchPath('/projects/:projectId/processing', pathname)) return 0;
+        if (matchPath('/projects/:projectId/processing/processes', pathname)) return 1;
+        return 0;
+    }, [pathname]);
+
+    const handleSelectProcessingTab = (_event: SyntheticEvent, value: number) => {
+        switch (value) {
+            case 0:
+                navigate('processing');
+                return;
+            case 1:
+                navigate('processing/processes');
+                return;
+            default:
+                throw new Error('No tab found');
+        }
+    };
+
     if (projectIsLoading || projectPrivilegesIsLoading || participantsIsLoading) {
         return (
             <Box margin={MarginAsList} style={{ paddingTop: '0.5rem' }}>
@@ -94,57 +113,84 @@ function ProjectPage() {
                         {data?.name}
                     </Typography>
                 </Box>
-                <Tabs
-                    value={selectedTab}
-                    sx={{ borderBottom: '1px solid #ccc', minHeight: '20px' }}
-                    onChange={handleSelectTab}
-                >
-                    <Tab
-                        sx={{
-                            fontSize: '0.8rem',
-                            color: 'primary.main',
-                            padding: '6px 8px',
-                            minHeight: '0px',
-                        }}
-                        label="1. Overview"
-                    />
-                    <Tab
-                        sx={{
-                            fontSize: '0.8rem',
-                            color: 'primary.main',
-                            padding: '6px 8px',
-                            minHeight: '0px',
-                        }}
-                        label="2. Data"
-                    />
-                    <Tab
-                        sx={{
-                            fontSize: '0.8rem',
-                            color: 'primary.main',
-                            padding: '6px 8px',
-                            minHeight: '0px',
-                        }}
-                        label="3. Processing"
-                    />
-                    <Tab
-                        sx={{
-                            fontSize: '0.8rem',
-                            color: 'primary.main',
-                            padding: '6px 8px',
-                            minHeight: '0px',
-                        }}
-                        label="4. Analysis"
-                    />
-                    <Tab
-                        sx={{
-                            fontSize: '0.8rem',
-                            color: 'primary.main',
-                            padding: '6px 8px',
-                            minHeight: '0px',
-                        }}
-                        label="5. Publications"
-                    />
-                </Tabs>
+                <Box sx={{ borderBottom: '1px solid #ccc', display: 'flex' }}>
+                    <Tabs value={selectedTab} sx={{ minHeight: '20px' }} onChange={handleSelectTab}>
+                        <Tab
+                            sx={{
+                                fontSize: '0.8rem',
+                                color: 'primary.main',
+                                padding: '6px 8px',
+                                minHeight: '0px',
+                            }}
+                            label="1. Overview"
+                        />
+                        <Tab
+                            sx={{
+                                fontSize: '0.8rem',
+                                color: 'primary.main',
+                                padding: '6px 8px',
+                                minHeight: '0px',
+                            }}
+                            label="2. Data"
+                        />
+                        <Tab
+                            sx={{
+                                fontSize: '0.8rem',
+                                color: 'primary.main',
+                                padding: '6px 8px',
+                                minHeight: '0px',
+                            }}
+                            label="3. Processing"
+                        />
+                        <Tab
+                            sx={{
+                                fontSize: '0.8rem',
+                                color: 'primary.main',
+                                padding: '6px 8px',
+                                minHeight: '0px',
+                            }}
+                            label="4. Analysis"
+                        />
+                        <Tab
+                            sx={{
+                                fontSize: '0.8rem',
+                                color: 'primary.main',
+                                padding: '6px 8px',
+                                minHeight: '0px',
+                            }}
+                            label="5. Publications"
+                        />
+                    </Tabs>
+                    {/* If processing, show this tab */}
+                    {selectedTab === 2 && (
+                        <Box style={{ marginLeft: 'auto' }}>
+                            <Tabs
+                                sx={{ minHeight: '20px' }}
+                                onChange={handleSelectProcessingTab}
+                                value={selectedProcessingTab}
+                            >
+                                <Tab
+                                    sx={{
+                                        fontSize: '0.8rem',
+                                        color: 'primary.main',
+                                        padding: '6px 8px',
+                                        minHeight: '0px',
+                                    }}
+                                    label="Overview"
+                                />
+                                <Tab
+                                    sx={{
+                                        fontSize: '0.8rem',
+                                        color: 'primary.main',
+                                        padding: '6px 8px',
+                                        minHeight: '0px',
+                                    }}
+                                    label="Processes"
+                                />
+                            </Tabs>
+                        </Box>
+                    )}
+                </Box>
             </Box>
             <Outlet />
         </Box>

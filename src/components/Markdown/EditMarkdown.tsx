@@ -24,13 +24,11 @@ function EditMarkdown({
 
     return (
         <Box>
-            <Tabs
-                sx={{ borderBottom: '1px solid lightgray', marginBottom: '-2px' }}
-                value={tabIndex}
-                onChange={(_, value) => setTabIndex(value)}
-            >
-                <Tab label="Edit" />
-                <Tab label="Preview" />
+            <Box sx={{ display: 'flex', borderBottom: '1px solid lightgray', marginBottom: '-2px' }}>
+                <Tabs value={tabIndex} onChange={(_, value) => setTabIndex(value)}>
+                    <Tab label="Edit" />
+                    <Tab label="Preview" />
+                </Tabs>
                 <Box style={{ display: 'flex', marginLeft: 'auto' }}>
                     <LoadingButton disabled={disabled} onClick={onSave} isLoading={isLoading} color="info">
                         Save
@@ -40,7 +38,7 @@ function EditMarkdown({
                     </Button>
                     {actions}
                 </Box>
-            </Tabs>
+            </Box>
 
             {tabIndex === 0 && (
                 <OutlinedInput
@@ -56,7 +54,7 @@ function EditMarkdown({
                     onChange={(e) => onChange(e.target.value)}
                     value={value}
                     fullWidth
-                    multiline
+                    multiline={true}
                     minRows={4}
                     // endAdornment={
                     //     <>

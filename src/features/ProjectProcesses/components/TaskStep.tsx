@@ -1,40 +1,41 @@
 import {
-    StepLabel,
-    Typography,
-    Chip,
-    StepContent,
-    LinearProgress,
-    AccordionSummary,
+    Accordion,
     AccordionDetails,
-    TableBody,
-    TableRow,
-    TableCell,
+    AccordionSummary,
+    Alert,
+    Box,
+    Button,
+    Chip,
+    CircularProgress,
     FormControlLabel,
     IconButton,
-    CircularProgress,
-    Box,
-    TableContainer,
-    Table,
+    LinearProgress,
     Step,
-    Accordion,
-    Button,
+    StepContent,
+    StepLabel,
+    StepProps,
     Switch,
     Tab,
+    Table,
+    TableBody,
+    TableCell,
+    TableContainer,
+    TableRow,
     Tabs,
     Tooltip,
-    StepProps,
-    Alert,
+    Typography,
 } from '@mui/material';
 import {
-    ChevronUp,
-    ChevronDown,
-    RotateCw,
-    TrashIcon,
-    PlusIcon,
-    Database,
-    Shield,
     CheckCircle2,
+    ChevronDown,
+    ChevronLeft,
+    ChevronUp,
+    Database,
     MinusCircle,
+    PlusIcon,
+    RotateCw,
+    Shield,
+    TrashIcon,
     XCircle,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -70,16 +71,28 @@ function TaskStep({
                     },
                 }}
             >
-                <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <Box>
-                        <Typography variant="body1" color={status === 'success' ? 'success.main' : 'info.dark'}>
-                            {taskName}
-                        </Typography>
-                        <Chip label={branchName} size="small" sx={{ fontSize: '12px' }} />
-                        <Chip label={version} size="small" sx={{ ml: 1, fontSize: '12px' }} />
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '90%' }}>
+                        <Box style={{ width: '40px' }}>
+                            <IconButton size="small">
+                                <ChevronLeft size={18} />
+                            </IconButton>
+                        </Box>
+                        <Box sx={{ flexGrow: 1 }}>
+                            <Typography variant="body1" color={status === 'success' ? 'success.main' : 'info.dark'}>
+                                {taskName} (2/3)
+                            </Typography>
+                            <Chip label={branchName} size="small" sx={{ fontSize: '12px' }} />
+                            <Chip label={version} size="small" sx={{ ml: 1, fontSize: '12px' }} />
+                        </Box>
+                        <Box style={{ width: '40px' }}>
+                            {/* <IconButton size="small">
+                                <ChevronRight size={18} />
+                            </IconButton> */}
+                        </Box>
                     </Box>
                     <Box>
-                        <IconButton onClick={() => setExpanded(!expanded)}>
+                        <IconButton size="small" onClick={() => setExpanded(!expanded)}>
                             {expanded ? <ChevronUp /> : <ChevronDown />}
                         </IconButton>
                     </Box>

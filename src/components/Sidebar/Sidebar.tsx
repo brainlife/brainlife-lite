@@ -64,6 +64,7 @@ function Sidebar() {
             <Box
                 style={{
                     flexGrow: 1,
+                    marginBottom: '0.5rem',
                     display: 'flex',
                     justifyContent: 'center',
                     alignItems: 'flex-end',

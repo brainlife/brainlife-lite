@@ -50,31 +50,40 @@ export const getInstancesAndTasksFromGroupIdHelper = async (groupId: number, fil
             }
         });
 
-        const instanceTasks: IInstanceAndTasks[] = [];
-        for (const instance of filteredInstances) {
-            const tasksRes = await axiosInstance.get<{ tasks: ITask[] }>(
-                `${import.meta.env.VITE_AMARETTI_API_URL}task`,
-                {
-                    params: {
-                        find: JSON.stringify({ instance_id: instance._id }),
-                        sort: 'create_date',
-                        limit: 1000,
-                    },
-                }
-            );
-            instanceTasks.push({
-                instance,
-                tasks: tasksRes.data.tasks.map((t) => {
-                    return {
-                        ...t,
-                        appRuleIdentifier: createAppRuleIdentifier(t.config?._app as string, t.config),
-                        config: modifyIncomingFreesurferConfig(t.config?._app as string, t.config),
-                    };
+        const tasksRes = await axiosInstance.get<{ tasks: ITask[] }>(`${import.meta.env.VITE_AMARETTI_API_URL}task`, {
+            params: {
+                find: JSON.stringify({
+                    instance_id: { $in: filteredInstances.map((i) => i._id) },
                 }),
-            });
-        }
+                sort: 'create_date',
+                limit: 1000,
+            },
+        });
 
-        return instanceTasks;
+        const instancesTasks = new Map<string, IInstanceAndTasks>();
+        tasksRes.data.tasks.forEach((task) => {
+            const instanceId = task.instance_id;
+            if (!instanceId) return;
+            const instanceTask = instancesTasks.get(instanceId);
+            if (instanceTask) {
+                instanceTask.tasks.push({
+                    ...task,
+                    appRuleIdentifier: createAppRuleIdentifier(task.config?._app as string, task.config),
+                });
+            } else {
+                instancesTasks.set(instanceId, {
+                    instance: filteredInstances.find((i) => i._id === instanceId)!,
+                    tasks: [
+                        {
+                            ...task,
+                            appRuleIdentifier: createAppRuleIdentifier(task.config?._app as string, task.config),
+                        },
+                    ],
+                });
+            }
+        });
+
+        return Array.from(instancesTasks).map(([_instanceId, instanceTasks]) => instanceTasks);
     } catch (e) {
         console.error(e);
         return Promise.resolve([]);
