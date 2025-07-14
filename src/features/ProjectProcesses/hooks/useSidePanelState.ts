@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 
-const MAX_SIZE = window.innerWidth / 2;
-const MIN_SIZE = 400;
+const MAX_SIZE = window.innerWidth * (5 / 8);
+const DEFAULT_SIZE = window.innerWidth / 3;
+const MIN_SIZE = window.innerWidth / 4;
 
 function useSidePanelSize(elementRef: React.RefObject<HTMLDivElement>) {
     const [width, setWidth] = useState(0);
@@ -15,17 +16,21 @@ function useSidePanelSize(elementRef: React.RefObject<HTMLDivElement>) {
         }
     }, [elementRef]);
 
-    const onToggleExpand = useCallback(() => {
-        setExpanded((isExpanded) => {
-            if (isExpanded) {
-                setWidth(0);
-                return false;
-            } else {
-                setWidth(MIN_SIZE);
-                return true;
-            }
+    const openSidePanel = useCallback(() => {
+        if (expanded === true) return;
+        setExpanded(() => {
+            setWidth(DEFAULT_SIZE);
+            return true;
         });
-    }, []);
+    }, [expanded]);
+
+    const closeSidePanel = useCallback(() => {
+        if (expanded === false) return;
+        setExpanded(() => {
+            setWidth(0);
+            return false;
+        });
+    }, [expanded]);
 
     const onStartResizing = (mouseDownEvent: React.MouseEvent<HTMLDivElement>) => {
         if (width === undefined) return;
@@ -53,7 +58,8 @@ function useSidePanelSize(elementRef: React.RefObject<HTMLDivElement>) {
 
     return {
         onStartResizing,
-        onToggleExpand,
+        closeSidePanel,
+        openSidePanel,
         expanded,
         width,
     };

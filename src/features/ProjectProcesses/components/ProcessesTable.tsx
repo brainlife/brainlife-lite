@@ -2,7 +2,7 @@ import { IFlowchartTask } from '@/components/Flowchart/Flowchart.types';
 import { ETaskStatus } from '@/models/Instance.model';
 import { Table as MuiTable, Paper, TableBody, TableCell, TableContainer, TableHead, TableRow } from '@mui/material';
 import { flexRender, Table as TanstackTable } from '@tanstack/react-table';
-import { useRef } from 'react';
+import { forwardRef } from 'react';
 
 function getColorForTaskStatus(taskStatus: ETaskStatus | 'collision' | undefined) {
     switch (taskStatus) {
@@ -19,28 +19,21 @@ function getColorForTaskStatus(taskStatus: ETaskStatus | 'collision' | undefined
     }
 }
 
-function ProcessesTable({
-    selectedRow,
-    onSelectRow,
-    table,
-}: {
-    selectedRow: string | null;
-    table: TanstackTable<IFlowchartTask>;
-    onSelectRow: (selectedRowId: string | null) => void;
-}) {
-    const tableContainerRef = useRef<HTMLDivElement>(null);
-    const offsetTop = tableContainerRef.current?.offsetTop || 0;
-
-    console.log({ offsetTop });
-
+const Ref = forwardRef<
+    HTMLDivElement | null,
+    {
+        selectedRow: string | null;
+        table: TanstackTable<IFlowchartTask>;
+        onSelectRow: (selectedRowId: string | null) => void;
+    }
+>(function ProcessesTable({ selectedRow, onSelectRow, table }, ref) {
     return (
         <TableContainer
-            ref={tableContainerRef}
             sx={{
                 overflow: 'auto',
-                height: `calc(100vh - ${offsetTop}px)`,
                 scrollbarColor: 'grey white',
             }}
+            ref={ref}
             component={Paper}
         >
             <MuiTable size="small">
@@ -117,6 +110,6 @@ function ProcessesTable({
             </MuiTable>
         </TableContainer>
     );
-}
+});
 
-export default ProcessesTable;
+export default Ref;

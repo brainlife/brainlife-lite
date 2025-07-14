@@ -1,33 +1,60 @@
 import useGetProjectById from '@/hooks/useGetProjectById';
-import { Alert, Box, Button, Chip, Typography } from '@mui/material';
+import { Box, Button, Chip, Typography } from '@mui/material';
 import { ChevronLeft, FilterIcon } from 'lucide-react';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import ProcessesTable from './components/ProcessesTable';
 import SidePanel from './components/SidePanel';
 import useProcessesTableState from './hooks/useProcessesTableState';
-import useSidePanelSize from './hooks/useSidePanelState';
+
+export const LOCAL_STORAGE_KEY_PREFIX = 'project-processes-selected-row-';
 
 function ProjectProcesses() {
     const { projectId } = useParams<{ projectId: string }>();
     const { data } = useGetProjectById(projectId);
     const navigate = useNavigate();
     const pageRef = useRef<HTMLDivElement>(null);
-    const sidePanelPxTop = pageRef.current ? pageRef.current.offsetTop : 0;
 
-    const table = useProcessesTableState(data?.group_id);
-    const [selectedRow, setSelectedRow] = useState<null | string>(null);
+    const { table, isLoading } = useProcessesTableState(data?.group_id);
+    const [selectedRow, setSelectedRow] = useState<null | string>(() => {
+        const selectedRowId = localStorage.getItem(`${LOCAL_STORAGE_KEY_PREFIX}${projectId}`);
+        if (selectedRowId) return selectedRowId;
+        return null;
+    });
 
-    const sidePanelRef = useRef<HTMLDivElement>(null);
-    const panelSizeProps = useSidePanelSize(sidePanelRef);
+    const handleSelectRow = (selectedRowId: string | null) => {
+        setSelectedRow(selectedRowId);
+        if (selectedRowId) {
+            localStorage.setItem(`${LOCAL_STORAGE_KEY_PREFIX}${projectId}`, selectedRowId);
+        } else {
+            localStorage.removeItem(`${LOCAL_STORAGE_KEY_PREFIX}${projectId}`);
+        }
+        setSelectedRow(selectedRowId);
+    };
+
+    const tableRef = useRef<HTMLDivElement>(null);
+    const [offsetTopTable, setOffsetTopTable] = useState(0);
+    useEffect(() => {
+        if (tableRef.current) {
+            setOffsetTopTable(tableRef.current.offsetTop);
+        }
+    }, []);
 
     const task = useMemo(() => {
-        if (!selectedRow) return undefined;
-        return table.getRow(selectedRow)?.original;
-    }, [table, selectedRow]);
+        if (!selectedRow || isLoading) return undefined;
+        try {
+            return table.getRow(selectedRow).original;
+        } catch (e) {
+            // getRow returns an error if we did not find the row
+            return undefined;
+        }
+    }, [table, selectedRow, isLoading]);
+
+    const numTotalRows = table.getCoreRowModel().rows.length;
+    const numVisibleRows = table.getRowModel().rows.length;
 
     return (
-        <Box sx={{ height: '100%', display: 'flex', overflow: 'hidden' }} ref={pageRef}>
+        <Box sx={{ height: '100%', display: 'flex', overflow: 'hidden', flexDirection: 'column' }} ref={pageRef}>
             <Box sx={{ height: '100%', overflow: 'hidden', flexGrow: 1 }}>
                 {/* <Alert variant="standard" severity="error" slotProps={{ message: { style: { width: '100%' } } }}>
                     <Box style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -77,7 +104,9 @@ function ProjectProcesses() {
                         <ChevronLeft />
                         Back to processing
                     </Button>
-                    <Typography>Showing: 50 / 120</Typography>
+                    <Typography>
+                        Showing: {numVisibleRows} / {numTotalRows}
+                    </Typography>
                 </Box>
 
                 <Box mb={1}>
@@ -96,16 +125,12 @@ function ProjectProcesses() {
                         onDelete={() => {}}
                     />
                 </Box>
-
-                <ProcessesTable table={table} onSelectRow={setSelectedRow} selectedRow={selectedRow} />
             </Box>
-            <Box sx={{ height: `calc(100vh - ${sidePanelPxTop}px)` }}>
-                <SidePanel
-                    selectedTask={task}
-                    ref={sidePanelRef}
-                    onCloseSidePanel={() => setSelectedRow(null)}
-                    {...panelSizeProps}
-                />
+            <Box sx={{ display: 'flex', height: `calc(100vh - ${offsetTopTable}px)` }}>
+                <ProcessesTable ref={tableRef} table={table} onSelectRow={handleSelectRow} selectedRow={selectedRow} />
+                <Box>
+                    <SidePanel selectedTask={task} onCloseSidePanel={() => handleSelectRow(null)} />
+                </Box>
             </Box>
         </Box>
     );

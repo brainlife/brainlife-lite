@@ -1,8 +1,16 @@
 import { IFlowchartTask } from '@/components/Flowchart/Flowchart.types';
 import useGetInstanceAndTasksFromId from '@/features/ProjectProcessingPlayground/hooks/useGetInstanceAndTasksById';
+import { ETaskStatus } from '@/models/Instance.model';
+import {
+    getSecondaryTasksForAppTask,
+    getStagingTasksForAppTask,
+    isSecondaryTaskServiceName,
+} from '@/utils/Task.helpers';
 import { Box, IconButton, Skeleton, Stepper, Typography } from '@mui/material';
-import { Bot, XCircle, XIcon } from 'lucide-react';
+import { Bot, XIcon } from 'lucide-react';
+import { useMemo } from 'react';
 import TaskStep from './TaskStep';
+import { EDefaultBrainlifeServices } from '@/features/ProjectProcessingPlayground/ProjectProcessingPlayground.types';
 
 function SidePanelContents({
     selectedTask,
@@ -14,6 +22,32 @@ function SidePanelContents({
     const { data, isLoading } = useGetInstanceAndTasksFromId(selectedTask?.instance_id);
     const ruleSubject = data?.instance.config?.rule_subject;
     const ruleSession = data?.instance.config?.rule_session;
+
+    const taskGroups: {
+        stagingTasks: IFlowchartTask[]; // multiple data objects could be staged
+        appTask: IFlowchartTask; // the main task running the app
+        secondaryTasks: IFlowchartTask[]; // validator task, archiver tasks, secondary data generation tasks, etc etc
+    }[] = useMemo(() => {
+        return (data?.tasks || [])
+            .filter(
+                (
+                    task // we only want app tasks
+                ) =>
+                    task.status !== ETaskStatus.REMOVED &&
+                    task.service !== EDefaultBrainlifeServices.APPSTAGE &&
+                    !isSecondaryTaskServiceName(task.service || '')
+            )
+            .sort((a, b) => new Date(a.start_date || '').valueOf() - new Date(b.start_date || '').valueOf())
+            .map((task) => {
+                return {
+                    stagingTasks: getStagingTasksForAppTask(task, data?.tasks || []),
+                    appTask: task,
+                    secondaryTasks: getSecondaryTasksForAppTask(task, data?.tasks || []),
+                };
+            });
+    }, [data?.tasks]);
+
+    console.log({ taskGroups });
 
     if (isLoading) {
         return (
@@ -52,11 +86,11 @@ function SidePanelContents({
             sx={{
                 width: '100%',
                 height: '100%',
-                display: 'flex',
                 overflow: 'hidden',
+                paddingLeft: '1rem',
             }}
         >
-            <Box sx={{ pt: 1, pl: 2, pr: 2, pb: 4, width: '100%', overflowY: 'auto' }}>
+            <Box sx={{ width: '100%', height: '100%', overflowY: 'auto' }}>
                 <Box style={{ display: 'flex', justifyContent: 'space-between' }}>
                     <Box>
                         {(ruleSubject || ruleSession) && (
@@ -73,7 +107,21 @@ function SidePanelContents({
                     </Box>
                 </Box>
                 <Stepper orientation="vertical" activeStep={2} nonLinear sx={{ width: '100%' }}>
-                    <TaskStep
+                    {taskGroups.map(({ appTask, secondaryTasks, stagingTasks }, index) => {
+                        const numTotalTasks = 1 + stagingTasks.length + secondaryTasks.length;
+                        const stepString = numTotalTasks > 1 ? `(${stagingTasks.length + 1}/${numTotalTasks})` : '';
+
+                        return (
+                            <TaskStep
+                                key={appTask?._id || index}
+                                isSelected={selectedTask?._id === appTask?._id}
+                                appTask={appTask}
+                                secondaryTasks={secondaryTasks}
+                                stagingTasks={stagingTasks}
+                            />
+                        );
+                    })}
+                    {/* <TaskStep
                         taskName="FSL Anat (T1)"
                         defaultExpanded={false}
                         status="success"
@@ -93,7 +141,7 @@ function SidePanelContents({
                         status="in-progress"
                         branchName="bacaron/multiatlastt"
                         version="0.0.10"
-                    />
+                    /> */}
                 </Stepper>
             </Box>
         </Box>

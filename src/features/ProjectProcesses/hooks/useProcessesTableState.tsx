@@ -15,12 +15,16 @@ const columnHelper = createColumnHelper<IFlowchartTask>();
 
 function useProcessesTableState(group_id: number | undefined) {
     const { data: instancesTasks, isLoading } = useGetInstancesAndTasksFromGroupId(group_id, 'pipeline');
-
     const data = useMemo(() => {
         if (isLoading) return [] as IFlowchartTask[];
         return (instancesTasks || [])
             .reduce((acc, curr) => [...acc, ...curr.tasks], [] as IFlowchartTask[])
-            .filter((task) => task.status !== ETaskStatus.REMOVED);
+            .filter(
+                (task) =>
+                    task.status !== ETaskStatus.REMOVED &&
+                    task.service !== EDefaultBrainlifeServices.APPSTAGE &&
+                    !isSecondaryTaskServiceName(task.service || '')
+            );
     }, [instancesTasks, isLoading]);
 
     const columns = useMemo(() => {
@@ -39,7 +43,6 @@ function useProcessesTableState(group_id: number | undefined) {
             }),
             columnHelper.accessor(
                 (task) => {
-                    console.log({ task });
                     let subject: string | undefined | null = '';
                     let session: string | undefined | null = '';
                     if (task.config?._rule) {
@@ -110,9 +113,13 @@ function useProcessesTableState(group_id: number | undefined) {
         data,
         columns: columns,
         getCoreRowModel: getCoreRowModel(),
+        getRowId: (row, index) => row._id || index.toString(),
     });
 
-    return table;
+    return {
+        table,
+        isLoading,
+    };
 }
 
 export default useProcessesTableState;

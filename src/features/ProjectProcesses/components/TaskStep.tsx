@@ -1,3 +1,4 @@
+import { ETaskStatus } from '@/models/Instance.model';
 import {
     Accordion,
     AccordionDetails,
@@ -5,14 +6,11 @@ import {
     Alert,
     Box,
     Button,
-    Chip,
-    CircularProgress,
     FormControlLabel,
     IconButton,
     LinearProgress,
     Step,
     StepContent,
-    StepLabel,
     StepProps,
     Switch,
     Tab,
@@ -29,7 +27,7 @@ import {
     CheckCircle2,
     ChevronDown,
     ChevronLeft,
-    ChevronUp,
+    ChevronRight,
     Database,
     MinusCircle,
     PlusIcon,
@@ -38,68 +36,87 @@ import {
     TrashIcon,
     XCircle,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import TaskStepHeader from './TaskStepHeader';
+import { IFlowchartTask } from '@/components/Flowchart/Flowchart.types';
 
 function TaskStep({
-    defaultExpanded,
-    taskName,
-    status,
-    branchName,
-    version,
+    isSelected,
+    appTask,
+    secondaryTasks,
+    stagingTasks,
     ...stepProps
 }: {
-    defaultExpanded: boolean;
-    taskName: string;
-    status: 'success' | 'in-progress';
-    branchName: string;
-    version: string;
+    isSelected: boolean;
+    appTask: IFlowchartTask;
+    secondaryTasks: IFlowchartTask[];
+    stagingTasks: IFlowchartTask[];
 } & StepProps) {
-    const [expanded, setExpanded] = useState(defaultExpanded);
+    const [expanded, setExpanded] = useState(isSelected);
+    const [currentlyViewingTask, setCurrentlyViewingTask] = useState<IFlowchartTask>(appTask);
+
+    const flattenedTaskGroup = useMemo(() => {
+        return [...stagingTasks, appTask, ...secondaryTasks];
+    }, [appTask, secondaryTasks, stagingTasks]);
+
+    const handleViewNextTask = () => {
+        const index = flattenedTaskGroup.findIndex((task) => task._id === currentlyViewingTask._id);
+        const nextTask = flattenedTaskGroup[index + 1];
+        if (!nextTask) return;
+
+        setCurrentlyViewingTask(nextTask);
+    };
+
+    const handleViewPrevTask = () => {
+        const index = flattenedTaskGroup.findIndex((task) => task._id === currentlyViewingTask._id);
+        const prevTask = flattenedTaskGroup[index - 1];
+        if (!prevTask) return;
+
+        setCurrentlyViewingTask(prevTask);
+    };
+
+    const stepString = useMemo(() => {
+        const numTotalTasks = stagingTasks.length + secondaryTasks.length + 1;
+        const currTaskIndex = flattenedTaskGroup.findIndex((task) => task._id === currentlyViewingTask._id) + 1;
+        return `(${currTaskIndex}/${numTotalTasks})`;
+    }, [currentlyViewingTask._id, flattenedTaskGroup, secondaryTasks.length, stagingTasks.length]);
+
+    const hasPrevTasks = useMemo(() => {
+        const index = flattenedTaskGroup.findIndex((task) => task._id === currentlyViewingTask._id);
+        return !!flattenedTaskGroup[index - 1];
+    }, [currentlyViewingTask._id, flattenedTaskGroup]);
+
+    const hasNextTasks = useMemo(() => {
+        const index = flattenedTaskGroup.findIndex((task) => task._id === currentlyViewingTask._id);
+        return !!flattenedTaskGroup[index + 1];
+    }, [currentlyViewingTask._id, flattenedTaskGroup]);
 
     return (
         <Step expanded={expanded} active={false} className="MuiActive" disabled={false} {...stepProps}>
-            <StepLabel
-                slotProps={{
-                    stepIcon: {
-                        className: 'Mui-active',
-                        icon:
-                            status === 'success' ? (
-                                <CheckCircle2 color="green" />
-                            ) : (
-                                <CircularProgress size={18} color="info" style={{ padding: '4px' }} />
-                            ),
-                    },
-                }}
-            >
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '90%' }}>
-                        <Box style={{ width: '40px' }}>
-                            <IconButton size="small">
-                                <ChevronLeft size={18} />
-                            </IconButton>
-                        </Box>
-                        <Box sx={{ flexGrow: 1 }}>
-                            <Typography variant="body1" color={status === 'success' ? 'success.main' : 'info.dark'}>
-                                {taskName} (2/3)
-                            </Typography>
-                            <Chip label={branchName} size="small" sx={{ fontSize: '12px' }} />
-                            <Chip label={version} size="small" sx={{ ml: 1, fontSize: '12px' }} />
-                        </Box>
-                        <Box style={{ width: '40px' }}>
-                            {/* <IconButton size="small">
-                                <ChevronRight size={18} />
-                            </IconButton> */}
-                        </Box>
-                    </Box>
-                    <Box>
-                        <IconButton size="small" onClick={() => setExpanded(!expanded)}>
-                            {expanded ? <ChevronUp /> : <ChevronDown />}
+            <TaskStepHeader
+                leftIcon={
+                    hasPrevTasks ? (
+                        <IconButton size="small" onClick={handleViewPrevTask}>
+                            <ChevronLeft size={18} />
                         </IconButton>
-                    </Box>
-                </Box>
-            </StepLabel>
+                    ) : null
+                }
+                rightIcon={
+                    hasNextTasks ? (
+                        <IconButton size="small" onClick={handleViewNextTask}>
+                            <ChevronRight size={18} />
+                        </IconButton>
+                    ) : null
+                }
+                expanded={expanded}
+                setExpanded={setExpanded}
+                name={`${stepString} ${currentlyViewingTask.name}`}
+                status={ETaskStatus.FINISHED}
+                service={currentlyViewingTask.service}
+                branch={currentlyViewingTask.service_branch}
+            />
             <StepContent>
-                {status === 'success' ? (
+                {currentlyViewingTask.status === ETaskStatus.FINISHED ? (
                     <Alert severity="success" sx={{ padding: '0px 8px' }}>
                         <Box sx={{ display: 'flex' }}>
                             <Box>
@@ -218,7 +235,7 @@ function TaskStep({
                                                 }}
                                             />
                                         }
-                                        label="Show All"
+                                        label="Advanced"
                                         slotProps={{
                                             typography: {
                                                 variant: 'caption',

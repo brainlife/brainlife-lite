@@ -1,34 +1,27 @@
 import { IFlowchartTask } from '@/components/Flowchart/Flowchart.types';
 import { Box, Icon } from '@mui/material';
 import { GripVertical } from 'lucide-react';
-import { forwardRef, useEffect } from 'react';
+import { useEffect, useRef } from 'react';
+import useSidePanelSize from '../hooks/useSidePanelState';
 import SidePanelContents from './SidePanelContents';
 
-const Ref = forwardRef(function SidePanel(
-    {
-        selectedTask,
-        width,
-        expanded,
-        onToggleExpand,
-        onStartResizing,
-        onCloseSidePanel,
-    }: {
-        selectedTask: IFlowchartTask | undefined;
-        width: number;
-        expanded: boolean;
-        onToggleExpand: () => void;
-        onStartResizing: (mouseDownEvent: React.MouseEvent<HTMLDivElement>) => void;
-        onCloseSidePanel: () => void;
-    },
-    ref
-) {
+function SidePanel({
+    selectedTask,
+    onCloseSidePanel,
+}: {
+    selectedTask: IFlowchartTask | undefined;
+    onCloseSidePanel: () => void;
+}) {
+    const ref = useRef<HTMLDivElement>(null);
+    const { onStartResizing, openSidePanel, closeSidePanel, width, expanded } = useSidePanelSize(ref);
+
     useEffect(() => {
         if (expanded && !selectedTask) {
-            onToggleExpand();
+            closeSidePanel();
         } else if (!expanded && selectedTask) {
-            onToggleExpand();
+            openSidePanel();
         }
-    }, [expanded, onToggleExpand, selectedTask]);
+    }, [expanded, openSidePanel, closeSidePanel, selectedTask]);
 
     return (
         <Box
@@ -59,6 +52,6 @@ const Ref = forwardRef(function SidePanel(
             <SidePanelContents selectedTask={selectedTask} onCloseSidePanel={onCloseSidePanel} />
         </Box>
     );
-});
+}
 
-export default Ref;
+export default SidePanel;
