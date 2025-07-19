@@ -11,7 +11,7 @@ import {
     Heading,
 } from '@chakra-ui/react';
 import { useMemo } from 'react';
-import DisplayAppConfigs from '../DisplayAppConfigs';
+import DisplayAppConfigsChakra from '../DisplayAppConfigsChakra';
 import DisplayAppInputsOutputs from '../DisplayAppInputsOutputs';
 
 function FlowchartSideMenuRuleConfigs({
@@ -60,7 +60,7 @@ function FlowchartSideMenuRuleConfigs({
                             </AccordionButton>
                         </h2>
                         <AccordionPanel p="0" px="2">
-                            <DisplayAppConfigs
+                            <DisplayAppConfigsChakra
                                 showAdvanced={false}
                                 newConfig={rule?.config}
                                 originalConfig={app?.config}
@@ -75,7 +75,7 @@ function FlowchartSideMenuRuleConfigs({
                             <AccordionIcon marginLeft="auto" />
                         </AccordionButton>
                         <AccordionPanel p="0" px="2">
-                            <DisplayAppConfigs
+                            <DisplayAppConfigsChakra
                                 showAdvanced={true}
                                 newConfig={rule?.config}
                                 originalConfig={app?.config}

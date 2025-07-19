@@ -4,7 +4,7 @@ import { IFlowchartTask } from '@/components/Flowchart/Flowchart.types';
 import { Box, Text } from '@chakra-ui/react';
 import { createFilter, GroupBase, OptionProps, SingleValue } from 'chakra-react-select';
 import { useMemo } from 'react';
-import TaskStatus from '../TaskStatus';
+import TaskStatusChakra from '../TaskStatusChakra';
 
 function AutocompleteOption({
     innerProps,
@@ -54,7 +54,7 @@ function AutocompleteOption({
                 </Box>
             ))}
             <Box>
-                <TaskStatus boxProps={{ px: '2', py: 0 }} showDetails={false} showActions={false} task={task} />
+                <TaskStatusChakra boxProps={{ px: '2', py: 0 }} showDetails={false} showActions={false} task={task} />
             </Box>
         </Box>
     );

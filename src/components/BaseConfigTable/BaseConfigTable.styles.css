@@ -1,0 +1,15 @@
+.boolean {
+    color: blue;
+}
+
+.number {
+    color: green;
+}
+
+.string {
+    color: orange;
+}
+
+.empty {
+    color: grey;
+}

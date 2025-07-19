@@ -67,8 +67,11 @@ export enum ETaskStatus {
     UNKNOWN = 'unknown', // created and only used in the client
 }
 
-// aside from the properties listed here, the ITaskConfig object can contain app specific specifications
-export type ITaskConfig = { [key: string]: unknown } & {
+/**
+ * This complicated config property represents the information involved in the input, processing, and output of the task.
+ * It is a combination of both the IRule config (flat kvps derived from the app config) as well as other information about the task.
+ */
+export type ITaskConfig = { [key: string]: string | number | boolean } & {
     datasets?: {
         id?: string;
         outdir?: string;

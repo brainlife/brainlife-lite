@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 const MAX_SIZE = window.innerWidth * (5 / 8);
-const DEFAULT_SIZE = window.innerWidth / 3;
 const MIN_SIZE = window.innerWidth / 4;
 
 function useSidePanelSize(elementRef: React.RefObject<HTMLDivElement>) {
@@ -19,7 +18,7 @@ function useSidePanelSize(elementRef: React.RefObject<HTMLDivElement>) {
     const openSidePanel = useCallback(() => {
         if (expanded === true) return;
         setExpanded(() => {
-            setWidth(DEFAULT_SIZE);
+            setWidth(MIN_SIZE);
             return true;
         });
     }, [expanded]);

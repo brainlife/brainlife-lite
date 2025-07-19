@@ -8,8 +8,21 @@ import { useState } from 'react';
 export const SIDEBAR_WIDTH = 240;
 export const SIDEBAR_WIDTH_SMALL = 60;
 
+const LOCAL_STORAGE_KEY_PREFIX = 'sidebar-expanded-state';
+
 function Sidebar() {
-    const [expanded, setExpanded] = useState(true);
+    const [expanded, setExpanded] = useState(() => {
+        const value = localStorage.getItem(LOCAL_STORAGE_KEY_PREFIX);
+        if (!value) return true;
+        return value === 'true';
+    });
+
+    const handleToggleSidebar = () => {
+        setExpanded((prev) => {
+            localStorage.setItem(LOCAL_STORAGE_KEY_PREFIX, `${!prev}`);
+            return !prev;
+        });
+    };
 
     return (
         <Box
@@ -43,7 +56,7 @@ function Sidebar() {
                 >
                     Brainlife Lite
                 </Typography>
-                <IconButton color="secondary" onClick={() => setExpanded(!expanded)}>
+                <IconButton color="secondary" onClick={handleToggleSidebar}>
                     <MenuIcon size={24} color="white" />
                 </IconButton>
             </Box>

@@ -18,6 +18,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { ReactFlowProvider } from 'reactflow';
 import AddRuleModal from './components/AddRuleModal';
 import useGetInstancesAndTasksFromGroupId from './hooks/useGetInstancesAndTasksFromGroupId';
+import { LOCAL_STORAGE_KEY_PREFIX_PROCESSES } from '../ProjectProcesses/hooks/useProcessesTableState';
 
 function ProjectProcessingPipeline() {
     const { projectId } = useParams<{ projectId: string }>();
@@ -96,7 +97,10 @@ function ProjectProcessingPipeline() {
                                 mb={4}
                                 colorScheme="primary"
                                 size="sm"
-                                onClick={() => navigate(`/projects/${projectId}/processing/processes`)}
+                                onClick={() => {
+                                    localStorage.removeItem(`${LOCAL_STORAGE_KEY_PREFIX_PROCESSES}${projectId}`);
+                                    navigate(`/projects/${projectId}/processing/processes`);
+                                }}
                             >
                                 Manage processes
                             </Button>

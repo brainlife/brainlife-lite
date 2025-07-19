@@ -10,13 +10,19 @@ let debounce: NodeJS.Timeout;
 function MyProjects() {
     const { data, isLoading, isError } = useGetUserProjects();
     const ownedProjects = useMemo(() => {
-        return data?.owns?.projects || [];
+        return [...(data?.owns?.projects || [])].sort(
+            (a, b) => new Date(b.update_date || '').valueOf() - new Date(a.update_date || '').valueOf()
+        );
     }, [data]);
     const memberOfProjects = useMemo(() => {
-        return data?.memberOf?.projects || [];
+        return [...(data?.memberOf?.projects || [])].sort(
+            (a, b) => new Date(b.update_date || '').valueOf() - new Date(a.update_date || '').valueOf()
+        );
     }, [data]);
     const guestOfProjects = useMemo(() => {
-        return data?.guestOf?.projects || [];
+        return [...(data?.guestOf?.projects || [])].sort(
+            (a, b) => new Date(b.update_date || '').valueOf() - new Date(a.update_date || '').valueOf()
+        );
     }, [data]);
 
     const [searchTerm, setSearchTerm] = useState('');

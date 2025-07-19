@@ -6,6 +6,8 @@ import useUpdateRuleById from '@/hooks/useUpdateRuleById';
 import { Dispatch, SetStateAction, useState } from 'react';
 import { IRule } from '@/models/Pipeline.model';
 import { useNavigate, useParams } from 'react-router-dom';
+import { LOCAL_STORAGE_KEY_PREFIX_PROCESSES } from '@/features/ProjectProcesses/hooks/useProcessesTableState';
+import { IApp } from '@/models/App.model';
 
 function FlowchartSideMenuRuleActions({
     rule,
@@ -117,7 +119,18 @@ function FlowchartSideMenuRuleActions({
                     size="sm"
                     mr="2"
                     colorScheme="primary"
-                    onClick={() => navigate(`/projects/${projectId}/processing/processes`)}
+                    onClick={() => {
+                        if ((rule?.app as IApp)?.name) {
+                            localStorage.setItem(
+                                `${LOCAL_STORAGE_KEY_PREFIX_PROCESSES}${projectId}`,
+                                JSON.stringify({
+                                    columnFilters: [{ id: 'App', value: (rule?.app as IApp)?.name as string }],
+                                    sorting: [],
+                                })
+                            );
+                        }
+                        navigate(`/projects/${projectId}/processing/processes`);
+                    }}
                 >
                     Manage Processes
                 </Button>

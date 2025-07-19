@@ -60,7 +60,7 @@ export type IBrainlifeLiteApp = IApp & {
 
 export interface IAppConfig {
     id?: string;
-    type?: string;
+    type?: 'input' | 'enum' | 'boolean' | 'string' | 'number';
     placeholder?: string;
     advanced?: boolean;
     desc?: string;
@@ -134,7 +134,7 @@ export interface IApp {
     tags?: string[];
     removed?: boolean;
     avatar?: string;
-    config?: { [key: string]: any } & IAppConfig;
+    config?: { [key: string]: IAppConfig };
     github_branch?: string;
     github?: string;
     desc_override?: string;

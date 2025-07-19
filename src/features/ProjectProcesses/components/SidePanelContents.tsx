@@ -9,7 +9,7 @@ import {
 import { Box, IconButton, Skeleton, Stepper, Typography } from '@mui/material';
 import { Bot, XIcon } from 'lucide-react';
 import { useMemo } from 'react';
-import TaskStep from './TaskStep';
+import SidePanelTask from './SidePanelTask';
 import { EDefaultBrainlifeServices } from '@/features/ProjectProcessingPlayground/ProjectProcessingPlayground.types';
 
 function SidePanelContents({
@@ -82,68 +82,35 @@ function SidePanelContents({
     }
 
     return (
-        <Box
-            sx={{
-                width: '100%',
-                height: '100%',
-                overflow: 'hidden',
-                paddingLeft: '1rem',
-            }}
-        >
-            <Box sx={{ width: '100%', height: '100%', overflowY: 'auto' }}>
-                <Box style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <Box>
-                        {(ruleSubject || ruleSession) && (
-                            <Typography variant="h6" sx={{ display: 'flex', alignItems: 'center' }} color="primary">
-                                <Bot style={{ marginRight: '8px' }} size={20} />
-                                {ruleSubject} {ruleSession ? `/ ${ruleSession}` : ''}
-                            </Typography>
-                        )}
-                    </Box>
-                    <Box>
-                        <IconButton onClick={() => onCloseSidePanel()}>
-                            <XIcon color="red" size={18} />
-                        </IconButton>
-                    </Box>
+        <Box sx={{ paddingX: '1rem', width: '100%', height: '100%', overflowY: 'auto' }}>
+            <Box style={{ display: 'flex', justifyContent: 'space-between', padding: '1rem 0' }}>
+                <Box>
+                    {(ruleSubject || ruleSession) && (
+                        <Typography variant="h6" sx={{ display: 'flex', alignItems: 'center' }} color="primary">
+                            <Bot style={{ marginRight: '8px' }} size={20} />
+                            {ruleSubject} {ruleSession ? `/ ${ruleSession}` : ''}
+                        </Typography>
+                    )}
                 </Box>
-                <Stepper orientation="vertical" activeStep={2} nonLinear sx={{ width: '100%' }}>
-                    {taskGroups.map(({ appTask, secondaryTasks, stagingTasks }, index) => {
-                        const numTotalTasks = 1 + stagingTasks.length + secondaryTasks.length;
-                        const stepString = numTotalTasks > 1 ? `(${stagingTasks.length + 1}/${numTotalTasks})` : '';
-
-                        return (
-                            <TaskStep
-                                key={appTask?._id || index}
-                                isSelected={selectedTask?._id === appTask?._id}
-                                appTask={appTask}
-                                secondaryTasks={secondaryTasks}
-                                stagingTasks={stagingTasks}
-                            />
-                        );
-                    })}
-                    {/* <TaskStep
-                        taskName="FSL Anat (T1)"
-                        defaultExpanded={false}
-                        status="success"
-                        branchName="brainlife/app-fsl-anat"
-                        version="v1.1"
-                    />
-                    <TaskStep
-                        taskName="FreeSurfer 7.3.2"
-                        defaultExpanded={false}
-                        status="success"
-                        branchName="brainlife/app-freesurfer"
-                        version="7.3.2"
-                    />
-                    <TaskStep
-                        taskName="Multi-Atlas Transfer Tool"
-                        defaultExpanded={true}
-                        status="in-progress"
-                        branchName="bacaron/multiatlastt"
-                        version="0.0.10"
-                    /> */}
-                </Stepper>
+                <Box>
+                    <IconButton onClick={() => onCloseSidePanel()}>
+                        <XIcon color="red" size={18} />
+                    </IconButton>
+                </Box>
             </Box>
+            <Stepper orientation="vertical" activeStep={2} nonLinear sx={{ width: '100%', marginBottom: '1rem' }}>
+                {taskGroups.map(({ appTask, secondaryTasks, stagingTasks }, index) => {
+                    return (
+                        <SidePanelTask
+                            key={appTask?._id || index}
+                            isSelected={selectedTask?._id === appTask?._id}
+                            appTask={appTask}
+                            secondaryTasks={secondaryTasks}
+                            stagingTasks={stagingTasks}
+                        />
+                    );
+                })}
+            </Stepper>
         </Box>
     );
 }

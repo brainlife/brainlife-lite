@@ -21,7 +21,7 @@ import {
 import { useEffect, useState } from 'react';
 import { Node } from 'reactflow';
 import useTasksWebsocket from '../../features/ProjectProcessingPlayground/hooks/useTasksWebsocket';
-import DisplayAppConfigs from '../DisplayAppConfigs';
+import DisplayAppConfigsChakra from '../DisplayAppConfigsChakra';
 import DisplayAppInputsOutputs from '../DisplayAppInputsOutputs';
 import './FlowchartSideMenuApp.styles.css';
 import FlowchartSideMenuAppTask from './FlowchartSideMenuAppTask';
@@ -106,7 +106,7 @@ function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<IN
                                     </AccordionButton>
                                 </h2>
                                 <AccordionPanel p="0" px="2" bgColor="gray.100">
-                                    <DisplayAppConfigs
+                                    <DisplayAppConfigsChakra
                                         showAdvanced={false}
                                         newConfig={selectedNode?.data.config}
                                         originalConfig={app?.config}
@@ -121,7 +121,7 @@ function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<IN
                                     <AccordionIcon marginLeft="auto" />
                                 </AccordionButton>
                                 <AccordionPanel p="0" px="2" bgColor="gray.100">
-                                    <DisplayAppConfigs
+                                    <DisplayAppConfigsChakra
                                         showAdvanced={true}
                                         newConfig={selectedNode.data.config}
                                         originalConfig={app?.config}

@@ -3,6 +3,7 @@ import { ETaskStatus } from '@/models/Instance.model';
 import { Table as MuiTable, Paper, TableBody, TableCell, TableContainer, TableHead, TableRow } from '@mui/material';
 import { flexRender, Table as TanstackTable } from '@tanstack/react-table';
 import { forwardRef } from 'react';
+import ProcessesTableFooter from './ProcessesTableFooter';
 
 function getColorForTaskStatus(taskStatus: ETaskStatus | 'collision' | undefined) {
     switch (taskStatus) {
@@ -12,6 +13,8 @@ function getColorForTaskStatus(taskStatus: ETaskStatus | 'collision' | undefined
             return '#e5f6fd';
         case ETaskStatus.FAILED:
             return '#fdeded';
+        case ETaskStatus.REQUESTED:
+            return '#d7f1ffff';
         case 'collision':
             return '#faf8ec';
         default:
@@ -35,6 +38,7 @@ const Ref = forwardRef<
             }}
             ref={ref}
             component={Paper}
+            elevation={0}
         >
             <MuiTable size="small">
                 <TableHead>
@@ -71,16 +75,11 @@ const Ref = forwardRef<
                                     }
                                 }}
                                 sx={{
-                                    color: selectedRow === row.id ? 'white' : 'primary.main',
-                                    bgcolor:
-                                        selectedRow === row.id
-                                            ? 'secondary.dark'
-                                            : getColorForTaskStatus(row.original.status),
+                                    color: 'primary.main',
+                                    bgcolor: getColorForTaskStatus(row.original.status),
+                                    filter: selectedRow === row.id ? 'brightness(0.8)' : 'brightness(1)',
                                     ':hover': {
-                                        bgcolor:
-                                            selectedRow === row.id
-                                                ? 'secondary.dark !important'
-                                                : 'lightgray !important',
+                                        filter: 'brightness(0.8)',
                                         cursor: 'pointer',
                                     },
                                 }}
@@ -107,6 +106,7 @@ const Ref = forwardRef<
                         );
                     })}
                 </TableBody>
+                <ProcessesTableFooter />
             </MuiTable>
         </TableContainer>
     );

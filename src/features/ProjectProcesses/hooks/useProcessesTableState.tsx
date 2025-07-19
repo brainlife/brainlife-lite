@@ -1,7 +1,18 @@
 import { IFlowchartTask } from '@/components/Flowchart/Flowchart.types';
 import useGetInstancesAndTasksFromGroupId from '@/features/ProjectProcessingPipeline/hooks/useGetInstancesAndTasksFromGroupId';
-import { createColumnHelper, getCoreRowModel, useReactTable } from '@tanstack/react-table';
-import { useMemo } from 'react';
+import {
+    ColumnFiltersState,
+    createColumnHelper,
+    getCoreRowModel,
+    getFacetedRowModel,
+    getFacetedUniqueValues,
+    getFilteredRowModel,
+    getSortedRowModel,
+    RowSelectionState,
+    SortingState,
+    useReactTable,
+} from '@tanstack/react-table';
+import { useEffect, useMemo, useState } from 'react';
 import { ProcessesTableSelectCell, ProcessesTableSelectHeader } from '../components/ProcessesTableSelect';
 import ProcessesTableCell from '../components/ProcessesTableCell';
 import ProcessesTableHeader from '../components/ProcessesTableHeader';
@@ -12,9 +23,30 @@ import ProcessesTableCellStatus from '../components/ProcessesTableCellStatus';
 import ProcessesTableCellResource from '../components/ProcessesTableCellResource';
 
 const columnHelper = createColumnHelper<IFlowchartTask>();
+export const LOCAL_STORAGE_KEY_PREFIX_PROCESSES = 'project-processes-table-state-';
 
-function useProcessesTableState(group_id: number | undefined) {
+function useProcessesTableState(projectId: string | undefined, group_id: number | undefined) {
     const { data: instancesTasks, isLoading } = useGetInstancesAndTasksFromGroupId(group_id, 'pipeline');
+
+    useEffect(() => {
+        if (!projectId) return;
+        let state: { columnFilters: ColumnFiltersState; sorting: SortingState };
+        try {
+            const localStorageState = localStorage.getItem(`${LOCAL_STORAGE_KEY_PREFIX_PROCESSES}${projectId}`);
+            if (!localStorageState) throw new Error('no local storage state');
+            state = JSON.parse(localStorageState);
+            if (!state.columnFilters || !state.sorting) throw new Error('invalid table schema');
+        } catch (e) {
+            state = {
+                columnFilters: [],
+                sorting: [],
+            };
+        }
+
+        setSorting(state.sorting);
+        setColumnFilters(state.columnFilters);
+    }, [projectId]);
+
     const data = useMemo(() => {
         if (isLoading) return [] as IFlowchartTask[];
         return (instancesTasks || [])
@@ -34,12 +66,16 @@ function useProcessesTableState(group_id: number | undefined) {
                 cell: ProcessesTableSelectCell,
                 header: ProcessesTableSelectHeader,
                 size: 60,
+                enableColumnFilter: false,
+                enableSorting: false,
             }),
             columnHelper.accessor('status', {
                 id: 'Status',
                 cell: ProcessesTableCellStatus,
                 header: ProcessesTableHeader,
                 size: 60,
+                enableColumnFilter: false,
+                enableSorting: false,
             }),
             columnHelper.accessor(
                 (task) => {
@@ -67,6 +103,8 @@ function useProcessesTableState(group_id: number | undefined) {
                     cell: ProcessesTableCell,
                     header: ProcessesTableHeader,
                     size: 250,
+                    enableColumnFilter: false,
+                    enableSorting: false,
                 }
             ),
             columnHelper.accessor('name', {
@@ -74,12 +112,17 @@ function useProcessesTableState(group_id: number | undefined) {
                 cell: ProcessesTableCell,
                 header: ProcessesTableHeader,
                 size: 250,
+                enableColumnFilter: true,
+                enableSorting: false,
+                filterFn: 'includesString',
             }),
             columnHelper.accessor('resource_id', {
                 id: 'Resource',
                 cell: ProcessesTableCellResource,
                 header: ProcessesTableHeader,
                 size: 250,
+                enableColumnFilter: false,
+                enableSorting: false,
             }),
             columnHelper.accessor(
                 (task) => {
@@ -92,6 +135,8 @@ function useProcessesTableState(group_id: number | undefined) {
                     cell: ProcessesTableCell,
                     header: ProcessesTableHeader,
                     size: 250,
+                    enableColumnFilter: false,
+                    enableSorting: false,
                 }
             ),
             // columnHelper.accessor(
@@ -108,11 +153,28 @@ function useProcessesTableState(group_id: number | undefined) {
             // ),
         ];
     }, []);
+    const [sorting, setSorting] = useState<SortingState>([]);
+    const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
+    const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
 
     const table = useReactTable({
         data,
         columns: columns,
+        onSortingChange: setSorting,
+        onRowSelectionChange: setRowSelection,
+        onColumnFiltersChange: setColumnFilters,
         getCoreRowModel: getCoreRowModel(),
+        getSortedRowModel: getSortedRowModel(),
+        getFilteredRowModel: getFilteredRowModel(),
+        getFacetedRowModel: getFacetedRowModel(),
+        getFacetedUniqueValues: getFacetedUniqueValues(),
+        enableRowSelection: true,
+        enableMultiRowSelection: true,
+        state: {
+            columnFilters,
+            sorting,
+            rowSelection,
+        },
         getRowId: (row, index) => row._id || index.toString(),
     });
 

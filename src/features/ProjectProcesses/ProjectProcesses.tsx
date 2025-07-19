@@ -13,30 +13,38 @@ function ProjectProcesses() {
     const { projectId } = useParams<{ projectId: string }>();
     const { data } = useGetProjectById(projectId);
     const navigate = useNavigate();
-    const pageRef = useRef<HTMLDivElement>(null);
 
-    const { table, isLoading } = useProcessesTableState(data?.group_id);
+    const { table, isLoading } = useProcessesTableState(projectId, data?.group_id);
     const [selectedRow, setSelectedRow] = useState<null | string>(() => {
-        const selectedRowId = localStorage.getItem(`${LOCAL_STORAGE_KEY_PREFIX}${projectId}`);
-        if (selectedRowId) return selectedRowId;
+        // const selectedRowId = localStorage.getItem(`${LOCAL_STORAGE_KEY_PREFIX}${projectId}`);
+        // if (selectedRowId) return selectedRowId;
         return null;
     });
 
     const handleSelectRow = (selectedRowId: string | null) => {
         setSelectedRow(selectedRowId);
-        if (selectedRowId) {
-            localStorage.setItem(`${LOCAL_STORAGE_KEY_PREFIX}${projectId}`, selectedRowId);
-        } else {
-            localStorage.removeItem(`${LOCAL_STORAGE_KEY_PREFIX}${projectId}`);
-        }
+        // if (selectedRowId) {
+        //     localStorage.setItem(`${LOCAL_STORAGE_KEY_PREFIX}${projectId}`, selectedRowId);
+        // } else {
+        //     localStorage.removeItem(`${LOCAL_STORAGE_KEY_PREFIX}${projectId}`);
+        // }
         setSelectedRow(selectedRowId);
     };
 
     const tableRef = useRef<HTMLDivElement>(null);
     const [offsetTopTable, setOffsetTopTable] = useState(0);
+    const columnFilters = table.getState().columnFilters;
     useEffect(() => {
         if (tableRef.current) {
             setOffsetTopTable(tableRef.current.offsetTop);
+        }
+    }, [columnFilters]);
+
+    const pageRef = useRef<HTMLDivElement>(null);
+    const [offsetTopPage, setOffsetTopPage] = useState(0);
+    useEffect(() => {
+        if (pageRef.current) {
+            setOffsetTopPage(pageRef.current.offsetTop);
         }
     }, []);
 
@@ -53,39 +61,20 @@ function ProjectProcesses() {
     const numTotalRows = table.getCoreRowModel().rows.length;
     const numVisibleRows = table.getRowModel().rows.length;
 
+    console.log({ columnFilters });
+
     return (
-        <Box sx={{ height: '100%', display: 'flex', overflow: 'hidden', flexDirection: 'column' }} ref={pageRef}>
-            <Box sx={{ height: '100%', overflow: 'hidden', flexGrow: 1 }}>
-                {/* <Alert variant="standard" severity="error" slotProps={{ message: { style: { width: '100%' } } }}>
-                    <Box style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <Typography variant="body2" sx={{ paddingRight: '1rem' }}>
-                            Error: Failed. There are some failed jobs.
-                        </Typography>
-                        <Box sx={{ whiteSpace: 'nowrap' }}>
-                            <Button sx={{ padding: '0px 8px', width: '80px' }} variant="outlined" size="small">
-                                View
-                            </Button>
-                            <Button sx={{ ml: 1, padding: '0px 8px', width: '80px' }} variant="outlined" size="small">
-                                Close
-                            </Button>
-                        </Box>
-                    </Box>
-                </Alert>
-                <Alert variant="standard" severity="warning" slotProps={{ message: { style: { width: '100%' } } }}>
-                    <Box style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <Typography variant="body2" sx={{ paddingRight: '1rem' }}>
-                            Warning: Ambiguous. There are some jobs that are stuck and require your attention to resolve
-                        </Typography>
-                        <Box sx={{ whiteSpace: 'nowrap' }}>
-                            <Button sx={{ padding: '0px 8px', width: '80px' }} variant="outlined" size="small">
-                                Resolve
-                            </Button>
-                            <Button sx={{ ml: 1, padding: '0px 8px', width: '80px' }} variant="outlined" size="small">
-                                Close
-                            </Button>
-                        </Box>
-                    </Box>
-                </Alert> */}
+        <Box sx={{ display: 'flex' }} ref={pageRef}>
+            <Box
+                sx={{
+                    height: '100%',
+                    width: '100%',
+                    flexGrow: 1,
+                    display: 'flex',
+                    overflow: 'hidden',
+                    flexDirection: 'column',
+                }}
+            >
                 <Box
                     style={{
                         display: 'flex',
@@ -110,27 +99,37 @@ function ProjectProcesses() {
                 </Box>
 
                 <Box mb={1}>
-                    <Chip
-                        label={
-                            <Box>
+                    {columnFilters.map((columnFilter) => (
+                        <Chip
+                            key={columnFilter.id}
+                            label={
                                 <Typography variant="caption" style={{ display: 'flex', alignItems: 'center' }}>
                                     <FilterIcon size={14} style={{ marginRight: '4px' }} />
-                                    Automation: Multi Atlas Transfer Tool
+                                    App | {(columnFilter.value || '') as string}
                                 </Typography>
-                            </Box>
-                        }
-                        size="small"
-                        variant="filled"
-                        color="secondary"
-                        onDelete={() => {}}
+                            }
+                            size="small"
+                            variant="filled"
+                            color="secondary"
+                            onDelete={() => {
+                                table.setColumnFilters((prev) => {
+                                    return prev.filter((f) => f.id !== columnFilter.id);
+                                });
+                            }}
+                        />
+                    ))}
+                </Box>
+                <Box sx={{ display: 'flex', height: `calc(100vh - ${offsetTopTable}px)` }}>
+                    <ProcessesTable
+                        ref={tableRef}
+                        table={table}
+                        onSelectRow={handleSelectRow}
+                        selectedRow={selectedRow}
                     />
                 </Box>
             </Box>
-            <Box sx={{ display: 'flex', height: `calc(100vh - ${offsetTopTable}px)` }}>
-                <ProcessesTable ref={tableRef} table={table} onSelectRow={handleSelectRow} selectedRow={selectedRow} />
-                <Box>
-                    <SidePanel selectedTask={task} onCloseSidePanel={() => handleSelectRow(null)} />
-                </Box>
+            <Box sx={{ height: `calc(100vh - ${offsetTopPage}px)` }}>
+                <SidePanel selectedTask={task} onCloseSidePanel={() => handleSelectRow(null)} />
             </Box>
         </Box>
     );

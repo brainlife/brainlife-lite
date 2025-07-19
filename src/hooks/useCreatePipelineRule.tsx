@@ -36,6 +36,7 @@ function useCreatePipelineRule() {
                 pipelinesUpdate = {
                     items: [],
                     type: 'group',
+                    open: true,
                     name: '',
                     playgroundConfig: {
                         playgrounds: [],
@@ -44,6 +45,7 @@ function useCreatePipelineRule() {
             } else {
                 pipelinesUpdate = {
                     ...project.pipelines,
+                    open: true,
                     items: [
                         ...(project.pipelines.items || []),
                         {

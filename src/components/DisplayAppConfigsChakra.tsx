@@ -3,7 +3,7 @@ import { ITask } from '@/models/Instance.model';
 import { Box, Code, Text } from '@chakra-ui/react';
 import { useMemo } from 'react';
 
-function DisplayAppConfigs({
+function DisplayAppConfigsChakra({
     newConfig = {},
     originalConfig = {},
     showAdvanced,
@@ -72,4 +72,4 @@ function DisplayAppConfigs({
     );
 }
 
-export default DisplayAppConfigs;
+export default DisplayAppConfigsChakra;
