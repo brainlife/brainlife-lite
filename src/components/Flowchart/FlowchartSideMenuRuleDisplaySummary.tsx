@@ -160,14 +160,16 @@ function FlowchartSideMenuRuleDisplaySummary({
 
                         <TableContainer maxHeight="160px" overflowY="auto">
                             <Table variant="simple" size="sm">
-                                {waitingGroups.map((group, index) => (
-                                    <FlowchartSideMenuRuleSummaryWaitingGroups
-                                        key={group.groupId}
-                                        index={index + 1}
-                                        group={group}
-                                        rule={rule}
-                                    />
-                                ))}
+                                <Tbody>
+                                    {waitingGroups.map((group, index) => (
+                                        <FlowchartSideMenuRuleSummaryWaitingGroups
+                                            key={group.groupId}
+                                            index={index + 1}
+                                            group={group}
+                                            rule={rule}
+                                        />
+                                    ))}
+                                </Tbody>
                             </Table>
                         </TableContainer>
                     </Box>

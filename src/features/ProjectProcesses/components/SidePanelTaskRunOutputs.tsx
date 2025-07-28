@@ -1,8 +1,8 @@
 import { ITaskOutput } from '@/models/Instance.model';
 
-function SidePanelTaskAppOutputs({ output }: { output: ITaskOutput }) {
+function SidePanelTaskRunOutputs({ output }: { output: ITaskOutput }) {
     console.log({ output });
     return <></>;
 }
 
-export default SidePanelTaskAppOutputs;
+export default SidePanelTaskRunOutputs;

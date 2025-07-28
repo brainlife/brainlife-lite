@@ -31,12 +31,14 @@ function SidePanelTask({
         setExpanded(isSelected);
     }, [isSelected]);
     const appRunStepEnabled = useMemo(() => {
-        return true;
-    }, []);
+        return stagingTasks.every((stagingTask) => {
+            return stagingTask.status === ETaskStatus.FINISHED;
+        });
+    }, [stagingTasks]);
 
     const resultsStepEnabled = useMemo(() => {
-        return true;
-    }, []);
+        return appTask.status === ETaskStatus.FINISHED;
+    }, [appTask.status]);
 
     const [currentView, setCurrentView] = useState<ESidePanelTaskView>(
         appRunStepEnabled ? ESidePanelTaskView.RUN : ESidePanelTaskView.SETUP
@@ -62,7 +64,7 @@ function SidePanelTask({
                     />
                 </Box>
                 {currentView === ESidePanelTaskView.SETUP ? (
-                    <SidePanelTaskSetup />
+                    <SidePanelTaskSetup tasks={stagingTasks} />
                 ) : currentView === ESidePanelTaskView.RUN ? (
                     <SidePanelTaskRun appTask={appTask} />
                 ) : (

@@ -49,7 +49,7 @@ function SidePanel({
                     <GripVertical color="grey" />
                 </Icon>
             </Box>
-            <SidePanelContents selectedTask={selectedTask} onCloseSidePanel={onCloseSidePanel} />
+            {expanded && <SidePanelContents selectedTask={selectedTask} onCloseSidePanel={onCloseSidePanel} />}
         </Box>
     );
 }

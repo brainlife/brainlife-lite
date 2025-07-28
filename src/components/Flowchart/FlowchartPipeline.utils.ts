@@ -10,6 +10,7 @@ import {
     constructPipelineAppNode,
     constructPipelineDatatypeNode,
 } from './Flowchart.utils';
+import { getId } from '@/utils/common';
 
 export function constructPipelineNodes(
     dagreGraph: dagre.graphlib.Graph,
@@ -83,7 +84,7 @@ export function constructPipelineNodes(
                     _inputs: inputs.map((input) => {
                         const extraDatatypeTags = (extra_datatype_tags[input.id || ''] ?? []) as string[];
                         return {
-                            datatype: getDatatypeIdFromDatatype(input.datatype),
+                            datatype: getId(input.datatype),
                             datatype_tags: [...(input.datatype_tags || []), ...extraDatatypeTags],
                         };
                     }),

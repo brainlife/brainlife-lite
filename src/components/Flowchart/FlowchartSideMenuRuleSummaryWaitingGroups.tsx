@@ -2,7 +2,7 @@ import { IApp } from '@/models/App.model';
 import { IRule } from '@/models/Pipeline.model';
 import { Box, Td, Text, Tooltip, Tr } from '@chakra-ui/react';
 import { useMemo } from 'react';
-import DatatypeFromStore from '../DatatypeFromStore';
+import DatatypeFromStoreChakra from '../DatatypeFromStoreChakra';
 import { IRuleLogGroupWithId } from './FlowchartSideMenuRuleDisplaySummary';
 
 function FlowchartSideMenuRuleSummaryWaitingGroups({
@@ -42,7 +42,7 @@ function FlowchartSideMenuRuleSummaryWaitingGroups({
                                 <Text fontSize="12px" mr="2px">
                                     Missing Input:
                                 </Text>
-                                <DatatypeFromStore
+                                <DatatypeFromStoreChakra
                                     datatypeId={input.datatype as string}
                                     datatypeTags={input.datatypeTags}
                                     size="xs"

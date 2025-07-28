@@ -1,9 +1,9 @@
 import { Box, Divider, IconButton, Typography } from '@mui/material';
+import { MenuIcon } from 'lucide-react';
+import { useState } from 'react';
 import './Sidebar.styles.css';
 import SidebarFooter from './SidebarFooter';
 import SidebarGeneral from './SidebarGeneral';
-import { MenuIcon } from 'lucide-react';
-import { useState } from 'react';
 
 export const SIDEBAR_WIDTH = 240;
 export const SIDEBAR_WIDTH_SMALL = 60;

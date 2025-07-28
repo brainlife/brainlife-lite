@@ -1,3 +1,6 @@
+import LogFile from '@/components/TaskFiles/LogFiles';
+import TaskFiles from '@/components/TaskFiles/TaskFiles';
+import useGetTaskFilesByTaskIdAndParam from '@/hooks/useGetTaskFilesByTaskIdAndParam';
 import { ITask } from '@/models/Instance.model';
 import {
     Accordion,
@@ -8,11 +11,19 @@ import {
     Switch,
     Typography,
 } from '@mui/material';
-import { ChevronDown, Wrench } from 'lucide-react';
-import { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
+import { useMemo, useState } from 'react';
 
 function SidePanelTaskRunLogs({ appTask }: { appTask: ITask }) {
     const [advanced, setAdvanced] = useState(false);
+    const { data } = useGetTaskFilesByTaskIdAndParam(appTask._id, '');
+
+    const defaultLogFile = useMemo(() => {
+        if (!data || data.length === 0) return null;
+        const foundFile = data.find((file) => file.filename?.includes('slurm') && file.filename?.endsWith('.err'));
+        if (!foundFile) return null;
+        return foundFile;
+    }, [data]);
 
     return (
         <Box>
@@ -37,48 +48,41 @@ function SidePanelTaskRunLogs({ appTask }: { appTask: ITask }) {
                         <Box>
                             <Typography variant="body2">Logs</Typography>
                         </Box>
-                        <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                            <FormControlLabel
-                                control={
-                                    <Switch
-                                        size="small"
-                                        value={advanced}
-                                        onChange={(e) => setAdvanced(e.target.checked)}
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                        }}
-                                    />
-                                }
-                                label="Advanced"
-                                slotProps={{
-                                    typography: {
-                                        variant: 'caption',
-                                        sx: {
-                                            color: advanced ? 'primary.dark' : 'grey',
+                        {/* If defaultLogFile is null, then we dont show this because it is advanced by default */}
+                        {defaultLogFile !== null && (
+                            <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                                <FormControlLabel
+                                    control={
+                                        <Switch
+                                            size="small"
+                                            value={advanced}
+                                            onChange={(e) => setAdvanced(e.target.checked)}
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                            }}
+                                        />
+                                    }
+                                    label="Advanced"
+                                    slotProps={{
+                                        typography: {
+                                            variant: 'caption',
+                                            sx: {
+                                                color: advanced ? 'primary.dark' : 'grey',
+                                            },
                                         },
-                                    },
-                                }}
-                            />
-                        </Box>
+                                    }}
+                                />
+                            </Box>
+                        )}
                     </Box>
                 </AccordionSummary>
-                <AccordionDetails sx={{ p: 0 }}>
-                    <Box
-                        sx={{
-                            fontFamily: 'Monaco',
-                            fontSize: '10px',
-                            overflow: 'auto',
-                            paddingX: 2,
-                            whiteSpace: 'preserve-breaks',
-                        }}
-                    >
-                        <Typography
-                            sx={{ display: 'flex', alignItems: 'center', color: 'warning.main' }}
-                            variant="caption"
-                            marginBottom="0.5rem"
-                        >
-                            <Wrench size={18} style={{ marginRight: '8px' }} /> Work in progress: Please come back later
-                        </Typography>
+                <AccordionDetails>
+                    <Box>
+                        {defaultLogFile === null || advanced ? (
+                            <TaskFiles taskId={appTask._id} />
+                        ) : (
+                            <LogFile taskId={appTask._id} fileName={defaultLogFile?.filename} />
+                        )}
                     </Box>
                 </AccordionDetails>
             </Accordion>

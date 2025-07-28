@@ -14,6 +14,7 @@ import {
     INodeDatatypeData,
 } from './Flowchart.types';
 import { createAppRuleIdentifier } from './FlowchartPlayground.utils';
+import { getId } from '@/utils/common';
 
 export const getWidth = (type: ENodeType) => {
     switch (type) {
@@ -44,7 +45,7 @@ export function constructPlaygroundDatatypeNode(
     },
     nodeIdsSet: Set<string>
 ) {
-    const datatypeId = getDatatypeIdFromDatatype(output.datatype);
+    const datatypeId = getId(output.datatype);
     if (!datatypeId || typeof datatypeId !== 'string' || !output.id) return;
     // we want to use a datatype id that is unique based on the datatype and datatype tags
     const generatedDatatypeId = createDatatypeIdentifier(datatypeId, output.datatype_tags || []);
@@ -75,7 +76,7 @@ export function constructPipelineDatatypeNode(
     },
     nodeIdsSet: Set<string>
 ) {
-    const datatypeId = getDatatypeIdFromDatatype(output.datatype);
+    const datatypeId = getId(output.datatype);
     if (!datatypeId || typeof datatypeId !== 'string' || !output.id) return;
     // we want to use a datatype id that is unique based on the datatype and datatype tags
     const generatedDatatypeId = createDatatypeIdentifier(datatypeId, output.datatype_tags || []);
@@ -189,7 +190,7 @@ export function constructOutputEdgeNode(
     datatypeTags: string[],
     edgesIdSet: Set<string>
 ) {
-    const datatypeId = getDatatypeIdFromDatatype(datatype);
+    const datatypeId = getId(datatype);
     if (!datatypeId) return undefined;
 
     const dataNodeId = createDatatypeIdentifier(datatypeId, datatypeTags || []);

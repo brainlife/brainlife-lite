@@ -1,26 +1,9 @@
 import { IFlowchartTask } from '@/components/Flowchart/Flowchart.types';
-import { ETaskStatus } from '@/models/Instance.model';
 import { Table as MuiTable, Paper, TableBody, TableCell, TableContainer, TableHead, TableRow } from '@mui/material';
 import { flexRender, Table as TanstackTable } from '@tanstack/react-table';
 import { forwardRef } from 'react';
 import ProcessesTableFooter from './ProcessesTableFooter';
-
-function getColorForTaskStatus(taskStatus: ETaskStatus | 'collision' | undefined) {
-    switch (taskStatus) {
-        case ETaskStatus.FINISHED:
-            return '#edf7ed';
-        case ETaskStatus.RUNNING:
-            return '#e5f6fd';
-        case ETaskStatus.FAILED:
-            return '#fdeded';
-        case ETaskStatus.REQUESTED:
-            return '#d7f1ffff';
-        case 'collision':
-            return '#faf8ec';
-        default:
-            'primary';
-    }
-}
+import { getColorForTaskStatus } from '@/hooks/useTaskStatusColor';
 
 const Ref = forwardRef<
     HTMLDivElement | null,
@@ -88,6 +71,11 @@ const Ref = forwardRef<
                                     return (
                                         <TableCell
                                             key={cell.id}
+                                            onClick={(e) => {
+                                                if (cell.column.id === 'select') {
+                                                    e.stopPropagation();
+                                                }
+                                            }}
                                             sx={{
                                                 padding: '4px 8px',
                                                 position: cell.column.id === 'select' ? 'sticky' : 'initial',

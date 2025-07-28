@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 const MAX_SIZE = window.innerWidth * (5 / 8);
-const MIN_SIZE = window.innerWidth / 4;
+const MIN_SIZE = window.innerWidth / 3;
 
 function useSidePanelSize(elementRef: React.RefObject<HTMLDivElement>) {
     const [width, setWidth] = useState(0);

@@ -1,7 +1,7 @@
 import useGetProjectById from '@/hooks/useGetProjectById';
 import { Box, Button, Chip, Typography } from '@mui/material';
 import { ChevronLeft, FilterIcon } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import ProcessesTable from './components/ProcessesTable';
 import SidePanel from './components/SidePanel';
@@ -28,8 +28,11 @@ function ProjectProcesses() {
         // } else {
         //     localStorage.removeItem(`${LOCAL_STORAGE_KEY_PREFIX}${projectId}`);
         // }
-        setSelectedRow(selectedRowId);
     };
+
+    const handleCloseSidePanel = useCallback(() => {
+        handleSelectRow(null);
+    }, []);
 
     const tableRef = useRef<HTMLDivElement>(null);
     const [offsetTopTable, setOffsetTopTable] = useState(0);
@@ -60,8 +63,6 @@ function ProjectProcesses() {
 
     const numTotalRows = table.getCoreRowModel().rows.length;
     const numVisibleRows = table.getRowModel().rows.length;
-
-    console.log({ columnFilters });
 
     return (
         <Box sx={{ display: 'flex' }} ref={pageRef}>
@@ -129,7 +130,7 @@ function ProjectProcesses() {
                 </Box>
             </Box>
             <Box sx={{ height: `calc(100vh - ${offsetTopPage}px)` }}>
-                <SidePanel selectedTask={task} onCloseSidePanel={() => handleSelectRow(null)} />
+                <SidePanel selectedTask={task} onCloseSidePanel={handleCloseSidePanel} />
             </Box>
         </Box>
     );

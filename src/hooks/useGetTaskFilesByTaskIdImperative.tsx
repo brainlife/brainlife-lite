@@ -3,7 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { ITaskFile } from './useGetTaskFilesByTaskIdAndParam';
 
-function useGetTaskFilesByTaskId() {
+function useGetTaskFilesByTaskIdImperative() {
     return useMutation<ITaskFile[], AxiosError, string, [string, string | undefined]>({
         mutationFn: async (taskId: string) => {
             const res = await axiosInstance.get<{ files: ITaskFile[] }>(
@@ -20,4 +20,4 @@ function useGetTaskFilesByTaskId() {
     });
 }
 
-export default useGetTaskFilesByTaskId;
+export default useGetTaskFilesByTaskIdImperative;

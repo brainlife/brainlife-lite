@@ -24,7 +24,7 @@ import { useReactFlow } from 'reactflow';
 import { useCreateGraphFromState, useRemoveStoreTaskByTaskId } from './Flowchart/store/Flowchart.store.actions';
 import { IFlowchartTask } from './Flowchart/Flowchart.types';
 
-const calculateRemain = (task?: ITask, app?: IApp) => {
+export const calculateRemain = (task?: ITask, app?: IApp) => {
     const runtimeMean = app?.stats?.runtime_mean || 1;
     const runtimeSTD = app?.stats?.runtime_std || 1;
     const runtime = new Date().getTime() - new Date(task?.start_date || '').getTime();

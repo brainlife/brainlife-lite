@@ -1,7 +1,11 @@
 import DatatypeChakra, { IDatatypeDisplay } from './DatatypeChakra';
 import { useGetStoreDatatype } from './Flowchart/store/Flowchart.store.getters';
 
-function DatatypeFromStore({ datatypeId, datatypeTags, size }: Partial<IDatatypeDisplay> & { datatypeId: string }) {
+function DatatypeFromStoreChakra({
+    datatypeId,
+    datatypeTags,
+    size,
+}: Partial<IDatatypeDisplay> & { datatypeId: string }) {
     const storeDatatype = useGetStoreDatatype(datatypeId);
 
     if (!storeDatatype) return <></>;
@@ -17,4 +21,4 @@ function DatatypeFromStore({ datatypeId, datatypeTags, size }: Partial<IDatatype
     );
 }
 
-export default DatatypeFromStore;
+export default DatatypeFromStoreChakra;

@@ -1,8 +1,8 @@
 import useGetTaskFilesByTaskIdAndParam from '@/hooks/useGetTaskFilesByTaskIdAndParam';
 import { Box, Skeleton, Table, TableContainer, Tbody, Text } from '@chakra-ui/react';
 import { Fragment } from 'react';
-import TaskDirectory from './TaskDirectory';
-import TaskFile from './TaskFile';
+import TaskDirectoryChakra from './TaskDirectoryChakra';
+import TaskFileChakra from './TaskFileChakra';
 
 function DisplayTaskFiles({ taskId }: { taskId?: string }) {
     const { data, isLoading, isError } = useGetTaskFilesByTaskIdAndParam(taskId, '');
@@ -24,14 +24,14 @@ function DisplayTaskFiles({ taskId }: { taskId?: string }) {
                             return (
                                 <Fragment key={file.filename || index}>
                                     {file.directory ? (
-                                        <TaskDirectory
+                                        <TaskDirectoryChakra
                                             taskId={taskId || ''}
                                             depth={0}
                                             path={file.filename || ''}
                                             file={file}
                                         />
                                     ) : (
-                                        <TaskFile
+                                        <TaskFileChakra
                                             taskId={taskId || ''}
                                             path={file.filename || ''}
                                             file={file}

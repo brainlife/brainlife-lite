@@ -1,9 +1,11 @@
 import useGetTaskFilesByTaskIdAndParam, { ITaskFile } from '@/hooks/useGetTaskFilesByTaskIdAndParam';
-import { Icon, IconButton, Skeleton, Text, Th, Tr } from '@chakra-ui/react';
 import { Download, Folder, RefreshCcw } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';
 import { Fragment, useState } from 'react';
-import TaskFile from './TaskFile';
+import TaskFile, { getDownloadURLForFile } from './TaskFile';
+import { Box, IconButton, Skeleton, TableCell, TableRow, Typography } from '@mui/material';
+import { TaskFilesTableCell, TaskFilesTableRow } from './TaskFiles.styles';
+import { enqueueSnackbar } from 'notistack';
 
 function TaskDirectory({
     taskId,
@@ -21,6 +23,7 @@ function TaskDirectory({
         data,
         isLoading: getFilesIsLoading,
         isError,
+        error,
         refetch,
         isRefetching,
     } = useGetTaskFilesByTaskIdAndParam(loadDirectory ? taskId : undefined, path);
@@ -33,90 +36,91 @@ function TaskDirectory({
     const handleDownload = (e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
         e.stopPropagation();
+        const url = getDownloadURLForFile(taskId, path);
+        enqueueSnackbar({
+            message: 'Downloading directory',
+            variant: 'info',
+        });
+        document.location = url;
     };
 
     const handleRefresh = (e: React.MouseEvent<HTMLButtonElement>) => {
+        e.preventDefault();
         e.stopPropagation();
         refetch();
     };
 
     return (
         <>
-            <Tr _hover={{ bgColor: 'hover', cursor: 'pointer' }} onClick={handleSelect}>
-                <Th whiteSpace="wrap" bgColor="R">
-                    <Text fontFamily="Monaco" ml={depth * 4} textTransform="initial" fontSize="xs">
-                        <Icon mr="2" color="primary" fontSize="16">
-                            <Folder />
-                        </Icon>
+            <TableRow onClick={handleSelect} sx={TaskFilesTableRow}>
+                <TableCell sx={TaskFilesTableCell}>
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        <Typography
+                            variant="body2"
+                            sx={{ paddingLeft: `${depth * 2}rem`, fontSize: '10px', flexGrow: 1 }}
+                        >
+                            <Folder fill="black" size={12} style={{ marginRight: '4px', verticalAlign: 'middle' }} />
+                            {file.filename || ''}
+                        </Typography>
                         <IconButton
+                            sx={{ padding: '4px', margin: '0 2px' }}
+                            size="small"
                             aria-label="download"
-                            size="xs"
-                            colorScheme="secondary"
-                            mr="2"
-                            w="20px"
-                            minW="20px"
-                            h="20px"
                             onClick={handleDownload}
                         >
-                            <Download size={14} />
+                            <Download size={12} />
                         </IconButton>
-                        <IconButton
-                            aria-label="refresh"
-                            size="xs"
-                            colorScheme="secondary"
-                            mr="2"
-                            w="20px"
-                            minW="20px"
-                            h="20px"
-                            onClick={handleRefresh}
-                        >
-                            <RefreshCcw size={14} />
+                        <IconButton sx={{ padding: '4px' }} size="small" aria-label="refresh" onClick={handleRefresh}>
+                            <RefreshCcw size={12} />
                         </IconButton>
-                        {file.filename || ''}
-                    </Text>
-                </Th>
-                <Th w="100px" textAlign="left">
-                    <Text fontWeight="normal" textTransform="initial" fontSize="xs">
+                    </Box>
+                </TableCell>
+                <TableCell sx={TaskFilesTableCell}>
+                    <Typography variant="body2" sx={{ fontSize: '10px' }}>
                         {prettySize}
-                    </Text>
-                </Th>
-                <Th width="100px" textAlign="left">
-                    <Text fontWeight="normal" textTransform="initial" fontSize="xs">
+                    </Typography>
+                </TableCell>
+                <TableCell sx={TaskFilesTableCell}>
+                    <Typography variant="body2" sx={{ fontSize: '10px' }}>
                         {file.attrs.mode_string}
-                    </Text>
-                </Th>
-            </Tr>
+                    </Typography>
+                </TableCell>
+            </TableRow>
             {loadDirectory && (
                 <>
                     {getFilesIsLoading || isRefetching ? (
-                        <Tr>
-                            <Th colSpan={3}>
-                                <Skeleton w="100%" h="20px" />
-                            </Th>
-                        </Tr>
+                        <TableRow>
+                            <TableCell sx={[TaskFilesTableCell, { padding: '0px' }]} colSpan={3}>
+                                <Skeleton
+                                    height="20px"
+                                    sx={{
+                                        borderRadius: '0px',
+                                        transformOrigin: '0 0',
+                                        transform: 'none',
+                                    }}
+                                />
+                            </TableCell>
+                        </TableRow>
                     ) : isError ? (
-                        <Tr>
-                            <Th colSpan={3}>
-                                <Text ml={depth * 4} color="error" textTransform="initial" fontSize="xs">
-                                    There was an error
-                                </Text>
-                            </Th>
-                        </Tr>
+                        <TableRow>
+                            <TableCell sx={TaskFilesTableCell} colSpan={3}>
+                                <Typography
+                                    color="error"
+                                    variant="body2"
+                                    sx={{ paddingLeft: `${(depth + 1) * 2}rem`, fontSize: '10px' }}
+                                >
+                                    {error?.message || 'Something went wrong'}
+                                </Typography>
+                            </TableCell>
+                        </TableRow>
                     ) : (
                         <>
                             {data?.length === 0 && (
-                                <Tr>
-                                    <Th colSpan={3}>
-                                        <Text
-                                            color="warning"
-                                            ml={(depth + 1) * 4}
-                                            textTransform="initial"
-                                            fontSize="xs"
-                                        >
-                                            No files
-                                        </Text>
-                                    </Th>
-                                </Tr>
+                                <TableRow>
+                                    <TableCell>
+                                        <Typography>No files</Typography>
+                                    </TableCell>
+                                </TableRow>
                             )}
                             {data?.map((file) => (
                                 <Fragment key={file.filename}>

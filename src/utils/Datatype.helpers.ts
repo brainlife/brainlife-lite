@@ -1,5 +1,6 @@
 import { IDataType } from '@/models/App.model';
 import hash from 'object-hash';
+import { getId } from './common';
 
 export function formatDatatypeToShortName(datatypeName: string) {
     let tokens = datatypeName.split('/');
@@ -20,8 +21,8 @@ export const datatypesAreCompatible = (
     )
         return false;
 
-    const datatypeInputId = getDatatypeIdFromDatatype(datatypeInput.datatype);
-    const datatypeComparisonId = getDatatypeIdFromDatatype(datatypeComparison.datatype);
+    const datatypeInputId = getId(datatypeInput.datatype);
+    const datatypeComparisonId = getId(datatypeComparison.datatype);
     if (!datatypeInputId || !datatypeInputId) return false;
 
     return (
@@ -59,9 +60,4 @@ export function createDatatypeIdentifier(datatypeId: string, datatypeTags: strin
         },
         { unorderedArrays: true, unorderedObjects: true }
     );
-}
-
-export function getDatatypeIdFromDatatype(datatype: string | IDataType | undefined) {
-    if (typeof datatype === 'string') return datatype;
-    return datatype?._id;
 }

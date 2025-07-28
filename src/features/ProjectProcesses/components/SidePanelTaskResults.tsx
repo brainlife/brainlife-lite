@@ -1,14 +1,4 @@
-import {
-    Accordion,
-    AccordionDetails,
-    AccordionSummary,
-    Box,
-    Button,
-    ImageList,
-    ImageListItem,
-    Tooltip,
-    Typography,
-} from '@mui/material';
+import { Accordion, AccordionDetails, AccordionSummary, Box, Button, Tooltip, Typography } from '@mui/material';
 import { CheckCircle2, ChevronDown, Database, Download, Eye, Shield } from 'lucide-react';
 
 function SidePanelTaskResults() {

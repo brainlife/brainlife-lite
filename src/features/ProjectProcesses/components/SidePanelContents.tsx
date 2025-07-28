@@ -8,7 +8,7 @@ import {
 } from '@/utils/Task.helpers';
 import { Box, IconButton, Skeleton, Stepper, Typography } from '@mui/material';
 import { Bot, XIcon } from 'lucide-react';
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import SidePanelTask from './SidePanelTask';
 import { EDefaultBrainlifeServices } from '@/features/ProjectProcessingPlayground/ProjectProcessingPlayground.types';
 
@@ -46,8 +46,6 @@ function SidePanelContents({
                 };
             });
     }, [data?.tasks]);
-
-    console.log({ taskGroups });
 
     if (isLoading) {
         return (
@@ -98,7 +96,16 @@ function SidePanelContents({
                     </IconButton>
                 </Box>
             </Box>
-            <Stepper orientation="vertical" activeStep={2} nonLinear sx={{ width: '100%', marginBottom: '1rem' }}>
+            <Stepper
+                orientation="vertical"
+                activeStep={2}
+                nonLinear
+                sx={{
+                    width: '100%',
+                    marginBottom: '1rem',
+                    '.MuiStepConnector-root, .MuiStepContent-root': { marginLeft: '14px' },
+                }}
+            >
                 {taskGroups.map(({ appTask, secondaryTasks, stagingTasks }, index) => {
                     return (
                         <SidePanelTask
@@ -115,4 +122,5 @@ function SidePanelContents({
     );
 }
 
-export default SidePanelContents;
+const MemoizedSidePanelContents = memo(SidePanelContents);
+export default MemoizedSidePanelContents;

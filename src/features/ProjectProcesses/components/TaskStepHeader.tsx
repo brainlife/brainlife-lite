@@ -1,6 +1,8 @@
+import TaskStatusIcon from '@/components/TaskStatusIcon';
+import useTaskStatusColor from '@/hooks/useTaskStatusColor';
 import { ETaskStatus } from '@/models/Instance.model';
-import { Box, CircularProgress, IconButton, Typography } from '@mui/material';
-import { CheckCircle2, ChevronDown, ChevronUp, Clock } from 'lucide-react';
+import { Box, IconButton, Typography } from '@mui/material';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 
 function TaskStepHeader({
     expanded,
@@ -13,16 +15,22 @@ function TaskStepHeader({
     name: string | undefined;
     status: ETaskStatus;
 }) {
+    const { muiPaletteColor } = useTaskStatusColor(status);
+
     return (
         <Box sx={{ display: 'flex', alignItems: 'center', width: '100%' }}>
-            <Box sx={{ width: '24px', height: '24px', marginRight: '1rem' }}>
-                {status === ETaskStatus.FINISHED ? (
-                    <CheckCircle2 color="green" />
-                ) : status === ETaskStatus.REQUESTED ? (
-                    <Clock style={{ color: 'var(--mui-palette-info-dark)' }} />
-                ) : (
-                    <CircularProgress size={18} color="info" style={{ padding: '4px' }} />
-                )}
+            <Box
+                sx={{
+                    width: '30px',
+                    height: '30px',
+                    marginRight: '1rem',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    marginY: '1rem',
+                }}
+            >
+                <TaskStatusIcon iconSize={26} status={status} />
             </Box>
             <Box
                 sx={{
@@ -40,7 +48,7 @@ function TaskStepHeader({
                         textOverflow: 'ellipsis',
                         marginBottom: '2px',
                     }}
-                    color={status === ETaskStatus.FINISHED ? 'success.main' : 'info.dark'}
+                    color={muiPaletteColor}
                 >
                     {name}
                 </Typography>

@@ -2,7 +2,7 @@ import useStageData from '@/features/ProjectProcessingPlayground/hooks/useStageD
 import useCreateInstance from '@/hooks/useCreateInstance';
 import useGetStagedTaskByDatasetId from '@/hooks/useGetStagedTask';
 import useGetTaskByParams from '@/hooks/useGetTaskByParams';
-import useGetTaskFilesByTaskId from '@/hooks/useGetTaskFilesByTaskId';
+import useGetTaskFilesByTaskIdImperative from '@/hooks/useGetTaskFilesByTaskIdImperative';
 import { IDataType, IDatatypeVisualizerOption } from '@/models/App.model';
 import { IDataset } from '@/models/Dataset.model';
 import { ETaskStatus, ITask } from '@/models/Instance.model';
@@ -17,7 +17,7 @@ function SelectDatatypeVisualizer({ dataset }: { dataset: IDataset | undefined }
         useGetStagedTaskByDatasetId();
     const { mutateAsync: findTaskByParams, isPending: findTaskByParamsIsPending } = useGetTaskByParams();
     const { mutateAsync: stage, isPending: stageDataIsPending } = useStageData();
-    const { mutateAsync: getTaskFiles, isPending: getTaskFilesIsPending } = useGetTaskFilesByTaskId();
+    const { mutateAsync: getTaskFiles, isPending: getTaskFilesIsPending } = useGetTaskFilesByTaskIdImperative();
     const { mutateAsync: createNewInstance, isPending: createNewInstanceIsPending } = useCreateInstance();
 
     const searchForExistingStagedTask = async () => {

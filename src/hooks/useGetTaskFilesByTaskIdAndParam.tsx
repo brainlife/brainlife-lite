@@ -1,6 +1,6 @@
 import axiosInstance from '@/axios.config';
 import { useQuery } from '@tanstack/react-query';
-import { AxiosError } from 'axios';
+import axios, { AxiosError, AxiosResponse } from 'axios';
 
 export interface ITaskFile {
     attrs: {
@@ -21,19 +21,32 @@ export interface ITaskFile {
 }
 
 function useGetTaskFilesByTaskIdAndParam(taskId?: string, path?: string) {
-    return useQuery<ITaskFile[], AxiosError, ITaskFile[], [string, string | undefined, string | undefined]>({
+    return useQuery<
+        AxiosResponse<{ files: ITaskFile[] }>,
+        AxiosError,
+        ITaskFile[],
+        [string, string | undefined, string | undefined]
+    >({
         queryKey: ['taskls', taskId, path],
-        queryFn: async () => {
-            const res = await axiosInstance.get<{ files: ITaskFile[] }>(
+        queryFn: () =>
+            axiosInstance.get<{ files: ITaskFile[] }>(
                 `${import.meta.env.VITE_AMARETTI_API_URL}task/ls/${taskId}?p=${path}`
-            );
-            const files = [...res.data.files].sort((a, b) => {
-                if (a.attrs?.mtime === b.attrs?.mtime) {
-                    return (a.filename || '').localeCompare(b.filename || '');
+            ),
+        select: (res) => {
+            if (axios.isAxiosError(res)) {
+                if (res.response?.data?.message) {
+                    throw new Error(res.response.data.message);
+                } else {
+                    throw new Error(res.message);
                 }
-                return (a.attrs.mtime || 0) - (b.attrs?.mtime || 0);
-            });
-            return files;
+            } else {
+                return [...(res.data.files || [])].sort((a, b) => {
+                    if (a.attrs?.mtime === b.attrs?.mtime) {
+                        return (a.filename || '').localeCompare(b.filename || '');
+                    }
+                    return (a.attrs.mtime || 0) - (b.attrs?.mtime || 0);
+                });
+            }
         },
         enabled: !!taskId,
     });

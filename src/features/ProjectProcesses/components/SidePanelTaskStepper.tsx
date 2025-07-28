@@ -50,9 +50,7 @@ function SidePanelTaskStepper({
                             }}
                             slotProps={{
                                 label: {
-                                    sx: {
-                                        marginTop: '0px !important',
-                                    },
+                                    sx: { marginTop: '0px !important' },
                                 },
                                 stepIcon: {
                                     sx: {
@@ -125,9 +123,7 @@ function SidePanelTaskStepper({
                                 }}
                                 className="line-clamp-1"
                             >
-                                {appTask.name} Lorem ipsum dolor sit amet consectetur adipisicing elit. Vero sed
-                                perferendis amet vel sint ad sit iusto doloribus minus magnam? Assumenda temporibus
-                                labore iusto, exercitationem sit ab quidem excepturi similique.
+                                {appTask.name}
                             </Typography>
                         </StepLabel>
                     </Button>
