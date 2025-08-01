@@ -1,7 +1,7 @@
 import { CSSProperties } from '@mui/material';
 
 export const TaskFilesTableCell: CSSProperties = {
-    padding: '4px 8px',
+    padding: '4px',
     whiteSpace: 'nowrap',
 };
 

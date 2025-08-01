@@ -1,6 +1,6 @@
 import { AddIcon } from '@chakra-ui/icons';
 import { Box, Button, Skeleton, Text } from '@chakra-ui/react';
-import useGetDatasetForProject from '@hooks/useGetDatasetForProject';
+import useGetDatasetsForProject from '@hooks/useGetDatasetForProject';
 import { useParams } from 'react-router-dom';
 import DataTable from './DataTable';
 
@@ -13,7 +13,7 @@ function DataObjects() {
         data: dataset,
         isLoading: getDatasetIsLoading,
         isRefetching,
-    } = useGetDatasetForProject(projectId, undefined);
+    } = useGetDatasetsForProject(projectId, undefined);
 
     if (getDatasetIsLoading || isRefetching) {
         return <Skeleton h="calc(100vh - 18rem)" mt="8rem" />;

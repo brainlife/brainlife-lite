@@ -1,29 +1,47 @@
-import { EDefaultBrainlifeServices } from '@/features/ProjectProcessingPlayground/ProjectProcessingPlayground.types';
 import { EBrainlifeServiceName, ITask } from '@/models/Instance.model';
 
-export const isSecondaryValidatorService = (taskServiceName: string) => {
+export const isValidatorService = (taskServiceName: string) => {
     return taskServiceName.startsWith(EBrainlifeServiceName.STARTSWITHVALIDATORSTR);
 };
 
 export const isSecondaryTaskServiceName = (taskServiceName: string) => {
     return (
-        isSecondaryValidatorService(taskServiceName) ||
+        isValidatorService(taskServiceName) ||
         taskServiceName === EBrainlifeServiceName.BRAINLIFEAPPARCHIVE ||
         taskServiceName === EBrainlifeServiceName.BRAINLIFEAPPARCHIVESECONDARY
     );
 };
 
-export const getStagingTasksForAppTask = <T extends ITask>(appTask: T, tasks: T[]): T[] => {
+export const getInputTasksForAppTask = <T extends ITask>(appTask: T, tasks: T[]): T[] => {
     const appTaskInputs = appTask.config?._inputs || [];
-    return tasks.filter(
-        (task) =>
-            task.service === EDefaultBrainlifeServices.APPSTAGE &&
-            appTaskInputs.some((input) => input.task_id === task._id)
+    return tasks.filter((task) =>
+        // removing this line: It's possible that the input for a task is a secondary task (the output of another task, such as a validator)
+        // task.service === EDefaultBrainlifeServices.APPSTAGE &&
+        appTaskInputs.some((input) => input.task_id === task._id)
     );
 };
 
 export const getSecondaryTasksForAppTask = <T extends ITask>(appTask: T, tasks: T[]): T[] => {
-    return tasks.filter(
-        (task) => task.follow_task_id === appTask._id && isSecondaryTaskServiceName(task.service || '')
-    );
+    return tasks.filter((task) => {
+        if (!isSecondaryTaskServiceName(task.service || '')) return false;
+
+        if (task.follow_task_id) {
+            // validator tasks
+            return task.follow_task_id === appTask._id;
+        } else if (task.service === EBrainlifeServiceName.BRAINLIFEAPPARCHIVE && task.deps_config) {
+            // app-archive
+            // find the parent tasks for all deps (will be a validator task), and see if any of them is the app task. If so, return true as this has sprouted from the original app task
+            const parentTasks = task.deps_config.map((dep) => tasks.find((t) => t._id === dep.task));
+            // a parent of an archive task would be an app task or a validator task
+            return parentTasks.some(
+                (parentTask) => parentTask?._id === appTask._id || parentTask?.follow_task_id === appTask._id
+            );
+        } else if (task.config?.requests) {
+            // app-secondary-archive
+            return task.config.requests.some((request) => request.task_id === appTask._id);
+        } else {
+            // generic case
+            return task.deps_config?.some((dep) => dep.task === appTask._id);
+        }
+    });
 };

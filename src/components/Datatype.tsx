@@ -88,6 +88,37 @@ function Datatype({
                     </Typography>
                 </Tooltip>
             ))}
+            {annotations.map((annotation) => (
+                <Tooltip
+                    key={annotation}
+                    title={displayMode === 'single-line-all' ? annotation : undefined}
+                    placement="top"
+                >
+                    <Typography
+                        variant="body2"
+                        className={
+                            displayMode === 'single-line-all' || displayMode === 'multi-line' ? 'line-clamp-1' : ''
+                        }
+                        sx={{
+                            wordBreak: 'break-word',
+                            display: 'inline-table',
+                            borderRadius: '4px',
+                            border: '1px solid',
+                            borderColor: 'info.main',
+                            color: 'info.main',
+                            height: '11px',
+                            padding: '2px',
+                            lineHeight: 'normal',
+                            fontSize: '9px',
+                            margin: '2px',
+                            ...(datatypeTagTypographyProps?.sx || {}),
+                        }}
+                        {...datatypeTagTypographyProps}
+                    >
+                        {annotation}
+                    </Typography>
+                </Tooltip>
+            ))}
         </Box>
     );
 }

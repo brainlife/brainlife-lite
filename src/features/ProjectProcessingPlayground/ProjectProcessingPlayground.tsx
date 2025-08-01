@@ -7,7 +7,7 @@ import {
     useSetProjectDatasets,
 } from '@/components/Flowchart/store/Flowchart.store.setters';
 import useGetAllDatatypes from '@/hooks/useGetAllDatatypes';
-import useGetDatasetForProject from '@/hooks/useGetDatasetForProject';
+import useGetDatasetsForProject from '@/hooks/useGetDatasetForProject';
 import useGetProjectById from '@/hooks/useGetProjectById';
 import { AddIcon } from '@chakra-ui/icons';
 import { Box, Button, Skeleton, Text } from '@chakra-ui/react';
@@ -43,7 +43,7 @@ function ProjectProcessingPlayground() {
         data: datasets,
         isLoading: getDatasetsIsLoading,
         isError: getDatasetsIsError,
-    } = useGetDatasetForProject(projectId, undefined);
+    } = useGetDatasetsForProject(projectId, undefined);
     useEffect(() => {
         if (!taskInstanceObj || !datatypes) return;
         if (playground) setPlayground(playground);

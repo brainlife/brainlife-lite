@@ -7,7 +7,7 @@ export interface ITaskInput {
     id?: string; // this is not guaranteed to be unique. It is a descriptor of the datatype (i.e. dwi, fmap, etc)
     keys?: string[];
     meta?: {
-        [key: string]: string | number | number[] | string[] | undefined | boolean;
+        [key: string]: string | number | number[] | string[] | undefined | boolean | { [key: string]: any };
         subject?: string;
         session?: string;
         dim?: number[];
@@ -67,6 +67,28 @@ export enum ETaskStatus {
     UNKNOWN = 'unknown', // created and only used in the client
 }
 
+// task config that is outputted for brainlife/app-secondary-archive
+export type ITaskSecondaryArchiveConfig = {
+    requests: {
+        app: { commit_id?: string; name?: string; service?: string };
+        finish_date?: string;
+        group_id?: number;
+        instance_id?: string;
+        output: Omit<ITaskOutput, 'dataset_id' | 'project' | 'archive'>;
+    }[];
+};
+
+export type ITaskArchiveConfig = {
+    datasets: {
+        create_date?: string;
+        dataset_id?: string;
+        dir?: string;
+        project?: string;
+        storage?: string;
+        storage_config?: { [key: string]: any };
+    }[];
+};
+
 /**
  * This complicated config property represents the information involved in the input, processing, and output of the task.
  * It is a combination of both the IRule config (flat kvps derived from the app config) as well as other information about the task.
@@ -80,7 +102,7 @@ export type ITaskConfig = { [key: string]: string | number | boolean } & {
         storage_config?: { [key: string]: string };
     }[]; // i believe this property only appears for app stage tasks
     _inputs?: ITaskInput[];
-    _outputs?: ITaskOutput[];
+    _outputs?: Omit<ITaskOutput, 'dataset_id'>[];
     requests?: {
         src?: string;
         group_id?: number;
@@ -116,7 +138,7 @@ export type ITaskConfig = { [key: string]: string | number | boolean } & {
 
 export interface ITask {
     commit_id?: string;
-    config?: ITaskConfig;
+    config?: ITaskConfig; // Add this later – ITaskArchiveConfig | ITaskSecondaryArchiveConfig;
     create_date?: string;
     deps?: unknown[];
     deps_config?: ({ [key: string]: string | string[] } & { task?: string; subdirs?: string[]; _id?: string })[];

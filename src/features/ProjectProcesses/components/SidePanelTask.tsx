@@ -18,30 +18,45 @@ function SidePanelTask({
     isSelected,
     appTask,
     secondaryTasks,
-    stagingTasks,
+    inputTasks,
     ...stepProps
 }: {
     isSelected: boolean;
     appTask: IFlowchartTask;
     secondaryTasks: IFlowchartTask[];
-    stagingTasks: IFlowchartTask[];
+    inputTasks: IFlowchartTask[];
 } & StepProps) {
+    console.log({
+        appTask,
+        secondaryTasks,
+        stagingTasks: inputTasks,
+    });
+
     const [expanded, setExpanded] = useState(isSelected);
+
     useEffect(() => {
         setExpanded(isSelected);
     }, [isSelected]);
+
     const appRunStepEnabled = useMemo(() => {
-        return stagingTasks.every((stagingTask) => {
-            return stagingTask.status === ETaskStatus.FINISHED;
-        });
-    }, [stagingTasks]);
+        return (
+            appTask.status === ETaskStatus.FINISHED ||
+            inputTasks.every((stagingTask) => {
+                return stagingTask.status === ETaskStatus.FINISHED;
+            })
+        );
+    }, [appTask.status, inputTasks]);
 
     const resultsStepEnabled = useMemo(() => {
-        return appTask.status === ETaskStatus.FINISHED;
-    }, [appTask.status]);
+        return appTask.status === ETaskStatus.FINISHED && appRunStepEnabled;
+    }, [appTask.status, appRunStepEnabled]);
 
     const [currentView, setCurrentView] = useState<ESidePanelTaskView>(
-        appRunStepEnabled ? ESidePanelTaskView.RUN : ESidePanelTaskView.SETUP
+        resultsStepEnabled
+            ? ESidePanelTaskView.RESULTS
+            : appRunStepEnabled
+              ? ESidePanelTaskView.RUN
+              : ESidePanelTaskView.SETUP
     );
 
     return (
@@ -64,11 +79,11 @@ function SidePanelTask({
                     />
                 </Box>
                 {currentView === ESidePanelTaskView.SETUP ? (
-                    <SidePanelTaskSetup tasks={stagingTasks} />
+                    <SidePanelTaskSetup tasks={inputTasks} />
                 ) : currentView === ESidePanelTaskView.RUN ? (
                     <SidePanelTaskRun appTask={appTask} />
                 ) : (
-                    <SidePanelTaskResults />
+                    <SidePanelTaskResults appTask={appTask} secondaryTasks={secondaryTasks} />
                 )}
             </StepContent>
         </Step>

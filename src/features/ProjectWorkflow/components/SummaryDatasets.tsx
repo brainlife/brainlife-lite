@@ -1,11 +1,11 @@
-import useGetDatasetForProject from '@/hooks/useGetDatasetForProject';
+import useGetDatasetsForProject from '@/hooks/useGetDatasetForProject';
 import { Box, Skeleton, Stat, StatLabel, StatNumber, Text } from '@chakra-ui/react';
 import prettyBytes from 'pretty-bytes';
 import { useParams } from 'react-router-dom';
 
 function SummaryDatasets() {
     const { projectId } = useParams<{ projectId: string }>();
-    const { data, isLoading, isError } = useGetDatasetForProject(projectId, undefined);
+    const { data, isLoading, isError } = useGetDatasetsForProject(projectId, undefined);
 
     const totalDataObjects = data?.count;
     const totalDataObjectsSize = prettyBytes(data?.size || 0);

@@ -1,22 +1,12 @@
 import useGetDataTypeById from '@/hooks/useGetDataTypeById';
-import { Box, CircularProgress, Typography } from '@mui/material';
+import { CircularProgress, Typography } from '@mui/material';
 import Datatype, { IDisplayDatatype } from './Datatype';
-import { useMemo } from 'react';
 
 function DatatypeFetcher({
     datatypeId,
     ...datatypeDisplayProps
 }: { datatypeId: string | undefined } & Partial<IDisplayDatatype>) {
     const { data, isLoading, isError } = useGetDataTypeById(datatypeId);
-    const datatypeTags = useMemo(() => {
-        return (data?.datatype_tags || []).map((datatypeTag) => {
-            if (typeof datatypeTag === 'string') {
-                return datatypeTag;
-            } else {
-                return datatypeTag.datatype_tag;
-            }
-        });
-    }, [data?.datatype_tags]);
 
     if (isLoading) {
         return <CircularProgress size={18} />;
@@ -34,7 +24,7 @@ function DatatypeFetcher({
         <Datatype
             name={data?.name || ''}
             useShortName={true}
-            datatypeTags={datatypeTags}
+            datatypeTags={data?.datatype_tags?.map((t) => (typeof t === 'string' ? t : t.datatype_tag)) || []}
             displayMode="single-line-ellipses"
             annotations={[]}
             {...datatypeDisplayProps}

@@ -7,7 +7,6 @@ import useGetTaskEvents from '@/hooks/useGetTaskEvents';
 import useShowTaskActions from '@/hooks/useShowTaskActions';
 import { ETaskStatus, ITask } from '@/models/Instance.model';
 import { getId } from '@/utils/common';
-import { getDatatypeIdFromDatatype } from '@/utils/Datatype.helpers';
 import {
     Accordion,
     AccordionDetails,
@@ -20,12 +19,27 @@ import {
     Typography,
 } from '@mui/material';
 import { ChevronDown, Download, Eye, Loader } from 'lucide-react';
+import { useMemo } from 'react';
 
-function SidePanelTaskSetupStagingTask({ task }: { task: ITask }) {
+function SidePanelTaskSetupInputTask({ task }: { task: ITask }) {
     const { data } = useGetTaskEvents(task._id);
     const taskEvents = data || [];
-    const stagedDatasets = task.config?._outputs || [];
+    const stagedOutputs = task.config?._outputs || [];
     const { shouldShowRemoveButton, shouldShowRerunButton, shouldShowStopButton } = useShowTaskActions(task.status);
+
+    const taskName = useMemo(() => {
+        let taskName = '';
+        if (task.name === undefined) {
+            taskName = '';
+        } else if (task.name.includes('(v)')) {
+            const withoutValidator = task.name.replace('(v)', '');
+            taskName = `From ${withoutValidator}`;
+        } else {
+            taskName = task.name;
+        }
+
+        return taskName;
+    }, [task.name]);
 
     return (
         <Accordion key={task._id} sx={{ minHeight: '0px' }} disableGutters variant="outlined">
@@ -40,8 +54,16 @@ function SidePanelTaskSetupStagingTask({ task }: { task: ITask }) {
                         <TaskStatusIcon status={task.status} />
                     </Box>
                     <Box sx={{ display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
-                        {stagedDatasets.map((stagedDataset) => (
-                            <DatatypeFetcher key={stagedDataset.id} datatypeId={getId(stagedDataset.datatype)} />
+                        {stagedOutputs.map((stagedOutput) => (
+                            <Box key={stagedOutput.id} sx={{ display: 'flex', flexDirection: 'column' }}>
+                                <DatatypeFetcher
+                                    datatypeId={stagedOutput.datatype}
+                                    datatypeTags={stagedOutput.datatype_tags}
+                                />
+                                <Typography variant="body2" sx={{ fontSize: '9px', color: 'gray', marginLeft: '4px' }}>
+                                    {taskName}
+                                </Typography>
+                            </Box>
                         ))}
                     </Box>
                     <Box sx={{ display: 'flex', alignItems: 'center', marginRight: '4px' }}>
@@ -60,21 +82,22 @@ function SidePanelTaskSetupStagingTask({ task }: { task: ITask }) {
             </AccordionSummary>
             <AccordionDetails>
                 <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                    <Box sx={{ marginBottom: '1rem' }}>
-                        {stagedDatasets.map((stagedDataset) => (
-                            <Box key={stagedDataset.id}>
-                                {stagedDatasets.length > 1 && (
-                                    <DatatypeFetcher
-                                        key={stagedDataset.id}
-                                        datatypeId={getId(stagedDataset.datatype)}
-                                    />
+                    <Box>
+                        {stagedOutputs.map((stagedOutput) => (
+                            <Box key={stagedOutput.id} sx={{ marginBottom: '8px' }}>
+                                {stagedOutputs.length > 1 && (
+                                    <Box sx={{ marginBottom: '4px' }}>
+                                        <DatatypeFetcher
+                                            key={stagedOutput.id}
+                                            datatypeId={getId(stagedOutput.datatype)}
+                                            datatypeTags={stagedOutput.datatype_tags}
+                                        />
+                                    </Box>
                                 )}
                                 <Box
                                     sx={{
                                         display: 'flex',
                                         justifyContent: 'space-between',
-                                        marginTop: '0.3rem',
-                                        marginBottom: '0.5rem',
                                     }}
                                 >
                                     <Button
@@ -161,4 +184,4 @@ function SidePanelTaskSetupStagingTask({ task }: { task: ITask }) {
     );
 }
 
-export default SidePanelTaskSetupStagingTask;
+export default SidePanelTaskSetupInputTask;

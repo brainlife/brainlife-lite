@@ -1,4 +1,4 @@
-import useGetDatasetForProject from '@/hooks/useGetDatasetForProject';
+import useGetDatasetsForProject from '@/hooks/useGetDatasetForProject';
 import useGetProjectById from '@/hooks/useGetProjectById';
 import { IDataset } from '@/models/Dataset.model';
 import {
@@ -37,7 +37,7 @@ function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isO
         data: dataset,
         isLoading: getDatasetIsLoading,
         isRefetching,
-    } = useGetDatasetForProject(project?._id, undefined);
+    } = useGetDatasetsForProject(project?._id, undefined);
     const toast = useToast();
     const { mutate, isPending } = useStageData();
     const [selectedRows, setSelectedRows] = useState<IDataset[]>([]);

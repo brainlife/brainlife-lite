@@ -46,7 +46,7 @@ function ButtonRemoveTask({
     };
 
     return (
-        <Tooltip title="Stop task" placement="top">
+        <Tooltip title="Delete task" placement="top">
             <IconButton
                 size="small"
                 onClick={handleRemoveTask}

@@ -82,6 +82,11 @@ function TaskDirectory({
                 </TableCell>
                 <TableCell sx={TaskFilesTableCell}>
                     <Typography variant="body2" sx={{ fontSize: '10px' }}>
+                        {new Date((file.attrs.mtime || 0) * 1000).toLocaleString()}
+                    </Typography>
+                </TableCell>
+                <TableCell sx={TaskFilesTableCell}>
+                    <Typography variant="body2" sx={{ fontSize: '10px' }}>
                         {file.attrs.mode_string}
                     </Typography>
                 </TableCell>

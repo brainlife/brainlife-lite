@@ -2,7 +2,7 @@ import { ENodeType, INodeDatatypeData } from '@/components/Flowchart/Flowchart.t
 import AppsTable from '@/features/Apps/components/AppsTable';
 import useGetAppByIdAsync from '@/hooks/useGetAppByIdAsync';
 import useGetApps from '@/hooks/useGetApps';
-import useGetDatasetForProject from '@/hooks/useGetDatasetForProject';
+import useGetDatasetsForProject from '@/hooks/useGetDatasetForProject';
 import useGetProjectById from '@/hooks/useGetProjectById';
 import { IApp, IBrainlifeLiteApp } from '@/models/App.model';
 import {
@@ -39,7 +39,7 @@ function AddAppModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void
 
     const { projectId } = useParams<{ projectId: string }>();
     const { data: project } = useGetProjectById(projectId);
-    const { data: dataset, isLoading: getDatasetIsLoading } = useGetDatasetForProject(project?._id, undefined);
+    const { data: dataset, isLoading: getDatasetIsLoading } = useGetDatasetsForProject(project?._id, undefined);
     const { data: apps, isLoading: getAppsIsLoading } = useGetApps();
     const { mutateAsync, isPending } = useGetAppByIdAsync();
     const nodes = useGetFlowchartNodes();

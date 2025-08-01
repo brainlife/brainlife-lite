@@ -7,7 +7,7 @@ import {
     useSetRules,
 } from '@/components/Flowchart/store/Flowchart.store.setters';
 import useGetAllDatatypes from '@/hooks/useGetAllDatatypes';
-import useGetDatasetForProject from '@/hooks/useGetDatasetForProject';
+import useGetDatasetsForProject from '@/hooks/useGetDatasetForProject';
 import useGetProjectById from '@/hooks/useGetProjectById';
 import useGetRulesForProject from '@/hooks/useGetRulesForProject';
 import { Box, Button, Skeleton, Text } from '@chakra-ui/react';
@@ -57,7 +57,7 @@ function ProjectProcessingPipeline() {
         data: datasets,
         isLoading: getDatasetsIsLoading,
         isError: getDatasetsIsError,
-    } = useGetDatasetForProject(projectId, undefined);
+    } = useGetDatasetsForProject(projectId, undefined);
     const setProjectDatasets = useSetProjectDatasets();
     useEffect(() => {
         setProjectDatasets(datasets?.datasets || []);

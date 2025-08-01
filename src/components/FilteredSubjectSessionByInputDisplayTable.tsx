@@ -1,4 +1,4 @@
-import useGetDatasetForProject from '@/hooks/useGetDatasetForProject';
+import useGetDatasetsForProject from '@/hooks/useGetDatasetForProject';
 import { IDataset } from '@/models/Dataset.model';
 import { datatypesAreCompatible, formatDatatypeToShortName, tagsMatch } from '@/utils/Datatype.helpers';
 import {
@@ -43,7 +43,7 @@ function FilteredSubjectSessionByInputDisplayTable({
     inputSubject: string | undefined;
     inputSession: string | undefined;
 }) {
-    const { data: datasets, isLoading, isError } = useGetDatasetForProject(projectId, undefined);
+    const { data: datasets, isLoading, isError } = useGetDatasetsForProject(projectId, undefined);
     const datatype = useGetStoreDatatype(input.datatypeId);
     const datatypeName = formatDatatypeToShortName(datatype?.name || '');
 

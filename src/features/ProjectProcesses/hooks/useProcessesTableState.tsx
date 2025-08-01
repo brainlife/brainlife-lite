@@ -92,8 +92,12 @@ function useProcessesTableState(projectId: string | undefined, group_id: number 
                         // stager
                         subject = task.config?._outputs?.[0]?.meta?.subject as string;
                         session = task.config?._outputs?.[0]?.meta?.session as string;
-                    } else {
-                        console.log(task);
+                    } else if (instancesTasks?.find((instance) => instance.instance._id === task.instance_id)) {
+                        const instanceForTask = instancesTasks.find(
+                            (instance) => instance.instance._id === task.instance_id
+                        );
+                        subject = instanceForTask?.instance.config?.rule_subject;
+                        session = instanceForTask?.instance.config?.rule_session;
                     }
 
                     return `${subject}${session ? ` / ${session}` : ``}`;
@@ -152,7 +156,8 @@ function useProcessesTableState(projectId: string | undefined, group_id: number 
             //     }
             // ),
         ];
-    }, []);
+    }, [instancesTasks]);
+
     const [sorting, setSorting] = useState<SortingState>([]);
     const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);

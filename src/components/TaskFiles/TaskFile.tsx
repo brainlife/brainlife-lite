@@ -41,6 +41,11 @@ function TaskFile({ file, taskId, depth, path }: { file: ITaskFile; path: string
             </TableCell>
             <TableCell sx={[TaskFilesTableCell, { paddingLeft: '8px' }]}>
                 <Typography variant="body2" sx={{ fontSize: '10px' }}>
+                    {new Date((file.attrs.mtime || 0) * 1000).toLocaleString()}
+                </Typography>
+            </TableCell>
+            <TableCell sx={[TaskFilesTableCell, { paddingLeft: '8px' }]}>
+                <Typography variant="body2" sx={{ fontSize: '10px' }}>
                     {file.attrs.mode_string}
                 </Typography>
             </TableCell>

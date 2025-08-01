@@ -1,11 +1,7 @@
 import { IFlowchartTask } from '@/components/Flowchart/Flowchart.types';
 import useGetInstanceAndTasksFromId from '@/features/ProjectProcessingPlayground/hooks/useGetInstanceAndTasksById';
 import { ETaskStatus } from '@/models/Instance.model';
-import {
-    getSecondaryTasksForAppTask,
-    getStagingTasksForAppTask,
-    isSecondaryTaskServiceName,
-} from '@/utils/Task.helpers';
+import { getSecondaryTasksForAppTask, getInputTasksForAppTask, isSecondaryTaskServiceName } from '@/utils/Task.helpers';
 import { Box, IconButton, Skeleton, Stepper, Typography } from '@mui/material';
 import { Bot, XIcon } from 'lucide-react';
 import { memo, useMemo } from 'react';
@@ -24,10 +20,11 @@ function SidePanelContents({
     const ruleSession = data?.instance.config?.rule_session;
 
     const taskGroups: {
-        stagingTasks: IFlowchartTask[]; // multiple data objects could be staged
+        inputTasks: IFlowchartTask[]; // multiple data objects could be staged
         appTask: IFlowchartTask; // the main task running the app
         secondaryTasks: IFlowchartTask[]; // validator task, archiver tasks, secondary data generation tasks, etc etc
     }[] = useMemo(() => {
+        console.log({ datatasks: data?.tasks });
         return (data?.tasks || [])
             .filter(
                 (
@@ -40,7 +37,7 @@ function SidePanelContents({
             .sort((a, b) => new Date(a.start_date || '').valueOf() - new Date(b.start_date || '').valueOf())
             .map((task) => {
                 return {
-                    stagingTasks: getStagingTasksForAppTask(task, data?.tasks || []),
+                    inputTasks: getInputTasksForAppTask(task, data?.tasks || []),
                     appTask: task,
                     secondaryTasks: getSecondaryTasksForAppTask(task, data?.tasks || []),
                 };
@@ -102,18 +99,18 @@ function SidePanelContents({
                 nonLinear
                 sx={{
                     width: '100%',
-                    marginBottom: '1rem',
+                    marginBottom: '3rem',
                     '.MuiStepConnector-root, .MuiStepContent-root': { marginLeft: '14px' },
                 }}
             >
-                {taskGroups.map(({ appTask, secondaryTasks, stagingTasks }, index) => {
+                {taskGroups.map(({ appTask, secondaryTasks, inputTasks }, index) => {
                     return (
                         <SidePanelTask
                             key={appTask?._id || index}
                             isSelected={selectedTask?._id === appTask?._id}
                             appTask={appTask}
                             secondaryTasks={secondaryTasks}
-                            stagingTasks={stagingTasks}
+                            inputTasks={inputTasks}
                         />
                     );
                 })}

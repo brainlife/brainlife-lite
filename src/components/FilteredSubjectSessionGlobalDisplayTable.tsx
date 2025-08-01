@@ -1,4 +1,4 @@
-import useGetDatasetForProject from '@/hooks/useGetDatasetForProject';
+import useGetDatasetsForProject from '@/hooks/useGetDatasetForProject';
 import { Card, Link, Skeleton, Table, TableContainer, Tbody, Td, Text, Th, Thead, Tr } from '@chakra-ui/react';
 import { useMemo, useState } from 'react';
 
@@ -16,7 +16,7 @@ function FilteredSubjectSessionGlobalDisplayTable({
     subjectFilterRegex: string | undefined;
     sessionFilterRegex: string | undefined;
 }) {
-    const { data: datasets, isLoading, isError } = useGetDatasetForProject(projectId, undefined);
+    const { data: datasets, isLoading, isError } = useGetDatasetsForProject(projectId, undefined);
     const [invalidRegex, setInvalidRegex] = useState(false);
 
     const subjects = useMemo(() => {

@@ -4,7 +4,7 @@ import { IDataset } from '../models/Dataset.model';
 import axiosInstance from '../axios.config';
 
 // THIS QUERY YIELDS NESTED DATATYPE OBJECTS
-function useGetDatasetForProject(projectId: string | undefined, subjectId: string | undefined) {
+function useGetDatasetsForProject(projectId: string | undefined, subjectId: string | undefined) {
     return useQuery<
         AxiosResponse<{ count: number; size: number; datasets: IDataset[] }>,
         AxiosError,
@@ -47,4 +47,4 @@ function useGetDatasetForProject(projectId: string | undefined, subjectId: strin
     });
 }
 
-export default useGetDatasetForProject;
+export default useGetDatasetsForProject;

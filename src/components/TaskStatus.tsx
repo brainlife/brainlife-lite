@@ -27,6 +27,13 @@ function TaskStatus({ task }: { task: ITask }) {
                     />
                 ),
             }}
+            slotProps={{
+                message: {
+                    sx: {
+                        flexGrow: 1,
+                    },
+                },
+            }}
             sx={{ padding: '4px 8px' }}
             action={
                 <Box sx={{ display: 'flex', marginRight: '8px' }}>
@@ -43,8 +50,8 @@ function TaskStatus({ task }: { task: ITask }) {
                 </Box>
             }
         >
-            <AlertTitle variant="body2" style={{ textTransform: 'uppercase' }}>
-                {task.status}
+            <AlertTitle style={{ textTransform: 'uppercase' }}>
+                <Typography variant="body2">{task.status}</Typography>
             </AlertTitle>
             {(task.status === ETaskStatus.RUNNING || task.status === ETaskStatus.RUNNING_SYNC) && (
                 <LinearProgress sx={{ marginBottom: '6px' }} value={remaining} variant="determinate" />

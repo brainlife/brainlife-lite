@@ -1,10 +1,22 @@
-import { Accordion, AccordionDetails, AccordionSummary, Box, Button, Tooltip, Typography } from '@mui/material';
-import { CheckCircle2, ChevronDown, Database, Download, Eye, Shield } from 'lucide-react';
+import { ITask } from '@/models/Instance.model';
+import { Box } from '@mui/material';
+import SidePanelTaskResult from './SidePanelTaskResult';
+import { useMemo } from 'react';
 
-function SidePanelTaskResults() {
+function SidePanelTaskResults({ appTask, secondaryTasks }: { appTask: ITask; secondaryTasks: ITask[] }) {
+    const outputs = useMemo(() => {
+        return appTask.config?._outputs || [];
+    }, [appTask.config?._outputs]);
+
     return (
         <Box>
-            <Accordion sx={{ minHeight: '0px' }} disableGutters variant="outlined">
+            {outputs.map((output) => (
+                <Box sx={{ marginBottom: '1rem' }} key={output.id}>
+                    <SidePanelTaskResult output={output} appTask={appTask} secondaryTasks={secondaryTasks} />
+                </Box>
+            ))}
+
+            {/* <Accordion sx={{ minHeight: '0px' }} disableGutters variant="outlined">
                 <AccordionSummary
                     sx={{ minHeight: '0px' }}
                     slotProps={{ content: { sx: { marginY: '8px' } } }}
@@ -69,7 +81,6 @@ function SidePanelTaskResults() {
                                 <ChevronDown size={14} style={{ marginLeft: '4px' }} />
                             </Button>
                         </Box>
-
                         <Box>
                             <Accordion
                                 disableGutters
@@ -141,7 +152,7 @@ function SidePanelTaskResults() {
                         </Box>
                     </Box>
                 </AccordionDetails>
-            </Accordion>
+            </Accordion> */}
         </Box>
     );
 }

@@ -20,9 +20,14 @@ function SidePanelTaskRunLogs({ appTask }: { appTask: ITask }) {
 
     const defaultLogFile = useMemo(() => {
         if (!data || data.length === 0) return null;
-        const foundFile = data.find((file) => file.filename?.includes('slurm') && file.filename?.endsWith('.err'));
-        if (!foundFile) return null;
-        return foundFile;
+        const foundFiles = data.filter((file) => file.filename?.includes('slurm') && file.filename?.endsWith('.err'));
+        console.log({ foundFiles });
+
+        return foundFiles[0];
+        // foundFiles.sort(a, b => new Date(b.attrs?.mtime || 0) - new Date(a.attrs?.mtime || 0));
+
+        // if (!foundFile) return null;
+        // return foundFile;
     }, [data]);
 
     return (
