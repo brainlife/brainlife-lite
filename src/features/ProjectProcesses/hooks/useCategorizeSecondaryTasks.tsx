@@ -29,8 +29,7 @@ function useCategorizedSecondaryTasks(appTask: ITask, tasks: ITask[]) {
             } else if (task.service === EBrainlifeServiceName.BRAINLIFEAPPARCHIVE) {
                 // APP-ARCHIVE TASKS
 
-                // find the parent tasks for all deps (will be a validator task), and see if any of them is the app task.
-                // If so, return true as this task sprouted from the original app task
+                // find the parent tasks for all deps
                 const parentTasks = (task.deps_config || []).map((dep) => {
                     if (appTask._id === dep.task) {
                         return appTask;

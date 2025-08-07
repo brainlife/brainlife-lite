@@ -65,22 +65,12 @@ function FlowchartDatasetDisplay({
             case ETaskStatus.REQUESTED:
                 return EDatasetStatus.WAITING;
             case ETaskStatus.FAILED:
-                if (taskIsSecondary && task?.status !== ETaskStatus.FAILED) {
-                    // if the task is secondary and the primary task did not fail, we know the app ran and was successful but data was not correctly stored for whatever reason.
-                    // However, the data may or may not have a datasetId already.
-                    // Apparently it is possible for an app to fail, but still spawn a secondary task.
-                    return EDatasetStatus.FAILED_BUT_APP_SUCCEEDED;
-                }
-                // if the task is not secondary, then we know the data was correctly stored
-                return datasetId ? EDatasetStatus.FAILED_BUT_STORED : EDatasetStatus.FAILED;
+                return EDatasetStatus.FAILED;
             case ETaskStatus.FINISHED:
             default:
-                if (dataset?.status && dataset.status === EDatasetStatus.FAILED) {
-                    return EDatasetStatus.FAILED_BUT_APP_SUCCEEDED;
-                }
                 return dataset?.status;
         }
-    }, [overrideDisplayedStatus, dtaTask, dtvTask, task, datasetId, dataset?.status]);
+    }, [overrideDisplayedStatus, dtaTask, dtvTask, task, dataset?.status]);
 
     if (isLoading) {
         return <Skeleton mb="2" w="100%" h="60px" />;

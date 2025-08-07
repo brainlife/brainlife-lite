@@ -1,12 +1,12 @@
 import { IFlowchartTask } from '@/components/Flowchart/Flowchart.types';
 import useGetInstanceAndTasksFromId from '@/features/ProjectProcessingPlayground/hooks/useGetInstanceAndTasksById';
+import { EDefaultBrainlifeServices } from '@/features/ProjectProcessingPlayground/ProjectProcessingPlayground.types';
 import { ETaskStatus } from '@/models/Instance.model';
-import { getSecondaryTasksForAppTask, getInputTasksForAppTask, isSecondaryTaskServiceName } from '@/utils/Task.helpers';
+import { isSecondaryTaskServiceName } from '@/utils/Task.helpers';
 import { Box, IconButton, Skeleton, Stepper, Typography } from '@mui/material';
 import { Bot, XIcon } from 'lucide-react';
 import { memo, useMemo } from 'react';
 import SidePanelTask from './SidePanelTask';
-import { EDefaultBrainlifeServices } from '@/features/ProjectProcessingPlayground/ProjectProcessingPlayground.types';
 
 function SidePanelContents({
     selectedTask,
@@ -19,29 +19,15 @@ function SidePanelContents({
     const ruleSubject = data?.instance.config?.rule_subject;
     const ruleSession = data?.instance.config?.rule_session;
 
-    const taskGroups: {
-        inputTasks: IFlowchartTask[]; // multiple data objects could be staged
-        appTask: IFlowchartTask; // the main task running the app
-        secondaryTasks: IFlowchartTask[]; // validator task, archiver tasks, secondary data generation tasks, etc etc
-    }[] = useMemo(() => {
-        console.log({ datatasks: data?.tasks });
+    const appTasks: IFlowchartTask[] = useMemo(() => {
         return (data?.tasks || [])
             .filter(
-                (
-                    task // we only want app tasks
-                ) =>
+                (task) =>
                     task.status !== ETaskStatus.REMOVED &&
                     task.service !== EDefaultBrainlifeServices.APPSTAGE &&
                     !isSecondaryTaskServiceName(task.service || '')
             )
-            .sort((a, b) => new Date(a.start_date || '').valueOf() - new Date(b.start_date || '').valueOf())
-            .map((task) => {
-                return {
-                    inputTasks: getInputTasksForAppTask(task, data?.tasks || []),
-                    appTask: task,
-                    secondaryTasks: getSecondaryTasksForAppTask(task, data?.tasks || []),
-                };
-            });
+            .sort((a, b) => new Date(a.start_date || '').valueOf() - new Date(b.start_date || '').valueOf());
     }, [data?.tasks]);
 
     if (isLoading) {
@@ -103,14 +89,13 @@ function SidePanelContents({
                     '.MuiStepConnector-root, .MuiStepContent-root': { marginLeft: '14px' },
                 }}
             >
-                {taskGroups.map(({ appTask, secondaryTasks, inputTasks }, index) => {
+                {appTasks.map((appTask, index) => {
                     return (
                         <SidePanelTask
                             key={appTask?._id || index}
                             isSelected={selectedTask?._id === appTask?._id}
                             appTask={appTask}
-                            secondaryTasks={secondaryTasks}
-                            inputTasks={inputTasks}
+                            tasks={data?.tasks || []}
                         />
                     );
                 })}

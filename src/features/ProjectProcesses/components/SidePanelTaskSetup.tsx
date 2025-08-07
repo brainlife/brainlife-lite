@@ -2,12 +2,14 @@ import { ITask } from '@/models/Instance.model';
 import { Box } from '@mui/material';
 import SidePanelTaskSetupInputTask from './SidePanelTaskSetupInputTask';
 
-function SidePanelTaskSetup({ tasks }: { tasks: ITask[] }) {
+function SidePanelTaskSetup({ inputTasks }: { inputTasks: ITask[] }) {
     return (
         <Box>
-            {tasks.map((task) => {
-                return <SidePanelTaskSetupInputTask key={task._id} task={task} />;
-            })}
+            {inputTasks.map((task) => (
+                <Box sx={{ marginBottom: '1rem' }} key={task._id}>
+                    <SidePanelTaskSetupInputTask task={task} />
+                </Box>
+            ))}
         </Box>
     );
 }

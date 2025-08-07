@@ -102,7 +102,7 @@ export type ITaskConfig = { [key: string]: string | number | boolean } & {
         storage_config?: { [key: string]: string };
     }[]; // i believe this property only appears for app stage tasks
     _inputs?: ITaskInput[];
-    _outputs?: Omit<ITaskOutput, 'dataset_id'>[];
+    _outputs?: ITaskOutput[];
     requests?: {
         src?: string;
         group_id?: number;

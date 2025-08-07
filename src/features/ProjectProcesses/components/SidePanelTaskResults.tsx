@@ -1,6 +1,6 @@
 import { ITask } from '@/models/Instance.model';
 import { Box } from '@mui/material';
-import SidePanelTaskResult from './SidePanelTaskResult';
+import SidePanelTaskResultOutput from './SidePanelTaskResultOutput';
 import { useMemo } from 'react';
 
 function SidePanelTaskResults({ appTask, secondaryTasks }: { appTask: ITask; secondaryTasks: ITask[] }) {
@@ -12,7 +12,7 @@ function SidePanelTaskResults({ appTask, secondaryTasks }: { appTask: ITask; sec
         <Box>
             {outputs.map((output) => (
                 <Box sx={{ marginBottom: '1rem' }} key={output.id}>
-                    <SidePanelTaskResult output={output} appTask={appTask} secondaryTasks={secondaryTasks} />
+                    <SidePanelTaskResultOutput output={output} appTask={appTask} secondaryTasks={secondaryTasks} />
                 </Box>
             ))}
 

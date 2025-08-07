@@ -3,7 +3,7 @@ import { Table as MuiTable, Paper, TableBody, TableCell, TableContainer, TableHe
 import { flexRender, Table as TanstackTable } from '@tanstack/react-table';
 import { forwardRef } from 'react';
 import ProcessesTableFooter from './ProcessesTableFooter';
-import { getColorForTaskStatus } from '@/hooks/useTaskStatusColor';
+import { getPastelColorForTaskStatus } from '@/hooks/useTaskStatusColor';
 
 const Ref = forwardRef<
     HTMLDivElement | null,
@@ -59,7 +59,7 @@ const Ref = forwardRef<
                                 }}
                                 sx={{
                                     color: 'primary.main',
-                                    bgcolor: getColorForTaskStatus(row.original.status),
+                                    bgcolor: getPastelColorForTaskStatus(row.original.status),
                                     filter: selectedRow === row.id ? 'brightness(0.8)' : 'brightness(1)',
                                     ':hover': {
                                         filter: 'brightness(0.8)',
@@ -82,7 +82,7 @@ const Ref = forwardRef<
                                                 left: cell.column.id === 'select' ? 0 : undefined,
                                                 bgcolor:
                                                     cell.column.id === 'select'
-                                                        ? getColorForTaskStatus(row.original.status)
+                                                        ? getPastelColorForTaskStatus(row.original.status)
                                                         : 'inherit',
                                             }}
                                         >

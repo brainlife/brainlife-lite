@@ -259,7 +259,7 @@ function DatasetModal({ onClose, isOpen, datasetId }: { onClose: () => void; isO
                                     </Box>
                                 )}
                             </Box>
-                            {dataset?.status === EDatasetStatus.STORED && (
+                            {dataset?.status === EDatasetStatus.ARCHIVED && (
                                 <Box display="flex" alignItems="flex-start">
                                     <Heading size="xs">Storage ({dataset?.storage}):</Heading>
                                     <Box ml="2">

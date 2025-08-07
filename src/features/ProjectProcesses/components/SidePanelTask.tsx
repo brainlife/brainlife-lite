@@ -1,5 +1,5 @@
 import { IFlowchartTask } from '@/components/Flowchart/Flowchart.types';
-import { ETaskStatus } from '@/models/Instance.model';
+import { ETaskStatus, ITask } from '@/models/Instance.model';
 import { Box, Step, StepContent, StepProps } from '@mui/material';
 import { useEffect, useMemo, useState } from 'react';
 import SidePanelTaskRun from './SidePanelTaskRun';
@@ -7,6 +7,7 @@ import SidePanelTaskResults from './SidePanelTaskResults';
 import SidePanelTaskSetup from './SidePanelTaskSetup';
 import SidePanelTaskStepper from './SidePanelTaskStepper';
 import TaskStepHeader from './TaskStepHeader';
+import { getInputTasksForAppTask, getSecondaryTasksForAppTask } from '@/utils/Task.helpers';
 
 export enum ESidePanelTaskView {
     SETUP = 'SETUP',
@@ -17,26 +18,26 @@ export enum ESidePanelTaskView {
 function SidePanelTask({
     isSelected,
     appTask,
-    secondaryTasks,
-    inputTasks,
+    tasks,
     ...stepProps
 }: {
     isSelected: boolean;
     appTask: IFlowchartTask;
-    secondaryTasks: IFlowchartTask[];
-    inputTasks: IFlowchartTask[];
+    tasks: ITask[];
 } & StepProps) {
-    console.log({
-        appTask,
-        secondaryTasks,
-        stagingTasks: inputTasks,
-    });
-
     const [expanded, setExpanded] = useState(isSelected);
 
     useEffect(() => {
         setExpanded(isSelected);
     }, [isSelected]);
+
+    const inputTasks = useMemo(() => {
+        return getInputTasksForAppTask(appTask, tasks);
+    }, [appTask, tasks]);
+
+    const secondaryTasks = useMemo(() => {
+        return getSecondaryTasksForAppTask(appTask, tasks || []);
+    }, [appTask, tasks]);
 
     const appRunStepEnabled = useMemo(() => {
         return (
@@ -79,7 +80,7 @@ function SidePanelTask({
                     />
                 </Box>
                 {currentView === ESidePanelTaskView.SETUP ? (
-                    <SidePanelTaskSetup tasks={inputTasks} />
+                    <SidePanelTaskSetup inputTasks={inputTasks} />
                 ) : currentView === ESidePanelTaskView.RUN ? (
                     <SidePanelTaskRun appTask={appTask} />
                 ) : (

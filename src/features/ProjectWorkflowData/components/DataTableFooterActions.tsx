@@ -62,7 +62,8 @@ function DataTableFooterActions({
                         });
                         table.resetRowSelection();
                     },
-                    onError: () => {
+                    onError: (err) => {
+                        console.error(err);
                         toast({
                             title: 'There was an error',
                             status: 'error',
