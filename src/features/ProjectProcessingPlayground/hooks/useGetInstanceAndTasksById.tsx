@@ -40,7 +40,7 @@ export const getInstanceAndTasksByIdHelper = async (instanceId: string) => {
     );
     const tasksRes = await axiosInstance.get<{ tasks: ITask[] }>(`${import.meta.env.VITE_AMARETTI_API_URL}task`, {
         params: {
-            find: JSON.stringify({ instance_id: instanceId }),
+            find: JSON.stringify({ instance_id: instanceId, status: { $ne: 'removed' } }),
             sort: 'create_date',
             limit: 1000,
         },

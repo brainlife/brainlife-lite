@@ -10,13 +10,12 @@ import EditProjectDetailsAvatar from '../ProjectOverviewEdit/components/EditProj
 import EditProjectDetailsDescription from '../ProjectOverviewEdit/components/EditProjectDetailsDescription';
 import EditProjectDetailsName from '../ProjectOverviewEdit/components/EditProjectDetailsName';
 import EditProjectDetailsReadMe from '../ProjectOverviewEdit/components/EditProjectDetailsReadMe';
+import EditProjectPermissionsAccessPolicy from '../ProjectOverviewEdit/components/EditProjectPermissionsAccessPolicy';
+import EditProjectPermissionsAgreements from '../ProjectOverviewEdit/components/EditProjectPermissionsAgreements';
+import EditProjectPermissionsParticipantsInfo from '../ProjectOverviewEdit/components/EditProjectPermissionsParticipantInfo';
 import EditProjectPermissionsUsersTable from '../ProjectOverviewEdit/components/EditProjectPermissionsUsersTable';
 import ProjectOverviewAccordionItemResourceUsage from './components/ProjectOverviewAccordionItemCitations';
 import ProjectOverviewAccordionItemRelatedArticles from './components/ProjectOverviewAccordionItemRelatedArticles';
-import EditProjectPermissionsAccessPolicy from '../ProjectOverviewEdit/components/EditProjectPermissionsAccessPolicy';
-import EditProjectPermissionsParticipantsInfo from '../ProjectOverviewEdit/components/EditProjectPermissionsParticipantInfo';
-import EditProjectPermissionsAgreement from '../ProjectOverviewEdit/components/EditProjectPermissionsAgreement';
-import EditProjectPermissionsAgreements from '../ProjectOverviewEdit/components/EditProjectPermissionsAgreements';
 
 let debounce: NodeJS.Timeout;
 
@@ -145,7 +144,6 @@ function ProjectOverview() {
                 <Box mr={4} flexGrow={1}>
                     {isAdmin && (
                         <Accordion
-                            // TODO: figure out why this scroll is not working
                             ref={editProjectDetailsAccordionRef}
                             sx={{
                                 borderTop: '4px solid',
@@ -161,7 +159,7 @@ function ProjectOverview() {
                                     Edit Project Details
                                 </Typography>
                             </AccordionSummary>
-                            <AccordionDetails>
+                            <AccordionDetails sx={{ margin: '0 2rem' }}>
                                 <Box>
                                     <Typography variant="body2" color="grey" mb={2}>
                                         Edit name, description, and project avatar
@@ -199,7 +197,7 @@ function ProjectOverview() {
                                     Edit Project Permissions
                                 </Typography>
                             </AccordionSummary>
-                            <AccordionDetails>
+                            <AccordionDetails sx={{ margin: '0 2rem' }}>
                                 <Box>
                                     <Typography variant="body2" color="gray">
                                         Edit access, project data agreements, and project admins/members/guests
@@ -240,7 +238,7 @@ function ProjectOverview() {
                                 ReadMe
                             </Typography>
                         </AccordionSummary>
-                        <AccordionDetails>
+                        <AccordionDetails sx={{ margin: '0 2rem' }}>
                             {isAdmin ? (
                                 <EditProjectDetailsReadMe />
                             ) : projectData?.readme ? (
@@ -252,6 +250,7 @@ function ProjectOverview() {
                     </Accordion>
 
                     <Accordion
+                        defaultExpanded
                         ref={citationsAccordionRef}
                         sx={{
                             borderTop: '4px solid',
@@ -261,14 +260,17 @@ function ProjectOverview() {
                         }}
                     >
                         <AccordionSummary expandIcon={<ChevronDown />}>
-                            <Typography variant="h6">Citations</Typography>
+                            <Typography variant="h6" sx={{ margin: '0 2rem' }}>
+                                Citations
+                            </Typography>
                         </AccordionSummary>
-                        <AccordionDetails>
+                        <AccordionDetails sx={{ margin: '0 2rem' }}>
                             <ProjectOverviewAccordionItemResourceUsage />
                         </AccordionDetails>
                     </Accordion>
 
                     <Accordion
+                        defaultExpanded
                         ref={relatedArticlesAccordionRef}
                         sx={{
                             borderTop: '4px solid',
@@ -277,11 +279,11 @@ function ProjectOverview() {
                         }}
                     >
                         <AccordionSummary expandIcon={<ChevronDown />}>
-                            <Typography variant="h6">
+                            <Typography variant="h6" sx={{ margin: '0 2rem' }}>
                                 Related Articles ({projectData?.relatedPapers?.length || 0})
                             </Typography>
                         </AccordionSummary>
-                        <AccordionDetails>
+                        <AccordionDetails sx={{ margin: '0 2rem' }}>
                             <ProjectOverviewAccordionItemRelatedArticles />
                         </AccordionDetails>
                     </Accordion>

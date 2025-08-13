@@ -54,6 +54,7 @@ export const getInstancesAndTasksFromGroupIdHelper = async (groupId: number, fil
             params: {
                 find: JSON.stringify({
                     instance_id: { $in: filteredInstances.map((i) => i._id) },
+                    status: { $ne: 'removed' },
                 }),
                 sort: 'create_date',
                 limit: 1000,

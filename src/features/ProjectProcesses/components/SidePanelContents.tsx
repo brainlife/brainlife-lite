@@ -5,8 +5,9 @@ import { ETaskStatus } from '@/models/Instance.model';
 import { isSecondaryTaskServiceName } from '@/utils/Task.helpers';
 import { Box, IconButton, Skeleton, Stepper, Typography } from '@mui/material';
 import { Bot, XIcon } from 'lucide-react';
-import { memo, useMemo } from 'react';
+import { memo, useContext, useEffect, useMemo } from 'react';
 import SidePanelTask from './SidePanelTask';
+import { SidePanelContext } from '../Contexts/SidePanelContext';
 
 function SidePanelContents({
     selectedTask,
@@ -15,6 +16,17 @@ function SidePanelContents({
     selectedTask: IFlowchartTask | undefined;
     onCloseSidePanel: () => void;
 }) {
+    const context = useContext(SidePanelContext);
+    console.log({ context });
+
+    useEffect(() => {
+        if (context?.expanded && !selectedTask) {
+            context.close();
+        } else if (!context?.expanded && selectedTask) {
+            context?.open();
+        }
+    }, [context, selectedTask]);
+
     const { data, isLoading } = useGetInstanceAndTasksFromId(selectedTask?.instance_id);
     const ruleSubject = data?.instance.config?.rule_subject;
     const ruleSession = data?.instance.config?.rule_session;

@@ -18,7 +18,6 @@ import {
     Tbody,
     Td,
     Text,
-    Tooltip,
     Tr,
 } from '@chakra-ui/react';
 import { Dispatch, SetStateAction, useMemo } from 'react';
@@ -158,7 +157,7 @@ function FlowchartSideMenuRuleDisplaySummary({
                             </Text>
                         </Box>
 
-                        <TableContainer maxHeight="160px" overflowY="auto">
+                        <TableContainer maxHeight="160px" overflowY="auto" sx={{ scrollbarColor: 'grey white' }}>
                             <Table variant="simple" size="sm">
                                 <Tbody>
                                     {waitingGroups.map((group, index) => (
@@ -189,45 +188,35 @@ function FlowchartSideMenuRuleDisplaySummary({
                                 processing
                             </Text>
                         </Box>
-                        <TableContainer maxHeight="160px" overflowY="auto">
+                        <TableContainer maxHeight="160px" overflowY="auto" sx={{ scrollbarColor: 'grey white' }}>
                             <Table variant="simple" size="sm">
                                 <Tbody>
                                     {failedGroups.map((group, index) => (
-                                        <Tooltip
-                                            label="There was an error processing this task"
-                                            placement="top"
+                                        <Tr
                                             key={group.groupId}
+                                            bgColor="error"
+                                            color="currBgColor"
+                                            _hover={{ bgColor: 'red.500', cursor: 'pointer' }}
+                                            onClick={() => openJobView(group.taskId)}
                                         >
-                                            <Tr
-                                                bgColor="error"
-                                                color="currBgColor"
-                                                _hover={{ bgColor: 'red.500', cursor: 'pointer' }}
-                                                onClick={() => openJobView(group.taskId)}
-                                            >
-                                                <Td width="50px">{index + 1}</Td>
-                                                <Td>{group.groupId}</Td>
-                                            </Tr>
-                                        </Tooltip>
+                                            <Td width="50px">{index + 1}</Td>
+                                            <Td>{group.groupId}</Td>
+                                        </Tr>
                                     ))}
                                     {ambiguousGroups.map((group, index) => (
-                                        <Tooltip
-                                            label="There are multiple valid inputs for this subject. Click to resolve this issue"
-                                            placement="top"
+                                        <Tr
                                             key={group.groupId}
+                                            onClick={() => {
+                                                onSelectTaskOrGroupId(group.groupId);
+                                                onChangeView(RuleDisplayView.resolveAmbiguousCaseView);
+                                            }}
+                                            bgColor="warning"
+                                            color="currBgColor"
+                                            _hover={{ bgColor: 'yellow.600', cursor: 'pointer' }}
                                         >
-                                            <Tr
-                                                onClick={() => {
-                                                    onSelectTaskOrGroupId(group.groupId);
-                                                    onChangeView(RuleDisplayView.resolveAmbiguousCaseView);
-                                                }}
-                                                bgColor="warning"
-                                                color="currBgColor"
-                                                _hover={{ bgColor: 'yellow.600', cursor: 'pointer' }}
-                                            >
-                                                <Td width="50px">{failedGroups.length + index + 1}</Td>
-                                                <Td>{group.groupId}</Td>
-                                            </Tr>
-                                        </Tooltip>
+                                            <Td width="50px">{failedGroups.length + index + 1}</Td>
+                                            <Td>{group.groupId}</Td>
+                                        </Tr>
                                     ))}
                                 </Tbody>
                             </Table>
@@ -248,32 +237,22 @@ function FlowchartSideMenuRuleDisplaySummary({
                             stuck, check that resources have been assigned to the app and project.
                         </Text>
 
-                        <TableContainer maxHeight="160px" overflowY="auto">
+                        <TableContainer maxHeight="160px" overflowY="auto" sx={{ scrollbarColor: 'grey white' }}>
                             <Table variant="simple" size="sm">
                                 <Tbody>
                                     {processingGroups.map((group, index) => (
-                                        <Tooltip
+                                        <Tr
                                             key={group.groupId}
-                                            label={
-                                                group.taskStatus === ETaskStatus.REQUESTED
-                                                    ? 'This task is currently requested'
-                                                    : 'This task is currently running'
+                                            onClick={() => openJobView(group.taskId)}
+                                            bgColor={
+                                                group.taskStatus === ETaskStatus.REQUESTED ? '#50bfff' : 'primary.500'
                                             }
+                                            color="currBgColor"
+                                            _hover={{ bgColor: 'primary.500', cursor: 'pointer' }}
                                         >
-                                            <Tr
-                                                onClick={() => openJobView(group.taskId)}
-                                                bgColor={
-                                                    group.taskStatus === ETaskStatus.REQUESTED
-                                                        ? '#50bfff'
-                                                        : 'primary.500'
-                                                }
-                                                color="currBgColor"
-                                                _hover={{ bgColor: 'primary.500', cursor: 'pointer' }}
-                                            >
-                                                <Td width="50px">{index + 1}</Td>
-                                                <Td>{group.groupId}</Td>
-                                            </Tr>
-                                        </Tooltip>
+                                            <Td width="50px">{index + 1}</Td>
+                                            <Td>{group.groupId}</Td>
+                                        </Tr>
                                     ))}
                                 </Tbody>
                             </Table>
@@ -293,7 +272,7 @@ function FlowchartSideMenuRuleDisplaySummary({
                             Processing complete
                         </Text>
 
-                        <TableContainer maxHeight="160px" overflowY="auto">
+                        <TableContainer maxHeight="160px" overflowY="auto" sx={{ scrollbarColor: 'grey white' }}>
                             <Table variant="simple" size="sm">
                                 <Tbody>
                                     {completeGroups.map((group, index) => (

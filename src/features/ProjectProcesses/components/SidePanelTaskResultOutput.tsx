@@ -1,3 +1,5 @@
+import ArchiveOutputButton from '@/components/ArchiveOutputButton';
+import BaseConfigTable, { IConfigRow } from '@/components/BaseConfigTable/BaseConfigTable';
 import Datatype from '@/components/Datatype';
 import DownloadOutputButton from '@/components/DownloadOutputButton';
 import OutputStatusIcon from '@/components/OutputStatusIcon';
@@ -15,13 +17,11 @@ import {
     Tooltip,
     Typography,
 } from '@mui/material';
-import { CheckIcon, ChevronDown, Download, Eye } from 'lucide-react';
-import useTasksForOutput from '../hooks/useTasksForOutput';
+import { ChevronDown, Download, Eye } from 'lucide-react';
 import { useMemo } from 'react';
-import BaseConfigTable, { IConfigRow } from '@/components/BaseConfigTable/BaseConfigTable';
-import SidePanelTaskResultValidator from './SidePanelTaskResultValidator';
-import ArchiveOutputButton from '@/components/ArchiveOutputButton';
 import { useParams } from 'react-router-dom';
+import useTasksForOutput from '../hooks/useTasksForOutput';
+import SidePanelTaskResultValidator from './SidePanelTaskResultValidator';
 
 function SidePanelTaskResultOutput({
     output,
@@ -42,6 +42,7 @@ function SidePanelTaskResultOutput({
         shouldArchive,
         isValidated,
         shouldValidate,
+        isValidating,
         validationFailed,
         archiveFailed,
         secondaryArchiveTask,
@@ -83,7 +84,12 @@ function SidePanelTaskResultOutput({
     }
 
     return (
-        <Accordion sx={{ minHeight: '0px' }} disableGutters variant="outlined">
+        <Accordion
+            slotProps={{ transition: { unmountOnExit: true } }}
+            sx={{ minHeight: '0px' }}
+            disableGutters
+            variant="outlined"
+        >
             <AccordionSummary
                 sx={{ minHeight: '0px', paddingX: '8px' }}
                 slotProps={{ content: { sx: { marginY: '8px' } } }}
@@ -166,6 +172,7 @@ function SidePanelTaskResultOutput({
                                                 fontSize: '10px',
                                                 padding: '2px 4px',
                                                 width: '100%',
+                                                height: '100%',
                                             }}
                                         >
                                             Save
@@ -216,21 +223,6 @@ function SidePanelTaskResultOutput({
                         </Box>
                     </Box>
 
-                    {validationFailed && validatorTask && (
-                        <Box
-                            sx={{
-                                marginBottom: '1rem',
-                                borderLeft: '4px solid',
-                                borderColor: 'error.light',
-                                paddingLeft: '8px',
-                            }}
-                        >
-                            <Typography variant="caption" color="error" gutterBottom>
-                                Validation failed:
-                            </Typography>
-                            <TaskStatus task={validatorTask} />
-                        </Box>
-                    )}
                     {archiveFailed && archiveTask && (
                         <Box
                             sx={{
@@ -247,32 +239,50 @@ function SidePanelTaskResultOutput({
                         </Box>
                     )}
                     <Box>
-                        {isValidated && (
-                            <Accordion
-                                disableGutters
-                                slotProps={{ transition: { unmountOnExit: true } }}
-                                sx={{ minHeight: '0px', border: 'none' }}
-                                variant="outlined"
+                        {validationFailed && validatorTask ? (
+                            <Box
+                                sx={{
+                                    marginBottom: '1rem',
+                                    borderLeft: '4px solid',
+                                    borderColor: 'error.light',
+                                    paddingLeft: '8px',
+                                }}
                             >
+                                <Typography variant="caption" color="error" gutterBottom>
+                                    Validation failed:
+                                </Typography>
+                                <TaskStatus task={validatorTask} />
+                            </Box>
+                        ) : isValidating ? (
+                            <Box sx={{ margin: '12px 1rem', display: 'flex', justifyContent: 'space-between' }}>
+                                <Typography color="info" variant="body2">
+                                    Validating
+                                </Typography>
+                                <CircularProgress size={14} color="info" sx={{ marginRight: '4px' }} />
+                            </Box>
+                        ) : isValidated ? (
+                            <Accordion disableGutters sx={{ minHeight: '0px', border: 'none' }} variant="outlined">
                                 <AccordionSummary expandIcon={<ChevronDown />} sx={{ minHeight: '0px' }}>
-                                    Validation
+                                    <Typography variant="body2">Validation</Typography>
                                 </AccordionSummary>
                                 <AccordionDetails sx={{ border: 'none' }}>
                                     <SidePanelTaskResultValidator
+                                        output={output}
                                         validatorTask={validatorTask}
                                         secondaryArchiveTask={secondaryArchiveTask}
                                     />
                                 </AccordionDetails>
                             </Accordion>
+                        ) : (
+                            <></>
                         )}
                         <Accordion
                             disableGutters
-                            slotProps={{ transition: { unmountOnExit: true } }}
                             sx={{ minHeight: '0px', borderBottom: 'none', borderLeft: 'none', borderRight: 'none' }}
                             variant="outlined"
                         >
                             <AccordionSummary expandIcon={<ChevronDown />} sx={{ minHeight: '0px' }}>
-                                Metadata
+                                <Typography variant="body2">Metadata</Typography>
                             </AccordionSummary>
                             <AccordionDetails sx={{ border: 'none' }}>
                                 <BaseConfigTable configs={outputMetaRows} />

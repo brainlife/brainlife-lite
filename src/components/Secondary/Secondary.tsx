@@ -1,6 +1,8 @@
+import { ITask } from '@/models/Instance.model';
+import { IProduct } from '@/models/Product.model';
 import { Typography } from '@mui/material';
+import { TrafficCone } from 'lucide-react';
 import SecondaryAnat from './SecondaryAnat';
-import SecondaryDwi from './SecondaryDwi';
 
 export enum ESecondaryDatatypeIds {
     ANATT1W = '58c33bcee13a50849b25879a',
@@ -20,14 +22,35 @@ export enum ESecondaryDatatypeIds {
     MICROPERIMETRY = '604976b3ebfe45c4633ae3d2',
 }
 
-function Secondary({ datatypeId }: { datatypeId: string }) {
+/**
+ * Secondary data is data that is produced from the validator task. It is archived by
+ * the app-archive-secondary task in order to be made available to jupyter notebooks.
+ * It is data saved to the disk, and is meant to store binaries (such as slice images
+ * created to display/visualize the data object)
+ */
+function Secondary({
+    datatypeId,
+    validatorTask,
+    outputId,
+    product,
+    datatypeTags = [],
+}: {
+    datatypeId?: string;
+    validatorTask?: ITask;
+    outputId?: string;
+    product?: IProduct;
+    datatypeTags?: string[];
+}) {
+    if (!datatypeId || !validatorTask || !outputId || !product) {
+        return null;
+    }
+
     switch (datatypeId) {
         case ESecondaryDatatypeIds.ANATT1W:
         case ESecondaryDatatypeIds.ANATT2W:
         case ESecondaryDatatypeIds.ANATFLAIR:
-            return <SecondaryAnat />;
+            return <SecondaryAnat validatorTaskId={validatorTask?._id} outputId={outputId} />;
         case ESecondaryDatatypeIds.DWI:
-            return <SecondaryDwi />;
         case ESecondaryDatatypeIds.FUNC:
         case ESecondaryDatatypeIds.TRACKTCK:
         case ESecondaryDatatypeIds.TRACKTRK:
@@ -35,17 +58,16 @@ function Secondary({ datatypeId }: { datatypeId: string }) {
         case ESecondaryDatatypeIds.WMC:
         case ESecondaryDatatypeIds.FREESURFER:
         case ESecondaryDatatypeIds.TRACTPROFILE:
-        case ESecondaryDatatypeIds.ASHS:
         case ESecondaryDatatypeIds.TRACTMEASURES:
         case ESecondaryDatatypeIds.PARCSTATS:
         case ESecondaryDatatypeIds.MICROPERIMETRY:
         default:
             return (
-                <Typography variant="body2" color="warning">
-                    No secondary data
+                <Typography variant="body2" color="warning" sx={{ display: 'flex' }}>
+                    <TrafficCone color="orange" style={{ marginRight: '8px' }} size={20} />
+                    No validation visualization for this datatype yet.
                 </Typography>
             );
-            break;
     }
 }
 

@@ -81,7 +81,7 @@ function ProcessesTableFooter() {
                                 </Table>
                             </TableContainer>
                             {playgrounds.length === 0 && (
-                                <Typography color="warning" variant="body2">
+                                <Typography color="warning" variant="body2" sx={{ padding: '8px 1rem' }}>
                                     No playgrounds
                                 </Typography>
                             )}
