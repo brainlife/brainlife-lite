@@ -1,7 +1,7 @@
 import { Box, Skeleton, SkeletonCircle, Text } from '@chakra-ui/react';
 import { LucideAlertCircle } from 'lucide-react';
 import useGetUserById from '@/hooks/useGetUserById';
-import AvatarProfile from './AvatarProfile';
+import AvatarProfileChakra from './AvatarProfileChakra';
 import styles from '@components/AvatarProfile/AvatarProfile.module.css';
 
 function AvatarProfileProjectUserChakra({
@@ -38,7 +38,7 @@ function AvatarProfileProjectUserChakra({
         );
     }
 
-    return <AvatarProfile {...(data || {})} showUsername={showUsername} containerRef={containerRef} />;
+    return <AvatarProfileChakra {...(data || {})} showUsername={showUsername} containerRef={containerRef} />;
 }
 
 export default AvatarProfileProjectUserChakra;

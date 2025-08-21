@@ -1,56 +1,71 @@
-import DatatypeChakra from '@/components/DatatypeChakra';
 import { IProvOutputNode } from '@/hooks/useGetDatasetProvenance';
 import useGetDataTypeById from '@/hooks/useGetDataTypeById';
-import { WarningIcon } from '@chakra-ui/icons';
-import { Box, Heading, Spinner, Text } from '@chakra-ui/react';
+import { Box, Skeleton, Typography } from '@mui/material';
+import { AlertTriangle } from 'lucide-react';
+import Datatype from '../Datatype';
 
 function DatasetProvenanceGraphDetailBoxOutput({ node }: { node: IProvOutputNode }) {
     const { data: datatype, isLoading } = useGetDataTypeById(node.datatype?.id);
 
     if (isLoading) {
         return (
-            <Box
-                className="detail-box"
-                borderColor="gray.300"
-                display="flex"
-                justifyContent="center"
-                alignItems="center"
-            >
-                <Spinner width="50px" height="50px" color="gray.300" />
+            <Box className="detail-box">
+                <Skeleton width="100%" height="100%" sx={{ transform: 'none', transformOrigin: '0 0' }} />
             </Box>
         );
     }
 
     if (!datatype) {
         return (
-            <Box className="detail-box" borderColor="error" display="flex" justifyContent="center" alignItems="center">
-                <Text color="error" display="flex" alignItems="center">
-                    <WarningIcon marginRight="8px" />
+            <Box
+                className="detail-box"
+                sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}
+                borderColor="error"
+            >
+                <Typography variant="body2" sx={{ display: 'flex', alignItems: 'center' }} color="error">
+                    <AlertTriangle style={{ marginRight: '8px' }} />
                     Could not find datatype!
-                </Text>
+                </Typography>
             </Box>
         );
     }
 
     return (
-        <Box className="detail-box" borderColor="gray.300">
-            <Heading mb="4px" size="sm" color="gray.300">
-                App Output
-            </Heading>
-            <Text fontSize="sm">{node.outputId || ''}</Text>
-            <DatatypeChakra
+        <Box className="detail-box">
+            <Box
+                sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}
+            >
+                <Typography
+                    variant="body2"
+                    sx={{
+                        fontSize: '12px',
+                        backgroundColor: 'gray',
+                        borderRadius: '4px',
+                        padding: '0.2rem 0.4rem',
+                        color: 'white',
+                    }}
+                    color="gray"
+                >
+                    App Output
+                </Typography>
+                <Typography variant="body2" color="gray">
+                    {node.outputId || ''}
+                </Typography>
+            </Box>
+
+            <Datatype
                 size="md"
-                noOfLines={5}
-                supportsJupyterNotebook={datatype?.groupAnalysis || false}
-                validator={!!datatype?.validator || false}
+                displayMode="multi-line"
+                supportsGroupAnalysis={!!datatype?.groupAnalysis}
+                supportsValidation={!!datatype?.validator}
                 useShortName={false}
                 name={node.datatype?.name || ''}
                 datatypeTags={node.datatypeTags || []}
-                tags={node.tags || []}
+                annotations={node.tags || []}
             />
-            <Text fontSize="sm" color="muted" mt="4px">
+            <Typography variant="body2" color="gray" sx={{ marginTop: '0.5rem', fontSize: '12px' }}>
                 {datatype?.desc || ''}
-            </Text>
+            </Typography>
         </Box>
     );
 }

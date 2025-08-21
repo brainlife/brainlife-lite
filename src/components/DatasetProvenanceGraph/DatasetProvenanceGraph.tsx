@@ -67,7 +67,7 @@ function DatasetProvenanceGraph({ dataset }: { dataset: IDataset | null | undefi
     ]);
 
     if (isLoading) {
-        return <Skeleton width="100%" height="100%" />;
+        return <Skeleton width="100%" height="100%" sx={{ transform: 'none', transformOrigin: '0 0' }} />;
     }
 
     if (nodes.length === 0) {

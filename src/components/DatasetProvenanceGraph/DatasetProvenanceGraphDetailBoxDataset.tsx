@@ -1,10 +1,10 @@
-import DatatypeChakra from '@/components/DatatypeChakra';
 import useGetDatasetById from '@/hooks/useGetDatasetById';
 import { IProvDatasetNode } from '@/hooks/useGetDatasetProvenance';
 import useGetDataTypeById from '@/hooks/useGetDataTypeById';
-import { WarningIcon } from '@chakra-ui/icons';
-import { Box, Heading, Spinner, Text } from '@chakra-ui/react';
+import { Box, Skeleton, Table, TableBody, TableCell, TableContainer, TableRow, Typography } from '@mui/material';
 import prettyBytes from 'pretty-bytes';
+import Datatype from '../Datatype';
+import { AlertTriangle } from 'lucide-react';
 
 function DatasetProvenanceGraphDetailBoxDataset({ node }: { node: IProvDatasetNode }) {
     const { data: dataset, isLoading: datasetIsLoading } = useGetDatasetById(node.datasetId);
@@ -19,65 +19,93 @@ function DatasetProvenanceGraphDetailBoxDataset({ node }: { node: IProvDatasetNo
                 justifyContent="center"
                 alignItems="center"
             >
-                <Spinner width="50px" height="50px" color="gray.500" />
+                <Skeleton width="100%" height="100%" sx={{ transform: 'none', transformOrigin: '0 0' }} />
             </Box>
         );
     }
 
     if (!dataset || !datatype) {
         return (
-            <Box className="detail-box" borderColor="error" display="flex" justifyContent="center" alignItems="center">
-                <Text color="error" display="flex" alignItems="center">
-                    <WarningIcon marginRight="8px" />
+            <Box
+                className="detail-box"
+                sx={{ borderColor: 'error.main', display: 'flex', justifyContent: 'center', alignItems: 'center' }}
+            >
+                <Typography variant="body2" sx={{ display: 'flex', alignItems: 'center' }} color="error">
+                    <AlertTriangle style={{ marginRight: '8px' }} />
                     Could not find dataset!
-                </Text>
+                </Typography>
             </Box>
         );
     }
 
     return (
-        <Box className="detail-box" borderColor="gray.500">
-            <Box display="flex" justifyContent="space-between">
-                <Heading mb="4px" size="sm" color="gray.500">
+        <Box className="detail-box">
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Typography
+                    variant="body2"
+                    sx={{
+                        fontSize: '12px',
+                        backgroundColor: 'gray',
+                        borderRadius: '4px',
+                        padding: '0.2rem 0.4rem',
+                        color: 'white',
+                    }}
+                    color="gray"
+                >
                     Dataset
                     {node.storage === 'copy' && ` (copy)`}
-                </Heading>
-                <Text size="small">{prettyBytes(dataset?.size || 0)}</Text>
+                </Typography>
+                {dataset.size && (
+                    <Typography variant="body2" sx={{ fontSize: '12px', marginLeft: '1rem' }} color="gray">
+                        {prettyBytes(dataset?.size || 0)}
+                    </Typography>
+                )}
             </Box>
-            <Box>
-                <DatatypeChakra
+            <Box sx={{ margin: '0.5rem 0' }}>
+                <Datatype
                     size="md"
-                    noOfLines={5}
-                    supportsJupyterNotebook={datatype?.groupAnalysis || false}
-                    validator={!!datatype?.validator || false}
-                    useShortName={false}
-                    tags={node.tags || []}
-                    datatypeTags={node.datatypeTags || []}
+                    displayMode="multi-line"
                     name={node.datatype?.name || ''}
+                    useShortName={false}
+                    datatypeTags={node.datatypeTags || []}
+                    annotations={node.tags || []}
+                    supportsGroupAnalysis={datatype.groupAnalysis ?? false}
+                    supportsValidation={!!datatype?.validator}
                 />
+                <Typography variant="body2" color="gray" sx={{ fontSize: '12px' }}>
+                    {datatype?.desc || ''}
+                </Typography>
             </Box>
-            <Text fontSize="sm" color="muted">
-                {datatype?.desc || ''}
-            </Text>
-            <Text fontSize="sm">Project: {node.project?.name || ''}</Text>
-            {node?.meta?.subject && (
-                <Box display="flex" fontSize="small">
-                    <Text width="80px">Subject:</Text>
-                    <Text>{`${node?.meta?.subject}`}</Text>
-                </Box>
-            )}
-            {node?.meta?.session && (
-                <Box display="flex" fontSize="small">
-                    <Text width="80px">Session:</Text>
-                    <Text>{`${node?.meta?.session}`}</Text>
-                </Box>
-            )}
-            {node?.meta?.run && (
-                <Box display="flex" fontSize="small">
-                    <Text width="80px">Run:</Text>
-                    <Text>{`${node?.meta?.run}`}</Text>
-                </Box>
-            )}
+            <TableContainer>
+                <Table size="small" sx={{ fontSize: '12px' }}>
+                    <TableBody>
+                        <TableRow>
+                            <TableCell sx={{ fontSize: 'inherit' }}>Project</TableCell>
+                            <TableCell sx={{ fontSize: 'inherit' }}>{node.project?.name}</TableCell>
+                        </TableRow>
+                        <TableRow>
+                            <TableCell sx={{ fontSize: 'inherit' }}>Subject</TableCell>
+                            <TableCell sx={{ fontSize: 'inherit' }}>{node?.meta?.subject}</TableCell>
+                        </TableRow>
+                        <TableRow>
+                            <TableCell sx={{ fontSize: 'inherit' }}>Session</TableCell>
+                            <TableCell
+                                sx={{ fontSize: 'inherit', color: node.meta?.session ? 'inherit' : 'warning.main' }}
+                            >
+                                {node.meta?.session || 'no session'}
+                            </TableCell>
+                        </TableRow>
+                        <TableRow>
+                            <TableCell sx={{ fontSize: 'inherit' }}>Run</TableCell>
+                            <TableCell
+                                sx={{ fontSize: 'inherit', color: node.meta?.session ? 'inherit' : 'warning.main' }}
+                            >
+                                {node.meta?.run || 'no run'}
+                            </TableCell>
+                        </TableRow>
+                    </TableBody>
+                </Table>
+            </TableContainer>
         </Box>
     );
 }

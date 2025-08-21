@@ -1,7 +1,8 @@
-import DatatypeChakra from '@/components/DatatypeChakra';
 import { IProv, IProvDatasetNode, IProvOutputNode } from '@/hooks/useGetDatasetProvenance';
-import { Box, Heading, Text } from '@chakra-ui/react';
+import { Box } from '@chakra-ui/react';
+import { Typography } from '@mui/material';
 import { Edge, Node, useStore } from 'reactflow';
+import Datatype from '../Datatype';
 import { EProvenanceFlowchartType, IProvenanceFlowchartNodeData } from './DatasetProvenanceGraph.types';
 
 /**
@@ -65,21 +66,40 @@ function DatasetProvenanceGraphDetailBoxEdge({ edge }: { edge: IProv['edges'][0]
     });
 
     return (
-        <Box className="detail-box" borderColor="gray.500">
-            <Heading mb="4px" size="sm" color="gray.500">
-                Edge
-            </Heading>
-            {datatypes.length === 0 && <Text color="warning">No info</Text>}
+        <Box className="detail-box">
+            <Box display="flex" sx={{ marginBottom: '1rem' }}>
+                <Typography
+                    variant="body2"
+                    sx={{
+                        fontSize: '12px',
+                        backgroundColor: 'gray',
+                        borderRadius: '4px',
+                        padding: '0.2rem 0.4rem',
+                        color: 'white',
+                    }}
+                    color="gray"
+                >
+                    Edge
+                </Typography>
+            </Box>
+
+            {datatypes.length === 0 && (
+                <Typography variant="body2" color="warning">
+                    No info
+                </Typography>
+            )}
             {datatypes.map((e) => (
-                <DatatypeChakra
-                    noOfLines={10}
-                    name={e.name}
-                    datatypeTags={e.datatypeTags}
-                    key={e._id}
-                    useShortName={false}
-                    tags={e.tags}
-                    supportsJupyterNotebook={false}
-                />
+                <Box key={e._id} sx={{ marginBottom: '0.5rem' }}>
+                    <Datatype
+                        size="md"
+                        name={e.name}
+                        datatypeTags={e.datatypeTags}
+                        useShortName={false}
+                        annotations={e.tags}
+                        displayMode="multi-line"
+                        supportsGroupAnalysis={false}
+                    />
+                </Box>
             ))}
         </Box>
     );

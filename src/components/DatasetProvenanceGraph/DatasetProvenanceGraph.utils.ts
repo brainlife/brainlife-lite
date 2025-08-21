@@ -130,7 +130,7 @@ const buildGraph = (prov: IProv, selectedItem: IApp | ITask | IDataset, selected
                 targetHandle: `${newNode.id.toString()}-target`,
                 type: 'default',
                 labelStyle: { fontSize: '6rem', fill: 'gray' },
-                style: { stroke: 'lightgray', strokeWidth: '1px', zIndex: 1 },
+                style: { stroke: 'lightgray', strokeWidth: '3px', zIndex: 1 },
                 data: {
                     from: userNode.id,
                     idx: `${userNode.id}-${newNode.id}`,
@@ -175,7 +175,7 @@ const buildGraph = (prov: IProv, selectedItem: IApp | ITask | IDataset, selected
                 targetHandle: `${newNode.id.toString()}-target`,
                 type: 'default',
                 labelStyle: { fontSize: '6rem', fill: 'gray' },
-                style: { stroke: 'lightgray', strokeWidth: '1px', zIndex: 1 },
+                style: { stroke: 'lightgray', strokeWidth: '3px', zIndex: 1 },
                 data: {
                     from: newStorageNode.id,
                     idx: `${newStorageNode.id}-${newNode.id}`,
@@ -213,7 +213,7 @@ const buildGraph = (prov: IProv, selectedItem: IApp | ITask | IDataset, selected
             data: edge,
             labelStyle: { fontSize: '6rem', fill: 'gray' },
             type: 'default',
-            style: { stroke: 'lightgray', strokeWidth: '1px', zIndex: 1 },
+            style: { stroke: 'lightgray', strokeWidth: '3px', zIndex: 1 },
         };
 
         edges.push(newEdge);
@@ -234,14 +234,21 @@ export const createProvenanceGraph = (
     const { nodes, edges, dagreGraph } = buildGraph(prov, selectedItem, selectedType);
     const graphEdges: Edge<IProv['edges'][0]>[] = [];
     edges.forEach((edge) => {
-        if (edge.data?._shortcutEdges) {
-            dagreGraph.removeEdge(edge.source, edge.target);
-            graphEdges.push({
-                ...edge,
-                hidden: true,
-            });
+        const edgeWithMarkerEnd = {
+            ...edge,
+            markerEnd: {
+                type: MarkerType.ArrowClosed,
+                width: 15,
+                height: 35,
+                color: 'var(--mui-palette-primary-main) !important',
+            },
+        };
+
+        if (edgeWithMarkerEnd.data?._shortcutEdges) {
+            dagreGraph.removeEdge(edgeWithMarkerEnd.source, edgeWithMarkerEnd.target);
+            graphEdges.push({ ...edgeWithMarkerEnd, hidden: true });
         } else {
-            graphEdges.push(edge);
+            graphEdges.push(edgeWithMarkerEnd);
         }
     });
 
@@ -371,9 +378,9 @@ export const createSimpleProvenanceGraph = (
             ...edge,
             markerEnd: {
                 type: MarkerType.ArrowClosed,
-                width: 10,
-                height: 40,
-                color: 'var(--chakra-colors-gray-600) !important',
+                width: 15,
+                height: 35,
+                color: 'var(--mui-palette-primary-main) !important',
             },
             type: 'simpleGraphEdge',
         });

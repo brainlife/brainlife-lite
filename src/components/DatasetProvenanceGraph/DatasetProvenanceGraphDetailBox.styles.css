@@ -3,10 +3,10 @@
     bottom: 5px;
     left: 5px;
     width: 40%;
-    height: 40%;
+    height: 45%;
     z-index: 999;
     border-radius: 8px;
-    padding: 1rem;
+    padding: 0.8rem;
     min-height: 180px;
     min-width: 350px;
     overflow-y: auto;

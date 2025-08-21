@@ -49,14 +49,36 @@ function DatasetProvenanceGraphDetailBox({ showFullGraph }: { showFullGraph: boo
             const typedNode = selectedNode.data.node as IProvDatasetNode;
             return (
                 <Box className="detail-box">
-                    <Typography variant="h6">Storage</Typography>
+                    <Box display="flex" sx={{ marginBottom: '0.3rem' }}>
+                        <Typography
+                            variant="body2"
+                            sx={{
+                                fontSize: '12px',
+                                backgroundColor: 'gray',
+                                borderRadius: '4px',
+                                padding: '0.2rem 0.4rem',
+                                color: 'white',
+                            }}
+                            color="gray"
+                        >
+                            Storage
+                        </Typography>
+                    </Box>
+                    <Box>
+                        <Typography variant="body1">{typedNode.storage}</Typography>
+                        <Typography variant="body2" color="gray" sx={{ fontSize: '12px', marginTop: '0.3rem' }}>
+                            {typedNode.storageLocation || ''}
+                        </Typography>
+                    </Box>
+
+                    {/* <Typography variant="h6">Storage</Typography>
                     <Typography variant="body2">
                         {typedNode.storage || ''}
 
                         {typedNode.storageLocation && (
                             <span style={{ color: 'gray', marginLeft: '8px' }}>{typedNode.storageLocation}</span>
                         )}
-                    </Typography>
+                    </Typography> */}
                 </Box>
             );
         } else if (selectedNode.type === EProvenanceFlowchartType.OUTPUT) {
@@ -73,3 +95,59 @@ function DatasetProvenanceGraphDetailBox({ showFullGraph }: { showFullGraph: boo
 }
 
 export default DatasetProvenanceGraphDetailBox;
+
+/**
+ *         <Box className="detail-box">
+            <Box display="flex">
+                <Typography variant="body2" sx={{ fontSize: '12px' }} color="gray">
+                    Dataset
+                    {node.storage === 'copy' && ` (copy)`}
+                </Typography>
+                {dataset.size && (
+                    <Typography variant="body2" sx={{ fontSize: '12px' }} color="gray">
+                        {prettyBytes(dataset?.size || 0)}
+                    </Typography>
+                )}
+            </Box>
+            <Box>
+                <Datatype
+                    size="lg"
+                    displayMode="multi-line"
+                    name={node.datatype?.name || ''}
+                    useShortName={false}
+                    datatypeTags={node.datatypeTags || []}
+                    annotations={node.tags || []}
+                    supportsGroupAnalysis={datatype.groupAnalysis ?? false}
+                    supportsValidation={!!datatype?.validator}
+                />
+                <Typography variant="body2" color="gray" sx={{ fontSize: '12px' }}>
+                    {datatype?.desc || ''}
+                </Typography>
+            </Box>
+            <TableContainer>
+                <Table size="small" sx={{ fontSize: '12px' }}>
+                    <TableRow>
+                        <TableCell sx={{ fontSize: 'inherit' }}>Project</TableCell>
+                        <TableCell sx={{ fontSize: 'inherit' }}>{node.project?.name}</TableCell>
+                    </TableRow>
+                    <TableRow>
+                        <TableCell sx={{ fontSize: 'inherit' }}>Subject</TableCell>
+                        <TableCell sx={{ fontSize: 'inherit' }}>{node?.meta?.subject}</TableCell>
+                    </TableRow>
+                    <TableRow>
+                        <TableCell sx={{ fontSize: 'inherit' }}>Session</TableCell>
+                        <TableCell sx={{ fontSize: 'inherit', color: node.meta?.session ? 'inherit' : 'warning.main' }}>
+                            {node.meta?.session || 'no session'}
+                        </TableCell>
+                    </TableRow>
+                    <TableRow>
+                        <TableCell sx={{ fontSize: 'inherit' }}>Run</TableCell>
+                        <TableCell sx={{ fontSize: 'inherit', color: node.meta?.session ? 'inherit' : 'warning.main' }}>
+                            {node.meta?.run || 'no run'}
+                        </TableCell>
+                    </TableRow>
+                </Table>
+            </TableContainer>
+        </Box>
+    );
+ */

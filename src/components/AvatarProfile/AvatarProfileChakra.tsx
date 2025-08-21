@@ -18,7 +18,7 @@ import { IBrainlifeLiteProfile } from '@/hooks/useGetUserById';
 import styles from './AvatarProfile.module.css';
 import CopyButton from '@components/CopyButton/CopyButton';
 
-function AvatarProfile({
+function AvatarProfileChakra({
     avatar = undefined,
     fullname = '',
     username = '',
@@ -113,4 +113,4 @@ function AvatarProfile({
     );
 }
 
-export default AvatarProfile;
+export default AvatarProfileChakra;

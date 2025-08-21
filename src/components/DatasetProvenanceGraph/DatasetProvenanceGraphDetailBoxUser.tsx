@@ -1,72 +1,62 @@
 import { IProvTaskNode } from '@/hooks/useGetDatasetProvenance';
 import useGetUserById from '@/hooks/useGetUserById';
-import { Avatar, Box, Heading, Icon, Spinner, Text } from '@chakra-ui/react';
-import { School, UserX } from 'lucide-react';
+import { Box, Skeleton, Typography } from '@mui/material';
+import { UserX } from 'lucide-react';
+import UserProfile from '../AvatarProfile/UserProfile';
 
 function DatasetProvenanceGraphDetailBoxUser({ node }: { node: IProvTaskNode }) {
     const { data: user, isLoading } = useGetUserById(node.userId);
 
     if (isLoading) {
         return (
-            <Box
-                className="detail-box"
-                borderColor="blue.500"
-                display="flex"
-                justifyContent="center"
-                alignItems="center"
-            >
-                <Spinner color="blue.500" width="50px" height="50px" />
+            <Box className="detail-box">
+                <Skeleton width="100%" height="100%" sx={{ transform: 'none', transformOrigin: '0 0' }} />
             </Box>
         );
     }
 
     if (!user) {
         return (
-            <Box className="detail-box" borderColor="error" display="flex" justifyContent="center" alignItems="center">
-                <Text color="error" display="flex">
+            <Box
+                className="detail-box"
+                sx={{ borderColor: 'error.main', display: 'flex', justifyContent: 'center', alignItems: 'center' }}
+            >
+                <Typography variant="body2" sx={{ color: 'error.main', display: 'flex', alignItems: 'center' }}>
                     <UserX style={{ marginRight: '8px' }} />
                     Could not find user!
-                </Text>
+                </Typography>
             </Box>
         );
     }
 
+    const institution = user.profile?.public?.institution;
+    const bio = user.profile?.public?.bio;
+
     return (
-        <Box className="detail-box" borderColor="blue.500">
-            <Heading mb="4px" size="sm" color="blue.500">
-                User
-            </Heading>
-            <Box>
-                <Box whiteSpace="break-spaces" wordBreak="break-word">
-                    <Box display="flex" alignItems="center">
-                        <Avatar mr="4" src={user.avatar} />
-                        <Box width="100%">
-                            <Heading color="black" size="xs">
-                                {user.fullname}
-                            </Heading>
-                            {user.username && (
-                                <Text fontSize="xs" color="muted" my="2px">
-                                    {user.username}
-                                </Text>
-                            )}
-                            {user.profile?.public?.institution && (
-                                <Text color="muted" fontSize="xs" wordBreak="break-word">
-                                    <Icon color="muted" fontSize="sm" mr="1" mb="2px">
-                                        <School />
-                                    </Icon>
-                                    {user.profile.public?.institution}
-                                </Text>
-                            )}
-                        </Box>
-                    </Box>
-                    {user.profile?.public?.bio && (
-                        <Box mt="2" wordBreak="break-word">
-                            <Text fontSize="sm" color="black">
-                                {user.profile.public.bio}
-                            </Text>
-                        </Box>
-                    )}
-                </Box>
+        <Box className="detail-box">
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Typography
+                    variant="body2"
+                    sx={{
+                        fontSize: '12px',
+                        backgroundColor: 'gray',
+                        borderRadius: '4px',
+                        padding: '0.2rem 0.4rem',
+                        color: 'white',
+                    }}
+                    color="gray"
+                >
+                    User
+                </Typography>
+            </Box>
+            <Box sx={{ width: '100%', marginTop: '1rem' }}>
+                <UserProfile
+                    bio={bio}
+                    institution={institution}
+                    fullname={user.fullname}
+                    username={user.username}
+                    avatar={user.avatar}
+                />
             </Box>
         </Box>
     );

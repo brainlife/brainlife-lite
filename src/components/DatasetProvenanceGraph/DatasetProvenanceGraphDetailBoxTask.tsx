@@ -1,15 +1,8 @@
-import ExpandableTextChakra from '@/components/ExpandableTextChakra';
 import { IProvTaskNode } from '@/hooks/useGetDatasetProvenance';
-import {
-    Accordion,
-    AccordionButton,
-    AccordionIcon,
-    AccordionItem,
-    AccordionPanel,
-    Box,
-    Heading,
-    Text,
-} from '@chakra-ui/react';
+import { Accordion, AccordionDetails, AccordionSummary, Box, Typography } from '@mui/material';
+import { ChevronDown } from 'lucide-react';
+import { useMemo } from 'react';
+import BaseConfigTable, { IConfigRow } from '../BaseConfigTable/BaseConfigTable';
 
 function DatasetProvenanceGraphDetailBoxTask({ node }: { node: IProvTaskNode }) {
     const userFullName = node?.user?.fullname;
@@ -19,58 +12,73 @@ function DatasetProvenanceGraphDetailBoxTask({ node }: { node: IProvTaskNode }) 
 
     const runtimeInMins = node.runtime ? (node.runtime / (1000 * 60)).toFixed(2) : undefined;
 
+    const configs: IConfigRow[] = useMemo(() => {
+        return Object.entries(node._config || {}).map(([key, value]) => ({
+            key: key,
+            value: value.v,
+            default: value.default,
+        }));
+    }, [node._config]);
+
     return (
-        <Box className="detail-box" borderColor="blue.500" key={node.idx}>
-            <Box display="flex" justifyContent="space-between">
-                <Heading mb="4px" size="sm" color="blue.500">
+        <Box className="detail-box">
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Typography
+                    variant="body2"
+                    sx={{
+                        fontSize: '12px',
+                        backgroundColor: 'gray',
+                        borderRadius: '4px',
+                        padding: '0.2rem 0.4rem',
+                        color: 'white',
+                    }}
+                    color="gray"
+                >
                     App
-                </Heading>
-                <Text fontSize="sm">{runtimeInMins} mins</Text>
+                </Typography>
+                <Typography variant="body2" sx={{ fontSize: '12px', marginLeft: '1rem' }} color="gray">
+                    Ran in {runtimeInMins} mins
+                </Typography>
             </Box>
-            <Box mt="8px">
-                <Heading size="sm">{node.name}</Heading>
-                <Text fontSize="xs">
+
+            <Box sx={{ margin: '0.7rem 0 0.3rem 0' }}>
+                <Typography variant="body1">{node.name}</Typography>
+            </Box>
+
+            <Box>
+                <Typography variant="body2" color="gray" sx={{ fontSize: '12px' }}>
                     {node.service} {node.serviceBranch}
-                </Text>
+                </Typography>
+                {userFullName && (
+                    <Typography variant="body2" color="gray" sx={{ fontSize: '12px' }}>
+                        Run by {userFullName} {userEmail ? `<${userEmail}>` : ''}
+                    </Typography>
+                )}
+                <Typography variant="body2" color="gray" sx={{ fontSize: '12px', marginTop: '0.5rem' }}>
+                    {node.desc}
+                </Typography>
             </Box>
-            <Box mb="8px">
-                <ExpandableTextChakra
-                    noOfLines={1}
-                    text={node.desc || ''}
-                    textProps={{ color: 'muted', fontSize: 'xs' }}
-                />
+            <Box sx={{ marginTop: '1rem' }}>
+                {nodeConfigExists ? (
+                    <Accordion
+                        slotProps={{ transition: { unmountOnExit: true } }}
+                        disableGutters
+                        sx={{ minHeight: '0px' }}
+                        variant="outlined"
+                    >
+                        <AccordionSummary expandIcon={<ChevronDown />} sx={{ minHeight: '0px' }}>
+                            <Typography variant="body2">Validation</Typography>
+                        </AccordionSummary>
+                        <AccordionDetails>
+                            <BaseConfigTable configs={configs} />
+                        </AccordionDetails>
+                    </Accordion>
+                ) : (
+                    <Typography variant="body2" color="warning">
+                        No Configs
+                    </Typography>
+                )}
             </Box>
-            {nodeConfigExists ? (
-                <Accordion allowToggle>
-                    <AccordionItem>
-                        <h2>
-                            <AccordionButton py="1">
-                                <Box display="flex" flexDirection="column" alignItems="flex-start">
-                                    <Heading fontWeight="bold" fontSize="0.8rem" textTransform="uppercase">
-                                        Configs
-                                    </Heading>
-                                    <Text fontSize="xs" textAlign="left">
-                                        view the configs that were used to run this app
-                                    </Text>
-                                </Box>
-                                <AccordionIcon marginLeft="auto" />
-                            </AccordionButton>
-                        </h2>
-                        <AccordionPanel p="0">
-                            <Box p="4">{/* <DisplayProvenanceAppConfigs config={node._config} /> */}</Box>
-                        </AccordionPanel>
-                    </AccordionItem>
-                </Accordion>
-            ) : (
-                <Text fontSize="xs" color="warning">
-                    No Configs
-                </Text>
-            )}
-            {userFullName && (
-                <Text fontSize="xs" mt="2">
-                    Run by {userFullName} {userEmail ? `<${userEmail}>` : ''}
-                </Text>
-            )}
         </Box>
     );
 }

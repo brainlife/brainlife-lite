@@ -1,7 +1,7 @@
 import { IProvTaskNode } from '@/hooks/useGetDatasetProvenance';
 import { Box, Table, TableContainer, Tbody, Td, Text, Tr } from '@chakra-ui/react';
 
-function DisplayProvenanceAppConfigs({ config }: { config: IProvTaskNode['_config'] }) {
+function DisplayProvenanceAppConfigsChakra({ config }: { config: IProvTaskNode['_config'] }) {
     if (!config || Object.keys(config).length === 0) {
         return (
             <Text fontSize="small" color="warning">
@@ -45,4 +45,4 @@ function DisplayProvenanceAppConfigs({ config }: { config: IProvTaskNode['_confi
     );
 }
 
-export default DisplayProvenanceAppConfigs;
+export default DisplayProvenanceAppConfigsChakra;

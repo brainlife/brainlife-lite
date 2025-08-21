@@ -19,7 +19,7 @@ function DisplayValidatorResult({
     const errors = data?.product?.errors || [];
 
     if (isLoading) {
-        return <Skeleton width="100%" height="200px" />;
+        return <Skeleton width="100%" height="200px" sx={{ transform: 'none', transformOrigin: '0 0' }} />;
     }
 
     return (

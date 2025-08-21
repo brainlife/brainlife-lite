@@ -1,5 +1,6 @@
 import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
 import { Box, Tooltip, Typography, TypographyOwnProps } from '@mui/material';
+import { BookCheck, ShieldCheck } from 'lucide-react';
 import { useMemo } from 'react';
 import { legacyBrainlifeStringToColor } from './DatatypeChakra';
 
@@ -12,6 +13,8 @@ export interface IDisplayDatatype {
     datatypeTagTypographyProps?: TypographyOwnProps;
     useShortName?: boolean;
     size?: 'sm' | 'md' | 'lg';
+    supportsValidation?: boolean;
+    supportsGroupAnalysis?: boolean;
 }
 
 function Datatype({
@@ -23,6 +26,8 @@ function Datatype({
     nameTypographyProps,
     datatypeTagTypographyProps,
     size = 'sm',
+    supportsValidation = false,
+    supportsGroupAnalysis = false,
 }: IDisplayDatatype) {
     const { datatypeStyles, datatypeTagStyles, annotationTagStyles } = useMemo(() => {
         switch (size) {
@@ -111,6 +116,18 @@ function Datatype({
                 flexWrap: displayMode === 'multi-line' ? 'wrap' : undefined,
             }}
         >
+            <Typography sx={{ display: 'flex' }}>
+                {supportsValidation && (
+                    <Tooltip title="This datatype supports validation" placement="top">
+                        <ShieldCheck size={datatypeStyles.fontSize} />
+                    </Tooltip>
+                )}
+                {supportsGroupAnalysis && (
+                    <Tooltip title="This datatype supports analysis via jupyter notebooks" placement="top">
+                        <BookCheck size={datatypeStyles.fontSize} />
+                    </Tooltip>
+                )}
+            </Typography>
             <Typography
                 variant="body2"
                 className={displayMode === 'single-line-all' || displayMode === 'multi-line' ? 'line-clamp-1' : ''}
@@ -129,6 +146,7 @@ function Datatype({
                 }}
                 {...nameTypographyProps}
             >
+                {/* {supportsValidation && <ShieldCheck />} */}
                 {useShortName ? shortName : name}
             </Typography>
             {datatypeTags.map((datatypeTag) => (

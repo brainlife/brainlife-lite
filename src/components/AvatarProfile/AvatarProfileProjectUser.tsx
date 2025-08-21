@@ -3,6 +3,7 @@ import { Avatar, Box, IconButton, Skeleton, Tooltip, Typography } from '@mui/mat
 import { LucideAlertCircle, School } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import styles from './AvatarProfile.module.css';
+import UserProfile from './UserProfile';
 
 function AvatarProfileProjectUser({
     showUsername,
@@ -71,34 +72,18 @@ function AvatarProfileProjectUser({
                         },
                     }}
                     title={
-                        <Box style={{ width: '260px', height: '140px', overflow: 'auto' }} p={2}>
-                            <Box color="primary" display="flex" mb={1}>
-                                <Avatar src={data.avatar} sx={{ width: '50px', height: '50px' }} />
-                                <Box color="primary.main" marginLeft={2} display="flex" flexDirection="column">
-                                    <Typography lineHeight="normal" variant="caption">
-                                        {data.fullname}
-                                    </Typography>
-                                    <Typography
-                                        lineHeight="normal"
-                                        sx={{ marginTop: '4px', marginBottom: '6px' }}
-                                        variant="caption"
-                                    >
-                                        {data.username}
-                                    </Typography>
-                                    <Typography
-                                        lineHeight="normal"
-                                        variant="caption"
-                                        display="flex"
-                                        alignItems="center"
-                                    >
-                                        <School size={14} style={{ marginRight: '4px' }} /> {institution}
-                                    </Typography>
-                                </Box>
-                            </Box>
-                            <Typography variant="caption" lineHeight="normal" color="primary.main">
-                                {bio}
-                            </Typography>
-                        </Box>
+                        <UserProfile
+                            containerBoxProps={{
+                                width: '260px',
+                                height: '140px',
+                                overflow: 'auto',
+                            }}
+                            bio={bio}
+                            institution={institution}
+                            fullname={data.fullname}
+                            username={data.username}
+                            avatar={data.avatar}
+                        />
                     }
                 >
                     <IconButton onClick={handleClick}>
