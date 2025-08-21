@@ -1,17 +1,17 @@
 import Product from '@/components/Product';
 import Secondary from '@/components/Secondary/Secondary';
 import useGetProductByTaskId from '@/hooks/useGetProductByTaskId';
-import { ITask, ITaskOutput } from '@/models/Instance.model';
-import { Alert, Box, Typography } from '@mui/material';
+import { ITask } from '@/models/Instance.model';
+import { Alert, Box, Skeleton, Typography } from '@mui/material';
 
-function SidePanelTaskResultValidator({
+function DisplayValidatorResult({
     validatorTask,
-    secondaryArchiveTask,
-    output,
+    outputId,
+    outputDatatype,
 }: {
     validatorTask: ITask | undefined;
-    secondaryArchiveTask: ITask | undefined;
-    output: ITaskOutput;
+    outputId: string | undefined;
+    outputDatatype: string | undefined;
 }) {
     const { data, isLoading } = useGetProductByTaskId(validatorTask?._id);
 
@@ -19,7 +19,7 @@ function SidePanelTaskResultValidator({
     const errors = data?.product?.errors || [];
 
     if (isLoading) {
-        return <>...loading</>;
+        return <Skeleton width="100%" height="200px" />;
     }
 
     return (
@@ -62,12 +62,13 @@ function SidePanelTaskResultValidator({
             ))}
 
             {data && <Product product={data} />}
+
             {validatorTask && (
                 <Box sx={{ marginTop: '1rem' }}>
                     <Secondary
-                        datatypeId={output.datatype}
+                        datatypeId={outputDatatype}
                         validatorTask={validatorTask}
-                        outputId={output.id}
+                        outputId={outputId}
                         product={data}
                     />
                 </Box>
@@ -76,4 +77,4 @@ function SidePanelTaskResultValidator({
     );
 }
 
-export default SidePanelTaskResultValidator;
+export default DisplayValidatorResult;

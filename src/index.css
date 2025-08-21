@@ -13,6 +13,13 @@ body {
     overflow: hidden !important;
 }
 
+.line-clamp-4 {
+    -webkit-line-clamp: 4 !important;
+    -webkit-box-orient: vertical !important;
+    display: -webkit-box !important;
+    overflow: hidden !important;
+}
+
 /* Using both chakra and mui theme templates seems to mess with notistack. This is a temporary workaround until we can remove chakra entirely */
 .notistack-MuiContent {
     font-family:

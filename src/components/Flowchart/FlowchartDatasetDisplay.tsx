@@ -1,5 +1,5 @@
 import DatatypeChakra from '@/components/DatatypeChakra';
-import TaskDataArchiveStatus, { EDatasetStatus } from '@/components/TaskDataArchiveStatus';
+import TaskDataArchiveStatusChakra, { EDatasetStatus } from '@/components/TaskDataArchiveStatusChakra';
 import useGetDataTypeById from '@/hooks/useGetDataTypeById';
 import { ETaskStatus } from '@/models/Instance.model';
 import { CloseIcon } from '@chakra-ui/icons';
@@ -83,7 +83,7 @@ function FlowchartDatasetDisplay({
             <Box display="flex" justifyContent="space-between" alignItems="center" py="2">
                 <Box>
                     <Box display="flex" alignItems="center">
-                        <TaskDataArchiveStatus datasetStatus={displayedStatus} />
+                        <TaskDataArchiveStatusChakra datasetStatus={displayedStatus} />
                         {subject && (
                             <Text fontSize="sm" whiteSpace="nowrap">
                                 SUBJECT <b>{subject}</b>

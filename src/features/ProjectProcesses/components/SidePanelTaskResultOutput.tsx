@@ -1,5 +1,7 @@
 import ArchiveOutputButton from '@/components/ArchiveOutputButton';
 import BaseConfigTable, { IConfigRow } from '@/components/BaseConfigTable/BaseConfigTable';
+import DatasetModal from '@/components/DatasetModal/DatasetModal';
+import useDatasetModal from '@/components/DatasetModal/useDatasetModal';
 import Datatype from '@/components/Datatype';
 import DownloadOutputButton from '@/components/DownloadOutputButton';
 import OutputStatusIcon from '@/components/OutputStatusIcon';
@@ -21,7 +23,7 @@ import { ChevronDown, Download, Eye } from 'lucide-react';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import useTasksForOutput from '../hooks/useTasksForOutput';
-import SidePanelTaskResultValidator from './SidePanelTaskResultValidator';
+import DisplayValidatorResult from '../../../components/DisplayValidatorResult';
 
 function SidePanelTaskResultOutput({
     output,
@@ -34,6 +36,7 @@ function SidePanelTaskResultOutput({
 }) {
     const { data, isLoading: dataTypeIsLoading } = useGetDataTypeById(output.datatype);
     const { projectId } = useParams<{ projectId: string }>();
+    const { open, isOpen, close } = useDatasetModal();
 
     const {
         archiveTask,
@@ -45,7 +48,6 @@ function SidePanelTaskResultOutput({
         isValidating,
         validationFailed,
         archiveFailed,
-        secondaryArchiveTask,
     } = useTasksForOutput(appTask, output, secondaryTasks);
 
     const outputMetaRows: IConfigRow[] = useMemo(() => {
@@ -84,12 +86,7 @@ function SidePanelTaskResultOutput({
     }
 
     return (
-        <Accordion
-            slotProps={{ transition: { unmountOnExit: true } }}
-            sx={{ minHeight: '0px' }}
-            disableGutters
-            variant="outlined"
-        >
+        <Accordion sx={{ minHeight: '0px' }} disableGutters variant="outlined" defaultExpanded>
             <AccordionSummary
                 sx={{ minHeight: '0px', paddingX: '8px' }}
                 slotProps={{ content: { sx: { marginY: '8px' } } }}
@@ -121,106 +118,97 @@ function SidePanelTaskResultOutput({
             </AccordionSummary>
             <AccordionDetails>
                 <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                    <Box sx={{ marginBottom: '1rem' }}>
-                        <Box
-                            sx={{
-                                display: 'flex',
-                                justifyContent: 'flex-start',
-                            }}
-                        >
-                            {/* Either a dataset exists which we can then view, or it does not in which case we prompt the user to save */}
-                            {dataset ? (
-                                <Tooltip title="Open details page for this output data" placement="top">
-                                    <Button
-                                        variant="outlined"
-                                        disableElevation
-                                        sx={{
-                                            fontSize: '10px',
-                                            padding: '2px 4px',
-                                            flex: '1 1 0',
-                                            maxWidth: '130px',
-                                            marginRight: '4px',
-                                        }}
-                                    >
-                                        Details
-                                    </Button>
-                                </Tooltip>
-                            ) : (
-                                <Tooltip title="Click to save this output data to the project" placement="top">
-                                    <span
-                                        style={{
-                                            flex: '1 1 10px',
-                                            maxWidth: '130px',
-                                            marginRight: '4px',
-                                            fontSize: '10px',
-                                        }}
-                                    >
-                                        <ArchiveOutputButton
-                                            projectId={projectId}
-                                            // technically validatorTask.config._outputs[0].id should === output.id, but this is
-                                            // in the original brainlife so I'll do this just in case
-                                            outputId={
-                                                validatorTask ? validatorTask.config?._outputs?.[0]?.id : output.id
-                                            }
-                                            taskId={validatorTask ? validatorTask._id : appTask._id}
-                                            desc={
-                                                validatorTask ? validatorTask.config?._outputs?.[0]?.desc : output.desc
-                                            }
-                                            variant="contained"
-                                            disableElevation
-                                            sx={{
-                                                fontSize: '10px',
-                                                padding: '2px 4px',
-                                                width: '100%',
-                                                height: '100%',
-                                            }}
-                                        >
-                                            Save
-                                        </ArchiveOutputButton>
-                                    </span>
-                                </Tooltip>
-                            )}
-                            <Tooltip title="Download this output data to your browser" placement="top">
-                                <DownloadOutputButton
+                    <Box
+                        sx={{
+                            display: 'flex',
+                            justifyContent: 'flex-start',
+                            marginBottom: '1rem',
+                        }}
+                    >
+                        {/* Either a dataset exists which we can then view, or it does not in which case we prompt the user to save */}
+                        {dataset ? (
+                            <>
+                                <DatasetModal open={isOpen} onClose={close} datasetId={dataset?._id} />
+                                <Button
+                                    onClick={open}
                                     variant="outlined"
                                     disableElevation
                                     sx={{
                                         fontSize: '10px',
-                                        width: '100%',
                                         padding: '2px 4px',
                                         flex: '1 1 0',
                                         maxWidth: '130px',
                                         marginRight: '4px',
                                     }}
-                                    taskId={appTask._id}
-                                    output={output}
                                 >
-                                    <Download size={14} style={{ marginRight: '4px' }} />
-                                    Download
-                                </DownloadOutputButton>
-                            </Tooltip>
-                            <Tooltip title="View this output data using a supported visualizer" placement="top">
-                                <VisualizeDatatypeButton
+                                    Open Dataset
+                                </Button>
+                            </>
+                        ) : (
+                            <span
+                                style={{
+                                    flex: '1 1 10px',
+                                    maxWidth: '130px',
+                                    marginRight: '4px',
+                                    fontSize: '10px',
+                                }}
+                            >
+                                <ArchiveOutputButton
+                                    projectId={projectId}
+                                    // technically validatorTask.config._outputs[0].id should === output.id, but this is
+                                    // in the original brainlife so I'll do this just in case
+                                    outputId={validatorTask ? validatorTask.config?._outputs?.[0]?.id : output.id}
+                                    taskId={validatorTask ? validatorTask._id : appTask._id}
+                                    desc={validatorTask ? validatorTask.config?._outputs?.[0]?.desc : output.desc}
+                                    variant="contained"
+                                    disableElevation
                                     sx={{
                                         fontSize: '10px',
-                                        width: '100%',
                                         padding: '2px 4px',
-                                        flex: '1 1 0',
-                                        maxWidth: '130px',
-                                    }}
-                                    variant="outlined"
-                                    disableElevation
-                                    runConfigs={{
-                                        appTask: appTask,
-                                        output: output,
+                                        width: '100%',
+                                        height: '100%',
                                     }}
                                 >
-                                    <Eye size={14} style={{ marginRight: '4px' }} />
-                                    Visualize
-                                    <ChevronDown size={14} style={{ marginLeft: '4px' }} />
-                                </VisualizeDatatypeButton>
-                            </Tooltip>
-                        </Box>
+                                    Save
+                                </ArchiveOutputButton>
+                            </span>
+                        )}
+                        <DownloadOutputButton
+                            variant="outlined"
+                            disableElevation
+                            sx={{
+                                fontSize: '10px',
+                                width: '100%',
+                                padding: '2px 4px',
+                                flex: '1 1 0',
+                                maxWidth: '130px',
+                                marginRight: '4px',
+                            }}
+                            taskId={appTask._id}
+                            output={output}
+                        >
+                            <Download size={14} style={{ marginRight: '4px' }} />
+                            Download
+                        </DownloadOutputButton>
+                        <VisualizeDatatypeButton
+                            sx={{
+                                fontSize: '10px',
+                                width: '100%',
+                                padding: '2px 4px',
+                                flex: '1 1 0',
+                                maxWidth: '130px',
+                            }}
+                            variant="outlined"
+                            disableElevation
+                            runConfigs={{
+                                appTask: appTask,
+                                output: output,
+                            }}
+                        >
+                            <Eye size={14} style={{ marginRight: '4px' }} />
+                            Visualize
+                            <ChevronDown size={14} style={{ marginLeft: '4px' }} />
+                        </VisualizeDatatypeButton>
                     </Box>
 
                     {archiveFailed && archiveTask && (
@@ -261,15 +249,20 @@ function SidePanelTaskResultOutput({
                                 <CircularProgress size={14} color="info" sx={{ marginRight: '4px' }} />
                             </Box>
                         ) : isValidated ? (
-                            <Accordion disableGutters sx={{ minHeight: '0px', border: 'none' }} variant="outlined">
+                            <Accordion
+                                slotProps={{ transition: { unmountOnExit: true } }}
+                                disableGutters
+                                sx={{ minHeight: '0px', borderTop: 'none', borderLeft: 'none', borderRight: 'none' }}
+                                variant="outlined"
+                            >
                                 <AccordionSummary expandIcon={<ChevronDown />} sx={{ minHeight: '0px' }}>
                                     <Typography variant="body2">Validation</Typography>
                                 </AccordionSummary>
-                                <AccordionDetails sx={{ border: 'none' }}>
-                                    <SidePanelTaskResultValidator
-                                        output={output}
+                                <AccordionDetails>
+                                    <DisplayValidatorResult
+                                        outputId={output.id}
+                                        outputDatatype={output.datatype}
                                         validatorTask={validatorTask}
-                                        secondaryArchiveTask={secondaryArchiveTask}
                                     />
                                 </AccordionDetails>
                             </Accordion>
@@ -278,7 +271,11 @@ function SidePanelTaskResultOutput({
                         )}
                         <Accordion
                             disableGutters
-                            sx={{ minHeight: '0px', borderBottom: 'none', borderLeft: 'none', borderRight: 'none' }}
+                            slotProps={{ transition: { unmountOnExit: true } }}
+                            sx={{
+                                minHeight: '0px',
+                                border: 'none',
+                            }}
                             variant="outlined"
                         >
                             <AccordionSummary expandIcon={<ChevronDown />} sx={{ minHeight: '0px' }}>

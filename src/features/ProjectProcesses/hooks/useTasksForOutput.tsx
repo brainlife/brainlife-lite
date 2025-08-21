@@ -5,6 +5,7 @@ import { ETaskStatus, ITask, ITaskOutput } from '@/models/Instance.model';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import useCategorizedSecondaryTasks from './useCategorizeSecondaryTasks';
+import { EDatasetStatus } from '@/components/TaskDataArchiveStatusChakra';
 
 function useTasksForOutput(appTask: ITask, output: ITaskOutput, tasks: ITask[]) {
     const { projectId } = useParams<{ projectId: string }>();
@@ -76,7 +77,9 @@ function useTasksForOutput(appTask: ITask, output: ITaskOutput, tasks: ITask[]) 
             shouldValidate: !!datatype?.validator,
             isArchiving: foundDirectChildArchiveTask && foundDirectChildArchiveTask.status === ETaskStatus.RUNNING,
             isArchived: !!foundArchivedDataset,
-            archiveFailed: foundDirectChildArchiveTask && foundDirectChildArchiveTask.status === ETaskStatus.FAILED,
+            archiveFailed:
+                (foundDirectChildArchiveTask && foundDirectChildArchiveTask.status === ETaskStatus.FAILED) ||
+                (foundArchivedDataset?.status && foundArchivedDataset.status === EDatasetStatus.FAILED),
             shouldArchive: !!output.id && rule?.archive?.[output.id].do === true,
         };
     }, [

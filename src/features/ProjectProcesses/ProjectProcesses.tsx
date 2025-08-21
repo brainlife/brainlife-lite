@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import ProcessesTable from './components/ProcessesTable';
 import SidePanel from './components/SidePanel';
-import useProcessesTableState from './hooks/useProcessesTableState';
+import useProcessesTableState, { LOCAL_STORAGE_KEY_PREFIX_PROCESSES } from './hooks/useProcessesTableState';
 
 export const LOCAL_STORAGE_KEY_PREFIX = 'project-processes-selected-row-';
 
@@ -86,7 +86,11 @@ function ProjectProcesses() {
                 >
                     <Button
                         sx={{ my: 1 }}
-                        onClick={() => navigate('/projects/' + projectId + '/processing')}
+                        onClick={() => {
+                            if (!projectId) return;
+                            localStorage.removeItem(`${LOCAL_STORAGE_KEY_PREFIX_PROCESSES}${projectId}`);
+                            navigate('/projects/' + projectId + '/processing');
+                        }}
                         variant="text"
                         color="primary"
                         size="small"

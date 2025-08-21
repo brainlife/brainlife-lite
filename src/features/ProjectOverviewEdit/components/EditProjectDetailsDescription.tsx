@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import FormInput from '@/components/FormInput';
 import useGetProjectById from '@hooks/useGetProjectById';
 import useUpdateProjectById from '@hooks/useUpdateProjectById';
-import LoadingButton from '@/components/LoadingButton';
-import { Typography, OutlinedInput, FormControl, Button, Box } from '@mui/material';
+import { Box, Typography } from '@mui/material';
 import { useSnackbar } from 'notistack';
+import { useEffect, useState } from 'react';
+import { useParams } from 'react-router-dom';
 
 function EditProjectDetailsDescription() {
     const { enqueueSnackbar } = useSnackbar();
@@ -52,37 +52,17 @@ function EditProjectDetailsDescription() {
                 Project Description
             </Typography>
             <Box style={{ display: 'flex' }}>
-                <FormControl fullWidth>
-                    <OutlinedInput
-                        multiline
-                        minRows={3}
-                        size="small"
-                        value={projectDescription}
-                        onChange={(e) => handleChange(e.target.value)}
-                        endAdornment={
-                            <>
-                                <LoadingButton
-                                    disableElevation
-                                    disabled={data?.desc === projectDescription}
-                                    onClick={handleSave}
-                                    color="info"
-                                    size="small"
-                                    isLoading={isPending}
-                                >
-                                    Save
-                                </LoadingButton>
-                                <Button
-                                    onClick={() => setProjectDescription(data?.desc || '')}
-                                    disabled={data?.desc === projectDescription}
-                                    size="small"
-                                    color="error"
-                                >
-                                    Cancel
-                                </Button>
-                            </>
-                        }
-                    />
-                </FormControl>
+                <FormInput
+                    value={projectDescription}
+                    onChange={(e) => handleChange(e.target.value)}
+                    onSave={handleSave}
+                    onCancel={() => setProjectDescription(data?.desc || '')}
+                    isError={projectDescription === ''}
+                    errorMessage="Description is required"
+                    isLoading={isPending}
+                    disabled={projectDescription === data?.desc}
+                    outlinedInputProps={{ minRows: 3, maxRows: 3, multiline: true }}
+                />
             </Box>
         </Box>
     );

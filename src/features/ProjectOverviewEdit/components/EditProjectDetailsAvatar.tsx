@@ -1,8 +1,9 @@
-import LoadingButton from '@/components/LoadingButton';
+import FormInput from '@/components/FormInput';
 import { Box } from '@chakra-ui/react';
 import useGetProjectById from '@hooks/useGetProjectById';
 import useUpdateProjectById from '@hooks/useUpdateProjectById';
-import { Button, FormControl, OutlinedInput, Typography } from '@mui/material';
+import { Badge, IconButton, Typography } from '@mui/material';
+import { XIcon } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
@@ -52,40 +53,32 @@ function EditProjectDetailsAvatar() {
             <Typography variant="body1" gutterBottom>
                 Project Avatar
             </Typography>
-            {data?.avatar && (
-                <img src={data.avatar} style={{ width: '50px', height: '50px', marginBottom: '1rem' }} alt="avatar" />
+            {avatar && (
+                <Badge
+                    badgeContent={
+                        <IconButton
+                            size="small"
+                            onClick={() => {
+                                setAvatar('');
+                            }}
+                        >
+                            <XIcon size={14} color="red" />
+                        </IconButton>
+                    }
+                >
+                    <img src={avatar} style={{ width: '50px', height: '50px', marginBottom: '1rem' }} alt="avatar" />
+                </Badge>
             )}
             <Box style={{ display: 'flex' }}>
-                <FormControl fullWidth>
-                    <OutlinedInput
-                        size="small"
-                        value={avatar}
-                        placeholder="Image URL for project avatar"
-                        onChange={(e) => handleChange(e.target.value)}
-                        endAdornment={
-                            <>
-                                <LoadingButton
-                                    disableElevation
-                                    disabled={(data?.avatar || '') === avatar}
-                                    onClick={handleSave}
-                                    color="info"
-                                    size="small"
-                                    isLoading={isPending}
-                                >
-                                    Save
-                                </LoadingButton>
-                                <Button
-                                    onClick={() => setAvatar(data?.avatar || '')}
-                                    disabled={(data?.avatar || '') === avatar}
-                                    size="small"
-                                    color="error"
-                                >
-                                    Cancel
-                                </Button>
-                            </>
-                        }
-                    />
-                </FormControl>
+                <FormInput
+                    value={avatar}
+                    placeholder="Image URL for project avatar"
+                    onChange={(e) => handleChange(e.target.value)}
+                    disabled={(data?.avatar || '') === avatar}
+                    onSave={handleSave}
+                    onCancel={() => setAvatar(data?.avatar || '')}
+                    isLoading={isPending}
+                />
             </Box>
         </Box>
     );

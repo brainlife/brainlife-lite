@@ -1,7 +1,7 @@
-import LoadingButton from '@/components/LoadingButton';
+import FormInput from '@/components/FormInput';
 import useGetProjectById from '@hooks/useGetProjectById';
 import useUpdateProjectById from '@hooks/useUpdateProjectById';
-import { Box, Button, FormControl, FormHelperText, OutlinedInput, Typography } from '@mui/material';
+import { Box, Typography } from '@mui/material';
 import { useSnackbar } from 'notistack';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
@@ -52,36 +52,16 @@ function EditProjectDetailsName() {
                 Project name
             </Typography>
             <Box style={{ display: 'flex' }}>
-                <FormControl error={projectName === ''} fullWidth>
-                    <OutlinedInput
-                        size="small"
-                        value={projectName}
-                        onChange={(e) => handleChange(e.target.value)}
-                        endAdornment={
-                            <>
-                                <LoadingButton
-                                    disableElevation
-                                    disabled={data?.name === projectName}
-                                    onClick={handleSave}
-                                    color="info"
-                                    size="small"
-                                    isLoading={isPending}
-                                >
-                                    Save
-                                </LoadingButton>
-                                <Button
-                                    onClick={() => setProjectName(data?.name || '')}
-                                    disabled={data?.name === projectName}
-                                    size="small"
-                                    color="error"
-                                >
-                                    Cancel
-                                </Button>
-                            </>
-                        }
-                    />
-                    {projectName === '' && <FormHelperText>Project name is required</FormHelperText>}
-                </FormControl>
+                <FormInput
+                    value={projectName}
+                    onChange={(e) => handleChange(e.target.value)}
+                    onSave={handleSave}
+                    onCancel={() => setProjectName(data?.name || '')}
+                    isError={projectName === ''}
+                    errorMessage="Name is required"
+                    isLoading={isPending}
+                    disabled={projectName === data?.name}
+                />
             </Box>
         </Box>
     );

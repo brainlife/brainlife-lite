@@ -59,7 +59,7 @@ function TaskStatus({ task }: { task: ITask }) {
             {(task.status === ETaskStatus.RUNNING || task.status === ETaskStatus.RUNNING_SYNC) && (
                 <LinearProgress sx={{ marginBottom: '6px' }} value={remaining} variant="determinate" />
             )}
-            <Typography variant="body2" sx={{ lineHeight: 'normal', fontSize: '12px' }}>
+            <Typography variant="body2" sx={{ lineHeight: 'normal', fontSize: '12px', wordBreak: 'break-word' }}>
                 {task.status_msg}
             </Typography>
         </Alert>

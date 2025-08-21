@@ -1,0 +1,241 @@
+import useGetResourceById from '@/hooks/useGetResourceById';
+import useGetTaskById from '@/hooks/useGetTaskById';
+import useGetUserById from '@/hooks/useGetUserById';
+import { IDataset } from '@/models/Dataset.model';
+import { getDatasetAppTaskId } from '@/utils/Dataset.helpers';
+import { isValidatorService } from '@/utils/Task.helpers';
+import {
+    Accordion,
+    AccordionDetails,
+    AccordionSummary,
+    Box,
+    InputLabel,
+    Paper,
+    Table,
+    TableBody,
+    TableCell,
+    TableContainer,
+    TableRow,
+    Typography,
+} from '@mui/material';
+import { ChevronDown } from 'lucide-react';
+import prettyBytes from 'pretty-bytes';
+import { useMemo } from 'react';
+import BaseConfigTable, { IConfigRow } from '../BaseConfigTable/BaseConfigTable';
+import FormInput from '../FormInput';
+import { EDatasetStatus } from '../TaskDataArchiveStatusChakra';
+import DatasetModalDetailsAnnotations from './DatasetModalDetailsAnnotations';
+import DatasetModalDetailsValidation from './DatasetModalDetailsValidation';
+
+function DatasetModalDetails({
+    dataset,
+    annotations,
+    description,
+    subject,
+    session,
+    onChangeSubject,
+    onChangeSession,
+    onChangeDescription,
+    onChangeAnnotations,
+}: {
+    dataset?: IDataset;
+    subject: string;
+    session: string;
+    annotations: string[];
+    description: string;
+    onChangeSubject: (subject: string) => void;
+    onChangeSession: (session: string) => void;
+    onChangeDescription: (description: string) => void;
+    onChangeAnnotations: (update: string[]) => void;
+}) {
+    const hasValidationTask = useMemo(() => {
+        return isValidatorService(dataset?.prov?.task?.service || '');
+    }, [dataset?.prov?.task?.service]);
+
+    const producedByTaskId = useMemo(() => {
+        return getDatasetAppTaskId(dataset);
+    }, [dataset]);
+
+    const { data: user, isLoading: getUserIsLoading } = useGetUserById(dataset?.user_id);
+    const { data: task, isLoading: getTaskIsLoading } = useGetTaskById(producedByTaskId);
+    const { data: resource, isLoading: getResourceIsLoading } = useGetResourceById(dataset?.prov?.task?.resource_id);
+
+    const createDate = new Date(dataset?.create_date || '');
+
+    const datasetSizeString = useMemo(() => {
+        return prettyBytes(dataset?.size || 0);
+    }, [dataset?.size]);
+
+    const configs: IConfigRow[] = useMemo(() => {
+        const rows: IConfigRow[] = [];
+        if (dataset?.storage_config) {
+            Object.entries(dataset.storage_config).forEach(([key, value]) => {
+                if (Array.isArray(value)) {
+                    const newVal = JSON.stringify(value, null, 2);
+                    rows.push({
+                        key,
+                        value: newVal,
+                        default: newVal,
+                    });
+                } else if (typeof value === 'object') {
+                    const newVal = JSON.stringify(value, null, 2);
+                    rows.push({
+                        key,
+                        value: newVal,
+                        default: newVal,
+                    });
+                } else {
+                    rows.push({
+                        key,
+                        value: value,
+                        default: value,
+                    });
+                }
+            });
+        }
+
+        return rows;
+    }, [dataset?.storage_config]);
+
+    return (
+        <Box sx={{ padding: '1rem' }}>
+            <Paper sx={{ padding: '1rem', marginBottom: '1rem' }} elevation={1}>
+                <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%', marginBottom: '0.5rem' }}>
+                    <InputLabel sx={{ marginBottom: '4px', fontSize: '12px' }}>Annotations</InputLabel>
+                    <DatasetModalDetailsAnnotations annotations={annotations} onChange={onChangeAnnotations} />
+                </Box>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                    <Box sx={{ display: 'flex', flexDirection: 'column', width: '49%' }}>
+                        <InputLabel sx={{ marginBottom: '4px', fontSize: '12px' }}>Subject</InputLabel>
+                        <FormInput
+                            outlinedInputProps={{ endAdornment: null }}
+                            value={subject ?? ''}
+                            isError={subject === ''}
+                            errorMessage="Subject is required"
+                            placeholder="subject"
+                            onChange={(event) => onChangeSubject(event.target.value)}
+                        />
+                    </Box>
+                    <Box sx={{ display: 'flex', flexDirection: 'column', width: '49%' }}>
+                        <InputLabel sx={{ marginBottom: '4px', fontSize: '12px' }}>Session</InputLabel>
+                        <FormInput
+                            outlinedInputProps={{ endAdornment: null }}
+                            value={session ?? ''}
+                            placeholder="session"
+                            onChange={(event) => onChangeSession(event.target.value)}
+                        />
+                    </Box>
+                </Box>
+                <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%', marginBottom: '0.5rem' }}>
+                    <InputLabel sx={{ marginBottom: '4px', fontSize: '12px' }}>Description</InputLabel>
+                    <FormInput
+                        value={description}
+                        outlinedInputProps={{ multiline: true, minRows: 2, maxRows: 2, endAdornment: null }}
+                        placeholder="description"
+                        onChange={(event) => onChangeDescription(event.target.value)}
+                    />
+                </Box>
+            </Paper>
+
+            {hasValidationTask && dataset && (
+                <Box sx={{ marginBottom: '1rem' }}>
+                    <DatasetModalDetailsValidation dataset={dataset} unmountOnExit={false} variant="elevation" />
+                </Box>
+            )}
+
+            <Box>
+                <TableContainer component={Paper}>
+                    <Table>
+                        <TableBody>
+                            {task && (
+                                <TableRow>
+                                    <TableCell sx={{ border: 'none', whiteSpace: 'nowrap' }}>Produced By</TableCell>
+                                    <TableCell sx={{ border: 'none' }}>
+                                        {getTaskIsLoading ? 'loading...' : task?.name}
+                                    </TableCell>
+                                </TableRow>
+                            )}
+                            {resource && (
+                                <TableRow>
+                                    <TableCell sx={{ border: 'none', whiteSpace: 'nowrap' }}>Resource Used</TableCell>
+                                    <TableCell sx={{ border: 'none' }}>
+                                        {getResourceIsLoading ? 'loading...' : resource?.name}
+                                    </TableCell>
+                                </TableRow>
+                            )}
+                            {dataset?.size && (
+                                <TableRow>
+                                    <TableCell sx={{ border: 'none', whiteSpace: 'nowrap' }}>Size</TableCell>
+                                    <TableCell sx={{ border: 'none' }}>{datasetSizeString}</TableCell>
+                                </TableRow>
+                            )}
+                            {dataset?.status === EDatasetStatus.ARCHIVED && (
+                                <TableRow>
+                                    <TableCell sx={{ border: 'none', verticalAlign: 'top', whiteSpace: 'nowrap' }}>
+                                        Storage
+                                    </TableCell>
+                                    <TableCell sx={{ border: 'none' }}>
+                                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                                            <Typography variant="body2">
+                                                {dataset.storage === 'copy'
+                                                    ? dataset.storage_config?.storage
+                                                    : dataset.storage}
+                                                <span
+                                                    style={{
+                                                        color: 'gray',
+                                                        marginLeft: '1rem',
+                                                        fontSize: '12px',
+                                                        fontFamily: 'monaco',
+                                                    }}
+                                                >
+                                                    {dataset?.storage_config?.path}
+                                                </span>
+                                            </Typography>
+                                            {dataset.storage === 'copy' && (
+                                                <Typography variant="caption" color="gray">
+                                                    Copied from {dataset.storage_config?.project?.name}
+                                                </Typography>
+                                            )}
+
+                                            {configs.length > 0 && (
+                                                <Box sx={{ marginTop: '0.5rem' }}>
+                                                    <Accordion
+                                                        disableGutters
+                                                        sx={{ minHeight: '0px' }}
+                                                        variant="outlined"
+                                                    >
+                                                        <AccordionSummary
+                                                            expandIcon={<ChevronDown />}
+                                                            sx={{ minHeight: '0px' }}
+                                                        >
+                                                            <Typography variant="body2">Storage Configs</Typography>
+                                                        </AccordionSummary>
+                                                        <AccordionDetails>
+                                                            <BaseConfigTable configs={configs} />
+                                                        </AccordionDetails>
+                                                    </Accordion>
+                                                </Box>
+                                            )}
+                                        </Box>
+                                    </TableCell>
+                                </TableRow>
+                            )}
+                            <TableRow>
+                                <TableCell sx={{ border: 'none', whiteSpace: 'nowrap' }}>Stored By</TableCell>
+                                <TableCell sx={{ border: 'none' }}>
+                                    {getUserIsLoading ? 'loading...' : user?.fullname}
+                                </TableCell>
+                            </TableRow>
+                            <TableRow>
+                                <TableCell sx={{ border: 'none', whiteSpace: 'nowrap' }}>Store Date</TableCell>
+                                <TableCell sx={{ border: 'none' }}>{createDate.toLocaleDateString()}</TableCell>
+                            </TableRow>
+                        </TableBody>
+                    </Table>
+                </TableContainer>
+            </Box>
+        </Box>
+    );
+}
+
+export default DatasetModalDetails;

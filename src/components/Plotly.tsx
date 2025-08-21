@@ -17,7 +17,16 @@ function BrainlifePlotly({
     useEffect(() => {
         setChartState({
             data: plotlyData,
-            layout: { ...plotlyLayout, autosize: true, width: undefined, height: undefined },
+            layout: {
+                ...plotlyLayout,
+                font: {
+                    ...plotlyLayout.font,
+                    size: 10,
+                },
+                autosize: true,
+                width: undefined,
+                height: undefined,
+            },
         });
     }, [plotlyData, plotlyLayout]);
 

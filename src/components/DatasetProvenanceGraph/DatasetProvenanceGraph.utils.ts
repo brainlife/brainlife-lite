@@ -7,12 +7,11 @@ import {
     EProvenanceFlowchartSelected,
     EProvenanceFlowchartType,
     IProvenanceFlowchartNodeData,
-} from './DatasetModalProvenance.types';
+} from './DatasetProvenanceGraph.types';
 import { IApp } from '@/models/App.model';
 import { ITask } from '@/models/Instance.model';
 
-export const NODE_HEIGHT = 600;
-export const NODE_WIDTH = 750;
+export const NODE_SIZE = 80;
 export const MAX_NUM_OF_LINES = 4;
 
 export const toUserFriendlyServiceName = (serviceName: string) => {
@@ -51,11 +50,11 @@ const createNewDagreGraph = () => {
         // Direction for rank nodes. Can be TB, BT, LR, or RL, where T = top, B = bottom, L = left, and R = right.
         rankdir: 'LR',
         // Number of pixels between each rank in the layout.
-        ranksep: 400,
+        ranksep: 180,
         // Number of pixels that separate nodes horizontally in the layout.
-        nodesep: 100,
+        nodesep: 80,
         // Alignment for rank nodes. Can be UL, UR, DL, or DR, where U = up, D = down, L = left, and R = right.
-        // align: 'UR',
+        align: 'DL',
     });
     return dagreGraph;
 };
@@ -87,8 +86,8 @@ const buildGraph = (prov: IProv, selectedItem: IApp | ITask | IDataset, selected
             },
             position: { x: 0, y: 0 },
             style: { zIndex: 9 },
-            width: NODE_WIDTH,
-            height: NODE_HEIGHT,
+            width: NODE_SIZE,
+            height: NODE_SIZE,
         };
         nodes.push(newNode);
         dagreGraph.setNode(newNode.id, { ...newNode } as dagre.Label);
@@ -117,8 +116,8 @@ const buildGraph = (prov: IProv, selectedItem: IApp | ITask | IDataset, selected
                 },
                 position: { x: 0, y: 0 },
                 style: { zIndex: 9 },
-                width: NODE_WIDTH,
-                height: NODE_HEIGHT,
+                width: NODE_SIZE,
+                height: NODE_SIZE,
             };
             nodes.push(userNode);
             dagreGraph.setNode(userNode.id, { ...userNode } as dagre.Label);
@@ -131,7 +130,7 @@ const buildGraph = (prov: IProv, selectedItem: IApp | ITask | IDataset, selected
                 targetHandle: `${newNode.id.toString()}-target`,
                 type: 'default',
                 labelStyle: { fontSize: '6rem', fill: 'gray' },
-                style: { stroke: 'lightgray', strokeWidth: '10px', zIndex: 1 },
+                style: { stroke: 'lightgray', strokeWidth: '1px', zIndex: 1 },
                 data: {
                     from: userNode.id,
                     idx: `${userNode.id}-${newNode.id}`,
@@ -161,8 +160,8 @@ const buildGraph = (prov: IProv, selectedItem: IApp | ITask | IDataset, selected
                 },
                 position: { x: 0, y: 0 },
                 style: { zIndex: 9 },
-                width: NODE_WIDTH,
-                height: NODE_HEIGHT,
+                width: NODE_SIZE,
+                height: NODE_SIZE,
             };
 
             nodes.push(newStorageNode);
@@ -176,7 +175,7 @@ const buildGraph = (prov: IProv, selectedItem: IApp | ITask | IDataset, selected
                 targetHandle: `${newNode.id.toString()}-target`,
                 type: 'default',
                 labelStyle: { fontSize: '6rem', fill: 'gray' },
-                style: { stroke: 'lightgray', strokeWidth: '10px', zIndex: 1 },
+                style: { stroke: 'lightgray', strokeWidth: '1px', zIndex: 1 },
                 data: {
                     from: newStorageNode.id,
                     idx: `${newStorageNode.id}-${newNode.id}`,
@@ -214,7 +213,7 @@ const buildGraph = (prov: IProv, selectedItem: IApp | ITask | IDataset, selected
             data: edge,
             labelStyle: { fontSize: '6rem', fill: 'gray' },
             type: 'default',
-            style: { stroke: 'lightgray', strokeWidth: '10px', zIndex: 1 },
+            style: { stroke: 'lightgray', strokeWidth: '1px', zIndex: 1 },
         };
 
         edges.push(newEdge);

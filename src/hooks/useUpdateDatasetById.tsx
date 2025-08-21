@@ -22,38 +22,37 @@ function useUpdateDatasetById() {
                 };
 
                 // 1. update the useGetDatasetForProject cache
-                const datasetsQueryData = queryClient.getQueryData(['dataset', projectId, undefined]) as {
+                const projectDatasetsQueryData = queryClient.getQueryData(['dataset', projectId, undefined]) as {
                     count: number;
                     size: number;
                     datasets: IDataset[];
                 };
-                if (!datasetsQueryData) return;
-
-                const datasetsQueryUpdate = [...datasetsQueryData.datasets];
-                const index = datasetsQueryUpdate.findIndex((d) => d?._id === res.data?._id);
-                if (index < 0) return;
-                datasetsQueryUpdate[index] = {
-                    ...datasetsQueryUpdate[index],
-                    ...resUpdate,
-                };
-                queryClient.setQueryData(['dataset', projectId, undefined], {
-                    ...datasetsQueryData,
-                    data: {
-                        ...datasetsQueryData,
-                        datasets: datasetsQueryUpdate,
-                    },
-                });
+                if (projectDatasetsQueryData) {
+                    const datasetsQueryUpdate = [...projectDatasetsQueryData.datasets];
+                    const index = datasetsQueryUpdate.findIndex((d) => d?._id === res.data?._id);
+                    if (index < 0) return;
+                    datasetsQueryUpdate[index] = {
+                        ...datasetsQueryUpdate[index],
+                        ...resUpdate,
+                    };
+                    queryClient.setQueryData(['dataset', projectId, undefined], {
+                        ...projectDatasetsQueryData,
+                        data: {
+                            ...projectDatasetsQueryData,
+                            datasets: datasetsQueryUpdate,
+                        },
+                    });
+                }
 
                 // 2. update the useGetDatasetById cache
                 const datasetQueryData = queryClient.getQueryData(['dataset', res.data._id]) as IDataset;
-                if (!datasetQueryData) return;
-
-                // do not overwrite datatype as it is nested
-                const datasetQueryUpdate = {
-                    ...datasetQueryData,
-                    ...resUpdate,
-                } as IDataset;
-                queryClient.setQueryData(['dataset', res.data._id], datasetQueryUpdate);
+                if (datasetQueryData) {
+                    const datasetQueryUpdate = {
+                        ...datasetQueryData,
+                        ...resUpdate,
+                    } as IDataset;
+                    queryClient.setQueryData(['dataset', res.data._id], datasetQueryUpdate);
+                }
             },
         }
     );

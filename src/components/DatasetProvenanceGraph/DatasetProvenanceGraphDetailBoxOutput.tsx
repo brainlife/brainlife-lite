@@ -4,7 +4,7 @@ import useGetDataTypeById from '@/hooks/useGetDataTypeById';
 import { WarningIcon } from '@chakra-ui/icons';
 import { Box, Heading, Spinner, Text } from '@chakra-ui/react';
 
-function DatasetModalProvenanceDetailBoxOutput({ node }: { node: IProvOutputNode }) {
+function DatasetProvenanceGraphDetailBoxOutput({ node }: { node: IProvOutputNode }) {
     const { data: datatype, isLoading } = useGetDataTypeById(node.datatype?.id);
 
     if (isLoading) {
@@ -55,4 +55,4 @@ function DatasetModalProvenanceDetailBoxOutput({ node }: { node: IProvOutputNode
     );
 }
 
-export default DatasetModalProvenanceDetailBoxOutput;
+export default DatasetProvenanceGraphDetailBoxOutput;

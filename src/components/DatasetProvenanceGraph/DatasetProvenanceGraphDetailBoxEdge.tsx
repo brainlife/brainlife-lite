@@ -2,13 +2,13 @@ import DatatypeChakra from '@/components/DatatypeChakra';
 import { IProv, IProvDatasetNode, IProvOutputNode } from '@/hooks/useGetDatasetProvenance';
 import { Box, Heading, Text } from '@chakra-ui/react';
 import { Edge, Node, useStore } from 'reactflow';
-import { EProvenanceFlowchartType, IProvenanceFlowchartNodeData } from './DatasetModalProvenance.types';
+import { EProvenanceFlowchartType, IProvenanceFlowchartNodeData } from './DatasetProvenanceGraph.types';
 
 /**
  * This component will only be accessible for simplified graphs. For complex graphs, the custom edges and
  * edge dialog will be unnecessary as outputs/datasets will be their own nodes
  */
-function DatasetModalProvenanceDetailBoxEdge({ edge }: { edge: IProv['edges'][0] | undefined }) {
+function DatasetProvenanceGraphDetailBoxEdge({ edge }: { edge: IProv['edges'][0] | undefined }) {
     const datatypes = useStore((store) => {
         const allEdgesBetweenTheseNodes = store.edges.filter((e) => {
             if (edge === undefined || e.data?.from === undefined || e.data?.to === undefined) return false;
@@ -85,4 +85,4 @@ function DatasetModalProvenanceDetailBoxEdge({ edge }: { edge: IProv['edges'][0]
     );
 }
 
-export default DatasetModalProvenanceDetailBoxEdge;
+export default DatasetProvenanceGraphDetailBoxEdge;

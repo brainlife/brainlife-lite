@@ -12,21 +12,18 @@ function useDeleteDatasets() {
             });
         },
         onSuccess: (res, { datasetIds, projectId }) => {
-            const queryData = queryClient.getQueryData(['dataset', projectId, undefined]) as AxiosResponse<{
+            const queryData = queryClient.getQueryData(['dataset', projectId, undefined]) as {
                 count: number;
                 size: number;
                 datasets: IDataset[];
-            }>;
+            };
             if (!queryData) return;
 
             queryClient.setQueryData(['dataset', projectId, undefined], {
                 ...queryData,
-                data: {
-                    ...queryData.data,
-                    datasets: [...queryData.data.datasets.filter((d) => !datasetIds.includes(d?._id || ''))],
-                },
+                datasets: [...queryData.datasets.filter((d) => !datasetIds.includes(d?._id || ''))],
             });
-            queryClient.invalidateQueries({ predicate: (query) => query.queryKey.includes('instance') });
+            queryClient.invalidateQueries({ queryKey: ['instance'] });
         },
         mutationKey: ['instance'],
     });

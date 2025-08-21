@@ -3,7 +3,7 @@ import { ETaskStatus } from '@/models/Instance.model';
 import { Box, CircularProgress, Tooltip } from '@mui/material';
 import { CheckCircle, Database, ShieldCheck, ShieldX } from 'lucide-react';
 import { useMemo } from 'react';
-import { EDatasetStatus } from './TaskDataArchiveStatus';
+import { EDatasetStatus } from './TaskDataArchiveStatusChakra';
 
 function OutputStatusIcon({
     datasetStatus,
@@ -78,7 +78,7 @@ function OutputStatusIcon({
     const ValidateIcon = validateStatus === ETaskStatus.FAILED ? ShieldX : ShieldCheck;
 
     return (
-        <Tooltip title={tooltipText}>
+        <Tooltip title={tooltipText} placement="top">
             <Box sx={{ display: 'flex', alignItems: 'center' }}>
                 <CheckCircle size={22} color="green" style={{ marginRight: '14px' }} />
                 <Box sx={{ display: 'flex', flexDirection: 'column', position: 'absolute', left: '32px' }}>

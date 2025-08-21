@@ -17,8 +17,6 @@ function SidePanelContents({
     onCloseSidePanel: () => void;
 }) {
     const context = useContext(SidePanelContext);
-    console.log({ context });
-
     useEffect(() => {
         if (context?.expanded && !selectedTask) {
             context.close();
@@ -116,5 +114,5 @@ function SidePanelContents({
     );
 }
 
-const MemoizedSidePanelContents = memo(SidePanelContents);
-export default MemoizedSidePanelContents;
+const Memoized = memo(SidePanelContents);
+export default Memoized;

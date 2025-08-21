@@ -11,6 +11,7 @@ export interface IDisplayDatatype {
     nameTypographyProps?: TypographyOwnProps;
     datatypeTagTypographyProps?: TypographyOwnProps;
     useShortName?: boolean;
+    size?: 'sm' | 'md' | 'lg';
 }
 
 function Datatype({
@@ -21,7 +22,77 @@ function Datatype({
     displayMode = 'single-line-ellipses',
     nameTypographyProps,
     datatypeTagTypographyProps,
+    size = 'sm',
 }: IDisplayDatatype) {
+    const { datatypeStyles, datatypeTagStyles, annotationTagStyles } = useMemo(() => {
+        switch (size) {
+            case 'md':
+                return {
+                    datatypeStyles: {
+                        fontSize: 13,
+                        height: 22,
+                        padding: 2,
+                        margin: 2,
+                    },
+                    datatypeTagStyles: {
+                        fontSize: 11,
+                        height: 22,
+                        padding: 3,
+                        margin: 2,
+                    },
+                    annotationTagStyles: {
+                        fontSize: 11,
+                        height: 22,
+                        padding: 2,
+                        margin: 2,
+                    },
+                };
+            case 'lg':
+                return {
+                    datatypeStyles: {
+                        fontSize: 16,
+                        height: 28,
+                        padding: 3,
+                        margin: 2,
+                    },
+                    datatypeTagStyles: {
+                        fontSize: 14,
+                        height: 28,
+                        padding: 4,
+                        margin: 2,
+                    },
+                    annotationTagStyles: {
+                        fontSize: 14,
+                        height: 28,
+                        padding: 3,
+                        margin: 2,
+                    },
+                };
+            case 'sm':
+            default:
+                return {
+                    datatypeStyles: {
+                        fontSize: 10,
+                        height: 18,
+                        padding: 2,
+                        margin: 2,
+                    },
+                    datatypeTagStyles: {
+                        fontSize: 9,
+                        height: 18,
+                        padding: 2,
+                        margin: 2,
+                    },
+                    annotationTagStyles: {
+                        fontSize: 9,
+                        height: 18,
+                        padding: 1,
+                        margin: 2,
+                    },
+                };
+        }
+    }, [size]);
+
     const computedColor = useMemo(() => {
         if (!name) return '#000000';
         return legacyBrainlifeStringToColor(name);
@@ -46,11 +117,13 @@ function Datatype({
                 sx={{
                     wordBreak: 'break-word',
                     display: displayMode === 'single-line-ellipses' ? 'inline' : 'inline-table',
-                    fontSize: '10px',
-                    height: '12px',
-                    padding: '2px',
-                    margin: '2px',
-                    lineHeight: 'normal',
+                    fontSize: `${datatypeStyles.fontSize}px`,
+                    height: `${datatypeStyles.height}px`,
+                    padding: `${datatypeStyles.padding}px`,
+                    paddingLeft: 0,
+                    marginLeft: 0,
+                    boxSizing: 'border-box',
+                    margin: `${datatypeStyles.margin}px`,
                     color: computedColor,
                     ...(nameTypographyProps?.sx || {}),
                 }}
@@ -75,11 +148,11 @@ function Datatype({
                             backgroundColor: 'info.main',
                             color: 'white',
                             borderRadius: '4px',
-                            height: '11px',
-                            padding: '2px',
-                            lineHeight: 'normal',
-                            fontSize: '9px',
-                            margin: '2px',
+                            boxSizing: 'border-box',
+                            height: `${datatypeTagStyles.height}px`,
+                            padding: `${datatypeTagStyles.padding}px`,
+                            fontSize: `${datatypeTagStyles.fontSize}px`,
+                            margin: `${datatypeTagStyles.margin}px`,
                             ...(datatypeTagTypographyProps?.sx || {}),
                         }}
                         {...datatypeTagTypographyProps}
@@ -102,15 +175,15 @@ function Datatype({
                         sx={{
                             wordBreak: 'break-word',
                             display: 'inline-table',
+                            color: 'info.main',
                             borderRadius: '4px',
                             border: '1px solid',
                             borderColor: 'info.main',
-                            color: 'info.main',
-                            height: '11px',
-                            padding: '2px',
-                            lineHeight: 'normal',
-                            fontSize: '9px',
-                            margin: '2px',
+                            boxSizing: 'border-box',
+                            height: `${annotationTagStyles.height}px`,
+                            padding: `${annotationTagStyles.padding}px`,
+                            fontSize: `${annotationTagStyles.fontSize}px`,
+                            margin: `${annotationTagStyles.margin}px`,
                             ...(datatypeTagTypographyProps?.sx || {}),
                         }}
                         {...datatypeTagTypographyProps}

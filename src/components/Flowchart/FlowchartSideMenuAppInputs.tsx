@@ -1,4 +1,4 @@
-import { EDatasetStatus } from '@/components/TaskDataArchiveStatus';
+import { EDatasetStatus } from '@/components/TaskDataArchiveStatusChakra';
 import { ITaskInput } from '@/models/Instance.model';
 import { Card, CardBody } from '@chakra-ui/react';
 import FlowchartDatasetDisplay from './FlowchartDatasetDisplay';

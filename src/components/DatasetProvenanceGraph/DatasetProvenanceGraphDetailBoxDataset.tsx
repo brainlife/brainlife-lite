@@ -6,7 +6,7 @@ import { WarningIcon } from '@chakra-ui/icons';
 import { Box, Heading, Spinner, Text } from '@chakra-ui/react';
 import prettyBytes from 'pretty-bytes';
 
-function DatasetModalProvenanceDetailBox({ node }: { node: IProvDatasetNode }) {
+function DatasetProvenanceGraphDetailBoxDataset({ node }: { node: IProvDatasetNode }) {
     const { data: dataset, isLoading: datasetIsLoading } = useGetDatasetById(node.datasetId);
     const { data: datatype, isLoading: datatypeIsLoading } = useGetDataTypeById(node.datatype?.id);
 
@@ -82,4 +82,4 @@ function DatasetModalProvenanceDetailBox({ node }: { node: IProvDatasetNode }) {
     );
 }
 
-export default DatasetModalProvenanceDetailBox;
+export default DatasetProvenanceGraphDetailBoxDataset;

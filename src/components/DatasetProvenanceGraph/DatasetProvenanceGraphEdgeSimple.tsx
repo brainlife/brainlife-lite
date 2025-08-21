@@ -1,9 +1,9 @@
 import { IProv } from '@/hooks/useGetDatasetProvenance';
-import { Text } from '@chakra-ui/react';
 import { BaseEdge, EdgeLabelRenderer, EdgeProps, getBezierPath, Node, useStore } from 'reactflow';
-import { EProvenanceFlowchartType, IProvenanceFlowchartNodeData } from './DatasetModalProvenance.types';
+import { EProvenanceFlowchartType, IProvenanceFlowchartNodeData } from './DatasetProvenanceGraph.types';
+import { Typography } from '@mui/material';
 
-function DatasetModalProvenanceSimpleGraphEdge({
+function DatasetProvenanceGraphEdgeSimple({
     source,
     sourceX,
     sourceY,
@@ -57,20 +57,23 @@ function DatasetModalProvenanceSimpleGraphEdge({
                             transformOrigin: 'center',
                         }}
                     >
-                        <Text
-                            display="flex"
-                            alignItems="center"
-                            justifyContent="center"
-                            width="150px"
-                            height="150px"
-                            bgColor="white"
-                            borderRadius="50%"
-                            padding="1rem"
-                            fontSize="7rem"
-                            color={selected ? 'gray.600' : 'gray.400'}
+                        <Typography
+                            sx={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                zIndex: 999,
+                                width: '40px',
+                                height: '40px',
+                                backgroundColor: 'white',
+                                borderRadius: '50%',
+                                padding: '1rem',
+                                color: selected ? 'gray' : 'lightgray',
+                            }}
+                            variant="body1"
                         >
                             {allEdgesBetweenTheseTwoNodes.length}
-                        </Text>
+                        </Typography>
                     </div>
                 </EdgeLabelRenderer>
             )}
@@ -78,4 +81,4 @@ function DatasetModalProvenanceSimpleGraphEdge({
     );
 }
 
-export default DatasetModalProvenanceSimpleGraphEdge;
+export default DatasetProvenanceGraphEdgeSimple;

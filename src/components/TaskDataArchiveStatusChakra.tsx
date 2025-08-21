@@ -1,26 +1,16 @@
-import {
-    Box,
-    Icon,
-    Spinner,
-    Step,
-    StepIndicator,
-    Stepper,
-    StepSeparator,
-    StepTitle,
-    Text,
-    Tooltip,
-} from '@chakra-ui/react';
+import { Box, Icon, Spinner, Tooltip } from '@chakra-ui/react';
 import { AlertTriangle, CheckIcon, Database, HelpCircle, Hourglass, Minus, XIcon } from 'lucide-react';
 import { useMemo, useRef } from 'react';
 
 export enum EDatasetStatus {
     ARCHIVED = 'stored', // used in the server
+    FAILED = 'failed', // used in the server
+    STORING = 'storing', // used in the server
     UNSTAGED = 'removed', // only used in the client
     RUNNING = 'running', // only used in the client
     STAGED = 'temporarily_stored', // only used in the client
     UNKNOWN = 'unknown', // only used in the client
     WAITING = 'waiting', // only used in the client
-    FAILED = 'failed', // used in the server
 }
 
 export const DatasetStatusToColor = {
@@ -45,9 +35,12 @@ export const DatasetStatusToColor = {
     [EDatasetStatus.WAITING]: {
         color: 'primary.400',
     },
+    [EDatasetStatus.STORING]: {
+        color: 'primary.400',
+    },
 };
 
-function TaskDataArchiveStatus({ datasetStatus = EDatasetStatus.STAGED }: { datasetStatus?: EDatasetStatus }) {
+function TaskDataArchiveStatusChakra({ datasetStatus = EDatasetStatus.STAGED }: { datasetStatus?: EDatasetStatus }) {
     const ref = useRef(null);
     const Component = useMemo(() => {
         const color = DatasetStatusToColor[datasetStatus].color;
@@ -95,6 +88,7 @@ function TaskDataArchiveStatus({ datasetStatus = EDatasetStatus.STAGED }: { data
                         </Box>
                     </Tooltip>
                 );
+            case EDatasetStatus.STORING:
             case EDatasetStatus.RUNNING:
                 return (
                     <Tooltip
@@ -168,4 +162,4 @@ function TaskDataArchiveStatus({ datasetStatus = EDatasetStatus.STAGED }: { data
     );
 }
 
-export default TaskDataArchiveStatus;
+export default TaskDataArchiveStatusChakra;

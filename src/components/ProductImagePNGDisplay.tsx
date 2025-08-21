@@ -14,10 +14,11 @@ function ProductImagePNGDisplay({ brainlifeProduct }: { brainlifeProduct: TBrain
     }, [brainlifeProduct.base64, brainlifeProduct.type]);
 
     return (
-        <Box>
-            <Typography variant="body2">{brainlifeProduct?.name}</Typography>
+        <Box sx={{ width: '100%' }}>
             <a download={download} href={href}>
-                {brainlifeProduct.type.includes('image/') && <img src={href} />}
+                {brainlifeProduct.type.includes('image/') && (
+                    <img src={href} style={{ width: '100%', maxWidth: '500px' }} />
+                )}
             </a>
         </Box>
     );

@@ -36,7 +36,7 @@ function Product({ product, skipFollow = true }: { product: IProduct | undefined
 
     const images = useMemo(() => {
         if (!product?.product?.brainlife) return [];
-        let items = product.product.brainlife.filter((product) => product.type === 'image/png');
+        let items = product.product.brainlife.filter((product) => product.type.startsWith('image/'));
         if (skipFollow) items = filterFollow(items, skipFollow);
         return items;
     }, [product?.product?.brainlife, skipFollow]);
@@ -77,7 +77,7 @@ function Product({ product, skipFollow = true }: { product: IProduct | undefined
                             value={index}
                             label={plot.name}
                             sx={{
-                                fontSize: '0.8rem',
+                                fontSize: '10px',
                                 color: 'primary.main',
                                 padding: '6px 8px',
                                 minHeight: '0px',
@@ -90,7 +90,7 @@ function Product({ product, skipFollow = true }: { product: IProduct | undefined
                             value={plots.length + index}
                             label={image.name}
                             sx={{
-                                fontSize: '0.8rem',
+                                fontSize: '10px',
                                 color: 'primary.main',
                                 padding: '6px 8px',
                                 minHeight: '0px',

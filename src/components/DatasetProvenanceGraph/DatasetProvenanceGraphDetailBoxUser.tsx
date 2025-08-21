@@ -3,7 +3,7 @@ import useGetUserById from '@/hooks/useGetUserById';
 import { Avatar, Box, Heading, Icon, Spinner, Text } from '@chakra-ui/react';
 import { School, UserX } from 'lucide-react';
 
-function DatasetModalProvenanceDetailBoxUser({ node }: { node: IProvTaskNode }) {
+function DatasetProvenanceGraphDetailBoxUser({ node }: { node: IProvTaskNode }) {
     const { data: user, isLoading } = useGetUserById(node.userId);
 
     if (isLoading) {
@@ -72,4 +72,4 @@ function DatasetModalProvenanceDetailBoxUser({ node }: { node: IProvTaskNode }) 
     );
 }
 
-export default DatasetModalProvenanceDetailBoxUser;
+export default DatasetProvenanceGraphDetailBoxUser;

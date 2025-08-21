@@ -38,7 +38,7 @@ function ProjectOverviewAccordionItemCitationsResources() {
             <Box display="flex" p="3">
                 <Typography my={1}>Resources</Typography>
             </Box>
-            <Box maxHeight="300px" sx={{ bgcolor: 'grey.100', px: 2 }} style={{ overflowY: 'auto' }}>
+            <Box maxHeight="500px" sx={{ bgcolor: 'grey.100', px: 2 }} style={{ overflowY: 'auto' }}>
                 {(resourceData?.resources || []).map((resource) => (
                     <Box key={resource._id} display="flex" my={2} alignItems="center" width="100%">
                         <Avatar sx={{ mr: 2 }} src={resource.avatar} />

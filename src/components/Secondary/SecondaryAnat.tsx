@@ -1,5 +1,6 @@
 import { getAuth } from '@/Auth';
 import { Box, Typography } from '@mui/material';
+import LoadingImage from '../LoadingImage';
 
 function SecondaryAnat({
     validatorTaskId,
@@ -20,15 +21,15 @@ function SecondaryAnat({
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
             <Box>
                 <Typography variant="body2">Sagittal</Typography>
-                <img src={sagittalURL} alt="sagittal" />
+                <LoadingImage src={sagittalURL} alt="sagittal" />
             </Box>
             <Box>
                 <Typography variant="body2">Coronal</Typography>
-                <img src={coronalURL} alt="coronal" />
+                <LoadingImage src={coronalURL} alt="coronal" />
             </Box>
             <Box>
                 <Typography variant="body2">Axial</Typography>
-                <img src={axialURL} alt="axial" />
+                <LoadingImage src={axialURL} alt="axial" />
             </Box>
         </Box>
     );

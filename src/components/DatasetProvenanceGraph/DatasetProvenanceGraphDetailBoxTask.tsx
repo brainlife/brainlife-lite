@@ -10,9 +10,8 @@ import {
     Heading,
     Text,
 } from '@chakra-ui/react';
-import DisplayProvenanceAppConfigs from './DisplayProvenanceAppConfigs';
 
-function DatasetModalProvenanceDetailBoxTask({ node }: { node: IProvTaskNode }) {
+function DatasetProvenanceGraphDetailBoxTask({ node }: { node: IProvTaskNode }) {
     const userFullName = node?.user?.fullname;
     const userEmail = node?.user?.email;
 
@@ -58,9 +57,7 @@ function DatasetModalProvenanceDetailBoxTask({ node }: { node: IProvTaskNode }) 
                             </AccordionButton>
                         </h2>
                         <AccordionPanel p="0">
-                            <Box p="4">
-                                <DisplayProvenanceAppConfigs config={node._config} />
-                            </Box>
+                            <Box p="4">{/* <DisplayProvenanceAppConfigs config={node._config} /> */}</Box>
                         </AccordionPanel>
                     </AccordionItem>
                 </Accordion>
@@ -78,4 +75,4 @@ function DatasetModalProvenanceDetailBoxTask({ node }: { node: IProvTaskNode }) 
     );
 }
 
-export default DatasetModalProvenanceDetailBoxTask;
+export default DatasetProvenanceGraphDetailBoxTask;
