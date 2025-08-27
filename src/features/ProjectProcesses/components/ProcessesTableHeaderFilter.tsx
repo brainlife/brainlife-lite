@@ -1,16 +1,10 @@
-import { IFlowchartTask } from '@/components/Flowchart/Flowchart.types';
+import { ITask } from '@/models/Instance.model';
 import { Autocomplete, Box, IconButton, Popover, TextField } from '@mui/material';
 import { Column, Table } from '@tanstack/react-table';
 import { Filter } from 'lucide-react';
 import { useCallback, useState } from 'react';
 
-function ProcessesTableHeaderFilter({
-    table,
-    column,
-}: {
-    table: Table<IFlowchartTask>;
-    column: Column<IFlowchartTask, unknown>;
-}) {
+function ProcessesTableHeaderFilter({ column }: { table: Table<ITask>; column: Column<ITask, unknown> }) {
     const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
     const open = Boolean(anchorEl);
 

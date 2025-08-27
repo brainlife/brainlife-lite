@@ -1,11 +1,11 @@
 import DisplayService from '@/components/DisplayService';
-import { IFlowchartTask } from '@/components/Flowchart/Flowchart.types';
 import TaskStatus from '@/components/TaskStatus';
+import { ITask } from '@/models/Instance.model';
 import { Box } from '@mui/material';
 import SidePanelRunConfigs from './SidePanelTaskRunConfigs';
 import SidePanelTaskRunLogs from './SidePanelTaskRunLogs';
 
-function SidePanelTaskRun({ appTask }: { appTask: IFlowchartTask }) {
+function SidePanelTaskRun({ appTask }: { appTask: ITask }) {
     return (
         <Box>
             <Box sx={{ marginBottom: '1rem' }}>

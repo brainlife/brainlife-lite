@@ -1,19 +1,19 @@
-import { IFlowchartTask } from '@/components/Flowchart/Flowchart.types';
-import useGetInstanceAndTasksFromId from '@/features/ProjectProcessingPlayground/hooks/useGetInstanceAndTasksById';
-import { EDefaultBrainlifeServices } from '@/features/ProjectProcessingPlayground/ProjectProcessingPlayground.types';
-import { ETaskStatus } from '@/models/Instance.model';
-import { isSecondaryTaskServiceName } from '@/utils/Task.helpers';
+import useGetInstanceById from '@/hooks/useGetInstanceById';
+import useGetProjectById from '@/hooks/useGetProjectById';
+import { ITask } from '@/models/Instance.model';
 import { Box, IconButton, Skeleton, Stepper, Typography } from '@mui/material';
 import { Bot, XIcon } from 'lucide-react';
 import { memo, useContext, useEffect, useMemo } from 'react';
-import SidePanelTask from './SidePanelTask';
+import { useParams } from 'react-router-dom';
 import { SidePanelContext } from '../Contexts/SidePanelContext';
+import useGetInstancesAndAppTasksFromGroupId from '../hooks/useGetInstancesAndAppTasksFromGroupId';
+import SidePanelTask from './SidePanelTask';
 
 function SidePanelContents({
     selectedTask,
     onCloseSidePanel,
 }: {
-    selectedTask: IFlowchartTask | undefined;
+    selectedTask: ITask | undefined;
     onCloseSidePanel: () => void;
 }) {
     const context = useContext(SidePanelContext);
@@ -25,22 +25,23 @@ function SidePanelContents({
         }
     }, [context, selectedTask]);
 
-    const { data, isLoading } = useGetInstanceAndTasksFromId(selectedTask?.instance_id);
-    const ruleSubject = data?.instance.config?.rule_subject;
-    const ruleSession = data?.instance.config?.rule_session;
+    const { projectId } = useParams<{ projectId: string }>();
+    const { data } = useGetProjectById(projectId);
+    const { data: instancesTasks } = useGetInstancesAndAppTasksFromGroupId(data?.group_id);
 
-    const appTasks: IFlowchartTask[] = useMemo(() => {
-        return (data?.tasks || [])
-            .filter(
-                (task) =>
-                    task.status !== ETaskStatus.REMOVED &&
-                    task.service !== EDefaultBrainlifeServices.APPSTAGE &&
-                    !isSecondaryTaskServiceName(task.service || '')
-            )
-            .sort((a, b) => new Date(a.start_date || '').valueOf() - new Date(b.start_date || '').valueOf());
-    }, [data?.tasks]);
+    const appTasks = useMemo(() => {
+        const foundInstanceTasks = instancesTasks?.pipeline.find(
+            (instanceTasks) => instanceTasks.instance._id === selectedTask?.instance_id
+        );
+        if (!foundInstanceTasks) return [];
+        return foundInstanceTasks.tasks;
+    }, [instancesTasks?.pipeline, selectedTask?.instance_id]);
 
-    if (isLoading) {
+    const { data: instance, isLoading: getInstanceIsLoading } = useGetInstanceById(selectedTask?.instance_id ?? '');
+    const ruleSubject = instance?.config?.rule_subject;
+    const ruleSession = instance?.config?.rule_session;
+
+    if (getInstanceIsLoading) {
         return (
             <Box sx={{ width: '100%', padding: '1rem' }}>
                 <Skeleton height="60px" width="100%" />
@@ -91,7 +92,6 @@ function SidePanelContents({
             </Box>
             <Stepper
                 orientation="vertical"
-                activeStep={2}
                 nonLinear
                 sx={{
                     width: '100%',
@@ -105,7 +105,6 @@ function SidePanelContents({
                             key={appTask?._id || index}
                             isSelected={selectedTask?._id === appTask?._id}
                             appTask={appTask}
-                            tasks={data?.tasks || []}
                         />
                     );
                 })}

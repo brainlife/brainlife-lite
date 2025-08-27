@@ -47,6 +47,7 @@ function SidePanelTaskResultOutput({
         isValidating,
         validationFailed,
         archiveFailed,
+        isLoading,
     } = useTasksForOutput(appTask, output, secondaryTasks);
 
     const outputMetaRows: IConfigRow[] = useMemo(() => {
@@ -68,7 +69,7 @@ function SidePanelTaskResultOutput({
         });
     }, [output?.meta]);
 
-    if (dataTypeIsLoading) {
+    if (dataTypeIsLoading || isLoading) {
         return (
             <Box
                 sx={{
@@ -85,7 +86,16 @@ function SidePanelTaskResultOutput({
     }
 
     return (
-        <Accordion sx={{ minHeight: '0px' }} disableGutters variant="outlined" defaultExpanded>
+        <Accordion
+            sx={{
+                minHeight: '0px',
+                borderTop: '4px solid',
+                borderTopColor: 'primary.light',
+            }}
+            disableGutters
+            variant="outlined"
+            defaultExpanded
+        >
             <AccordionSummary
                 sx={{ minHeight: '0px', paddingX: '8px' }}
                 slotProps={{ content: { sx: { marginY: '8px' } } }}
@@ -94,15 +104,15 @@ function SidePanelTaskResultOutput({
             >
                 <Box sx={{ display: 'flex', alignItems: 'center', flexGrow: 1 }}>
                     <Box sx={{ marginRight: '4px', display: 'flex', alignItems: 'center' }}>
-                        {/* Note: there is no guarantee that the archive task will be retrieved exists EVEN IF it exists as we limit the number of requests to 
-                            1000. As a result, we should assume that the dataset status is the ultimate source of truth and overrides the archive task status
-                            TODO: come up with a better solution (maybe query the archive task from the DB directly?)
-                        */}
                         <OutputStatusIcon
-                            datasetStatus={dataset?.status}
+                            datasetStatus={dataset?.status} // technically the archive task should always exist if the dataset exists, but we pass the dataset status just in case
                             shouldArchive={shouldArchive}
                             shouldValidate={shouldValidate}
-                            validateStatus={validatorTask?.status}
+                            validateStatus={
+                                validatorTask?.status === ETaskStatus.REMOVED && isValidated
+                                    ? ETaskStatus.FINISHED
+                                    : validatorTask?.status
+                            }
                             archiveStatus={dataset ? ETaskStatus.FINISHED : archiveTask?.status}
                         />
                     </Box>

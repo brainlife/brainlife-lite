@@ -1,9 +1,9 @@
-import { IFlowchartTask } from '@/components/Flowchart/Flowchart.types';
+import { ITask } from '@/models/Instance.model';
 import { Box } from '@mui/material';
 import { CellContext } from '@tanstack/react-table';
 import { PropsWithChildren } from 'react';
 
-function ProcessesTableCell({ getValue }: PropsWithChildren<CellContext<IFlowchartTask, string>>) {
+function ProcessesTableCell({ getValue }: PropsWithChildren<CellContext<ITask, string>>) {
     const cellValue = getValue();
 
     return <Box sx={{ whiteSpace: 'nowrap' }}>{cellValue}</Box>;

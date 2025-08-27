@@ -1,6 +1,6 @@
 import useGetTaskById from '@/hooks/useGetTaskById';
 import { IDataset } from '@/models/Dataset.model';
-import { Accordion, AccordionDetails, AccordionSummary, Box, CircularProgress, Typography } from '@mui/material';
+import { Accordion, AccordionDetails, AccordionSummary, Box, Typography } from '@mui/material';
 import { ChevronDown } from 'lucide-react';
 import DisplayValidatorResult from '../DisplayValidatorResult';
 
@@ -14,11 +14,12 @@ function DatasetModalDetailsValidation({
     variant?: 'outlined' | 'elevation';
 }) {
     // we know this is the validation task because we check for that in the parent component
-    const { data: validationTask, isLoading, isError } = useGetTaskById(dataset?.prov?.task?._id);
+    const { data: validationTask, isError } = useGetTaskById(dataset?.prov?.task?._id);
 
-    if (isLoading) {
-        return <CircularProgress size={20} color="primary" />;
-    }
+    // Purposefully do not show loading state...it just doesnt look/feel as good
+    // if (isLoading) {
+    //     return <Skeleton width="100%" height="100%" sx={{ transform: 'none', transformOrigin: '0 0' }} />;
+    // }
 
     if (isError) {
         return (
@@ -34,7 +35,12 @@ function DatasetModalDetailsValidation({
                 slotProps={{ transition: { unmountOnExit: unmountOnExit } }}
                 disableGutters
                 defaultExpanded
-                sx={{ minHeight: '0px' }}
+                sx={{
+                    borderTop: '4px solid',
+                    borderColor: 'primary.light',
+                    boxShadow: '0 4px 20px rgba(50, 110, 70, 0.2)',
+                    minHeight: '0px',
+                }}
                 variant={variant}
             >
                 <AccordionSummary expandIcon={<ChevronDown />} sx={{ minHeight: '0px' }}>

@@ -1,11 +1,11 @@
-import { IFlowchartTask } from '@/components/Flowchart/Flowchart.types';
+import { ITask } from '@/models/Instance.model';
 import { Box, IconButton, Typography } from '@mui/material';
 import { HeaderContext } from '@tanstack/react-table';
-import { ArrowDown, ArrowDownAZ, Filter, FilterIcon } from 'lucide-react';
+import { ArrowDown } from 'lucide-react';
 import { PropsWithChildren } from 'react';
 import ProcessesTableHeaderFilter from './ProcessesTableHeaderFilter';
 
-function ProcessesTableHeader({ column, table }: PropsWithChildren<HeaderContext<IFlowchartTask, unknown>>) {
+function ProcessesTableHeader({ column, table }: PropsWithChildren<HeaderContext<ITask, unknown>>) {
     return (
         <Box sx={{ whiteSpace: 'nowrap', display: 'flex', alignItems: 'center' }}>
             <Typography variant="body2">{column.id}</Typography>

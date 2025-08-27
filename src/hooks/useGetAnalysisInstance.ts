@@ -4,8 +4,8 @@ import axiosInstance from '@/axios.config';
 import { IInstance } from '@models/Instance.model';
 
 function useGetAnalysisInstance(groupId: number | undefined) {
-    return useQuery<IInstance, AxiosError, IInstance, [string, number | undefined]>({
-        queryKey: ['instance', groupId],
+    return useQuery<IInstance, AxiosError, IInstance, [string, number | undefined, string, string]>({
+        queryKey: ['group', groupId, 'instance', 'ga-launchers'],
         queryFn: async () => {
             const instanceArgs = {
                 group_id: groupId,

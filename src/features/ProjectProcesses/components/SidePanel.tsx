@@ -1,12 +1,12 @@
-import { IFlowchartTask } from '@/components/Flowchart/Flowchart.types';
 import { SidePanelProvider } from '@/features/ProjectProcesses/Contexts/SidePanelContext';
 import SidePanelContents from './SidePanelContents';
+import { ITask } from '@/models/Instance.model';
 
 function SidePanel({
     selectedTask,
     onCloseSidePanel,
 }: {
-    selectedTask: IFlowchartTask | undefined;
+    selectedTask: ITask | undefined;
     onCloseSidePanel: () => void;
 }) {
     return (

@@ -1,6 +1,6 @@
 import useRemoveTask from '@/hooks/useRemoveTask';
 import { IconButton, IconButtonOwnProps, Tooltip } from '@mui/material';
-import { PauseCircle, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 
 function ButtonRemoveTask({

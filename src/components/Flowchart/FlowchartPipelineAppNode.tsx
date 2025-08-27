@@ -5,6 +5,7 @@ import { useGetRuleByRuleId } from '@/components/Flowchart/store/Flowchart.store
 import useGetAppById from '@/hooks/useGetAppById';
 import { WarningIcon } from '@chakra-ui/icons';
 import { Box, Heading, Icon, SkeletonCircle, Text } from '@chakra-ui/react';
+import { List, ListItem, ListItemButton, Menu, Tooltip } from '@mui/material';
 import { useEffect } from 'react';
 import { Handle, NodeProps, Position, useUpdateNodeInternals } from 'reactflow';
 
@@ -128,6 +129,7 @@ function PipelineFlowchartAppNode(props: NodeProps<INodeAppData>) {
                 )}
                 <DonutChart height="250px" fontSize="50px" width="250px" segments={statsAsList} />
             </Box>
+
             <Handle style={{ zIndex: 999 }} type="source" id={`${id}:output`} position={Position.Right} />
         </>
     );

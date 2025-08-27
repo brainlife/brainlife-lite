@@ -1,11 +1,10 @@
-import { IFlowchartTask } from '@/components/Flowchart/Flowchart.types';
 import TaskStatusIcon from '@/components/TaskStatusIcon';
-import { ETaskStatus } from '@/models/Instance.model';
+import { ETaskStatus, ITask } from '@/models/Instance.model';
 import { Box } from '@mui/material';
 import { CellContext } from '@tanstack/react-table';
 import { PropsWithChildren } from 'react';
 
-function ProcessesTableCellStatus({ getValue }: PropsWithChildren<CellContext<IFlowchartTask, unknown>>) {
+function ProcessesTableCellStatus({ getValue }: PropsWithChildren<CellContext<ITask, unknown>>) {
     const cellValue = getValue() as ETaskStatus;
 
     return (

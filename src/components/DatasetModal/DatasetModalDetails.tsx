@@ -99,7 +99,16 @@ function DatasetModalDetails({
 
     return (
         <Box sx={{ padding: '1rem' }}>
-            <Paper sx={{ padding: '1rem', marginBottom: '1rem' }} elevation={1}>
+            <Paper
+                sx={{
+                    borderTop: '4px solid',
+                    borderColor: 'primary.light',
+                    boxShadow: '0 4px 20px rgba(50, 110, 70, 0.2)',
+                    padding: '1rem',
+                    marginBottom: '1rem',
+                }}
+                elevation={1}
+            >
                 <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%', marginBottom: '0.5rem' }}>
                     <InputLabel sx={{ marginBottom: '4px', fontSize: '12px' }}>Annotations</InputLabel>
                     <DatasetModalDetailsAnnotations annotations={annotations} onChange={onChangeAnnotations} />
@@ -136,15 +145,20 @@ function DatasetModalDetails({
                     />
                 </Box>
             </Paper>
-
             {hasValidationTask && dataset && (
                 <Box sx={{ marginBottom: '1rem' }}>
                     <DatasetModalDetailsValidation dataset={dataset} unmountOnExit={false} variant="elevation" />
                 </Box>
             )}
-
             <Box>
-                <TableContainer component={Paper}>
+                <TableContainer
+                    component={Paper}
+                    sx={{
+                        borderTop: '4px solid',
+                        borderColor: 'primary.light',
+                        boxShadow: '0 4px 20px rgba(50, 110, 70, 0.2)',
+                    }}
+                >
                     <Table>
                         <TableBody>
                             {task && (

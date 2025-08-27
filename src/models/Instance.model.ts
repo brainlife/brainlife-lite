@@ -49,6 +49,7 @@ export enum EBrainlifeServiceName {
     STARTSWITHVALIDATORSTR = 'brainlife/validator-',
     BRAINLIFEAPPARCHIVE = 'brainlife/app-archive',
     BRAINLIFEAPPARCHIVESECONDARY = 'brainlife/app-archive-secondary',
+    BRAINLIFEAPPSTAGE = 'brainlife/app-stage',
 }
 
 export enum ETaskStatus {
@@ -160,6 +161,7 @@ export interface ITask {
     status?: ETaskStatus;
     status_msg?: string;
     finish_date?: string;
+    fail_date?: string;
     update_date?: string;
     retry?: number;
     user_id?: string;

@@ -92,14 +92,16 @@ export const getInstancesAndTasksFromGroupIdHelper = async (groupId: number, fil
 };
 
 function useGetInstancesAndTasksFromGroupId(groupId: number | undefined, filterBy: 'playground' | 'pipeline') {
-    return useQuery<IInstanceAndTasks[], AxiosError, IInstanceAndTasks[], [string, string, number | undefined]>({
-        queryKey: ['instances', 'tasks', groupId],
-        queryFn: async () => {
-            if (!groupId) throw new Error('No group id');
-            return getInstancesAndTasksFromGroupIdHelper(groupId, filterBy);
-        },
-        enabled: !!groupId,
-    });
+    return useQuery<IInstanceAndTasks[], AxiosError, IInstanceAndTasks[], [string, number | undefined, string, string]>(
+        {
+            queryKey: ['group', groupId, 'instances', 'tasks'],
+            queryFn: async () => {
+                if (!groupId) throw new Error('No group id');
+                return getInstancesAndTasksFromGroupIdHelper(groupId, filterBy);
+            },
+            enabled: !!groupId,
+        }
+    );
 }
 
 export default useGetInstancesAndTasksFromGroupId;

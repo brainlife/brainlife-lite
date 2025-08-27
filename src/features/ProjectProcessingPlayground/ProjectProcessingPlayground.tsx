@@ -16,7 +16,7 @@ import { useParams } from 'react-router-dom';
 import { ReactFlowProvider } from 'reactflow';
 import AddAppModal from './components/AddAppModal';
 import AddDataModal from './components/AddDataModal';
-import useGetInstanceAndTasksFromId from './hooks/useGetInstanceAndTasksById';
+import useGetInstanceAndTasksFromInstanceId from './hooks/useGetInstanceAndTasksByInstanceId';
 import useTasksPolling from './hooks/useTasksPolling';
 
 function ProjectProcessingPlayground() {
@@ -32,7 +32,7 @@ function ProjectProcessingPlayground() {
             (playground) => playground._id === playgroundId
         );
     }, [project?.pipelines?.playgroundConfig?.playgrounds, playgroundId]);
-    const { data: taskInstanceObj, isLoading, isError } = useGetInstanceAndTasksFromId(playground?.instanceId);
+    const { data: taskInstanceObj, isLoading, isError } = useGetInstanceAndTasksFromInstanceId(playground?.instanceId);
     const { data: datatypes, isLoading: getAllDatatypesIsLoading } = useGetAllDatatypes();
 
     const setTaskInstanceObjs = useSetInstancesTasksObj();

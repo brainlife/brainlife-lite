@@ -1,6 +1,6 @@
 import { IInstanceAndTasks } from '@/features/ProjectProcessingPipeline/hooks/useGetInstancesAndTasksFromGroupId';
 import { useEffect, useState } from 'react';
-import { getInstanceAndTasksByIdHelper } from './useGetInstanceAndTasksById';
+import { getInstanceAndTasksByIdHelper } from './useGetInstanceAndTasksByInstanceId';
 
 function useTasksPolling(instanceId: string | undefined) {
     const [instancesTasks, setInstancesTasks] = useState<IInstanceAndTasks[]>([]);

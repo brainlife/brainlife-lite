@@ -1,15 +1,15 @@
-import { IFlowchartTask } from '@/components/Flowchart/Flowchart.types';
+import { getPastelColorForTaskStatus } from '@/hooks/useTaskStatusColor';
+import { ITask } from '@/models/Instance.model';
 import { Table as MuiTable, Paper, TableBody, TableCell, TableContainer, TableHead, TableRow } from '@mui/material';
 import { flexRender, Table as TanstackTable } from '@tanstack/react-table';
 import { forwardRef } from 'react';
 import ProcessesTableFooter from './ProcessesTableFooter';
-import { getPastelColorForTaskStatus } from '@/hooks/useTaskStatusColor';
 
 const Ref = forwardRef<
     HTMLDivElement | null,
     {
         selectedRow: string | null;
-        table: TanstackTable<IFlowchartTask>;
+        table: TanstackTable<ITask>;
         onSelectRow: (selectedRowId: string | null) => void;
     }
 >(function ProcessesTable({ selectedRow, onSelectRow, table }, ref) {

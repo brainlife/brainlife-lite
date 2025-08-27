@@ -1,17 +1,37 @@
 import { ITask } from '@/models/Instance.model';
-import { Accordion, AccordionDetails, AccordionSummary, Box, CircularProgress, Typography } from '@mui/material';
+import {
+    Accordion,
+    AccordionDetails,
+    AccordionSummary,
+    Box,
+    CircularProgress,
+    Skeleton,
+    Typography,
+} from '@mui/material';
 import SidePanelTaskResultOutput from './SidePanelTaskResultOutput';
 import { useMemo } from 'react';
 import Product from '@/components/Product';
 import useGetProductByTaskId from '@/hooks/useGetProductByTaskId';
 import { ChevronDown } from 'lucide-react';
+import useGetSecondaryTasksFromInstanceId from '../hooks/useGetSecondaryTasksFromInstanceId';
 
-function SidePanelTaskResults({ appTask, secondaryTasks }: { appTask: ITask; secondaryTasks: ITask[] }) {
+function SidePanelTaskResults({ appTask }: { appTask: ITask }) {
     const outputs = useMemo(() => {
         return appTask.config?._outputs || [];
     }, [appTask.config?._outputs]);
 
     const { data, isLoading, isError } = useGetProductByTaskId(appTask._id);
+    const { data: secondaryTasks, isLoading: getSecondaryTasksIsLoading } = useGetSecondaryTasksFromInstanceId(appTask);
+
+    if (getSecondaryTasksIsLoading) {
+        return (
+            <>
+                <Skeleton width="100%" height="60px" />
+                <Skeleton width="100%" height="60px" />
+                <Skeleton width="100%" height="60px" />
+            </>
+        );
+    }
 
     return (
         <Box>
@@ -54,7 +74,11 @@ function SidePanelTaskResults({ appTask, secondaryTasks }: { appTask: ITask; sec
 
             {outputs.map((output) => (
                 <Box sx={{ marginBottom: '1rem' }} key={output.id}>
-                    <SidePanelTaskResultOutput output={output} appTask={appTask} secondaryTasks={secondaryTasks} />
+                    <SidePanelTaskResultOutput
+                        secondaryTasks={secondaryTasks ?? []}
+                        output={output}
+                        appTask={appTask}
+                    />
                 </Box>
             ))}
         </Box>

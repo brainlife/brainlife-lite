@@ -40,7 +40,11 @@ export const getInstanceAndTasksByIdHelper = async (instanceId: string) => {
     );
     const tasksRes = await axiosInstance.get<{ tasks: ITask[] }>(`${import.meta.env.VITE_AMARETTI_API_URL}task`, {
         params: {
-            find: JSON.stringify({ instance_id: instanceId, status: { $ne: 'removed' } }),
+            find: JSON.stringify({
+                instance_id: instanceId,
+                status: { $ne: 'removed' },
+                service: { $ne: 'brainlife/validator-neuro-anat' },
+            }),
             sort: 'create_date',
             limit: 1000,
         },
@@ -57,9 +61,9 @@ export const getInstanceAndTasksByIdHelper = async (instanceId: string) => {
     };
 };
 
-function useGetInstanceAndTasksFromId(instanceId?: string) {
-    return useQuery<Promise<IInstanceAndTasks>, AxiosError, IInstanceAndTasks, [string, string, string | undefined]>({
-        queryKey: ['instance', 'tasks', instanceId],
+function useGetInstanceAndTasksFromInstanceId(instanceId?: string) {
+    return useQuery<Promise<IInstanceAndTasks>, AxiosError, IInstanceAndTasks, [string, string | undefined, string]>({
+        queryKey: ['instance', instanceId, 'tasks'],
         queryFn: async () => {
             return getInstanceAndTasksByIdHelper(instanceId as string);
         },
@@ -67,4 +71,4 @@ function useGetInstanceAndTasksFromId(instanceId?: string) {
     });
 }
 
-export default useGetInstanceAndTasksFromId;
+export default useGetInstanceAndTasksFromInstanceId;

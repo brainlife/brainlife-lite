@@ -1,4 +1,4 @@
-import { IFlowchartTask } from '@/components/Flowchart/Flowchart.types';
+import { ITask } from '@/models/Instance.model';
 import { Box, Button, Step, StepLabel, Stepper, Typography } from '@mui/material';
 import { CircleDashed, Clock } from 'lucide-react';
 import { ESidePanelTaskView } from './SidePanelTask';
@@ -15,7 +15,7 @@ function SidePanelTaskStepper({
     runDisabled: boolean;
     resultsDisabled: boolean;
     selectedView: ESidePanelTaskView;
-    appTask: IFlowchartTask;
+    appTask: ITask;
     onSetSelectedView: (selectedView: ESidePanelTaskView) => void;
 }) {
     const currentActiveStep =

@@ -1,5 +1,7 @@
-import { IFlowchartTask } from '@/components/Flowchart/Flowchart.types';
-import useGetInstancesAndTasksFromGroupId from '@/features/ProjectProcessingPipeline/hooks/useGetInstancesAndTasksFromGroupId';
+import useGetInstancesAndAppTasksFromGroupId from '@/features/ProjectProcesses/hooks/useGetInstancesAndAppTasksFromGroupId';
+import { EDefaultBrainlifeServices } from '@/features/ProjectProcessingPlayground/ProjectProcessingPlayground.types';
+import { ETaskStatus, ITask } from '@/models/Instance.model';
+import { isSecondaryTaskServiceName } from '@/utils/Task.helpers';
 import {
     ColumnFiltersState,
     createColumnHelper,
@@ -13,20 +15,17 @@ import {
     useReactTable,
 } from '@tanstack/react-table';
 import { useEffect, useMemo, useState } from 'react';
-import { ProcessesTableSelectCell, ProcessesTableSelectHeader } from '../components/ProcessesTableSelect';
 import ProcessesTableCell from '../components/ProcessesTableCell';
-import ProcessesTableHeader from '../components/ProcessesTableHeader';
-import { ETaskStatus } from '@/models/Instance.model';
-import { isSecondaryTaskServiceName } from '@/utils/Task.helpers';
-import { EDefaultBrainlifeServices } from '@/features/ProjectProcessingPlayground/ProjectProcessingPlayground.types';
-import ProcessesTableCellStatus from '../components/ProcessesTableCellStatus';
 import ProcessesTableCellResource from '../components/ProcessesTableCellResource';
+import ProcessesTableCellStatus from '../components/ProcessesTableCellStatus';
+import ProcessesTableHeader from '../components/ProcessesTableHeader';
+import { ProcessesTableSelectCell, ProcessesTableSelectHeader } from '../components/ProcessesTableSelect';
 
-const columnHelper = createColumnHelper<IFlowchartTask>();
+const columnHelper = createColumnHelper<ITask>();
 export const LOCAL_STORAGE_KEY_PREFIX_PROCESSES = 'project-processes-table-state-';
 
 function useProcessesTableState(projectId: string | undefined, group_id: number | undefined) {
-    const { data: instancesTasks, isLoading } = useGetInstancesAndTasksFromGroupId(group_id, 'pipeline');
+    const { data: instancesTasks, isLoading } = useGetInstancesAndAppTasksFromGroupId(group_id);
 
     useEffect(() => {
         if (!projectId) return;
@@ -47,10 +46,10 @@ function useProcessesTableState(projectId: string | undefined, group_id: number 
         setColumnFilters(state.columnFilters);
     }, [projectId]);
 
-    const data = useMemo(() => {
-        if (isLoading) return [] as IFlowchartTask[];
-        return (instancesTasks || [])
-            .reduce((acc, curr) => [...acc, ...curr.tasks], [] as IFlowchartTask[])
+    const data: ITask[] = useMemo(() => {
+        if (isLoading) return [];
+        return (instancesTasks?.pipeline ?? [])
+            .reduce((acc, curr) => [...acc, ...curr.tasks], [] as ITask[])
             .filter(
                 (task) =>
                     task.status !== ETaskStatus.REMOVED &&
@@ -92,9 +91,13 @@ function useProcessesTableState(projectId: string | undefined, group_id: number 
                         // stager
                         subject = task.config?._outputs?.[0]?.meta?.subject as string;
                         session = task.config?._outputs?.[0]?.meta?.session as string;
-                    } else if (instancesTasks?.find((instance) => instance.instance._id === task.instance_id)) {
-                        const instanceForTask = instancesTasks.find(
-                            (instance) => instance.instance._id === task.instance_id
+                    } else if (
+                        (instancesTasks?.pipeline ?? []).find(
+                            (instanceTasks) => instanceTasks.instance._id === task.instance_id
+                        )
+                    ) {
+                        const instanceForTask = instancesTasks?.pipeline.find(
+                            (instanceTasks) => instanceTasks.instance._id === task.instance_id
                         );
                         subject = instanceForTask?.instance.config?.rule_subject;
                         session = instanceForTask?.instance.config?.rule_session;

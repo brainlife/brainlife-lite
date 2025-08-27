@@ -1,13 +1,13 @@
 import useGetDatasetsForProject from '@/hooks/useGetDatasetForProject';
 import useGetDataTypeById from '@/hooks/useGetDataTypeById';
 import useGetRulesForProject from '@/hooks/useGetRulesForProject';
-import { ETaskStatus, ITask, ITaskOutput } from '@/models/Instance.model';
+import { EBrainlifeServiceName, ETaskStatus, ITask, ITaskOutput } from '@/models/Instance.model';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
-import useCategorizedSecondaryTasks from './useCategorizeSecondaryTasks';
 import { EDatasetStatus } from '@/components/TaskDataArchiveStatusChakra';
+import { isValidatorService } from '@/utils/Task.helpers';
 
-function useTasksForOutput(appTask: ITask, output: ITaskOutput, tasks: ITask[]) {
+function useTasksForOutput(appTask: ITask, output: ITaskOutput, secondaryTasks: ITask[]) {
     const { projectId } = useParams<{ projectId: string }>();
     const { data: rules, isLoading: getRulesIsLoading, isError: getRulesIsError } = useGetRulesForProject(projectId);
     const {
@@ -24,8 +24,6 @@ function useTasksForOutput(appTask: ITask, output: ITaskOutput, tasks: ITask[]) 
     const rule = useMemo(() => {
         return rules?.find((rule) => rule._id === appTask.config?._rule?.id);
     }, [appTask.config?._rule?.id, rules]);
-
-    const { secondaryArchiveTasks, validatorTasks, archiveTasks } = useCategorizedSecondaryTasks(appTask, tasks);
 
     const {
         dataset,
@@ -49,20 +47,42 @@ function useTasksForOutput(appTask: ITask, output: ITaskOutput, tasks: ITask[]) 
             return true;
         });
 
-        const foundDirectChildArchiveTask = archiveTasks.find(
-            (archiveTask) =>
-                archiveTask.deps_config &&
-                archiveTask.deps_config[0].task === appTask._id &&
-                archiveTask.deps_config[0].subdirs?.includes(output.id || '')
+        const foundDirectChildArchiveTask = secondaryTasks.find(
+            (task) =>
+                task.service === EBrainlifeServiceName.BRAINLIFEAPPARCHIVE &&
+                task.deps_config &&
+                task.deps_config[0].task === appTask._id &&
+                task.deps_config[0].subdirs?.includes(output.id || '')
         );
 
-        const foundValidatorTask = validatorTasks.find(
-            (validatorTask) => validatorTask.config?._outputs && validatorTask.config._outputs[0].id === output.id
+        const foundValidatorTaskForOutput = secondaryTasks.find(
+            (task) =>
+                isValidatorService(task.service ?? '') &&
+                task.follow_task_id === appTask._id &&
+                task.config?._outputs &&
+                task.config._outputs[0].id === output.id
         );
+
+        let isValidated = false;
+        if (foundValidatorTaskForOutput === undefined) {
+            isValidated = false;
+        } else if (foundValidatorTaskForOutput.status === ETaskStatus.FINISHED) {
+            isValidated = true;
+        } else if (foundValidatorTaskForOutput.status === ETaskStatus.REMOVED) {
+            if (
+                foundValidatorTaskForOutput.fail_date === undefined ||
+                foundValidatorTaskForOutput.finish_date === undefined
+            ) {
+                isValidated = false;
+            } else {
+                isValidated = foundValidatorTaskForOutput.finish_date > foundValidatorTaskForOutput.fail_date;
+            }
+        }
 
         // there should only be one secondary archive task per output
         // a secondary archive task can be spawned as a direct child of a validator task, or a direct child of an appTask (if the app task has no validator, but supports group analysis)
-        const foundSecondaryArchiveTask = secondaryArchiveTasks.find((secondary) => {
+        const foundSecondaryArchiveTask = secondaryTasks.find((secondary) => {
+            if (secondary.service !== EBrainlifeServiceName.BRAINLIFEAPPARCHIVESECONDARY) return false;
             secondary.config?.requests?.[0]?.output?.id && secondary.config?.requests[0].output.id === output.id;
         });
 
@@ -70,10 +90,10 @@ function useTasksForOutput(appTask: ITask, output: ITaskOutput, tasks: ITask[]) 
             dataset: foundArchivedDataset,
             archiveTask: foundDirectChildArchiveTask,
             secondaryArchiveTask: foundSecondaryArchiveTask,
-            validatorTask: foundValidatorTask,
-            isValidating: foundValidatorTask && foundValidatorTask.status === ETaskStatus.RUNNING,
-            isValidated: foundValidatorTask && foundValidatorTask.status === ETaskStatus.FINISHED,
-            validationFailed: foundValidatorTask && foundValidatorTask.status === ETaskStatus.FAILED,
+            validatorTask: foundValidatorTaskForOutput,
+            isValidating: foundValidatorTaskForOutput && foundValidatorTaskForOutput.status === ETaskStatus.RUNNING,
+            isValidated: isValidated,
+            validationFailed: foundValidatorTaskForOutput && foundValidatorTaskForOutput.status === ETaskStatus.FAILED,
             shouldValidate: !!datatype?.validator,
             isArchiving: foundDirectChildArchiveTask && foundDirectChildArchiveTask.status === ETaskStatus.RUNNING,
             isArchived: !!foundArchivedDataset,
@@ -82,16 +102,7 @@ function useTasksForOutput(appTask: ITask, output: ITaskOutput, tasks: ITask[]) 
                 (foundArchivedDataset?.status && foundArchivedDataset.status === EDatasetStatus.FAILED),
             shouldArchive: !!output.id && rule?.archive?.[output.id].do === true,
         };
-    }, [
-        appTask._id,
-        archiveTasks,
-        datatype?.validator,
-        output.id,
-        projectDatasets?.datasets,
-        rule?.archive,
-        secondaryArchiveTasks,
-        validatorTasks,
-    ]);
+    }, [appTask._id, datatype?.validator, output.id, projectDatasets?.datasets, rule?.archive, secondaryTasks]);
 
     return {
         dataset,
