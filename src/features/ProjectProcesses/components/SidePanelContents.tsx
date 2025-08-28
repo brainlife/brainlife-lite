@@ -5,9 +5,9 @@ import { Box, IconButton, Skeleton, Stepper, Typography } from '@mui/material';
 import { Bot, XIcon } from 'lucide-react';
 import { memo, useContext, useEffect, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
-import { SidePanelContext } from '../Contexts/SidePanelContext';
 import useGetInstancesAndAppTasksFromGroupId from '../hooks/useGetInstancesAndAppTasksFromGroupId';
 import SidePanelTask from './SidePanelTask';
+import { SidePanelActionsContext } from '../Contexts/SidePanelContext';
 
 function SidePanelContents({
     selectedTask,
@@ -16,7 +16,7 @@ function SidePanelContents({
     selectedTask: ITask | undefined;
     onCloseSidePanel: () => void;
 }) {
-    const context = useContext(SidePanelContext);
+    const context = useContext(SidePanelActionsContext);
     useEffect(() => {
         if (context?.expanded && !selectedTask) {
             context.close();

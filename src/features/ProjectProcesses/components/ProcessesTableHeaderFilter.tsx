@@ -1,15 +1,16 @@
 import { ITask } from '@/models/Instance.model';
-import { Autocomplete, Box, IconButton, Popover, TextField } from '@mui/material';
+import { Badge, Box, IconButton, Popover } from '@mui/material';
 import { Column, Table } from '@tanstack/react-table';
-import { Filter } from 'lucide-react';
+import { Filter, XCircle } from 'lucide-react';
 import { useCallback, useState } from 'react';
+import ProcessesTableHeaderFilterAutocomplete from './ProcessesTableHeaderFilterAutocomplete';
+import ProcessesTableHeaderFilterDate from './ProcessesTableHeaderFilterDate';
+import ProcessesTableHeaderFilterStatus from './ProcessesTableHeaderFilterStatus';
 
-function ProcessesTableHeaderFilter({ column }: { table: Table<ITask>; column: Column<ITask, unknown> }) {
+function ProcessesTableHeaderFilter({ table, column }: { table: Table<ITask>; column: Column<ITask, unknown> }) {
     const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
-    const open = Boolean(anchorEl);
 
     const currentFilterValue = column.getFilterValue() as string | undefined;
-    const uniqueValues: string[] = Array.from(column.getFacetedUniqueValues().keys());
 
     const handleUpdatefilter = useCallback(
         (newVal: string | undefined | null) => {
@@ -18,11 +19,28 @@ function ProcessesTableHeaderFilter({ column }: { table: Table<ITask>; column: C
         [column]
     );
 
+    const open = Boolean(anchorEl);
+
     return (
         <Box>
-            <IconButton sx={{ marginLeft: '4px' }} size="small" onClick={(event) => setAnchorEl(event.currentTarget)}>
-                <Filter size="16" color="gray" />
-            </IconButton>
+            <Badge
+                badgeContent={
+                    currentFilterValue === undefined ? null : (
+                        <IconButton sx={{ padding: '2px', top: '4px' }} onClick={() => handleUpdatefilter(undefined)}>
+                            <XCircle size={14} color="red" />
+                        </IconButton>
+                    )
+                }
+            >
+                <IconButton
+                    sx={{ marginLeft: '4px' }}
+                    size="small"
+                    onClick={(event) => setAnchorEl(event.currentTarget)}
+                >
+                    <Filter size="16" color="gray" fill={currentFilterValue === undefined ? 'white' : 'gray'} />
+                </IconButton>
+            </Badge>
+
             <Popover
                 anchorEl={anchorEl}
                 open={open}
@@ -32,38 +50,13 @@ function ProcessesTableHeaderFilter({ column }: { table: Table<ITask>; column: C
                     horizontal: 'left',
                 }}
             >
-                <Box>
-                    <Autocomplete
-                        options={uniqueValues}
-                        value={currentFilterValue ?? null}
-                        onChange={(_, newVal) => handleUpdatefilter(newVal)}
-                        // renderOption={(props) => <Box component="li" {...props} />}
-                        renderOption={(props, option, state, ownerState) => {
-                            const { key, ...optionProps } = props;
-                            return (
-                                <Box key={key} component="li" sx={{ fontSize: '12px' }} {...optionProps}>
-                                    {ownerState.getOptionLabel(option)}
-                                </Box>
-                            );
-                        }}
-                        renderInput={(params) => (
-                            <TextField
-                                {...params}
-                                placeholder="filter by app..."
-                                value={currentFilterValue}
-                                onChange={(e) => handleUpdatefilter(e.target.value)}
-                                size="small"
-                                slotProps={{
-                                    input: {
-                                        sx: { fontSize: '12px', minWidth: '180px' },
-                                        ...params.InputProps,
-                                    },
-                                    inputLabel: params.InputLabelProps,
-                                }}
-                            />
-                        )}
-                    />
-                </Box>
+                {column.id === 'App' || column.id === 'Resource' || column.id === 'Subject / Session' ? (
+                    <ProcessesTableHeaderFilterAutocomplete table={table} column={column} />
+                ) : column.id === 'Start Date' || column.id === 'Last Updated' ? (
+                    <ProcessesTableHeaderFilterDate table={table} column={column} />
+                ) : column.id === 'Status' ? (
+                    <ProcessesTableHeaderFilterStatus table={table} column={column} />
+                ) : null}
             </Popover>
         </Box>
     );

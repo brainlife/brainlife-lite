@@ -12,11 +12,9 @@ function ProcessesTableHeader({ column, table }: PropsWithChildren<HeaderContext
             {column.getCanSort() && (
                 <IconButton sx={{ marginLeft: '4px' }} size="small">
                     <ArrowDown size="20" color="lightgray" />
-                    {/* <ArrowDownAZ size="20" color="lightgray" /> */}
                 </IconButton>
             )}
-            {column.getCanFilter() && <ProcessesTableHeaderFilter column={column} table={table} />}
-            <IconButton></IconButton>
+            {column.getCanFilter() && <ProcessesTableHeaderFilter table={table} column={column} />}
         </Box>
     );
 }

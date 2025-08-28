@@ -33,6 +33,7 @@ async function getInstancesAndAppTasksHelper(groupId: number | undefined) {
                         $not: { $regex: `^${EBrainlifeServiceName.STARTSWITHVALIDATORSTR}` },
                     },
                 }),
+                populate: 'resource',
                 sort: 'create_date',
                 // limit: 1000, we should not need this limit anymore as we are only retrieving appTasks
             },

@@ -1,17 +1,37 @@
+import { ITask } from '@/models/Instance.model';
 import { Box, Checkbox } from '@mui/material';
+import { Cell, CellContext, HeaderContext } from '@tanstack/react-table';
 
-export function ProcessesTableSelectCell() {
+export function ProcessesTableSelectCell({ row }: CellContext<ITask, unknown>) {
+    const handleSelectCell = (_: React.ChangeEvent<HTMLInputElement>, checked: boolean) => {
+        row.toggleSelected(checked);
+    };
+
     return (
         <Box>
-            <Checkbox sx={{ color: 'black', padding: '4px' }} size="small" />
+            <Checkbox
+                checked={row.getIsSelected()}
+                sx={{ color: 'black', padding: '4px' }}
+                onChange={handleSelectCell}
+                size="small"
+            />
         </Box>
     );
 }
 
-export function ProcessesTableSelectHeader() {
+export function ProcessesTableSelectHeader({ table }: HeaderContext<ITask, unknown>) {
+    const isSelected = table.getIsAllRowsSelected();
+    const isIndeterminate = table.getIsSomeRowsSelected();
+
     return (
         <Box>
-            <Checkbox sx={{ color: 'black', padding: '4px' }} size="small" />
+            <Checkbox
+                indeterminate={isIndeterminate}
+                checked={isSelected}
+                onChange={table.getToggleAllRowsSelectedHandler()}
+                sx={{ color: 'black', padding: '4px' }}
+                size="small"
+            />
         </Box>
     );
 }

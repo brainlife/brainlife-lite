@@ -27,7 +27,7 @@ function ProcessesTableFooter() {
     return (
         <TableFooter sx={{ position: 'sticky', bottom: 0, width: '100%' }}>
             <TableRow>
-                <TableCell colSpan={6} sx={{ padding: 0, border: 'none' }}>
+                <TableCell colSpan={7} sx={{ padding: 0, border: 'none' }}>
                     <Accordion
                         variant="outlined"
                         sx={{

@@ -1,11 +1,13 @@
 import useGetProjectById from '@/hooks/useGetProjectById';
-import { Box, Button, Chip, Typography } from '@mui/material';
-import { ChevronLeft, FilterIcon } from 'lucide-react';
+import { Box, Button, Typography } from '@mui/material';
+import { ChevronLeft } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import ProcessesTable from './components/ProcessesTable';
+import ProcessesTableFilters from './components/ProcessesTableFilters';
 import SidePanel from './components/SidePanel';
 import useProcessesTableState, { LOCAL_STORAGE_KEY_PREFIX_PROCESSES } from './hooks/useProcessesTableState';
+import ProcessesTableActions from './components/ProcessesTableActions';
 
 export const LOCAL_STORAGE_KEY_PREFIX = 'project-processes-selected-row-';
 
@@ -36,7 +38,10 @@ function ProjectProcesses() {
 
     const tableRef = useRef<HTMLDivElement>(null);
     const [offsetTopTable, setOffsetTopTable] = useState(0);
+
     const columnFilters = table.getState().columnFilters;
+    const selected = table.getState().rowSelection;
+
     useEffect(() => {
         if (tableRef.current) {
             setOffsetTopTable(tableRef.current.offsetTop);
@@ -82,10 +87,10 @@ function ProjectProcesses() {
                         justifyContent: 'space-between',
                         alignItems: 'center',
                         marginRight: '10px',
+                        marginTop: '6px',
                     }}
                 >
                     <Button
-                        sx={{ my: 1 }}
                         onClick={() => {
                             if (!projectId) return;
                             localStorage.removeItem(`${LOCAL_STORAGE_KEY_PREFIX_PROCESSES}${projectId}`);
@@ -98,35 +103,27 @@ function ProjectProcesses() {
                         <ChevronLeft />
                         Back to processing
                     </Button>
-                    <Typography>
+                    <Typography variant="body2">
                         Showing: {numVisibleRows} / {numTotalRows}
                     </Typography>
                 </Box>
 
-                <Box mb={1}>
-                    {columnFilters.map((columnFilter) => (
-                        <Chip
-                            key={columnFilter.id}
-                            label={
-                                <Typography variant="caption" style={{ display: 'flex', alignItems: 'center' }}>
-                                    <FilterIcon size={14} style={{ marginRight: '4px' }} />
-                                    App | {(columnFilter.value || '') as string}
-                                </Typography>
-                            }
-                            size="small"
-                            variant="filled"
-                            color="secondary"
-                            onDelete={() => {
-                                table.setColumnFilters((prev) => {
-                                    return prev.filter((f) => f.id !== columnFilter.id);
-                                });
-                            }}
-                        />
-                    ))}
+                <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                    <ProcessesTableActions table={table} selected={selected} />
+                    <Box
+                        sx={{
+                            flexGrow: 1,
+                            width: '0px', // I'm not sure how, but setting width: 0px works. If we remove this, the tabs will expand past the view
+                        }}
+                    >
+                        <ProcessesTableFilters table={table} columnFilters={columnFilters} />
+                    </Box>
                 </Box>
+
                 <Box sx={{ display: 'flex', height: `calc(100vh - ${offsetTopTable}px)` }}>
                     <ProcessesTable
                         ref={tableRef}
+                        isLoading={isLoading}
                         table={table}
                         onSelectRow={handleSelectRow}
                         selectedRow={selectedRow}

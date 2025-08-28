@@ -176,7 +176,7 @@ function ProjectPage() {
                                         padding: '6px 8px',
                                         minHeight: '0px',
                                     }}
-                                    label="Overview"
+                                    label="Pipeline"
                                 />
                                 <Tab
                                     sx={{
@@ -185,7 +185,7 @@ function ProjectPage() {
                                         padding: '6px 8px',
                                         minHeight: '0px',
                                     }}
-                                    label="Processes"
+                                    label="Jobs"
                                 />
                             </Tabs>
                         </Box>
