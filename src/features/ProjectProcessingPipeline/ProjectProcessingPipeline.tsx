@@ -78,7 +78,7 @@ function ProjectProcessingPipeline() {
     return (
         <ReactFlowProvider>
             <Box display="flex" flexDirection="row">
-                <Box height="calc(100vh - 40px)" width="100%" bgColor="gray.50">
+                <Box height="calc(100vh - 140px)" width="100%" bgColor="gray.50">
                     <Flowchart mode="pipeline">
                         <Typography style={{ fontWeight: 'bold' }} position="absolute" top="8px" left="8px">
                             Processing Pipeline

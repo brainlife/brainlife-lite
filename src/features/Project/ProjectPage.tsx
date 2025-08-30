@@ -3,8 +3,10 @@ import Breadcrumbs from '@/components/Breadcrumbs';
 import useGetDatasetsForProject from '@/hooks/useGetDatasetForProject';
 import useGetParticipantsByProjectId from '@/hooks/useGetParticipantsByProjectId';
 import useGetProjectById from '@/hooks/useGetProjectById';
+import useGetRulesForProject from '@/hooks/useGetRulesForProject';
 import useProjectPrivileges from '@/hooks/useProjectPrivileges';
 import { Box, Skeleton, Tab, Tabs, Typography } from '@mui/material';
+import { Bot, Shapes } from 'lucide-react';
 import { SyntheticEvent, useMemo } from 'react';
 import { matchPath, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
 
@@ -19,7 +21,14 @@ function ProjectPage() {
     const { projectId } = useParams<{ projectId: string }>();
     const { data, isLoading: projectIsLoading, isError } = useGetProjectById(projectId); // preload project data for all child pages
     const { pathname } = useLocation();
+
+    const { data: rules } = useGetRulesForProject(projectId);
     const { data: datasets } = useGetDatasetsForProject(projectId, undefined);
+
+    const numPipelines = data?.pipelines?.playgroundConfig?.playgrounds.length ?? 0;
+    const numRules = rules?.length ?? 0;
+    const numDatasets = datasets?.datasets.length ?? 0;
+
     const navigate = useNavigate();
     const { isAdmin, isLoading: projectPrivilegesIsLoading, isMember } = useProjectPrivileges(projectId);
     const canAccess = !projectIsLoading && (isAdmin || isMember);
@@ -59,18 +68,22 @@ function ProjectPage() {
     };
 
     const selectedProcessingTab = useMemo(() => {
-        if (matchPath('/projects/:projectId/processing', pathname)) return 0;
-        if (matchPath('/projects/:projectId/processing/processes', pathname)) return 1;
-        return 0;
+        if (matchPath('/projects/:projectId/processing/playgrounds', pathname)) return 0;
+        if (matchPath('/projects/:projectId/processing/pipeline', pathname)) return 1;
+        if (matchPath('/projects/:projectId/processing/jobs', pathname)) return 2;
+        return 1;
     }, [pathname]);
 
     const handleSelectProcessingTab = (_event: SyntheticEvent, value: number) => {
         switch (value) {
             case 0:
-                navigate('processing');
+                navigate('processing/playgrounds');
                 return;
             case 1:
-                navigate('processing/processes');
+                navigate('processing/pipeline');
+                return;
+            case 2:
+                navigate('processing/jobs');
                 return;
             default:
                 throw new Error('No tab found');
@@ -164,31 +177,38 @@ function ProjectPage() {
                         />
                     </Tabs>
                     {/* If processing, show this tab */}
-                    {selectedTab === 2 && datasets?.datasets && datasets.datasets.length > 0 && (
+                    {selectedTab === 2 && numDatasets > 0 && numRules > 0 && numPipelines > 0 && (
                         <Box style={{ marginLeft: 'auto' }}>
                             <Tabs
                                 sx={{ minHeight: '20px' }}
                                 onChange={handleSelectProcessingTab}
                                 value={selectedProcessingTab}
+                                variant="standard"
                             >
-                                <Tab
-                                    sx={{
-                                        fontSize: '0.8rem',
-                                        color: 'primary.main',
-                                        padding: '6px 8px',
-                                        minHeight: '0px',
-                                    }}
-                                    label="Pipeline"
-                                />
-                                <Tab
-                                    sx={{
-                                        fontSize: '0.8rem',
-                                        color: 'primary.main',
-                                        padding: '6px 8px',
-                                        minHeight: '0px',
-                                    }}
-                                    label="Jobs"
-                                />
+                                {[
+                                    <Typography sx={{ display: 'flex', alignItems: 'center' }} variant="body2">
+                                        <Shapes size={18} style={{ marginRight: '8px' }} />
+                                        Playgrounds
+                                    </Typography>,
+                                    <Typography sx={{ display: 'flex', alignItems: 'center' }} variant="body2">
+                                        <Bot size={18} style={{ marginRight: '8px' }} />
+                                        Pipeline
+                                    </Typography>,
+                                    'Jobs',
+                                ].map((tab, index) => (
+                                    <Tab
+                                        sx={{
+                                            padding: '6px 8px',
+                                            minHeight: '0px',
+                                            borderTopLeftRadius: '4px',
+                                            borderTopRightRadius: '4px',
+                                            color:
+                                                selectedProcessingTab === index ? 'white !important' : 'primary.main',
+                                            backgroundColor: selectedProcessingTab === index ? 'primary.main' : 'white',
+                                        }}
+                                        label={tab}
+                                    />
+                                ))}
                             </Tabs>
                         </Box>
                     )}

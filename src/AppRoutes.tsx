@@ -1,7 +1,7 @@
 import CreateProjectPage from '@/CreateProject/CreateProjectPage';
 import ErrorPageNotAllowed from '@/features/Error/ErrorPageNotAllowed';
 import ErrorPageNotFound from '@/features/Error/ErrorPageNotFound';
-import ProjectProcessing from '@/features/ProjectProcessing/ProjectProcessing';
+import ProjectPipeline from '@/features/ProjectPipeline/ProjectPipeline';
 import { ChakraProvider } from '@chakra-ui/react';
 import ProjectPage from '@features/Project/ProjectPage';
 import ProjectAnalyses from '@features/ProjectAnalyses/ProjectAnalyses';
@@ -25,6 +25,8 @@ import ProjectProcesses from './features/ProjectProcesses/ProjectProcesses';
 import DataObjects from './features/ProjectWorkflowData/components/DataObjects';
 import theme from './theme';
 import themeMui from './themeMui';
+import ProjectPlaygrounds from './features/ProjectPlaygrounds/ProjectPlaygrounds';
+import ProjectProcessing from './features/ProjectProcessing/ProjectProcessing';
 
 function AppRoutes() {
     return (
@@ -82,8 +84,6 @@ function AppRoutes() {
                 }
                 children={[
                     <Route key="overview" index path="overview" element={<ProjectOverview />} />,
-                    // <Route key="edit" path="edit" element={<ProjectOverviewEdit />} />,
-                    // <Route key="workflow" path="workflow" element={<ProjectWorkflow />} />,
                     <Route
                         key="workflow-data"
                         path="data"
@@ -92,35 +92,17 @@ function AppRoutes() {
                                 <DataObjects />
                             </ChakraProvider>
                         }
-                        // children={[
-                        //     <Route key="workflow-data-objects" path="objects" element={<DataObjects />} />,
-                        //     <Route key="workflow-data-subjects" path="subjects" element={<DataSubjects />} />,
-                        //     <Route key="workflow-data-index" index element={<Navigate replace to="objects" />} />,
-                        // ]}
                     />,
                     <Route
-                        key="processing"
                         path="processing"
                         element={<ProjectProcessing />}
-                        // children={[
-                        //     <Route
-                        //         key="workflow-processing-playground"
-                        //         path="playground"
-                        //         element={<ProjectWorkflowPlaygroundList />}
-                        //     />,
-                        //     <Route
-                        //         key="workflow-processing-pipeline"
-                        //         path="pipeline"
-                        //         element={<ProjectWorkflowPipeline />}
-                        //     />,
-                        //     <Route
-                        //         key="workflow-processing-index"
-                        //         index
-                        //         element={<Navigate replace to="playground" />}
-                        //     />,
-                        // ]}
+                        children={[
+                            <Route key="playgrounds" path="playgrounds" element={<ProjectPlaygrounds />} />,
+                            <Route key="pipeline" path="pipeline" element={<ProjectPipeline />} />,
+                            <Route key="jobs" path="jobs" element={<ProjectProcesses />} />,
+                            <Route key="processing-index" index element={<Navigate replace to="pipeline" />} />,
+                        ]}
                     />,
-                    <Route key="manage-processes" path="processing/processes" element={<ProjectProcesses />} />,
                     <Route
                         key="playground"
                         path="processing/playground/:playgroundId"
