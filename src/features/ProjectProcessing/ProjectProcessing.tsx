@@ -8,7 +8,7 @@ import {
     Box,
     Card,
     CardContent,
-    Link,
+    Link as MuiLink,
     Paper,
     Skeleton,
     Table,
@@ -20,8 +20,10 @@ import {
 } from '@mui/material';
 import { PlusIcon } from 'lucide-react';
 import { useSnackbar } from 'notistack';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import ProjectProcessingPipeline from '../ProjectProcessingPipeline/ProjectProcessingPipeline';
+import useGetDatasetsForProject from '@/hooks/useGetDatasetForProject';
+import InitialPrompt from './components/InitialPrompt';
 
 function ProjectProcessing() {
     const { projectId } = useParams<{ projectId: string }>();
@@ -29,6 +31,7 @@ function ProjectProcessing() {
     const { data: rules, isLoading: getRulesIsLoading } = useGetRulesForProject(projectId);
     const { enqueueSnackbar } = useSnackbar();
     const { mutate, isPending } = useCreatePlayground(projectId);
+    const { data: datasets } = useGetDatasetsForProject(projectId, undefined);
     const navigate = useNavigate();
 
     const handleCreatePlayground = () => {
@@ -63,21 +66,26 @@ function ProjectProcessing() {
     const numPipelines = data?.pipelines?.playgroundConfig?.playgrounds.length ?? 0;
     const numRules = rules?.length;
 
-    if (numRules === 0 && numPipelines === 0) {
+    if (datasets?.datasets.length === 0) {
         return (
-            <Box my={2}>
-                <Typography>
-                    To get started automatically preprocessing your data,{' '}
-                    <Link color="info" onClick={() => alert('create pipeline!')}>
-                        start a pipeline
-                    </Link>{' '}
-                    or test out apps and data by{' '}
-                    <Link color="info" onClick={handleCreatePlayground}>
-                        creating a playground
-                    </Link>
-                </Typography>
-            </Box>
+            <Typography sx={{ margin: '1rem 0' }}>
+                No datasets have been added to the project yet. To get started, go to{' '}
+                <MuiLink
+                    component={Link}
+                    to={`/projects/${projectId}/data`}
+                    underline="hover"
+                    color="info"
+                    sx={{ ':hover': { cursor: 'pointer' } }}
+                >
+                    Data
+                </MuiLink>
+                .
+            </Typography>
         );
+    }
+
+    if (numRules === 0 && numPipelines === 0) {
+        return <InitialPrompt />;
     }
 
     return (

@@ -11,18 +11,48 @@ import {
     TableBody,
     Typography,
     TableHead,
+    Box,
 } from '@mui/material';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, PlusIcon } from 'lucide-react';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
-
-function ProcessesTableFooter() {
+import { TSelectionType } from '../ProjectProcesses';
+import { useSnackbar } from 'notistack';
+import useCreatePlayground from '@/hooks/useCreatePlayground';
+import LoadingButton from '@/components/LoadingButton';
+function ProcessesTableFooter({
+    onSelectPlayground,
+    selectedPlaygroundId,
+}: {
+    onSelectPlayground: (item: TSelectionType) => void;
+    selectedPlaygroundId: TSelectionType;
+}) {
     const { projectId } = useParams<{ projectId: string }>();
     const { data } = useGetProjectById(projectId);
+    const { enqueueSnackbar } = useSnackbar();
+    const { mutate, isPending } = useCreatePlayground(projectId);
 
     const playgrounds = useMemo(() => {
         return data?.pipelines?.playgroundConfig?.playgrounds || [];
     }, [data?.pipelines?.playgroundConfig?.playgrounds]);
+
+    const handleCreatePlayground = () => {
+        mutate(undefined, {
+            onSuccess: () => {
+                enqueueSnackbar({
+                    variant: 'success',
+                    message: 'Playground created successfully',
+                });
+            },
+            onError: (err) => {
+                enqueueSnackbar({
+                    variant: 'error',
+                    message: 'Failed to create playground',
+                });
+                console.error(err);
+            },
+        });
+    };
 
     return (
         <TableFooter sx={{ position: 'sticky', bottom: 0, width: '100%' }}>
@@ -42,7 +72,29 @@ function ProcessesTableFooter() {
                             sx={{ minHeight: '0px', bgcolor: '#f5f5f5', ':hover': { filter: 'brightness(0.9)' } }}
                             expandIcon={<ChevronDown />}
                         >
-                            Playgrounds
+                            <Box
+                                sx={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                }}
+                            >
+                                <Typography variant="body2">Playgrounds</Typography>
+                                <LoadingButton
+                                    isLoading={isPending}
+                                    onClick={handleCreatePlayground}
+                                    size="small"
+                                    color="primary"
+                                    loaderSize={18}
+                                    variant="contained"
+                                    loadingColor="secondary"
+                                    sx={{ fontSize: '10px', marginLeft: '1rem', minWidth: '126px', width: '126px' }}
+                                    disableElevation
+                                    component="span"
+                                >
+                                    <PlusIcon size={16} />
+                                    Add playground
+                                </LoadingButton>
+                            </Box>
                         </AccordionSummary>
                         <AccordionDetails sx={{ padding: 0, margin: 0 }}>
                             <TableContainer>
@@ -61,9 +113,26 @@ function ProcessesTableFooter() {
                                         {playgrounds.map((playground) => (
                                             <TableRow
                                                 key={playground._id}
+                                                onClick={() => {
+                                                    if (selectedPlaygroundId?.id === playground._id) {
+                                                        onSelectPlayground(null);
+                                                    } else {
+                                                        onSelectPlayground({ type: 'playground', id: playground._id });
+                                                    }
+                                                }}
                                                 sx={{
-                                                    bgcolor: '#f5f5f5',
-                                                    ':hover': { filter: 'brightness(0.9)', cursor: 'pointer' },
+                                                    bgcolor:
+                                                        selectedPlaygroundId?.id === playground._id
+                                                            ? 'secondary.light'
+                                                            : 'white',
+                                                    ':hover': {
+                                                        filter: 'brightness(0.9)',
+                                                        cursor: 'pointer',
+                                                        bgcolor:
+                                                            selectedPlaygroundId?.id === playground._id
+                                                                ? 'secondary.light'
+                                                                : 'grey.100',
+                                                    },
                                                 }}
                                             >
                                                 <TableCell sx={{ padding: '8px' }}>

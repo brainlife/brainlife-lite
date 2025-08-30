@@ -19,17 +19,15 @@ function SidebarListItem({
 
     return (
         <Box style={{ display: isVisible ? 'block' : 'none' }}>
-            {
-                <SidebarListButton
-                    expanded={expanded}
-                    name={name}
-                    description={description}
-                    icon={icon}
-                    selected={selected}
-                    path={path}
-                    {...buttonProps}
-                />
-            }
+            <SidebarListButton
+                expanded={expanded}
+                name={name}
+                description={description}
+                icon={icon}
+                selected={selected}
+                path={path}
+                {...buttonProps}
+            />
         </Box>
     );
 }

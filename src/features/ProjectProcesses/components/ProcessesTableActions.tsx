@@ -4,9 +4,13 @@ import { RowSelectionState, Table } from '@tanstack/react-table';
 import { TrashIcon } from 'lucide-react';
 
 function ProcessesTableActions({ table }: { table: Table<ITask>; selected: RowSelectionState }) {
-    const numSelected = table.getSelectedRowModel().rows.length;
+    // get all selected rows, either grouped or not
+    const numSelected = table.getGroupedSelectedRowModel().rows.length;
 
-    const handleDeleteTasks = () => {};
+    const handleDeleteTasks = () => {
+        const selectedRows = table.getSelectedRowModel().rows;
+        console.log({ selectedRows });
+    };
 
     return (
         <Box>
@@ -17,6 +21,7 @@ function ProcessesTableActions({ table }: { table: Table<ITask>; selected: RowSe
                         fontSize: '10px',
                         padding: '3px 6px',
                         whiteSpace: 'nowrap',
+                        marginRight: '4px',
                     }}
                     size="small"
                     variant="contained"

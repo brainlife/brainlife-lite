@@ -1,41 +1,70 @@
 import useGetInstanceById from '@/hooks/useGetInstanceById';
 import useGetProjectById from '@/hooks/useGetProjectById';
-import { ITask } from '@/models/Instance.model';
 import { Box, IconButton, Skeleton, Stepper, Typography } from '@mui/material';
-import { Bot, XIcon } from 'lucide-react';
+import { Bot, Shapes, XIcon } from 'lucide-react';
 import { memo, useContext, useEffect, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import useGetInstancesAndAppTasksFromGroupId from '../hooks/useGetInstancesAndAppTasksFromGroupId';
 import SidePanelTask from './SidePanelTask';
 import { SidePanelActionsContext } from '../Contexts/SidePanelContext';
+import { ITask } from '@/models/Instance.model';
+import { Table } from '@tanstack/react-table';
+
+type SelectionType = { type: 'playground' | 'pipeline'; id: string } | null;
 
 function SidePanelContents({
-    selectedTask,
+    selectedItem,
     onCloseSidePanel,
+    table,
 }: {
-    selectedTask: ITask | undefined;
+    selectedItem: SelectionType;
     onCloseSidePanel: () => void;
+    table: Table<ITask>;
 }) {
     const context = useContext(SidePanelActionsContext);
     useEffect(() => {
-        if (context?.expanded && !selectedTask) {
+        if (context?.expanded && !selectedItem) {
             context.close();
-        } else if (!context?.expanded && selectedTask) {
+        } else if (!context?.expanded && selectedItem) {
             context?.open();
         }
-    }, [context, selectedTask]);
+    }, [context, selectedItem]);
 
     const { projectId } = useParams<{ projectId: string }>();
     const { data } = useGetProjectById(projectId);
     const { data: instancesTasks } = useGetInstancesAndAppTasksFromGroupId(data?.group_id);
 
+    // Get the selected task or undefined if not pipeline
+    const selectedTask = useMemo(() => {
+        if (!selectedItem || selectedItem.type !== 'pipeline') return undefined;
+        try {
+            return table.getRow(selectedItem.id).original;
+        } catch (e) {
+            return undefined;
+        }
+    }, [selectedItem, table]);
+
+    // Get selected playground or undefined if not playground
+    const selectedPlayground = useMemo(() => {
+        if (!selectedItem || selectedItem.type !== 'playground' || !data?.pipelines?.playgroundConfig?.playgrounds)
+            return undefined;
+        return data.pipelines.playgroundConfig.playgrounds.find((playground) => playground._id === selectedItem.id);
+    }, [selectedItem, data?.pipelines?.playgroundConfig?.playgrounds]);
+
+    // Get appTasks for selected pipeline task or playground
     const appTasks = useMemo(() => {
-        const foundInstanceTasks = instancesTasks?.pipeline.find(
-            (instanceTasks) => instanceTasks.instance._id === selectedTask?.instance_id
-        );
-        if (!foundInstanceTasks) return [];
-        return foundInstanceTasks.tasks;
-    }, [instancesTasks?.pipeline, selectedTask?.instance_id]);
+        let instanceTasks;
+        if (selectedItem?.type === 'pipeline') {
+            instanceTasks = instancesTasks?.pipeline.find(
+                (instanceTasks) => instanceTasks.instance._id === selectedTask?.instance_id
+            );
+        } else {
+            instanceTasks = (instancesTasks?.playground ?? []).find(
+                (instanceTasks) => instanceTasks.instance._id === selectedPlayground?.instanceId
+            );
+        }
+        return instanceTasks?.tasks ?? [];
+    }, [instancesTasks, selectedItem, selectedPlayground, selectedTask]);
 
     const { data: instance, isLoading: getInstanceIsLoading } = useGetInstanceById(selectedTask?.instance_id ?? '');
     const ruleSubject = instance?.config?.rule_subject;
@@ -77,11 +106,18 @@ function SidePanelContents({
         <Box sx={{ paddingX: '1rem', width: '100%', height: '100%', overflowY: 'auto' }}>
             <Box style={{ display: 'flex', justifyContent: 'space-between', padding: '1rem 0' }}>
                 <Box>
-                    {(ruleSubject || ruleSession) && (
+                    {selectedItem?.type === 'playground' && selectedPlayground ? (
                         <Typography variant="h6" sx={{ display: 'flex', alignItems: 'center' }} color="primary">
-                            <Bot style={{ marginRight: '8px' }} size={20} />
-                            {ruleSubject} {ruleSession ? `/ ${ruleSession}` : ''}
+                            <Shapes style={{ marginRight: '8px' }} size={20} />
+                            {selectedPlayground.name}
                         </Typography>
+                    ) : (
+                        (ruleSubject || ruleSession) && (
+                            <Typography variant="h6" sx={{ display: 'flex', alignItems: 'center' }} color="primary">
+                                <Bot style={{ marginRight: '8px' }} size={20} />
+                                {ruleSubject} {ruleSession ? `/ ${ruleSession}` : ''}
+                            </Typography>
+                        )
                     )}
                 </Box>
                 <Box>

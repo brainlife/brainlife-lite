@@ -104,7 +104,7 @@ function useProcessesTableState(projectId: string | undefined, group_id: number 
                 header: ProcessesTableHeader,
                 size: 40,
                 enableColumnFilter: true,
-                enableSorting: false,
+                enableSorting: true,
             }),
             columnHelper.accessor(
                 (task) => {
@@ -139,9 +139,10 @@ function useProcessesTableState(projectId: string | undefined, group_id: number 
                     id: 'Subject / Session',
                     cell: ProcessesTableCell,
                     header: ProcessesTableHeader,
-                    size: 250,
+                    size: 400,
                     enableColumnFilter: true,
-                    enableSorting: false,
+                    enableSorting: true,
+                    enableGrouping: true,
                 }
             ),
             columnHelper.accessor('name', {
@@ -150,7 +151,7 @@ function useProcessesTableState(projectId: string | undefined, group_id: number 
                 header: ProcessesTableHeader,
                 size: 250,
                 enableColumnFilter: true,
-                enableSorting: false,
+                enableSorting: true,
                 filterFn: 'includesString',
             }),
             columnHelper.accessor(
@@ -165,7 +166,7 @@ function useProcessesTableState(projectId: string | undefined, group_id: number 
                     header: ProcessesTableHeader,
                     size: 250,
                     enableColumnFilter: true,
-                    enableSorting: false,
+                    enableSorting: true,
                     filterFn: 'includesString',
                 }
             ),
@@ -179,7 +180,7 @@ function useProcessesTableState(projectId: string | undefined, group_id: number 
                     header: ProcessesTableHeader,
                     size: 100,
                     enableColumnFilter: true,
-                    enableSorting: false,
+                    enableSorting: true,
                     filterFn: filterDateFunction,
                 }
             ),
@@ -193,7 +194,7 @@ function useProcessesTableState(projectId: string | undefined, group_id: number 
                     header: ProcessesTableHeader,
                     size: 100,
                     enableColumnFilter: true,
-                    enableSorting: false,
+                    enableSorting: true,
                     filterFn: filterDateFunction,
                 }
             ),
@@ -218,6 +219,8 @@ function useProcessesTableState(projectId: string | undefined, group_id: number 
     const [grouping, setGrouping] = useState<GroupingState>([]);
     const [expanded, setExpanded] = useState<ExpandedState>({});
 
+    console.log({ rowSelection });
+
     const table = useReactTable({
         data,
         columns: columns,
@@ -235,6 +238,8 @@ function useProcessesTableState(projectId: string | undefined, group_id: number 
         onExpandedChange: setExpanded,
         enableRowSelection: true,
         enableMultiRowSelection: true,
+        enableSubRowSelection: false,
+        groupedColumnMode: false,
         state: {
             columnFilters,
             sorting,

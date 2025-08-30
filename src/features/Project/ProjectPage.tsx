@@ -1,5 +1,6 @@
 import AppRoutesStyles from '@/AppRoutes.styles';
 import Breadcrumbs from '@/components/Breadcrumbs';
+import useGetDatasetsForProject from '@/hooks/useGetDatasetForProject';
 import useGetParticipantsByProjectId from '@/hooks/useGetParticipantsByProjectId';
 import useGetProjectById from '@/hooks/useGetProjectById';
 import useProjectPrivileges from '@/hooks/useProjectPrivileges';
@@ -18,6 +19,7 @@ function ProjectPage() {
     const { projectId } = useParams<{ projectId: string }>();
     const { data, isLoading: projectIsLoading, isError } = useGetProjectById(projectId); // preload project data for all child pages
     const { pathname } = useLocation();
+    const { data: datasets } = useGetDatasetsForProject(projectId, undefined);
     const navigate = useNavigate();
     const { isAdmin, isLoading: projectPrivilegesIsLoading, isMember } = useProjectPrivileges(projectId);
     const canAccess = !projectIsLoading && (isAdmin || isMember);
@@ -162,7 +164,7 @@ function ProjectPage() {
                         />
                     </Tabs>
                     {/* If processing, show this tab */}
-                    {selectedTab === 2 && (
+                    {selectedTab === 2 && datasets?.datasets && datasets.datasets.length > 0 && (
                         <Box style={{ marginLeft: 'auto' }}>
                             <Tabs
                                 sx={{ minHeight: '20px' }}

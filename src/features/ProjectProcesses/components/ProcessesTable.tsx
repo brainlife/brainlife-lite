@@ -1,55 +1,20 @@
-import { getPastelColorForTaskStatus } from '@/hooks/useTaskStatusColor';
 import { ITask } from '@/models/Instance.model';
-import {
-    Table as MuiTable,
-    Paper,
-    Skeleton,
-    TableBody,
-    TableCell,
-    TableContainer,
-    TableHead,
-    TableRow,
-} from '@mui/material';
+import { Table as MuiTable, Paper, TableCell, TableContainer, TableHead, TableRow } from '@mui/material';
 import { flexRender, Table as TanstackTable } from '@tanstack/react-table';
 import { forwardRef } from 'react';
 import ProcessesTableFooter from './ProcessesTableFooter';
+import { TSelectionType } from '../ProjectProcesses';
+import ProcessesTableBody from './ProcessesTableBody';
 
 const Ref = forwardRef<
     HTMLDivElement | null,
     {
-        selectedRow: string | null;
+        selectedRow: TSelectionType;
         table: TanstackTable<ITask>;
         isLoading: boolean;
-        onSelectRow: (selectedRowId: string | null) => void;
+        onSelectRow: (args: TSelectionType) => void;
     }
 >(function ProcessesTable({ selectedRow, onSelectRow, isLoading, table }, ref) {
-    // if (isLoading) {
-    //     return (
-    //         <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-    //             <Skeleton
-    //                 width="100%"
-    //                 height="40px"
-    //                 sx={{ transform: 'none', transformOrigin: '0 0', marginBottom: '4px' }}
-    //             />
-    //             <Skeleton
-    //                 width="100%"
-    //                 height="40px"
-    //                 sx={{ transform: 'none', transformOrigin: '0 0', marginBottom: '4px' }}
-    //             />
-    //             <Skeleton
-    //                 width="100%"
-    //                 height="40px"
-    //                 sx={{ transform: 'none', transformOrigin: '0 0', marginBottom: '4px' }}
-    //             />
-    //             <Skeleton
-    //                 width="100%"
-    //                 height="40px"
-    //                 sx={{ transform: 'none', transformOrigin: '0 0', marginBottom: '4px' }}
-    //             />
-    //         </Box>
-    //     );
-    // }
-
     return (
         <TableContainer
             sx={{
@@ -64,118 +29,41 @@ const Ref = forwardRef<
                 <TableHead>
                     {table.getHeaderGroups().map((headerGroup) => (
                         <TableRow key={headerGroup.id}>
-                            {headerGroup.headers.map((header) => (
-                                <TableCell
-                                    key={header.id}
-                                    sx={{
-                                        padding: '4px 8px',
-                                        position: 'sticky',
-                                        bgcolor: 'white',
-                                        zIndex: header.column.id === 'select' ? 11 : 10,
-                                        top: 0,
-                                        left: header.column.id === 'select' ? 0 : undefined,
-                                    }}
-                                >
-                                    {flexRender(header.column.columnDef.header, header.getContext())}
-                                </TableCell>
-                            ))}
+                            {headerGroup.headers.map((header) => {
+                                // When grouped, hide some columns and combine others
+                                const isGrouped = table.getState().grouping.length > 0;
+
+                                if (isGrouped && ['App', 'Resource'].includes(header.column.id)) {
+                                    return null;
+                                }
+
+                                return (
+                                    <TableCell
+                                        key={header.id}
+                                        sx={{
+                                            padding: '4px 8px',
+                                            position: 'sticky',
+                                            bgcolor: 'white',
+                                            zIndex: header.column.id === 'select' ? 11 : 10,
+                                            top: 0,
+                                            left: header.column.id === 'select' ? 0 : undefined,
+                                        }}
+                                    >
+                                        {flexRender(header.column.columnDef.header, header.getContext())}
+                                    </TableCell>
+                                );
+                            })}
                         </TableRow>
                     ))}
                 </TableHead>
 
-                {isLoading ? (
-                    <TableBody>
-                        <TableRow>
-                            <TableCell colSpan={table.getAllColumns().length}>
-                                <Skeleton
-                                    width="100%"
-                                    height="30px"
-                                    sx={{ transform: 'none', transformOrigin: '0 0' }}
-                                />
-                            </TableCell>
-                        </TableRow>
-                        <TableRow>
-                            <TableCell colSpan={table.getAllColumns().length}>
-                                <Skeleton
-                                    width="100%"
-                                    height="30px"
-                                    sx={{ transform: 'none', transformOrigin: '0 0' }}
-                                />
-                            </TableCell>
-                        </TableRow>
-                        <TableRow>
-                            <TableCell colSpan={table.getAllColumns().length}>
-                                <Skeleton
-                                    width="100%"
-                                    height="30px"
-                                    sx={{ transform: 'none', transformOrigin: '0 0' }}
-                                />
-                            </TableCell>
-                        </TableRow>
-                        <TableRow>
-                            <TableCell colSpan={table.getAllColumns().length}>
-                                <Skeleton
-                                    width="100%"
-                                    height="30px"
-                                    sx={{ transform: 'none', transformOrigin: '0 0' }}
-                                />
-                            </TableCell>
-                        </TableRow>
-                    </TableBody>
-                ) : (
-                    <>
-                        <TableBody>
-                            {table.getRowModel().rows.map((row) => {
-                                return (
-                                    <TableRow
-                                        key={row.id}
-                                        onClick={() => {
-                                            if (selectedRow === row.id) {
-                                                onSelectRow(null);
-                                            } else {
-                                                onSelectRow(row.id);
-                                            }
-                                        }}
-                                        sx={{
-                                            color: 'primary.main',
-                                            bgcolor: getPastelColorForTaskStatus(row.original.status),
-                                            filter: selectedRow === row.id ? 'brightness(0.8)' : 'brightness(1)',
-                                            ':hover': {
-                                                filter: 'brightness(0.8)',
-                                                cursor: 'pointer',
-                                            },
-                                        }}
-                                    >
-                                        {row.getVisibleCells().map((cell) => {
-                                            return (
-                                                <TableCell
-                                                    key={cell.id}
-                                                    onClick={(e) => {
-                                                        if (cell.column.id === 'select') {
-                                                            e.stopPropagation();
-                                                        }
-                                                    }}
-                                                    sx={{
-                                                        padding: '4px 8px',
-                                                        position: cell.column.id === 'select' ? 'sticky' : 'initial',
-                                                        left: cell.column.id === 'select' ? 0 : undefined,
-                                                        bgcolor:
-                                                            cell.column.id === 'select'
-                                                                ? getPastelColorForTaskStatus(row.original.status)
-                                                                : 'inherit',
-                                                    }}
-                                                >
-                                                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                                                </TableCell>
-                                            );
-                                        })}
-                                    </TableRow>
-                                );
-                            })}
-                        </TableBody>
-                        <ProcessesTableFooter />
-                    </>
-                )}
+                <ProcessesTableBody
+                    table={table}
+                    isLoading={isLoading}
+                    onSelectRow={onSelectRow}
+                    selectedRow={selectedRow}
+                />
+                <ProcessesTableFooter onSelectPlayground={onSelectRow} selectedPlaygroundId={selectedRow} />
             </MuiTable>
         </TableContainer>
     );

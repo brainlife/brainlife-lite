@@ -1,15 +1,17 @@
 import useGetProjectById from '@/hooks/useGetProjectById';
 import { Box, Button, Typography } from '@mui/material';
 import { ChevronLeft } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import ProcessesTable from './components/ProcessesTable';
-import ProcessesTableFilters from './components/ProcessesTableFilters';
+import ProcessesTableTransformations from './components/ProcessesTableTransformations';
 import SidePanel from './components/SidePanel';
 import useProcessesTableState, { LOCAL_STORAGE_KEY_PREFIX_PROCESSES } from './hooks/useProcessesTableState';
 import ProcessesTableActions from './components/ProcessesTableActions';
+import ProcessesTableGroupingToggle from './components/ProcessesTableGroupingToggle';
 
 export const LOCAL_STORAGE_KEY_PREFIX = 'project-processes-selected-row-';
+export type TSelectionType = { type: 'playground' | 'pipeline'; id: string } | null;
 
 function ProjectProcesses() {
     const { projectId } = useParams<{ projectId: string }>();
@@ -17,29 +19,22 @@ function ProjectProcesses() {
     const navigate = useNavigate();
 
     const { table, isLoading } = useProcessesTableState(projectId, data?.group_id);
-    const [selectedRow, setSelectedRow] = useState<null | string>(() => {
+
+    const [selectedItem, setSelectedItem] = useState<TSelectionType>(() => {
         // const selectedRowId = localStorage.getItem(`${LOCAL_STORAGE_KEY_PREFIX}${projectId}`);
-        // if (selectedRowId) return selectedRowId;
+        // if (selectedRowId) return { type: 'task', id: selectedRowId };
         return null;
     });
 
-    const handleSelectRow = (selectedRowId: string | null) => {
-        setSelectedRow(selectedRowId);
-        // if (selectedRowId) {
-        //     localStorage.setItem(`${LOCAL_STORAGE_KEY_PREFIX}${projectId}`, selectedRowId);
-        // } else {
-        //     localStorage.removeItem(`${LOCAL_STORAGE_KEY_PREFIX}${projectId}`);
-        // }
-    };
-
     const handleCloseSidePanel = useCallback(() => {
-        handleSelectRow(null);
+        setSelectedItem(null);
     }, []);
 
     const tableRef = useRef<HTMLDivElement>(null);
     const [offsetTopTable, setOffsetTopTable] = useState(0);
 
     const columnFilters = table.getState().columnFilters;
+    const sorting = table.getState().sorting;
     const selected = table.getState().rowSelection;
 
     useEffect(() => {
@@ -55,16 +50,6 @@ function ProjectProcesses() {
             setOffsetTopPage(pageRef.current.offsetTop);
         }
     }, []);
-
-    const task = useMemo(() => {
-        if (!selectedRow || isLoading) return undefined;
-        try {
-            return table.getRow(selectedRow).original;
-        } catch (e) {
-            // getRow returns an error if we did not find the row
-            return undefined;
-        }
-    }, [table, selectedRow, isLoading]);
 
     const numTotalRows = table.getCoreRowModel().rows.length;
     const numVisibleRows = table.getRowModel().rows.length;
@@ -103,9 +88,16 @@ function ProjectProcesses() {
                         <ChevronLeft />
                         Back to processing
                     </Button>
-                    <Typography variant="body2">
-                        Showing: {numVisibleRows} / {numTotalRows}
-                    </Typography>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                        <ProcessesTableGroupingToggle
+                            table={table}
+                            numVisibleRows={numVisibleRows}
+                            numTotalRows={numTotalRows}
+                        />
+                        <Typography variant="body2">
+                            Showing: {numVisibleRows} / {numTotalRows}
+                        </Typography>
+                    </Box>
                 </Box>
 
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
@@ -116,7 +108,7 @@ function ProjectProcesses() {
                             width: '0px', // I'm not sure how, but setting width: 0px works. If we remove this, the tabs will expand past the view
                         }}
                     >
-                        <ProcessesTableFilters table={table} columnFilters={columnFilters} />
+                        <ProcessesTableTransformations sorting={sorting} table={table} columnFilters={columnFilters} />
                     </Box>
                 </Box>
 
@@ -125,13 +117,13 @@ function ProjectProcesses() {
                         ref={tableRef}
                         isLoading={isLoading}
                         table={table}
-                        onSelectRow={handleSelectRow}
-                        selectedRow={selectedRow}
+                        selectedRow={selectedItem}
+                        onSelectRow={setSelectedItem}
                     />
                 </Box>
             </Box>
             <Box sx={{ height: `calc(100vh - ${offsetTopPage}px)` }}>
-                <SidePanel selectedTask={task} onCloseSidePanel={handleCloseSidePanel} />
+                <SidePanel table={table} selectedItem={selectedItem} onCloseSidePanel={handleCloseSidePanel} />
             </Box>
         </Box>
     );

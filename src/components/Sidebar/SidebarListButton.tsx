@@ -1,4 +1,4 @@
-import { Box, Button, ButtonOwnProps, ButtonProps, Typography } from '@mui/material';
+import { Box, Button, ButtonOwnProps, ButtonProps, Tooltip, Typography } from '@mui/material';
 import { MouseEventHandler } from 'react';
 import { Link } from 'react-router-dom';
 import { ISidebarItem } from './Sidebar.types';
@@ -24,31 +24,35 @@ function SidebarListButton({
 } & Omit<ISidebarItem, 'allowedRoles' | 'matchPath' | 'buttonProps'>) {
     if (!expanded) {
         return (
-            <ButtonThatAcceptsReactRouterDomLink
-                {...props}
-                variant="text"
-                component={Link}
-                to={path}
-                sx={{
-                    ':hover': {
-                        bgcolor: 'rgba(255, 255, 255, 0.1)',
-                    },
-                    color: 'white',
-                    py: 2,
-                    bgcolor: selected ? 'rgba(255, 255, 255, 0.26)' : 'initial',
-                    ...props.sx,
-                }}
-                style={{
-                    minWidth: 0,
-                    display: 'flex',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    height: '100%',
-                    borderRadius: 0,
-                }}
-            >
-                <Box>{icon}</Box>
-            </ButtonThatAcceptsReactRouterDomLink>
+            <Tooltip title={name} placement="right">
+                <Box>
+                    <ButtonThatAcceptsReactRouterDomLink
+                        {...props}
+                        variant="text"
+                        component={Link}
+                        to={path}
+                        sx={{
+                            ':hover': {
+                                bgcolor: 'rgba(255, 255, 255, 0.1)',
+                            },
+                            color: 'white',
+                            py: 2,
+                            bgcolor: selected ? 'rgba(255, 255, 255, 0.26)' : 'initial',
+                            ...props.sx,
+                        }}
+                        style={{
+                            minWidth: 0,
+                            display: 'flex',
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            height: '100%',
+                            borderRadius: 0,
+                        }}
+                    >
+                        <Box>{icon}</Box>
+                    </ButtonThatAcceptsReactRouterDomLink>
+                </Box>
+            </Tooltip>
         );
     }
 

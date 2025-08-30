@@ -1,19 +1,15 @@
 import { ITask } from '@/models/Instance.model';
-import { Box, IconButton, Typography } from '@mui/material';
+import { Box, Typography } from '@mui/material';
 import { HeaderContext } from '@tanstack/react-table';
-import { ArrowDown } from 'lucide-react';
 import { PropsWithChildren } from 'react';
 import ProcessesTableHeaderFilter from './ProcessesTableHeaderFilter';
+import ProcessesTableHeaderSort from './ProcessesTableHeaderSort';
 
 function ProcessesTableHeader({ column, table }: PropsWithChildren<HeaderContext<ITask, unknown>>) {
     return (
         <Box sx={{ whiteSpace: 'nowrap', display: 'flex', alignItems: 'center' }}>
             <Typography variant="body2">{column.id}</Typography>
-            {column.getCanSort() && (
-                <IconButton sx={{ marginLeft: '4px' }} size="small">
-                    <ArrowDown size="20" color="lightgray" />
-                </IconButton>
-            )}
+            {column.getCanSort() && <ProcessesTableHeaderSort table={table} column={column} />}
             {column.getCanFilter() && <ProcessesTableHeaderFilter table={table} column={column} />}
         </Box>
     );

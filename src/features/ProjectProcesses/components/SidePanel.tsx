@@ -1,17 +1,21 @@
 import { SidePanelProvider } from '@/features/ProjectProcesses/Contexts/SidePanelContext';
 import SidePanelContents from './SidePanelContents';
+import { TSelectionType } from '../ProjectProcesses';
 import { ITask } from '@/models/Instance.model';
+import { Table } from '@tanstack/react-table';
 
 function SidePanel({
-    selectedTask,
+    selectedItem,
     onCloseSidePanel,
+    table,
 }: {
-    selectedTask: ITask | undefined;
+    selectedItem: TSelectionType;
     onCloseSidePanel: () => void;
+    table: Table<ITask>;
 }) {
     return (
         <SidePanelProvider>
-            <SidePanelContents selectedTask={selectedTask} onCloseSidePanel={onCloseSidePanel} />
+            <SidePanelContents table={table} selectedItem={selectedItem} onCloseSidePanel={onCloseSidePanel} />
         </SidePanelProvider>
     );
 }
