@@ -1,6 +1,7 @@
+import { projectQueries } from '@/hooks/projectQueries';
 import useGetBestResourcesByGroupId from '@/hooks/useGetBestResourcesByGroupId';
-import useGetProjectById from '@/hooks/useGetProjectById';
 import { FormControl, Heading, Select } from '@chakra-ui/react';
+import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
 
 function AddAppModalConfigureAppFormComponentsConfigsResource({
@@ -13,8 +14,9 @@ function AddAppModalConfigureAppFormComponentsConfigsResource({
     appRepo: string;
 }) {
     const { projectId } = useParams<{ projectId: string }>();
-    const { data: project } = useGetProjectById(projectId);
+    const { data: project } = useQuery(projectQueries.detail(projectId));
     const { data: resources } = useGetBestResourcesByGroupId(project?.group_id?.toString(), appRepo);
+
     return (
         <FormControl my="4">
             <Heading color="primary.400" mb="2" size="xs">

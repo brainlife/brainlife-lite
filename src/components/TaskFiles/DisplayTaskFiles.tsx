@@ -1,11 +1,12 @@
-import useGetTaskFilesByTaskIdAndParam from '@/hooks/useGetTaskFilesByTaskIdAndParam';
 import { Box, Skeleton, Table, TableContainer, Tbody, Text } from '@chakra-ui/react';
+import { useQuery } from '@tanstack/react-query';
 import { Fragment } from 'react';
 import TaskDirectoryChakra from './TaskDirectoryChakra';
 import TaskFileChakra from './TaskFileChakra';
+import { taskFileQueries } from '@/hooks/taskFileQueries';
 
 function DisplayTaskFiles({ taskId }: { taskId?: string }) {
-    const { data, isLoading, isError } = useGetTaskFilesByTaskIdAndParam(taskId, '');
+    const { data, isLoading, isError } = useQuery(taskFileQueries.list(taskId, ''));
 
     if (isLoading) {
         return <Skeleton h="20px" w="100%" />;

@@ -1,10 +1,10 @@
-import useGetApps from '@/hooks/useGetApps';
+import { appQueries } from '@/hooks/appQueries';
 import { Box, Skeleton, Text } from '@chakra-ui/react';
+import { useQuery } from '@tanstack/react-query';
 import AppsTable from './AppsTable';
 
 function Apps() {
-    const { data, isLoading, isError } = useGetApps();
-
+    const { data, isLoading, isError } = useQuery(appQueries.list());
     if (isLoading) {
         return (
             <Box mt="8">

@@ -1,8 +1,9 @@
 import Markdown from '@/components/Markdown/Markdown';
+import { projectQueries } from '@/hooks/projectQueries';
 import ProjectOverviewSidePanel, { EProjectTab } from '@features/ProjectOverview/components/ProjectOverviewSidePanel';
-import useGetProjectById from '@hooks/useGetProjectById';
 import useProjectPrivileges from '@hooks/useProjectPrivileges';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Chip, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import { ChevronDown, Pen } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
@@ -21,10 +22,10 @@ let debounce: NodeJS.Timeout;
 
 function ProjectOverview() {
     const { projectId } = useParams<{ projectId: string }>();
-    const { data: projectData } = useGetProjectById(projectId);
+    const { data: projectData } = useQuery(projectQueries.detail(projectId));
     const [currTabIndex, setCurrTabIndex] = useState(0);
 
-    const { isAdmin, isMember, isGuest, isLoading } = useProjectPrivileges(projectId);
+    const { isAdmin } = useProjectPrivileges(projectId);
 
     const citationsAccordionRef = useRef<HTMLDivElement>(null);
     const readMeAccordionRef = useRef<HTMLDivElement>(null);
@@ -225,6 +226,7 @@ function ProjectOverview() {
 
                     <Accordion
                         ref={readMeAccordionRef}
+                        defaultExpanded={!isAdmin}
                         sx={{
                             borderTop: '4px solid',
                             borderColor: isAdmin ? 'orange' : 'primary.light',
@@ -233,7 +235,12 @@ function ProjectOverview() {
                         }}
                     >
                         <AccordionSummary expandIcon={<ChevronDown />}>
-                            <Typography variant="h6" display="flex" alignItems="center">
+                            <Typography
+                                variant="h6"
+                                display="flex"
+                                alignItems="center"
+                                sx={{ margin: isAdmin ? '' : '0 2rem' }}
+                            >
                                 {isAdmin && <Pen color="orange" style={{ marginRight: '8px' }} />}
                                 ReadMe
                             </Typography>

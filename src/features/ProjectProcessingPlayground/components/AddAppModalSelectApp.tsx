@@ -1,10 +1,11 @@
 import { ENodeType, INodeDatatypeData } from '@/components/Flowchart/Flowchart.types';
+import { useGetFlowchartNodes } from '@/components/Flowchart/store/Flowchart.store.getters';
 import AppsTable from '@/features/Apps/components/AppsTable';
-import useGetAppByIdAsync from '@/hooks/useGetAppByIdAsync';
-import useGetApps from '@/hooks/useGetApps';
-import useGetDatasetsForProject from '@/hooks/useGetDatasetForProject';
-import useGetProjectById from '@/hooks/useGetProjectById';
+import { appQueries } from '@/hooks/appQueries';
+import { datasetQueries } from '@/hooks/datasetQueries';
+import useGetAppByIdImperative from '@/hooks/useGetAppByIdImperative';
 import { IApp, IBrainlifeLiteApp } from '@/models/App.model';
+import { tagsMatch } from '@/utils/Datatype.helpers';
 import {
     Box,
     Button,
@@ -15,10 +16,9 @@ import {
     Skeleton,
     Text,
 } from '@chakra-ui/react';
+import { useQuery } from '@tanstack/react-query';
 import React, { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { tagsMatch } from '@/utils/Datatype.helpers';
-import { useGetFlowchartNodes } from '@/components/Flowchart/store/Flowchart.store.getters';
 
 const tableContainerProps: HTMLChakraProps<'div'> = {
     width: '100%',
@@ -38,10 +38,9 @@ function AddAppModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void
     const [selectedApp, setSelectedApp] = useState<IApp>();
 
     const { projectId } = useParams<{ projectId: string }>();
-    const { data: project } = useGetProjectById(projectId);
-    const { data: dataset, isLoading: getDatasetIsLoading } = useGetDatasetsForProject(project?._id, undefined);
-    const { data: apps, isLoading: getAppsIsLoading } = useGetApps();
-    const { mutateAsync, isPending } = useGetAppByIdAsync();
+    const { data: dataset, isLoading: getDatasetIsLoading } = useQuery(datasetQueries.project.id(projectId, undefined));
+    const { data: apps, isLoading: getAppsIsLoading } = useQuery(appQueries.list());
+    const { mutateAsync, isPending } = useGetAppByIdImperative();
     const nodes = useGetFlowchartNodes();
 
     const projectHasData = dataset?.datasets && dataset?.datasets.length > 0;

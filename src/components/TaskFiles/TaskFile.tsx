@@ -1,5 +1,5 @@
 import { getAuth } from '@/Auth';
-import { ITaskFile } from '@/hooks/useGetTaskFilesByTaskIdAndParam';
+import { ITaskFile } from '@/hooks/taskFileQueries';
 import { TableCell, TableRow, Typography } from '@mui/material';
 import { useSnackbar } from 'notistack';
 import prettyBytes from 'pretty-bytes';

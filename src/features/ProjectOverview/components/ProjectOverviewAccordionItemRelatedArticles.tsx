@@ -1,13 +1,14 @@
 import ExpandableText from '@/components/ExpandableText';
+import { projectQueries } from '@/hooks/projectQueries';
 import '@features/ProjectOverview/ProjectOverview.styles.css';
-import useGetProjectById from '@hooks/useGetProjectById';
 import { Box, Chip, Link, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 
 const ProjectOverviewAccordionItemRelatedArticles = function ProjectOverviewAccordionItemRelatedArticles(props) {
     const { projectId } = useParams<{ projectId: string }>();
-    const { data } = useGetProjectById(projectId);
+    const { data } = useQuery(projectQueries.detail(projectId));
 
     const relatedArticles = useMemo(() => {
         if (!data?.relatedPapers) return [];

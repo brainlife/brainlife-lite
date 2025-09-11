@@ -1,9 +1,12 @@
 import axiosInstance from '@/axios.config';
 import { ITask } from '@/models/Instance.model';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
+import { taskQueries } from './taskQueries';
 
-function useGetStagedTaskByDatasetId() {
+function useGetStagedTaskByDatasetIdImperative() {
+    const queryClient = useQueryClient();
+
     return useMutation<ITask | null, AxiosError, string, [string, string, string | undefined]>({
         mutationFn: async (datasetId: string) => {
             const res = await axiosInstance.get<{ tasks: ITask[] }>(`${import.meta.env.VITE_AMARETTI_API_URL}task`, {
@@ -17,9 +20,14 @@ function useGetStagedTaskByDatasetId() {
                     limit: 1,
                 },
             });
-            return (res.data.tasks?.length || 0) > 0 ? res.data.tasks[0] : null;
+            return res?.data?.tasks?.[0] ?? null;
+        },
+        onSuccess: (data) => {
+            if (data !== null) {
+                queryClient.setQueryData(taskQueries.detail(data?._id).queryKey, data);
+            }
         },
     });
 }
 
-export default useGetStagedTaskByDatasetId;
+export default useGetStagedTaskByDatasetIdImperative;

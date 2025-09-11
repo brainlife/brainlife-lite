@@ -1,22 +1,21 @@
-import useGetProjectById from '@/hooks/useGetProjectById';
-import { Box, Button, Typography } from '@mui/material';
-import { ChevronLeft } from 'lucide-react';
+import { projectQueries } from '@/hooks/projectQueries';
+import { Box, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import ProcessesTable from './components/ProcessesTable';
-import ProcessesTableTransformations from './components/ProcessesTableTransformations';
-import SidePanel from './components/SidePanel';
-import useProcessesTableState, { LOCAL_STORAGE_KEY_PREFIX_PROCESSES } from './hooks/useProcessesTableState';
 import ProcessesTableActions from './components/ProcessesTableActions';
 import ProcessesTableGroupingToggle from './components/ProcessesTableGroupingToggle';
+import ProcessesTableTransformations from './components/ProcessesTableTransformations';
+import SidePanel from './components/SidePanel';
+import useProcessesTableState from './hooks/useProcessesTableState';
 
 export const LOCAL_STORAGE_KEY_PREFIX = 'project-processes-selected-row-';
-export type TSelectionType = { type: 'playground' | 'pipeline'; id: string } | null;
+export type TSelectionType = { type: 'playground' | 'pipeline' | 'ambiguous'; id: string } | null;
 
 function ProjectProcesses() {
     const { projectId } = useParams<{ projectId: string }>();
-    const { data } = useGetProjectById(projectId);
-    const navigate = useNavigate();
+    const { data } = useQuery(projectQueries.detail(projectId));
 
     const { table, isLoading } = useProcessesTableState(projectId, data?.group_id);
 
@@ -69,35 +68,20 @@ function ProjectProcesses() {
                 <Box
                     style={{
                         display: 'flex',
-                        justifyContent: 'space-between',
+                        justifyContent: 'flex-end',
+                        margin: '8px 0',
                         alignItems: 'center',
-                        marginRight: '10px',
-                        marginTop: '6px',
+                        gap: 1,
                     }}
                 >
-                    <Button
-                        onClick={() => {
-                            if (!projectId) return;
-                            localStorage.removeItem(`${LOCAL_STORAGE_KEY_PREFIX_PROCESSES}${projectId}`);
-                            navigate('/projects/' + projectId + '/processing');
-                        }}
-                        variant="text"
-                        color="primary"
-                        size="small"
-                    >
-                        <ChevronLeft />
-                        Back to processing
-                    </Button>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <ProcessesTableGroupingToggle
-                            table={table}
-                            numVisibleRows={numVisibleRows}
-                            numTotalRows={numTotalRows}
-                        />
-                        <Typography variant="body2">
-                            Showing: {numVisibleRows} / {numTotalRows}
-                        </Typography>
-                    </Box>
+                    <ProcessesTableGroupingToggle
+                        table={table}
+                        numVisibleRows={numVisibleRows}
+                        numTotalRows={numTotalRows}
+                    />
+                    <Typography variant="body2">
+                        Showing: {numVisibleRows} / {numTotalRows}
+                    </Typography>
                 </Box>
 
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>

@@ -1,5 +1,5 @@
-import FilteredSubjectSessionGlobalDisplayTable from '@/components/FilteredSubjectSessionGlobalDisplayTable';
-import InputDebounced from '@/components/InputDebounced';
+import FilteredSubjectSessionGlobalDisplayTableChakra from '@/components/FilteredSubjectSessionGlobalDisplayTableChakra';
+import InputDebouncedChakra from '@/components/InputDebouncedChakra';
 import { IApp } from '@/models/App.model';
 import {
     Accordion,
@@ -82,7 +82,7 @@ function AddRuleModalConfigureRuleFormComponentsInputs({
                                                 <Heading size="xs" mb="1">
                                                     Subject Filter
                                                 </Heading>
-                                                <InputDebounced
+                                                <InputDebouncedChakra
                                                     size="sm"
                                                     mb="4"
                                                     value={subjectFilter}
@@ -94,7 +94,7 @@ function AddRuleModalConfigureRuleFormComponentsInputs({
                                                 <Heading size="xs" mb="1">
                                                     Session Filter
                                                 </Heading>
-                                                <InputDebounced
+                                                <InputDebouncedChakra
                                                     size="sm"
                                                     value={sessionFilter}
                                                     onDebouncedChange={updateSessionFilter}
@@ -103,7 +103,7 @@ function AddRuleModalConfigureRuleFormComponentsInputs({
                                             </FormControl>
                                         </Box>
                                         <Box width="55%" display="flex" flexDirection="column">
-                                            <FilteredSubjectSessionGlobalDisplayTable
+                                            <FilteredSubjectSessionGlobalDisplayTableChakra
                                                 projectId={projectId || ''}
                                                 subjectFilterRegex={subjectFilter}
                                                 sessionFilterRegex={sessionFilter}

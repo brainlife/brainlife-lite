@@ -1,4 +1,4 @@
-import useGetProjectById from '@hooks/useGetProjectById';
+import { projectQueries } from '@/hooks/projectQueries';
 import useUpdateProjectById from '@hooks/useUpdateProjectById';
 import {
     Box,
@@ -10,6 +10,7 @@ import {
     RadioGroup,
     Typography,
 } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import { useSnackbar } from 'notistack';
 import { ChangeEvent } from 'react';
 import { useParams } from 'react-router-dom';
@@ -17,7 +18,7 @@ import { useParams } from 'react-router-dom';
 function EditProjectPermissionsAccessPolicy() {
     const { enqueueSnackbar } = useSnackbar();
     const { projectId } = useParams<{ projectId: string }>();
-    const { data } = useGetProjectById(projectId);
+    const { data } = useQuery(projectQueries.detail(projectId));
     const { mutate: updateAccessPolicy, isPending: updateAccessPolicyIsPending } = useUpdateProjectById();
     const { mutate: updateListed, isPending: updateListedIsPending } = useUpdateProjectById();
 
@@ -35,7 +36,7 @@ function EditProjectPermissionsAccessPolicy() {
                 onSuccess: (res) => {
                     enqueueSnackbar({
                         variant: 'success',
-                        message: `Project access updated. Project access is now ${res.data.access}`,
+                        message: `Project access updated. Project access is now ${res.access}`,
                     });
                 },
                 onError: () => {
@@ -60,7 +61,7 @@ function EditProjectPermissionsAccessPolicy() {
                 onSuccess: (res) => {
                     enqueueSnackbar({
                         variant: 'success',
-                        message: `Project is private ${res.data.listed ? 'but will be publicly listed' : 'and will not be listed'}`,
+                        message: `Project is private ${res.listed ? 'but will be publicly listed' : 'and will not be listed'}`,
                     });
                 },
                 onError: () => {

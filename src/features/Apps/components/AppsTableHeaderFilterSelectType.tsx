@@ -1,7 +1,8 @@
 import { IAutocompleteBaseOption } from '@/components/AutocompleteChakra/AutocompleteChakra.types';
 import AutocompleteSingle from '@/components/AutocompleteChakra/AutocompleteSingleChakra';
-import useGetApps from '@/hooks/useGetApps';
+import { appQueries } from '@/hooks/appQueries';
 import { Box, Text } from '@chakra-ui/react';
+import { useQuery } from '@tanstack/react-query';
 import { SingleValue } from 'chakra-react-select';
 import { useMemo } from 'react';
 
@@ -12,7 +13,7 @@ function AppsTableHeaderFilterSelectType({
     value: string;
     onChange: (datatypes: string | null) => void;
 }) {
-    const { data, isLoading, isError } = useGetApps();
+    const { data, isLoading, isError } = useQuery(appQueries.list());
     const appTypes = useMemo(() => {
         if (!data) return [];
         const distinctTags = new Set<string>();

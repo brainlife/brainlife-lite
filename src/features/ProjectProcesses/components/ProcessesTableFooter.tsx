@@ -20,6 +20,8 @@ import { TSelectionType } from '../ProjectProcesses';
 import { useSnackbar } from 'notistack';
 import useCreatePlayground from '@/hooks/useCreatePlayground';
 import LoadingButton from '@/components/LoadingButton';
+import { projectQueries } from '@/hooks/projectQueries';
+import { useQuery } from '@tanstack/react-query';
 function ProcessesTableFooter({
     onSelectPlayground,
     selectedPlaygroundId,
@@ -28,7 +30,7 @@ function ProcessesTableFooter({
     selectedPlaygroundId: TSelectionType;
 }) {
     const { projectId } = useParams<{ projectId: string }>();
-    const { data } = useGetProjectById(projectId);
+    const { data } = useQuery(projectQueries.detail(projectId));
     const { enqueueSnackbar } = useSnackbar();
     const { mutate, isPending } = useCreatePlayground(projectId);
 
@@ -71,6 +73,7 @@ function ProcessesTableFooter({
                         <AccordionSummary
                             sx={{ minHeight: '0px', bgcolor: '#f5f5f5', ':hover': { filter: 'brightness(0.9)' } }}
                             expandIcon={<ChevronDown />}
+                            slotProps={{ content: { sx: { margin: '8px 0' } } }}
                         >
                             <Box
                                 sx={{
@@ -106,7 +109,7 @@ function ProcessesTableFooter({
                                                     Name
                                                 </Typography>
                                             </TableCell>
-                                            <TableCell sx={{ padding: '4px 8px' }}>Create Date</TableCell>
+                                            <TableCell sx={{ padding: '4px 8px' }}>Created</TableCell>
                                         </TableRow>
                                     </TableHead>
                                     <TableBody>

@@ -2,9 +2,10 @@ import DonutChart, { buildStatusSegements } from '@/components/DonutChart';
 import { ENodeType, INodeAppData } from '@/components/Flowchart/Flowchart.types';
 import { getHeight, getWidth } from '@/components/Flowchart/Flowchart.utils';
 import { useGetPrimaryTasksForAppIdentifier } from '@/components/Flowchart/store/Flowchart.store.getters';
-import useGetAppById from '@/hooks/useGetAppById';
+import { appQueries } from '@/hooks/appQueries';
 import { WarningIcon } from '@chakra-ui/icons';
 import { Box, Heading, Icon, SkeletonCircle } from '@chakra-ui/react';
+import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';
 import { Handle, NodeProps, Position, useUpdateNodeInternals } from 'reactflow';
 import './FlowchartNode.styles.css';
@@ -14,7 +15,7 @@ const HEIGHT = getHeight(ENodeType.APP);
 
 function FlowchartAppNode(props: NodeProps<INodeAppData>) {
     const { id, data } = props;
-    const { data: app, isLoading, isError } = useGetAppById(data.appId);
+    const { data: app, isLoading, isError } = useQuery(appQueries.detail(data.appId));
     const updateNodeInternals = useUpdateNodeInternals();
 
     useEffect(() => {

@@ -1,5 +1,5 @@
 import { getPastelColorForTaskStatus } from '@/hooks/useTaskStatusColor';
-import { ITask } from '@/models/Instance.model';
+import { ETaskStatus, ITask } from '@/models/Instance.model';
 import { TableCell, TableRow } from '@mui/material';
 import { flexRender, Row, Table } from '@tanstack/react-table';
 import { TSelectionType } from '../ProjectProcesses';
@@ -17,6 +17,8 @@ function ProcessesTableBodyRow({ row, onSelectRow, selectedRow }: ProcessesTable
             onClick={() => {
                 if (selectedRow?.id === row.id) {
                     onSelectRow(null);
+                } else if (row.original.status === ETaskStatus.AMBIGUOUS) {
+                    onSelectRow({ type: 'ambiguous', id: row.id });
                 } else {
                     onSelectRow({ type: 'pipeline', id: row.id });
                 }

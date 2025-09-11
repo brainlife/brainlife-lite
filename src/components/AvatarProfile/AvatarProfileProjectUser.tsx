@@ -1,6 +1,6 @@
 import useGetUserById from '@/hooks/useGetUserById';
 import { Avatar, Box, IconButton, Skeleton, Tooltip, Typography } from '@mui/material';
-import { LucideAlertCircle, School } from 'lucide-react';
+import { LucideAlertCircle } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import styles from './AvatarProfile.module.css';
 import UserProfile from './UserProfile';

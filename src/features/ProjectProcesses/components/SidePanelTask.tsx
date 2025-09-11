@@ -1,6 +1,6 @@
-import useGetTasksByTaskIds from '@/hooks/useGetTasksByTaskIds';
+import useGetTasks from '@/hooks/useGetTasks';
 import { ETaskStatus, ITask } from '@/models/Instance.model';
-import { Box, Step, StepContent, StepProps, Skeleton } from '@mui/material';
+import { Box, Skeleton, Step, StepContent, StepProps } from '@mui/material';
 import { useEffect, useMemo, useState } from 'react';
 import SidePanelTaskResults from './SidePanelTaskResults';
 import SidePanelTaskRun from './SidePanelTaskRun';
@@ -23,9 +23,11 @@ function SidePanelTask({
     appTask: ITask;
 } & StepProps) {
     const [expanded, setExpanded] = useState(isSelected);
-    const { data: inputTasks, isLoading } = useGetTasksByTaskIds(
-        (appTask.config?._inputs ?? []).map((input) => input?.task_id ?? '')
-    );
+    const { data: inputTasks, isLoading } = useGetTasks({
+        find: {
+            _id: { $in: (appTask.config?._inputs ?? []).map((input) => input?.task_id ?? '') },
+        },
+    });
 
     useEffect(() => {
         setExpanded(isSelected);

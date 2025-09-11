@@ -1,7 +1,7 @@
 import ArchiveOutputButton from '@/components/ArchiveOutputButton';
 import BaseConfigTable, { IConfigRow } from '@/components/BaseConfigTable/BaseConfigTable';
 import DatasetModal from '@/components/DatasetModal/DatasetModal';
-import useDatasetModal from '@/components/DatasetModal/useDatasetModal';
+import useModalState from '@/components/DatasetModal/usModalState';
 import Datatype from '@/components/Datatype';
 import DownloadOutputButton from '@/components/DownloadOutputButton';
 import OutputStatusIcon from '@/components/OutputStatusIcon';
@@ -35,7 +35,7 @@ function SidePanelTaskResultOutput({
 }) {
     const { data, isLoading: dataTypeIsLoading } = useGetDataTypeById(output.datatype);
     const { projectId } = useParams<{ projectId: string }>();
-    const { open, isOpen, close } = useDatasetModal();
+    const { open, isOpen, close } = useModalState();
 
     const {
         archiveTask,
@@ -210,7 +210,7 @@ function SidePanelTaskResultOutput({
                             variant="outlined"
                             disableElevation
                             runConfigs={{
-                                appTask: appTask,
+                                task: appTask,
                                 output: output,
                             }}
                         >

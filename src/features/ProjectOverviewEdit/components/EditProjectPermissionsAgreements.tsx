@@ -1,9 +1,10 @@
 import LoadingButton from '@/components/LoadingButton';
+import { projectQueries } from '@/hooks/projectQueries';
 import { brainlifeDataUserAgreement } from '@assets/consents/brainlifeDataUserAgreement';
 import EditProjectPermissionsAgreement from '@features/ProjectOverviewEdit/components/EditProjectPermissionsAgreement';
-import useGetProjectById from '@hooks/useGetProjectById';
 import useUpdateProjectById from '@hooks/useUpdateProjectById';
 import { Box, ButtonGroup, Menu, MenuItem, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import { ChevronDown } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { useState } from 'react';
@@ -12,7 +13,7 @@ import { useParams } from 'react-router-dom';
 function EditProjectPermissionsAgreements() {
     const { enqueueSnackbar } = useSnackbar();
     const { projectId } = useParams<{ projectId: string }>();
-    const { data } = useGetProjectById(projectId);
+    const { data } = useQuery(projectQueries.detail(projectId));
     const { mutate: addAgreement, isPending: addAgreementIsPending } = useUpdateProjectById();
     const { mutate: addBrainlifeAgreement, isPending: addBrainlifeAgreementIsPending } = useUpdateProjectById();
     const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);

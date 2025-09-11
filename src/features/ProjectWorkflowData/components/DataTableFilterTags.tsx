@@ -1,14 +1,15 @@
 import { IAutocompleteBaseOption } from '@/components/AutocompleteChakra/AutocompleteChakra.types';
 import AutocompleteMulti from '@/components/AutocompleteChakra/AutocompleteMultiChakra';
-import useGetDatasetsForProject from '@/hooks/useGetDatasetForProject';
+import { datasetQueries } from '@/hooks/datasetQueries';
 import { Box } from '@chakra-ui/react';
+import { useQuery } from '@tanstack/react-query';
 import { MultiValue } from 'chakra-react-select';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 
 function DataTableFilterTags({ value, onChange }: { value: string[]; onChange: (vals: string[]) => void }) {
     const { projectId } = useParams<{ projectId: string }>();
-    const { data } = useGetDatasetsForProject(projectId, undefined);
+    const { data } = useQuery(datasetQueries.project.id(projectId, undefined));
 
     const allTags = useMemo(() => {
         if (!data?.datasets) return [];

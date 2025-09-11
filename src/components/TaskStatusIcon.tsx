@@ -1,6 +1,15 @@
 import { ETaskStatus } from '@/models/Instance.model';
 import { Badge, Box, BoxProps, CircularProgress, Tooltip } from '@mui/material';
-import { CheckCircle, CircleQuestionMark, CircleSlash, Hourglass, PauseCircle, Send, XCircle } from 'lucide-react';
+import {
+    CheckCircle,
+    CircleQuestionMark,
+    CircleSlash,
+    Hourglass,
+    PauseCircle,
+    Send,
+    TriangleAlert,
+    XCircle,
+} from 'lucide-react';
 
 function TaskStatusIcon({
     status,
@@ -136,6 +145,14 @@ function TaskStatusIcon({
                         {...iconContainerBoxProps}
                     >
                         <Send size={iconSize} style={{ color: 'var(--mui-palette-info-main)' }} />
+                    </Box>
+                </Tooltip>
+            );
+        case ETaskStatus.AMBIGUOUS:
+            return (
+                <Tooltip placement="top" title="User attention required">
+                    <Box sx={{ width: `${iconSize}px`, height: `${iconSize}px` }}>
+                        <TriangleAlert size={iconSize} color="darkorange" />
                     </Box>
                 </Tooltip>
             );

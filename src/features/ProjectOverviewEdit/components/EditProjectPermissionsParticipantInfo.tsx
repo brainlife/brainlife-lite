@@ -1,13 +1,14 @@
-import { useParams } from 'react-router-dom';
-import useGetProjectById from '@hooks/useGetProjectById';
-import { ChangeEvent } from 'react';
+import { projectQueries } from '@/hooks/projectQueries';
 import useUpdateProjectById from '@hooks/useUpdateProjectById';
 import { Alert, Box, Checkbox, CircularProgress, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import { useSnackbar } from 'notistack';
+import { ChangeEvent } from 'react';
+import { useParams } from 'react-router-dom';
 
 function EditProjectPermissionsParticipantsInfo() {
     const { projectId } = useParams<{ projectId: string }>();
-    const { data } = useGetProjectById(projectId);
+    const { data } = useQuery(projectQueries.detail(projectId));
     const { mutate, isPending } = useUpdateProjectById();
     const { enqueueSnackbar } = useSnackbar();
 
@@ -23,7 +24,7 @@ function EditProjectPermissionsParticipantsInfo() {
                 onSuccess: (res) => {
                     enqueueSnackbar({
                         variant: 'success',
-                        message: res.data.publishParticipantsInfo
+                        message: res.publishParticipantsInfo
                             ? 'Participants info is set to public, and will be included in publications'
                             : 'Participants info is set to private, and will not be included in publications',
                     });

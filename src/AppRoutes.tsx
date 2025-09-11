@@ -27,6 +27,8 @@ import theme from './theme';
 import themeMui from './themeMui';
 import ProjectPlaygrounds from './features/ProjectPlaygrounds/ProjectPlaygrounds';
 import ProjectProcessing from './features/ProjectProcessing/ProjectProcessing';
+import InitialPrompt from './features/ProjectProcessing/components/InitialPrompt';
+import AppRouteGuard from './AppRouteGuard';
 
 function AppRoutes() {
     return (
@@ -88,55 +90,71 @@ function AppRoutes() {
                         key="workflow-data"
                         path="data"
                         element={
-                            <ChakraProvider theme={theme}>
-                                <DataObjects />
-                            </ChakraProvider>
+                            <AppRouteGuard>
+                                <ChakraProvider theme={theme}>
+                                    <DataObjects />
+                                </ChakraProvider>
+                            </AppRouteGuard>
                         }
-                    />,
-                    <Route
-                        path="processing"
-                        element={<ProjectProcessing />}
-                        children={[
-                            <Route key="playgrounds" path="playgrounds" element={<ProjectPlaygrounds />} />,
-                            <Route key="pipeline" path="pipeline" element={<ProjectPipeline />} />,
-                            <Route key="jobs" path="jobs" element={<ProjectProcesses />} />,
-                            <Route key="processing-index" index element={<Navigate replace to="pipeline" />} />,
-                        ]}
                     />,
                     <Route
                         key="playground"
-                        path="processing/playground/:playgroundId"
+                        path="processing/playgrounds/:playgroundId"
                         element={
-                            <ThemeProvider theme={themeMui}>
-                                <ProjectPlayground />
-                            </ThemeProvider>
+                            <AppRouteGuard strict>
+                                <ThemeProvider theme={themeMui}>
+                                    <ProjectPlayground />
+                                </ThemeProvider>
+                            </AppRouteGuard>
                         }
+                    />,
+                    <Route
+                        key="processing"
+                        path="processing"
+                        element={
+                            <AppRouteGuard strict>
+                                <ProjectProcessing />
+                            </AppRouteGuard>
+                        }
+                        children={[
+                            <Route key="base" path="" element={<InitialPrompt />} />,
+                            <Route key="playgrounds" path="playgrounds" element={<ProjectPlaygrounds />} />,
+                            <Route key="pipeline" path="pipeline" element={<ProjectPipeline />} />,
+                            <Route key="processes" path="processes" element={<ProjectProcesses />} />,
+                            // <Route key="processing-index" index element={<Navigate replace to="pipeline" />} />,
+                        ]}
                     />,
                     <Route
                         key="analysis"
                         path="analysis"
                         element={
-                            <ChakraProvider theme={theme}>
-                                <ProjectAnalyses />
-                            </ChakraProvider>
+                            <AppRouteGuard strict>
+                                <ChakraProvider theme={theme}>
+                                    <ProjectAnalyses />
+                                </ChakraProvider>
+                            </AppRouteGuard>
                         }
                     />,
                     <Route
                         key="publications"
                         path="publications"
                         element={
-                            <ChakraProvider theme={theme}>
-                                <ProjectPublications />
-                            </ChakraProvider>
+                            <AppRouteGuard strict>
+                                <ChakraProvider theme={theme}>
+                                    <ProjectPublications />
+                                </ChakraProvider>
+                            </AppRouteGuard>
                         }
                     />,
                     <Route
                         key="publication-edit"
                         path="publications/:publicationId/edit"
                         element={
-                            <ChakraProvider theme={theme}>
-                                <ProjectPublicationEdit />
-                            </ChakraProvider>
+                            <AppRouteGuard strict>
+                                <ChakraProvider theme={theme}>
+                                    <ProjectPublicationEdit />
+                                </ChakraProvider>
+                            </AppRouteGuard>
                         }
                     />,
                     <Route

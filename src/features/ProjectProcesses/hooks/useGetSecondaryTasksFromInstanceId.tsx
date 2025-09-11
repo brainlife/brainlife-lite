@@ -5,8 +5,8 @@ import { useQuery } from '@tanstack/react-query';
 function useGetSecondaryTasksFromInstanceId(appTask: ITask) {
     return useQuery({
         queryKey: ['instance', appTask.instance_id, 'app', appTask._id, 'secondary-tasks'],
-        queryFn: () =>
-            axiosInstance.get<{ tasks: ITask[] }>(`${import.meta.env.VITE_AMARETTI_API_URL}task`, {
+        queryFn: async () => {
+            const res = await axiosInstance.get<{ tasks: ITask[] }>(`${import.meta.env.VITE_AMARETTI_API_URL}task`, {
                 params: {
                     find: JSON.stringify({
                         instance_id: appTask.instance_id,
@@ -16,8 +16,9 @@ function useGetSecondaryTasksFromInstanceId(appTask: ITask) {
                         ],
                     }),
                 },
-            }),
-        select: (res) => res.data.tasks,
+            });
+            return res.data.tasks;
+        },
     });
 }
 

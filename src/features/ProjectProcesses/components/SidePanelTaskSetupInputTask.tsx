@@ -12,14 +12,14 @@ import {
     AccordionDetails,
     AccordionSummary,
     Box,
-    Button,
     Step,
     StepLabel,
     Stepper,
     Typography,
 } from '@mui/material';
-import { ChevronDown, Download, Eye, Loader } from 'lucide-react';
+import { ChevronDown, Loader } from 'lucide-react';
 import { useMemo } from 'react';
+import SidePanelTaskSetupInputTaskActions from './SidePanelTaskSetupInputTaskActions';
 
 function SidePanelTaskSetupInputTask({ task }: { task: ITask }) {
     const { data } = useGetTaskEvents(task._id);
@@ -54,17 +54,11 @@ function SidePanelTaskSetupInputTask({ task }: { task: ITask }) {
                         <TaskStatusIcon status={task.status} />
                     </Box>
                     <Box sx={{ display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
-                        {stagedOutputs.map((stagedOutput) => (
-                            <Box key={stagedOutput.id} sx={{ display: 'flex', flexDirection: 'column' }}>
-                                <DatatypeFetcher
-                                    datatypeId={stagedOutput.datatype}
-                                    datatypeTags={stagedOutput.datatype_tags}
-                                />
-                                <Typography variant="body2" sx={{ fontSize: '9px', color: 'gray', marginLeft: '4px' }}>
-                                    {taskName}
-                                </Typography>
-                            </Box>
-                        ))}
+                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                            <Typography variant="body2" sx={{ fontSize: '9px', color: 'gray', marginLeft: '4px' }}>
+                                {taskName}
+                            </Typography>
+                        </Box>
                     </Box>
                     <Box sx={{ display: 'flex', alignItems: 'center', marginRight: '4px' }}>
                         {shouldShowRerunButton && <ButtonRerunTask taskId={task._id} />}
@@ -84,44 +78,22 @@ function SidePanelTaskSetupInputTask({ task }: { task: ITask }) {
                 <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                     <Box>
                         {stagedOutputs.map((stagedOutput) => (
-                            <Box key={stagedOutput.id} sx={{ marginBottom: '8px' }}>
+                            <Box key={stagedOutput.id} sx={{ marginBottom: '0.4rem' }}>
                                 {stagedOutputs.length > 1 && (
                                     <Box sx={{ marginBottom: '4px' }}>
                                         <DatatypeFetcher
                                             key={stagedOutput.id}
+                                            size="md"
                                             datatypeId={getId(stagedOutput.datatype)}
                                             datatypeTags={stagedOutput.datatype_tags}
                                         />
                                     </Box>
                                 )}
-                                <Box
-                                    sx={{
-                                        display: 'flex',
-                                        justifyContent: 'space-between',
-                                    }}
-                                >
-                                    <Button
-                                        variant="outlined"
-                                        sx={{ fontSize: '10px', padding: '2px 4px', width: '32%' }}
-                                    >
-                                        Details
-                                    </Button>
-                                    <Button
-                                        variant="outlined"
-                                        sx={{ fontSize: '10px', padding: '2px 4px', width: '32%' }}
-                                    >
-                                        <Download size={14} style={{ marginRight: '4px' }} />
-                                        Download
-                                    </Button>
-                                    <Button
-                                        variant="outlined"
-                                        sx={{ fontSize: '10px', padding: '2px 4px', width: '32%' }}
-                                    >
-                                        <Eye size={14} style={{ marginRight: '4px' }} />
-                                        Visualize
-                                        <ChevronDown size={14} style={{ marginLeft: '4px' }} />
-                                    </Button>
-                                </Box>
+                                <SidePanelTaskSetupInputTaskActions
+                                    datasetId={stagedOutput.dataset_id}
+                                    taskId={task._id}
+                                    output={stagedOutput}
+                                />
                             </Box>
                         ))}
                     </Box>

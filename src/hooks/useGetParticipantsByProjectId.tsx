@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { AxiosError, AxiosResponse } from 'axios';
+import { AxiosError } from 'axios';
 import axiosInstance from '@/axios.config';
 
 export interface IParticipants {
@@ -20,12 +20,12 @@ export interface IParticipants {
 }
 
 function useGetParticipantsByProjectId(projectId: string | undefined, enabled: boolean) {
-    return useQuery<AxiosResponse<IParticipants>, AxiosError, IParticipants, [string, string | undefined]>({
+    return useQuery<IParticipants, AxiosError, IParticipants, [string, string | undefined]>({
         queryKey: ['participants', projectId],
-        queryFn: () => {
-            return axiosInstance.get(`${import.meta.env.VITE_WAREHOUSE_API_URL}participant/${projectId}`);
+        queryFn: async () => {
+            const res = await axiosInstance.get(`${import.meta.env.VITE_WAREHOUSE_API_URL}participant/${projectId}`);
+            return res.data;
         },
-        select: (data) => data.data,
         enabled: !!projectId && enabled,
     });
 }

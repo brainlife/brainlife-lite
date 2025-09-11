@@ -1,31 +1,35 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { AxiosError, AxiosResponse } from 'axios';
+import { AxiosError } from 'axios';
 import axiosInstance from '@/axios.config';
 import { ITask } from '@/models/Instance.model';
+import { taskQueries } from './taskQueries';
+import { instanceTasksCompositeQueries } from './instanceTasksCompositeQueries';
 
 function useUpdateTaskById() {
     const queryClient = useQueryClient();
-    return useMutation<AxiosResponse<ITask>, AxiosError, Partial<ITask>, [string]>({
-        mutationFn: (task: Partial<ITask>) => {
-            return axiosInstance.put(`${import.meta.env.VITE_AMARETTI_API_URL}task/${task._id}`, task);
+    return useMutation<ITask, AxiosError, Partial<ITask>, [string]>({
+        mutationFn: async (task: Partial<ITask>) => {
+            const res = await axiosInstance.put(`${import.meta.env.VITE_AMARETTI_API_URL}task/${task._id}`, task);
+            return res.data;
         },
         mutationKey: ['task'],
         onSuccess: (res) => {
-            queryClient.setQueryData(['task', res.data._id], res);
-            const tasksQueryData = queryClient.getQueryData(['tasks', res.data.instance_id]) as AxiosResponse<{
-                tasks: ITask[];
-            }>;
-            if (!tasksQueryData || !tasksQueryData.data) return;
+            queryClient.setQueryData(taskQueries.detail(res._id).queryKey, res);
 
-            const tasksUpdate = [...tasksQueryData.data.tasks];
-            const indexToUpdate = tasksUpdate.findIndex((task) => task._id === res.data._id);
+            const cached = queryClient.getQueryData(
+                instanceTasksCompositeQueries.instance.id(res.instance_id).queryKey
+            );
+            if (!cached?.tasks) return;
+
+            const tasksUpdate = [...cached.tasks];
+            const indexToUpdate = tasksUpdate.findIndex((task) => task._id === res._id);
             if (indexToUpdate < 0) return;
 
-            tasksUpdate[indexToUpdate] = { ...res.data };
+            tasksUpdate[indexToUpdate] = { ...tasksUpdate[indexToUpdate], ...res };
 
-            queryClient.setQueryData(['tasks', res.data.instance_id], {
-                ...tasksQueryData,
-                data: { tasks: tasksUpdate },
+            queryClient.setQueryData(instanceTasksCompositeQueries.instance.id(res.instance_id).queryKey, {
+                ...cached,
+                tasks: tasksUpdate,
             });
         },
     });

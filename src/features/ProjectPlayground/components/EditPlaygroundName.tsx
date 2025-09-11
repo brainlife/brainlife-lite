@@ -62,10 +62,12 @@ function EditPlaygroundName({
     };
 
     return (
-        <Box style={{ display: 'flex' }} mb={2}>
+        <Box style={{ display: 'flex' }}>
             <FormControl error={playground?.name === ''} fullWidth>
                 <OutlinedInput
                     size="small"
+                    sx={{ zIndex: 9, backgroundColor: 'background.paper' }}
+                    placeholder="playground name"
                     value={newName}
                     onChange={(e) => setNewName(e.target.value)}
                     endAdornment={

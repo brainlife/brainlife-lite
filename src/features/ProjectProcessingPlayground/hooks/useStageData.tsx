@@ -1,6 +1,7 @@
 import axiosInstance from '@/axios.config';
 import { createAppRuleIdentifier } from '@/components/Flowchart/FlowchartPlayground.utils';
 import { IInstanceAndTasks } from '@/features/ProjectProcessingPipeline/hooks/useGetInstancesAndTasksFromGroupId';
+import { instanceTasksCompositeQueries } from '@/hooks/instanceTasksCompositeQueries';
 import { ITask } from '@/models/Instance.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError, AxiosResponse } from 'axios';
@@ -25,13 +26,13 @@ function useStageData() {
         onSuccess: (res) => {
             const instanceId = res.data.task.instance_id;
 
-            const queryData = queryClient.getQueryData(['instance', 'tasks', instanceId]) as IInstanceAndTasks;
-            if (!queryData) return;
+            const cachedData = queryClient.getQueryData(instanceTasksCompositeQueries.instance.id(instanceId).queryKey);
+            if (!cachedData) return;
 
             const queryDataUpdate: IInstanceAndTasks = {
-                ...queryData,
+                ...cachedData,
                 tasks: [
-                    ...queryData.tasks,
+                    ...cachedData.tasks,
                     {
                         ...res.data.task,
                         appRuleIdentifier: createAppRuleIdentifier(
@@ -42,7 +43,7 @@ function useStageData() {
                 ],
             };
 
-            queryClient.setQueryData(['instance', 'tasks', instanceId], queryDataUpdate);
+            queryClient.setQueryData(instanceTasksCompositeQueries.instance.id(instanceId).queryKey, queryDataUpdate);
         },
     });
 }

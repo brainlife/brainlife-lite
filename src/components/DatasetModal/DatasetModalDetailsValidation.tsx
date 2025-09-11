@@ -1,8 +1,9 @@
-import useGetTaskById from '@/hooks/useGetTaskById';
 import { IDataset } from '@/models/Dataset.model';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Typography } from '@mui/material';
 import { ChevronDown } from 'lucide-react';
 import DisplayValidatorResult from '../DisplayValidatorResult';
+import { useQuery } from '@tanstack/react-query';
+import { taskQueries } from '@/hooks/taskQueries';
 
 function DatasetModalDetailsValidation({
     dataset,
@@ -14,7 +15,7 @@ function DatasetModalDetailsValidation({
     variant?: 'outlined' | 'elevation';
 }) {
     // we know this is the validation task because we check for that in the parent component
-    const { data: validationTask, isError } = useGetTaskById(dataset?.prov?.task?._id);
+    const { data: validationTask, isError } = useQuery(taskQueries.detail(dataset?.prov?.task?._id));
 
     // Purposefully do not show loading state...it just doesnt look/feel as good
     // if (isLoading) {

@@ -1,23 +1,27 @@
 import TaskStatusIcon from '@/components/TaskStatusIcon';
-import useGetProjectById from '@/hooks/useGetProjectById';
+import { instanceTasksCompositeQueries } from '@/hooks/instanceTasksCompositeQueries';
+import { projectQueries } from '@/hooks/projectQueries';
 import { ETaskStatus, ITask } from '@/models/Instance.model';
+import { isPipeline } from '@/utils/instance.helpers';
 import { Box, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import { CellContext } from '@tanstack/react-table';
 import { useParams } from 'react-router-dom';
-import useGetInstancesAndAppTasksFromGroupId from '../hooks/useGetInstancesAndAppTasksFromGroupId';
 import ProcessesTableGroupedTasks from './ProcessesTableGroupedTasks';
 
 function ProcessesTableCell({ getValue, column, cell }: CellContext<ITask, unknown>) {
     const { projectId } = useParams<{ projectId: string }>();
-    const { data } = useGetProjectById(projectId);
-    const { data: instancesTasks } = useGetInstancesAndAppTasksFromGroupId(data?.group_id);
+    const { data } = useQuery(projectQueries.detail(projectId));
+    const { data: instancesTasks } = useQuery(instanceTasksCompositeQueries.group.id(data?.group_id));
+
+    const pipelineInstanceTasks = instancesTasks?.filter((x) => isPipeline(x.instance)) ?? [];
 
     const cellValue = getValue();
     const isGrouped = cell.row.getIsGrouped();
 
     if (column.id === 'Status') {
         if (isGrouped) {
-            const foundInstance = instancesTasks?.pipeline.find(
+            const foundInstance = pipelineInstanceTasks.find(
                 (instanceTasks) => instanceTasks.instance._id === cell.row.original.instance_id
             );
             if (!foundInstance) return null;
@@ -38,7 +42,7 @@ function ProcessesTableCell({ getValue, column, cell }: CellContext<ITask, unkno
 
     if (column.id === 'Start Date' || column.id === 'Last Updated') {
         if (isGrouped) {
-            const foundInstance = instancesTasks?.pipeline.find(
+            const foundInstance = pipelineInstanceTasks.find(
                 (instanceTasks) => instanceTasks.instance._id === cell.row.original.instance_id
             );
             if (!foundInstance) return null;
@@ -56,7 +60,7 @@ function ProcessesTableCell({ getValue, column, cell }: CellContext<ITask, unkno
     }
 
     if (column.id === 'Subject / Session') {
-        const foundInstance = instancesTasks?.pipeline.find(
+        const foundInstance = pipelineInstanceTasks.find(
             (instanceTasks) => instanceTasks.instance._id === cell.row.original.instance_id
         );
 

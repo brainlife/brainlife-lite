@@ -1,13 +1,14 @@
-import useGetDatasetById from '@/hooks/useGetDatasetById';
+import { datasetQueries } from '@/hooks/datasetQueries';
 import { IProvDatasetNode } from '@/hooks/useGetDatasetProvenance';
 import useGetDataTypeById from '@/hooks/useGetDataTypeById';
 import { Box, Skeleton, Table, TableBody, TableCell, TableContainer, TableRow, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
+import { AlertTriangle } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';
 import Datatype from '../Datatype';
-import { AlertTriangle } from 'lucide-react';
 
 function DatasetProvenanceGraphDetailBoxDataset({ node }: { node: IProvDatasetNode }) {
-    const { data: dataset, isLoading: datasetIsLoading } = useGetDatasetById(node.datasetId);
+    const { data: dataset, isLoading: datasetIsLoading } = useQuery(datasetQueries.detail(node.datasetId));
     const { data: datatype, isLoading: datatypeIsLoading } = useGetDataTypeById(node.datatype?.id);
 
     if (datasetIsLoading || datatypeIsLoading) {

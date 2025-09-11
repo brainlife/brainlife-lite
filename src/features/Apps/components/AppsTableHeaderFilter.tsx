@@ -1,5 +1,5 @@
 import { IDatatypeDisplay } from '@/components/DatatypeChakra';
-import InputDebounced from '@/components/InputDebounced';
+import InputDebouncedChakra from '@/components/InputDebouncedChakra';
 import { IBrainlifeLiteApp } from '@/models/App.model';
 import { Box } from '@chakra-ui/react';
 import { Column } from '@tanstack/react-table';
@@ -60,7 +60,7 @@ function AppsTableHeaderFilter({ column }: { column: Column<IBrainlifeLiteApp, u
     } else {
         return (
             <Box my="2" width="100%" h="32px">
-                <InputDebounced
+                <InputDebouncedChakra
                     type="text"
                     size="sm"
                     bgColor="currBgColor"

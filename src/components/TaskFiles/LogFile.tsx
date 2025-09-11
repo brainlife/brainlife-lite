@@ -1,11 +1,12 @@
-import useGetTaskFile from '@/hooks/useGetTaskFile';
+import { taskFileQueries } from '@/hooks/taskFileQueries';
 import { Box, IconButton, Skeleton, Tooltip, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import { Download } from 'lucide-react';
 import RefreshIconButton from '../RefreshIconButton';
 import { getDownloadURLForFile } from './TaskFile';
 
 function LogFile({ taskId, fileName }: { taskId?: string; fileName?: string }) {
-    const { data, isLoading, isError, refetch, isRefetching } = useGetTaskFile(taskId, fileName);
+    const { data, isLoading, isError, refetch, isRefetching } = useQuery(taskFileQueries.download(taskId, fileName));
 
     const handleDownload = (e: React.MouseEvent) => {
         e.stopPropagation();

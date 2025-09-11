@@ -1,17 +1,15 @@
-import { Typography, Link as MuiLink, Skeleton, Box } from '@mui/material';
-import InitialPrompt from '../ProjectPipeline/components/InitialPrompt';
+import { datasetQueries } from '@/hooks/datasetQueries';
+import { Box, Link as MuiLink, Skeleton, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import { Link, Outlet, useParams } from 'react-router-dom';
-import useGetProjectById from '@/hooks/useGetProjectById';
-import useGetRulesForProject from '@/hooks/useGetRulesForProject';
-import useGetDatasetsForProject from '@/hooks/useGetDatasetForProject';
 
 function ProjectProcessing() {
     const { projectId } = useParams<{ projectId: string }>();
-    const { data, isLoading } = useGetProjectById(projectId);
-    const { data: rules, isLoading: getRulesIsLoading } = useGetRulesForProject(projectId);
-    const { data: datasets } = useGetDatasetsForProject(projectId, undefined);
+    const { data: datasets, isLoading: getDatasetsIsLoading } = useQuery(
+        datasetQueries.project.id(projectId, undefined)
+    );
 
-    if (isLoading || getRulesIsLoading) {
+    if (getDatasetsIsLoading) {
         return (
             <Box mt={2}>
                 <Skeleton height="20vh" style={{ transformOrigin: '0 0', transform: 'none', marginBottom: '2rem' }} />
@@ -19,9 +17,6 @@ function ProjectProcessing() {
             </Box>
         );
     }
-
-    const numPipelines = data?.pipelines?.playgroundConfig?.playgrounds.length ?? 0;
-    const numRules = rules?.length;
 
     if (datasets?.datasets.length === 0) {
         return (
@@ -36,13 +31,8 @@ function ProjectProcessing() {
                 >
                     Data
                 </MuiLink>
-                .
             </Typography>
         );
-    }
-
-    if (numRules === 0 && numPipelines === 0) {
-        return <InitialPrompt />;
     }
 
     return <Outlet />;

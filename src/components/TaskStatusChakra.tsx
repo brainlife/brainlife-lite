@@ -1,4 +1,4 @@
-import useGetAppById from '@/hooks/useGetAppById';
+import { appQueries } from '@/hooks/appQueries';
 import useRemoveTask from '@/hooks/useRemoveTask';
 import useRerunTask from '@/hooks/useRerunTask';
 import useStopTask from '@/hooks/useStopTask';
@@ -18,11 +18,12 @@ import {
     Tooltip,
     useToast,
 } from '@chakra-ui/react';
+import { useQuery } from '@tanstack/react-query';
 import { AlertCircle, CheckCircle, Hourglass, PauseCircle, PauseOctagon, RotateCw, TrashIcon } from 'lucide-react';
 import { useMemo } from 'react';
 import { useReactFlow } from 'reactflow';
-import { useCreateGraphFromState, useRemoveStoreTaskByTaskId } from './Flowchart/store/Flowchart.store.actions';
 import { IFlowchartTask } from './Flowchart/Flowchart.types';
+import { useCreateGraphFromState, useRemoveStoreTaskByTaskId } from './Flowchart/store/Flowchart.store.actions';
 
 export const calculateRemain = (task?: ITask, app?: IApp) => {
     const runtimeMean = app?.stats?.runtime_mean || 1;
@@ -109,7 +110,7 @@ function TaskStatusChakra({
     boxProps?: BoxProps;
     textProps?: TextProps;
 }) {
-    const { data, isLoading, isError } = useGetAppById(task?.config?._app as string);
+    const { data, isLoading, isError } = useQuery(appQueries.detail(task?.config?._app));
     const removeStoreTaskByTaskId = useRemoveStoreTaskByTaskId();
     const recreateGraph = useCreateGraphFromState();
     const { fitView } = useReactFlow();

@@ -1,7 +1,7 @@
 import { ETaskStatus } from '@/models/Instance.model';
 import { useMemo } from 'react';
 
-export function getPastelColorForTaskStatus(taskStatus: ETaskStatus | 'collision' | undefined) {
+export function getPastelColorForTaskStatus(taskStatus: ETaskStatus | undefined) {
     switch (taskStatus) {
         case ETaskStatus.FINISHED:
             return '#edf7ed';
@@ -11,8 +11,9 @@ export function getPastelColorForTaskStatus(taskStatus: ETaskStatus | 'collision
             return '#fdeded';
         case ETaskStatus.REQUESTED:
             return '#d7f1ffff';
-        case 'collision':
-            return '#faf8ec';
+        case ETaskStatus.UNKNOWN:
+        case ETaskStatus.AMBIGUOUS:
+            return '#f0eddf';
         default:
             'primary';
     }
@@ -27,7 +28,7 @@ export function getColorForTaskStatus(taskStatus: ETaskStatus | undefined) {
         case ETaskStatus.FAILED:
             return 'red';
         case ETaskStatus.REQUESTED:
-            return 'blue';
+            return '#3bb3db';
         default:
             return 'lightgray';
     }

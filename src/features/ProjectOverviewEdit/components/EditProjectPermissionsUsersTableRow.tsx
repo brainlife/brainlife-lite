@@ -1,8 +1,9 @@
-import useGetProjectById from '@/hooks/useGetProjectById';
+import { projectQueries } from '@/hooks/projectQueries';
 import { IBrainlifeLiteProfile } from '@/hooks/useGetUserById';
 import useUpdateProjectById from '@/hooks/useUpdateProjectById';
 import { IProject } from '@/models/Project.model';
 import { Box, CircularProgress, IconButton, TableCell, TableRow, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import { Trash2Icon } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { useParams } from 'react-router-dom';
@@ -16,7 +17,7 @@ function EditProjectPermissionsUsersTableRow({
 }) {
     const { mutate, isPending } = useUpdateProjectById();
     const { projectId } = useParams<{ projectId: string }>();
-    const { data } = useGetProjectById(projectId);
+    const { data } = useQuery(projectQueries.detail(projectId));
     const { enqueueSnackbar } = useSnackbar();
 
     const handleRemoveUser = (user: IBrainlifeLiteProfile) => {

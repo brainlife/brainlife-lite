@@ -1,115 +1,97 @@
-import useGetInstanceById from '@/hooks/useGetInstanceById';
-import useGetProjectById from '@/hooks/useGetProjectById';
-import { Box, IconButton, Skeleton, Stepper, Typography } from '@mui/material';
+import { instanceTasksCompositeQueries } from '@/hooks/instanceTasksCompositeQueries';
+import { projectQueries } from '@/hooks/projectQueries';
+import { ITask } from '@/models/Instance.model';
+import { IProjectPipelinePlayground } from '@/models/Pipeline.model';
+import { isPipeline } from '@/utils/instance.helpers';
+import { Box, Button, IconButton, Stepper, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
+import { Table } from '@tanstack/react-table';
 import { Bot, Shapes, XIcon } from 'lucide-react';
 import { memo, useContext, useEffect, useMemo } from 'react';
-import { useParams } from 'react-router-dom';
-import useGetInstancesAndAppTasksFromGroupId from '../hooks/useGetInstancesAndAppTasksFromGroupId';
-import SidePanelTask from './SidePanelTask';
+import { useNavigate, useParams } from 'react-router-dom';
 import { SidePanelActionsContext } from '../Contexts/SidePanelContext';
-import { ITask } from '@/models/Instance.model';
-import { Table } from '@tanstack/react-table';
-
-type SelectionType = { type: 'playground' | 'pipeline'; id: string } | null;
+import { TSelectionType } from '../ProjectProcesses';
+import ResolveAmbiguousCases from './ResolveAmbiguousCases';
+import SidePanelTask from './SidePanelTask';
 
 function SidePanelContents({
     selectedItem,
     onCloseSidePanel,
     table,
 }: {
-    selectedItem: SelectionType;
+    selectedItem: TSelectionType;
     onCloseSidePanel: () => void;
     table: Table<ITask>;
 }) {
     const context = useContext(SidePanelActionsContext);
+    const navigate = useNavigate();
     useEffect(() => {
         if (context?.expanded && !selectedItem) {
             context.close();
+        } else if (context?.expanded && selectedItem?.type === 'ambiguous') {
+            context.open(1);
         } else if (!context?.expanded && selectedItem) {
-            context?.open();
+            context?.open(0);
         }
     }, [context, selectedItem]);
 
     const { projectId } = useParams<{ projectId: string }>();
-    const { data } = useGetProjectById(projectId);
-    const { data: instancesTasks } = useGetInstancesAndAppTasksFromGroupId(data?.group_id);
+    const { data } = useQuery(projectQueries.detail(projectId));
+    const { data: instancesTasks } = useQuery(instanceTasksCompositeQueries.group.id(data?.group_id));
 
-    // Get the selected task or undefined if not pipeline
-    const selectedTask = useMemo(() => {
-        if (!selectedItem || selectedItem.type !== 'pipeline') return undefined;
+    const selected = useMemo(() => {
+        if (!selectedItem) return undefined;
+
         try {
-            return table.getRow(selectedItem.id).original;
+            if (selectedItem.type === 'pipeline') {
+                return table.getRow(selectedItem.id).original;
+            } else if (selectedItem.type === 'playground') {
+                if (!data?.pipelines?.playgroundConfig?.playgrounds) return undefined;
+                return data.pipelines.playgroundConfig.playgrounds.find(
+                    (playground) => playground._id === selectedItem.id
+                );
+            } else if (selectedItem.type === 'ambiguous') {
+                return table.getRow(selectedItem.id).original; // this is our "fake" task
+            }
         } catch (e) {
             return undefined;
         }
-    }, [selectedItem, table]);
-
-    // Get selected playground or undefined if not playground
-    const selectedPlayground = useMemo(() => {
-        if (!selectedItem || selectedItem.type !== 'playground' || !data?.pipelines?.playgroundConfig?.playgrounds)
-            return undefined;
-        return data.pipelines.playgroundConfig.playgrounds.find((playground) => playground._id === selectedItem.id);
-    }, [selectedItem, data?.pipelines?.playgroundConfig?.playgrounds]);
+    }, [data?.pipelines?.playgroundConfig?.playgrounds, selectedItem, table]);
 
     // Get appTasks for selected pipeline task or playground
-    const appTasks = useMemo(() => {
+    const instanceTasks = useMemo(() => {
+        const pipelineInstanceTasks = instancesTasks?.filter((x) => isPipeline(x.instance)) ?? [];
+        const playgroundInstanceTasks = instancesTasks?.filter((x) => !isPipeline(x.instance)) ?? [];
+
         let instanceTasks;
         if (selectedItem?.type === 'pipeline') {
-            instanceTasks = instancesTasks?.pipeline.find(
-                (instanceTasks) => instanceTasks.instance._id === selectedTask?.instance_id
+            instanceTasks = pipelineInstanceTasks.find(
+                (instanceTasks) => instanceTasks.instance._id === (selected as ITask)?.instance_id
             );
-        } else {
-            instanceTasks = (instancesTasks?.playground ?? []).find(
-                (instanceTasks) => instanceTasks.instance._id === selectedPlayground?.instanceId
+        } else if (selectedItem?.type === 'playground') {
+            instanceTasks = playgroundInstanceTasks.find(
+                (instanceTasks) => instanceTasks.instance._id === (selected as IProjectPipelinePlayground)?.instanceId
             );
         }
-        return instanceTasks?.tasks ?? [];
-    }, [instancesTasks, selectedItem, selectedPlayground, selectedTask]);
+        return instanceTasks;
+    }, [instancesTasks, selected, selectedItem?.type]);
 
-    const { data: instance, isLoading: getInstanceIsLoading } = useGetInstanceById(selectedTask?.instance_id ?? '');
-    const ruleSubject = instance?.config?.rule_subject;
-    const ruleSession = instance?.config?.rule_session;
-
-    if (getInstanceIsLoading) {
-        return (
-            <Box sx={{ width: '100%', padding: '1rem' }}>
-                <Skeleton height="60px" width="100%" />
-                <Box sx={{ margin: '1rem 0', display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
-                    <Box sx={{ display: 'flex', width: '100%' }}>
-                        <Skeleton sx={{ marginRight: '1rem' }} variant="circular" width="40px" height="40px" />
-                        <Skeleton height="40px" width="80%" />
-                    </Box>
-                    <Skeleton height="40px" width="calc(100% - 55px)" />
-                    <Skeleton height="40px" width="calc(100% - 55px)" />
-                </Box>
-                <Box sx={{ margin: '1rem 0', display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
-                    <Box sx={{ display: 'flex', width: '100%' }}>
-                        <Skeleton sx={{ marginRight: '1rem' }} variant="circular" width="40px" height="40px" />
-                        <Skeleton height="40px" width="80%" />
-                    </Box>
-                    <Skeleton height="40px" width="calc(100% - 55px)" />
-                    <Skeleton height="40px" width="calc(100% - 55px)" />
-                </Box>
-                <Box sx={{ margin: '1rem 0', display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
-                    <Box sx={{ display: 'flex', width: '100%' }}>
-                        <Skeleton sx={{ marginRight: '1rem' }} variant="circular" width="40px" height="40px" />
-                        <Skeleton height="40px" width="80%" />
-                    </Box>
-                    <Skeleton height="40px" width="calc(100% - 55px)" />
-                    <Skeleton height="40px" width="calc(100% - 55px)" />
-                </Box>
-            </Box>
-        );
-    }
+    const ruleSubject = instanceTasks?.instance?.config?.rule_subject;
+    const ruleSession = instanceTasks?.instance?.config?.rule_session;
 
     return (
         <Box sx={{ paddingX: '1rem', width: '100%', height: '100%', overflowY: 'auto' }}>
             <Box style={{ display: 'flex', justifyContent: 'space-between', padding: '1rem 0' }}>
                 <Box>
-                    {selectedItem?.type === 'playground' && selectedPlayground ? (
+                    {selectedItem?.type === 'playground' ? (
                         <Typography variant="h6" sx={{ display: 'flex', alignItems: 'center' }} color="primary">
                             <Shapes style={{ marginRight: '8px' }} size={20} />
-                            {selectedPlayground.name}
+                            {selected?.name}
+                        </Typography>
+                    ) : selectedItem?.type === 'ambiguous' ? (
+                        <Typography variant="h6" sx={{ display: 'flex', alignItems: 'center' }} color="primary">
+                            <Bot style={{ marginRight: '8px' }} size={20} />
+                            Resolve Ambiguous Case
                         </Typography>
                     ) : (
                         (ruleSubject || ruleSession) && (
@@ -121,30 +103,51 @@ function SidePanelContents({
                     )}
                 </Box>
                 <Box>
+                    {selectedItem?.type === 'playground' && (
+                        <Button
+                            variant="contained"
+                            color="primary"
+                            size="small"
+                            disableElevation
+                            onClick={() => {
+                                onCloseSidePanel();
+                                navigate(`/projects/${projectId}/processing/playgrounds/${selected?._id}`);
+                            }}
+                            sx={{ marginRight: '8px' }}
+                        >
+                            Edit
+                        </Button>
+                    )}
                     <IconButton onClick={() => onCloseSidePanel()}>
                         <XIcon color="red" size={18} />
                     </IconButton>
                 </Box>
             </Box>
-            <Stepper
-                orientation="vertical"
-                nonLinear
-                sx={{
-                    width: '100%',
-                    marginBottom: '3rem',
-                    '.MuiStepConnector-root, .MuiStepContent-root': { marginLeft: '14px' },
-                }}
-            >
-                {appTasks.map((appTask, index) => {
-                    return (
-                        <SidePanelTask
-                            key={appTask?._id || index}
-                            isSelected={selectedTask?._id === appTask?._id}
-                            appTask={appTask}
-                        />
-                    );
-                })}
-            </Stepper>
+            {selectedItem?.type === 'ambiguous' ? (
+                <Box sx={{ padding: '0rem 1rem' }}>
+                    <ResolveAmbiguousCases task={selected as ITask} onClose={onCloseSidePanel} />
+                </Box>
+            ) : (
+                <Stepper
+                    orientation="vertical"
+                    nonLinear
+                    sx={{
+                        width: '100%',
+                        marginBottom: '3rem',
+                        '.MuiStepConnector-root, .MuiStepContent-root': { marginLeft: '14px' },
+                    }}
+                >
+                    {(instanceTasks?.tasks ?? []).map((appTask, index) => {
+                        return (
+                            <SidePanelTask
+                                key={appTask?._id || index}
+                                isSelected={selected?._id === appTask?._id} // if a playground is selected, this will just be false
+                                appTask={appTask}
+                            />
+                        );
+                    })}
+                </Stepper>
+            )}
         </Box>
     );
 }

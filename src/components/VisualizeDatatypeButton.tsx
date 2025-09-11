@@ -1,8 +1,8 @@
 import useStageData from '@/features/ProjectProcessingPlayground/hooks/useStageData';
 import useCreateInstance from '@/hooks/useCreateInstance';
 import useGetDataTypeById from '@/hooks/useGetDataTypeById';
-import useGetStagedTaskByDatasetId from '@/hooks/useGetStagedTask';
-import useGetTaskByParams from '@/hooks/useGetTaskByParams';
+import useGetStagedTaskByDatasetIdImperative from '@/hooks/useGetStagedTaskByDatasetIdImperative';
+import useGetTasksImperative from '@/hooks/useGetTasksImperative';
 import useGetTaskFilesByTaskIdImperative from '@/hooks/useGetTaskFilesByTaskIdImperative';
 import { IDataType, IDatatypeVisualizerOption } from '@/models/App.model';
 import { IDataset } from '@/models/Dataset.model';
@@ -19,12 +19,12 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         runConfigs, // either dataset OR runConfigs
         children,
         ...buttonProps
-    }: { dataset?: IDataset | undefined; runConfigs?: { appTask: ITask; output: ITaskOutput } } & ButtonOwnProps,
+    }: { dataset?: IDataset | undefined; runConfigs?: { task: ITask; output: ITaskOutput } } & ButtonOwnProps,
     ref: React.ForwardedRef<HTMLButtonElement>
 ) {
     const { mutateAsync: getExistingStagedTaskIfExists, isPending: getStagedTaskIsPending } =
-        useGetStagedTaskByDatasetId();
-    const { mutateAsync: findTaskByParams, isPending: findTaskByParamsIsPending } = useGetTaskByParams();
+        useGetStagedTaskByDatasetIdImperative();
+    const { mutateAsync: findTaskByParams, isPending: findTaskByParamsIsPending } = useGetTasksImperative();
     const { mutateAsync: stage, isPending: stageDataIsPending } = useStageData();
     const { mutateAsync: getTaskFiles, isPending: getTaskFilesIsPending } = useGetTaskFilesByTaskIdImperative();
     const { mutateAsync: createNewInstance, isPending: createNewInstanceIsPending } = useCreateInstance();
@@ -69,18 +69,16 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
             if (!originalTaskId) return { subdir, task, files };
 
             const res = await findTaskByParams({
-                find: JSON.stringify({ _id: originalTaskId, status: ETaskStatus.FINISHED }),
+                find: { _id: originalTaskId, status: ETaskStatus.FINISHED },
                 limit: 1,
             });
 
-            if (!res.data.tasks[0]?.config?._outputs) return { subdir, task, files };
+            if (!res[0]?.config?._outputs) return { subdir, task, files };
 
-            const output = (res.data.tasks[0].config?._outputs || []).find(
-                (output) => output.id === dataset.prov?.output_id
-            );
+            const output = (res[0].config?._outputs || []).find((output) => output.id === dataset.prov?.output_id);
             if (!output) throw new Error('no output found');
 
-            task = res.data.tasks[0];
+            task = res[0];
             subdir = dataset.prov?.subdir;
             files = output.files;
         }
@@ -104,9 +102,9 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
             name: 'brainlife.download',
             groupId: (dataset.project as IProject).group_id,
         });
-        if (!newInstanceRes.data._id) throw new Error('No instance id');
+        if (!newInstanceRes._id) throw new Error('No instance id');
         const res = await stage({
-            instanceId: newInstanceRes.data._id,
+            instanceId: newInstanceRes._id,
             datasetIds: [dataset._id],
         });
         return res.data.task;
@@ -141,11 +139,11 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
     const handleSelectVisualizer = async (option: IDatatypeVisualizerOption) => {
         if (runConfigs) {
             // data is produced directly from the app, we can open the visualizer directly as data is staged/active
-            if (!runConfigs.appTask?._id || !runConfigs.output)
+            if (!runConfigs.task?._id || !runConfigs.output)
                 throw new Error('Tried to open visualizer with runConfigs but none found');
 
             openViewerInNewPage(
-                runConfigs.appTask,
+                runConfigs.task,
                 outputDatatype || undefined,
                 runConfigs.output.subdir,
                 runConfigs.output.files,

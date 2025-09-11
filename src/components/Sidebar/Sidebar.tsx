@@ -1,29 +1,11 @@
+import { SIDEBAR_WIDTH, SIDEBAR_WIDTH_SMALL } from '@/App';
 import { Box, Divider, IconButton, Typography } from '@mui/material';
 import { MenuIcon } from 'lucide-react';
-import { useState } from 'react';
 import './Sidebar.styles.css';
 import SidebarFooter from './SidebarFooter';
 import SidebarGeneral from './SidebarGeneral';
 
-export const SIDEBAR_WIDTH = 240;
-export const SIDEBAR_WIDTH_SMALL = 60;
-
-const LOCAL_STORAGE_KEY_PREFIX = 'sidebar-expanded-state';
-
-function Sidebar() {
-    const [expanded, setExpanded] = useState(() => {
-        const value = localStorage.getItem(LOCAL_STORAGE_KEY_PREFIX);
-        if (!value) return true;
-        return value === 'true';
-    });
-
-    const handleToggleSidebar = () => {
-        setExpanded((prev) => {
-            localStorage.setItem(LOCAL_STORAGE_KEY_PREFIX, `${!prev}`);
-            return !prev;
-        });
-    };
-
+function Sidebar({ expanded, setExpanded }: { expanded: boolean; setExpanded: (expanded: boolean) => void }) {
     return (
         <Box
             style={{
@@ -31,7 +13,7 @@ function Sidebar() {
                 minWidth: expanded ? SIDEBAR_WIDTH + 'px' : SIDEBAR_WIDTH_SMALL + 'px',
                 height: '100vh',
                 paddingRight: 0,
-                position: 'sticky',
+                position: 'fixed',
                 top: 0,
                 overflowX: 'hidden',
                 display: 'flex',
@@ -56,7 +38,7 @@ function Sidebar() {
                 >
                     Brainlife Lite
                 </Typography>
-                <IconButton color="secondary" onClick={handleToggleSidebar}>
+                <IconButton color="secondary" onClick={() => setExpanded(!expanded)}>
                     <MenuIcon size={24} color="white" />
                 </IconButton>
             </Box>

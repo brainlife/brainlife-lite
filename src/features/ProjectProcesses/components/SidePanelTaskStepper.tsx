@@ -84,7 +84,7 @@ function SidePanelTaskStepper({
                     completed={!resultsDisabled}
                 >
                     <Button
-                        sx={{ width: '100%', maxWidth: '100%' }}
+                        sx={{ width: '100%', maxWidth: '100%', ':disabled': { backgroundColor: 'transparent' } }}
                         onClick={() => onSetSelectedView(ESidePanelTaskView.RUN)}
                         disabled={runDisabled}
                     >
@@ -133,7 +133,7 @@ function SidePanelTaskStepper({
                     completed={!resultsDisabled}
                 >
                     <Button
-                        sx={{ width: '100%' }}
+                        sx={{ width: '100%', ':disabled': { backgroundColor: 'transparent' } }}
                         onClick={() => onSetSelectedView(ESidePanelTaskView.RESULTS)}
                         disabled={resultsDisabled}
                     >

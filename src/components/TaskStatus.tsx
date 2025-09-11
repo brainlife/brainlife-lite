@@ -1,19 +1,19 @@
+import { appQueries } from '@/hooks/appQueries';
 import useShowTaskActions from '@/hooks/useShowTaskActions';
 import useTaskStatusColor from '@/hooks/useTaskStatusColor';
 import { ETaskStatus, ITask } from '@/models/Instance.model';
 import { Alert, AlertProps, AlertTitle, Box, LinearProgress, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import ButtonRemoveTask from './ButtonRemoveTask';
 import ButtonRerunTask from './ButtonRerunTask';
 import ButtonStopTask from './ButtonStopTask';
-import TaskStatusIcon from './TaskStatusIcon';
 import { calculateRemain } from './TaskStatusChakra';
-import useGetAppById from '@/hooks/useGetAppById';
-import { getId } from '@/utils/common';
+import TaskStatusIcon from './TaskStatusIcon';
 
 function TaskStatus({ task }: { task: ITask }) {
     const { shouldShowRemoveButton, shouldShowRerunButton, shouldShowStopButton } = useShowTaskActions(task.status);
     const { muiPaletteColor } = useTaskStatusColor(task.status);
-    const { data: app } = useGetAppById(getId(task.config?._app));
+    const { data: app } = useQuery(appQueries.detail(task.config?._app));
     const remaining = calculateRemain(task, app || undefined);
 
     return (

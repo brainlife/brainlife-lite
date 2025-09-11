@@ -15,6 +15,7 @@ import { IRuleInputControl, IRuleModalConfigureState, IRuleOutputControl } from 
 import AddRuleModalConfigureRuleFormComponents from './AddRuleModalConfigureRuleFormComponents';
 import { useCreateGraphFromState, useFocusNode } from '@/components/Flowchart/store/Flowchart.store.actions';
 import { useQueryClient } from '@tanstack/react-query';
+import { ruleQueries } from '@/hooks/ruleQueries';
 
 export const addRuleValidationFunction = ({ appConfigs }: IRuleModalConfigureState) => {
     const errors: {
@@ -165,17 +166,20 @@ function AddRuleModalConfigureRuleForm({
                     });
 
                     const updatedRule = {
-                        ...res.data,
+                        ...res,
                         app: selectedApp, // we need the nested app object, but res.data.app gives us the appId so we replace it with the selected app which should be the same
                     };
 
                     addOrUpdateStoreRule(updatedRule);
-                    const cacheRules = queryClient.getQueryData(['rules', projectId]) as IRule[];
-                    if (cacheRules) {
-                        queryClient.setQueryData(['rules', projectId], [...cacheRules, updatedRule]);
+                    const cachedRules = queryClient.getQueryData(ruleQueries.projects.id(projectId).queryKey);
+                    if (cachedRules) {
+                        queryClient.setQueryData(ruleQueries.projects.id(projectId).queryKey, [
+                            ...cachedRules,
+                            updatedRule,
+                        ]);
                     }
                     createGraphFromState();
-                    focusNode(res?.data?._id as string);
+                    focusNode(res?._id as string);
                     onClose();
                 },
                 onError: (err) => {

@@ -1,20 +1,21 @@
 import ExpandableTextChakra from '@/components/ExpandableTextChakra';
 import { INodeAppData } from '@/components/Flowchart/Flowchart.types';
 import { useGetRuleByRuleId } from '@/components/Flowchart/store/Flowchart.store.getters';
-import useGetAppById from '@/hooks/useGetAppById';
+import { appQueries } from '@/hooks/appQueries';
+import { IApp } from '@/models/App.model';
 import { CloseIcon } from '@chakra-ui/icons';
 import { Badge, Box, Heading, IconButton, Skeleton, Text } from '@chakra-ui/react';
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import { Node } from 'reactflow';
 import './FlowchartSideMenuApp.styles.css';
 import FlowchartSideMenuRuleActions from './FlowchartSideMenuRuleActions';
 import FlowchartSideMenuRuleConfigs from './FlowchartSideMenuRuleConfigs';
 import FlowchartSideMenuRuleDisplay from './FlowchartSideMenuRuleDisplay';
-import { useState } from 'react';
 import FlowchartSideMenuRuleEditForm from './FlowchartSideMenuRuleEditForm';
-import { IApp } from '@/models/App.model';
 
 function FlowchartSideMenuRule({ onClose, selectedNode }: { selectedNode: Node<INodeAppData>; onClose: () => void }) {
-    const { data: app, isLoading, isError } = useGetAppById(selectedNode.data.appId);
+    const { data: app, isLoading, isError } = useQuery(appQueries.detail(selectedNode.data.appId));
     const rule = useGetRuleByRuleId(selectedNode.data.ruleId || '');
     const [editMode, setEditMode] = useState(false);
 

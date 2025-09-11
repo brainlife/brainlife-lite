@@ -24,6 +24,7 @@ import { Dispatch, SetStateAction, useMemo } from 'react';
 import { RuleDisplayView } from './FlowchartSideMenuRuleDisplay';
 import FlowchartSideMenuRuleSummaryWaitingGroups from './FlowchartSideMenuRuleSummaryWaitingGroups';
 import { useGetRuleByRuleId } from './store/Flowchart.store.getters';
+import { getLogStatusGroupsForRuleLog } from './utils/utils';
 
 export type IRuleLogGroupWithId = IRuleLogGroup & { groupId: string };
 
@@ -37,7 +38,7 @@ function FlowchartSideMenuRuleDisplaySummary({
     onSelectTaskOrGroupId: Dispatch<SetStateAction<null | undefined | string>>;
 }) {
     const rule = useGetRuleByRuleId(ruleId);
-    const { data, isLoading, isError } = useGetRuleLogByRuleId(ruleId);
+    const { data: ruleLog, isLoading, isError } = useGetRuleLogByRuleId(ruleId);
 
     const openJobView = (taskId: string) => {
         onSelectTaskOrGroupId(taskId);
@@ -45,50 +46,8 @@ function FlowchartSideMenuRuleDisplaySummary({
     };
 
     const { waitingGroups, completeGroups, ambiguousGroups, processingGroups, failedGroups } = useMemo(() => {
-        const waitingGroups: IRuleLogGroupWithId[] = [];
-        const completeGroups: IRuleLogGroupWithId[] = [];
-        const ambiguousGroups: IRuleLogGroupWithId[] = [];
-        const processingGroups: IRuleLogGroupWithId[] = [];
-        const failedGroups: IRuleLogGroupWithId[] = [];
-        Object.entries(data?.groups || {}).forEach(([groupId, group]) => {
-            switch (group.state) {
-                case 'waiting':
-                case 'toomanytasks':
-                    waitingGroups.push({ groupId: groupId, ...group });
-                    break;
-                case 'ambiguous':
-                    ambiguousGroups.push({ groupId: groupId, ...group });
-                    break;
-                case 'submitted':
-                case 'processing':
-                    if (
-                        group.taskStatus === ETaskStatus.RUNNING ||
-                        group.taskStatus === ETaskStatus.RUNNING_SYNC ||
-                        group.taskStatus === ETaskStatus.REQUESTED
-                    ) {
-                        processingGroups.push({ groupId: groupId, ...group });
-                    } else if (group.taskStatus === ETaskStatus.FAILED) {
-                        failedGroups.push({ groupId: groupId, ...group });
-                    } else if (group.taskStatus === ETaskStatus.FINISHED) {
-                        completeGroups.push({ groupId: groupId, ...group });
-                    }
-                    break;
-                case 'archived':
-                    completeGroups.push({ groupId: groupId, ...group });
-                    break;
-                default:
-                    break;
-            }
-        });
-
-        return {
-            waitingGroups,
-            completeGroups,
-            ambiguousGroups,
-            processingGroups,
-            failedGroups,
-        };
-    }, [data?.groups]);
+        return getLogStatusGroupsForRuleLog(ruleLog);
+    }, [ruleLog]);
 
     if (!rule) return <Text color="error">There was an error</Text>;
 
@@ -128,6 +87,10 @@ function FlowchartSideMenuRuleDisplaySummary({
                 </Box>
             </>
         );
+    }
+
+    if (!rule.active) {
+        return <Text color="warning">This rule is inactive</Text>;
     }
 
     return (

@@ -7,7 +7,7 @@ export interface ITaskInput {
     id?: string; // this is not guaranteed to be unique. It is a descriptor of the datatype (i.e. dwi, fmap, etc)
     keys?: string[];
     meta?: {
-        [key: string]: string | number | number[] | string[] | undefined | boolean | { [key: string]: any };
+        [key: string]: string | number | number[] | string[] | undefined | boolean | { [key: string]: unknown };
         subject?: string;
         session?: string;
         dim?: number[];
@@ -66,6 +66,7 @@ export enum ETaskStatus {
     EMPTY = 'empty',
     REMOVE_REQUESTED = 'remove_requested',
     UNKNOWN = 'unknown', // created and only used in the client
+    AMBIGUOUS = 'ambiguous', // created and only used in the client
 }
 
 // task config that is outputted for brainlife/app-secondary-archive
@@ -86,7 +87,7 @@ export type ITaskArchiveConfig = {
         dir?: string;
         project?: string;
         storage?: string;
-        storage_config?: { [key: string]: any };
+        storage_config?: { [key: string]: unknown };
     }[];
 };
 
@@ -94,7 +95,8 @@ export type ITaskArchiveConfig = {
  * This complicated config property represents the information involved in the input, processing, and output of the task.
  * It is a combination of both the IRule config (flat kvps derived from the app config) as well as other information about the task.
  */
-export type ITaskConfig = { [key: string]: string | number | boolean } & {
+export type ITaskConfig = { [key: string]: unknown } & {
+    // Allow any additional properties
     datasets?: {
         id?: string;
         outdir?: string;

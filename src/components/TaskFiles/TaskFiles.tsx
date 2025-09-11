@@ -1,5 +1,6 @@
-import useGetTaskFilesByTaskIdAndParam from '@/hooks/useGetTaskFilesByTaskIdAndParam';
+import { taskFileQueries } from '@/hooks/taskFileQueries';
 import { Box, IconButton, Skeleton, Table, TableBody, TableContainer, Tooltip, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import { Download } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { Fragment } from 'react';
@@ -8,7 +9,7 @@ import TaskDirectory from './TaskDirectory';
 import TaskFile, { getDownloadURLForFile } from './TaskFile';
 
 function TaskFiles({ taskId }: { taskId?: string }) {
-    const { data, isLoading, isRefetching, isError, error, refetch } = useGetTaskFilesByTaskIdAndParam(taskId, '');
+    const { data, isLoading, isRefetching, isError, error, refetch } = useQuery(taskFileQueries.list(taskId, ''));
     const { enqueueSnackbar } = useSnackbar();
 
     const handleDownload = () => {

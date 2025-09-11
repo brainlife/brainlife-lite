@@ -4,50 +4,52 @@ import { createAppRuleIdentifier } from '@/components/Flowchart/FlowchartPlaygro
 import { IInstanceAndTasks } from '@/features/ProjectProcessingPipeline/hooks/useGetInstancesAndTasksFromGroupId';
 import { ITask } from '@/models/Instance.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { AxiosError, AxiosResponse } from 'axios';
+import { AxiosError } from 'axios';
+import { instanceTasksCompositeQueries } from './instanceTasksCompositeQueries';
 
 function useCreateTask() {
     const queryClient = useQueryClient();
-    return useMutation<AxiosResponse<{ message: string; task: ITask }>, AxiosError, ITask, undefined>({
-        mutationFn: (task) => {
-            return axiosInstance.post<{ message: string; task: ITask }>(
+    return useMutation<{ message: string; task: ITask }, AxiosError, ITask, undefined>({
+        mutationFn: async (task) => {
+            const res = await axiosInstance.post<{ message: string; task: ITask }>(
                 `${import.meta.env.VITE_AMARETTI_API_URL}task`,
                 task
             );
+            return res.data;
         },
         onSuccess: (res) => {
-            const resTask = res.data.task;
+            const resTask = res.task;
 
             if (!resTask._group_id) return;
 
-            const instancesTasks = queryClient.getQueryData([
-                'instances',
-                'tasks',
-                resTask._group_id,
-            ]) as IInstanceAndTasks[];
+            const cached = queryClient.getQueryData(
+                instanceTasksCompositeQueries.groupLegacy.filters(resTask._group_id, 'playground').queryKey
+            );
+            if (!cached) return;
 
-            if (!instancesTasks) return;
-
-            const foundInstanceIndex = instancesTasks.findIndex(
+            const foundInstanceIndex = cached.findIndex(
                 (instanceTasks) => instanceTasks.instance._id === resTask?.instance_id
             );
             if (foundInstanceIndex < 0) return;
 
             const updatedTasks: IFlowchartTask[] = [
-                ...instancesTasks[foundInstanceIndex].tasks,
+                ...cached[foundInstanceIndex].tasks,
                 {
                     ...resTask,
                     appRuleIdentifier: createAppRuleIdentifier(resTask?.config?._app as string, resTask?.config),
                 },
             ];
 
-            const update = [...instancesTasks];
+            const update = [...cached];
             update[foundInstanceIndex] = {
                 ...update[foundInstanceIndex],
                 tasks: updatedTasks,
             };
 
-            queryClient.setQueryData(['instances', 'tasks', resTask._group_id], update);
+            queryClient.setQueryData(
+                instanceTasksCompositeQueries.groupLegacy.filters(resTask._group_id, 'playground').queryKey,
+                update
+            );
         },
     });
 }

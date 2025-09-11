@@ -35,8 +35,25 @@ const Theme = createTheme({
             styleOverrides: {
                 root: {
                     '&:disabled': {
-                        color: grey[600],
-                        borderColor: grey[600],
+                        color: grey[400],
+                        borderColor: grey[400],
+                        backgroundColor: grey[100],
+                    },
+                },
+                // More distinct styling for primary buttons when disabled
+                containedPrimary: {
+                    '&:disabled': {
+                        color: grey[400],
+                        backgroundColor: grey[200],
+                        border: '1px solid',
+                        borderColor: grey[200],
+                    },
+                },
+                outlinedPrimary: {
+                    '&:disabled': {
+                        color: grey[300],
+                        borderColor: grey[400],
+                        backgroundColor: 'transparent',
                     },
                 },
             },

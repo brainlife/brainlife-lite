@@ -23,6 +23,10 @@ function AddAppModalConfigureAppFormComponentsConfigsGithub({
                 <Text color="error" fontSize="sm">
                     There was an error getting branches and tags for this app
                 </Text>
+            ) : branchesAndTags === null ? (
+                <Text fontSize="sm" color="warning">
+                    No repository was found for this app
+                </Text>
             ) : (
                 <Select
                     value={selectedGithubBranch}

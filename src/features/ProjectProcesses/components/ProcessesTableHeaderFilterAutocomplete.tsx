@@ -6,7 +6,7 @@ import { useCallback } from 'react';
 function ProcessesTableHeaderFilterAutocomplete({ column }: { table: Table<ITask>; column: Column<ITask, unknown> }) {
     const currentFilterValue = column.getFilterValue() as string | undefined;
     const uniqueValues: string[] = Array.from(column.getFacetedUniqueValues().keys()).filter(
-        (val) => val !== undefined && val !== null
+        (val) => val !== undefined && val !== null && val !== ''
     );
 
     const handleUpdatefilter = useCallback(

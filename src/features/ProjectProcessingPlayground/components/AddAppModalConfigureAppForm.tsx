@@ -1,31 +1,32 @@
-import useCreateTask from '@/hooks/useCreateNewTask';
-import useGetProjectById from '@/hooks/useGetProjectById';
+import { createAppRuleIdentifier } from '@/components/Flowchart/FlowchartPlayground.utils';
+import {
+    useAddOrUpdateStoreTask,
+    useCreateGraphFromState,
+    useFocusNode,
+} from '@/components/Flowchart/store/Flowchart.store.actions';
+import {
+    useGetInstancesTasksObj,
+    useGetPlayground,
+    useGetTaskData,
+} from '@/components/Flowchart/store/Flowchart.store.getters';
+import {
+    getCompatibleTaskDataForAppInput,
+    getStoreTaskById,
+    getTaskOutput,
+} from '@/components/Flowchart/store/Flowchart.store.utils';
+import { projectQueries } from '@/hooks/projectQueries';
+import useCreateTask from '@/hooks/useCreateTask';
 import { IApp, IDataType } from '@/models/App.model';
 import { ITask, ITaskInput, ITaskOutput } from '@/models/Instance.model';
 import { useToast } from '@chakra-ui/react';
+import { useQuery } from '@tanstack/react-query';
 import { Formik } from 'formik';
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { ITaskData } from '../ProjectProcessingPlayground.types';
 import { IAddAppModalConfigureInput, IAddAppModalConfigureOutput, IConfigureAppConfig } from './AddAppModal.types';
-import AddAppModalConfigureAppFormComponents from './AddAppModalConfigureAppFormComponents';
-import {
-    useFocusNode,
-    useAddOrUpdateStoreTask,
-    useCreateGraphFromState,
-} from '@/components/Flowchart/store/Flowchart.store.actions';
-import {
-    useGetPlayground,
-    useGetInstancesTasksObj,
-    useGetTaskData,
-} from '@/components/Flowchart/store/Flowchart.store.getters';
-import {
-    getCompatibleTaskDataForAppInput,
-    getTaskOutput,
-    getStoreTaskById,
-} from '@/components/Flowchart/store/Flowchart.store.utils';
-import { createAppRuleIdentifier } from '@/components/Flowchart/FlowchartPlayground.utils';
 import { appConfigsAsList } from './AddAppModal.utils';
+import AddAppModalConfigureAppFormComponents from './AddAppModalConfigureAppFormComponents';
 
 const validationFunction = ({
     inputsConfig,
@@ -97,7 +98,7 @@ function AddAppModalConfigureAppForm({
     const addOrUpdateStoreTask = useAddOrUpdateStoreTask();
     const createGraphFromState = useCreateGraphFromState();
     const toast = useToast();
-    const { data: project } = useGetProjectById(projectId);
+    const { data: project } = useQuery(projectQueries.detail(projectId));
     const isInitialized = useRef(false);
     const instancesTasks = useGetInstancesTasksObj(); // as this is in the playground, we only expect to use the first one
     const [initialInputsConfig, setInitialInputsConfig] = useState<IAddAppModalConfigureInput[]>([]);
@@ -416,9 +417,9 @@ function AddAppModalConfigureAppForm({
                     status: 'success',
                     isClosable: true,
                 });
-                addOrUpdateStoreTask(res.data.task);
+                addOrUpdateStoreTask(res.task);
                 createGraphFromState();
-                const appId = createAppRuleIdentifier(res.data.task.config?._app as string, res.data.task.config);
+                const appId = createAppRuleIdentifier(res.task.config?._app as string, res.task.config);
                 focusNode(appId);
                 onClose();
             },

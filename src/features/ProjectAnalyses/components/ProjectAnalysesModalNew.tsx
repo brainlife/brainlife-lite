@@ -1,3 +1,4 @@
+import { projectQueries } from '@/hooks/projectQueries';
 import {
     Button,
     Heading,
@@ -11,14 +12,14 @@ import {
     Text,
     useToast,
 } from '@chakra-ui/react';
-import { useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import ProjectAnalysesModalNewNotebookListItem from '@features/ProjectAnalyses/components/ProjectAnalysesModalNewNotebookListItem';
 import useCreateTaskById from '@hooks/useCreateAnalysisTaskById';
-import useGetProjectById from '@hooks/useGetProjectById';
+import useGetOrCreateAnalysisInstance from '@hooks/useGetAnalysisInstance';
 import useGetPublicationsContainingNotebooks from '@hooks/useGetPublicationsContainingNotebooks';
 import { IGAArchive, IPublication, IPublicationRelease } from '@models/Publication.model';
-import ProjectAnalysesModalNewNotebookListItem from '@features/ProjectAnalyses/components/ProjectAnalysesModalNewNotebookListItem';
-import useGetAnalysisInstance from '@hooks/useGetAnalysisInstance';
+import { useQuery } from '@tanstack/react-query';
+import { useMemo, useState } from 'react';
+import { useParams } from 'react-router-dom';
 
 export enum ProjectAnalysesModalNewNotebookListItemTemplateApp {
     PYTHON_APP = 'brainlife/ga-python',
@@ -49,8 +50,8 @@ function ProjectAnalysesModalNew({ isOpen, onClose }: { isOpen: boolean; onClose
     const { mutate, isPending } = useCreateTaskById();
     const toast = useToast();
     const { projectId } = useParams<{ projectId: string }>();
-    const { data: project } = useGetProjectById(projectId);
-    const { data: instance } = useGetAnalysisInstance(project?.group_id);
+    const { data: project } = useQuery(projectQueries.detail(projectId));
+    const { data: instance } = useGetOrCreateAnalysisInstance(project?.group_id);
     const { data } = useGetPublicationsContainingNotebooks();
     const [selectedNotebook, setSelectedNotebook] = useState<IGAArchive>();
 

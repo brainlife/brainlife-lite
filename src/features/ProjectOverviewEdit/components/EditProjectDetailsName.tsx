@@ -1,14 +1,15 @@
 import FormInput from '@/components/FormInput';
-import useGetProjectById from '@hooks/useGetProjectById';
+import { projectQueries } from '@/hooks/projectQueries';
 import useUpdateProjectById from '@hooks/useUpdateProjectById';
 import { Box, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import { useSnackbar } from 'notistack';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 
 function EditProjectDetailsName() {
     const { projectId } = useParams<{ projectId: string }>();
-    const { data } = useGetProjectById(projectId);
+    const { data } = useQuery(projectQueries.detail(projectId));
     const { mutate, isPending } = useUpdateProjectById();
     const [projectName, setProjectName] = useState('');
     const { enqueueSnackbar } = useSnackbar();
@@ -25,10 +26,7 @@ function EditProjectDetailsName() {
     const handleSave = () => {
         if (!projectId) return;
         mutate(
-            {
-                _id: projectId,
-                name: projectName || '',
-            },
+            { _id: projectId, name: projectName || '' },
             {
                 onSuccess: () => {
                     enqueueSnackbar({

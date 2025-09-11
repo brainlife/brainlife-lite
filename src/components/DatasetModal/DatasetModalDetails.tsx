@@ -1,6 +1,7 @@
+import { taskQueries } from '@/hooks/taskQueries';
 import useGetResourceById from '@/hooks/useGetResourceById';
-import useGetTaskById from '@/hooks/useGetTaskById';
 import useGetUserById from '@/hooks/useGetUserById';
+import useProjectPrivileges from '@/hooks/useProjectPrivileges';
 import { IDataset } from '@/models/Dataset.model';
 import { getDatasetAppTaskId } from '@/utils/Dataset.helpers';
 import { isValidatorService } from '@/utils/Task.helpers';
@@ -18,9 +19,11 @@ import {
     TableRow,
     Typography,
 } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import { ChevronDown } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';
 import { useMemo } from 'react';
+import { useParams } from 'react-router-dom';
 import BaseConfigTable, { IConfigRow } from '../BaseConfigTable/BaseConfigTable';
 import FormInput from '../FormInput';
 import { EDatasetStatus } from '../TaskDataArchiveStatusChakra';
@@ -56,9 +59,11 @@ function DatasetModalDetails({
         return getDatasetAppTaskId(dataset);
     }, [dataset]);
 
+    const { projectId } = useParams<{ projectId: string }>();
     const { data: user, isLoading: getUserIsLoading } = useGetUserById(dataset?.user_id);
-    const { data: task, isLoading: getTaskIsLoading } = useGetTaskById(producedByTaskId);
+    const { data: task, isLoading: getTaskIsLoading } = useQuery(taskQueries.detail(producedByTaskId));
     const { data: resource, isLoading: getResourceIsLoading } = useGetResourceById(dataset?.prov?.task?.resource_id);
+    const { canEdit } = useProjectPrivileges(projectId);
 
     const createDate = new Date(dataset?.create_date || '');
 
@@ -104,49 +109,71 @@ function DatasetModalDetails({
                     borderTop: '4px solid',
                     borderColor: 'primary.light',
                     boxShadow: '0 4px 20px rgba(50, 110, 70, 0.2)',
-                    padding: '1rem',
-                    marginBottom: '1rem',
+                    padding: '2rem',
+                    marginTop: '1rem',
+                    marginBottom: '2rem',
                 }}
                 elevation={1}
             >
-                <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%', marginBottom: '0.5rem' }}>
-                    <InputLabel sx={{ marginBottom: '4px', fontSize: '12px' }}>Annotations</InputLabel>
-                    <DatasetModalDetailsAnnotations annotations={annotations} onChange={onChangeAnnotations} />
-                </Box>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-                    <Box sx={{ display: 'flex', flexDirection: 'column', width: '49%' }}>
-                        <InputLabel sx={{ marginBottom: '4px', fontSize: '12px' }}>Subject</InputLabel>
-                        <FormInput
-                            outlinedInputProps={{ endAdornment: null }}
-                            value={subject ?? ''}
-                            isError={subject === ''}
-                            errorMessage="Subject is required"
-                            placeholder="subject"
-                            onChange={(event) => onChangeSubject(event.target.value)}
-                        />
+                {canEdit && (
+                    <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%', marginBottom: '0.5rem' }}>
+                        <InputLabel sx={{ marginBottom: '4px', fontSize: '12px' }}>Annotations</InputLabel>
+                        <DatasetModalDetailsAnnotations annotations={annotations} onChange={onChangeAnnotations} />
                     </Box>
-                    <Box sx={{ display: 'flex', flexDirection: 'column', width: '49%' }}>
-                        <InputLabel sx={{ marginBottom: '4px', fontSize: '12px' }}>Session</InputLabel>
-                        <FormInput
-                            outlinedInputProps={{ endAdornment: null }}
-                            value={session ?? ''}
-                            placeholder="session"
-                            onChange={(event) => onChangeSession(event.target.value)}
-                        />
+                )}
+                {canEdit ? (
+                    <>
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                            <Box sx={{ display: 'flex', flexDirection: 'column', width: '49%' }}>
+                                <InputLabel sx={{ marginBottom: '4px', fontSize: '12px' }}>Subject</InputLabel>
+                                <FormInput
+                                    outlinedInputProps={{ endAdornment: null, sx: { fontSize: '12px' } }}
+                                    value={subject ?? ''}
+                                    isError={subject === ''}
+                                    errorMessage="Subject is required"
+                                    placeholder="subject"
+                                    onChange={(event) => onChangeSubject(event.target.value)}
+                                />
+                            </Box>
+                            <Box sx={{ display: 'flex', flexDirection: 'column', width: '49%' }}>
+                                <InputLabel sx={{ marginBottom: '4px', fontSize: '12px' }}>Session</InputLabel>
+                                <FormInput
+                                    outlinedInputProps={{ endAdornment: null, sx: { fontSize: '12px' } }}
+                                    value={session ?? ''}
+                                    placeholder="session"
+                                    onChange={(event) => onChangeSession(event.target.value)}
+                                />
+                            </Box>
+                        </Box>
+                        <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%', marginBottom: '0.5rem' }}>
+                            <InputLabel sx={{ marginBottom: '4px', fontSize: '12px' }}>Description</InputLabel>
+                            <FormInput
+                                value={description}
+                                outlinedInputProps={{
+                                    multiline: true,
+                                    minRows: 2,
+                                    maxRows: 2,
+                                    endAdornment: null,
+                                    sx: { fontSize: '12px' },
+                                }}
+                                placeholder="description"
+                                onChange={(event) => onChangeDescription(event.target.value)}
+                            />
+                        </Box>
+                    </>
+                ) : (
+                    <Box sx={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: 2 }}>
+                        <Typography variant="body2">Subject</Typography>
+                        <Typography variant="body2">{subject}</Typography>
+                        <Typography variant="body2">Session</Typography>
+                        <Typography variant="body2">{session}</Typography>
+                        <Typography variant="body2">Description</Typography>
+                        <Typography variant="body2">{description}</Typography>
                     </Box>
-                </Box>
-                <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%', marginBottom: '0.5rem' }}>
-                    <InputLabel sx={{ marginBottom: '4px', fontSize: '12px' }}>Description</InputLabel>
-                    <FormInput
-                        value={description}
-                        outlinedInputProps={{ multiline: true, minRows: 2, maxRows: 2, endAdornment: null }}
-                        placeholder="description"
-                        onChange={(event) => onChangeDescription(event.target.value)}
-                    />
-                </Box>
+                )}
             </Paper>
             {hasValidationTask && dataset && (
-                <Box sx={{ marginBottom: '1rem' }}>
+                <Box sx={{ marginBottom: '2rem' }}>
                     <DatasetModalDetailsValidation dataset={dataset} unmountOnExit={false} variant="elevation" />
                 </Box>
             )}

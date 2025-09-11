@@ -6,22 +6,29 @@ import {
     useSetPlayground,
     useSetProjectDatasets,
 } from '@/components/Flowchart/store/Flowchart.store.setters';
+import { datasetQueries } from '@/hooks/datasetQueries';
+import { instanceTasksCompositeQueries } from '@/hooks/instanceTasksCompositeQueries';
+import { projectQueries } from '@/hooks/projectQueries';
 import useGetAllDatatypes from '@/hooks/useGetAllDatatypes';
-import useGetDatasetsForProject from '@/hooks/useGetDatasetForProject';
-import useGetProjectById from '@/hooks/useGetProjectById';
+import { IProjectPipeline } from '@/models/Pipeline.model';
 import { AddIcon } from '@chakra-ui/icons';
 import { Box, Button, Skeleton, Text } from '@chakra-ui/react';
+import { useQuery } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { ReactFlowProvider } from 'reactflow';
+import EditPlaygroundName from '../ProjectPlayground/components/EditPlaygroundName';
 import AddAppModal from './components/AddAppModal';
 import AddDataModal from './components/AddDataModal';
-import useGetInstanceAndTasksFromInstanceId from './hooks/useGetInstanceAndTasksByInstanceId';
 import useTasksPolling from './hooks/useTasksPolling';
 
 function ProjectProcessingPlayground() {
     const { playgroundId, projectId } = useParams<{ playgroundId: string; projectId: string }>();
-    const { data: project, isLoading: getProjectIsLoading, isError: getProjectIsError } = useGetProjectById(projectId);
+    const {
+        data: project,
+        isLoading: getProjectIsLoading,
+        isError: getProjectIsError,
+    } = useQuery(projectQueries.detail(projectId));
     const [addDataModalIsOpen, setAddDataModalIsOpen] = useState(false);
     const [addAppModalIsOpen, setAddAppModalIsOpen] = useState(false);
     // const [exportToPipelineModalIsOpen, setExportToPipelineModalIsOpen] = useState(false);
@@ -32,7 +39,11 @@ function ProjectProcessingPlayground() {
             (playground) => playground._id === playgroundId
         );
     }, [project?.pipelines?.playgroundConfig?.playgrounds, playgroundId]);
-    const { data: taskInstanceObj, isLoading, isError } = useGetInstanceAndTasksFromInstanceId(playground?.instanceId);
+    const {
+        data: taskInstanceObj,
+        isLoading,
+        isError,
+    } = useQuery(instanceTasksCompositeQueries.instance.id(playground?.instanceId));
     const { data: datatypes, isLoading: getAllDatatypesIsLoading } = useGetAllDatatypes();
 
     const setTaskInstanceObjs = useSetInstancesTasksObj();
@@ -43,11 +54,11 @@ function ProjectProcessingPlayground() {
         data: datasets,
         isLoading: getDatasetsIsLoading,
         isError: getDatasetsIsError,
-    } = useGetDatasetsForProject(projectId, undefined);
+    } = useQuery(datasetQueries.project.id(projectId, undefined));
     useEffect(() => {
-        if (!taskInstanceObj || !datatypes) return;
+        if (!taskInstanceObj || !taskInstanceObj.instance || !taskInstanceObj.tasks || !datatypes) return;
         if (playground) setPlayground(playground);
-        setTaskInstanceObjs([{ ...taskInstanceObj }]);
+        setTaskInstanceObjs([{ instance: taskInstanceObj.instance, tasks: taskInstanceObj.tasks }]);
         setDatatypes(datatypes);
         createGraphFromState();
     }, [
@@ -91,7 +102,7 @@ function ProjectProcessingPlayground() {
     }
 
     if (getProjectIsLoading || isLoading || getDatasetsIsLoading || getAllDatatypesIsLoading) {
-        return <Skeleton height="calc(100vh - 40px)" />;
+        return <Skeleton height="calc(100vh - 178px)" />;
     }
 
     if (!playground || isError || getDatasetsIsError) {
@@ -104,25 +115,35 @@ function ProjectProcessingPlayground() {
 
     return (
         <ReactFlowProvider>
-            <Box height="calc(100vh - 40px)" mb={8} bgColor="gray.50">
+            <Box height="calc(100vh - 178px)" mb={8} bgColor="gray.50">
                 <Flowchart mode="playground">
-                    <Box ml="4" mt="4" position="absolute">
-                        <Text fontWeight="bold">Processing Playground</Text>
-                    </Box>
-                    <Box>
+                    <Box
+                        sx={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            position: 'absolute',
+                            right: 0,
+                            padding: '0.5rem',
+                            alignItems: 'flex-end',
+                        }}
+                    >
+                        <Box sx={{ width: '350px', marginBottom: '0.5rem' }}>
+                            <EditPlaygroundName
+                                playground={playground}
+                                pipeline={project?.pipelines as IProjectPipeline}
+                            />
+                        </Box>
                         <AddDataModal
                             instanceId={playground.instanceId || ''}
                             isOpen={addDataModalIsOpen}
                             onClose={() => setAddDataModalIsOpen(false)}
                         />
                         <Button
-                            position="absolute"
-                            right="2"
-                            top="0.5rem"
                             zIndex={5}
                             leftIcon={<AddIcon />}
                             size="sm"
                             w="80px"
+                            marginBottom="0.5rem"
                             colorScheme="primary"
                             onClick={() => setAddDataModalIsOpen(true)}
                         >
@@ -130,13 +151,11 @@ function ProjectProcessingPlayground() {
                         </Button>
                         <AddAppModal isOpen={addAppModalIsOpen} onClose={handleCloseModal} />
                         <Button
-                            position="absolute"
                             onClick={() => setAddAppModalIsOpen(true)}
                             leftIcon={<AddIcon />}
                             size="sm"
-                            top="3rem"
+                            // top="3rem"
                             zIndex={5}
-                            right="2"
                             w="80px"
                             colorScheme="primary"
                         >

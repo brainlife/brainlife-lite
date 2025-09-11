@@ -1,12 +1,12 @@
-import { useQuery } from '@tanstack/react-query';
-import { AxiosError, AxiosResponse } from 'axios';
-import { IBrainlifeLiteProfile, IProfile } from '@hooks/useGetUserById';
 import axiosInstance from '@/axios.config';
+import { IBrainlifeLiteProfile, IProfile } from '@hooks/useGetUserById';
+import { useQuery } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
 import md5 from 'md5';
 
 export const queryUsers: (
     queryParams: object
-) => Promise<AxiosResponse<{ count: number; profiles: IBrainlifeLiteProfile[] }>> = async (queryParams) => {
+) => Promise<{ count: number; profiles: IBrainlifeLiteProfile[] }> = async (queryParams) => {
     const response = await axiosInstance.get<{ count: number; profiles: IProfile[] }>(
         `${import.meta.env.VITE_AUTH_API_URL}/profile/list`,
         {
@@ -14,7 +14,7 @@ export const queryUsers: (
         }
     );
     const count = response.data.count;
-    if (count === 0) return response;
+    if (count === 0) return response.data;
 
     const profilesWithAvatar: IBrainlifeLiteProfile[] = [...response.data.profiles].map((profile) => {
         if (!profile.email) {
@@ -24,12 +24,12 @@ export const queryUsers: (
         }
     });
     response.data.profiles = profilesWithAvatar;
-    return response;
+    return response.data;
 };
 
 function useGetUsersById(userIds: string[], retrieveAll: boolean) {
     return useQuery<
-        AxiosResponse<{ count: number; profiles: IProfile[] }>,
+        { count: number; profiles: IProfile[] },
         AxiosError,
         { count: number; profiles: IBrainlifeLiteProfile[] },
         string[]
@@ -39,10 +39,6 @@ function useGetUsersById(userIds: string[], retrieveAll: boolean) {
             const query = retrieveAll ? { limit: 0 } : { find: JSON.stringify({ sub: { $in: userIds } }) };
 
             return queryUsers(query);
-        },
-        select: (data) => {
-            const profilesObject = data.data;
-            return profilesObject || { count: 0, profiles: [] };
         },
         enabled: userIds.length > 0 || retrieveAll,
     });

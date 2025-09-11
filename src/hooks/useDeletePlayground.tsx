@@ -1,9 +1,9 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { AxiosError, AxiosResponse } from 'axios';
-import { IProjectPipeline } from '@models/Pipeline.model';
 import axiosInstance from '@/axios.config';
-import useGetProjectById from './useGetProjectById';
 import { IProject } from '@/models/Project.model';
+import { IProjectPipeline } from '@models/Pipeline.model';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
+import { projectQueries } from './projectQueries';
 import useDeleteInstance from './useDeleteInstance';
 import { removeUnwantedFields } from './useUpdatePipelineGroupById';
 
@@ -13,9 +13,9 @@ export enum PIPELINE_ERRORS {
 
 function useDeletePlayground(projectId: string | undefined) {
     const queryClient = useQueryClient();
-    const { data, isLoading, isError } = useGetProjectById(projectId);
+    const { data, isLoading, isError } = useQuery(projectQueries.detail(projectId));
     const { mutateAsync } = useDeleteInstance();
-    return useMutation<AxiosResponse<{ status: string }>, AxiosError, string, undefined>({
+    return useMutation<{ status: string }, AxiosError, string, undefined>({
         mutationFn: async (playgroundId: string) => {
             if (!data?.pipelines?.playgroundConfig?.playgrounds || isLoading || isError) throw new Error('no pipeline');
             const thisPlayground = data.pipelines.playgroundConfig.playgrounds.find(
@@ -41,23 +41,32 @@ function useDeletePlayground(projectId: string | undefined) {
 
             removeUnwantedFields(updatedPipeline);
 
-            return axiosInstance.put(
+            const res = await axiosInstance.put(
                 `${import.meta.env.VITE_WAREHOUSE_API_URL}rule/order/${projectId}`,
                 updatedPipeline
             );
+            return res.data;
         },
-        onSuccess: (res) => {
-            // this is the data body that was sent to the server during the update request.
-            // if this is successful, then it's safe to update our data with that request
-            const updatedPipeline = JSON.parse(res.config.data as string) as IProjectPipeline;
+        onSuccess: (_, playgroundId) => {
+            // We need to reconstruct the updated pipeline from the current data
+            const queryKey = projectQueries.detail(projectId).queryKey;
+            const projectInCache = queryClient.getQueryData(queryKey);
+            if (!projectInCache?.pipelines?.playgroundConfig?.playgrounds) return;
 
-            const projectInCache = queryClient.getQueryData(['project', projectId]) as IProject;
-            if (!projectInCache) return;
+            const updatedPipeline: IProjectPipeline = {
+                ...projectInCache.pipelines,
+                playgroundConfig: {
+                    playgrounds: projectInCache.pipelines.playgroundConfig.playgrounds.filter(
+                        (playground) => playground._id !== playgroundId
+                    ),
+                },
+            };
+
             const updatedProject: IProject = {
                 ...projectInCache,
                 pipelines: updatedPipeline,
             };
-            queryClient.setQueryData(['project', projectId], updatedProject);
+            queryClient.setQueryData(queryKey, updatedProject);
         },
     });
 }

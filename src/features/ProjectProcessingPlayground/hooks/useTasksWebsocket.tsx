@@ -6,6 +6,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
 import { useAddOrUpdateStoreTask, useCreateGraphFromState } from '@/components/Flowchart/store/Flowchart.store.actions';
 import { useStoreTaskIdsMap } from '@/components/Flowchart/store/Flowchart.store.getters';
+import { datasetQueries } from '@/hooks/datasetQueries';
 
 function useTasksWebsocket(instanceId: string | undefined) {
     const addOrUpdateTaskById = useAddOrUpdateStoreTask();
@@ -35,7 +36,7 @@ function useTasksWebsocket(instanceId: string | undefined) {
                 // the archive task status is being updated, if it's finished then we should trigger a requery of datasets as new ones have been added
                 if (websocketTask.status === ETaskStatus.FINISHED) {
                     queryClient.refetchQueries({
-                        queryKey: ['dataset', projectId, undefined],
+                        queryKey: datasetQueries.project.id(projectId, undefined).queryKey,
                     });
                 }
             } else if (websocketTask.config?._tid) {

@@ -1,12 +1,14 @@
 import '@/App.css';
 import AppRoutes from '@/AppRoutes';
-import { ThemeProvider } from '@mui/material';
+import { Box, IconButton, ThemeProvider } from '@mui/material';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { SnackbarProvider } from 'notistack';
+import { closeSnackbar, SnackbarProvider } from 'notistack';
 import { BrowserRouter } from 'react-router-dom';
 import { updateAuth, updateAuthDev } from './Auth.ts';
 import Sidebar from './components/Sidebar/Sidebar.tsx';
 import themeMui from './themeMui.ts';
+import { useState } from 'react';
+import { XIcon } from 'lucide-react';
 
 const queryClient = new QueryClient({
     defaultOptions: {
@@ -22,7 +24,18 @@ if (import.meta.env.MODE === 'production') {
     updateAuthDev();
 }
 
+export const SIDEBAR_WIDTH = 240;
+export const SIDEBAR_WIDTH_SMALL = 60;
+
 function App() {
+    const LOCAL_STORAGE_KEY_PREFIX = 'sidebar-expanded-state';
+
+    const [expanded, setExpanded] = useState(() => {
+        const value = localStorage.getItem(LOCAL_STORAGE_KEY_PREFIX);
+        if (!value) return true;
+        return value === 'true';
+    });
+
     return (
         <QueryClientProvider client={queryClient}>
             <BrowserRouter>
@@ -30,15 +43,24 @@ function App() {
                     anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
                     autoHideDuration={3000}
                     maxSnack={5}
+                    action={(key) => (
+                        <IconButton sx={{ color: 'white' }} onClick={() => closeSnackbar(key)}>
+                            <XIcon />
+                        </IconButton>
+                    )}
                 >
-                    {/* <CssBaseline /> TODO: ADD THIS BACK LATER */}
-                    <div style={{ display: 'flex', maxWidth: '100vw', maxHeight: '100vh', overflow: 'hidden' }}>
+                    <div>
                         <ThemeProvider theme={themeMui}>
-                            <Sidebar />
+                            <Sidebar expanded={expanded} setExpanded={setExpanded} />
                         </ThemeProvider>
-                        <div style={{ flexGrow: 1, overflow: 'auto' }}>
+                        <Box
+                            sx={{
+                                marginLeft: expanded ? `${SIDEBAR_WIDTH}px` : `${SIDEBAR_WIDTH_SMALL}px`,
+                                transition: '300ms ease-in-out',
+                            }}
+                        >
                             <AppRoutes />
-                        </div>
+                        </Box>
                     </div>
                 </SnackbarProvider>
             </BrowserRouter>

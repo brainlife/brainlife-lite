@@ -1,31 +1,56 @@
-import { Input, InputProps } from '@chakra-ui/react';
-import { useEffect, useState } from 'react';
+import { TextField, TextFieldProps } from '@mui/material';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
-/**
- * NOTE: The onDebouncedChange callback handler must be wrapped in a useCallback in order to avoid infinite rerenders
- */
-function InputDebounced({
-    onDebouncedChange,
-    value,
-    ...inputProps
-}: InputProps & { onDebouncedChange: (val: string) => void }) {
-    const [debouncedValue, setDebouncedValue] = useState(value);
-    const [lastEmittedValue, setLastEmittedValue] = useState(value);
+interface InputDebouncedMuiProps extends Omit<TextFieldProps, 'onChange' | 'value'> {
+    value: string;
+    onDebouncedChange: (value: string) => void;
+    debounceMs?: number;
+}
 
+function InputDebounced({ value, onDebouncedChange, debounceMs = 500, ...textFieldProps }: InputDebouncedMuiProps) {
+    const [internalValue, setInternalValue] = useState(value);
+    const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+    const lastEmittedValueRef = useRef(value);
+
+    // Sync internal value when external value changes
     useEffect(() => {
-        const timeout = setTimeout(() => {
-            if (debouncedValue === lastEmittedValue) return;
+        setInternalValue(value);
+        lastEmittedValueRef.current = value;
+    }, [value]);
 
-            onDebouncedChange(debouncedValue?.toString() || '');
-            setLastEmittedValue(debouncedValue?.toString() || '');
-        }, 500);
-
+    // Clear timeout on unmount
+    useEffect(() => {
         return () => {
-            clearTimeout(timeout);
+            if (timeoutRef.current) {
+                clearTimeout(timeoutRef.current);
+            }
         };
-    }, [onDebouncedChange, debouncedValue, lastEmittedValue]);
+    }, []);
 
-    return <Input {...inputProps} value={debouncedValue} onChange={(e) => setDebouncedValue(e.target.value)} />;
+    const handleChange = useCallback(
+        (event: React.ChangeEvent<HTMLInputElement>) => {
+            const newValue = event.target.value;
+            setInternalValue(newValue);
+
+            // Clear existing timeout
+            if (timeoutRef.current) {
+                clearTimeout(timeoutRef.current);
+            }
+
+            // Set new timeout
+            timeoutRef.current = setTimeout(() => {
+                // Only emit if value has actually changed
+                if (newValue !== lastEmittedValueRef.current) {
+                    onDebouncedChange(newValue);
+                    lastEmittedValueRef.current = newValue;
+                }
+                timeoutRef.current = null;
+            }, debounceMs);
+        },
+        [onDebouncedChange, debounceMs]
+    );
+
+    return <TextField {...textFieldProps} value={internalValue} onChange={handleChange} />;
 }
 
 export default InputDebounced;

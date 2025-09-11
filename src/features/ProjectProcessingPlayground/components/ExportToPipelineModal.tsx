@@ -23,6 +23,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Node } from 'reactflow';
 import { buildRule } from './ExportToPipelineModal.helpers';
+import { appQueries } from '@/hooks/appQueries';
 
 function ExportToPipelineModal({
     isOpen,
@@ -56,7 +57,7 @@ function ExportToPipelineModal({
             const appsToMakeRulesFor: IApp[] = [];
             for (const flowchartNode of appNodes) {
                 const typedNode = flowchartNode as Node<INodeAppData>;
-                let app = queryClient.getQueryData(['app', typedNode.data.appId]) as IApp | undefined;
+                let app = queryClient.getQueryData(appQueries.detail(typedNode.data.appId).queryKey);
                 if (!app) {
                     const appRes = await getAppByIdHelper(typedNode.data.appId);
                     if (!appRes) throw new Error('there was an error!');

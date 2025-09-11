@@ -2,7 +2,6 @@ import { ITask } from '@/models/Instance.model';
 import { Skeleton, TableBody, TableCell, TableRow } from '@mui/material';
 import { Table as TanstackTable } from '@tanstack/react-table';
 import { TSelectionType } from '../ProjectProcesses';
-import ProcessesTableGroupedRow from './ProcessesTableGroupedRow';
 import ProcessesTableBodyRow from './ProcessesTableBodyRow';
 
 interface ProcessesTableBodyProps {

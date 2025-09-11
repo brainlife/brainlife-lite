@@ -29,6 +29,7 @@ import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import CollectionsPageCopyButtonNew from './CollectionsPageCopyButtonNew';
 import { useQueryClient } from '@tanstack/react-query';
+import { datasetQueries } from '@/hooks/datasetQueries';
 
 function CollectionsPageCopyButton() {
     const { datatypesMap, isLoading } = useGetDatatypesMap();
@@ -76,7 +77,9 @@ function CollectionsPageCopyButton() {
                         isClosable: true,
                         position: 'top-right',
                     });
-                    await queryClient.invalidateQueries({ queryKey: ['dataset', projectId, undefined] });
+                    await queryClient.invalidateQueries({
+                        queryKey: datasetQueries.project.id(projectId, undefined).queryKey,
+                    });
                     navigate(`/projects/${projectId}/workflow/data/objects`);
                 },
                 onError: () => {

@@ -30,7 +30,7 @@ function AutocompleteSelectUsersFromServer({
                     find: JSON.stringify({ $or: [{ fullname: { $regex: value, $options: 'i' } }] }),
                 });
 
-                setUsers(users.data);
+                setUsers(users);
             } catch (e) {
                 console.error(e);
             } finally {

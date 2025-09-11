@@ -1,11 +1,12 @@
-import useGetTaskFilesByTaskIdAndParam, { ITaskFile } from '@/hooks/useGetTaskFilesByTaskIdAndParam';
+import { ITaskFile, taskFileQueries } from '@/hooks/taskFileQueries';
+import { Box, IconButton, Skeleton, TableCell, TableRow, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import { Download, Folder, RefreshCcw } from 'lucide-react';
+import { enqueueSnackbar } from 'notistack';
 import prettyBytes from 'pretty-bytes';
 import { Fragment, useState } from 'react';
 import TaskFile, { getDownloadURLForFile } from './TaskFile';
-import { Box, IconButton, Skeleton, TableCell, TableRow, Typography } from '@mui/material';
 import { TaskFilesTableCell, TaskFilesTableRow } from './TaskFiles.styles';
-import { enqueueSnackbar } from 'notistack';
 
 function TaskDirectory({
     taskId,
@@ -26,7 +27,7 @@ function TaskDirectory({
         error,
         refetch,
         isRefetching,
-    } = useGetTaskFilesByTaskIdAndParam(loadDirectory ? taskId : undefined, path);
+    } = useQuery(taskFileQueries.list(loadDirectory ? taskId : undefined, path));
     const prettySize = prettyBytes(file.attrs.size || 0);
 
     const handleSelect = () => {

@@ -1,20 +1,25 @@
-import useGetDatasetsForProject from '@/hooks/useGetDatasetForProject';
+import { EDatasetStatus } from '@/components/TaskDataArchiveStatusChakra';
+import { datasetQueries } from '@/hooks/datasetQueries';
+import { ruleQueries } from '@/hooks/ruleQueries';
 import useGetDataTypeById from '@/hooks/useGetDataTypeById';
-import useGetRulesForProject from '@/hooks/useGetRulesForProject';
 import { EBrainlifeServiceName, ETaskStatus, ITask, ITaskOutput } from '@/models/Instance.model';
+import { isValidatorService } from '@/utils/Task.helpers';
+import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
-import { EDatasetStatus } from '@/components/TaskDataArchiveStatusChakra';
-import { isValidatorService } from '@/utils/Task.helpers';
 
 function useTasksForOutput(appTask: ITask, output: ITaskOutput, secondaryTasks: ITask[]) {
     const { projectId } = useParams<{ projectId: string }>();
-    const { data: rules, isLoading: getRulesIsLoading, isError: getRulesIsError } = useGetRulesForProject(projectId);
+    const {
+        data: rules,
+        isLoading: getRulesIsLoading,
+        isError: getRulesIsError,
+    } = useQuery(ruleQueries.projects.id(projectId));
     const {
         data: projectDatasets,
         isLoading: getProjectDatasetsIsLoading,
         isError: getProjectDatasetsIsError,
-    } = useGetDatasetsForProject(projectId, appTask.config?._rule?.subject ?? undefined);
+    } = useQuery(datasetQueries.project.id(projectId, appTask.config?._rule?.subject ?? undefined));
     const {
         data: datatype,
         isLoading: getDatatypeIsLoading,

@@ -1,0 +1,109 @@
+import axiosInstance from '@/axios.config';
+import { IProject } from '@/models/Project.model';
+import { queryOptions } from '@tanstack/react-query';
+
+export const getProjectByIdHelper = async (projectId: string | undefined) => {
+    if (!projectId) return null;
+    const res = await axiosInstance.get<{ count: number; projects: IProject[] }>(
+        `${import.meta.env.VITE_WAREHOUSE_API_URL}project`,
+        {
+            params: {
+                find: JSON.stringify({ _id: projectId }),
+                limit: 1,
+                populate: 'stats.apps.app',
+            },
+        }
+    );
+    return res.data.projects?.[0] ?? null;
+};
+
+export const projectQueries = {
+    all: () => ['projects'],
+    list: {
+        root: () => [...projectQueries.all(), 'lists'],
+        public: (userSub: string | undefined) => {
+            const sub = userSub ?? '';
+
+            return queryOptions({
+                queryKey: [...projectQueries.list.root(), 'public', sub],
+                queryFn: async () => {
+                    const res = await axiosInstance.get<{ count: number; projects: IProject[] }>(
+                        `${import.meta.env.VITE_WAREHOUSE_API_URL}project`,
+                        {
+                            params: {
+                                find: JSON.stringify({
+                                    admins: { $nin: [sub] },
+                                    members: { $nin: [sub] },
+                                    guests: { $nin: [sub] },
+                                    user_id: { $ne: sub },
+                                    removed: false,
+                                }),
+                                limit: 0,
+                            },
+                        }
+                    );
+                    return res.data.projects;
+                },
+            });
+        },
+        userProjects: (userSub: string | undefined) => {
+            const sub = userSub ?? '';
+
+            return queryOptions({
+                queryKey: [...projectQueries.list.root(), 'myprojects', sub],
+                queryFn: async () => {
+                    const res = await axiosInstance.get<{ count: number; projects: IProject[] }>(
+                        `${import.meta.env.VITE_WAREHOUSE_API_URL}project`,
+                        {
+                            params: {
+                                find: JSON.stringify({
+                                    $or: [{ admins: sub }, { members: sub }, { guests: sub }],
+                                    removed: false,
+                                }),
+                            },
+                        }
+                    );
+                    return res.data.projects ?? [];
+                },
+                select: (data) => {
+                    const ownedProjects = data
+                        .filter((x) => x.admins.includes(sub))
+                        .sort((a, b) => {
+                            const aDate = new Date(a.create_date);
+                            const bDate = new Date(b.create_date);
+                            return bDate.getTime() - aDate.getTime();
+                        });
+                    const memberProjects = data
+                        .filter((x) => x.members.includes(sub))
+                        .sort((a, b) => {
+                            const aDate = new Date(a.create_date);
+                            const bDate = new Date(b.create_date);
+                            return bDate.getTime() - aDate.getTime();
+                        });
+                    const guestProjects = data
+                        .filter((x) => x.guests.includes(sub))
+                        .sort((a, b) => {
+                            const aDate = new Date(a.create_date);
+                            const bDate = new Date(b.create_date);
+                            return bDate.getTime() - aDate.getTime();
+                        });
+
+                    return {
+                        owns: ownedProjects,
+                        memberOf: memberProjects,
+                        guestOf: guestProjects,
+                    };
+                },
+                enabled: !!sub,
+            });
+        },
+    },
+    details: () => [...projectQueries.all(), 'details'],
+    detail: (projectId: string | undefined) => {
+        return queryOptions({
+            queryKey: [...projectQueries.details(), projectId],
+            queryFn: () => getProjectByIdHelper(projectId),
+            enabled: !!projectId,
+        });
+    },
+};

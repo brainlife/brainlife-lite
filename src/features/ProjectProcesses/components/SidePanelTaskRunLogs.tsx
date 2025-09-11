@@ -1,6 +1,6 @@
-import LogFile from '@/components/TaskFiles/LogFiles';
+import LogFile from '@/components/TaskFiles/LogFile';
 import TaskFiles from '@/components/TaskFiles/TaskFiles';
-import useGetTaskFilesByTaskIdAndParam from '@/hooks/useGetTaskFilesByTaskIdAndParam';
+import { taskFileQueries } from '@/hooks/taskFileQueries';
 import { ITask } from '@/models/Instance.model';
 import {
     Accordion,
@@ -11,12 +11,13 @@ import {
     Switch,
     Typography,
 } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import { ChevronDown } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
 function SidePanelTaskRunLogs({ appTask }: { appTask: ITask }) {
     const [advanced, setAdvanced] = useState(false);
-    const { data } = useGetTaskFilesByTaskIdAndParam(appTask._id, '');
+    const { data } = useQuery(taskFileQueries.list(appTask._id, ''));
 
     const defaultLogFile = useMemo(() => {
         if (!data || data.length === 0) return null;

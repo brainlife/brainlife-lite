@@ -1,6 +1,8 @@
-import useGetDatasetById from '@/hooks/useGetDatasetById';
+import { datasetQueries } from '@/hooks/datasetQueries';
+import useProjectPrivileges from '@/hooks/useProjectPrivileges';
 import useUpdateDatasetById from '@/hooks/useUpdateDatasetById';
 import { Alert, AlertTitle, Box, Button, Dialog, IconButton, Skeleton, Tab, Tabs, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import { ChevronDown, Eye, TrashIcon, XIcon } from 'lucide-react';
 import { enqueueSnackbar } from 'notistack';
 import { PropsWithChildren, useCallback, useEffect, useState } from 'react';
@@ -10,8 +12,8 @@ import DownloadDatasetButton from '../DownloadDatasetButton';
 import JSONEditor from '../JSONEditor';
 import LoadingButton from '../LoadingButton';
 import VisualizeDatatypeButton from '../VisualizeDatatypeButton';
-import DatasetModalDetails from './DatasetModalDetails';
 import DatasetModalAlerts from './DatasetModalAlerts';
+import DatasetModalDetails from './DatasetModalDetails';
 import DatasetModalProvenance from './DatasetModalProvenance';
 
 interface IDatasetModal {
@@ -73,11 +75,13 @@ function BaseDatasetModalDialog({
 
 function DatasetModal({ open, onClose, datasetId }: IDatasetModal) {
     const { projectId } = useParams<{ projectId: string | undefined }>();
-    const { data, isLoading, isError } = useGetDatasetById(datasetId);
+    const { data, isLoading, isError } = useQuery(datasetQueries.detail(datasetId));
     const [selectedTab, setSelectedTab] = useState(0);
     const [isValidJSON, setIsValidJSON] = useState(true);
     const [isDirty, setIsDirty] = useState(false);
     const { mutate, isPending: updateDatsetIsPending } = useUpdateDatasetById();
+    const { isAdmin, isMember, isLoading: projectPrivilegesIsLoading } = useProjectPrivileges(projectId);
+    const userCanEdit = (isAdmin || isMember) && !projectPrivilegesIsLoading;
 
     const [datasetForm, setDatasetForm] = useState<{
         metaWithoutSubjectOrSession: string;
@@ -151,7 +155,7 @@ function DatasetModal({ open, onClose, datasetId }: IDatasetModal) {
         try {
             const meta = JSON.parse(datasetForm.metaWithoutSubjectOrSession);
             meta.subject = datasetForm.subject;
-            if (meta.session) datasetForm.session = meta.session;
+            if (datasetForm.session === '') delete meta.session;
 
             mutate(
                 {
@@ -230,7 +234,7 @@ function DatasetModal({ open, onClose, datasetId }: IDatasetModal) {
                     datatypeTags={data?.datatype_tags || []}
                     useShortName
                     displayMode="multi-line"
-                    annotations={data?.tags || []}
+                    annotations={datasetForm.annotations}
                     size="lg"
                 />
             }
@@ -248,7 +252,7 @@ function DatasetModal({ open, onClose, datasetId }: IDatasetModal) {
                 {/* <Box sx={{ whiteSpace: 'pre' }}>
                     <Box sx={{ maxHeight: '200px', overflow: 'auto' }}>{JSON.stringify(datasetForm, undefined, 4)}</Box>
                 </Box> */}
-                <DatasetModalAlerts dataset={data ?? undefined} />
+                {userCanEdit && <DatasetModalAlerts dataset={data ?? undefined} />}
 
                 <Box sx={{ display: 'flex', borderBottom: '1px solid lightgray' }}>
                     <Tabs value={selectedTab} sx={{ minHeight: '30px' }} onChange={(_, value) => setSelectedTab(value)}>
@@ -288,6 +292,7 @@ function DatasetModal({ open, onClose, datasetId }: IDatasetModal) {
                                 padding: '1px 6px',
                                 marginRight: '4px',
                             }}
+                            disabled={!userCanEdit}
                         >
                             <Eye size={14} style={{ marginRight: '4px' }} />
                             Visualize
@@ -297,11 +302,12 @@ function DatasetModal({ open, onClose, datasetId }: IDatasetModal) {
                             dataset={data ?? undefined}
                             sx={{ fontSize: '12px', padding: '1px 6px', marginRight: '4px' }}
                             disableElevation
+                            disabled={!userCanEdit}
                         >
                             Download
                             <ChevronDown size={14} style={{ marginLeft: '2px' }} />
                         </DownloadDatasetButton>
-                        <Button sx={{ fontSize: '12px', padding: '1px 6px' }} color="error">
+                        <Button disabled={!userCanEdit} sx={{ fontSize: '12px', padding: '1px 6px' }} color="error">
                             <TrashIcon size={14} style={{ marginRight: '4px' }} />
                             Delete
                         </Button>
@@ -336,6 +342,7 @@ function DatasetModal({ open, onClose, datasetId }: IDatasetModal) {
                             <JSONEditor
                                 value={datasetForm.metaWithoutSubjectOrSession}
                                 onValidate={handleJSONValidate}
+                                disabled={!userCanEdit}
                                 onChange={handleChangeMeta}
                             />
                         </Box>
@@ -353,26 +360,32 @@ function DatasetModal({ open, onClose, datasetId }: IDatasetModal) {
                         marginTop: '1rem',
                     }}
                 >
-                    <Button
-                        sx={{ width: '49%' }}
-                        variant="outlined"
-                        size="small"
-                        disabled={!isDirty}
-                        onClick={handleCancel}
-                    >
-                        Cancel
+                    <Button sx={{ width: '100px' }} variant="text" color="error" disableElevation onClick={onClose}>
+                        Close
                     </Button>
-                    <LoadingButton
-                        sx={{ width: '49%' }}
-                        variant="contained"
-                        size="small"
-                        disableElevation
-                        disabled={!isDirty || !isValidJSON || datasetForm.subject === ''}
-                        isLoading={updateDatsetIsPending}
-                        onClick={handleSave}
-                    >
-                        Save
-                    </LoadingButton>
+                    <Box sx={{ width: '50%', display: 'flex', justifyContent: 'space-between' }}>
+                        <Button
+                            sx={{ width: '49%' }}
+                            variant="outlined"
+                            size="small"
+                            disabled={!isDirty || !userCanEdit}
+                            onClick={handleCancel}
+                        >
+                            Undo
+                        </Button>
+                        <LoadingButton
+                            sx={{ width: '49%' }}
+                            variant="contained"
+                            size="small"
+                            loadingColor="secondary"
+                            disableElevation
+                            disabled={!isDirty || !isValidJSON || datasetForm.subject === '' || !userCanEdit}
+                            isLoading={updateDatsetIsPending}
+                            onClick={handleSave}
+                        >
+                            Save
+                        </LoadingButton>
+                    </Box>
                 </Box>
             </Box>
         </BaseDatasetModalDialog>

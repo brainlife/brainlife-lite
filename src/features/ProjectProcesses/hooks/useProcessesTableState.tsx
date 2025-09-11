@@ -1,7 +1,11 @@
-import useGetInstancesAndAppTasksFromGroupId from '@/features/ProjectProcesses/hooks/useGetInstancesAndAppTasksFromGroupId';
+import { getLogStatusGroupsForRuleLog } from '@/components/Flowchart/utils/utils';
 import { EDefaultBrainlifeServices } from '@/features/ProjectProcessingPlayground/ProjectProcessingPlayground.types';
+import { instanceTasksCompositeQueries } from '@/hooks/instanceTasksCompositeQueries';
+import useGetResourcesByIds from '@/hooks/useGetResourcesByIds';
+import { IApp } from '@/models/App.model';
 import { ETaskStatus, ITask } from '@/models/Instance.model';
 import { isSecondaryTaskServiceName } from '@/utils/Task.helpers';
+import { useQuery } from '@tanstack/react-query';
 import {
     ColumnFiltersState,
     createColumnHelper,
@@ -23,7 +27,9 @@ import { useEffect, useMemo, useState } from 'react';
 import ProcessesTableCell from '../components/ProcessesTableCell';
 import ProcessesTableHeader from '../components/ProcessesTableHeader';
 import { ProcessesTableSelectCell, ProcessesTableSelectHeader } from '../components/ProcessesTableSelect';
-import useGetResourcesByIds from '@/hooks/useGetResourcesByIds';
+import useGetRuleLogsForProject from './useGetRuleLogsForProject';
+import { isPipeline } from '@/utils/instance.helpers';
+import { v4 as uuid } from 'uuid';
 
 const columnHelper = createColumnHelper<ITask>();
 export const LOCAL_STORAGE_KEY_PREFIX_PROCESSES = 'project-processes-table-state-';
@@ -47,13 +53,21 @@ const filterDateFunction = (
 };
 
 function useProcessesTableState(projectId: string | undefined, group_id: number | undefined) {
-    const { data: instancesTasks, isLoading: getAppTasksIsLoading } = useGetInstancesAndAppTasksFromGroupId(group_id);
-    const reducedTasks = (instancesTasks?.pipeline ?? []).map((instance) => instance.tasks).flat();
+    const { data: instancesTasks, isLoading: getAppTasksIsLoading } = useQuery(
+        instanceTasksCompositeQueries.group.id(group_id)
+    );
+    const { data: ruleLogs, rules, isLoading: isLoadingRuleLogs } = useGetRuleLogsForProject(projectId);
+
+    const pipelineInstanceTasks = useMemo(() => {
+        return instancesTasks?.filter((x) => isPipeline(x.instance)) ?? [];
+    }, [instancesTasks]);
+
+    const reducedTasks = pipelineInstanceTasks.map((instance) => instance.tasks).flat();
     const { data: resources, isLoading: getResourcesIsLoading } = useGetResourcesByIds(
         reducedTasks.map((task) => task.resource_id as string)
     );
 
-    const isLoading = getResourcesIsLoading || getAppTasksIsLoading;
+    const isLoading = getResourcesIsLoading || getAppTasksIsLoading || isLoadingRuleLogs;
 
     useEffect(() => {
         if (!projectId) return;
@@ -76,7 +90,7 @@ function useProcessesTableState(projectId: string | undefined, group_id: number 
 
     const data: ITask[] = useMemo(() => {
         if (isLoading) return [];
-        const data = (instancesTasks?.pipeline ?? [])
+        const data = pipelineInstanceTasks
             .reduce((acc, curr) => [...acc, ...curr.tasks], [] as ITask[])
             .filter(
                 (task) =>
@@ -85,8 +99,30 @@ function useProcessesTableState(projectId: string | undefined, group_id: number 
                     !isSecondaryTaskServiceName(task.service || '')
             );
 
+        ruleLogs.forEach((ruleLog, index) => {
+            if (!rules) return;
+            const rule = rules[index];
+
+            const groups = getLogStatusGroupsForRuleLog(ruleLog);
+            groups.ambiguousGroups.forEach((group) => {
+                const [subject, session] = group.groupId.split('/');
+                // add data rows for each ambiguous group. these are "fake" rows that are not real tasks
+                data.push({
+                    _id: uuid(),
+                    service: (rule.app as IApp)?.github,
+                    desc: 'Ambiguous: There are multiple datasets that match the criteria for this subject and session. Please select a dataset.',
+                    name: (rule.app as IApp)?.name,
+                    status: ETaskStatus.AMBIGUOUS,
+                    config: {
+                        _app: rule.app as IApp,
+                        _rule: { id: rule._id, subject: subject, session: session },
+                    },
+                });
+            });
+        });
+
         return data;
-    }, [instancesTasks, isLoading]);
+    }, [isLoading, pipelineInstanceTasks, ruleLogs, rules]);
 
     const columns = useMemo(() => {
         return [
@@ -122,11 +158,9 @@ function useProcessesTableState(projectId: string | undefined, group_id: number 
                         subject = task.config?._outputs?.[0]?.meta?.subject as string;
                         session = task.config?._outputs?.[0]?.meta?.session as string;
                     } else if (
-                        (instancesTasks?.pipeline ?? []).find(
-                            (instanceTasks) => instanceTasks.instance._id === task.instance_id
-                        )
+                        pipelineInstanceTasks.find((instanceTasks) => instanceTasks.instance._id === task.instance_id)
                     ) {
-                        const instanceForTask = instancesTasks?.pipeline.find(
+                        const instanceForTask = pipelineInstanceTasks.find(
                             (instanceTasks) => instanceTasks.instance._id === task.instance_id
                         );
                         subject = instanceForTask?.instance.config?.rule_subject;
@@ -211,15 +245,13 @@ function useProcessesTableState(projectId: string | undefined, group_id: number 
             //     }
             // ),
         ];
-    }, [instancesTasks, resources]);
+    }, [pipelineInstanceTasks, resources]);
 
     const [sorting, setSorting] = useState<SortingState>([]);
     const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
     const [grouping, setGrouping] = useState<GroupingState>([]);
     const [expanded, setExpanded] = useState<ExpandedState>({});
-
-    console.log({ rowSelection });
 
     const table = useReactTable({
         data,
@@ -236,7 +268,9 @@ function useProcessesTableState(projectId: string | undefined, group_id: number 
         getExpandedRowModel: getExpandedRowModel(),
         onGroupingChange: setGrouping,
         onExpandedChange: setExpanded,
-        enableRowSelection: true,
+        enableRowSelection: (row) => {
+            return row.original.status !== ETaskStatus.AMBIGUOUS;
+        },
         enableMultiRowSelection: true,
         enableSubRowSelection: false,
         groupedColumnMode: false,
@@ -249,6 +283,14 @@ function useProcessesTableState(projectId: string | undefined, group_id: number 
         },
         getRowId: (row, index) => row._id || index.toString(),
     });
+
+    // useEffect(() => {
+    //     localStorage.setItem(`${LOCAL_STORAGE_KEY_PREFIX_PROCESSES}${projectId}`, JSON.stringify({ sorting }));
+    // }, [sorting, projectId]);
+
+    // useEffect(() => {
+    //     localStorage.setItem(`${LOCAL_STORAGE_KEY_PREFIX_PROCESSES}${projectId}`, JSON.stringify({ columnFilters }));
+    // }, [columnFilters, projectId]);
 
     return {
         table,

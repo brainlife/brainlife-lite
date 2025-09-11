@@ -14,15 +14,15 @@ function useGetPublicationsByProjectId(projectId: string | undefined) {
         [string, string | undefined]
     >({
         queryKey: ['publications', projectId],
-        queryFn: () => {
-            return axiosInstance.get(`${import.meta.env.VITE_WAREHOUSE_API_URL}pub`, {
+        queryFn: async () => {
+            const res = await axiosInstance.get(`${import.meta.env.VITE_WAREHOUSE_API_URL}pub`, {
                 params: {
                     find: JSON.stringify({ project: projectId }),
                     populate: 'project',
                 },
             });
+            return res.data;
         },
-        select: (data) => data.data,
         enabled: !!projectId,
     });
 }

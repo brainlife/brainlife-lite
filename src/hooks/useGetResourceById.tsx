@@ -11,17 +11,17 @@ function useGetResourceById(resourceId: string | undefined) {
         string[]
     >({
         queryKey: ['resources'],
-        queryFn: () => {
-            return axiosInstance.get(`${import.meta.env.VITE_AMARETTI_API_URL}resource`, {
+        queryFn: async () => {
+            const res = await axiosInstance.get(`${import.meta.env.VITE_AMARETTI_API_URL}resource`, {
                 params: {
                     find: JSON.stringify({ _id: { $eq: resourceId } }),
                     limit: 1,
                     select: 'name config.desc citation',
                 },
             });
+            return res.data.resources[0] ?? null;
         },
         enabled: !!resourceId,
-        select: (data) => data.data.resources[0],
     });
 }
 

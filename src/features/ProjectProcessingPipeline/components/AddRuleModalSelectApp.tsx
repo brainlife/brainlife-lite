@@ -1,8 +1,9 @@
 import AppsTable from '@/features/Apps/components/AppsTable';
-import useGetAppByIdAsync from '@/hooks/useGetAppByIdAsync';
-import useGetApps from '@/hooks/useGetApps';
+import { appQueries } from '@/hooks/appQueries';
+import useGetAppByIdImperative from '@/hooks/useGetAppByIdImperative';
 import { IApp } from '@/models/App.model';
-import { Button, HTMLChakraProps, ModalBody, ModalFooter, Skeleton, Text, Box } from '@chakra-ui/react';
+import { Box, Button, HTMLChakraProps, ModalBody, ModalFooter, Skeleton, Text } from '@chakra-ui/react';
+import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
 const tableContainerProps: HTMLChakraProps<'div'> = {
@@ -12,8 +13,8 @@ const tableContainerProps: HTMLChakraProps<'div'> = {
 };
 
 function AddRuleModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void; onClose: () => void }) {
-    const { data: apps, isLoading: getAppsIsLoading, isError: getAppsIsError } = useGetApps();
-    const { mutateAsync, isPending } = useGetAppByIdAsync();
+    const { data: apps, isLoading: getAppsIsLoading, isError: getAppsIsError } = useQuery(appQueries.list());
+    const { mutateAsync, isPending } = useGetAppByIdImperative();
     const [selectedApp, setSelectedApp] = useState<IApp>();
 
     const handleSelectApp = async () => {

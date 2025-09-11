@@ -1,6 +1,7 @@
+import { datasetQueries } from '@/hooks/datasetQueries';
 import { AddIcon } from '@chakra-ui/icons';
 import { Box, Button, Skeleton, Text } from '@chakra-ui/react';
-import useGetDatasetsForProject from '@hooks/useGetDatasetForProject';
+import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
 import DataTable from './DataTable';
 
@@ -13,7 +14,7 @@ function DataObjects() {
         data: dataset,
         isLoading: getDatasetIsLoading,
         isRefetching,
-    } = useGetDatasetsForProject(projectId, undefined);
+    } = useQuery(datasetQueries.project.id(projectId, undefined));
 
     if (getDatasetIsLoading || isRefetching) {
         return <Skeleton h="calc(100vh - 18rem)" mt="8rem" />;

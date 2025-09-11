@@ -1,6 +1,6 @@
 import DatatypeChakra from '@/components/DatatypeChakra';
 import DeletableDatasetTag from '@/components/DeletableDatasetTag';
-import FilteredSubjectSessionByInputDisplayTable from '@/components/FilteredSubjectSessionByInputDisplayTable';
+import FilteredSubjectSessionByInputDisplayTable from '@/components/FilteredSubjectSessionByInputDisplayTableChakra';
 import { IApp, IDataType } from '@/models/App.model';
 import {
     Box,
@@ -284,25 +284,20 @@ function AddRuleModalConfigureRuleFormComponentsInput({
                         }}
                     >
                         {value.includeInput && projectId && (
-                            <>
-                                <Text color="muted" fontSize="sm">
-                                    Use the table below to visualize your filters.
-                                </Text>
-                                <FilteredSubjectSessionByInputDisplayTable
-                                    projectId={projectId}
-                                    input={{
-                                        datatypeId: (input?.datatype as IDataType)?._id || '',
-                                        datatypeTags: input.datatype_tags || [],
-                                        isMulti: input.multi || false,
-                                    }}
-                                    datatypeTagFilters={value.filterByExtraDatatypeTags}
-                                    globalSessionFilter={globalSessionFilter}
-                                    globalSubjectFilter={globalSubjectFilter}
-                                    tagFilters={value.filterByTags}
-                                    inputSession={value.inputSession || undefined}
-                                    inputSubject={value.inputSubject || undefined}
-                                />
-                            </>
+                            <FilteredSubjectSessionByInputDisplayTable
+                                projectId={projectId}
+                                input={{
+                                    datatypeId: (input?.datatype as IDataType)?._id || '',
+                                    datatypeTags: input.datatype_tags || [],
+                                    isMulti: input.multi || false,
+                                }}
+                                datatypeTagFilters={value.filterByExtraDatatypeTags}
+                                globalSessionFilter={globalSessionFilter}
+                                globalSubjectFilter={globalSubjectFilter}
+                                tagFilters={value.filterByTags}
+                                inputSession={value.inputSession || undefined}
+                                inputSubject={value.inputSubject || undefined}
+                            />
                         )}
                     </Box>
                 </Box>

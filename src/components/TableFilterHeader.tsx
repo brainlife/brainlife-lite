@@ -11,7 +11,7 @@ import DataTableFilterTags from '@/features/ProjectWorkflowData/components/DataT
 import { Box } from '@chakra-ui/react';
 import { Column, RowData } from '@tanstack/react-table';
 import { useCallback } from 'react';
-import InputDebounced from './InputDebounced';
+import InputDebouncedChakra from './InputDebouncedChakra';
 
 //allows us to define custom properties for our columns
 declare module '@tanstack/react-table' {
@@ -142,7 +142,7 @@ function TableFilterHeader({ column }: { column: Column<any, unknown> }) {
         case 'text':
             return (
                 <Box my="2" width="100%" h="32px">
-                    <InputDebounced
+                    <InputDebouncedChakra
                         type="text"
                         size="sm"
                         bgColor="currBgColor"

@@ -132,7 +132,7 @@ function FlowchartSideMenuRuleActions({
                         navigate(`/projects/${projectId}/processing/processes`);
                     }}
                 >
-                    Manage Processes
+                    View Processes
                 </Button>
                 <Button
                     mr="2"

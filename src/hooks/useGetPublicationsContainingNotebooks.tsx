@@ -17,8 +17,8 @@ function useGetPublicationsContainingNotebooks() {
         [string, string]
     >({
         queryKey: ['publications', 'notebooks'],
-        queryFn: () => {
-            return axiosInstance.get(`${import.meta.env.VITE_WAREHOUSE_API_URL}pub`, {
+        queryFn: async () => {
+            const res = await axiosInstance.get(`${import.meta.env.VITE_WAREHOUSE_API_URL}pub`, {
                 params: {
                     find: JSON.stringify({
                         releases: {
@@ -31,8 +31,8 @@ function useGetPublicationsContainingNotebooks() {
                     select: 'releases name authors',
                 },
             });
+            return res.data;
         },
-        select: (data) => data.data,
     });
 }
 

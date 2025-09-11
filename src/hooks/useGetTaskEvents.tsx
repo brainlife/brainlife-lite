@@ -1,7 +1,7 @@
 import axiosInstance from '@/axios.config';
 import { ETaskStatus } from '@/models/Instance.model';
 import { useQuery } from '@tanstack/react-query';
-import { AxiosError, AxiosResponse } from 'axios';
+import { AxiosError } from 'axios';
 
 export interface ITaskEvent {
     date: string;
@@ -17,22 +17,13 @@ export interface ITaskEvent {
 }
 
 function useGetTaskEvents(taskId: string | undefined) {
-    return useQuery<
-        AxiosResponse<{
-            taskevents: ITaskEvent[];
-        }>,
-        AxiosError,
-        ITaskEvent[],
-        [string, string | undefined]
-    >({
+    return useQuery<ITaskEvent[], AxiosError, ITaskEvent[], [string, string | undefined]>({
         queryKey: ['taskEvents', taskId],
-        queryFn: () => {
-            return axiosInstance.get(`${import.meta.env.VITE_AMARETTI_API_URL}taskevent/${taskId}`);
+        queryFn: async () => {
+            const res = await axiosInstance.get(`${import.meta.env.VITE_AMARETTI_API_URL}taskevent/${taskId}`);
+            return res.data?.taskevents || [];
         },
         enabled: !!taskId,
-        select: (data) => {
-            return data?.data?.taskevents || [];
-        },
     });
 }
 

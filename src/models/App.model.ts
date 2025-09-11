@@ -55,7 +55,7 @@ export interface IDataType {
 }
 
 export type IBrainlifeLiteApp = IApp & {
-    appType: string;
+    appType: string; // the label that indicates what cateogory the app belongs to
 };
 
 export interface IAppConfig {

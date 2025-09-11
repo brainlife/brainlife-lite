@@ -1,10 +1,10 @@
 import BreadcrumbsChakra from '@/components/BreadcrumbsChakra';
-import useGetProjectById from '@/hooks/useGetProjectById';
-import { Box, Card, CardBody, Heading, Icon, Text } from '@chakra-ui/react';
-import { Construction } from 'lucide-react';
+import { projectQueries } from '@/hooks/projectQueries';
+import { Box, Card, CardBody, Heading, Text } from '@chakra-ui/react';
+import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
-import ProjectOverviewAccordionItemResourcesAvailable from './components/ProjectOverviewAccordionItemResourcesAvailable';
 import ProjectOverviewAccordionItemResourceUsageChart from '../ProjectOverview/components/ProjectOverviewAccordionItemResourceUsageChart';
+import ProjectOverviewAccordionItemResourcesAvailable from './components/ProjectOverviewAccordionItemResourcesAvailable';
 import ProjectWorkflowOverviewJobSummary from './components/ProjectWorkflowOverviewJobSummary';
 import ResourceStatusSummary from './components/ResourceStatusSummary';
 import SummaryDatasets from './components/SummaryDatasets';
@@ -12,7 +12,7 @@ import SummarySubjects from './components/SummarySubjects';
 
 function ProjectWorkflow() {
     const { projectId } = useParams<{ projectId: string }>();
-    const { data } = useGetProjectById(projectId);
+    const { data } = useQuery(projectQueries.detail(projectId));
 
     return (
         <Box>

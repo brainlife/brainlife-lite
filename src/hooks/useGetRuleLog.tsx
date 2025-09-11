@@ -43,7 +43,7 @@ function useGetRuleLogByRuleId(ruleId?: string) {
         queryFn: async () => {
             try {
                 const res = await axiosInstance.get(`${import.meta.env.VITE_WAREHOUSE_API_URL}rule/log/${ruleId}`);
-                return res.data;
+                return res.data ?? null;
             } catch (e) {
                 return null;
             }

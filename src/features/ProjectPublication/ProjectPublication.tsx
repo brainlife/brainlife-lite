@@ -1,5 +1,9 @@
+import AvatarProfileProjectUserChakra from '@/components/AvatarProfile/AvatarProfileProjectUserChakra';
 import BreadcrumbsChakra from '@/components/BreadcrumbsChakra';
 import CopyButtonCitation from '@/components/CopyButton/CopyButtonCitation';
+import DisplayLicenseInfo from '@/components/DisplayLicenseInfo/DisplayLicenseInfo';
+import ExpandableTextChakra from '@/components/ExpandableTextChakra';
+import { projectQueries } from '@/hooks/projectQueries';
 import {
     Accordion,
     Badge,
@@ -13,14 +17,11 @@ import {
     Skeleton,
     Text,
 } from '@chakra-ui/react';
-import AvatarProfileProjectUserChakra from '@/components/AvatarProfile/AvatarProfileProjectUserChakra';
 import Citation from '@components/Citation';
-import ExpandableTextChakra from '@/components/ExpandableTextChakra';
 import Markdown from '@components/Markdown/Markdown';
-import DisplayLicenseInfo from '@/components/DisplayLicenseInfo/DisplayLicenseInfo';
 import ProjectPublicationRelease from '@features/ProjectPublication/components/ProjectPublicationRelease';
-import useGetProjectById from '@hooks/useGetProjectById';
 import useGetPublicationById from '@hooks/useGetPublicationById';
+import { useQuery } from '@tanstack/react-query';
 import { Edit } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -35,7 +36,11 @@ function ProjectPublication() {
         isLoading: getPublicationIsLoading,
         isError: getPublicationIsError,
     } = useGetPublicationById(publicationId);
-    const { data: project, isLoading: getProjectIsLoading, isError: getProjectIsError } = useGetProjectById(projectId);
+    const {
+        data: project,
+        isLoading: getProjectIsLoading,
+        isError: getProjectIsError,
+    } = useQuery(projectQueries.detail(projectId));
     const [currentIndex, setCurrentIndex] = useState(0);
 
     const ref = useRef<

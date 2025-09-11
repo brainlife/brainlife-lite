@@ -54,7 +54,7 @@ function DatasetProvenanceGraph({ dataset }: { dataset: IDataset | null | undefi
 
         if (!nodesInitialized) return;
         setTimeout(() => {
-            fitView({ duration: 500 });
+            fitView({ maxZoom: 1, duration: 500, padding: 0.3 });
         }, 0);
     }, [
         data,
@@ -72,7 +72,7 @@ function DatasetProvenanceGraph({ dataset }: { dataset: IDataset | null | undefi
 
     if (nodes.length === 0) {
         return (
-            <Typography color="warning" variant="body2">
+            <Typography color="warning" variant="body2" sx={{ margin: '1rem' }}>
                 No provenance for this dataset
             </Typography>
         );

@@ -1,14 +1,15 @@
-import useGetTaskById from '@/hooks/useGetTaskById';
+import { taskQueries } from '@/hooks/taskQueries';
 import { IDataset } from '@/models/Dataset.model';
 import { ETaskStatus } from '@/models/Instance.model';
 import { isValidatorService } from '@/utils/Task.helpers';
 import { Box, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { EDatasetStatus } from '../TaskDataArchiveStatusChakra';
 import TaskStatus from '../TaskStatus';
 
 function DatasetModalAlerts({ dataset }: { dataset: IDataset | undefined }) {
-    const { data: archiveTask } = useGetTaskById(dataset?.archive_task_id);
+    const { data: archiveTask } = useQuery(taskQueries.detail(dataset?.archive_task_id));
 
     const validatorTaskId = useMemo(() => {
         if (isValidatorService(dataset?.prov?.task?.service || '')) {
@@ -18,7 +19,7 @@ function DatasetModalAlerts({ dataset }: { dataset: IDataset | undefined }) {
         }
     }, [dataset?.prov?.task]);
 
-    const { data: validatorTask } = useGetTaskById(validatorTaskId);
+    const { data: validatorTask } = useQuery(taskQueries.detail(validatorTaskId));
 
     const taskStatus = useMemo(() => {
         // archive status does not show failed even if it results in the dataset failing to archive so we have to override the status manually here

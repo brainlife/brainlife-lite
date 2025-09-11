@@ -3,6 +3,7 @@ import { Box, Tooltip, Typography, TypographyOwnProps } from '@mui/material';
 import { BookCheck, ShieldCheck } from 'lucide-react';
 import { useMemo } from 'react';
 import { legacyBrainlifeStringToColor } from './DatatypeChakra';
+import DatatypeChip from './DatatypeChips';
 
 export interface IDisplayDatatype {
     name: string;
@@ -41,13 +42,13 @@ function Datatype({
                     },
                     datatypeTagStyles: {
                         fontSize: 11,
-                        height: 22,
+                        height: 20,
                         padding: 3,
                         margin: 2,
                     },
                     annotationTagStyles: {
                         fontSize: 11,
-                        height: 22,
+                        height: 20,
                         padding: 2,
                         margin: 2,
                     },
@@ -62,14 +63,14 @@ function Datatype({
                     },
                     datatypeTagStyles: {
                         fontSize: 14,
-                        height: 28,
-                        padding: 4,
+                        height: 22,
+                        padding: 2,
                         margin: 2,
                     },
                     annotationTagStyles: {
                         fontSize: 14,
-                        height: 28,
-                        padding: 3,
+                        height: 22,
+                        padding: 2,
                         margin: 2,
                     },
                 };
@@ -78,20 +79,20 @@ function Datatype({
                 return {
                     datatypeStyles: {
                         fontSize: 10,
-                        height: 18,
+                        height: 16,
                         padding: 2,
                         margin: 2,
                     },
                     datatypeTagStyles: {
                         fontSize: 9,
-                        height: 18,
+                        height: 16,
                         padding: 2,
                         margin: 2,
                     },
                     annotationTagStyles: {
                         fontSize: 9,
-                        height: 18,
-                        padding: 1,
+                        height: 16,
+                        padding: 2,
                         margin: 2,
                     },
                 };
@@ -150,65 +151,24 @@ function Datatype({
                 {useShortName ? shortName : name}
             </Typography>
             {datatypeTags.map((datatypeTag) => (
-                <Tooltip
+                <DatatypeChip
                     key={datatypeTag}
-                    title={displayMode === 'single-line-all' ? datatypeTag : undefined}
-                    placement="top"
-                >
-                    <Typography
-                        variant="body2"
-                        className={
-                            displayMode === 'single-line-all' || displayMode === 'multi-line' ? 'line-clamp-1' : ''
-                        }
-                        sx={{
-                            wordBreak: 'break-word',
-                            display: 'inline-table',
-                            backgroundColor: 'info.main',
-                            color: 'white',
-                            borderRadius: '4px',
-                            boxSizing: 'border-box',
-                            height: `${datatypeTagStyles.height}px`,
-                            padding: `${datatypeTagStyles.padding}px`,
-                            fontSize: `${datatypeTagStyles.fontSize}px`,
-                            margin: `${datatypeTagStyles.margin}px`,
-                            ...(datatypeTagTypographyProps?.sx || {}),
-                        }}
-                        {...datatypeTagTypographyProps}
-                    >
-                        {datatypeTag}
-                    </Typography>
-                </Tooltip>
+                    textContent={datatypeTag}
+                    displayMode={displayMode}
+                    datatypeTagTypographyProps={datatypeTagTypographyProps}
+                    variant="filled"
+                    datatypeTagStyles={datatypeTagStyles}
+                />
             ))}
             {annotations.map((annotation) => (
-                <Tooltip
+                <DatatypeChip
                     key={annotation}
-                    title={displayMode === 'single-line-all' ? annotation : undefined}
-                    placement="top"
-                >
-                    <Typography
-                        variant="body2"
-                        className={
-                            displayMode === 'single-line-all' || displayMode === 'multi-line' ? 'line-clamp-1' : ''
-                        }
-                        sx={{
-                            wordBreak: 'break-word',
-                            display: 'inline-table',
-                            color: 'info.main',
-                            borderRadius: '4px',
-                            border: '1px solid',
-                            borderColor: 'info.main',
-                            boxSizing: 'border-box',
-                            height: `${annotationTagStyles.height}px`,
-                            padding: `${annotationTagStyles.padding}px`,
-                            fontSize: `${annotationTagStyles.fontSize}px`,
-                            margin: `${annotationTagStyles.margin}px`,
-                            ...(datatypeTagTypographyProps?.sx || {}),
-                        }}
-                        {...datatypeTagTypographyProps}
-                    >
-                        {annotation}
-                    </Typography>
-                </Tooltip>
+                    textContent={annotation}
+                    displayMode={displayMode}
+                    datatypeTagTypographyProps={annotationTagStyles}
+                    variant="outlined"
+                    datatypeTagStyles={annotationTagStyles}
+                />
             ))}
         </Box>
     );

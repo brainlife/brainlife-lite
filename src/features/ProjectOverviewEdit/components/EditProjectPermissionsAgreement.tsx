@@ -1,7 +1,8 @@
 import EditMarkdown from '@/components/Markdown/EditMarkdown';
-import useGetProjectById from '@hooks/useGetProjectById';
+import { projectQueries } from '@/hooks/projectQueries';
 import useUpdateProjectById from '@hooks/useUpdateProjectById';
 import { Button, Card, CardContent } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import { TrashIcon } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { useEffect, useState } from 'react';
@@ -10,7 +11,7 @@ import { useParams } from 'react-router-dom';
 function EditProjectPermissionsAgreement({ agreement, _id }: { _id?: string | undefined; agreement?: string }) {
     const { enqueueSnackbar } = useSnackbar();
     const { projectId } = useParams<{ projectId: string }>();
-    const { data } = useGetProjectById(projectId);
+    const { data } = useQuery(projectQueries.detail(projectId));
     const { mutate, isPending } = useUpdateProjectById();
     const [agreementText, setAgreementText] = useState('');
 

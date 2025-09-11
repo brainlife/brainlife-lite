@@ -1,7 +1,8 @@
 import EditMarkdown from '@/components/Markdown/EditMarkdown';
-import useGetProjectById from '@hooks/useGetProjectById';
+import { projectQueries } from '@/hooks/projectQueries';
 import useUpdateProjectById from '@hooks/useUpdateProjectById';
 import { Box } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import { useSnackbar } from 'notistack';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
@@ -9,7 +10,7 @@ import { useParams } from 'react-router-dom';
 function EditProjectDetailsReadMe() {
     const { enqueueSnackbar } = useSnackbar();
     const { projectId } = useParams<{ projectId: string }>();
-    const { data } = useGetProjectById(projectId);
+    const { data } = useQuery(projectQueries.detail(projectId));
     const { mutate, isPending } = useUpdateProjectById();
     const [projectReadMe, setProjectReadMe] = useState('');
 

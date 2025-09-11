@@ -84,7 +84,7 @@ export const getInstancesAndTasksFromGroupIdHelper = async (groupId: number, fil
             }
         });
 
-        return Array.from(instancesTasks).map(([_instanceId, instanceTasks]) => instanceTasks);
+        return Array.from(instancesTasks).map(([, instanceTasks]) => instanceTasks);
     } catch (e) {
         console.error(e);
         return Promise.resolve([]);

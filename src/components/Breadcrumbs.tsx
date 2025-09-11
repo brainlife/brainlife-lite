@@ -28,6 +28,7 @@ function Breadcrumbs({ breadcrumbs, ...props }: { breadcrumbs: IBreadcrumbItem[]
                                 overflow: 'hidden',
                                 textWrap: 'nowrap',
                                 textOverflow: 'ellipsis',
+                                textTransform: 'capitalize',
                             }}
                         >
                             {breadcrumb.name}
@@ -41,6 +42,7 @@ function Breadcrumbs({ breadcrumbs, ...props }: { breadcrumbs: IBreadcrumbItem[]
                         component={Link}
                         underline={isLastItem ? 'none' : 'hover'}
                         to={breadcrumb.path}
+                        style={{ textTransform: 'capitalize' }}
                         // color={index === breadcrumbs.length - 1 ? 'secondary.dark' : 'primary.dark'}
                     >
                         {breadcrumb.name}

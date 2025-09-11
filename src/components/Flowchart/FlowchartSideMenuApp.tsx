@@ -1,7 +1,7 @@
 import ExpandableTextChakra from '@/components/ExpandableTextChakra';
 import { INodeAppData } from '@/components/Flowchart/Flowchart.types';
 import { useGetPrimaryTasksForAppIdentifier } from '@/components/Flowchart/store/Flowchart.store.getters';
-import useGetAppById from '@/hooks/useGetAppById';
+import { appQueries } from '@/hooks/appQueries';
 import { CloseIcon } from '@chakra-ui/icons';
 import {
     Accordion,
@@ -18,6 +18,7 @@ import {
     Skeleton,
     Text,
 } from '@chakra-ui/react';
+import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Node } from 'reactflow';
 import useTasksWebsocket from '../../features/ProjectProcessingPlayground/hooks/useTasksWebsocket';
@@ -28,7 +29,7 @@ import FlowchartSideMenuAppTask from './FlowchartSideMenuAppTask';
 import FlowchartSideMenuSelectTask from './FlowchartSideMenuSelectTask';
 
 function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<INodeAppData>; onClose: () => void }) {
-    const { data: app, isLoading, isError } = useGetAppById(selectedNode.data.appId);
+    const { data: app, isLoading, isError } = useQuery(appQueries.detail(selectedNode.data.appId));
     const tasks = useGetPrimaryTasksForAppIdentifier(selectedNode.data.appRuleIdentifier);
 
     const [selectedTaskIndex, setSelectedTaskIndex] = useState(0);

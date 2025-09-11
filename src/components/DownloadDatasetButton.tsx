@@ -1,7 +1,9 @@
+import { taskQueries } from '@/hooks/taskQueries';
 import useGetTaskById from '@/hooks/useGetTaskById';
 import { IDataset } from '@/models/Dataset.model';
 import { isValidatorService } from '@/utils/Task.helpers';
 import { Button, ButtonOwnProps, Divider, ListSubheader, Menu, MenuItem } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import { DownloadIcon } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import prettyBytes from 'pretty-bytes';
@@ -23,7 +25,7 @@ const DownloadDatasetButton = forwardRef(function DownloadOutputButton(
         }
     }, [dataset?.prov]);
 
-    const { data: appTask } = useGetTaskById(appTaskId);
+    const { data: appTask } = useQuery(taskQueries.detail(appTaskId));
 
     const datasetSize = useMemo(() => {
         if (!dataset?.size) return '';

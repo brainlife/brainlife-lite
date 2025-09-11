@@ -1,5 +1,19 @@
-import useGetDatasetsForProject from '@/hooks/useGetDatasetForProject';
-import { Card, Link, Skeleton, Table, TableContainer, Tbody, Td, Text, Th, Thead, Tr } from '@chakra-ui/react';
+import { datasetQueries } from '@/hooks/datasetQueries';
+import { getPastelColorForTaskStatus } from '@/hooks/useTaskStatusColor';
+import { ETaskStatus } from '@/models/Instance.model';
+import {
+    Box,
+    Card,
+    CircularProgress,
+    Table,
+    TableBody,
+    TableCell,
+    TableContainer,
+    TableHead,
+    TableRow,
+    Typography,
+} from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 
 export function stringMatchesRegex(str: string | undefined, regex: string | undefined) {
@@ -16,7 +30,7 @@ function FilteredSubjectSessionGlobalDisplayTable({
     subjectFilterRegex: string | undefined;
     sessionFilterRegex: string | undefined;
 }) {
-    const { data: datasets, isLoading, isError } = useGetDatasetsForProject(projectId, undefined);
+    const { data: datasets, isLoading, isError } = useQuery(datasetQueries.project.id(projectId, undefined));
     const [invalidRegex, setInvalidRegex] = useState(false);
 
     const subjects = useMemo(() => {
@@ -68,58 +82,71 @@ function FilteredSubjectSessionGlobalDisplayTable({
 
     if (isError) {
         return (
-            <Text color="error" fontSize="sm">
+            <Typography color="error" variant="body2">
                 There was an error
-            </Text>
+            </Typography>
         );
     }
 
     if (isLoading) {
-        return <Skeleton h="100%" flex="1 1 0" />;
+        return <CircularProgress />;
     }
 
     return (
-        <>
+        <Box>
             {invalidRegex ? (
-                <Text color="error" fontSize="sm">
+                <Typography color="error" variant="body2">
                     Invalid regex!
-                </Text>
-            ) : (
-                <Text color="muted" fontSize="sm">
-                    Use the table below to visualize your filters. For help with regex, visit{' '}
-                    <Link textDecoration="underline" href="https://regex101.com/" target="_blank">
-                        Regex101
-                    </Link>
-                    .
-                </Text>
-            )}
-            {subjects.length === 0 ? (
-                <Text color="warning" fontSize="sm">
+                </Typography>
+            ) : subjects.length === 0 ? (
+                <Typography color="warning.main" variant="body2">
                     No subjects
-                </Text>
+                </Typography>
             ) : (
-                <Card p="3" pr="0" variant="outline" h="100%" flex="1 1 0" overflowY="hidden" boxShadow="none">
-                    <TableContainer h="100%" overflowY="auto" pr="6">
-                        <Table size="sm">
-                            <Thead>
-                                <Tr>
-                                    <Th>Subject</Th>
-                                    <Th>Session</Th>
-                                </Tr>
-                            </Thead>
-                            <Tbody>
-                                {subjects.map(({ subjectSession, subjectString, sessionString, isIncluded }) => (
-                                    <Tr key={subjectSession} bgColor={isIncluded ? 'green.50' : 'red.50'}>
-                                        <Td>{subjectString}</Td>
-                                        <Td>{sessionString}</Td>
-                                    </Tr>
-                                ))}
-                            </Tbody>
+                <Card>
+                    <TableContainer sx={{ height: '100%', overflow: 'auto', maxHeight: '600px' }}>
+                        <Table size="small">
+                            <TableHead>
+                                <TableRow>
+                                    <TableCell>
+                                        <Typography variant="caption" fontSize="10px">
+                                            Subject
+                                        </Typography>
+                                    </TableCell>
+                                    <TableCell>
+                                        <Typography variant="caption" fontSize="10px">
+                                            Session
+                                        </Typography>
+                                    </TableCell>
+                                </TableRow>
+                            </TableHead>
+                            <TableBody>
+                                {subjects.map(({ subjectSession, subjectString, sessionString, isIncluded }) => {
+                                    const rowColor = isIncluded
+                                        ? getPastelColorForTaskStatus(ETaskStatus.FINISHED)
+                                        : '';
+
+                                    return (
+                                        <TableRow
+                                            key={subjectSession}
+                                            sx={{
+                                                backgroundColor: rowColor,
+                                                '&:hover': {
+                                                    opacity: 0.8,
+                                                },
+                                            }}
+                                        >
+                                            <TableCell>{subjectString}</TableCell>
+                                            <TableCell>{sessionString}</TableCell>
+                                        </TableRow>
+                                    );
+                                })}
+                            </TableBody>
                         </Table>
                     </TableContainer>
                 </Card>
             )}
-        </>
+        </Box>
     );
 }
 

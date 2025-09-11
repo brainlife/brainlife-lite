@@ -1,20 +1,19 @@
-import useGetProjectById from '@/hooks/useGetProjectById';
-import { IProjectPipeline } from '@/models/Pipeline.model';
+import ConfirmationDialog from '@/components/ConfirmationDialog';
+import { projectQueries } from '@/hooks/projectQueries';
+import useDeletePlayground, { PIPELINE_ERRORS } from '@/hooks/useDeletePlayground';
 import theme from '@/theme';
 import { ChakraProvider } from '@chakra-ui/react';
 import { Box, Button, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import { ChevronLeft, Trash } from 'lucide-react';
+import { enqueueSnackbar } from 'notistack';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import ProjectProcessingPlayground from '../ProjectProcessingPlayground/ProjectProcessingPlayground';
-import EditPlaygroundName from './components/EditPlaygroundName';
-import useDeletePlayground, { PIPELINE_ERRORS } from '@/hooks/useDeletePlayground';
-import ConfirmationDialog from '@/components/ConfirmationDialog';
-import { enqueueSnackbar } from 'notistack';
 
 function ProjectPlayground() {
     const { projectId, playgroundId } = useParams<{ projectId: string; playgroundId: string }>();
-    const { data } = useGetProjectById(projectId);
+    const { data } = useQuery(projectQueries.detail(projectId));
     const { mutate, isPending: deletePlaygroundIsPending } = useDeletePlayground(projectId);
     const navigate = useNavigate();
     const [confirmationDialogIsOpen, setConfirmationDialogIsOpen] = useState(false);
@@ -64,7 +63,7 @@ function ProjectPlayground() {
             <Box my={2}>
                 <Typography color="warning">Could not find playground</Typography>
                 <Typography>
-                    <Link to={'/projects/' + projectId + '/processing'}>Click here</Link> to go back to processing
+                    <Link to={'/projects/' + projectId + '/processing'}>Click here</Link> to go back to playgrounds
                 </Typography>
             </Box>
         );
@@ -72,15 +71,15 @@ function ProjectPlayground() {
 
     return (
         <Box>
-            <Box style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }} my={2}>
+            <Box style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }} my={1}>
                 <Button
-                    onClick={() => navigate('/projects/' + projectId + '/processing')}
+                    onClick={() => navigate('/projects/' + projectId + '/processing/playgrounds')}
                     variant="text"
                     color="primary"
                     size="small"
                 >
                     <ChevronLeft />
-                    Back to processing
+                    Back to playgrounds
                 </Button>
                 <ConfirmationDialog
                     isLoading={deletePlaygroundIsPending}
@@ -93,9 +92,6 @@ function ProjectPlayground() {
                     <Trash size={16} style={{ marginRight: 4 }} />
                     Delete playground
                 </Button>
-            </Box>
-            <Box>
-                <EditPlaygroundName playground={playground} pipeline={data?.pipelines as IProjectPipeline} />
             </Box>
             <ChakraProvider theme={theme}>
                 <ProjectProcessingPlayground />

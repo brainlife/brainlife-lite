@@ -1,6 +1,6 @@
 import axiosInstance from '@/axios.config';
 import { useQuery } from '@tanstack/react-query';
-import { AxiosError, AxiosResponse } from 'axios';
+import { AxiosError } from 'axios';
 
 export interface IProvNodeMeta {
     _important?: boolean;
@@ -95,17 +95,16 @@ export interface IProv {
 }
 
 function useGetDatasetProvenance(datasetId: string | undefined) {
-    return useQuery<AxiosResponse<IProv>, AxiosError, IProv, [string, string | undefined]>({
+    return useQuery<IProv, AxiosError, IProv, [string, string | undefined]>({
         queryKey: ['prov2', datasetId],
         queryFn: async () => {
             // this function returns undefined if there's no prov found, so we need to handle that
-            const res = await axiosInstance.get(`${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/prov2/${datasetId}`);
-            return res === undefined ? ({ data: [] } as any) : res;
+            const res = await axiosInstance.get<IProv>(
+                `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/prov2/${datasetId}`
+            );
+            return res.data ?? [];
         },
         enabled: !!datasetId,
-        select: (data) => {
-            return data.data;
-        },
     });
 }
 

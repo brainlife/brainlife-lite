@@ -1,10 +1,11 @@
 import { IAutocompleteBaseOption } from '@/components/AutocompleteChakra/AutocompleteChakra.types';
 import AutocompleteMulti from '@/components/AutocompleteChakra/AutocompleteMultiChakra';
 import { IDatatypeDisplayWithId } from '@/features/Apps/components/AppsTableHeaderFilterDatatypes';
-import useGetDatasetsForProject from '@/hooks/useGetDatasetForProject';
+import { datasetQueries } from '@/hooks/datasetQueries';
 import { IDataType } from '@/models/App.model';
 import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
 import { Box } from '@chakra-ui/react';
+import { useQuery } from '@tanstack/react-query';
 import { MultiValue } from 'chakra-react-select';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
@@ -17,7 +18,7 @@ function DataTableFilterDatatypes({
     onChange: (datatypes: IDatatypeDisplayWithId[]) => void;
 }) {
     const { projectId } = useParams<{ projectId: string }>();
-    const { data, isLoading: getDatasetIsLoading } = useGetDatasetsForProject(projectId, undefined);
+    const { data, isLoading: getDatasetIsLoading } = useQuery(datasetQueries.project.id(projectId, undefined));
 
     const allDatatypes = useMemo(() => {
         if (getDatasetIsLoading || !data) return [];

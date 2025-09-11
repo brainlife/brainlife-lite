@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 
-function useDatasetModal() {
+function useModalState() {
     const [isOpen, setIsOpen] = useState(false);
 
     const open = useCallback(() => {
@@ -18,4 +18,4 @@ function useDatasetModal() {
     };
 }
 
-export default useDatasetModal;
+export default useModalState;

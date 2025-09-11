@@ -1,14 +1,15 @@
+import CopyButtonCitation from '@/components/CopyButton/CopyButtonCitation';
+import { projectQueries } from '@/hooks/projectQueries';
+import { IApp } from '@/models/App.model';
+import Citation from '@components/Citation';
+import { Avatar, Box, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
-import Citation from '@components/Citation';
-import useGetProjectById from '@hooks/useGetProjectById';
-import CopyButtonCitation from '@/components/CopyButton/CopyButtonCitation';
-import { IApp } from '@/models/App.model';
-import { Avatar, Box, Typography } from '@mui/material';
 
 function ProjectOverviewAccordionItemCitationsApps() {
     const { projectId } = useParams<{ projectId: string }>();
-    const { data } = useGetProjectById(projectId);
+    const { data } = useQuery(projectQueries.detail(projectId));
 
     const appsUsedToGenerateData = useMemo(() => {
         return data?.stats?.apps || [];

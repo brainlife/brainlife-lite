@@ -1,10 +1,11 @@
-import { useMemo } from 'react';
 import { getAuth } from '@/Auth';
-import useGetProjectById from '@hooks/useGetProjectById';
+import { useQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
+import { projectQueries } from './projectQueries';
 
 function useProjectPrivileges(projectId: string | undefined) {
     const { payload, isInitialized } = getAuth();
-    const { data, isLoading } = useGetProjectById(projectId);
+    const { data, isLoading } = useQuery(projectQueries.detail(projectId));
 
     const isAdmin = useMemo(() => {
         if (!data?.admins) return false;
@@ -27,7 +28,16 @@ function useProjectPrivileges(projectId: string | undefined) {
         return data.members.includes(userId);
     }, [data, payload]);
 
-    return { isAdmin, isMember, isGuest, isLoading: isLoading || !isInitialized };
+    const loading = isLoading || !isInitialized;
+
+    return {
+        isAdmin,
+        isMember,
+        isGuest,
+        projectIsPublic: data?.access === 'public',
+        canEdit: (isAdmin || isMember) && !loading,
+        isLoading: isLoading,
+    };
 }
 
 export default useProjectPrivileges;

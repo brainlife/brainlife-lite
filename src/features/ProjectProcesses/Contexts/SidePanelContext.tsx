@@ -11,7 +11,7 @@ interface SidePanelValues {
 
 interface SidePanelActions {
     expanded: boolean;
-    open: () => void;
+    open: (percentage?: number) => void;
     close: () => void;
 }
 
@@ -24,8 +24,6 @@ export const SidePanelActionsContext = createContext<SidePanelActions | undefine
     open: () => {},
     close: () => {},
 });
-
-export const SidePanelActionscontext = createContext;
 
 export const SidePanelProvider = ({ children }: { children: ReactNode }) => {
     const [width, setWidth] = useState(0);
@@ -40,13 +38,16 @@ export const SidePanelProvider = ({ children }: { children: ReactNode }) => {
         }
     }, []);
 
-    const open = useCallback(() => {
-        if (expanded === true) return;
+    const open = useCallback((percentage?: number) => {
         setExpanded(() => {
-            setWidth(MIN_SIZE);
+            const width = MAX_SIZE * (percentage ?? 0.5);
+            if (width < MIN_SIZE) setWidth(MIN_SIZE);
+            else if (width > MAX_SIZE) setWidth(MAX_SIZE);
+            else setWidth(width);
+
             return true;
         });
-    }, [expanded]);
+    }, []);
 
     const close = useCallback(() => {
         if (expanded === false) return;

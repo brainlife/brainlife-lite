@@ -23,7 +23,7 @@ function useGetAppGithubBranchesAndTagsByRepoName(repoName: string | undefined) 
             const response = await axiosInstance.get<{ branches: IBranch[]; tags: any[] }>(
                 `${import.meta.env.VITE_WAREHOUSE_API_URL}app/info/${repoName}`
             );
-            return response.data;
+            return response.data ?? null;
         },
     });
 }

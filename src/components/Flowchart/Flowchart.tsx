@@ -35,7 +35,11 @@ function Flowchart({ mode, children = <></> }: PropsWithChildren<{ mode: 'playgr
 
     useEffect(() => {
         setTimeout(() => {
-            fitView();
+            fitView({
+                maxZoom: 1,
+                duration: 500,
+                padding: 0.3,
+            });
         }, 100);
     }, [fitView]);
 

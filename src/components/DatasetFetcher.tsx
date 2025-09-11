@@ -1,12 +1,13 @@
-import useGetDatasetById from '@/hooks/useGetDatasetById';
+import { datasetQueries } from '@/hooks/datasetQueries';
 import { CircularProgress, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import Datatype, { IDisplayDatatype } from './Datatype';
 
 function DatasetFetcher({
     datasetId,
     ...datatypeDisplayProps
 }: { datasetId: string | undefined } & Partial<IDisplayDatatype>) {
-    const { data, isLoading, isError } = useGetDatasetById(datasetId);
+    const { data, isLoading, isError } = useQuery(datasetQueries.detail(datasetId));
 
     if (isLoading) {
         return <CircularProgress size={18} />;

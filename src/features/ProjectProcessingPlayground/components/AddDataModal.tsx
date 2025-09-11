@@ -1,10 +1,14 @@
-import useGetDatasetsForProject from '@/hooks/useGetDatasetForProject';
-import useGetProjectById from '@/hooks/useGetProjectById';
+import { useGetInstancesTasksObj, useGetTaskData } from '@/components/Flowchart/store/Flowchart.store.getters';
+import TableSkeleton from '@/components/TableSkeleton';
+import DataTable from '@/features/ProjectWorkflowData/components/DataTable';
+import { datasetQueries } from '@/hooks/datasetQueries';
 import { IDataset } from '@/models/Dataset.model';
 import {
     Box,
     Button,
+    Link as ChakraLink,
     Heading,
+    HTMLChakraProps,
     Modal,
     ModalBody,
     ModalCloseButton,
@@ -13,16 +17,12 @@ import {
     ModalHeader,
     ModalOverlay,
     Text,
-    Link as ChakraLink,
     useToast,
-    HTMLChakraProps,
 } from '@chakra-ui/react';
+import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import useStageData from '../hooks/useStageData';
-import TableSkeleton from '@/components/TableSkeleton';
-import DataTable from '@/features/ProjectWorkflowData/components/DataTable';
-import { useGetInstancesTasksObj, useGetTaskData } from '@/components/Flowchart/store/Flowchart.store.getters';
 
 const tableContainerProps: HTMLChakraProps<'div'> = {
     width: '100%',
@@ -32,12 +32,11 @@ const tableContainerProps: HTMLChakraProps<'div'> = {
 
 function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isOpen: boolean; onClose: () => void }) {
     const { projectId } = useParams<{ projectId: string }>();
-    const { data: project, isLoading: getProjectIsLoading } = useGetProjectById(projectId);
     const {
         data: dataset,
         isLoading: getDatasetIsLoading,
         isRefetching,
-    } = useGetDatasetsForProject(project?._id, undefined);
+    } = useQuery(datasetQueries.project.id(projectId, undefined));
     const toast = useToast();
     const { mutate, isPending } = useStageData();
     const [selectedRows, setSelectedRows] = useState<IDataset[]>([]);
@@ -47,7 +46,7 @@ function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isO
     // todo remove
     const instanceTask = instancesTasks[0];
 
-    const isLoading = getProjectIsLoading || getDatasetIsLoading || isRefetching;
+    const isLoading = getDatasetIsLoading || isRefetching;
 
     const { validDatasets, invalidDatasets } = useMemo(() => {
         const validDatasets: IDataset[] = [];

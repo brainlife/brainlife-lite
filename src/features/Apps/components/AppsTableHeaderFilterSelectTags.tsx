@@ -1,12 +1,13 @@
 import { IAutocompleteBaseOption } from '@/components/AutocompleteChakra/AutocompleteChakra.types';
 import AutocompleteMulti from '@/components/AutocompleteChakra/AutocompleteMultiChakra';
-import useGetApps from '@/hooks/useGetApps';
+import { appQueries } from '@/hooks/appQueries';
 import { Box } from '@chakra-ui/react';
+import { useQuery } from '@tanstack/react-query';
 import { MultiValue } from 'chakra-react-select';
 import { useMemo } from 'react';
 
 function AppsTableHeaderFilterSelectTags({ value, onChange }: { value: string[]; onChange: (vals: string[]) => void }) {
-    const { data } = useGetApps();
+    const { data } = useQuery(appQueries.list());
 
     const allTags = useMemo(() => {
         if (!data) return [];

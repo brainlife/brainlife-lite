@@ -1,12 +1,13 @@
-import { useParams } from 'react-router-dom';
+import { projectQueries } from '@/hooks/projectQueries';
 import CopyButton from '@components/CopyButton/CopyButton';
-import useGetProjectById from '@hooks/useGetProjectById';
 import useGetResourcesByIds from '@hooks/useGetResourcesByIds';
 import { Avatar, Box, Skeleton, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
+import { useParams } from 'react-router-dom';
 
 function ProjectOverviewAccordionItemCitationsResources() {
     const { projectId } = useParams<{ projectId: string }>();
-    const { data: project } = useGetProjectById(projectId);
+    const { data: project } = useQuery(projectQueries.detail(projectId));
     const resourceIds = (project?.stats?.resources || []).map((resource) => resource.resource_id || '');
     const { data: resourceData, isLoading, isError } = useGetResourcesByIds(resourceIds);
 

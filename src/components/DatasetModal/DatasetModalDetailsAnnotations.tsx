@@ -56,6 +56,11 @@ function DatasetModalDetailsAnnotations({
 
                 return filtered;
             }}
+            renderOption={(props, option) => (
+                <li {...props} style={{ fontSize: '12px' }}>
+                    {option.title}
+                </li>
+            )}
             renderValue={(values, getItemProps) => (
                 <Box sx={{ display: 'flex' }}>
                     {values.map(({ title }, index) => (
@@ -70,10 +75,10 @@ function DatasetModalDetailsAnnotations({
                                 borderRadius: '4px',
                                 border: '1px solid',
                                 borderColor: 'info.main',
-                                height: `18px`,
+                                height: `14px`,
                                 padding: `3px`,
                                 lineHeight: 'normal',
-                                fontSize: `12px`,
+                                fontSize: `10px`,
                                 margin: `2px`,
                             }}
                         >
@@ -88,7 +93,15 @@ function DatasetModalDetailsAnnotations({
                     ))}
                 </Box>
             )}
-            renderInput={(params) => <TextField {...params} size="small" sx={{ padding: 0 }} />}
+            renderInput={(params) => (
+                <TextField
+                    {...params}
+                    slotProps={{ input: { ...params.InputProps, sx: { fontSize: '12px' } } }}
+                    placeholder="Add annotations"
+                    size="small"
+                    sx={{ padding: 0 }}
+                />
+            )}
         />
     );
 }

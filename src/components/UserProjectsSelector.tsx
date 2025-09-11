@@ -1,6 +1,8 @@
-import useGetUserProjects from '@/hooks/useGetUserProjects';
+import { getAuth } from '@/Auth';
+import { projectQueries } from '@/hooks/projectQueries';
 import { IProject } from '@/models/Project.model';
 import { Box, Button, Input, Spinner } from '@chakra-ui/react';
+import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
 function UserProjectsSelector({
@@ -13,9 +15,10 @@ function UserProjectsSelector({
     selectedProject: IProject | undefined;
 }) {
     const [searchedValue, setSearchedValue] = useState('');
-    const { data, isLoading } = useGetUserProjects();
+    const { payload } = getAuth();
+    const { data, isLoading } = useQuery(projectQueries.list.userProjects(payload.sub?.toString()));
 
-    const totalProjects = [...(data?.owns?.projects || []), ...(data?.memberOf?.projects || [])];
+    const totalProjects = [...(data?.owns || []), ...(data?.memberOf || [])];
     const filteredProjects = totalProjects.filter(
         (project) =>
             project._id !== omitProjectFromOptions && project.name.toLowerCase().includes(searchedValue.toLowerCase())

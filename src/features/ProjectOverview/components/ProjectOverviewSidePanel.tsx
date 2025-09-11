@@ -1,6 +1,7 @@
 import AvatarProfileProjectUser from '@/components/AvatarProfile/AvatarProfileProjectUser';
-import useGetProjectById from '@hooks/useGetProjectById';
+import { projectQueries } from '@/hooks/projectQueries';
 import { Box, Skeleton, Tab, Tabs, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import { SyntheticEvent } from 'react';
 import { useParams } from 'react-router-dom';
 
@@ -21,7 +22,7 @@ function ProjectOverviewSidePanel({
     onScrollTo: (tab: EProjectTab) => void;
 }) {
     const { projectId } = useParams<{ projectId: string }>();
-    const { data, isLoading, isError } = useGetProjectById(projectId);
+    const { data, isLoading, isError } = useQuery(projectQueries.detail(projectId));
 
     const handleSelectTab = (_event: SyntheticEvent, value: number) => {
         switch (value) {

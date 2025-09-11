@@ -1,40 +1,31 @@
-import { useQuery } from '@tanstack/react-query';
-import { AxiosError } from 'axios';
-import axiosInstance from '@/axios.config';
-import { IInstance } from '@models/Instance.model';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
+import { instanceQueries } from './instanceQueries';
+import useCreateInstance from './useCreateInstance';
 
-function useGetAnalysisInstance(groupId: number | undefined) {
-    return useQuery<IInstance, AxiosError, IInstance, [string, number | undefined, string, string]>({
-        queryKey: ['group', groupId, 'instance', 'ga-launchers'],
-        queryFn: async () => {
-            const instanceArgs = {
-                group_id: groupId,
-                name: 'ga-launchers',
-            };
+function useGetOrCreateAnalysisInstance(groupId: number | undefined) {
+    const queryClient = useQueryClient();
 
-            const instanceRes = await axiosInstance.get<{ instances: IInstance[] }>(
-                `${import.meta.env.VITE_AMARETTI_API_URL}instance`,
-                {
-                    params: {
-                        find: JSON.stringify(instanceArgs),
-                    },
-                }
+    const { data: instance, isLoading: getInstanceIsLoading } = useQuery(
+        instanceQueries.detail({ find: { group_id: groupId, name: 'ga-launchers' } })
+    );
+    const { mutateAsync: createInstance, data: createdInstance, isPending } = useCreateInstance();
+
+    useEffect(() => {
+        if (getInstanceIsLoading) return;
+
+        if (instance) {
+            queryClient.setQueryData(
+                instanceQueries.detail({ find: { group_id: groupId, name: 'ga-launchers' } }).queryKey,
+                instance
             );
+            return;
+        }
 
-            let instance: IInstance;
-            if (instanceRes.data.instances.length >= 1) {
-                instance = instanceRes.data.instances[0];
-            } else {
-                const createdInstance = await axiosInstance.post<IInstance>(
-                    `${import.meta.env.VITE_AMARETTI_API_URL}instance`,
-                    instanceArgs
-                );
-                instance = createdInstance.data;
-            }
-            return instance;
-        },
-        enabled: !!groupId,
-    });
+        createInstance({ groupId: groupId, name: 'ga-launchers' });
+    }, [instance, getInstanceIsLoading, createInstance, groupId, queryClient]);
+
+    return { data: instance || createdInstance, isLoading: getInstanceIsLoading || isPending };
 }
 
-export default useGetAnalysisInstance;
+export default useGetOrCreateAnalysisInstance;

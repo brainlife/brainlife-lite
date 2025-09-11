@@ -1,5 +1,6 @@
-import useGetTaskFilesByTaskIdAndParam, { ITaskFile } from '@/hooks/useGetTaskFilesByTaskIdAndParam';
+import { ITaskFile, taskFileQueries } from '@/hooks/taskFileQueries';
 import { Icon, IconButton, Skeleton, Text, Th, Tr } from '@chakra-ui/react';
+import { useQuery } from '@tanstack/react-query';
 import { Download, Folder, RefreshCcw } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';
 import { Fragment, useState } from 'react';
@@ -23,7 +24,7 @@ function TaskDirectoryChakra({
         isError,
         refetch,
         isRefetching,
-    } = useGetTaskFilesByTaskIdAndParam(loadDirectory ? taskId : undefined, path);
+    } = useQuery(taskFileQueries.list(loadDirectory ? taskId : undefined, path));
     const prettySize = prettyBytes(file.attrs.size || 0);
 
     const handleSelect = () => {
