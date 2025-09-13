@@ -1,8 +1,8 @@
 import { Badge, Box, Card, CardBody, CardFooter, CardHeader, Heading, Text } from '@chakra-ui/react';
 import prettyBytes from 'pretty-bytes';
 import { useMemo, useRef } from 'react';
-import AvatarProfileProjectUser from '@components/AvatarProfile/AvatarProfileProjectUser';
-import Datatype from '@components/Datatype';
+import AvatarProfileProjectUserChakra from '@/components/AvatarProfile/AvatarProfileProjectUserChakra';
+import DatatypeChakra from '@/components/DatatypeChakra';
 import { IGAArchive, IPublication, IPublicationRelease } from '@models/Publication.model';
 
 function ProjectAnalysesModalNewNotebookListItem({
@@ -70,7 +70,7 @@ function ProjectAnalysesModalNewNotebookListItem({
                                     <Text fontSize="xs" width="70px" color="muted">
                                         {prettyBytes(size || 0)}
                                     </Text>
-                                    <Datatype
+                                    <DatatypeChakra
                                         key={_id}
                                         name={datatype?.name || ''}
                                         datatypeTags={datatype_tags || []}
@@ -89,7 +89,7 @@ function ProjectAnalysesModalNewNotebookListItem({
                         </Heading>
                         <Box>
                             {authors.map((authorId) => (
-                                <AvatarProfileProjectUser key={authorId} userId={authorId} containerRef={ref} />
+                                <AvatarProfileProjectUserChakra key={authorId} userId={authorId} containerRef={ref} />
                             ))}
                         </Box>
                     </Box>

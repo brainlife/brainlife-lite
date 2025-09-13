@@ -17,7 +17,7 @@ import {
 import { File } from 'lucide-react';
 import { useState } from 'react';
 import DisplayTaskFiles from '../TaskFiles/DisplayTaskFiles';
-import TaskStatus from '../TaskStatus';
+import TaskStatusChakra from '../TaskStatusChakra';
 import FlowchartSideMenuAppInputs from './FlowchartSideMenuAppInputs';
 import FlowchartSideMenuAppOutputs from './FlowchartSideMenuAppOutputs';
 
@@ -30,7 +30,7 @@ function FlowchartSideMenuAppTask(task: ITask) {
     return (
         <>
             <Box mb="2">
-                <TaskStatus
+                <TaskStatusChakra
                     size="md"
                     showDetails={true}
                     boxProps={{ padding: '0.5rem' }}

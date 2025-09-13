@@ -1,9 +1,10 @@
+import { projectQueries } from '@/hooks/projectQueries';
 import { SkeletonText, Text } from '@chakra-ui/react';
-import { useEffect, useRef, useState } from 'react';
-import useGetProjectById from '@hooks/useGetProjectById';
-import { useParams } from 'react-router-dom';
-import Plot from 'react-plotly.js';
 import '@features/ProjectOverview/components/ProjectOverviewAccordionItemResourceUsageChart.styles.css';
+import { useQuery } from '@tanstack/react-query';
+import { useEffect, useRef, useState } from 'react';
+import Plot from 'react-plotly.js';
+import { useParams } from 'react-router-dom';
 
 function ProjectOverviewAccordionItemResourceUsageChart() {
     const [chartState, setChartState] = useState<{
@@ -11,7 +12,7 @@ function ProjectOverviewAccordionItemResourceUsageChart() {
         layout: Partial<Plotly.Layout>;
     }>();
     const { projectId } = useParams<{ projectId: string }>();
-    const { data, isLoading, isError } = useGetProjectById(projectId);
+    const { data, isLoading, isError } = useQuery(projectQueries.detail(projectId));
     const plotlyRef = useRef(null);
 
     useEffect(() => {

@@ -1,7 +1,6 @@
 import AppRoutesStyles from '@/AppRoutes.styles';
 import { getAuth } from '@/Auth';
-import Breadcrumbs from '@/components/Breadcrumbs';
-import Sidebar from '@/components/Sidebar/Sidebar';
+import BreadcrumbsChakra from '@/components/BreadcrumbsChakra';
 import { Box, Heading, Tab, TabList, Tabs } from '@chakra-ui/react';
 import { useMemo } from 'react';
 import { Link, Outlet, matchPath, useLocation } from 'react-router-dom';
@@ -19,9 +18,8 @@ function ProjectsPage() {
     if (!isAuthenticated) {
         return (
             <Box display="flex">
-                <Sidebar />
                 <Box margin={AppRoutesStyles.margin} w="100%">
-                    <Breadcrumbs mt="4" breadcrumbItems={[{ name: 'Projects' }]} />
+                    <BreadcrumbsChakra mt="4" breadcrumbItems={[{ name: 'Projects' }]} />
                     <PublicProjects />
                 </Box>
             </Box>
@@ -29,10 +27,9 @@ function ProjectsPage() {
     }
 
     return (
-        <Box display="flex">
-            <Sidebar />
+        <Box display="flex" w="100%">
             <Box margin={AppRoutesStyles.margin} w="100%">
-                <Breadcrumbs mt="4" breadcrumbItems={[{ name: 'Projects' }]} />
+                <BreadcrumbsChakra mt="4" breadcrumbItems={[{ name: 'Projects' }]} />
                 <Tabs mt="4" index={currentIndex} colorScheme="primary" mb="6" variant="enclosed" size="lg">
                     <TabList>
                         <Tab as={Link} to="/projects/myprojects">

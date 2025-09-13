@@ -55,12 +55,12 @@ export interface IDataType {
 }
 
 export type IBrainlifeLiteApp = IApp & {
-    appType: string;
+    appType: string; // the label that indicates what cateogory the app belongs to
 };
 
 export interface IAppConfig {
     id?: string;
-    type?: string;
+    type?: 'input' | 'enum' | 'boolean' | 'string' | 'number';
     placeholder?: string;
     advanced?: boolean;
     desc?: string;
@@ -134,7 +134,7 @@ export interface IApp {
     tags?: string[];
     removed?: boolean;
     avatar?: string;
-    config?: { [key: string]: any } & IAppConfig;
+    config?: { [key: string]: IAppConfig };
     github_branch?: string;
     github?: string;
     desc_override?: string;

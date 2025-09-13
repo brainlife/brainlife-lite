@@ -1,4 +1,4 @@
-import { EDatasetStatus } from '@/components/TaskDataArchiveStatus';
+import { EDatasetStatus } from '@/components/TaskDataArchiveStatusChakra';
 import { IDataType } from './App.model';
 import { ITask } from './Instance.model';
 import { IProject } from './Project.model';
@@ -10,7 +10,7 @@ export interface IDataset {
     datatype_tags?: string[];
     desc?: string;
     download_count?: number;
-    meta?: { subject?: string; run?: string; session?: string };
+    meta?: { [key: string]: unknown } & { subject?: string; run?: string; session?: string };
     project?: string | IProject;
     prov?: {
         instance_id?: string;
@@ -22,11 +22,18 @@ export interface IDataset {
     publications?: string[];
     removed?: boolean;
     size?: number;
-    status?: EDatasetStatus.STORED | EDatasetStatus.FAILED;
+    status?: EDatasetStatus.ARCHIVED | EDatasetStatus.FAILED | EDatasetStatus.STORING;
     storage?: string;
     storage_config?: { [key: string]: string } & {
         files?: { local: string; url: string }[];
         project?: { _id: string; name: string };
+        path?: string; // for datalad and xnat
+        storage?: string; // options include: 'xnat', 'jetstream', 'osiris', 'dcwan/hcp', 'nki', 'openneuro', 'copy', and 'datalad'
+        contname?: string; // jetstream storage
+        filename?: string; // jetstream storage
+        hostname?: string; // xnat storage
+        token?: string; // xnat storage
+        secretEnc?: string; // xnat storage
     };
     tags?: string[];
     update_date?: string;

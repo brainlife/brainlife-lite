@@ -7,9 +7,9 @@ import {
     IProjectPipelinePlaygroundGroup,
     IProjectPipelinePlaygroundItem,
 } from '@/models/Pipeline.model';
-import { IProject } from '@/models/Project.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { AxiosError, AxiosResponse } from 'axios';
+import { AxiosError } from 'axios';
+import { projectQueries } from './projectQueries';
 import useUpdateInstanceById from './useUpdateInstanceById';
 
 // the client hydrates the rule and instance property. We do not want this saved
@@ -65,7 +65,7 @@ function useUpdatePipelineGroupById() {
     const queryClient = useQueryClient();
     const { mutateAsync } = useUpdateInstanceById();
     return useMutation<
-        AxiosResponse<{ status: string }>,
+        { status: string },
         AxiosError,
         { projectId: string; playground: IProjectPipelinePlayground | undefined; pipeline: IProjectPipeline },
         [string]
@@ -92,27 +92,25 @@ function useUpdatePipelineGroupById() {
                 //     { id: '4', type: 'rule', ruleId: '66f85be9774d6f044d2090be' },
                 // ];
 
-                return axiosInstance.put(
+                const res = await axiosInstance.put(
                     `${import.meta.env.VITE_WAREHOUSE_API_URL}rule/order/${projectId}`,
                     updatedPipeline
                 );
+                return res.data;
             } catch (err) {
                 console.error(err);
                 throw new Error('error updating pipeline');
             }
         },
-        onSuccess: (res, { projectId }) => {
-            // this is the data body that was sent to the server during the update request.
-            // if this is successful, then it's safe to update our data with that request
-            const updatedPipeline = JSON.parse(res.config.data as string) as IProjectPipeline;
-
-            const projectInCache = queryClient.getQueryData(['project', projectId]) as IProject;
+        onSuccess: (_, { projectId }) => {
+            const queryKey = projectQueries.detail(projectId).queryKey;
+            // We need to reconstruct the updated pipeline from the current data
+            const projectInCache = queryClient.getQueryData(queryKey);
             if (!projectInCache) return;
-            const updatedProject: IProject = {
-                ...projectInCache,
-                pipelines: updatedPipeline,
-            };
-            queryClient.setQueryData(['project', projectId], updatedProject);
+
+            // The pipeline should already be updated in the cache from the mutation
+            // We just need to ensure the cache is properly updated
+            queryClient.invalidateQueries({ queryKey });
         },
     });
 }

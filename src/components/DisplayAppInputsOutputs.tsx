@@ -1,4 +1,4 @@
-import Datatype from '@/components/Datatype';
+import DatatypeChakra from '@/components/DatatypeChakra';
 import { IApp, IDataType } from '@/models/App.model';
 import { IRule } from '@/models/Pipeline.model';
 import { Box, Heading, Text } from '@chakra-ui/react';
@@ -25,7 +25,7 @@ function DisplayAppInputsOutputs({ app, rule }: { app: IApp | undefined | null; 
                     {app.inputs.map((input) => {
                         const isSkipped = !!rule && rule?.input_selection?.[input?.id || ''] === 'ignore';
                         return (
-                            <Datatype
+                            <DatatypeChakra
                                 datatypeTags={input.datatype_tags || []}
                                 key={input.id}
                                 supportsJupyterNotebook={false}
@@ -51,7 +51,7 @@ function DisplayAppInputsOutputs({ app, rule }: { app: IApp | undefined | null; 
                         const outputTags = rule?.output_tags?.[output?.id || ''] || [];
                         return (
                             <Box key={output.id} display="flex" alignItems="center">
-                                <Datatype
+                                <DatatypeChakra
                                     datatypeTags={output.datatype_tags || []}
                                     datatypesPass={output.datatype_tags_pass || undefined}
                                     supportsJupyterNotebook={false}

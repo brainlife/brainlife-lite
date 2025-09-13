@@ -1,13 +1,11 @@
 import AppRoutesStyles from '@/AppRoutes.styles';
-import Breadcrumbs from '@/components/Breadcrumbs';
-import Sidebar from '@/components/Sidebar/Sidebar';
+import BreadcrumbsChakra from '@/components/BreadcrumbsChakra';
 import useGetDataladCollectionByCollectionId from '@/hooks/useGetDataladCollectionByCollectionId';
 import useGetDataladCollectionVersions from '@/hooks/useGetDataladCollectionVersions';
-import { Box, Button, Heading, Icon, Select, Skeleton, Tab, TabList, Tabs, Text } from '@chakra-ui/react';
+import { Box, Heading, Select, Skeleton, Tab, TabList, Tabs, Text } from '@chakra-ui/react';
 import { ChangeEvent, useMemo, useState } from 'react';
 import { Link, matchPath, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
 import CollectionsPageCopyButton from './components/CollectionsPageCopyButton';
-import { CopyIcon } from 'lucide-react';
 
 function CollectionPage() {
     const { collectionId } = useParams<{ collectionId: string }>();
@@ -62,8 +60,7 @@ function CollectionPage() {
 
     if (getCollectionIsLoading)
         return (
-            <Box display="flex">
-                <Sidebar />
+            <Box display="flex" width="100%">
                 <Box py="4" margin={AppRoutesStyles.margin} w="100%">
                     <Skeleton h="80px" w="100%" />
                 </Box>
@@ -72,9 +69,8 @@ function CollectionPage() {
 
     return (
         <Box display="flex">
-            <Sidebar />
             <Box pt="4" margin={AppRoutesStyles.margin} w="100%" sx={{ marginBottom: '4rem !important' }}>
-                <Breadcrumbs
+                <BreadcrumbsChakra
                     mb="2"
                     breadcrumbItems={[
                         { name: 'Collections', path: '/collections' },

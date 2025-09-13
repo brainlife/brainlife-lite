@@ -1,16 +1,16 @@
-import { Skeleton, Text } from '@chakra-ui/react';
 import useGetCitation from '@/hooks/useGetCitation';
 import SafeRenderHTML from './SafeRenderHTML';
+import { Skeleton, Typography } from '@mui/material';
 
 function Citation({ doi }: { doi: string | undefined }) {
     const { data, isLoading, isError } = useGetCitation(doi, 'text/x-bibliography; style=harvard3');
 
     if (isLoading) {
-        return <Skeleton h="20px" mt="1" />;
+        return <Skeleton height="20px" sx={{ mt: 1 }} />;
     }
 
     if (isError) {
-        return <Text color="error">Could not load citation</Text>;
+        return <Typography color="error">Could not load citation</Typography>;
     }
 
     return <SafeRenderHTML dirtyHTML={data} />;

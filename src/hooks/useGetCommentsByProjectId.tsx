@@ -1,6 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
-import { AxiosError, AxiosResponse } from 'axios';
 import axiosInstance from '@/axios.config';
+import { useQuery } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
 
 export interface IComment {
     _id?: string;
@@ -14,13 +14,14 @@ export interface IComment {
 }
 
 function useGetCommentsByProjectId(projectId: string | undefined) {
-    return useQuery<AxiosResponse<IComment[]>, AxiosError, IComment[], [string, string | undefined]>({
+    return useQuery<IComment[], AxiosError, IComment[], [string, string | undefined]>({
         queryKey: ['comments', projectId],
-        queryFn: () => {
-            return axiosInstance.get(`${import.meta.env.VITE_WAREHOUSE_API_URL}comment/project/${projectId}`);
+        queryFn: async () => {
+            const res = await axiosInstance.get(
+                `${import.meta.env.VITE_WAREHOUSE_API_URL}comment/project/${projectId}`
+            );
+            return res.data;
         },
-        enabled: !!projectId,
-        select: (data) => data.data,
     });
 }
 

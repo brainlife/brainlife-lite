@@ -19,7 +19,7 @@ import {
     Stepper,
     Text,
 } from '@chakra-ui/react';
-import Datatype from './Datatype';
+import DatatypeChakra from './DatatypeChakra';
 import { ArrowRight } from 'lucide-react';
 
 function JobDetailedView() {
@@ -85,21 +85,21 @@ function JobDetailedView() {
                                                 <Box width="30%">
                                                     <Box my="1">
                                                         <Box my="4">
-                                                            <Datatype
+                                                            <DatatypeChakra
                                                                 name="freesurfer"
                                                                 supportsJupyterNotebook
                                                                 datatypeTags={[]}
                                                             />
                                                         </Box>
                                                         <Box my="4">
-                                                            <Datatype
+                                                            <DatatypeChakra
                                                                 name="mask"
                                                                 supportsJupyterNotebook={false}
                                                                 datatypeTags={[]}
                                                             />
                                                         </Box>
                                                         <Box my="$">
-                                                            <Datatype
+                                                            <DatatypeChakra
                                                                 name="dwi"
                                                                 supportsJupyterNotebook
                                                                 datatypeTags={[]}
@@ -189,7 +189,7 @@ function JobDetailedView() {
                                             <Box display="flex" alignItems="center" justifyContent="space-between">
                                                 <Box width="30%">
                                                     <Box my="4">
-                                                        <Datatype
+                                                        <DatatypeChakra
                                                             name="mask"
                                                             supportsJupyterNotebook={false}
                                                             datatypeTags={[
@@ -203,7 +203,7 @@ function JobDetailedView() {
                                                         />
                                                     </Box>
                                                     <Box my="4">
-                                                        <Datatype
+                                                        <DatatypeChakra
                                                             name="dwi"
                                                             supportsJupyterNotebook
                                                             datatypeTags={[
@@ -215,7 +215,7 @@ function JobDetailedView() {
                                                         />
                                                     </Box>
                                                     <Box my="4">
-                                                        <Datatype
+                                                        <DatatypeChakra
                                                             name="freesurfer"
                                                             supportsJupyterNotebook
                                                             datatypeTags={['preprocessed', 'acpc_aligned']}
@@ -242,7 +242,7 @@ function JobDetailedView() {
                                                 </Box>
                                                 <Box width="30%">
                                                     <Box my="1">
-                                                        <Datatype
+                                                        <DatatypeChakra
                                                             name="wmc"
                                                             supportsJupyterNotebook
                                                             datatypeTags={[]}

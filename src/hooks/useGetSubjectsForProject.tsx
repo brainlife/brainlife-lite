@@ -1,12 +1,12 @@
 import axiosInstance from '@/axios.config';
 import { useQuery } from '@tanstack/react-query';
-import { AxiosError, AxiosResponse } from 'axios';
+import { AxiosError } from 'axios';
 
 function useGetSubjectsForProject(projectId?: string) {
-    return useQuery<AxiosResponse<string[]>, AxiosError, string[], [string, string | undefined]>({
+    return useQuery<string[], AxiosError, string[], [string, string | undefined]>({
         queryKey: ['subjects', projectId],
-        queryFn: () => {
-            return axiosInstance.get<string[]>(`${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/distinct`, {
+        queryFn: async () => {
+            const res = await axiosInstance.get<string[]>(`${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/distinct`, {
                 params: {
                     find: JSON.stringify({
                         removed: false,
@@ -15,9 +15,9 @@ function useGetSubjectsForProject(projectId?: string) {
                     distinct: 'meta.subject',
                 },
             });
+            return res.data;
         },
         enabled: !!projectId,
-        select: (data) => data.data,
     });
 }
 

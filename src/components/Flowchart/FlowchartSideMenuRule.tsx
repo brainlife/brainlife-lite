@@ -1,20 +1,21 @@
-import ExpandableText from '@/components/ExpandableText';
+import ExpandableTextChakra from '@/components/ExpandableTextChakra';
 import { INodeAppData } from '@/components/Flowchart/Flowchart.types';
 import { useGetRuleByRuleId } from '@/components/Flowchart/store/Flowchart.store.getters';
-import useGetAppById from '@/hooks/useGetAppById';
+import { appQueries } from '@/hooks/appQueries';
+import { IApp } from '@/models/App.model';
 import { CloseIcon } from '@chakra-ui/icons';
 import { Badge, Box, Heading, IconButton, Skeleton, Text } from '@chakra-ui/react';
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import { Node } from 'reactflow';
 import './FlowchartSideMenuApp.styles.css';
 import FlowchartSideMenuRuleActions from './FlowchartSideMenuRuleActions';
 import FlowchartSideMenuRuleConfigs from './FlowchartSideMenuRuleConfigs';
 import FlowchartSideMenuRuleDisplay from './FlowchartSideMenuRuleDisplay';
-import { useState } from 'react';
 import FlowchartSideMenuRuleEditForm from './FlowchartSideMenuRuleEditForm';
-import { IApp } from '@/models/App.model';
 
 function FlowchartSideMenuRule({ onClose, selectedNode }: { selectedNode: Node<INodeAppData>; onClose: () => void }) {
-    const { data: app, isLoading, isError } = useGetAppById(selectedNode.data.appId);
+    const { data: app, isLoading, isError } = useQuery(appQueries.detail(selectedNode.data.appId));
     const rule = useGetRuleByRuleId(selectedNode.data.ruleId || '');
     const [editMode, setEditMode] = useState(false);
 
@@ -44,17 +45,18 @@ function FlowchartSideMenuRule({ onClose, selectedNode }: { selectedNode: Node<I
             display="flex"
             flexDirection="column"
             p="4"
-            overflowY="auto"
+            overflow="hidden"
+            // overflowY="auto"
             className="flowchart-sidemenu-scrollbar"
         >
-            <Box display="flex" justifyContent="space-between" mb="1">
+            <Box display="flex" justifyContent="space-between">
                 <Box>
                     <Heading size="sm" mb="1" color="white" whiteSpace="break-spaces">
                         RULE: {app?.name || ''}
                         {app?.github && <Badge ml="2">{app.github}</Badge>}
                         {app?.github_branch && <Badge ml="2">{app.github_branch}</Badge>}
                     </Heading>
-                    <ExpandableText
+                    <ExpandableTextChakra
                         noOfLines={1}
                         showMoreColor="secondary.200"
                         text={
@@ -76,8 +78,10 @@ function FlowchartSideMenuRule({ onClose, selectedNode }: { selectedNode: Node<I
                     <Box my="1">
                         <FlowchartSideMenuRuleActions setEditMode={setEditMode} rule={rule} onClose={onClose} />
                     </Box>
-                    <FlowchartSideMenuRuleConfigs rule={rule} app={app ?? undefined} />
-                    <FlowchartSideMenuRuleDisplay rule={rule} selectedNode={selectedNode} />
+                    <Box overflowY="auto">
+                        <FlowchartSideMenuRuleConfigs rule={rule} app={app ?? undefined} />
+                        <FlowchartSideMenuRuleDisplay rule={rule} selectedNode={selectedNode} />
+                    </Box>
                 </>
             )}
         </Box>

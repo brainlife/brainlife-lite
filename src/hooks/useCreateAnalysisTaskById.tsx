@@ -1,24 +1,20 @@
+import axiosInstance from '@/axios.config';
+import { ITask } from '@models/Instance.model';
+import { IGAArchive } from '@models/Publication.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { AxiosError, AxiosResponse } from 'axios';
+import { AxiosError } from 'axios';
 import {
     ProjectAnalysesModalNewNotebookListItemTemplate,
     ProjectAnalysesModalNewNotebookListItemTemplateApp,
 } from '../features/ProjectAnalyses/components/ProjectAnalysesModalNew';
-import axiosInstance from '@/axios.config';
-import { ITask } from '@models/Instance.model';
-import { IGAArchive } from '@models/Publication.model';
+import { taskQueries } from './taskQueries';
 
 /**
  * This will create a new task and launch it in amaretti
  */
 function useCreateTaskById() {
     const queryClient = useQueryClient();
-    return useMutation<
-        AxiosResponse<ITask>,
-        AxiosError,
-        { instanceId: string | undefined; analysis: IGAArchive },
-        [string]
-    >({
+    return useMutation<ITask, AxiosError, { instanceId: string | undefined; analysis: IGAArchive }, [string]>({
         mutationFn: async ({ instanceId, analysis }) => {
             if (!instanceId) throw new Error('No instance id');
             const analysisConfig: ITask = {
@@ -51,23 +47,27 @@ function useCreateTaskById() {
                 analysisConfig.config!.app = ProjectAnalysesModalNewNotebookListItemTemplateApp.MATLAB_APP;
             }
 
-            return await axiosInstance.post(
+            const res = await axiosInstance.post<ITask>(
                 `${import.meta.env.VITE_WAREHOUSE_API_URL}secondary/launchga`,
                 analysisConfig
             );
+            return res.data;
         },
-        onSuccess: (res) => {
-            queryClient.setQueryData(['task', res.data._id], res);
-            const tasksQueryData = queryClient.getQueryData(['tasks', res.data.instance_id]) as AxiosResponse<{
-                tasks: ITask[];
-            }>;
+        onSuccess: (res, args) => {
+            queryClient.setQueryData(taskQueries.detail(res._id).queryKey, res);
 
-            if (!tasksQueryData) return;
+            const queryKey = taskQueries.filter({
+                find: {
+                    status: { $ne: 'removed' },
+                    instance_id: args.instanceId,
+                    service: 'brainlife/ga-launcher',
+                },
+            }).queryKey;
 
-            queryClient.setQueryData(['tasks', res.data.instance_id], {
-                ...tasksQueryData,
-                data: { tasks: [...tasksQueryData.data.tasks, res.data] },
-            });
+            const cachedTasks = queryClient.getQueryData(queryKey);
+            if (!cachedTasks) return;
+
+            queryClient.setQueryData(queryKey, [...cachedTasks, res]);
         },
         mutationKey: ['tasks'],
     });

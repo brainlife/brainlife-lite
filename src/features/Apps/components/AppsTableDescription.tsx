@@ -1,4 +1,4 @@
-import ExpandableText from '@/components/ExpandableText';
+import ExpandableTextChakra from '@/components/ExpandableTextChakra';
 import { IBrainlifeLiteApp } from '@/models/App.model';
 import { Box, Heading } from '@chakra-ui/react';
 import { CellContext } from '@tanstack/react-table';
@@ -7,7 +7,7 @@ export function AppsTableDescriptionCell({ getValue }: CellContext<IBrainlifeLit
     const value = getValue();
     return (
         <Box>
-            <ExpandableText
+            <ExpandableTextChakra
                 text={value}
                 textProps={{ whiteSpace: 'wrap', fontSize: 'xs', wordBreak: 'break-word' }}
                 noOfLines={2}

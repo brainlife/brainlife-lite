@@ -1,0 +1,65 @@
+import { IProvTaskNode } from '@/hooks/useGetDatasetProvenance';
+import useGetUserById from '@/hooks/useGetUserById';
+import { Box, Skeleton, Typography } from '@mui/material';
+import { UserX } from 'lucide-react';
+import UserProfile from '../AvatarProfile/UserProfile';
+
+function DatasetProvenanceGraphDetailBoxUser({ node }: { node: IProvTaskNode }) {
+    const { data: user, isLoading } = useGetUserById(node.userId);
+
+    if (isLoading) {
+        return (
+            <Box className="detail-box">
+                <Skeleton width="100%" height="100%" sx={{ transform: 'none', transformOrigin: '0 0' }} />
+            </Box>
+        );
+    }
+
+    if (!user) {
+        return (
+            <Box
+                className="detail-box"
+                sx={{ borderColor: 'error.main', display: 'flex', justifyContent: 'center', alignItems: 'center' }}
+            >
+                <Typography variant="body2" sx={{ color: 'error.main', display: 'flex', alignItems: 'center' }}>
+                    <UserX style={{ marginRight: '8px' }} />
+                    Could not find user!
+                </Typography>
+            </Box>
+        );
+    }
+
+    const institution = user.profile?.public?.institution;
+    const bio = user.profile?.public?.bio;
+
+    return (
+        <Box className="detail-box">
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Typography
+                    variant="body2"
+                    sx={{
+                        fontSize: '12px',
+                        backgroundColor: 'gray',
+                        borderRadius: '4px',
+                        padding: '0.2rem 0.4rem',
+                        color: 'white',
+                    }}
+                    color="gray"
+                >
+                    User
+                </Typography>
+            </Box>
+            <Box sx={{ width: '100%', marginTop: '1rem' }}>
+                <UserProfile
+                    bio={bio}
+                    institution={institution}
+                    fullname={user.fullname}
+                    username={user.username}
+                    avatar={user.avatar}
+                />
+            </Box>
+        </Box>
+    );
+}
+
+export default DatasetProvenanceGraphDetailBoxUser;

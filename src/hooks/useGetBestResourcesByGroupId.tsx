@@ -23,7 +23,7 @@ function useGetBestResourcesByGroupId(groupId: string | undefined, githubRepo: s
                 considered: IResource[];
             }>(`${import.meta.env.VITE_AMARETTI_API_URL}resource/best`, {
                 params: {
-                    gids: [groupId],
+                    gids: ['1', groupId],
                     service: githubRepo,
                 },
             });

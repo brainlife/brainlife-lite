@@ -1,24 +1,37 @@
-import Breadcrumbs from '@/components/Breadcrumbs';
+import { projectQueries } from '@/hooks/projectQueries';
+import { taskQueries } from '@/hooks/taskQueries';
 import { AddIcon } from '@chakra-ui/icons';
-import { Box, Button, Heading, Skeleton, Text } from '@chakra-ui/react';
+import { Box, Button, Skeleton, Text } from '@chakra-ui/react';
 import ProjectAnalysesModalNew from '@features/ProjectAnalyses/components/ProjectAnalysesModalNew';
 import ProjectAnalysisListItem from '@features/ProjectAnalyses/components/ProjectAnalysisListItem';
-import useGetAnalysisInstance from '@hooks/useGetAnalysisInstance';
-import useGetTasksByGroupId from '@hooks/useGetAnalysisTasksByInstanceId';
-import useGetProjectById from '@hooks/useGetProjectById';
+import useGetOrCreateAnalysisInstance from '@hooks/useGetAnalysisInstance';
 import useWebSocket, { IWebSocketMessage } from '@hooks/useWebSocket';
-import { ITask } from '@models/Instance.model';
-import { useQueryClient } from '@tanstack/react-query';
-import { AxiosResponse } from 'axios';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
 import { useParams } from 'react-router-dom';
 
 function ProjectAnalyses() {
     const queryClient = useQueryClient();
     const { projectId } = useParams<{ projectId: string }>();
-    const { data: project, isLoading: getProjectIsLoading, isError: getProjectIsError } = useGetProjectById(projectId);
-    const { data: instance } = useGetAnalysisInstance(project?.group_id);
-    const { data, isLoading: getAnalysesIsLoading, isError: getAnalysesIsError } = useGetTasksByGroupId(instance?._id);
+    const {
+        data: project,
+        isLoading: getProjectIsLoading,
+        isError: getProjectIsError,
+    } = useQuery(projectQueries.detail(projectId));
+    const { data: instance } = useGetOrCreateAnalysisInstance(project?.group_id);
+    const {
+        data,
+        isLoading: getAnalysesIsLoading,
+        isError: getAnalysesIsError,
+    } = useQuery(
+        taskQueries.filter({
+            find: {
+                status: { $ne: 'removed' },
+                instance_id: instance?._id,
+                service: 'brainlife/ga-launcher',
+            },
+        })
+    );
     const [newTaskIsOpen, setNewTaskIsOpen] = useState(false);
 
     const handleMessage = useCallback(
@@ -26,24 +39,28 @@ function ProjectAnalyses() {
             if (e.dinfo.exchange === `wf.task` && e.msg.service === 'brainlife/ga-launcher') {
                 if (!instance?._id) return;
                 const taskUpdate = e.msg;
-                const taskQueryData = queryClient.getQueryData(['task', taskUpdate._id]) as AxiosResponse<ITask>;
-                queryClient.setQueryData(['task', taskUpdate._id], { ...taskQueryData, data: taskUpdate });
 
-                const tasksQueryData = queryClient.getQueryData(['tasks', instance._id]) as AxiosResponse<{
-                    tasks: ITask[];
-                }>;
-                if (!tasksQueryData || !tasksQueryData.data) return;
+                const existingCachedTask = queryClient.getQueryData(taskQueries.detail(taskUpdate._id).queryKey);
 
-                const tasksUpdate = [...tasksQueryData.data.tasks];
+                queryClient.setQueryData(taskQueries.detail(taskUpdate._id).queryKey, {
+                    ...existingCachedTask,
+                    ...taskUpdate,
+                });
+
+                const cachedTasksByInstance = queryClient.getQueryData(
+                    taskQueries.filter({ find: { instance_id: instance._id } }).queryKey
+                );
+                if (!cachedTasksByInstance) return;
+
+                const tasksUpdate = [...cachedTasksByInstance];
                 const indexToUpdate = tasksUpdate.findIndex((task) => task._id === taskUpdate._id);
                 if (indexToUpdate < 0) return;
-
                 tasksUpdate[indexToUpdate] = { ...taskUpdate };
 
-                queryClient.setQueryData(['tasks', instance._id], {
-                    ...tasksQueryData,
-                    data: { tasks: tasksUpdate },
-                });
+                queryClient.setQueryData(
+                    taskQueries.filter({ find: { instance_id: instance._id } }).queryKey,
+                    tasksUpdate
+                );
             }
         },
         [instance?._id, queryClient]
@@ -91,20 +108,9 @@ function ProjectAnalyses() {
 
     return (
         <Box mb="12">
-            <Breadcrumbs
-                mb="4"
-                breadcrumbItems={[
-                    { name: 'Projects', path: '/projects' },
-                    { name: project?.name, path: `/projects/${projectId}` },
-                    { name: 'Analyses' },
-                ]}
-            />
-            <Box display="flex" justifyContent="space-between" mb="4" alignItems="start">
-                <Heading color="primary" size="md">
-                    Analyses for this Project
-                </Heading>
+            <Box display="flex" my="4" alignItems="start">
                 <ProjectAnalysesModalNew isOpen={newTaskIsOpen} onClose={() => setNewTaskIsOpen(false)} />
-                <Button onClick={() => setNewTaskIsOpen(true)} leftIcon={<AddIcon />} w="200px" colorScheme="primary">
+                <Button onClick={() => setNewTaskIsOpen(true)} leftIcon={<AddIcon />} colorScheme="primary" size="sm">
                     New analysis
                 </Button>
             </Box>

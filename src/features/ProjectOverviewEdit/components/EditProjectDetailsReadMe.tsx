@@ -1,15 +1,16 @@
-import DisplayReadMe from '@components/Markdown/DisplayReadme';
-import { Box, useToast } from '@chakra-ui/react';
-import BLEditableText from '@components/BLEditable/BLEditableText';
-import useGetProjectById from '@hooks/useGetProjectById';
+import EditMarkdown from '@/components/Markdown/EditMarkdown';
+import { projectQueries } from '@/hooks/projectQueries';
 import useUpdateProjectById from '@hooks/useUpdateProjectById';
+import { Box } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
+import { useSnackbar } from 'notistack';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 
 function EditProjectDetailsReadMe() {
-    const toast = useToast();
+    const { enqueueSnackbar } = useSnackbar();
     const { projectId } = useParams<{ projectId: string }>();
-    const { data } = useGetProjectById(projectId);
+    const { data } = useQuery(projectQueries.detail(projectId));
     const { mutate, isPending } = useUpdateProjectById();
     const [projectReadMe, setProjectReadMe] = useState('');
 
@@ -31,19 +32,15 @@ function EditProjectDetailsReadMe() {
             },
             {
                 onSuccess: () => {
-                    toast({
-                        status: 'success',
-                        title: 'Project description updated',
-                        position: 'top-right',
-                        isClosable: true,
+                    enqueueSnackbar({
+                        variant: 'success',
+                        message: 'Project readme updated',
                     });
                 },
                 onError: () => {
-                    toast({
-                        status: 'error',
-                        title: 'There was an error',
-                        position: 'top-right',
-                        isClosable: true,
+                    enqueueSnackbar({
+                        variant: 'error',
+                        message: 'There was an error',
                     });
                 },
             }
@@ -52,17 +49,13 @@ function EditProjectDetailsReadMe() {
 
     return (
         <Box>
-            <BLEditableText
-                placeholder="My readme..."
-                isTextArea={true}
-                textAreaRows={12}
-                valueToEdit={projectReadMe}
-                isLoading={isPending}
-                CustomPreview={<DisplayReadMe readmeText={projectReadMe} />}
-                previewProps={{ fontSize: 'md', whiteSpace: 'break-spaces' }}
-                inputProps={{ fontSize: 'md' }}
+            <EditMarkdown
                 onChange={handleChange}
+                value={projectReadMe || ''}
+                disabled={projectReadMe === (data?.readme || '')}
+                isLoading={isPending}
                 onSave={handleSave}
+                onCancel={() => setProjectReadMe(data?.readme || '')}
             />
         </Box>
     );

@@ -1,11 +1,11 @@
-import Datatype from '@/components/Datatype';
-import TaskDataArchiveStatus, { EDatasetStatus } from '@/components/TaskDataArchiveStatus';
+import DatatypeChakra from '@/components/DatatypeChakra';
+import TaskDataArchiveStatusChakra, { EDatasetStatus } from '@/components/TaskDataArchiveStatusChakra';
 import useGetDataTypeById from '@/hooks/useGetDataTypeById';
 import { ETaskStatus } from '@/models/Instance.model';
 import { CloseIcon } from '@chakra-ui/icons';
 import { Badge, Box, IconButton, Skeleton, Text } from '@chakra-ui/react';
 import { useMemo } from 'react';
-import { ITaskData } from '../../features/ProjectWorkflowPlayground/ProjectWorkflow.types';
+import { ITaskData } from '../../features/ProjectProcessingPlayground/ProjectProcessingPlayground.types';
 import { isSecondaryTaskServiceName } from '@/utils/Task.helpers';
 import {
     useGetProjectDatasetByDatasetId,
@@ -65,22 +65,12 @@ function FlowchartDatasetDisplay({
             case ETaskStatus.REQUESTED:
                 return EDatasetStatus.WAITING;
             case ETaskStatus.FAILED:
-                if (taskIsSecondary && task?.status !== ETaskStatus.FAILED) {
-                    // if the task is secondary and the primary task did not fail, we know the app ran and was successful but data was not correctly stored for whatever reason.
-                    // However, the data may or may not have a datasetId already.
-                    // Apparently it is possible for an app to fail, but still spawn a secondary task.
-                    return EDatasetStatus.FAILED_BUT_APP_SUCCEEDED;
-                }
-                // if the task is not secondary, then we know the data was correctly stored
-                return datasetId ? EDatasetStatus.FAILED_BUT_STORED : EDatasetStatus.FAILED;
+                return EDatasetStatus.FAILED;
             case ETaskStatus.FINISHED:
             default:
-                if (dataset?.status && dataset.status === EDatasetStatus.FAILED) {
-                    return EDatasetStatus.FAILED_BUT_APP_SUCCEEDED;
-                }
                 return dataset?.status;
         }
-    }, [overrideDisplayedStatus, dtaTask, dtvTask, task, datasetId, dataset?.status]);
+    }, [overrideDisplayedStatus, dtaTask, dtvTask, task, dataset?.status]);
 
     if (isLoading) {
         return <Skeleton mb="2" w="100%" h="60px" />;
@@ -93,7 +83,7 @@ function FlowchartDatasetDisplay({
             <Box display="flex" justifyContent="space-between" alignItems="center" py="2">
                 <Box>
                     <Box display="flex" alignItems="center">
-                        <TaskDataArchiveStatus datasetStatus={displayedStatus} />
+                        <TaskDataArchiveStatusChakra datasetStatus={displayedStatus} />
                         {subject && (
                             <Text fontSize="sm" whiteSpace="nowrap">
                                 SUBJECT <b>{subject}</b>
@@ -112,7 +102,7 @@ function FlowchartDatasetDisplay({
                     </Box>
                     <Box>
                         {showDatatype && (
-                            <Datatype
+                            <DatatypeChakra
                                 size="sm"
                                 name={data?.name || ''}
                                 supportsJupyterNotebook={data?.groupAnalysis || false}

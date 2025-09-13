@@ -1,0 +1,4 @@
+.remove-icon:hover {
+    color: var(--mui-palette-error-light) !important;
+    cursor: pointer;
+}

@@ -2,7 +2,7 @@ import axiosInstance from '@/axios.config';
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 
-// NOTE: this does not get datatype tags, this gets all the user generated dataset tags
+// NOTE: this does not get datatype tags, this gets all the annotations (tags)
 function useGetDatasetTagsInProjectByProjectId(projectId?: string) {
     return useQuery<string[], AxiosError, string[], [string, string | undefined]>({
         queryKey: ['tags', projectId],

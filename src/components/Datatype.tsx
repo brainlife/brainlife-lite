@@ -1,289 +1,176 @@
 import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
-import { CloseIcon } from '@chakra-ui/icons';
-import { Badge, BadgeProps, Box, Icon, LinkProps, Text, TextProps, Tooltip } from '@chakra-ui/react';
-import ExpandableText from '@components/ExpandableText';
-import { BookCheck, HelpCircle, Layers3, ShieldCheck } from 'lucide-react';
+import { Box, Tooltip, Typography, TypographyOwnProps } from '@mui/material';
+import { BookCheck, ShieldCheck } from 'lucide-react';
 import { useMemo } from 'react';
+import { legacyBrainlifeStringToColor } from './DatatypeChakra';
+import DatatypeChip from './DatatypeChips';
 
-/**
- * Most common hashcode implementations multiply by 31 for mathematical reasons as it is odd, prime, and provides an acceptable distribution with minimal collisions:
- * https://stackoverflow.com/questions/299304/why-does-javas-hashcode-in-string-use-31-as-a-multiplier
- */
-export const stringToColor = (stringArg: string) => {
-    if (!stringArg) return 'black';
-    // first step: create binary hashcode from string
-    let hash = 0;
-    for (let i = 0; i < stringArg.length; i++) {
-        const charCode = stringArg.charCodeAt(i);
-        const multiplier = (hash << 5) - hash; // Mathematically, 31 * i === (i << 5) - i
-        hash = charCode + multiplier;
-    }
-    // second step: create hexadecimal string
-    // a hexadecimal string describes the RGB value with the first two digits corresponding to R, second two to G, and final two to B.
-    let color = '#';
-    for (let i = 0; i < 3; i++) {
-        const value = (hash >> (i * 8)) & 0xff; // mask the ith 8th binary digits which correspond to a number between 0 and 255
-        const hexColor = `00${value.toString(16)}`; // need the '00' to pad in case we don't have enough hexadecimal digits
-        color = `${color}${hexColor.substring(hexColor.length - 2)}`;
-    }
-    return color;
-};
-
-// create a hash from the given string and return a color on the HSL color wheel
-export const legacyBrainlifeStringToColor = (stringArg: string) => {
-    const hash = stringArg.split('').reduce((a, b) => {
-        a = (a << 5) - a + b.charCodeAt(0);
-        return a & a;
-    }, 0);
-    const numhash = Math.abs(hash + 120) % 360;
-    return `hsl(${numhash}, 50%, 55%)`;
-};
-
-export interface IDatatypeDisplay {
-    supportsJupyterNotebook: boolean;
+export interface IDisplayDatatype {
     name: string;
-    datatypeTags: (
-        | string
-        | {
-              _id: string;
-              desc: string;
-              datatype_tag: string;
-          }
-    )[];
+    displayMode: 'single-line-ellipses' | 'single-line-all' | 'multi-line';
+    datatypeTags: string[];
+    annotations: string[];
+    nameTypographyProps?: TypographyOwnProps;
+    datatypeTagTypographyProps?: TypographyOwnProps;
     useShortName?: boolean;
-    optional?: boolean;
-    noOfLines?: number;
-    size?: 'xxs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl';
-    textProps?: TextProps;
-    datatypeTagProps?: BadgeProps;
-    validator?: boolean;
-    datatypesPass?: string;
-    skipped?: boolean;
-    multi?: boolean;
-    showMoreButtonTextProps?: LinkProps;
-    tags?: string[];
-    onDeleteTag?: (tag: string) => void;
+    size?: 'sm' | 'md' | 'lg';
+    supportsValidation?: boolean;
+    supportsGroupAnalysis?: boolean;
 }
 
 function Datatype({
-    supportsJupyterNotebook,
     name,
     datatypeTags,
-    useShortName = true,
-    noOfLines = 1,
-    optional = false,
+    annotations,
+    useShortName,
+    displayMode = 'single-line-ellipses',
+    nameTypographyProps,
+    datatypeTagTypographyProps,
     size = 'sm',
-    textProps = {},
-    datatypeTagProps = {},
-    validator = false,
-    datatypesPass = '',
-    skipped = false,
-    multi = false,
-    tags = [],
-    showMoreButtonTextProps = {},
-    onDeleteTag,
-}: IDatatypeDisplay) {
+    supportsValidation = false,
+    supportsGroupAnalysis = false,
+}: IDisplayDatatype) {
+    const { datatypeStyles, datatypeTagStyles, annotationTagStyles } = useMemo(() => {
+        switch (size) {
+            case 'md':
+                return {
+                    datatypeStyles: {
+                        fontSize: 13,
+                        height: 22,
+                        padding: 2,
+                        margin: 2,
+                    },
+                    datatypeTagStyles: {
+                        fontSize: 11,
+                        height: 20,
+                        padding: 3,
+                        margin: 2,
+                    },
+                    annotationTagStyles: {
+                        fontSize: 11,
+                        height: 20,
+                        padding: 2,
+                        margin: 2,
+                    },
+                };
+            case 'lg':
+                return {
+                    datatypeStyles: {
+                        fontSize: 16,
+                        height: 28,
+                        padding: 3,
+                        margin: 2,
+                    },
+                    datatypeTagStyles: {
+                        fontSize: 14,
+                        height: 22,
+                        padding: 2,
+                        margin: 2,
+                    },
+                    annotationTagStyles: {
+                        fontSize: 14,
+                        height: 22,
+                        padding: 2,
+                        margin: 2,
+                    },
+                };
+            case 'sm':
+            default:
+                return {
+                    datatypeStyles: {
+                        fontSize: 10,
+                        height: 16,
+                        padding: 2,
+                        margin: 2,
+                    },
+                    datatypeTagStyles: {
+                        fontSize: 9,
+                        height: 16,
+                        padding: 2,
+                        margin: 2,
+                    },
+                    annotationTagStyles: {
+                        fontSize: 9,
+                        height: 16,
+                        padding: 2,
+                        margin: 2,
+                    },
+                };
+        }
+    }, [size]);
+
     const computedColor = useMemo(() => {
         if (!name) return '#000000';
         return legacyBrainlifeStringToColor(name);
     }, [name]);
 
-    const shortname = useMemo(() => {
+    const shortName = useMemo(() => {
         return formatDatatypeToShortName(name);
     }, [name]);
 
-    const { fontSize, badgeSize, margin } = useMemo(() => {
-        switch (size) {
-            case 'xxs':
-                return {
-                    fontSize: '8px',
-                    badgeSize: '6px',
-                    margin: '1px,',
-                };
-            case 'xs':
-                return {
-                    fontSize: 'xs',
-                    badgeSize: '8px',
-                    margin: '2px',
-                };
-            case 'sm':
-                return {
-                    fontSize: 'sm',
-                    badgeSize: '10px',
-                    margin: '2px',
-                };
-            case 'md':
-                return {
-                    fontsize: 'md',
-                    badgeSize: '12px',
-                    margin: '3px',
-                };
-            case 'lg':
-                return {
-                    fontSize: 'lg',
-                    badgeSize: '14px',
-                    margin: '3px',
-                };
-            case 'xl':
-                return {
-                    fontSize: '2rem',
-                    badgeSize: '26px',
-                    margin: '4px',
-                };
-            case 'xxl':
-                return {
-                    fontSize: '4rem',
-                    badgeSize: '30px',
-                    margin: '8px',
-                };
-            case 'xxxl': {
-                return {
-                    fontSize: '7rem',
-                    badgeSize: '80px',
-                    margin: '10px',
-                };
-            }
-            default:
-                return {
-                    fontSize: 'sm',
-                    badgeSize: 'small',
-                };
-        }
-    }, [size]);
-
     return (
-        <>
-            <ExpandableText
-                noOfLines={noOfLines}
-                textProps={{ whiteSpace: 'break-spaces' }}
-                showMoreTextProps={{ fontSize: fontSize, ...showMoreButtonTextProps }}
-                text={
-                    <Box wordBreak="break-word" {...textProps}>
-                        {skipped && (
-                            <Badge
-                                variant="subtle"
-                                fontSize={badgeSize}
-                                display="inline-block"
-                                mr="1"
-                                p="2px"
-                                colorScheme="gray"
-                            >
-                                IGNORE
-                            </Badge>
-                        )}
-                        <Text
-                            color={skipped ? 'gray' : computedColor}
-                            display="inline-block"
-                            verticalAlign="middle"
-                            mr="2px"
-                            fontSize={fontSize}
-                        >
-                            {multi && (
-                                <Tooltip label="This datatype takes multiple datasets as an input">
-                                    <Icon fontSize={fontSize} _hover={{ cursor: 'pointer' }} marginRight={margin}>
-                                        <Layers3 style={{ display: 'inline !important' }} />
-                                    </Icon>
-                                </Tooltip>
-                            )}
-                            {optional && (
-                                <Tooltip label="This datatype is optional">
-                                    <Icon fontSize={fontSize} _hover={{ cursor: 'pointer' }} marginRight={margin}>
-                                        <HelpCircle />
-                                    </Icon>
-                                </Tooltip>
-                            )}
-                            {validator && (
-                                <Tooltip label="This datatype supports validation">
-                                    <Icon fontSize={fontSize} _hover={{ cursor: 'pointer' }} marginRight={margin}>
-                                        <ShieldCheck />
-                                    </Icon>
-                                </Tooltip>
-                            )}
-                            {supportsJupyterNotebook && (
-                                <Tooltip label="This datatype supports group analyses">
-                                    <Icon fontSize={fontSize} _hover={{ cursor: 'pointer' }} marginRight={margin}>
-                                        <BookCheck />
-                                    </Icon>
-                                </Tooltip>
-                            )}
-                            {useShortName ? shortname : name}
-                        </Text>
-                        {datatypeTags.map((tag) => {
-                            if (typeof tag === 'string') {
-                                return (
-                                    <Badge
-                                        m={margin}
-                                        variant="solid"
-                                        fontSize={badgeSize}
-                                        colorScheme={skipped ? 'gray' : 'primary'}
-                                        key={tag}
-                                        px="4px"
-                                        whiteSpace="break-spaces"
-                                        overflowWrap="anywhere"
-                                        {...datatypeTagProps}
-                                    >
-                                        {tag}
-                                    </Badge>
-                                );
-                            } else {
-                                return (
-                                    <Badge
-                                        m={margin}
-                                        variant="solid"
-                                        fontSize={badgeSize}
-                                        colorScheme={skipped ? 'gray' : 'primary'}
-                                        key={tag._id}
-                                        px="4px"
-                                        whiteSpace="break-spaces"
-                                        overflowWrap="anywhere"
-                                        {...datatypeTagProps}
-                                    >
-                                        {tag.datatype_tag}
-                                    </Badge>
-                                );
-                            }
-                        })}
-                        {datatypesPass && (
-                            <Badge
-                                variant="subtle"
-                                m="1px"
-                                fontSize={badgeSize}
-                                colorScheme="primary"
-                                px="4px"
-                                whiteSpace="break-spaces"
-                                overflowWrap="anywhere"
-                                {...datatypeTagProps}
-                            >
-                                +All {datatypesPass} tags
-                            </Badge>
-                        )}
-                        {tags.map((tag) => (
-                            <Badge
-                                m={margin}
-                                variant="outline"
-                                fontSize={badgeSize}
-                                colorScheme="gray"
-                                key={tag}
-                                px="4px"
-                                whiteSpace="break-spaces"
-                                overflowWrap="anywhere"
-                                {...datatypeTagProps}
-                            >
-                                {tag}
-                                {onDeleteTag && (
-                                    <CloseIcon
-                                        ml="4px"
-                                        fontSize="10"
-                                        onClick={() => onDeleteTag(tag)}
-                                        _hover={{ color: 'gray.800', cursor: 'pointer' }}
-                                    />
-                                )}
-                            </Badge>
-                        ))}
-                    </Box>
-                }
-            />
-        </>
+        <Box
+            className={displayMode === 'single-line-ellipses' ? 'line-clamp-1' : ''}
+            sx={{
+                display: 'flex',
+                alignItems: 'center',
+                flexWrap: displayMode === 'multi-line' ? 'wrap' : undefined,
+            }}
+        >
+            <Typography sx={{ display: 'flex' }}>
+                {supportsValidation && (
+                    <Tooltip title="This datatype supports validation" placement="top">
+                        <ShieldCheck size={datatypeStyles.fontSize} />
+                    </Tooltip>
+                )}
+                {supportsGroupAnalysis && (
+                    <Tooltip title="This datatype supports analysis via jupyter notebooks" placement="top">
+                        <BookCheck size={datatypeStyles.fontSize} />
+                    </Tooltip>
+                )}
+            </Typography>
+            <Typography
+                variant="body2"
+                className={displayMode === 'single-line-all' || displayMode === 'multi-line' ? 'line-clamp-1' : ''}
+                sx={{
+                    wordBreak: 'break-word',
+                    display: displayMode === 'single-line-ellipses' ? 'inline' : 'inline-table',
+                    fontSize: `${datatypeStyles.fontSize}px`,
+                    height: `${datatypeStyles.height}px`,
+                    padding: `${datatypeStyles.padding}px`,
+                    paddingLeft: 0,
+                    marginLeft: 0,
+                    boxSizing: 'border-box',
+                    margin: `${datatypeStyles.margin}px`,
+                    color: computedColor,
+                    ...(nameTypographyProps?.sx || {}),
+                }}
+                {...nameTypographyProps}
+            >
+                {/* {supportsValidation && <ShieldCheck />} */}
+                {useShortName ? shortName : name}
+            </Typography>
+            {datatypeTags.map((datatypeTag) => (
+                <DatatypeChip
+                    key={datatypeTag}
+                    textContent={datatypeTag}
+                    displayMode={displayMode}
+                    datatypeTagTypographyProps={datatypeTagTypographyProps}
+                    variant="filled"
+                    datatypeTagStyles={datatypeTagStyles}
+                />
+            ))}
+            {annotations.map((annotation) => (
+                <DatatypeChip
+                    key={annotation}
+                    textContent={annotation}
+                    displayMode={displayMode}
+                    datatypeTagTypographyProps={annotationTagStyles}
+                    variant="outlined"
+                    datatypeTagStyles={annotationTagStyles}
+                />
+            ))}
+        </Box>
     );
 }
 

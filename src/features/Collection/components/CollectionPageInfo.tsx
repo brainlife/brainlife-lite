@@ -1,4 +1,4 @@
-import Datatype from '@/components/Datatype';
+import DatatypeChakra from '@/components/DatatypeChakra';
 import DisplayLicenseInfo from '@/components/DisplayLicenseInfo/DisplayLicenseInfo';
 import DisplayReadMe from '@/components/Markdown/DisplayReadme';
 import useGetDataladCollectionByCollectionId from '@/hooks/useGetDataladCollectionByCollectionId';
@@ -77,7 +77,7 @@ function CollectionPageInfo() {
                     <Box key={datatype?._id} mr="8" mb="2">
                         <Stat>
                             <StatLabel>
-                                <Datatype
+                                <DatatypeChakra
                                     size="md"
                                     validator={!!datatype?.validator}
                                     supportsJupyterNotebook={datatype?.groupAnalysis || false}

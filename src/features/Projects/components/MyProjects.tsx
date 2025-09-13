@@ -1,22 +1,32 @@
-import { Box, Heading, Input, Link as ChakraLink, Text } from '@chakra-ui/react';
-import useGetUserProjects from '@hooks/useGetUserProjects';
+import { getAuth } from '@/Auth';
+import { projectQueries } from '@/hooks/projectQueries';
+import { Box, Link as ChakraLink, Heading, Input, Text } from '@chakra-ui/react';
 import ProjectsLoadingSkeleton from '@features/Projects/components/ProjectsLoadingSkeleton';
-import ProjectsPageListItem from './ProjectsPageListItem';
-import { Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { ChangeEvent, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import ProjectsPageListItem from './ProjectsPageListItem';
 
 let debounce: NodeJS.Timeout;
 
 function MyProjects() {
-    const { data, isLoading, isError } = useGetUserProjects();
+    const { payload } = getAuth();
+    const { data, isLoading, isError } = useQuery(projectQueries.list.userProjects(payload.sub?.toString()));
+
     const ownedProjects = useMemo(() => {
-        return data?.owns?.projects || [];
+        return [...(data?.owns || [])].sort(
+            (a, b) => new Date(b.update_date || '').valueOf() - new Date(a.update_date || '').valueOf()
+        );
     }, [data]);
     const memberOfProjects = useMemo(() => {
-        return data?.memberOf?.projects || [];
+        return [...(data?.memberOf || [])].sort(
+            (a, b) => new Date(b.update_date || '').valueOf() - new Date(a.update_date || '').valueOf()
+        );
     }, [data]);
     const guestOfProjects = useMemo(() => {
-        return data?.guestOf?.projects || [];
+        return [...(data?.guestOf || [])].sort(
+            (a, b) => new Date(b.update_date || '').valueOf() - new Date(a.update_date || '').valueOf()
+        );
     }, [data]);
 
     const [searchTerm, setSearchTerm] = useState('');
@@ -73,11 +83,7 @@ function MyProjects() {
         );
     }
 
-    if (
-        (data?.owns?.projects || []).length === 0 &&
-        (data?.memberOf?.projects || []).length === 0 &&
-        (data?.guestOf?.projects || []).length === 0
-    ) {
+    if ((data?.owns || []).length === 0 && (data?.memberOf || []).length === 0 && (data?.guestOf || []).length === 0) {
         return (
             <>
                 <Text display="inline" color="warning">

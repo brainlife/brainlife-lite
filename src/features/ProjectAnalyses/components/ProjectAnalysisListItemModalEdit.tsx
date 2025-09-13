@@ -17,9 +17,10 @@ import {
     FormErrorMessage,
     useToast,
 } from '@chakra-ui/react';
-import useGetTaskById from '@hooks/useGetTaskById';
 import { useEffect, useState } from 'react';
 import useUpdateTaskById from '@hooks/useUpdateTaskById';
+import { useQuery } from '@tanstack/react-query';
+import { taskQueries } from '@/hooks/taskQueries';
 
 function ProjectAnalysisListItemModalEdit({
     taskId,
@@ -30,7 +31,7 @@ function ProjectAnalysisListItemModalEdit({
     isOpen: boolean;
     onClose: () => void;
 }) {
-    const { data, isLoading, isError } = useGetTaskById(taskId);
+    const { data, isLoading, isError } = useQuery(taskQueries.detail(taskId));
     const toast = useToast();
     const { mutate, isPending } = useUpdateTaskById();
     const [name, setName] = useState(data?.name);

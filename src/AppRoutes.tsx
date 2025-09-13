@@ -1,10 +1,11 @@
+import CreateProjectPage from '@/CreateProject/CreateProjectPage';
 import ErrorPageNotAllowed from '@/features/Error/ErrorPageNotAllowed';
 import ErrorPageNotFound from '@/features/Error/ErrorPageNotFound';
-import ProjectWorkflowData from '@/features/ProjectWorkflowData/ProjectWorkflowData';
+import ProjectPipeline from '@/features/ProjectPipeline/ProjectPipeline';
+import { ChakraProvider } from '@chakra-ui/react';
 import ProjectPage from '@features/Project/ProjectPage';
 import ProjectAnalyses from '@features/ProjectAnalyses/ProjectAnalyses';
 import ProjectOverview from '@features/ProjectOverview/ProjectOverview';
-import ProjectOverviewEdit from '@features/ProjectOverviewEdit/ProjectOverviewEdit';
 import ProjectPublication from '@features/ProjectPublication/ProjectPublication';
 import ProjectPublicationEdit from '@features/ProjectPublicationEdit/ProjectPublicationEdit';
 import ProjectPublicationNew from '@features/ProjectPublicationNew/ProjectPublicationNew';
@@ -12,30 +13,50 @@ import ProjectPublications from '@features/ProjectPublications/ProjectPublicatio
 import MyProjects from '@features/Projects/components/MyProjects';
 import PublicProjects from '@features/Projects/components/PublicProjects';
 import ProjectsPage from '@features/Projects/ProjectsPage';
-import ProjectWorkflow from '@features/ProjectWorkflow/ProjectWorkflow';
+import { ThemeProvider } from '@mui/material';
 import { Navigate, Route, Routes } from 'react-router-dom';
-import CreateProjectPage from '@/CreateProject/CreateProjectPage';
-import ProjectWorkflowProcessing from '@/features/ProjectWorkflowProcessing/ProjectWorkflowProcessing';
 import AppsPage from './features/Apps/AppsPage';
-import CollectionsPage from './features/Collections/CollectionsPage';
-import DataSubjects from './features/ProjectWorkflowData/components/DataSubjects';
-import DataObjects from './features/ProjectWorkflowData/components/DataObjects';
-import ProjectWorkflowPlaygroundList from './features/ProjectWorkflowProcessing/components/ProjectWorkflowPlaygroundList';
-import ProjectWorkflowPlayground from './features/ProjectWorkflowPlayground/ProjectWorkflowPlayground';
-import ProjectWorkflowPipeline from './features/ProjectWorkflowPipeline/ProjectWorkflowPipeline';
 import CollectionPage from './features/Collection/CollectionPage';
-import CollectionPageInfo from './features/Collection/components/CollectionPageInfo';
 import CollectionPageData from './features/Collection/components/CollectionPageData';
+import CollectionPageInfo from './features/Collection/components/CollectionPageInfo';
+import CollectionsPage from './features/Collections/CollectionsPage';
+import ProjectPlayground from './features/ProjectPlayground/ProjectPlayground';
+import ProjectProcesses from './features/ProjectProcesses/ProjectProcesses';
+import DataObjects from './features/ProjectWorkflowData/components/DataObjects';
+import theme from './theme';
+import themeMui from './themeMui';
+import ProjectPlaygrounds from './features/ProjectPlaygrounds/ProjectPlaygrounds';
+import ProjectProcessing from './features/ProjectProcessing/ProjectProcessing';
+import InitialPrompt from './features/ProjectProcessing/components/InitialPrompt';
+import AppRouteGuard from './AppRouteGuard';
 
 function AppRoutes() {
     return (
         <Routes>
             <Route path="/" element={<Navigate replace to="/projects/myprojects" />} />
-            <Route path="/apps" element={<AppsPage />} />
-            <Route path="/collections" element={<CollectionsPage />} />
+            <Route
+                path="/apps"
+                element={
+                    <ChakraProvider theme={theme}>
+                        <AppsPage />
+                    </ChakraProvider>
+                }
+            />
+            <Route
+                path="/collections"
+                element={
+                    <ChakraProvider theme={theme}>
+                        <CollectionsPage />
+                    </ChakraProvider>
+                }
+            />
             <Route
                 path="/collections/:collectionId"
-                element={<CollectionPage />}
+                element={
+                    <ChakraProvider theme={theme}>
+                        <CollectionPage />
+                    </ChakraProvider>
+                }
                 children={[
                     <Route key="info" path="/collections/:collectionId/info" element={<CollectionPageInfo />} />,
                     <Route key="data" path="/collections/:collectionId/data" element={<CollectionPageData />} />,
@@ -44,7 +65,11 @@ function AppRoutes() {
             />
             <Route
                 path="/projects"
-                element={<ProjectsPage />}
+                element={
+                    <ChakraProvider theme={theme}>
+                        <ProjectsPage />
+                    </ChakraProvider>
+                }
                 children={[
                     <Route key="my-projects" path="/projects/myprojects" element={<MyProjects />} />,
                     <Route key="public-projects" path="/projects/public" element={<PublicProjects />} />,
@@ -54,63 +79,137 @@ function AppRoutes() {
 
             <Route
                 path="/projects/:projectId"
-                element={<ProjectPage />}
+                element={
+                    <ThemeProvider theme={themeMui}>
+                        <ProjectPage />
+                    </ThemeProvider>
+                }
                 children={[
-                    <Route key="overview" index path="" element={<ProjectOverview />} />,
-                    <Route key="edit" path="edit" element={<ProjectOverviewEdit />} />,
-                    <Route key="workflow" path="workflow" element={<ProjectWorkflow />} />,
+                    <Route key="overview" index path="overview" element={<ProjectOverview />} />,
                     <Route
                         key="workflow-data"
-                        path="workflow/data"
-                        element={<ProjectWorkflowData />}
+                        path="data"
+                        element={
+                            <AppRouteGuard>
+                                <ChakraProvider theme={theme}>
+                                    <DataObjects />
+                                </ChakraProvider>
+                            </AppRouteGuard>
+                        }
+                    />,
+                    <Route
+                        key="playground"
+                        path="processing/playgrounds/:playgroundId"
+                        element={
+                            <AppRouteGuard strict>
+                                <ThemeProvider theme={themeMui}>
+                                    <ProjectPlayground />
+                                </ThemeProvider>
+                            </AppRouteGuard>
+                        }
+                    />,
+                    <Route
+                        key="processing"
+                        path="processing"
+                        element={
+                            <AppRouteGuard strict>
+                                <ProjectProcessing />
+                            </AppRouteGuard>
+                        }
                         children={[
-                            <Route key="workflow-data-objects" path="objects" element={<DataObjects />} />,
-                            <Route key="workflow-data-subjects" path="subjects" element={<DataSubjects />} />,
-                            <Route key="workflow-data-index" index element={<Navigate replace to="objects" />} />,
+                            <Route key="base" path="" element={<InitialPrompt />} />,
+                            <Route key="playgrounds" path="playgrounds" element={<ProjectPlaygrounds />} />,
+                            <Route key="pipeline" path="pipeline" element={<ProjectPipeline />} />,
+                            <Route key="processes" path="processes" element={<ProjectProcesses />} />,
+                            // <Route key="processing-index" index element={<Navigate replace to="pipeline" />} />,
                         ]}
                     />,
                     <Route
-                        key="workflow-processing"
-                        path="workflow/processing"
-                        element={<ProjectWorkflowProcessing />}
-                        children={[
-                            <Route
-                                key="workflow-processing-playground"
-                                path="playground"
-                                element={<ProjectWorkflowPlaygroundList />}
-                            />,
-                            <Route
-                                key="workflow-processing-pipeline"
-                                path="pipeline"
-                                element={<ProjectWorkflowPipeline />}
-                            />,
-                            <Route
-                                key="workflow-processing-index"
-                                index
-                                element={<Navigate replace to="playground" />}
-                            />,
-                        ]}
+                        key="analysis"
+                        path="analysis"
+                        element={
+                            <AppRouteGuard strict>
+                                <ChakraProvider theme={theme}>
+                                    <ProjectAnalyses />
+                                </ChakraProvider>
+                            </AppRouteGuard>
+                        }
                     />,
                     <Route
-                        key="workflow-pipeline"
-                        path="workflow/processing/playground/:playgroundId"
-                        element={<ProjectWorkflowPlayground />}
+                        key="publications"
+                        path="publications"
+                        element={
+                            <AppRouteGuard strict>
+                                <ChakraProvider theme={theme}>
+                                    <ProjectPublications />
+                                </ChakraProvider>
+                            </AppRouteGuard>
+                        }
                     />,
-                    <Route key="analysis" path="analysis" element={<ProjectAnalyses />} />,
-                    <Route key="publications" path="publications" element={<ProjectPublications />} />,
                     <Route
                         key="publication-edit"
                         path="publications/:publicationId/edit"
-                        element={<ProjectPublicationEdit />}
+                        element={
+                            <AppRouteGuard strict>
+                                <ChakraProvider theme={theme}>
+                                    <ProjectPublicationEdit />
+                                </ChakraProvider>
+                            </AppRouteGuard>
+                        }
                     />,
-                    <Route key="publication-new" path="publications/new" element={<ProjectPublicationNew />} />,
-                    <Route key="publication" path="publications/:publicationId" element={<ProjectPublication />} />,
+                    <Route
+                        key="publication-new"
+                        path="publications/new"
+                        element={
+                            <ChakraProvider theme={theme}>
+                                <ProjectPublicationNew />
+                            </ChakraProvider>
+                        }
+                    />,
+                    <Route
+                        key="publication"
+                        path="publications/:publicationId"
+                        element={
+                            <ChakraProvider theme={theme}>
+                                <ProjectPublication />
+                            </ChakraProvider>
+                        }
+                    />,
+                    <Route key="project-index" index element={<Navigate replace to="overview" />} />,
                 ]}
             />
-            <Route path="/projects/new" element={<CreateProjectPage />} />
-            <Route path="/notallowed" element={<ErrorPageNotAllowed />} />
-            <Route path="/notfound" element={<ErrorPageNotFound />} />
-            <Route path="*" element={<ErrorPageNotFound />} />
+            <Route
+                path="/projects/new"
+                element={
+                    <ChakraProvider theme={theme}>
+                        <CreateProjectPage />
+                    </ChakraProvider>
+                }
+            />
+            <Route
+                path="/notallowed"
+                element={
+                    <ChakraProvider theme={theme}>
+                        <ErrorPageNotAllowed />
+                    </ChakraProvider>
+                }
+            />
+            <Route
+                path="/notfound"
+                element={
+                    <ChakraProvider theme={theme}>
+                        <ErrorPageNotFound />
+                    </ChakraProvider>
+                }
+            />
+            <Route
+                path="*"
+                element={
+                    <ChakraProvider theme={theme}>
+                        <ErrorPageNotFound />
+                    </ChakraProvider>
+                }
+            />
         </Routes>
     );
 }

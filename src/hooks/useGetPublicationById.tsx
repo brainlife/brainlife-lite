@@ -14,21 +14,15 @@ function useGetPublicationById(publicationId: string | undefined) {
         [string, string | undefined]
     >({
         queryKey: ['publication', publicationId],
-        queryFn: () => {
-            return axiosInstance.get(`${import.meta.env.VITE_WAREHOUSE_API_URL}pub`, {
+        queryFn: async () => {
+            const res = await axiosInstance.get(`${import.meta.env.VITE_WAREHOUSE_API_URL}pub`, {
                 params: {
                     find: JSON.stringify({ _id: publicationId }),
                     populate: 'releases.apps.app',
                 },
             });
-        },
-        select: (data) => {
-            const publicationsObject = data.data;
-            if (publicationsObject.count < 1 || publicationsObject.pubs.length < 1) {
-                return undefined;
-            } else {
-                return publicationsObject.pubs[0];
-            }
+
+            return res.data.pubs[0] ?? null;
         },
         enabled: !!publicationId,
     });

@@ -1,10 +1,9 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { AxiosError, AxiosResponse } from 'axios';
 import axiosInstance from '@/axios.config';
 import { IProjectPipeline } from '@/models/Pipeline.model';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
 import { v4 as uuid } from 'uuid';
-import useGetProjectById from '@hooks/useGetProjectById';
-import { IProject } from '@/models/Project.model';
+import { projectQueries } from './projectQueries';
 import useCreateInstance from './useCreateInstance';
 import { removeUnwantedFields } from './useUpdatePipelineGroupById';
 
@@ -20,8 +19,8 @@ function generateNewPlaygroundName(pipeline: IProjectPipeline | undefined | null
 function useCreatePlayground(projectId: string | undefined) {
     const { mutateAsync } = useCreateInstance();
     const queryClient = useQueryClient();
-    const { data, isLoading, isError } = useGetProjectById(projectId);
-    return useMutation<AxiosResponse<{ status: string }>, AxiosError, undefined, undefined>({
+    const { data, isLoading, isError } = useQuery(projectQueries.detail(projectId));
+    return useMutation<{ status: string }, AxiosError, undefined, undefined>({
         mutationFn: async () => {
             if (!data || isLoading || isError || !data.group_id) throw new Error('no pipeline');
 
@@ -61,29 +60,28 @@ function useCreatePlayground(projectId: string | undefined) {
                     name: generatedPlaygroundName,
                     playgroundItems: [],
                     _id: newId,
-                    instanceId: newInstance.data._id,
+                    instanceId: newInstance._id,
                     create_date: new Date().toISOString(),
                 },
                 ...updatedPipeline.playgroundConfig!.playgrounds,
             ];
 
-            return axiosInstance.put(
+            const res = await axiosInstance.put(
                 `${import.meta.env.VITE_WAREHOUSE_API_URL}rule/order/${projectId}`,
                 updatedPipeline
             );
+            return res.data;
         },
-        onSuccess: (res) => {
-            // this is the data body that was sent to the server during the update request.
-            // if this is successful, then it's safe to update our data with that request
-            const updatedPipeline = JSON.parse(res.config.data as string) as IProjectPipeline;
+        onSuccess: () => {
+            const queryKey = projectQueries.detail(projectId).queryKey;
 
-            const projectInCache = queryClient.getQueryData(['project', projectId]) as IProject;
+            // We need to reconstruct the updated pipeline from the current data
+            const projectInCache = queryClient.getQueryData(queryKey);
             if (!projectInCache) return;
-            const updatedProject: IProject = {
-                ...projectInCache,
-                pipelines: updatedPipeline,
-            };
-            queryClient.setQueryData(['project', projectId], updatedProject);
+
+            // The pipeline should already be updated in the cache from the mutation
+            // We just need to ensure the cache is properly updated
+            queryClient.invalidateQueries({ queryKey: queryKey });
         },
     });
 }

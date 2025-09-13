@@ -43,8 +43,10 @@ import { DataTableSelectCell, DataTableSelectHeader } from './DataTableSelect';
 import { DataTableSizeCell, DataTableSizeHeader } from './DataTableSize';
 import { DataTableSubjectCell, DataTableSubjectHeader } from './DataTableSubject';
 import { DataTableTagsCell } from './DataTableTags';
-import DatasetModal from './DatasetModal';
 import { DataTableActions } from './DataTableActions';
+import DatasetModal from '@/components/DatasetModal/DatasetModal';
+import { ThemeProvider } from '@mui/material';
+import themeMui from '@/themeMui';
 
 // This declare module statement affects all files
 declare module '@tanstack/table-core' {
@@ -303,11 +305,13 @@ function DataTable({
             table={table}
         >
             <TableContainer bgColor="gray.50" width="100%" borderRadius="md" overflowX="auto">
-                <DatasetModal
-                    isOpen={datasetModalState.isOpen}
-                    datasetId={datasetModalState.datasetId}
-                    onClose={() => setDatasetModalState({ isOpen: false, datasetId: undefined })}
-                />
+                <ThemeProvider theme={themeMui}>
+                    <DatasetModal
+                        open={datasetModalState.isOpen}
+                        datasetId={datasetModalState.datasetId}
+                        onClose={() => setDatasetModalState({ isOpen: false, datasetId: undefined })}
+                    />
+                </ThemeProvider>
                 <Table size="sm" style={{ tableLayout: 'fixed', minWidth: '900px' }}>
                     <Thead>
                         {table.getHeaderGroups().map((headerGroup) => (

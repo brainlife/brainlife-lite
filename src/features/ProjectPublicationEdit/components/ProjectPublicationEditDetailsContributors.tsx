@@ -5,7 +5,7 @@ import useGetPublicationById from '@hooks/useGetPublicationById';
 import { IBrainlifeLiteProfile } from '@hooks/useGetUserById';
 import useUpdatePublicationById from '@hooks/useUpdatePublicationById';
 import { IAutocompleteBaseOption } from '@components/Autocomplete/Autocomplete';
-import AutocompleteSelectUsers from '@components/Autocomplete/AutocompleteSelectUsers';
+import AutocompleteSelectUsers from '@/components/AutocompleteChakra/AutocompleteSelectUsersChakra';
 
 // export type BrainlifeProfileOption = IBrainlifeLiteProfile & { label: string; value:  }
 

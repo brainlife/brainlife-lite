@@ -1,4 +1,4 @@
-import { extendTheme, ThemeConfig, theme as baseTheme } from '@chakra-ui/react';
+import { extendTheme, ThemeConfig } from '@chakra-ui/react';
 import { mode } from '@chakra-ui/theme-tools';
 import '@fontsource/work-sans';
 import '@fontsource/roboto';

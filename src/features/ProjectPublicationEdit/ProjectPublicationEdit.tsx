@@ -1,4 +1,5 @@
-import Breadcrumbs from '@/components/Breadcrumbs';
+import BreadcrumbsChakra from '@/components/BreadcrumbsChakra';
+import { projectQueries } from '@/hooks/projectQueries';
 import {
     Accordion,
     AccordionButton,
@@ -12,13 +13,13 @@ import {
 } from '@chakra-ui/react';
 import ProjectPublicationEditDetails from '@features/ProjectPublicationEdit/components/ProjectPublicationEditDetails';
 import ProjectPublicationEditReleases from '@features/ProjectPublicationEdit/components/ProjectPublicationEditReleases';
-import useGetProjectById from '@hooks/useGetProjectById';
 import useGetPublicationById from '@hooks/useGetPublicationById';
+import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
 
 function ProjectPublicationEdit() {
     const { publicationId, projectId } = useParams<{ projectId: string; publicationId: string }>();
-    const { data } = useGetProjectById(projectId);
+    const { data } = useQuery(projectQueries.detail(projectId));
     const { data: publication, isLoading, isError } = useGetPublicationById(publicationId);
 
     if (isError) {
@@ -36,7 +37,7 @@ function ProjectPublicationEdit() {
 
     return (
         <Box mb="10rem">
-            <Breadcrumbs
+            <BreadcrumbsChakra
                 mb="4"
                 breadcrumbItems={[
                     { name: 'Projects', path: '/projects' },

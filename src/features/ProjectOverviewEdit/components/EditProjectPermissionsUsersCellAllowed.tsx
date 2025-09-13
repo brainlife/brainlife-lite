@@ -1,18 +1,27 @@
-import { Td, Box, Text } from '@chakra-ui/react';
+import { Box, TableCell, Typography } from '@mui/material';
 import { CheckIcon } from 'lucide-react';
 
 function EditProjectPermissionsUsersCellAllowed({ text }: { text?: string }) {
     return (
-        <Td border="1px solid" borderColor="gray.200" bgColor="green.50" p="0">
+        <TableCell sx={{ bgcolor: '#f0fff4', padding: '8px' }}>
             <Box display="flex" justifyContent="center" alignItems="center">
                 <CheckIcon color="green" />
                 {text && (
-                    <Text fontSize="xs" ml="2" color="muted" whiteSpace="wrap">
+                    <Typography
+                        style={{
+                            lineHeight: 'normal',
+                            fontSize: '10px',
+                            marginLeft: '2px',
+                            whiteSpace: 'wrap',
+                            textAlign: 'center',
+                            color: 'gray',
+                        }}
+                    >
                         {text}
-                    </Text>
+                    </Typography>
                 )}
             </Box>
-        </Td>
+        </TableCell>
     );
 }
 

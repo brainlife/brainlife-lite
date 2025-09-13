@@ -40,7 +40,7 @@ function Collections() {
 
     if (getCollectionsIsLoading || isLoading) {
         return (
-            <Box mt="8">
+            <Box mt="8" width="100%">
                 <Skeleton h="80vh" w="100%" />
             </Box>
         );

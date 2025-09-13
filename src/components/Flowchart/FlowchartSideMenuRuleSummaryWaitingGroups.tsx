@@ -1,12 +1,19 @@
 import { IApp } from '@/models/App.model';
 import { IRule } from '@/models/Pipeline.model';
-import { Box, Card, CardBody, CardHeader, Heading, Icon, Text, Tooltip } from '@chakra-ui/react';
+import { Box, Td, Text, Tr } from '@chakra-ui/react';
 import { useMemo } from 'react';
-import DatatypeFromStore from '../DatatypeFromStore';
+import DatatypeFromStoreChakra from '../DatatypeFromStoreChakra';
 import { IRuleLogGroupWithId } from './FlowchartSideMenuRuleDisplaySummary';
-import { HelpCircle } from 'lucide-react';
 
-function FlowchartSideMenuRuleSummaryWaitingGroups({ group, rule }: { group: IRuleLogGroupWithId; rule: IRule }) {
+function FlowchartSideMenuRuleSummaryWaitingGroups({
+    group,
+    rule,
+    index,
+}: {
+    index: number;
+    group: IRuleLogGroupWithId;
+    rule: IRule;
+}) {
     const missingInputs = useMemo(() => {
         return (group.missingDataForInputIds || [])
             .map((inputId) => {
@@ -24,32 +31,26 @@ function FlowchartSideMenuRuleSummaryWaitingGroups({ group, rule }: { group: IRu
     }, [group.missingDataForInputIds, rule.app, rule?.extra_datatype_tags]);
 
     return (
-        <Card p="0" h="100%">
-            <CardHeader p="2" pb="0">
-                <Box display="flex" alignItems="center">
-                    <Tooltip label="This subject/session still needs some input data before it can run">
-                        <Icon fontSize="14px" mr="1">
-                            <HelpCircle />
-                        </Icon>
-                    </Tooltip>
-                    <Heading fontSize="12px">{group.groupId}</Heading>
+        <Tr bgColor="primary.50">
+            <Td width="50px">{index}</Td>
+            <Td>{group.groupId}</Td>
+            <Td>
+                <Box>
+                    {missingInputs.map((input, index) => (
+                        <Box key={index} display="flex" alignItems="center">
+                            <Text fontSize="12px" mr="2px">
+                                Missing Input:
+                            </Text>
+                            <DatatypeFromStoreChakra
+                                datatypeId={input.datatype as string}
+                                datatypeTags={input.datatypeTags}
+                                size="xs"
+                            />
+                        </Box>
+                    ))}
                 </Box>
-            </CardHeader>
-            <CardBody p="2" pt="0">
-                {missingInputs.map((input, index) => (
-                    <Box key={index} display="flex" alignItems="center">
-                        <Text fontSize="12px" mr="2px">
-                            Missing Input:
-                        </Text>
-                        <DatatypeFromStore
-                            datatypeId={input.datatype as string}
-                            datatypeTags={input.datatypeTags}
-                            size="xs"
-                        />
-                    </Box>
-                ))}
-            </CardBody>
-        </Card>
+            </Td>
+        </Tr>
     );
 }
 

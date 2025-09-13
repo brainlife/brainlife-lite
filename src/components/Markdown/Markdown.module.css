@@ -1,47 +1,55 @@
 .markdown {
-    white-space: pre-wrap;
-    line-height: 1.2;
+    font-family: 'Roboto', 'Helvetica', 'Arial', sans-serif;
+    line-height: 1.5;
 
     h1 {
-        font-size: 1.4rem;
+        font-size: 6rem;
         font-weight: bold;
+        margin: 0;
     }
 
     h2 {
-        font-size: 1.3rem;
+        font-size: 3.75rem;
         font-weight: bold;
+        margin: 0;
     }
 
     h3 {
-        font-size: 1.2rem;
+        font-size: 3rem;
         font-weight: bold;
+        margin: 0;
     }
 
     h4 {
-        font-size: 1.1rem;
+        font-size: 2.125rem;
         font-weight: bold;
+        margin: 0;
     }
 
     h5 {
-        font-size: 1rem;
+        font-size: 1.5rem;
         font-weight: bold;
+        margin: 0;
     }
 
     h6 {
-        font-size: 0.9rem;
+        font-size: 1.25rem;
         font-weight: bold;
+        margin: 0;
     }
 
     p {
-        font-size: var(--chakra-fontSizes-sm,);
+        font-size: 1rem;
+        margin: 4px 0;
     }
 
     a {
-        color: var(--chakra-colors-primary-600);
+        color: rgb(26, 167, 214);
+        font-size: 1rem;
     }
 
     ul {
-        font-size: var(--chakra-fontSizes-sm);
+        font-size: 1rem;
         white-space: normal !important;
     }
 
@@ -57,8 +65,8 @@
         background-color: #f6f8fa;
         display: block;
         padding: 10px;
-        font-size: var(--chakra-fontSizes-xs);
-        border-radius: var(--chakra-radii-md);
+        font-size: 0.875rem;
+        border-radius: 4px;
     }
 
     blockquote {

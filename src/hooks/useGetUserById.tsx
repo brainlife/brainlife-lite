@@ -1,6 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
-import { AxiosError, AxiosResponse } from 'axios';
 import axiosInstance from '@/axios.config';
+import { useQuery } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
 import md5 from 'md5';
 
 export interface IProfile {
@@ -46,9 +46,9 @@ export type IBrainlifeLiteProfile = IProfile & { avatar?: string };
 
 function useGetUserById(userId: string | undefined) {
     return useQuery<
-        AxiosResponse<{ count: number; profiles: IProfile[] }>,
+        IBrainlifeLiteProfile | null,
         AxiosError,
-        IBrainlifeLiteProfile | undefined,
+        IBrainlifeLiteProfile | null,
         [string, string | undefined]
     >({
         queryKey: ['user', userId],
@@ -62,26 +62,13 @@ function useGetUserById(userId: string | undefined) {
                     },
                 }
             );
-            const count = response.data.count;
-            if (count === 0) return response;
+            const profile = response.data.profiles?.[0];
+            if (!profile) return null;
 
-            const profilesWithAvatar: IBrainlifeLiteProfile[] = [...response.data.profiles].map((profile) => {
-                if (!profile.email) {
-                    return { ...profile, avatar: undefined };
-                } else {
-                    return { ...profile, avatar: `//www.gravatar.com/avatar/${md5(profile.email)}?s=3000&d=mp` };
-                }
-            });
-            response.data.profiles = profilesWithAvatar;
-            return response;
-        },
-        select: (data) => {
-            const profilesObject = data.data;
-            if (profilesObject.count < 1 || profilesObject.profiles.length < 1) {
-                return undefined;
-            } else {
-                return profilesObject.profiles[0];
-            }
+            return {
+                ...profile,
+                avatar: profile.email ? `//www.gravatar.com/avatar/${md5(profile.email)}?s=3000&d=mp` : undefined,
+            };
         },
         enabled: !!userId,
     });

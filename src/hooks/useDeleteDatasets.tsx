@@ -1,32 +1,26 @@
 import axiosInstance from '@/axios.config';
-import { IDataset } from '@/models/Dataset.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { AxiosError, AxiosResponse } from 'axios';
+import { AxiosError } from 'axios';
+import { datasetQueries } from './datasetQueries';
 
 function useDeleteDatasets() {
     const queryClient = useQueryClient();
-    return useMutation<AxiosResponse, AxiosError, { datasetIds: string[]; projectId: string }, [string]>({
-        mutationFn: ({ datasetIds }) => {
-            return axiosInstance.delete(`${import.meta.env.VITE_WAREHOUSE_API_URL}dataset`, {
+    return useMutation<{ status: string }, AxiosError, { datasetIds: string[]; projectId: string }, [string]>({
+        mutationFn: async ({ datasetIds }) => {
+            const res = await axiosInstance.delete(`${import.meta.env.VITE_WAREHOUSE_API_URL}dataset`, {
                 data: { ids: datasetIds },
             });
+            return res.data;
         },
-        onSuccess: (res, { datasetIds, projectId }) => {
-            const queryData = queryClient.getQueryData(['dataset', projectId, undefined]) as AxiosResponse<{
-                count: number;
-                size: number;
-                datasets: IDataset[];
-            }>;
+        onSuccess: (_, { datasetIds, projectId }) => {
+            const queryData = queryClient.getQueryData(datasetQueries.project.id(projectId, undefined).queryKey);
             if (!queryData) return;
 
-            queryClient.setQueryData(['dataset', projectId, undefined], {
+            queryClient.setQueryData(datasetQueries.project.id(projectId, undefined).queryKey, {
                 ...queryData,
-                data: {
-                    ...queryData.data,
-                    datasets: [...queryData.data.datasets.filter((d) => !datasetIds.includes(d?._id || ''))],
-                },
+                datasets: [...queryData.datasets.filter((d) => !datasetIds.includes(d?._id || ''))],
             });
-            queryClient.invalidateQueries({ predicate: (query) => query.queryKey.includes('instance') });
+            queryClient.invalidateQueries({ queryKey: ['instance'] });
         },
         mutationKey: ['instance'],
     });

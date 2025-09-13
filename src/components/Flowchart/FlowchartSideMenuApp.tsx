@@ -1,7 +1,7 @@
-import ExpandableText from '@/components/ExpandableText';
+import ExpandableTextChakra from '@/components/ExpandableTextChakra';
 import { INodeAppData } from '@/components/Flowchart/Flowchart.types';
 import { useGetPrimaryTasksForAppIdentifier } from '@/components/Flowchart/store/Flowchart.store.getters';
-import useGetAppById from '@/hooks/useGetAppById';
+import { appQueries } from '@/hooks/appQueries';
 import { CloseIcon } from '@chakra-ui/icons';
 import {
     Accordion,
@@ -18,17 +18,18 @@ import {
     Skeleton,
     Text,
 } from '@chakra-ui/react';
+import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Node } from 'reactflow';
-import useTasksWebsocket from '../../features/ProjectWorkflowPlayground/hooks/useTasksWebsocket';
-import DisplayAppConfigs from '../DisplayAppConfigs';
+import useTasksWebsocket from '../../features/ProjectProcessingPlayground/hooks/useTasksWebsocket';
+import DisplayAppConfigsChakra from '../DisplayAppConfigsChakra';
 import DisplayAppInputsOutputs from '../DisplayAppInputsOutputs';
 import './FlowchartSideMenuApp.styles.css';
 import FlowchartSideMenuAppTask from './FlowchartSideMenuAppTask';
 import FlowchartSideMenuSelectTask from './FlowchartSideMenuSelectTask';
 
 function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<INodeAppData>; onClose: () => void }) {
-    const { data: app, isLoading, isError } = useGetAppById(selectedNode.data.appId);
+    const { data: app, isLoading, isError } = useQuery(appQueries.detail(selectedNode.data.appId));
     const tasks = useGetPrimaryTasksForAppIdentifier(selectedNode.data.appRuleIdentifier);
 
     const [selectedTaskIndex, setSelectedTaskIndex] = useState(0);
@@ -69,7 +70,7 @@ function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<IN
                         {app?.github && <Badge ml="2">{app.github}</Badge>}
                         {app?.github_branch && <Badge ml="2">{app.github_branch}</Badge>}
                     </Heading>
-                    <ExpandableText
+                    <ExpandableTextChakra
                         noOfLines={1}
                         showMoreColor="secondary.200"
                         text={<Text fontSize="sm">{app?.desc_override || app?.desc || 'No description'}</Text>}
@@ -106,7 +107,7 @@ function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<IN
                                     </AccordionButton>
                                 </h2>
                                 <AccordionPanel p="0" px="2" bgColor="gray.100">
-                                    <DisplayAppConfigs
+                                    <DisplayAppConfigsChakra
                                         showAdvanced={false}
                                         newConfig={selectedNode?.data.config}
                                         originalConfig={app?.config}
@@ -121,7 +122,7 @@ function FlowchartSideMenuApp({ onClose, selectedNode }: { selectedNode: Node<IN
                                     <AccordionIcon marginLeft="auto" />
                                 </AccordionButton>
                                 <AccordionPanel p="0" px="2" bgColor="gray.100">
-                                    <DisplayAppConfigs
+                                    <DisplayAppConfigsChakra
                                         showAdvanced={true}
                                         newConfig={selectedNode.data.config}
                                         originalConfig={app?.config}

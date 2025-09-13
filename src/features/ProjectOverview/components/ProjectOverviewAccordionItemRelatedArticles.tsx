@@ -1,26 +1,14 @@
-import {
-    AccordionButton,
-    AccordionIcon,
-    AccordionItem,
-    AccordionPanel,
-    Badge,
-    Box,
-    Heading,
-    Link,
-    Text,
-} from '@chakra-ui/react';
-import { forwardRef, useMemo } from 'react';
-import { useParams } from 'react-router-dom';
-import ExpandableText from '@components/ExpandableText';
-import useGetProjectById from '@hooks/useGetProjectById';
+import ExpandableText from '@/components/ExpandableText';
+import { projectQueries } from '@/hooks/projectQueries';
 import '@features/ProjectOverview/ProjectOverview.styles.css';
+import { Box, Chip, Link, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
+import { useParams } from 'react-router-dom';
 
-const ProjectOverviewAccordionItemRelatedArticles = forwardRef(function ProjectOverviewAccordionItemRelatedArticles(
-    props,
-    ref: React.ForwardedRef<HTMLDivElement>
-) {
+const ProjectOverviewAccordionItemRelatedArticles = function ProjectOverviewAccordionItemRelatedArticles(props) {
     const { projectId } = useParams<{ projectId: string }>();
-    const { data } = useGetProjectById(projectId);
+    const { data } = useQuery(projectQueries.detail(projectId));
 
     const relatedArticles = useMemo(() => {
         if (!data?.relatedPapers) return [];
@@ -29,84 +17,66 @@ const ProjectOverviewAccordionItemRelatedArticles = forwardRef(function ProjectO
     }, [data]);
 
     return (
-        <AccordionItem ref={ref}>
-            <AccordionButton className="accordion-button">
-                <Box flexGrow={1} py="2">
-                    <Heading size="md" color="primary.500" textAlign="left" mb="1">
-                        Related Articles ({relatedArticles.length})
-                    </Heading>
-                    <Text fontSize="sm" color={relatedArticles.length > 0 ? 'muted' : 'warning'} textAlign="left">
-                        {relatedArticles.length > 0 ? (
-                            <>The following journals/articles are related to this project based on name/description</>
-                        ) : (
-                            <>No related journal/articles found based on name/description</>
-                        )}
-                    </Text>
-                </Box>
-                <AccordionIcon />
-            </AccordionButton>
-            <AccordionPanel pb={8}>
-                <Box>
-                    {relatedArticles.length === 0 && (
-                        <Text fontSize="sm" color="warning" textAlign="left" mt="4">
-                            No related articles
-                        </Text>
-                    )}
-                    {relatedArticles.map((article) => {
-                        const paperYear = new Date(article.publicationDate || '').getFullYear();
-                        const publishDate = new Date(article.publicationDate || '').toLocaleDateString();
+        <Box>
+            <Typography color="grey" variant="body2" mb={2}>
+                The following journals/articles are related to this project based on name/description
+            </Typography>
+            {relatedArticles.length === 0 && (
+                <Typography color="warning" mt={2}>
+                    No related articles
+                </Typography>
+            )}
+            {relatedArticles.map((article) => {
+                const paperYear = new Date(article.publicationDate || '').getFullYear();
+                const publishDate = new Date(article.publicationDate || '').toLocaleDateString();
 
-                        return (
-                            <Box key={article.doi}>
-                                <Heading color="primary" size="sm">
-                                    {article?.publicationDate ? `[${paperYear}] ` : ''}
-                                    {article?.title}
-                                </Heading>
-                                <Text color="muted" fontSize="sm">
-                                    {(article?.authors || []).map((author) => author.name).join(', ')}
-                                </Text>
-                                <ExpandableText noOfLines={1} text={article?.abstract || ''}></ExpandableText>
+                return (
+                    <Box
+                        key={article.doi}
+                        sx={{ borderLeft: '4px solid', borderColor: 'primary.light', paddingLeft: 2, mb: 2 }}
+                    >
+                        <Typography color="primary" variant="body1" textTransform="capitalize">
+                            {article?.publicationDate ? `[${paperYear}] ` : ''}
+                            {article?.title}
+                        </Typography>
+                        <Typography variant="body1">{article.venue}</Typography>
+                        <ExpandableText noOfLines={1} variant="body2" color="grey">
+                            {(article?.authors || []).map((author) => author.name).join(', ')}
+                        </ExpandableText>
+                        <ExpandableText variant="body2">{article.abstract || ''}</ExpandableText>
 
-                                <Box my="1">
-                                    {article?.venue && (
-                                        <Badge fontSize="sm" mb="1" mr="1" colorScheme="secondary">
-                                            {article.venue}
-                                        </Badge>
-                                    )}
-                                    {article?.doi && (
-                                        <Badge
-                                            as={Link}
-                                            href={`https://doi.org/${article.doi}`}
-                                            target="_blank"
-                                            fontSize="sm"
-                                            mb="1"
-                                            mr="1"
-                                            colorScheme="primary"
-                                        >
-                                            DOI: {article.doi}
-                                        </Badge>
-                                    )}
-                                    {article?.publicationDate && (
-                                        <Badge fontSize="sm" mb="1" mr="1" colorScheme="blue">
-                                            Published: {publishDate}
-                                        </Badge>
-                                    )}
-                                </Box>
+                        <Box mt="4px" mb="8px">
+                            {article?.doi && (
+                                <Chip
+                                    sx={{
+                                        mr: 1,
+                                        ':hover': { cursor: 'pointer', color: 'blue', textDecoration: 'underline' },
+                                    }}
+                                    component={Link}
+                                    href={`https://doi.org/${article.doi}`}
+                                    target="_blank"
+                                    label={`DOI: ${article.doi}`}
+                                />
+                            )}
+                            {article?.publicationDate && <Chip sx={{ mr: 1 }} label={`Published: ${publishDate}`} />}
+                        </Box>
 
-                                <Box mt="1">
-                                    {(article?.fields || []).map((tag) => (
-                                        <Badge mb="1" mr="1" key={tag} colorScheme="gray">
-                                            {tag}
-                                        </Badge>
-                                    ))}
-                                </Box>
-                            </Box>
-                        );
-                    })}
-                </Box>
-            </AccordionPanel>
-        </AccordionItem>
+                        <Box>
+                            {(article?.fields || []).map((tag) => (
+                                <Chip
+                                    key={tag}
+                                    size="small"
+                                    sx={{ mb: '4px', mr: '4px' }}
+                                    variant="outlined"
+                                    label={tag}
+                                />
+                            ))}
+                        </Box>
+                    </Box>
+                );
+            })}
+        </Box>
     );
-});
+};
 
 export default ProjectOverviewAccordionItemRelatedArticles;

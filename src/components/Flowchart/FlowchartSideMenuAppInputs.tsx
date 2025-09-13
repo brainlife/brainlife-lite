@@ -1,4 +1,4 @@
-import { EDatasetStatus } from '@/components/TaskDataArchiveStatus';
+import { EDatasetStatus } from '@/components/TaskDataArchiveStatusChakra';
 import { ITaskInput } from '@/models/Instance.model';
 import { Card, CardBody } from '@chakra-ui/react';
 import FlowchartDatasetDisplay from './FlowchartDatasetDisplay';
@@ -15,7 +15,7 @@ function FlowchartSideMenuAppInputs({ taskInput }: { taskInput: ITaskInput }) {
             <Card p="0" m="1px" mb="2">
                 <CardBody py="1" px="4">
                     <FlowchartDatasetDisplay
-                        overrideDisplayedStatus={EDatasetStatus.REMOVED}
+                        overrideDisplayedStatus={EDatasetStatus.UNSTAGED}
                         subject={subject}
                         session={session}
                         datatypeId={taskInput.datatype}

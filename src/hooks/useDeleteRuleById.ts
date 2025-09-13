@@ -1,32 +1,25 @@
 import axiosInstance from '@/axios.config';
-import { IProjectPipeline, IProjectPipelineGroupItem, IRule } from '@/models/Pipeline.model';
+import { IProjectPipeline, IProjectPipelineGroupItem } from '@/models/Pipeline.model';
 import { IProject } from '@/models/Project.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { AxiosError, AxiosResponse } from 'axios';
+import { AxiosError } from 'axios';
+import useRemoveJobsFromRule from './useRemoveJobsFromRule';
 import useUpdatePipelineGroupById from './useUpdatePipelineGroupById';
 import useUpdateRuleById from './useUpdateRuleById';
-import useRemoveJobsFromRule from './useRemoveJobsFromRule';
+import { ruleQueries } from './ruleQueries';
+import { getProjectByIdHelper, projectQueries } from './projectQueries';
 
 function useDeleteRuleById() {
     const queryClient = useQueryClient();
     const { mutateAsync: updatePipelineGroup } = useUpdatePipelineGroupById();
     const { mutateAsync: updateRule } = useUpdateRuleById();
     const { mutateAsync: removeJobsFromRule } = useRemoveJobsFromRule();
-    return useMutation<AxiosResponse, AxiosError, { ruleId: string; projectId: string }, [string]>({
+    return useMutation<{ status: string }, AxiosError, { ruleId: string; projectId: string }, [string]>({
         mutationFn: async ({ ruleId, projectId }) => {
-            let project = queryClient.getQueryData(['project', projectId]) as IProject;
+            const queryKey = projectQueries.detail(projectId).queryKey;
+            let project: IProject | null | undefined = queryClient.getQueryData(queryKey);
             if (!project) {
-                project = (
-                    await axiosInstance.get<{ count: number; projects: IProject[] }>(
-                        `${import.meta.env.VITE_WAREHOUSE_API_URL}project`,
-                        {
-                            params: {
-                                find: JSON.stringify({ _id: projectId }),
-                                populate: 'stats.apps.app',
-                            },
-                        }
-                    )
-                ).data.projects[0];
+                project = await getProjectByIdHelper(projectId);
             }
             if (!project) throw new Error('no project found for rule');
 
@@ -54,16 +47,16 @@ function useDeleteRuleById() {
 
             await removeJobsFromRule(ruleId);
 
-            return axiosInstance.delete(`${import.meta.env.VITE_WAREHOUSE_API_URL}rule/${ruleId}`);
+            const res = await axiosInstance.delete(`${import.meta.env.VITE_WAREHOUSE_API_URL}rule/${ruleId}`);
+            return res.data;
         },
-        onSuccess: (res, { ruleId, projectId }) => {
-            const rulesQueryData = queryClient.getQueryData(['rules', projectId]) as IRule[];
-            if (!rulesQueryData) return;
+        onSuccess: (_, { ruleId, projectId }) => {
+            const cached = queryClient.getQueryData(ruleQueries.projects.id(projectId).queryKey);
+            if (!cached) return;
 
-            const rulesUpdate = [...rulesQueryData].filter((x) => x._id !== ruleId);
-            queryClient.setQueryData(['rules', projectId], rulesUpdate);
+            const rulesUpdate = [...cached].filter((x) => x._id !== ruleId);
+            queryClient.setQueryData(ruleQueries.projects.id(projectId).queryKey, rulesUpdate);
         },
-        mutationKey: ['rules'],
     });
 }
 

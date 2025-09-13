@@ -58,7 +58,11 @@ export interface IRule {
     active?: boolean;
     app?: string | IApp;
     branch?: string;
-    config?: { [key: string]: any } & ITaskConfig;
+    /**
+     * The property is a flat key value pair that simply represents which app configs were assigned
+     * values. When a task is spawned from this rule, the task will inherit the config from this rule
+     */
+    config?: { [key: string]: string | number | boolean };
     create_date?: string;
     extra_datatype_tags?: {
         [key: string]: any[];

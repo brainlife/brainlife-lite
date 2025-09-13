@@ -1,4 +1,4 @@
-import { IDatatypeDisplay } from '@/components/Datatype';
+import { IDatatypeDisplay } from '@/components/DatatypeChakra';
 import TableFilterHeader from '@/components/TableFilterHeader';
 import TablePagination from '@/components/TablePagination';
 import { IApp, IBrainlifeLiteApp, IDataType } from '@/models/App.model';

@@ -1,25 +1,36 @@
-import { Box, Skeleton, SkeletonCircle, Text } from '@chakra-ui/react';
-import { LucideAlertCircle } from 'lucide-react';
 import useGetUserById from '@/hooks/useGetUserById';
-import AvatarProfile from './AvatarProfile';
-import styles from '@components/AvatarProfile/AvatarProfile.module.css';
+import { Avatar, Box, IconButton, Skeleton, Tooltip, Typography } from '@mui/material';
+import { LucideAlertCircle } from 'lucide-react';
+import { useSnackbar } from 'notistack';
+import styles from './AvatarProfile.module.css';
+import UserProfile from './UserProfile';
 
 function AvatarProfileProjectUser({
+    showUsername,
     userId,
-    showUsername = true,
-    containerRef = undefined,
 }: {
-    userId: string;
-    showUsername?: boolean;
+    showUsername: boolean;
     containerRef?: React.RefObject<HTMLElement>;
+    userId: string;
 }) {
     const { data, isLoading, isError } = useGetUserById(userId);
+    const { enqueueSnackbar } = useSnackbar();
+
+    const handleClick = () => {
+        if (!data?.email) return;
+        navigator.clipboard.writeText(data.email);
+        enqueueSnackbar({
+            variant: 'success',
+            message: 'Copied',
+        });
+    };
+
     if (isLoading) {
         return (
             <Box className={styles['profile-container']}>
                 <Box className={styles['inner-profile-container']}>
-                    <SkeletonCircle className={styles.avatar} />
-                    <Skeleton className={styles['profile-text']} height="8px" width="60%" />
+                    <Skeleton variant="circular" width={30} height={30} />
+                    <Skeleton variant="text" width={40} />
                 </Box>
             </Box>
         );
@@ -30,15 +41,74 @@ function AvatarProfileProjectUser({
             <Box className={styles['profile-container']}>
                 <Box className={styles['inner-profile-container']}>
                     <LucideAlertCircle className={styles.avatar} color="salmon" />
-                    <Text color="error" className={styles['profile-text']}>
-                        Not found
-                    </Text>
+                    <Typography color="error" className={styles['profile-text']}>
+                        No user
+                    </Typography>
                 </Box>
             </Box>
         );
     }
 
-    return <AvatarProfile {...(data || {})} showUsername={showUsername} containerRef={containerRef} />;
+    const institution = data.profile?.public?.institution;
+    const bio = data.profile?.public?.bio;
+
+    return (
+        <Box className={styles['profile-container']}>
+            <Box className={styles['inner-profile-container']}>
+                <Tooltip
+                    arrow
+                    placement="bottom"
+                    slotProps={{
+                        arrow: {
+                            sx: {
+                                color: 'white',
+                            },
+                        },
+                        tooltip: {
+                            sx: {
+                                backgroundColor: 'white',
+                                border: '1px solid #e0e0e0',
+                            },
+                        },
+                    }}
+                    title={
+                        <UserProfile
+                            containerBoxProps={{
+                                width: '260px',
+                                height: '140px',
+                                overflow: 'auto',
+                            }}
+                            bio={bio}
+                            institution={institution}
+                            fullname={data.fullname}
+                            username={data.username}
+                            avatar={data.avatar}
+                        />
+                    }
+                >
+                    <IconButton onClick={handleClick}>
+                        <Avatar src={data.avatar} sx={{ width: '30px', height: '30px' }} />
+                    </IconButton>
+                </Tooltip>
+
+                {showUsername && (
+                    <Typography
+                        variant="caption"
+                        sx={{
+                            fontSize: '10px',
+                            lineHeight: 'normal',
+                            maxWidth: '50px',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                        }}
+                    >
+                        {data.username}
+                    </Typography>
+                )}
+            </Box>
+        </Box>
+    );
 }
 
 export default AvatarProfileProjectUser;

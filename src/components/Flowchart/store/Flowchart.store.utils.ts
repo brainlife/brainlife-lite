@@ -1,7 +1,7 @@
 // Create a core singular truth describing all the TaskData objects that exist within the context of this playground.
 
-import { IInstanceAndTasks } from '@/features/ProjectWorkflowPipeline/hooks/useGetInstancesAndTasksFromGroupId';
-import { ITaskData } from '@/features/ProjectWorkflowPlayground/ProjectWorkflow.types';
+import { IInstanceAndTasks } from '@/features/ProjectProcessingPipeline/hooks/useGetInstancesAndTasksFromGroupId';
+import { ITaskData } from '@/features/ProjectProcessingPlayground/ProjectProcessingPlayground.types';
 import { IApp, IDataType } from '@/models/App.model';
 import { IDataset } from '@/models/Dataset.model';
 import { EBrainlifeServiceName, ETaskStatus, ITask, ITaskInput, ITaskOutput } from '@/models/Instance.model';

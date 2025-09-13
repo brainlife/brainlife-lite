@@ -1,5 +1,5 @@
 import { Alert, AlertIcon, Box, Link, Text, useToast } from '@chakra-ui/react';
-import ConfirmationModal from '@components/ConfirmationModal';
+import ConfirmationModalChakra from '@/components/ConfirmationModalChakra';
 import useCreatePublication from '@hooks/useCreatePublication';
 import { IPublication } from '@models/Publication.model';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -37,7 +37,7 @@ function ProjectPublicationNewFormModal({
                         position: 'top-right',
                         isClosable: true,
                     });
-                    navigate(`/projects/${projectId}/publications/${res.data._id}`);
+                    navigate(`/projects/${projectId}/publications/${res._id}`);
                 },
                 onError: () => {
                     toast({
@@ -53,7 +53,7 @@ function ProjectPublicationNewFormModal({
     };
 
     return (
-        <ConfirmationModal
+        <ConfirmationModalChakra
             isOpen={isOpen}
             onClose={handleClose}
             title="Are you sure you want to create a publication?"

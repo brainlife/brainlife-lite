@@ -1,28 +1,127 @@
-import useGetDatasetForProject from '@/hooks/useGetDatasetForProject';
+import { datasetQueries } from '@/hooks/datasetQueries';
+import { getPastelColorForTaskStatus } from '@/hooks/useTaskStatusColor';
 import { IDataset } from '@/models/Dataset.model';
-import { datatypesAreCompatible, formatDatatypeToShortName, tagsMatch } from '@/utils/Datatype.helpers';
+import { ETaskStatus } from '@/models/Instance.model';
+import { datatypesAreCompatible, tagsMatch } from '@/utils/Datatype.helpers';
 import {
-    Badge,
     Box,
+    Button,
     Card,
-    Icon,
+    Link,
+    Paper,
     Skeleton,
     Table,
+    TableBody,
+    TableCell,
     TableContainer,
-    Tbody,
-    Td,
-    Text,
-    Th,
-    Thead,
-    Tooltip,
-    Tr,
-} from '@chakra-ui/react';
+    TableHead,
+    TableRow,
+    Typography,
+    useTheme,
+} from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle, CheckCircle, CircleSlash } from 'lucide-react';
-import { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import Datatype from './Datatype';
-import { stringMatchesRegex } from './FilteredSubjectSessionGlobalDisplayTable';
-import React from 'react';
-import { useGetStoreDatatype } from './Flowchart/store/Flowchart.store.getters';
+import DatatypeChip from './DatatypeChips';
+import { stringMatchesRegex } from './FilteredSubjectSessionGlobalDisplayTableChakra';
+import DatasetModal from './DatasetModal/DatasetModal';
+import useModalState from './DatasetModal/usModalState';
+
+export const getSubjectSessionInclusionStatus = (
+    input: { datatypeId: string; datatypeTags: string[] },
+    datasets: IDataset[],
+    globalSubjectFilter: string | undefined,
+    globalSessionFilter: string | undefined,
+    inputSubject: string | undefined,
+    inputSession: string | undefined,
+    datatypeTagFilters: string[],
+    tagFilters: string[]
+): {
+    subjectSession: string;
+    candidates: {
+        numIncluded: number;
+        subjectSessionCount: {
+            dataset: IDataset;
+            included: boolean;
+        }[];
+    };
+}[] => {
+    if (!datasets) return [];
+    const map = new Map<
+        string,
+        { numIncluded: number; subjectSessionCount: { dataset: IDataset; included: boolean }[] }
+    >();
+    try {
+        datasets.forEach((dataset) => {
+            if (!dataset.meta?.subject && !dataset.meta?.session) return;
+
+            const datasetDatatypeId = dataset.datatype?._id || '';
+            const datasetDatatypeTags = dataset.datatype_tags || [];
+
+            const sessionString = dataset.meta.session ? `/${dataset.meta.session}` : '';
+            const subjectSession = `${dataset.meta.subject || ''}${sessionString}`;
+
+            // if we have filtered it out by global subject/session, then we dont want to show it
+            if (globalSubjectFilter && !stringMatchesRegex(dataset.meta.subject, globalSubjectFilter)) return;
+            if (globalSessionFilter && !stringMatchesRegex(dataset.meta.session, globalSessionFilter)) return;
+            if (inputSubject && !stringMatchesRegex(dataset.meta.subject, inputSubject)) return;
+            if (inputSession && !stringMatchesRegex(dataset.meta.session, inputSession)) return;
+
+            // this only yields the statuses for a specific input. If the input doesn't match up for the given subject/session, then we dont want to show it as
+            // it isn't relevant
+            if (
+                !datatypesAreCompatible(
+                    { datatype: input.datatypeId, datatypeTags: input.datatypeTags },
+                    { datatype: datasetDatatypeId, datatypeTags: datasetDatatypeTags },
+                    false
+                )
+            ) {
+                if (map.get(subjectSession) === undefined) {
+                    map.set(subjectSession, { numIncluded: 0, subjectSessionCount: [] });
+                }
+                return;
+            }
+
+            // this dataset has passed all the previous filters - it is valid
+            let isIncluded = true;
+            if (datatypeTagFilters.length > 0) {
+                isIncluded = datatypesAreCompatible(
+                    { datatype: input.datatypeId, datatypeTags: [...input.datatypeTags, ...datatypeTagFilters] },
+                    { datatype: datasetDatatypeId, datatypeTags: datasetDatatypeTags },
+                    false
+                );
+            }
+            if (isIncluded && tagFilters.length > 0) {
+                isIncluded = tagsMatch(tagFilters, dataset.tags || [], false);
+            }
+
+            const subjectSessionFromMap = map.get(subjectSession);
+            if (subjectSessionFromMap === undefined) {
+                map.set(subjectSession, {
+                    subjectSessionCount: [{ dataset, included: isIncluded }],
+                    numIncluded: isIncluded ? 1 : 0,
+                });
+            } else {
+                map.set(subjectSession, {
+                    subjectSessionCount: [
+                        ...subjectSessionFromMap.subjectSessionCount,
+                        { dataset, included: isIncluded },
+                    ],
+                    numIncluded: isIncluded ? ++subjectSessionFromMap.numIncluded : subjectSessionFromMap.numIncluded,
+                });
+            }
+        });
+
+        return Array.from(map).map(([subjectSession, candidates]) => ({
+            subjectSession: subjectSession,
+            candidates,
+        }));
+    } catch (error) {
+        console.error(error);
+        return [];
+    }
+};
 
 function FilteredSubjectSessionByInputDisplayTable({
     projectId,
@@ -43,114 +142,22 @@ function FilteredSubjectSessionByInputDisplayTable({
     inputSubject: string | undefined;
     inputSession: string | undefined;
 }) {
-    const { data: datasets, isLoading, isError } = useGetDatasetForProject(projectId, undefined);
-    const datatype = useGetStoreDatatype(input.datatypeId);
-    const datatypeName = formatDatatypeToShortName(datatype?.name || '');
+    const theme = useTheme();
+    const { data: datasets, isLoading, isError } = useQuery(datasetQueries.project.id(projectId, undefined));
+    const { open, close, isOpen } = useModalState();
+    const [selectedDatasetId, setSelectedDatasetId] = useState<string | undefined>(undefined); // for the dataset modal
 
     const subjectSessionCases = useMemo(() => {
-        if (!datasets) return [];
-        const map = new Map<
-            string,
-            { numIncluded: number; subjectSessionCount: { dataset: IDataset; included: boolean }[] }
-        >();
-        datasets.datasets.forEach((dataset) => {
-            if (!dataset.meta?.subject && !dataset.meta?.session) return;
-
-            const datasetDatatypeId = dataset.datatype?._id || '';
-            const datasetDatatypeTags = dataset.datatype_tags || [];
-
-            const sessionString = dataset.meta.session ? `/${dataset.meta.session}` : '';
-            const subjectSession = `${dataset.meta.subject || ''}${sessionString}`;
-
-            // if we have filtered it out by global subject/session, then we dont want to show it
-            if (globalSubjectFilter || globalSessionFilter) {
-                if (
-                    !stringMatchesRegex(dataset.meta.subject, globalSubjectFilter) ||
-                    !stringMatchesRegex(dataset.meta.session, globalSessionFilter)
-                ) {
-                    return;
-                }
-            }
-
-            if (inputSubject || inputSession) {
-                if (
-                    !stringMatchesRegex(dataset.meta.subject, inputSubject) ||
-                    !stringMatchesRegex(dataset.meta.session, inputSession)
-                ) {
-                    return;
-                }
-            }
-
-            // this table is only for a specific input. If the input doesn't match up for the given subject/session, then we dont want to show it
-            if (
-                !datatypesAreCompatible(
-                    {
-                        datatype: input.datatypeId,
-                        datatypeTags: input.datatypeTags,
-                    },
-                    {
-                        datatype: datasetDatatypeId,
-                        datatypeTags: datasetDatatypeTags,
-                    },
-                    false
-                )
-            ) {
-                if (map.get(subjectSession) === undefined) {
-                    map.set(subjectSession, { numIncluded: 0, subjectSessionCount: [] });
-                }
-                return;
-            }
-
-            // this dataset has passed all the previous filters - it is valid
-            let isIncluded = true;
-            if (datatypeTagFilters.length > 0) {
-                isIncluded = datatypesAreCompatible(
-                    {
-                        datatype: input.datatypeId,
-                        datatypeTags: [...input.datatypeTags, ...datatypeTagFilters],
-                    },
-                    {
-                        datatype: datasetDatatypeId,
-                        datatypeTags: datasetDatatypeTags,
-                    },
-                    false
-                );
-            }
-            if (isIncluded && tagFilters.length > 0) {
-                isIncluded = tagsMatch(tagFilters, dataset.tags || [], false);
-            }
-
-            const subjectSessionFromMap = map.get(subjectSession);
-            if (subjectSessionFromMap === undefined) {
-                map.set(subjectSession, {
-                    subjectSessionCount: [
-                        {
-                            dataset,
-                            included: isIncluded,
-                        },
-                    ],
-                    numIncluded: isIncluded ? 1 : 0,
-                });
-            } else {
-                map.set(subjectSession, {
-                    subjectSessionCount: [
-                        ...subjectSessionFromMap.subjectSessionCount,
-                        {
-                            dataset,
-                            included: isIncluded,
-                        },
-                    ],
-                    numIncluded: isIncluded ? ++subjectSessionFromMap.numIncluded : subjectSessionFromMap.numIncluded,
-                });
-            }
-        });
-
-        return Array.from(map)
-            .map(([subjectSession, candidates]) => ({
-                subjectSession: subjectSession,
-                candidates,
-            }))
-            .sort((a, b) => b.candidates.numIncluded - a.candidates.numIncluded);
+        return getSubjectSessionInclusionStatus(
+            input,
+            datasets?.datasets || [],
+            globalSubjectFilter,
+            globalSessionFilter,
+            inputSubject,
+            inputSession,
+            datatypeTagFilters,
+            tagFilters
+        );
     }, [
         datasets,
         datatypeTagFilters,
@@ -164,190 +171,218 @@ function FilteredSubjectSessionByInputDisplayTable({
 
     if (isError) {
         return (
-            <Text color="error" size="sm">
+            <Typography color="warning" variant="body2">
                 There was an error
-            </Text>
+            </Typography>
         );
     }
 
     if (isLoading) {
-        return <Skeleton h="100%" w="100%" />;
+        return <Skeleton height="100%" width="100%" />;
     }
 
     if (subjectSessionCases.length === 0) {
         return (
             <Box display="flex" justifyContent="left">
-                <Text fontSize="sm" color="warning">
-                    Your project does not contain any data that matches this datatype
-                </Text>
+                <Typography variant="body2" color="warning">
+                    There are no subject/sessions that match this datatype
+                </Typography>
             </Box>
         );
     }
 
     return (
-        <Card p="3" pr="0" variant="outline" h="100%" flex="1 1 0" overflowY="hidden" boxShadow="none">
-            <TableContainer h="100%" overflowY="auto">
-                <Table size="sm">
-                    <Thead>
-                        <Tr>
-                            <Th>
-                                <Text fontSize="10px">Status</Text>
-                            </Th>
-                            <Th>
-                                <Text fontSize="10px">Subject/Session</Text>
-                            </Th>
-                            <Th>
-                                <Text fontSize="10px">Datatypes</Text>
-                            </Th>
-                            <Th>
-                                <Text fontSize="10px">Data Tags</Text>
-                            </Th>
-                            <Th>
-                                <Text fontSize="10px">Annotations</Text>
-                            </Th>
-                        </Tr>
-                    </Thead>
-                    <Tbody>
+        <Card>
+            <TableContainer component={Paper}>
+                <Table size="small">
+                    <TableHead>
+                        <TableRow>
+                            <TableCell>
+                                <Typography variant="caption" fontSize="10px">
+                                    Status
+                                </Typography>
+                            </TableCell>
+                            <TableCell>
+                                <Typography variant="caption" fontSize="10px">
+                                    Subject/Session
+                                </Typography>
+                            </TableCell>
+                            <TableCell>
+                                <Typography variant="caption" fontSize="10px">
+                                    Datatypes
+                                </Typography>
+                            </TableCell>
+                            <TableCell>
+                                <Typography variant="caption" fontSize="10px">
+                                    Datatype Tags
+                                </Typography>
+                            </TableCell>
+                            <TableCell>
+                                <Typography variant="caption" fontSize="10px">
+                                    Annotations
+                                </Typography>
+                            </TableCell>
+                        </TableRow>
+                    </TableHead>
+                    <TableBody>
                         {subjectSessionCases.map(({ subjectSession, candidates }) => {
                             let infoMessage = '';
                             let rowColor = '';
                             let textColor = '';
                             let icon;
                             if (candidates.numIncluded === 0) {
-                                infoMessage = `No compatible ${datatypeName} data`;
-                                textColor = 'gray.600';
+                                infoMessage = `No compatible matches`;
+                                textColor = theme.palette.text.secondary;
                                 icon = <CircleSlash color="gray" />;
                             } else if (candidates.numIncluded === 1) {
                                 infoMessage = `Ready for processing`;
-                                rowColor = `green.50`;
-                                textColor = 'green.900';
+                                rowColor = getPastelColorForTaskStatus(ETaskStatus.FINISHED) ?? '';
+                                textColor = theme.palette.success.dark;
                                 icon = <CheckCircle color="green" />;
                             } else {
-                                infoMessage = `Warning: Ambiguous! ${candidates.numIncluded} ${datatypeName} datasets found for this input. Use filters to select the appropriate ${input.isMulti ? 'datasets' : 'dataset'}.`;
-                                rowColor = `yellow.50`;
-                                textColor = 'yellow.600';
+                                infoMessage = `Warning: Ambiguous! ${candidates.numIncluded} matches found for this input. Use filters to select the appropriate ${input.isMulti ? 'datasets' : 'dataset'}.`;
+                                rowColor = getPastelColorForTaskStatus(ETaskStatus.UNKNOWN) ?? '';
+                                textColor = theme.palette.primary.dark;
                                 icon = <AlertTriangle color="#b7791f" />;
                             }
 
                             if (candidates.subjectSessionCount.length === 0) {
                                 return (
-                                    <Tr key={subjectSession} bgColor={rowColor}>
-                                        <Td>
+                                    <TableRow key={subjectSession} sx={{ backgroundColor: rowColor }}>
+                                        <TableCell>
                                             <Box display="flex" alignItems="center">
-                                                <Icon mr="2" fontSize="1.4rem">
+                                                <Box mr={2} fontSize="12px">
                                                     {icon}
-                                                </Icon>
-                                                <Text
+                                                </Box>
+                                                <Typography
                                                     color={textColor}
-                                                    maxW="300px"
+                                                    maxWidth="300px"
                                                     whiteSpace="wrap"
                                                     fontSize="10px"
                                                     lineHeight="normal"
                                                 >
                                                     {infoMessage}
-                                                </Text>
+                                                </Typography>
                                             </Box>
-                                        </Td>
-                                        <Td>{subjectSession}</Td>
-                                        <Td></Td>
-                                        <Td></Td>
-                                        <Td></Td>
-                                    </Tr>
+                                        </TableCell>
+                                        <TableCell>{subjectSession}</TableCell>
+                                        <TableCell></TableCell>
+                                        <TableCell></TableCell>
+                                        <TableCell></TableCell>
+                                    </TableRow>
                                 );
                             }
 
                             return (
                                 <React.Fragment key={subjectSession}>
                                     {candidates.subjectSessionCount.map(({ included, dataset }, index) => (
-                                        <Tr key={dataset._id} bgColor={rowColor}>
+                                        <TableRow
+                                            key={dataset._id}
+                                            sx={{
+                                                backgroundColor: rowColor,
+                                            }}
+                                        >
                                             {index === 0 && (
-                                                <Td rowSpan={candidates.subjectSessionCount.length}>
+                                                <TableCell rowSpan={candidates.subjectSessionCount.length}>
                                                     <Box display="flex" alignItems="center">
-                                                        <Icon mr="2" fontSize="1.4rem">
+                                                        <Box mr={2} fontSize="12px">
                                                             {icon}
-                                                        </Icon>
-                                                        <Text
+                                                        </Box>
+                                                        <Typography
                                                             color={textColor}
-                                                            maxW="300px"
+                                                            maxWidth="300px"
                                                             whiteSpace="wrap"
                                                             fontSize="10px"
                                                             lineHeight="normal"
                                                         >
                                                             {infoMessage}
-                                                        </Text>
+                                                        </Typography>
                                                     </Box>
-                                                </Td>
+                                                </TableCell>
                                             )}
                                             {index === 0 && (
-                                                <Td rowSpan={candidates.subjectSessionCount.length}>
+                                                <TableCell rowSpan={candidates.subjectSessionCount.length}>
                                                     {subjectSession}
-                                                </Td>
+                                                </TableCell>
                                             )}
-                                            <Td bgColor={included ? '' : 'white'}>
+                                            <TableCell
+                                                sx={{
+                                                    backgroundColor: included ? 'transparent' : 'white',
+                                                }}
+                                            >
                                                 <Datatype
-                                                    skipped={!included}
-                                                    noOfLines={3}
-                                                    size="xs"
+                                                    size="sm"
                                                     name={dataset.datatype?.name || ''}
+                                                    useShortName
+                                                    displayMode="single-line-all"
                                                     datatypeTags={[]}
-                                                    supportsJupyterNotebook={dataset.datatype?.groupAnalysis || false}
+                                                    annotations={[]}
                                                 />
-                                            </Td>
-                                            <Td bgColor={included ? '' : 'white'}>
-                                                <Box display="flex" flexWrap="wrap">
-                                                    {dataset.datatype_tags?.map((tag) => (
-                                                        <Box key={tag}>
-                                                            <Tooltip placement="right" label={tag}>
-                                                                <Badge
-                                                                    colorScheme="primary"
-                                                                    variant="solid"
-                                                                    m="1px"
-                                                                    fontSize="8px"
-                                                                    marginTop="3px"
-                                                                    px="4px"
-                                                                    textTransform="none"
-                                                                    maxWidth="100px"
-                                                                    overflow="hidden"
-                                                                    textOverflow="ellipsis"
-                                                                    overflowWrap="anywhere"
-                                                                >
-                                                                    {tag}
-                                                                </Badge>
-                                                            </Tooltip>
-                                                        </Box>
+                                            </TableCell>
+                                            <TableCell
+                                                sx={{
+                                                    backgroundColor: included ? 'transparent' : 'white',
+                                                }}
+                                            >
+                                                <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                                                    {dataset.datatype_tags?.map((datatypeTag) => (
+                                                        <DatatypeChip
+                                                            key={datatypeTag}
+                                                            textContent={datatypeTag}
+                                                            displayMode="single-line-all"
+                                                            variant="filled"
+                                                            datatypeTagStyles={{
+                                                                fontSize: 10,
+                                                                height: 16,
+                                                                padding: 2,
+                                                                margin: 2,
+                                                            }}
+                                                        />
                                                     ))}
                                                 </Box>
-                                            </Td>
-                                            <Td bgColor={included ? '' : 'white'}>
-                                                <Box display="flex" flexWrap="wrap">
+                                            </TableCell>
+                                            <TableCell sx={{ backgroundColor: included ? 'transparent' : 'white' }}>
+                                                <Box sx={{ display: 'flex', alignItems: 'center' }}>
                                                     {dataset.tags?.map((tag) => (
-                                                        <Box key={tag}>
-                                                            <Tooltip placement="right" label={tag}>
-                                                                <Badge
-                                                                    variant="outline"
-                                                                    m="1px"
-                                                                    fontSize="8px"
-                                                                    marginTop="3px"
-                                                                    px="4px"
-                                                                    textTransform="none"
-                                                                    maxWidth="100px"
-                                                                    overflow="hidden"
-                                                                    textOverflow="ellipsis"
-                                                                    overflowWrap="anywhere"
-                                                                >
-                                                                    {tag}
-                                                                </Badge>
-                                                            </Tooltip>
-                                                        </Box>
+                                                        <DatatypeChip
+                                                            key={tag}
+                                                            textContent={tag}
+                                                            displayMode="single-line-all"
+                                                            variant="outlined"
+                                                            datatypeTagStyles={{
+                                                                fontSize: 10,
+                                                                height: 16,
+                                                                padding: 2,
+                                                                margin: 2,
+                                                            }}
+                                                        />
                                                     ))}
                                                 </Box>
-                                            </Td>
-                                        </Tr>
+                                            </TableCell>
+                                            <TableCell sx={{ backgroundColor: included ? 'transparent' : 'white' }}>
+                                                <DatasetModal
+                                                    open={isOpen && selectedDatasetId === dataset._id}
+                                                    onClose={close}
+                                                    datasetId={dataset._id}
+                                                />
+                                                <Button
+                                                    variant="outlined"
+                                                    size="small"
+                                                    sx={{ padding: 0 }}
+                                                    onClick={() => {
+                                                        setSelectedDatasetId(dataset._id);
+                                                        open();
+                                                    }}
+                                                >
+                                                    Edit
+                                                </Button>
+                                            </TableCell>
+                                        </TableRow>
                                     ))}
                                 </React.Fragment>
                             );
                         })}
-                    </Tbody>
+                    </TableBody>
                 </Table>
             </TableContainer>
         </Card>

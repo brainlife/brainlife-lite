@@ -15,10 +15,10 @@ import {
 import { forwardRef, useMemo } from 'react';
 import Citation from '@components/Citation';
 import CopyButtonCitation from '@/components/CopyButton/CopyButtonCitation';
-import Datatype from '@components/Datatype';
+import DatatypeChakra from '@/components/DatatypeChakra';
 import { IApp } from '@models/App.model';
 import { IPublicationRelease } from '@models/Publication.model';
-import ExpandableText from '@/components/ExpandableText';
+import ExpandableTextChakra from '@/components/ExpandableTextChakra';
 
 const Ref = forwardRef<
     {
@@ -87,12 +87,12 @@ const Ref = forwardRef<
                                         )}
                                         {(sets || []).map(({ _id, datatype, datatype_tags }, index) => (
                                             <Box key={_id || index} mb="2">
-                                                <Datatype
+                                                <DatatypeChakra
                                                     supportsJupyterNotebook={datatype?.groupAnalysis || false}
                                                     datatypeTags={datatype_tags || []}
                                                     name={datatype?.name || ''}
                                                 />
-                                                <ExpandableText
+                                                <ExpandableTextChakra
                                                     textProps={{ color: 'gray.200', fontSize: 'sm' }}
                                                     showMoreColor="secondary.200"
                                                     text={datatype?.desc || ''}

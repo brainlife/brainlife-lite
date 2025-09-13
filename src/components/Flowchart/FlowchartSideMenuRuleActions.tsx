@@ -1,10 +1,13 @@
 import { Spinner, Switch, Button, Box, Heading, useToast, Text } from '@chakra-ui/react';
 import { EditIcon, TrashIcon } from 'lucide-react';
-import ConfirmationModal from '../ConfirmationModal';
+import ConfirmationModalChakra from '../ConfirmationModalChakra';
 import useDeleteRuleById from '@/hooks/useDeleteRuleById';
 import useUpdateRuleById from '@/hooks/useUpdateRuleById';
 import { Dispatch, SetStateAction, useState } from 'react';
 import { IRule } from '@/models/Pipeline.model';
+import { useNavigate, useParams } from 'react-router-dom';
+import { LOCAL_STORAGE_KEY_PREFIX_PROCESSES } from '@/features/ProjectProcesses/hooks/useProcessesTableState';
+import { IApp } from '@/models/App.model';
 
 function FlowchartSideMenuRuleActions({
     rule,
@@ -22,6 +25,8 @@ function FlowchartSideMenuRuleActions({
     const { mutate: deleteRule, isPending: deleteRuleIsPending } = useDeleteRuleById();
     const { mutate: updateRule, isPending: updateRuleIsPending } = useUpdateRuleById();
     const toast = useToast();
+    const { projectId } = useParams<{ projectId: string }>();
+    const navigate = useNavigate();
     const [confirmationModalIsOpen, setConfirmationModalIsOpen] = useState(false);
 
     const handleDeleteRule = () => {
@@ -111,6 +116,25 @@ function FlowchartSideMenuRuleActions({
             </Box>
             <Box display="flex" alignItems="center">
                 <Button
+                    size="sm"
+                    mr="2"
+                    colorScheme="primary"
+                    onClick={() => {
+                        if ((rule?.app as IApp)?.name) {
+                            localStorage.setItem(
+                                `${LOCAL_STORAGE_KEY_PREFIX_PROCESSES}${projectId}`,
+                                JSON.stringify({
+                                    columnFilters: [{ id: 'App', value: (rule?.app as IApp)?.name as string }],
+                                    sorting: [],
+                                })
+                            );
+                        }
+                        navigate(`/projects/${projectId}/processing/processes`);
+                    }}
+                >
+                    View Processes
+                </Button>
+                <Button
                     mr="2"
                     w="90px"
                     size="sm"
@@ -120,7 +144,7 @@ function FlowchartSideMenuRuleActions({
                 >
                     <EditIcon style={{ marginRight: '4px' }} size="18" /> Edit
                 </Button>
-                <ConfirmationModal
+                <ConfirmationModalChakra
                     isOpen={confirmationModalIsOpen}
                     onClose={handleCloseConfirmationModal}
                     isLoading={deleteRuleIsPending}

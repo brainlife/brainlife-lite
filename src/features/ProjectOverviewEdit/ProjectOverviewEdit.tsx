@@ -1,4 +1,6 @@
-import Breadcrumbs from '@/components/Breadcrumbs';
+import BreadcrumbsChakra from '@/components/BreadcrumbsChakra';
+import EditProjectPermissionsLegacy from '@/features/ProjectOverviewEdit/components/EditProjectPermissionsLegacy';
+import { projectQueries } from '@/hooks/projectQueries';
 import {
     Accordion,
     AccordionButton,
@@ -11,14 +13,13 @@ import {
     Text,
 } from '@chakra-ui/react';
 import EditProjectDetails from '@features/ProjectOverviewEdit/components/EditProjectDetails';
-import EditProjectPermissions from '@features/ProjectOverviewEdit/components/EditProjectPermissions';
-import useGetProjectById from '@hooks/useGetProjectById';
+import { useQuery } from '@tanstack/react-query';
 import { Construction } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 
 function ProjectOverviewEdit() {
     const { projectId } = useParams<{ projectId: string }>();
-    const { data, isLoading, isError } = useGetProjectById(projectId);
+    const { data, isLoading, isError } = useQuery(projectQueries.detail(projectId));
 
     if (isLoading) {
         return (
@@ -41,7 +42,7 @@ function ProjectOverviewEdit() {
 
     return (
         <Box>
-            <Breadcrumbs
+            <BreadcrumbsChakra
                 breadcrumbItems={[
                     { name: 'Projects', path: '/projects' },
                     { name: data?.name || '', path: `/projects/${projectId}` },
@@ -80,7 +81,7 @@ function ProjectOverviewEdit() {
                             <AccordionIcon />
                         </AccordionButton>
                         <AccordionPanel>
-                            <EditProjectPermissions />
+                            <EditProjectPermissionsLegacy />
                         </AccordionPanel>
                     </AccordionItem>
                     <AccordionItem isDisabled>

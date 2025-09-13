@@ -1,8 +1,8 @@
-import useStageData from '@/features/ProjectWorkflowPlayground/hooks/useStageData';
+import useStageData from '@/features/ProjectProcessingPlayground/hooks/useStageData';
 import useCreateInstance from '@/hooks/useCreateInstance';
-import useGetStagedTaskByDatasetId from '@/hooks/useGetStagedTask';
-import useGetTaskByParams from '@/hooks/useGetTaskByParams';
-import useGetTaskFilesByTaskId from '@/hooks/useGetTaskFilesByTaskId';
+import useGetStagedTaskByDatasetIdImperative from '@/hooks/useGetStagedTaskByDatasetIdImperative';
+import useGetTasksImperative from '@/hooks/useGetTasksImperative';
+import useGetTaskFilesByTaskIdImperative from '@/hooks/useGetTaskFilesByTaskIdImperative';
 import { IDataType, IDatatypeVisualizerOption } from '@/models/App.model';
 import { IDataset } from '@/models/Dataset.model';
 import { ETaskStatus, ITask } from '@/models/Instance.model';
@@ -14,10 +14,10 @@ import { Eye, Monitor, Server } from 'lucide-react';
 function SelectDatatypeVisualizer({ dataset }: { dataset: IDataset | undefined }) {
     const visualizerOptions = (dataset?.datatype?.uis || []) as IDatatypeVisualizerOption[];
     const { mutateAsync: getExistingStagedTaskIfExists, isPending: getStagedTaskIsPending } =
-        useGetStagedTaskByDatasetId();
-    const { mutateAsync: findTaskByParams, isPending: findTaskByParamsIsPending } = useGetTaskByParams();
+        useGetStagedTaskByDatasetIdImperative();
+    const { mutateAsync: findTaskByParams, isPending: findTaskByParamsIsPending } = useGetTasksImperative();
     const { mutateAsync: stage, isPending: stageDataIsPending } = useStageData();
-    const { mutateAsync: getTaskFiles, isPending: getTaskFilesIsPending } = useGetTaskFilesByTaskId();
+    const { mutateAsync: getTaskFiles, isPending: getTaskFilesIsPending } = useGetTaskFilesByTaskIdImperative();
     const { mutateAsync: createNewInstance, isPending: createNewInstanceIsPending } = useCreateInstance();
 
     const searchForExistingStagedTask = async () => {
@@ -47,16 +47,16 @@ function SelectDatatypeVisualizer({ dataset }: { dataset: IDataset | undefined }
                 task = undefined;
             } else {
                 const res = await findTaskByParams({
-                    find: JSON.stringify({ _id: originalTaskId, status: ETaskStatus.FINISHED }),
+                    find: { _id: originalTaskId, status: ETaskStatus.FINISHED },
                     limit: 1,
                 });
 
-                if (res.data.tasks[0]?.config?._outputs) {
-                    const output = (res.data.tasks[0].config?._outputs || []).find(
+                if (res[0]?.config?._outputs) {
+                    const output = (res[0].config?._outputs || []).find(
                         (output) => output.id === dataset.prov?.output_id
                     );
                     if (!output) throw new Error('no output found');
-                    task = res.data.tasks[0];
+                    task = res[0];
                     subdir = dataset.prov?.subdir;
                     files = output.files;
                 } else {
@@ -71,7 +71,6 @@ function SelectDatatypeVisualizer({ dataset }: { dataset: IDataset | undefined }
     const isTaskAccessible = async (taskId: string) => {
         try {
             await getTaskFiles(taskId);
-            return true;
         } catch (e) {
             return false;
         }
@@ -84,9 +83,9 @@ function SelectDatatypeVisualizer({ dataset }: { dataset: IDataset | undefined }
             name: 'brainlife.download',
             groupId: (dataset.project as IProject).group_id,
         });
-        if (!newInstanceRes.data._id) throw new Error('No instance id');
+        if (!newInstanceRes._id) throw new Error('No instance id');
         const res = await stage({
-            instanceId: newInstanceRes.data._id,
+            instanceId: newInstanceRes._id,
             datasetIds: [dataset._id],
         });
         return res.data.task;

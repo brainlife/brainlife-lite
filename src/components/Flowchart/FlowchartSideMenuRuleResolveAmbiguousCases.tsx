@@ -1,16 +1,17 @@
-import AddRuleModalConfigureRuleFormComponentsInput from '@/features/ProjectWorkflowPipeline/components/AddRuleModalConfigureRuleFormComponentsInput';
-import useGetAppById from '@/hooks/useGetAppById';
-import { Box, Button, Heading, Text, useToast } from '@chakra-ui/react';
-import { Formik } from 'formik';
-import { Dispatch, SetStateAction, useEffect, useState } from 'react';
-import { RuleDisplayView } from './FlowchartSideMenuRuleDisplay';
-import { useGetRuleByRuleId } from './store/Flowchart.store.getters';
-import { IRuleModalConfigureState } from '@/features/ProjectWorkflowPipeline/components/AddRuleModal.types';
+import { IRuleModalConfigureState } from '@/features/ProjectProcessingPipeline/components/AddRuleModal.types';
+import AddRuleModalConfigureRuleFormComponentsInput from '@/features/ProjectProcessingPipeline/components/AddRuleModalConfigureRuleFormComponentsInput';
+import { updateRuleWithInputs } from '@/features/ProjectProcessingPlayground/components/ExportToPipelineModal.helpers';
+import { appQueries } from '@/hooks/appQueries';
 import useGetRuleLogByRuleId from '@/hooks/useGetRuleLog';
 import useUpdateRuleById from '@/hooks/useUpdateRuleById';
 import { IRule } from '@/models/Pipeline.model';
+import { Box, Button, Heading, Text, useToast } from '@chakra-ui/react';
+import { useQuery } from '@tanstack/react-query';
+import { Formik } from 'formik';
+import { Dispatch, SetStateAction, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { updateRuleWithInputs } from '@/features/ProjectWorkflowPlayground/components/ExportToPipelineModal.helpers';
+import { RuleDisplayView } from './FlowchartSideMenuRuleDisplay';
+import { useGetRuleByRuleId } from './store/Flowchart.store.getters';
 import { useAddOrUpdateStoreRule } from './store/Flowchart.store.setters';
 
 function FlowchartSideMenuRuleResolveAmbiguousCases({
@@ -26,7 +27,7 @@ function FlowchartSideMenuRuleResolveAmbiguousCases({
 }) {
     const { projectId } = useParams<{ projectId: string }>();
     const rule = useGetRuleByRuleId(ruleId);
-    const { data: app, isLoading } = useGetAppById(appId);
+    const { data: app, isLoading } = useQuery(appQueries.detail(appId));
     const { data: ruleLog, isLoading: ruleLogIsLoading } = useGetRuleLogByRuleId(ruleId);
     const [ruleInputSettings, setRuleInputSettings] = useState<IRuleModalConfigureState['ruleInputSettings']>([]);
     const { mutate, isPending } = useUpdateRuleById();

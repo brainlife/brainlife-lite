@@ -14,14 +14,15 @@ function useGetResourcesByGroupId(groupId: string | undefined) {
         [string, string | undefined]
     >({
         queryKey: ['resources', groupId],
-        queryFn: () =>
-            axiosInstance.get(`${import.meta.env.VITE_AMARETTI_API_URL}resource`, {
+        queryFn: async () => {
+            const res = await axiosInstance.get(`${import.meta.env.VITE_AMARETTI_API_URL}resource`, {
                 params: {
                     find: JSON.stringify({ gids: groupId, status: { $ne: 'removed' } }),
                 },
-            }),
+            });
+            return res.data;
+        },
         enabled: !!groupId,
-        select: (data) => data.data,
     });
 }
 

@@ -1,0 +1,62 @@
+import { IDataset } from '@/models/Dataset.model';
+import { Accordion, AccordionDetails, AccordionSummary, Box, Typography } from '@mui/material';
+import { ChevronDown } from 'lucide-react';
+import DisplayValidatorResult from '../DisplayValidatorResult';
+import { useQuery } from '@tanstack/react-query';
+import { taskQueries } from '@/hooks/taskQueries';
+
+function DatasetModalDetailsValidation({
+    dataset,
+    unmountOnExit = true,
+    variant = 'outlined',
+}: {
+    dataset: IDataset;
+    unmountOnExit?: boolean;
+    variant?: 'outlined' | 'elevation';
+}) {
+    // we know this is the validation task because we check for that in the parent component
+    const { data: validationTask, isError } = useQuery(taskQueries.detail(dataset?.prov?.task?._id));
+
+    // Purposefully do not show loading state...it just doesn't look/feel as good
+    // if (isLoading) {
+    //     return <Skeleton width="100%" height="100%" sx={{ transform: 'none', transformOrigin: '0 0' }} />;
+    // }
+
+    if (isError) {
+        return (
+            <Typography color="error" variant="body2">
+                Error loading validation result
+            </Typography>
+        );
+    }
+
+    return (
+        <Box>
+            <Accordion
+                slotProps={{ transition: { unmountOnExit: unmountOnExit } }}
+                disableGutters
+                defaultExpanded
+                sx={{
+                    borderTop: '4px solid',
+                    borderColor: 'primary.light',
+                    boxShadow: '0 4px 20px rgba(50, 110, 70, 0.2)',
+                    minHeight: '0px',
+                }}
+                variant={variant}
+            >
+                <AccordionSummary expandIcon={<ChevronDown />} sx={{ minHeight: '0px' }}>
+                    <Typography variant="body2">Validation Result</Typography>
+                </AccordionSummary>
+                <AccordionDetails>
+                    <DisplayValidatorResult
+                        validatorTask={validationTask}
+                        outputId={dataset.prov?.output_id}
+                        outputDatatype={dataset.datatype?._id}
+                    />
+                </AccordionDetails>
+            </Accordion>
+        </Box>
+    );
+}
+
+export default DatasetModalDetailsValidation;

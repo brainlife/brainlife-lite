@@ -1,49 +1,55 @@
 import { getAuth } from '@/Auth';
-import { ITaskFile } from '@/hooks/useGetTaskFilesByTaskIdAndParam';
-import { Text, Th, Tr, useToast } from '@chakra-ui/react';
+import { ITaskFile } from '@/hooks/taskFileQueries';
+import { TableCell, TableRow, Typography } from '@mui/material';
+import { useSnackbar } from 'notistack';
 import prettyBytes from 'pretty-bytes';
+import { TaskFilesTableCell, TaskFilesTableRow } from './TaskFiles.styles';
 
-const getDownloadURLForFile = (filePath: string, taskId: string) => {
+export const getDownloadURLForFile = (taskId: string, filePathAndName?: string) => {
     const { jwt } = getAuth();
-    const url = `${import.meta.env.VITE_AMARETTI_API_URL}tasks/download/${taskId}/${filePath}?at=${jwt}`;
+    let url = `${import.meta.env.VITE_AMARETTI_API_URL}task/download/${taskId}/`;
+    if (filePathAndName) url += `${filePathAndName}/`;
+    url += `?at=${jwt}`;
     return url;
 };
 
 function TaskFile({ file, taskId, depth, path }: { file: ITaskFile; path: string; taskId: string; depth: number }) {
     const prettySize = prettyBytes(file.attrs.size || 0);
-    const toast = useToast();
-    // TODO: implement file viewer
-    // const [fileViewerOpen, setFileViewerOpen] = useState(false);
+    const { enqueueSnackbar } = useSnackbar();
 
     const handleSelectFile = () => {
-        const downloadPath = getDownloadURLForFile(path, taskId);
-        toast({
-            title: 'File downloading',
-            status: 'info',
-            position: 'top-right',
-            isClosable: true,
+        const downloadPath = getDownloadURLForFile(taskId, path); // path includes the filename
+        enqueueSnackbar({
+            message: 'Downloading file',
+            variant: 'info',
         });
+        alert(downloadPath);
         document.location = downloadPath;
     };
 
     return (
-        <Tr _hover={{ bgColor: 'hover', cursor: 'pointer' }} onClick={handleSelectFile}>
-            <Th whiteSpace="wrap" bgColor="R">
-                <Text fontFamily="Monaco" ml={depth * 4} textTransform="initial" fontSize="xs">
+        <TableRow onClick={handleSelectFile} sx={TaskFilesTableRow}>
+            <TableCell sx={[TaskFilesTableCell]}>
+                <Typography variant="body2" sx={{ fontSize: '10px', paddingLeft: `${depth * 2}rem` }}>
                     {file.filename || ''}
-                </Text>
-            </Th>
-            <Th w="100px" textAlign="left">
-                <Text fontWeight="normal" textTransform="initial" fontSize="xs">
+                </Typography>
+            </TableCell>
+            <TableCell sx={[TaskFilesTableCell, { paddingLeft: '8px' }]}>
+                <Typography variant="body2" sx={{ fontSize: '10px' }}>
                     {prettySize}
-                </Text>
-            </Th>
-            <Th width="100px" textAlign="left">
-                <Text fontWeight="normal" textTransform="initial" fontSize="xs">
+                </Typography>
+            </TableCell>
+            <TableCell sx={[TaskFilesTableCell, { paddingLeft: '8px' }]}>
+                <Typography variant="body2" sx={{ fontSize: '10px' }}>
+                    {new Date((file.attrs.mtime || 0) * 1000).toLocaleString()}
+                </Typography>
+            </TableCell>
+            <TableCell sx={[TaskFilesTableCell, { paddingLeft: '8px' }]}>
+                <Typography variant="body2" sx={{ fontSize: '10px' }}>
                     {file.attrs.mode_string}
-                </Text>
-            </Th>
-        </Tr>
+                </Typography>
+            </TableCell>
+        </TableRow>
     );
 }
 

@@ -1,13 +1,24 @@
-import { Box, Checkbox, Heading, Radio, RadioGroup, Spinner, Stack, Text, useToast } from '@chakra-ui/react';
+import { projectQueries } from '@/hooks/projectQueries';
+import useUpdateProjectById from '@hooks/useUpdateProjectById';
+import {
+    Box,
+    Checkbox,
+    CircularProgress,
+    FormControl,
+    FormControlLabel,
+    Radio,
+    RadioGroup,
+    Typography,
+} from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
+import { useSnackbar } from 'notistack';
 import { ChangeEvent } from 'react';
 import { useParams } from 'react-router-dom';
-import useGetProjectById from '@hooks/useGetProjectById';
-import useUpdateProjectById from '@hooks/useUpdateProjectById';
 
 function EditProjectPermissionsAccessPolicy() {
-    const toast = useToast();
+    const { enqueueSnackbar } = useSnackbar();
     const { projectId } = useParams<{ projectId: string }>();
-    const { data } = useGetProjectById(projectId);
+    const { data } = useQuery(projectQueries.detail(projectId));
     const { mutate: updateAccessPolicy, isPending: updateAccessPolicyIsPending } = useUpdateProjectById();
     const { mutate: updateListed, isPending: updateListedIsPending } = useUpdateProjectById();
 
@@ -23,19 +34,15 @@ function EditProjectPermissionsAccessPolicy() {
             },
             {
                 onSuccess: (res) => {
-                    toast({
-                        status: 'success',
-                        title: `Project access updated. Project access is now ${res.data.access}`,
-                        position: 'top-right',
-                        isClosable: true,
+                    enqueueSnackbar({
+                        variant: 'success',
+                        message: `Project access updated. Project access is now ${res.access}`,
                     });
                 },
                 onError: () => {
-                    toast({
-                        status: 'error',
-                        title: 'There was an error',
-                        position: 'top-right',
-                        isClosable: true,
+                    enqueueSnackbar({
+                        variant: 'error',
+                        message: 'There was an error',
                     });
                 },
             }
@@ -52,19 +59,15 @@ function EditProjectPermissionsAccessPolicy() {
             },
             {
                 onSuccess: (res) => {
-                    toast({
-                        status: 'success',
-                        title: `Project is private ${res.data.listed ? 'but will be publicly listed' : 'and will not be listed'}`,
-                        position: 'top-right',
-                        isClosable: true,
+                    enqueueSnackbar({
+                        variant: 'success',
+                        message: `Project is private ${res.listed ? 'but will be publicly listed' : 'and will not be listed'}`,
                     });
                 },
                 onError: () => {
-                    toast({
-                        status: 'error',
-                        title: 'There was an error',
-                        position: 'top-right',
-                        isClosable: true,
+                    enqueueSnackbar({
+                        variant: 'error',
+                        message: 'There was an error',
                     });
                 },
             }
@@ -73,53 +76,83 @@ function EditProjectPermissionsAccessPolicy() {
 
     if (updateAccessPolicyIsPending) {
         return (
-            <Box mb="4">
+            <Box>
+                <Typography variant="body1" gutterBottom>
+                    Access
+                </Typography>
                 <Box>
-                    <Spinner color="primary" />
+                    <CircularProgress size={20} />
                 </Box>
             </Box>
         );
     }
 
     return (
-        <Box bgColor="currBgColor" p="6">
-            <Box>
-                <RadioGroup value={access} onChange={handleSaveAccess}>
-                    <Stack>
-                        <Radio value="public">
-                            <Box>
-                                <Heading size="sm">Public</Heading>
-                                <Text color="muted" fontSize="sm">
+        <Box>
+            <Typography variant="body1" gutterBottom>
+                Access
+            </Typography>
+            <FormControl>
+                <RadioGroup onChange={(e) => handleSaveAccess(e.target.value as 'public' | 'private')} value={access}>
+                    <FormControlLabel
+                        value="public"
+                        control={<Radio />}
+                        label={
+                            <Box style={{ display: 'flex', flexDirection: 'column' }}>
+                                <Typography variant="body2">Public</Typography>
+                                <Typography color="grey" variant="caption">
                                     This gives read access to datasets for all users. Only project admins and members
                                     can update datasets.
-                                </Text>
+                                </Typography>
                             </Box>
-                        </Radio>
-                        <Radio value="private">
-                            <Box>
-                                <Heading size="sm">Private</Heading>
-                                <Text color="muted" fontSize="sm">
+                        }
+                    />
+                    <FormControlLabel
+                        value="private"
+                        control={<Radio />}
+                        label={
+                            <Box style={{ display: 'flex', flexDirection: 'column' }}>
+                                <Typography variant="body2">Private</Typography>
+                                <Typography color="grey" variant="caption">
                                     This gives read access to dataset for admins, members, and guests. Only project
                                     admins and members can update datasets.
-                                </Text>
+                                </Typography>
                             </Box>
-                        </Radio>
-                    </Stack>
+                        }
+                    />
                 </RadioGroup>
-            </Box>
+            </FormControl>
             {access === 'private' && (
-                <Box mt="6">
-                    {updateListedIsPending ? (
-                        <Spinner color="primary" />
-                    ) : (
-                        <Checkbox colorScheme="primary" isChecked={data?.listed} onChange={handleSaveListed}>
-                            <Heading size="xs">Publicly list this private project</Heading>
-                            <Text color="muted" fontSize="sm">
+                <Box mt={1} pl={1} borderLeft="4px solid lightgray">
+                    <Box style={{ display: 'flex', alignItems: 'center' }}>
+                        {updateListedIsPending ? (
+                            <Box
+                                style={{
+                                    width: '42px',
+                                    height: '42px',
+                                    marginRight: '8px',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                }}
+                            >
+                                <CircularProgress size={16} />
+                            </Box>
+                        ) : (
+                            <Checkbox
+                                style={{ marginRight: '8px', height: '42px', width: '42px' }}
+                                checked={!!data?.listed}
+                                onChange={handleSaveListed}
+                            />
+                        )}
+                        <Box style={{ display: 'flex', flexDirection: 'column' }}>
+                            <Typography variant="body2">Publicly list this private project</Typography>
+                            <Typography color="grey" variant="caption">
                                 This will make the project details (name, description, readme) publicly
                                 available/searchable, but will hide all project data.
-                            </Text>
-                        </Checkbox>
-                    )}
+                            </Typography>
+                        </Box>
+                    </Box>
                 </Box>
             )}
         </Box>

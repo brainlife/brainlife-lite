@@ -1,6 +1,7 @@
 import { ITaskConfig } from '@/models/Instance.model';
 import { IRule } from '@/models/Pipeline.model';
-import { datatypesAreCompatible, getDatatypeIdFromDatatype } from '@/utils/Datatype.helpers';
+import { getId } from '@/utils/common';
+import { datatypesAreCompatible } from '@/utils/Datatype.helpers';
 import * as dagre from '@dagrejs/dagre';
 import { Edge, Node } from 'reactflow';
 import { ENodeType, IEdgeData, INodeAppData, INodeDatatypeData } from './Flowchart.types';
@@ -27,7 +28,7 @@ export function constructPipelineNodes(
             if (!app || typeof app === 'string') throw new Error('app is undefined');
             const { outputs, inputs } = app;
             outputs.forEach((output) => {
-                if (!archive[output.id || ''].do) return;
+                if (!archive[output.id || '']?.do) return;
 
                 const addDatatypeTags: string[] = output.datatype_tags_pass
                     ? [...extra_datatype_tags[output.datatype_tags_pass]]
@@ -83,7 +84,7 @@ export function constructPipelineNodes(
                     _inputs: inputs.map((input) => {
                         const extraDatatypeTags = (extra_datatype_tags[input.id || ''] ?? []) as string[];
                         return {
-                            datatype: getDatatypeIdFromDatatype(input.datatype),
+                            datatype: getId(input.datatype),
                             datatype_tags: [...(input.datatype_tags || []), ...extraDatatypeTags],
                         };
                     }),
@@ -137,7 +138,7 @@ export function constructPipelineNodes(
                     ruleId as string,
                     output.datatype,
                     output.datatype_tags_pass
-                        ? [...extra_datatype_tags[output.datatype_tags_pass], ...(output.datatype_tags || [])]
+                        ? [...(extra_datatype_tags[output.datatype_tags_pass] || []), ...(output.datatype_tags || [])]
                         : output.datatype_tags || [],
                     edgesSet
                 );

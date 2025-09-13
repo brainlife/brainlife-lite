@@ -2,9 +2,10 @@ import DonutChart, { IDonutChartSegment } from '@/components/DonutChart';
 import { ENodeType, INodeAppData } from '@/components/Flowchart/Flowchart.types';
 import { getHeight, getWidth } from '@/components/Flowchart/Flowchart.utils';
 import { useGetRuleByRuleId } from '@/components/Flowchart/store/Flowchart.store.getters';
-import useGetAppById from '@/hooks/useGetAppById';
+import { appQueries } from '@/hooks/appQueries';
 import { WarningIcon } from '@chakra-ui/icons';
 import { Box, Heading, Icon, SkeletonCircle, Text } from '@chakra-ui/react';
+import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { Handle, NodeProps, Position, useUpdateNodeInternals } from 'reactflow';
 
@@ -13,7 +14,7 @@ const HEIGHT = getHeight(ENodeType.APP);
 
 function PipelineFlowchartAppNode(props: NodeProps<INodeAppData>) {
     const { id, data } = props;
-    const { data: app, isLoading, isError } = useGetAppById(data.appId);
+    const { data: app, isLoading, isError } = useQuery(appQueries.detail(data.appId));
     const updateNodeInternals = useUpdateNodeInternals();
     const rule = useGetRuleByRuleId(data?.ruleId);
 
@@ -55,7 +56,7 @@ function PipelineFlowchartAppNode(props: NodeProps<INodeAppData>) {
         {
             label: 'Stuck',
             value: rule?.stats?.counts?.waiting || 0,
-            color: 'lightgray',
+            color: 'var(--mui-palette-warning-main)',
         },
     ];
 
@@ -128,6 +129,7 @@ function PipelineFlowchartAppNode(props: NodeProps<INodeAppData>) {
                 )}
                 <DonutChart height="250px" fontSize="50px" width="250px" segments={statsAsList} />
             </Box>
+
             <Handle style={{ zIndex: 999 }} type="source" id={`${id}:output`} position={Position.Right} />
         </>
     );

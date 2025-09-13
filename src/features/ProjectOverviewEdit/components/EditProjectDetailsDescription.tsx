@@ -1,14 +1,16 @@
-import { Box, Heading, useToast } from '@chakra-ui/react';
+import FormInput from '@/components/FormInput';
+import { projectQueries } from '@/hooks/projectQueries';
+import useUpdateProjectById from '@hooks/useUpdateProjectById';
+import { Box, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
+import { useSnackbar } from 'notistack';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import BLEditableText from '@components/BLEditable/BLEditableText';
-import useGetProjectById from '@hooks/useGetProjectById';
-import useUpdateProjectById from '@hooks/useUpdateProjectById';
 
 function EditProjectDetailsDescription() {
-    const toast = useToast();
+    const { enqueueSnackbar } = useSnackbar();
     const { projectId } = useParams<{ projectId: string }>();
-    const { data } = useGetProjectById(projectId);
+    const { data } = useQuery(projectQueries.detail(projectId));
     const { mutate, isPending } = useUpdateProjectById();
     const [projectDescription, setProjectDescription] = useState('');
 
@@ -30,19 +32,15 @@ function EditProjectDetailsDescription() {
             },
             {
                 onSuccess: () => {
-                    toast({
-                        status: 'success',
-                        title: 'Project description updated',
-                        position: 'top-right',
-                        isClosable: true,
+                    enqueueSnackbar({
+                        variant: 'success',
+                        message: 'Project description updated',
                     });
                 },
                 onError: () => {
-                    toast({
-                        status: 'error',
-                        title: 'There was an error',
-                        position: 'top-right',
-                        isClosable: true,
+                    enqueueSnackbar({
+                        variant: 'error',
+                        message: 'There was an error',
                     });
                 },
             }
@@ -51,20 +49,22 @@ function EditProjectDetailsDescription() {
 
     return (
         <Box>
-            <BLEditableText
-                isLoading={isPending}
-                valueToEdit={projectDescription}
-                onSave={handleSave}
-                onChange={handleChange}
-                isTextArea
-                inputProps={{ fontSize: 'md' }}
-                previewProps={{ fontSize: 'md', whiteSpace: 'break-spaces' }}
-                validationFunction={(text: string) =>
-                    text.length > 0
-                        ? { isValid: true, errorMessage: '' }
-                        : { isValid: false, errorMessage: 'Project description is required' }
-                }
-            />
+            <Typography variant="body1" gutterBottom>
+                Project Description
+            </Typography>
+            <Box style={{ display: 'flex' }}>
+                <FormInput
+                    value={projectDescription}
+                    onChange={(e) => handleChange(e.target.value)}
+                    onSave={handleSave}
+                    onCancel={() => setProjectDescription(data?.desc || '')}
+                    isError={projectDescription === ''}
+                    errorMessage="Description is required"
+                    isLoading={isPending}
+                    disabled={projectDescription === data?.desc}
+                    outlinedInputProps={{ minRows: 3, maxRows: 3, multiline: true }}
+                />
+            </Box>
         </Box>
     );
 }

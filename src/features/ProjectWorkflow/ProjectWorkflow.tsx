@@ -1,16 +1,22 @@
-import Breadcrumbs from '@/components/Breadcrumbs';
-import useGetProjectById from '@/hooks/useGetProjectById';
-import { Box, Heading, Icon, Text } from '@chakra-ui/react';
-import { Construction } from 'lucide-react';
+import BreadcrumbsChakra from '@/components/BreadcrumbsChakra';
+import { projectQueries } from '@/hooks/projectQueries';
+import { Box, Card, CardBody, Heading, Text } from '@chakra-ui/react';
+import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
+import ProjectOverviewAccordionItemResourceUsageChart from '../ProjectOverview/components/ProjectOverviewAccordionItemResourceUsageChart';
+import ProjectOverviewAccordionItemResourcesAvailable from './components/ProjectOverviewAccordionItemResourcesAvailable';
+import ProjectWorkflowOverviewJobSummary from './components/ProjectWorkflowOverviewJobSummary';
+import ResourceStatusSummary from './components/ResourceStatusSummary';
+import SummaryDatasets from './components/SummaryDatasets';
+import SummarySubjects from './components/SummarySubjects';
 
 function ProjectWorkflow() {
     const { projectId } = useParams<{ projectId: string }>();
-    const { data } = useGetProjectById(projectId);
+    const { data } = useQuery(projectQueries.detail(projectId));
 
     return (
         <Box>
-            <Breadcrumbs
+            <BreadcrumbsChakra
                 mb="2"
                 breadcrumbItems={[
                     { name: 'Projects', path: '/projects' },
@@ -30,7 +36,7 @@ function ProjectWorkflow() {
                 </Box>
             </Box>
 
-            <Box>
+            {/* <Box>
                 <Box display="flex" color="warning" alignItems="center">
                     <Icon color="warning" fontSize="40">
                         <Construction />
@@ -44,14 +50,39 @@ function ProjectWorkflow() {
                     status of data processing occurring in the project. You will also be able to monitor the status of
                     resources used by this project.
                 </Text>
-            </Box>
+            </Box> */}
 
-            {/* <Box display="flex" flexDirection="column">
+            <Box display="flex" flexDirection="column">
                 <Box display="flex" justifyContent="space-between" mb="4" alignItems="center" flexDirection="column">
-                    <Box h="250px" display="flex" w="100%" justifyContent="space-between" mb="4">
+                    <Box display="flex" w="100%" justifyContent="space-between" mb="4">
+                        <Card w="300px" boxShadow="md" py="8" px="4">
+                            <CardBody p="4" py="2">
+                                <SummaryDatasets />
+                            </CardBody>
+                        </Card>
+                        <Card w="300px" boxShadow="md" py="8" px="4">
+                            <CardBody p="4" py="2">
+                                <SummarySubjects />
+                            </CardBody>
+                        </Card>
+                        {/* <Card w="32%">
+                            <CardBody p="4" py="2">
+                                <ResourceStatusSummary />
+                            </CardBody>
+                        </Card>
                         <Card w="32%">
                             <CardBody p="4" py="2">
-                                <DatasetsSummary />
+                                <Heading size="xs" mb="2" textAlign="center">
+                                    Jobs Summary
+                                </Heading>
+                                <ProjectWorkflowOverviewJobSummary stats={data?.stats} />
+                            </CardBody>
+                        </Card> */}
+                    </Box>
+                    <Box display="flex" w="100%" justifyContent="space-between" mb="4">
+                        <Card w="300px" boxShadow="md">
+                            <CardBody p="4" py="2">
+                                <SummaryDatasets />
                             </CardBody>
                         </Card>
                         <Card w="32%">
@@ -109,7 +140,7 @@ function ProjectWorkflow() {
                         </CardBody>
                     </Card>
                 </Box>
-            </Box> */}
+            </Box>
         </Box>
     );
 }

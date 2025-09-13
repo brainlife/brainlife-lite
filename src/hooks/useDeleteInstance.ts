@@ -1,20 +1,22 @@
 import axiosInstance from '@/axios.config';
-import { IInstanceAndTasks } from '@/features/ProjectWorkflowPipeline/hooks/useGetInstancesAndTasksFromGroupId';
-import { useQueryClient, useMutation } from '@tanstack/react-query';
-import { AxiosResponse, AxiosError } from 'axios';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
+import { instanceTasksCompositeQueries } from './instanceTasksCompositeQueries';
 
 function useDeleteInstance() {
     const queryClient = useQueryClient();
-    return useMutation<AxiosResponse, AxiosError, { instanceId: string }, [string]>({
-        mutationFn: ({ instanceId }) => {
-            return axiosInstance.delete(`${import.meta.env.VITE_AMARETTI_API_URL}instance/${instanceId}`);
+    return useMutation<{ status: string }, AxiosError, { instanceId: string }, [string]>({
+        mutationFn: async ({ instanceId }) => {
+            const res = await axiosInstance.delete(`${import.meta.env.VITE_AMARETTI_API_URL}instance/${instanceId}`);
+            return res.data;
         },
         onSuccess: (res, { instanceId }) => {
-            const queryData = queryClient.getQueryData(['instance', 'tasks', instanceId]) as IInstanceAndTasks;
-            if (!queryData) return;
+            const queryKey = instanceTasksCompositeQueries.instance.id(instanceId).queryKey;
+            const cached = queryClient.getQueryData(queryKey);
+            if (!cached) return;
 
-            queryClient.setQueryData(['instance', 'tasks', instanceId], undefined);
-            queryClient.invalidateQueries({ predicate: (query) => query.queryKey.includes('instance') });
+            queryClient.setQueryData(queryKey, undefined);
+            queryClient.invalidateQueries({ queryKey: instanceTasksCompositeQueries.instance.root() });
         },
         mutationKey: ['instance'],
     });

@@ -1,10 +1,11 @@
-import { IAutocompleteBaseOption } from '@/components/Autocomplete/Autocomplete.types';
-import AutocompleteMulti from '@/components/Autocomplete/AutocompleteMulti';
-import { IDatatypeDisplay } from '@/components/Datatype';
-import useGetApps from '@/hooks/useGetApps';
+import { IAutocompleteBaseOption } from '@/components/AutocompleteChakra/AutocompleteChakra.types';
+import AutocompleteMulti from '@/components/AutocompleteChakra/AutocompleteMultiChakra';
+import { IDatatypeDisplay } from '@/components/DatatypeChakra';
+import { appQueries } from '@/hooks/appQueries';
 import { IDataType } from '@/models/App.model';
 import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
 import { Box } from '@chakra-ui/react';
+import { useQuery } from '@tanstack/react-query';
 import { MultiValue } from 'chakra-react-select';
 import { useMemo } from 'react';
 
@@ -17,7 +18,7 @@ function AppsTableHeaderFilterDatatypes({
     value: IDatatypeDisplayWithId[];
     onChange: (datatypes: IDatatypeDisplayWithId[]) => void;
 }) {
-    const { data } = useGetApps();
+    const { data } = useQuery(appQueries.list());
 
     const allDatatypes = useMemo(() => {
         if (!data) return [];

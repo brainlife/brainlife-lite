@@ -1,16 +1,18 @@
-import { Box, Heading, useToast } from '@chakra-ui/react';
+import FormInput from '@/components/FormInput';
+import { projectQueries } from '@/hooks/projectQueries';
+import useUpdateProjectById from '@hooks/useUpdateProjectById';
+import { Box, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
+import { useSnackbar } from 'notistack';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import BLEditableText from '@components/BLEditable/BLEditableText';
-import useGetProjectById from '@hooks/useGetProjectById';
-import useUpdateProjectById from '@hooks/useUpdateProjectById';
 
 function EditProjectDetailsName() {
-    const toast = useToast();
     const { projectId } = useParams<{ projectId: string }>();
-    const { data } = useGetProjectById(projectId);
+    const { data } = useQuery(projectQueries.detail(projectId));
     const { mutate, isPending } = useUpdateProjectById();
     const [projectName, setProjectName] = useState('');
+    const { enqueueSnackbar } = useSnackbar();
 
     useEffect(() => {
         if (!data) return;
@@ -24,25 +26,18 @@ function EditProjectDetailsName() {
     const handleSave = () => {
         if (!projectId) return;
         mutate(
-            {
-                _id: projectId,
-                name: projectName || '',
-            },
+            { _id: projectId, name: projectName || '' },
             {
                 onSuccess: () => {
-                    toast({
-                        status: 'success',
-                        title: 'Project name updated',
-                        position: 'top-right',
-                        isClosable: true,
+                    enqueueSnackbar({
+                        variant: 'success',
+                        message: 'Project name updated',
                     });
                 },
                 onError: () => {
-                    toast({
-                        status: 'error',
-                        title: 'There was an error',
-                        position: 'top-right',
-                        isClosable: true,
+                    enqueueSnackbar({
+                        variant: 'error',
+                        message: 'There was an error',
                     });
                 },
             }
@@ -51,19 +46,21 @@ function EditProjectDetailsName() {
 
     return (
         <Box>
-            <BLEditableText
-                isLoading={isPending}
-                valueToEdit={projectName}
-                onSave={handleSave}
-                onChange={handleChange}
-                inputProps={{ fontSize: 'md' }}
-                previewProps={{ fontSize: 'md' }}
-                validationFunction={(text: string) =>
-                    text.length > 0
-                        ? { isValid: true, errorMessage: '' }
-                        : { isValid: false, errorMessage: 'Project name is required' }
-                }
-            />
+            <Typography variant="body1" gutterBottom>
+                Project name
+            </Typography>
+            <Box style={{ display: 'flex' }}>
+                <FormInput
+                    value={projectName}
+                    onChange={(e) => handleChange(e.target.value)}
+                    onSave={handleSave}
+                    onCancel={() => setProjectName(data?.name || '')}
+                    isError={projectName === ''}
+                    errorMessage="Name is required"
+                    isLoading={isPending}
+                    disabled={projectName === data?.name}
+                />
+            </Box>
         </Box>
     );
 }

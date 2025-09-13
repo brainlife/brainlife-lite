@@ -1,0 +1,79 @@
+import { grey } from '@mui/material/colors';
+import { createTheme } from '@mui/material/styles';
+
+const Theme = createTheme({
+    cssVariables: true,
+    palette: {
+        primary: {
+            main: '#2d3748',
+            contrastText: '#fff',
+        },
+        secondary: {
+            main: '#dfeaed',
+        },
+        warning: {
+            main: '#caa913',
+        },
+        background: {
+            default: '#fff',
+        },
+        text: {
+            primary: '#2D3748',
+            secondary: '#718096',
+        },
+        grey: grey,
+    },
+    components: {
+        MuiSkeleton: {
+            styleOverrides: {
+                root: {
+                    backgroundColor: grey[500],
+                },
+            },
+        },
+        MuiButton: {
+            styleOverrides: {
+                root: {
+                    '&:disabled': {
+                        color: grey[400],
+                        borderColor: grey[400],
+                        backgroundColor: grey[100],
+                    },
+                },
+                // More distinct styling for primary buttons when disabled
+                containedPrimary: {
+                    '&:disabled': {
+                        color: grey[400],
+                        backgroundColor: grey[200],
+                        border: '1px solid',
+                        borderColor: grey[200],
+                    },
+                },
+                outlinedPrimary: {
+                    '&:disabled': {
+                        color: grey[300],
+                        borderColor: grey[400],
+                        backgroundColor: 'transparent',
+                    },
+                },
+            },
+        },
+        MuiAppBar: {
+            styleOverrides: {
+                root: {
+                    backgroundColor: '#2D3748',
+                },
+            },
+        },
+        MuiDrawer: {
+            styleOverrides: {
+                paper: {
+                    backgroundColor: '#2D3748',
+                    color: '#FFFFFF',
+                },
+            },
+        },
+    },
+});
+
+export default Theme;

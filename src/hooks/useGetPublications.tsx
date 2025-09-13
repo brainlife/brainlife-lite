@@ -14,10 +14,10 @@ function useGetPublications() {
         [string]
     >({
         queryKey: ['publications'],
-        queryFn: () => {
-            return axiosInstance.get(`${import.meta.env.VITE_WAREHOUSE_API_URL}pub`);
+        queryFn: async () => {
+            const res = await axiosInstance.get(`${import.meta.env.VITE_WAREHOUSE_API_URL}pub`);
+            return res.data;
         },
-        select: (data) => data.data,
     });
 }
 

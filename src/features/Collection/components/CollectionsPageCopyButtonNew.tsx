@@ -27,7 +27,7 @@ function CollectionsPageCopyButtonNew({
             },
             {
                 onSuccess: (res) => {
-                    onCreateNewProject(res.data._id);
+                    onCreateNewProject(res._id);
                 },
                 onError: () => {},
             }

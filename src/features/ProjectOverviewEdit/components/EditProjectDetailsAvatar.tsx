@@ -1,15 +1,18 @@
-import { Avatar, Box, IconButton, useToast } from '@chakra-ui/react';
-import BLEditableText from '@components/BLEditable/BLEditableText';
-import useGetProjectById from '@hooks/useGetProjectById';
+import FormInput from '@/components/FormInput';
+import { projectQueries } from '@/hooks/projectQueries';
+import { Box } from '@chakra-ui/react';
 import useUpdateProjectById from '@hooks/useUpdateProjectById';
-import { X } from 'lucide-react';
+import { Badge, IconButton, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
+import { XIcon } from 'lucide-react';
+import { useSnackbar } from 'notistack';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 
 function EditProjectDetailsAvatar() {
-    const toast = useToast();
+    const { enqueueSnackbar } = useSnackbar();
     const { projectId } = useParams<{ projectId: string }>();
-    const { data } = useGetProjectById(projectId);
+    const { data } = useQuery(projectQueries.detail(projectId));
     const { mutate, isPending } = useUpdateProjectById();
     const [avatar, setAvatar] = useState('');
 
@@ -22,28 +25,24 @@ function EditProjectDetailsAvatar() {
         setAvatar(text);
     };
 
-    const handleSave = (update: string) => {
+    const handleSave = () => {
         if (!projectId) return;
         mutate(
             {
                 _id: projectId,
-                avatar: update || '',
+                avatar: avatar || '',
             },
             {
                 onSuccess: () => {
-                    toast({
-                        status: 'success',
-                        title: 'Project avatar updated',
-                        position: 'top-right',
-                        isClosable: true,
+                    enqueueSnackbar({
+                        variant: 'success',
+                        message: 'Project avatar updated',
                     });
                 },
                 onError: () => {
-                    toast({
-                        status: 'error',
-                        title: 'There was an error',
-                        position: 'top-right',
-                        isClosable: true,
+                    enqueueSnackbar({
+                        variant: 'error',
+                        message: 'There was an error',
                     });
                 },
             }
@@ -52,29 +51,36 @@ function EditProjectDetailsAvatar() {
 
     return (
         <Box>
-            {data?.avatar && (
-                <Box>
-                    <Avatar size="md" src={data?.avatar || ''} mb="2" />
-                    <IconButton
-                        onClick={() => {
-                            handleSave('');
-                        }}
-                        aria-label="remove"
-                        size="xs"
-                        colorScheme="red"
-                        icon={<X size="16" />}
-                    ></IconButton>
-                </Box>
+            <Typography variant="body1" gutterBottom>
+                Project Avatar
+            </Typography>
+            {avatar && (
+                <Badge
+                    badgeContent={
+                        <IconButton
+                            size="small"
+                            onClick={() => {
+                                setAvatar('');
+                            }}
+                        >
+                            <XIcon size={14} color="red" />
+                        </IconButton>
+                    }
+                >
+                    <img src={avatar} style={{ width: '50px', height: '50px', marginBottom: '1rem' }} alt="avatar" />
+                </Badge>
             )}
-            <BLEditableText
-                isLoading={isPending}
-                placeholder="No avatar"
-                valueToEdit={avatar}
-                onSave={() => handleSave(avatar)}
-                onChange={handleChange}
-                inputProps={{ fontSize: 'md' }}
-                previewProps={{ fontSize: 'md', whiteSpace: 'break-spaces' }}
-            />
+            <Box style={{ display: 'flex' }}>
+                <FormInput
+                    value={avatar}
+                    placeholder="Image URL for project avatar"
+                    onChange={(e) => handleChange(e.target.value)}
+                    disabled={(data?.avatar || '') === avatar}
+                    onSave={handleSave}
+                    onCancel={() => setAvatar(data?.avatar || '')}
+                    isLoading={isPending}
+                />
+            </Box>
         </Box>
     );
 }
