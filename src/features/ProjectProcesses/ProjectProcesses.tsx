@@ -1,33 +1,25 @@
+import { SidePanelProvider } from '@/components/SidePanelProvider';
 import { projectQueries } from '@/hooks/projectQueries';
 import { Box, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import ProcessesTable from './components/ProcessesTable';
 import ProcessesTableActions from './components/ProcessesTableActions';
 import ProcessesTableGroupingToggle from './components/ProcessesTableGroupingToggle';
+import ProcessesTableSkeleton from './components/ProcessesTableSkeleton';
 import ProcessesTableTransformations from './components/ProcessesTableTransformations';
-import SidePanel from './components/SidePanel';
+import SidePanelContents from './components/SidePanelContents';
 import useProcessesTableState from './hooks/useProcessesTableState';
+import useSidePanelState from './hooks/useSidePanelState';
 
 export const LOCAL_STORAGE_KEY_PREFIX = 'project-processes-selected-row-';
-export type TSelectionType = { type: 'playground' | 'pipeline' | 'ambiguous'; id: string } | null;
 
 function ProjectProcesses() {
     const { projectId } = useParams<{ projectId: string }>();
     const { data } = useQuery(projectQueries.detail(projectId));
-
     const { table, isLoading } = useProcessesTableState(projectId, data?.group_id);
-
-    const [selectedItem, setSelectedItem] = useState<TSelectionType>(() => {
-        // const selectedRowId = localStorage.getItem(`${LOCAL_STORAGE_KEY_PREFIX}${projectId}`);
-        // if (selectedRowId) return { type: 'task', id: selectedRowId };
-        return null;
-    });
-
-    const handleCloseSidePanel = useCallback(() => {
-        setSelectedItem(null);
-    }, []);
+    const { close, selectedItem, size } = useSidePanelState();
 
     const tableRef = useRef<HTMLDivElement>(null);
     const [offsetTopTable, setOffsetTopTable] = useState(0);
@@ -37,21 +29,25 @@ function ProjectProcesses() {
     const selected = table.getState().rowSelection;
 
     useEffect(() => {
-        if (tableRef.current) {
+        if (tableRef.current && !isLoading) {
             setOffsetTopTable(tableRef.current.offsetTop);
         }
-    }, [columnFilters]);
+    }, [columnFilters, isLoading]);
 
     const pageRef = useRef<HTMLDivElement>(null);
     const [offsetTopPage, setOffsetTopPage] = useState(0);
     useEffect(() => {
-        if (pageRef.current) {
+        if (pageRef.current && !isLoading) {
             setOffsetTopPage(pageRef.current.offsetTop);
         }
-    }, []);
+    }, [isLoading]);
 
-    const numTotalRows = table.getCoreRowModel().rows.length;
+    const numTotalRows = table.getGroupedRowModel().rows.length;
     const numVisibleRows = table.getRowModel().rows.length;
+
+    if (isLoading) {
+        return <ProcessesTableSkeleton cols={table.getAllColumns().length} />;
+    }
 
     return (
         <Box sx={{ display: 'flex' }} ref={pageRef}>
@@ -68,10 +64,9 @@ function ProjectProcesses() {
                 <Box
                     style={{
                         display: 'flex',
-                        justifyContent: 'flex-end',
-                        margin: '8px 0',
+                        justifyContent: 'space-between',
+                        margin: '8px 12px',
                         alignItems: 'center',
-                        gap: 1,
                     }}
                 >
                     <ProcessesTableGroupingToggle
@@ -97,17 +92,13 @@ function ProjectProcesses() {
                 </Box>
 
                 <Box sx={{ display: 'flex', height: `calc(100vh - ${offsetTopTable}px)` }}>
-                    <ProcessesTable
-                        ref={tableRef}
-                        isLoading={isLoading}
-                        table={table}
-                        selectedRow={selectedItem}
-                        onSelectRow={setSelectedItem}
-                    />
+                    <ProcessesTable ref={tableRef} table={table} />
                 </Box>
             </Box>
             <Box sx={{ height: `calc(100vh - ${offsetTopPage}px)` }}>
-                <SidePanel table={table} selectedItem={selectedItem} onCloseSidePanel={handleCloseSidePanel} />
+                <SidePanelProvider open={!!selectedItem} size={size}>
+                    <SidePanelContents selectedItem={selectedItem} onCloseSidePanel={close} table={table} />
+                </SidePanelProvider>
             </Box>
         </Box>
     );

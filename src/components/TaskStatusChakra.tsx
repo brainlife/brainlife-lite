@@ -1,5 +1,5 @@
 import { appQueries } from '@/hooks/appQueries';
-import useRemoveTask from '@/hooks/useRemoveTask';
+import useDeleteTaskById from '@/hooks/useDeleteTaskById';
 import useRerunTask from '@/hooks/useRerunTask';
 import useStopTask from '@/hooks/useStopTask';
 import { IApp } from '@/models/App.model';
@@ -117,7 +117,7 @@ function TaskStatusChakra({
     const toast = useToast();
     const { mutate: rerunTask } = useRerunTask();
     const { mutate: stopTask } = useStopTask();
-    const { mutate: removeTask } = useRemoveTask();
+    const { mutate: removeTask } = useDeleteTaskById();
     const statusMsg = task?.status_msg || '';
     const status = task?.status || ETaskStatus.UNKNOWN;
 
@@ -187,11 +187,7 @@ function TaskStatusChakra({
     const handleRemoveTask = () => {
         if (!task?._id) return;
         removeTask(
-            {
-                taskId: task._id,
-                instanceId: task.instance_id,
-                groupId: task._group_id,
-            },
+            { taskId: task._id },
             {
                 onSuccess: () => {
                     toast({

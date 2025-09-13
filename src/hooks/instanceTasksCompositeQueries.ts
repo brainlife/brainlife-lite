@@ -89,6 +89,8 @@ export const instanceTasksCompositeQueries = {
                         };
                     });
                 },
+                refetchOnMount: false, // a lot of smaller components (like rows) are re-rendered, so we don't want to keep refetching
+                refetchOnWindowFocus: true,
             }),
     },
     groupLegacy: {

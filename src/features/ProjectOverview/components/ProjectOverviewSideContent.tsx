@@ -1,5 +1,6 @@
 import AvatarProfileProjectUser from '@/components/AvatarProfile/AvatarProfileProjectUser';
 import { projectQueries } from '@/hooks/projectQueries';
+import useProjectPrivileges from '@/hooks/useProjectPrivileges';
 import { Box, Skeleton, Tab, Tabs, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { SyntheticEvent } from 'react';
@@ -14,7 +15,7 @@ export enum EProjectTab {
     EDIT_PROJECT_PERMISSIONS = 'EDIT_PROJECT_PERMISSIONS',
 }
 
-function ProjectOverviewSidePanel({
+function ProjectOverviewSideContent({
     currTabIndex,
     onScrollTo,
 }: {
@@ -23,6 +24,7 @@ function ProjectOverviewSidePanel({
 }) {
     const { projectId } = useParams<{ projectId: string }>();
     const { data, isLoading, isError } = useQuery(projectQueries.detail(projectId));
+    const { isAdmin } = useProjectPrivileges(projectId);
 
     const handleSelectTab = (_event: SyntheticEvent, value: number) => {
         switch (value) {
@@ -73,14 +75,32 @@ function ProjectOverviewSidePanel({
                         indicator: { sx: { left: 0 } },
                     }}
                 >
-                    <Tab sx={{ display: 'flex', alignItems: 'flex-start', marginLeft: '1rem' }} label="Edit Details" />
+                    {isAdmin && (
+                        <>
+                            <Tab
+                                value={0}
+                                sx={{ display: 'flex', alignItems: 'flex-start', marginLeft: '1rem' }}
+                                label="Edit Details"
+                            />
+                            <Tab
+                                value={1}
+                                sx={{ display: 'flex', alignItems: 'flex-start', marginLeft: '1rem' }}
+                                label="Edit Permissions"
+                            />
+                        </>
+                    )}
                     <Tab
+                        value={2}
                         sx={{ display: 'flex', alignItems: 'flex-start', marginLeft: '1rem' }}
-                        label="Edit Perissions"
+                        label="ReadMe"
                     />
-                    <Tab sx={{ display: 'flex', alignItems: 'flex-start', marginLeft: '1rem' }} label="ReadMe" />
-                    <Tab sx={{ display: 'flex', alignItems: 'flex-start', marginLeft: '1rem' }} label="Citations" />
                     <Tab
+                        value={3}
+                        sx={{ display: 'flex', alignItems: 'flex-start', marginLeft: '1rem' }}
+                        label="Citations"
+                    />
+                    <Tab
+                        value={4}
                         sx={{ display: 'flex', alignItems: 'flex-start', marginLeft: '1rem' }}
                         label="Related Articles"
                     />
@@ -88,7 +108,7 @@ function ProjectOverviewSidePanel({
 
                 <Box mt={2}>
                     <Box mb="2">
-                        <Typography>Admins</Typography>
+                        <Typography textAlign="center">Admins</Typography>
                         <Box>
                             {(data?.admins || []).length === 0 && (
                                 <Typography variant="caption" color="warning">
@@ -101,7 +121,7 @@ function ProjectOverviewSidePanel({
                         </Box>
                     </Box>
                     <Box mb="2">
-                        <Typography>Members</Typography>
+                        <Typography textAlign="center">Members</Typography>
                         <Box>
                             {(data?.members || []).length === 0 && (
                                 <Typography variant="caption" color="warning">
@@ -114,10 +134,10 @@ function ProjectOverviewSidePanel({
                         </Box>
                     </Box>
                     <Box>
-                        <Typography>Guests</Typography>
+                        <Typography textAlign="center">Guests</Typography>
                         <Box>
                             {(data?.guests || []).length === 0 && (
-                                <Typography variant="caption" color="warning">
+                                <Typography sx={{ textAlign: 'center' }} variant="caption" color="warning">
                                     No guests
                                 </Typography>
                             )}
@@ -132,4 +152,4 @@ function ProjectOverviewSidePanel({
     );
 }
 
-export default ProjectOverviewSidePanel;
+export default ProjectOverviewSideContent;

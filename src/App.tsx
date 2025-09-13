@@ -10,13 +10,7 @@ import themeMui from './themeMui.ts';
 import { useState } from 'react';
 import { XIcon } from 'lucide-react';
 
-const queryClient = new QueryClient({
-    defaultOptions: {
-        queries: {
-            refetchOnWindowFocus: false,
-        },
-    },
-});
+const queryClient = new QueryClient();
 
 if (import.meta.env.MODE === 'production') {
     updateAuth();

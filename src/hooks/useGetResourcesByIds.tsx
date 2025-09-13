@@ -12,12 +12,15 @@ function useGetResourcesByIds(resourceIds: string[] | undefined) {
     >({
         queryKey: ['resources', ...(resourceIds || [])],
         queryFn: async () => {
-            const res = await axiosInstance.get(`${import.meta.env.VITE_AMARETTI_API_URL}resource`, {
-                params: {
-                    find: JSON.stringify({ _id: { $in: resourceIds } }),
-                    select: 'name config.desc citation',
-                },
-            });
+            const res = await axiosInstance.get<{ count: number; resources: IResource[] }>(
+                `${import.meta.env.VITE_AMARETTI_API_URL}resource`,
+                {
+                    params: {
+                        find: JSON.stringify({ _id: { $in: resourceIds } }),
+                        select: 'name config.desc citation',
+                    },
+                }
+            );
             return res.data;
         },
         enabled: resourceIds && resourceIds.length > 0,

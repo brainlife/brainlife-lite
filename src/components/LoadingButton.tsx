@@ -1,4 +1,4 @@
-import { Button, ButtonProps, CircularProgress } from '@mui/material';
+import { Button, ButtonProps, CircularProgress, CircularProgressProps } from '@mui/material';
 import { forwardRef } from 'react';
 
 const LoadingButton = forwardRef(function LoadingButton(
@@ -10,7 +10,7 @@ const LoadingButton = forwardRef(function LoadingButton(
     }: ButtonProps & {
         isLoading?: boolean;
         loaderSize?: number;
-        loadingColor?: 'inherit' | 'primary' | 'secondary' | 'success' | 'error' | 'info' | 'warning';
+        loadingColor?: CircularProgressProps['color'];
     },
     ref: React.ForwardedRef<HTMLButtonElement>
 ) {

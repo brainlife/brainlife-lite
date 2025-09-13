@@ -4,14 +4,13 @@ import { instanceTasksCompositeQueries } from '@/hooks/instanceTasksCompositeQue
 import useGetResourcesByIds from '@/hooks/useGetResourcesByIds';
 import { IApp } from '@/models/App.model';
 import { ETaskStatus, ITask } from '@/models/Instance.model';
+import { isPipeline } from '@/utils/instance.helpers';
 import { isSecondaryTaskServiceName } from '@/utils/Task.helpers';
 import { useQuery } from '@tanstack/react-query';
 import {
     ColumnFiltersState,
     createColumnHelper,
-    ExpandedState,
     getCoreRowModel,
-    getExpandedRowModel,
     getFacetedRowModel,
     getFacetedUniqueValues,
     getFilteredRowModel,
@@ -24,12 +23,11 @@ import {
     useReactTable,
 } from '@tanstack/react-table';
 import { useEffect, useMemo, useState } from 'react';
+import { v4 as uuid } from 'uuid';
 import ProcessesTableCell from '../components/ProcessesTableCell';
 import ProcessesTableHeader from '../components/ProcessesTableHeader';
 import { ProcessesTableSelectCell, ProcessesTableSelectHeader } from '../components/ProcessesTableSelect';
 import useGetRuleLogsForProject from './useGetRuleLogsForProject';
-import { isPipeline } from '@/utils/instance.helpers';
-import { v4 as uuid } from 'uuid';
 
 const columnHelper = createColumnHelper<ITask>();
 export const LOCAL_STORAGE_KEY_PREFIX_PROCESSES = 'project-processes-table-state-';
@@ -62,9 +60,9 @@ function useProcessesTableState(projectId: string | undefined, group_id: number 
         return instancesTasks?.filter((x) => isPipeline(x.instance)) ?? [];
     }, [instancesTasks]);
 
-    const reducedTasks = pipelineInstanceTasks.map((instance) => instance.tasks).flat();
+    const reducedTasks = pipelineInstanceTasks.reduce((acc, curr) => [...acc, ...curr.tasks], [] as ITask[]);
     const { data: resources, isLoading: getResourcesIsLoading } = useGetResourcesByIds(
-        reducedTasks.map((task) => task.resource_id as string)
+        reducedTasks.map((task) => task.resource_id).filter((id) => id !== undefined && id !== null)
     );
 
     const isLoading = getResourcesIsLoading || getAppTasksIsLoading || isLoadingRuleLogs;
@@ -90,14 +88,7 @@ function useProcessesTableState(projectId: string | undefined, group_id: number 
 
     const data: ITask[] = useMemo(() => {
         if (isLoading) return [];
-        const data = pipelineInstanceTasks
-            .reduce((acc, curr) => [...acc, ...curr.tasks], [] as ITask[])
-            .filter(
-                (task) =>
-                    task.status !== ETaskStatus.REMOVED &&
-                    task.service !== EDefaultBrainlifeServices.APPSTAGE &&
-                    !isSecondaryTaskServiceName(task.service || '')
-            );
+        const data = pipelineInstanceTasks.reduce((acc, curr) => [...acc, ...curr.tasks], [] as ITask[]);
 
         ruleLogs.forEach((ruleLog, index) => {
             if (!rules) return;
@@ -120,7 +111,6 @@ function useProcessesTableState(projectId: string | undefined, group_id: number 
                 });
             });
         });
-
         return data;
     }, [isLoading, pipelineInstanceTasks, ruleLogs, rules]);
 
@@ -251,7 +241,6 @@ function useProcessesTableState(projectId: string | undefined, group_id: number 
     const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
     const [grouping, setGrouping] = useState<GroupingState>([]);
-    const [expanded, setExpanded] = useState<ExpandedState>({});
 
     const table = useReactTable({
         data,
@@ -259,15 +248,13 @@ function useProcessesTableState(projectId: string | undefined, group_id: number 
         onSortingChange: setSorting,
         onRowSelectionChange: setRowSelection,
         onColumnFiltersChange: setColumnFilters,
+        onGroupingChange: setGrouping,
         getCoreRowModel: getCoreRowModel(),
         getSortedRowModel: getSortedRowModel(),
         getFilteredRowModel: getFilteredRowModel(),
         getFacetedRowModel: getFacetedRowModel(),
         getFacetedUniqueValues: getFacetedUniqueValues(),
         getGroupedRowModel: getGroupedRowModel(),
-        getExpandedRowModel: getExpandedRowModel(),
-        onGroupingChange: setGrouping,
-        onExpandedChange: setExpanded,
         enableRowSelection: (row) => {
             return row.original.status !== ETaskStatus.AMBIGUOUS;
         },
@@ -279,7 +266,6 @@ function useProcessesTableState(projectId: string | undefined, group_id: number 
             sorting,
             rowSelection,
             grouping,
-            expanded,
         },
         getRowId: (row, index) => row._id || index.toString(),
     });

@@ -3,24 +3,12 @@ import { Table as MuiTable, Paper, TableCell, TableContainer, TableHead, TableRo
 import { flexRender, Table as TanstackTable } from '@tanstack/react-table';
 import { forwardRef } from 'react';
 import ProcessesTableFooter from './ProcessesTableFooter';
-import { TSelectionType } from '../ProjectProcesses';
 import ProcessesTableBody from './ProcessesTableBody';
 
-const Ref = forwardRef<
-    HTMLDivElement | null,
-    {
-        selectedRow: TSelectionType;
-        table: TanstackTable<ITask>;
-        isLoading: boolean;
-        onSelectRow: (args: TSelectionType) => void;
-    }
->(function ProcessesTable({ selectedRow, onSelectRow, isLoading, table }, ref) {
+const Ref = forwardRef<HTMLDivElement | null, { table: TanstackTable<ITask> }>(function ProcessesTable({ table }, ref) {
     return (
         <TableContainer
-            sx={{
-                overflow: 'auto',
-                scrollbarColor: 'grey white',
-            }}
+            sx={{ overflow: 'auto', scrollbarColor: 'grey white' }}
             ref={ref}
             component={Paper}
             elevation={0}
@@ -57,13 +45,8 @@ const Ref = forwardRef<
                     ))}
                 </TableHead>
 
-                <ProcessesTableBody
-                    table={table}
-                    isLoading={isLoading}
-                    onSelectRow={onSelectRow}
-                    selectedRow={selectedRow}
-                />
-                <ProcessesTableFooter onSelectPlayground={onSelectRow} selectedPlaygroundId={selectedRow} />
+                <ProcessesTableBody table={table} />
+                <ProcessesTableFooter />
             </MuiTable>
         </TableContainer>
     );

@@ -8,9 +8,9 @@ function useGetResourceById(resourceId: string | undefined) {
         AxiosResponse<{ count: number; resources: IResource[] }>,
         AxiosError,
         IResource | undefined,
-        string[]
+        [string, string | undefined]
     >({
-        queryKey: ['resources'],
+        queryKey: ['resources', resourceId],
         queryFn: async () => {
             const res = await axiosInstance.get(`${import.meta.env.VITE_AMARETTI_API_URL}resource`, {
                 params: {

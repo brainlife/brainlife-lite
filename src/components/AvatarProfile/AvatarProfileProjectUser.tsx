@@ -92,7 +92,17 @@ function AvatarProfileProjectUser({
                 </Tooltip>
 
                 {showUsername && (
-                    <Typography variant="caption" sx={{ fontSize: '10px', lineHeight: 'normal' }}>
+                    <Typography
+                        variant="caption"
+                        sx={{
+                            fontSize: '10px',
+                            lineHeight: 'normal',
+                            maxWidth: '50px',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                        }}
+                    >
                         {data.username}
                     </Typography>
                 )}

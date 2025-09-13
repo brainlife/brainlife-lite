@@ -2,31 +2,31 @@ import { getPastelColorForTaskStatus } from '@/hooks/useTaskStatusColor';
 import { ETaskStatus, ITask } from '@/models/Instance.model';
 import { TableCell, TableRow } from '@mui/material';
 import { flexRender, Row, Table } from '@tanstack/react-table';
-import { TSelectionType } from '../ProjectProcesses';
+import useSidePanelState from '../hooks/useSidePanelState';
 
 interface ProcessesTableRowProps {
     row: Row<ITask>;
     table: Table<ITask>;
-    onSelectRow: (args: TSelectionType) => void;
-    selectedRow: TSelectionType;
 }
 
-function ProcessesTableBodyRow({ row, onSelectRow, selectedRow }: ProcessesTableRowProps) {
+function ProcessesTableBodyRow({ row }: ProcessesTableRowProps) {
+    const { selectedItem, open, close } = useSidePanelState();
     return (
         <TableRow
             onClick={() => {
-                if (selectedRow?.id === row.id) {
-                    onSelectRow(null);
-                } else if (row.original.status === ETaskStatus.AMBIGUOUS) {
-                    onSelectRow({ type: 'ambiguous', id: row.id });
+                if (selectedItem?.id === row.id) {
+                    close();
                 } else {
-                    onSelectRow({ type: 'pipeline', id: row.id });
+                    open({
+                        type: row.original.status === ETaskStatus.AMBIGUOUS ? 'ambiguous' : 'pipeline',
+                        id: row.original._id ?? '',
+                    });
                 }
             }}
             sx={{
                 color: 'primary.main',
                 bgcolor: getPastelColorForTaskStatus(row.original.status),
-                filter: selectedRow?.id === row.id ? 'brightness(0.8)' : 'brightness(1)',
+                filter: selectedItem?.id === row.id ? 'brightness(0.8)' : 'brightness(1)',
                 ':hover': {
                     filter: 'brightness(0.8)',
                     cursor: 'pointer',

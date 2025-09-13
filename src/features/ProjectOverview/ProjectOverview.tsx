@@ -1,6 +1,8 @@
 import Markdown from '@/components/Markdown/Markdown';
 import { projectQueries } from '@/hooks/projectQueries';
-import ProjectOverviewSidePanel, { EProjectTab } from '@features/ProjectOverview/components/ProjectOverviewSidePanel';
+import ProjectOverviewSideContent, {
+    EProjectTab,
+} from '@/features/ProjectOverview/components/ProjectOverviewSideContent';
 import useProjectPrivileges from '@hooks/useProjectPrivileges';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Chip, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
@@ -23,9 +25,8 @@ let debounce: NodeJS.Timeout;
 function ProjectOverview() {
     const { projectId } = useParams<{ projectId: string }>();
     const { data: projectData } = useQuery(projectQueries.detail(projectId));
-    const [currTabIndex, setCurrTabIndex] = useState(0);
-
     const { isAdmin } = useProjectPrivileges(projectId);
+    const [currTabIndex, setCurrTabIndex] = useState(isAdmin ? 0 : 2);
 
     const citationsAccordionRef = useRef<HTMLDivElement>(null);
     const readMeAccordionRef = useRef<HTMLDivElement>(null);
@@ -295,7 +296,7 @@ function ProjectOverview() {
                         </AccordionDetails>
                     </Accordion>
                 </Box>
-                <ProjectOverviewSidePanel currTabIndex={currTabIndex} onScrollTo={handleScrollTo} />
+                <ProjectOverviewSideContent currTabIndex={currTabIndex} onScrollTo={handleScrollTo} />
             </Box>
         </Box>
     );

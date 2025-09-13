@@ -1,4 +1,4 @@
-import ButtonRemoveTask from '@/components/ButtonRemoveTask';
+import ButtonDeleteTask from '@/components/ButtonDeleteTask';
 import ButtonRerunTask from '@/components/ButtonRerunTask';
 import ButtonStopTask from '@/components/ButtonStopTask';
 import DatatypeFetcher from '@/components/DatatypeFetcher';
@@ -64,11 +64,10 @@ function SidePanelTaskSetupInputTask({ task }: { task: ITask }) {
                         {shouldShowRerunButton && <ButtonRerunTask taskId={task._id} />}
                         {shouldShowStopButton && <ButtonStopTask taskId={task._id} />}
                         {shouldShowRemoveButton && (
-                            <ButtonRemoveTask
+                            <ButtonDeleteTask
                                 sx={{ marginLeft: '4px' }}
                                 taskId={task._id}
                                 instanceId={task.instance_id}
-                                groupId={task._group_id}
                             />
                         )}
                     </Box>

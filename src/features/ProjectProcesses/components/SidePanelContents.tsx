@@ -7,40 +7,29 @@ import { Box, Button, IconButton, Stepper, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Table } from '@tanstack/react-table';
 import { Bot, Shapes, XIcon } from 'lucide-react';
-import { memo, useContext, useEffect, useMemo } from 'react';
+import { memo, useEffect, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { SidePanelActionsContext } from '../Contexts/SidePanelContext';
-import { TSelectionType } from '../ProjectProcesses';
 import ResolveAmbiguousCases from './ResolveAmbiguousCases';
 import SidePanelTask from './SidePanelTask';
+import { TSelectionType } from '@/components/SidePanelProvider';
 
 function SidePanelContents({
     selectedItem,
     onCloseSidePanel,
     table,
 }: {
-    selectedItem: TSelectionType;
+    selectedItem: TSelectionType | undefined;
     onCloseSidePanel: () => void;
     table: Table<ITask>;
 }) {
-    const context = useContext(SidePanelActionsContext);
     const navigate = useNavigate();
-    useEffect(() => {
-        if (context?.expanded && !selectedItem) {
-            context.close();
-        } else if (context?.expanded && selectedItem?.type === 'ambiguous') {
-            context.open(1);
-        } else if (!context?.expanded && selectedItem) {
-            context?.open(0);
-        }
-    }, [context, selectedItem]);
 
     const { projectId } = useParams<{ projectId: string }>();
     const { data } = useQuery(projectQueries.detail(projectId));
-    const { data: instancesTasks } = useQuery(instanceTasksCompositeQueries.group.id(data?.group_id));
+    const { data: instancesTasks, isLoading } = useQuery(instanceTasksCompositeQueries.group.id(data?.group_id));
 
     const selected = useMemo(() => {
-        if (!selectedItem) return undefined;
+        if (!selectedItem || isLoading) return undefined;
 
         try {
             if (selectedItem.type === 'pipeline') {
@@ -56,7 +45,7 @@ function SidePanelContents({
         } catch (e) {
             return undefined;
         }
-    }, [data?.pipelines?.playgroundConfig?.playgrounds, selectedItem, table]);
+    }, [data?.pipelines?.playgroundConfig?.playgrounds, isLoading, selectedItem, table]);
 
     // Get appTasks for selected pipeline task or playground
     const instanceTasks = useMemo(() => {
@@ -75,6 +64,16 @@ function SidePanelContents({
         }
         return instanceTasks;
     }, [instancesTasks, selected, selectedItem?.type]);
+
+    // If either the instance is deleted, or a task is deleted and is the only one in the instance,
+    // we want to close the side panel as there is nothing to show anymore. The table row corresponding
+    // to this SidePanelContent will no longer exist
+    useEffect(() => {
+        if (!instancesTasks || isLoading) return;
+        if (selectedItem?.type === 'pipeline' && instanceTasks === undefined) {
+            onCloseSidePanel();
+        }
+    }, [instanceTasks, instancesTasks, isLoading, onCloseSidePanel, selectedItem?.type]);
 
     const ruleSubject = instanceTasks?.instance?.config?.rule_subject;
     const ruleSession = instanceTasks?.instance?.config?.rule_session;
@@ -127,6 +126,10 @@ function SidePanelContents({
                 <Box sx={{ padding: '0rem 1rem' }}>
                     <ResolveAmbiguousCases task={selected as ITask} onClose={onCloseSidePanel} />
                 </Box>
+            ) : (instanceTasks?.tasks.length ?? 0) === 0 ? (
+                <Typography variant="body1" color="warning">
+                    No tasks
+                </Typography>
             ) : (
                 <Stepper
                     orientation="vertical"

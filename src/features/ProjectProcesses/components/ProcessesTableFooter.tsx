@@ -1,4 +1,3 @@
-import useGetProjectById from '@/hooks/useGetProjectById';
 import {
     Accordion,
     TableContainer,
@@ -16,23 +15,19 @@ import {
 import { ChevronDown, PlusIcon } from 'lucide-react';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
-import { TSelectionType } from '../ProjectProcesses';
 import { useSnackbar } from 'notistack';
 import useCreatePlayground from '@/hooks/useCreatePlayground';
 import LoadingButton from '@/components/LoadingButton';
 import { projectQueries } from '@/hooks/projectQueries';
 import { useQuery } from '@tanstack/react-query';
-function ProcessesTableFooter({
-    onSelectPlayground,
-    selectedPlaygroundId,
-}: {
-    onSelectPlayground: (item: TSelectionType) => void;
-    selectedPlaygroundId: TSelectionType;
-}) {
+import useSidePanelState from '../hooks/useSidePanelState';
+
+function ProcessesTableFooter() {
     const { projectId } = useParams<{ projectId: string }>();
     const { data } = useQuery(projectQueries.detail(projectId));
     const { enqueueSnackbar } = useSnackbar();
     const { mutate, isPending } = useCreatePlayground(projectId);
+    const { selectedItem, open, close } = useSidePanelState();
 
     const playgrounds = useMemo(() => {
         return data?.pipelines?.playgroundConfig?.playgrounds || [];
@@ -69,6 +64,7 @@ function ProcessesTableFooter({
                             border: 'none',
                             bgcolor: '#f5f5f5',
                         }}
+                        defaultExpanded={!!selectedItem && selectedItem.type === 'playground'}
                     >
                         <AccordionSummary
                             sx={{ minHeight: '0px', bgcolor: '#f5f5f5', ':hover': { filter: 'brightness(0.9)' } }}
@@ -117,22 +113,22 @@ function ProcessesTableFooter({
                                             <TableRow
                                                 key={playground._id}
                                                 onClick={() => {
-                                                    if (selectedPlaygroundId?.id === playground._id) {
-                                                        onSelectPlayground(null);
+                                                    if (selectedItem?.id === playground._id) {
+                                                        close();
                                                     } else {
-                                                        onSelectPlayground({ type: 'playground', id: playground._id });
+                                                        open({ type: 'playground', id: playground._id });
                                                     }
                                                 }}
                                                 sx={{
                                                     bgcolor:
-                                                        selectedPlaygroundId?.id === playground._id
+                                                        selectedItem?.id === playground._id
                                                             ? 'secondary.light'
                                                             : 'white',
                                                     ':hover': {
                                                         filter: 'brightness(0.9)',
                                                         cursor: 'pointer',
                                                         bgcolor:
-                                                            selectedPlaygroundId?.id === playground._id
+                                                            selectedItem?.id === playground._id
                                                                 ? 'secondary.light'
                                                                 : 'grey.100',
                                                     },

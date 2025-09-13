@@ -4,7 +4,7 @@ import useTaskStatusColor from '@/hooks/useTaskStatusColor';
 import { ETaskStatus, ITask } from '@/models/Instance.model';
 import { Alert, AlertProps, AlertTitle, Box, LinearProgress, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import ButtonRemoveTask from './ButtonRemoveTask';
+import ButtonDeleteTask from './ButtonDeleteTask';
 import ButtonRerunTask from './ButtonRerunTask';
 import ButtonStopTask from './ButtonStopTask';
 import { calculateRemain } from './TaskStatusChakra';
@@ -41,12 +41,7 @@ function TaskStatus({ task }: { task: ITask }) {
                     {shouldShowRerunButton && <ButtonRerunTask taskId={task._id} />}
                     {shouldShowStopButton && <ButtonStopTask taskId={task._id} />}
                     {shouldShowRemoveButton && (
-                        <ButtonRemoveTask
-                            taskId={task._id}
-                            instanceId={task.instance_id}
-                            groupId={task._group_id}
-                            sx={{ marginLeft: '4px' }}
-                        />
+                        <ButtonDeleteTask taskId={task._id} instanceId={task.instance_id} sx={{ marginLeft: '4px' }} />
                     )}
                 </Box>
             }
