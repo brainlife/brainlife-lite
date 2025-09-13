@@ -17,7 +17,7 @@ function DatasetModalDetailsValidation({
     // we know this is the validation task because we check for that in the parent component
     const { data: validationTask, isError } = useQuery(taskQueries.detail(dataset?.prov?.task?._id));
 
-    // Purposefully do not show loading state...it just doesnt look/feel as good
+    // Purposefully do not show loading state...it just doesn't look/feel as good
     // if (isLoading) {
     //     return <Skeleton width="100%" height="100%" sx={{ transform: 'none', transformOrigin: '0 0' }} />;
     // }

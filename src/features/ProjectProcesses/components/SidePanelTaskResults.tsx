@@ -50,7 +50,7 @@ function SidePanelTaskResults({ appTask }: { appTask: ITask }) {
                     </Box>
                 ) : isError ? (
                     <Typography color="error" variant="body2">
-                        There was an error retreiving the result for this app
+                        There was an error retrieving the result for this app
                     </Typography>
                 ) : data ? (
                     <Accordion
