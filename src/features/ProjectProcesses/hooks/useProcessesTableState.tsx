@@ -28,9 +28,9 @@ import ProcessesTableCell from '../components/ProcessesTableCell';
 import ProcessesTableHeader from '../components/ProcessesTableHeader';
 import { ProcessesTableSelectCell, ProcessesTableSelectHeader } from '../components/ProcessesTableSelect';
 import useGetRuleLogsForProject from './useGetRuleLogsForProject';
+import { getLocalStorageData, updateLocalStorageData } from './useProcessesTableState.utils';
 
 const columnHelper = createColumnHelper<ITask>();
-export const LOCAL_STORAGE_KEY_PREFIX_PROCESSES = 'project-processes-table-state-';
 
 const filterDateFunction = (
     row: Row<ITask>,
@@ -69,19 +69,8 @@ function useProcessesTableState(projectId: string | undefined, group_id: number 
 
     useEffect(() => {
         if (!projectId) return;
-        let state: { columnFilters: ColumnFiltersState; sorting: SortingState };
-        try {
-            const localStorageState = localStorage.getItem(`${LOCAL_STORAGE_KEY_PREFIX_PROCESSES}${projectId}`);
-            if (!localStorageState) throw new Error('no local storage state');
-            state = JSON.parse(localStorageState);
-            if (!state.columnFilters || !state.sorting) throw new Error('invalid table schema');
-        } catch (e) {
-            state = {
-                columnFilters: [],
-                sorting: [],
-            };
-        }
-
+        
+        const state = getLocalStorageData(projectId);
         setSorting(state.sorting);
         setColumnFilters(state.columnFilters);
     }, [projectId]);
@@ -270,13 +259,15 @@ function useProcessesTableState(projectId: string | undefined, group_id: number 
         getRowId: (row, index) => row._id || index.toString(),
     });
 
-    // useEffect(() => {
-    //     localStorage.setItem(`${LOCAL_STORAGE_KEY_PREFIX_PROCESSES}${projectId}`, JSON.stringify({ sorting }));
-    // }, [sorting, projectId]);
+    useEffect(() => {
+        if (!projectId) return;
+        updateLocalStorageData(projectId, { sorting });
+    }, [sorting, projectId]);
 
-    // useEffect(() => {
-    //     localStorage.setItem(`${LOCAL_STORAGE_KEY_PREFIX_PROCESSES}${projectId}`, JSON.stringify({ columnFilters }));
-    // }, [columnFilters, projectId]);
+    useEffect(() => {
+        if (!projectId) return;
+        updateLocalStorageData(projectId, { columnFilters });
+    }, [columnFilters, projectId]);
 
     return {
         table,
