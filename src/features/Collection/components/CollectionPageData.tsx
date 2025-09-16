@@ -2,7 +2,7 @@ import useGetDatasetsForCollection from '@/hooks/useGetDatasetsForCollection';
 import useGetDatatypesMap from '@/hooks/useGetDatatypesMap';
 import { Box, Skeleton, Text } from '@chakra-ui/react';
 import { useParams } from 'react-router-dom';
-import CollectionsDataTable from './CollectionsDataTable';
+import CollectionDataTable from './CollectionDataTable';
 import { useMemo } from 'react';
 
 function CollectionPageData() {
@@ -33,7 +33,7 @@ function CollectionPageData() {
             {(data || []).length === 0 ? (
                 <Text color="warning">No data in this project. Click the Upload Data button to get started.</Text>
             ) : (
-                <CollectionsDataTable
+                <CollectionDataTable
                     numTotalItems={datasets.length}
                     datasets={datasets}
                     tableContainerProps={{

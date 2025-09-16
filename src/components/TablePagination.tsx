@@ -1,5 +1,6 @@
+import themeMui from '@/themeMui';
 import { Box, BoxProps, Button, Select, Text } from '@chakra-ui/react';
-import { Experimental_CssVarsProvider, Pagination } from '@mui/material';
+import { Pagination, ThemeProvider } from '@mui/material';
 import { Table } from '@tanstack/react-table';
 import { PropsWithChildren, useMemo } from 'react';
 
@@ -17,6 +18,7 @@ function TablePagination<T>({
     onToggleShowDisabledColumns,
     tableContainerProps = {},
     showGrouping = true,
+    actions = null,
 }: PropsWithChildren<{
     pageIndex: number;
     rowsPerPage: number;
@@ -27,10 +29,11 @@ function TablePagination<T>({
     onRowsPerPageChange: (index: number) => void;
     stickyFooter: boolean;
     onToggleShowDisabledColumns?: () => void;
-    SummaryFooterComponent?: JSX.Element;
+    SummaryFooterComponent?: React.ReactNode;
     hasDisabledItems?: boolean;
     tableContainerProps?: BoxProps;
     showGrouping?: boolean;
+    actions?: React.ReactNode;
 }>) {
     const isSelectable = useMemo(() => {
         return table.getAllColumns().some((column) => column.id === 'select');
@@ -39,17 +42,30 @@ function TablePagination<T>({
 
     return (
         <Box w="100%">
-            <Box mb="4" display="flex" justifyContent="space-between" alignItems="center">
-                <Experimental_CssVarsProvider>
-                    <Pagination
-                        size="small"
-                        count={totalPages}
-                        boundaryCount={1}
-                        siblingCount={1}
-                        page={pageIndex + 1}
-                        onChange={(e, value) => onPaginate(value - 1)}
-                    />
-                </Experimental_CssVarsProvider>
+            <Box
+                mb="4"
+                display="flex"
+                justifyContent="space-between"
+                alignItems="center"
+                position="sticky"
+                top={0}
+                zIndex={1000}
+                bgColor="currBgColor"
+                padding="0.5rem 0rem"
+            >
+                <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                    {actions && <Box>{actions}</Box>}
+                    <ThemeProvider theme={themeMui}>
+                        <Pagination
+                            size="small"
+                            count={totalPages}
+                            boundaryCount={1}
+                            siblingCount={1}
+                            page={pageIndex + 1}
+                            onChange={(e, value) => onPaginate(value - 1)}
+                        />
+                    </ThemeProvider>
+                </Box>
                 <Box display="flex" alignItems="center">
                     {isSelectable && hasDisabledItems && (
                         <Box mr="2">
@@ -99,17 +115,10 @@ function TablePagination<T>({
 
             <Box {...tableContainerProps}>{children}</Box>
 
-            <Box
-                bgColor="currBgColor"
-                height={{
-                    base: '60px',
-                    lg: '80px',
-                }}
-                {...(stickyFooter ? { position: 'sticky', bottom: 0 } : {})}
-            >
+            <Box bgColor="currBgColor" height="60px" {...(stickyFooter ? { position: 'sticky', bottom: 0 } : {})}>
                 <Box display="flex" alignItems="center" w="100%" h="100%" px="4">
                     <Box mr="2" display="flex" alignItems="center">
-                        <Experimental_CssVarsProvider>
+                        <ThemeProvider theme={themeMui}>
                             <Pagination
                                 size="small"
                                 count={totalPages}
@@ -118,7 +127,7 @@ function TablePagination<T>({
                                 page={pageIndex + 1}
                                 onChange={(e, value) => onPaginate(value - 1)}
                             />
-                        </Experimental_CssVarsProvider>
+                        </ThemeProvider>
                     </Box>
                     <Box display="flex" alignItems="center">
                         <Text mr="2" fontSize="xs" whiteSpace="nowrap">

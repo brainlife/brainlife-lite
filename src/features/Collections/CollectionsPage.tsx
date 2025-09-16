@@ -9,7 +9,7 @@ function CollectionsPage() {
             <Box pt="4" margin={AppRoutesStyles.margin} w="100%">
                 <BreadcrumbsChakra mb="2" breadcrumbItems={[{ name: 'Collections' }]} />
                 <Heading size="md" color="primary">
-                    Dataset Collections
+                    Collections
                 </Heading>
                 <Collections />
             </Box>

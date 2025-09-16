@@ -3,7 +3,7 @@ import { Box } from '@chakra-ui/react';
 import { CellContext } from '@tanstack/react-table';
 import SelectDatatypeVisualizer from './SelectDatatypeVisualizer';
 
-export function DataTableActions({ row }: CellContext<IDataset, unknown>) {
+export function DataTableAction({ row }: CellContext<IDataset, unknown>) {
     if (row.getIsGrouped()) {
         return null;
     }

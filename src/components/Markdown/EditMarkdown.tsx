@@ -1,6 +1,5 @@
 import { Box, Button, OutlinedInput, Tab, Tabs } from '@mui/material';
 import React, { useState } from 'react';
-import LoadingButton from '../LoadingButton';
 import Markdown from './Markdown';
 
 function EditMarkdown({
@@ -30,9 +29,9 @@ function EditMarkdown({
                     <Tab label="Preview" />
                 </Tabs>
                 <Box style={{ display: 'flex', marginLeft: 'auto' }}>
-                    <LoadingButton disabled={disabled} onClick={onSave} isLoading={isLoading} color="info">
+                    <Button disabled={disabled} onClick={onSave} loading={isLoading} color="info">
                         Save
-                    </LoadingButton>
+                    </Button>
                     <Button disabled={disabled} onClick={onCancel} color="error">
                         Cancel
                     </Button>
@@ -58,9 +57,9 @@ function EditMarkdown({
                     minRows={4}
                     // endAdornment={
                     //     <>
-                    //         <LoadingButton disabled={disabled} onClick={onSave} isLoading={isLoading} color="info">
+                    //         <Button disabled={disabled} onClick={onSave} loading={isLoading} color="info">
                     //             Save
-                    //         </LoadingButton>
+                    //         </Button>
                     //         <Button disabled={disabled} onClick={onCancel} color="error">
                     //             Cancel
                     //         </Button>

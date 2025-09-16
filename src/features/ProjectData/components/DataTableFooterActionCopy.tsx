@@ -72,15 +72,15 @@ function DataTableFooterActionCopy({ selectedItems }: { selectedItems: Row<IData
                         <Box display="inline-block">
                             <PopoverTrigger>
                                 <Button
-                                    borderLeftRadius={0}
                                     onClick={handleCopy}
-                                    size={{ base: 'xs', xl: 'md' }}
-                                    // colorScheme="primary"
-                                    variant="ghost"
+                                    size={{ base: 'xs', xl: 'sm' }}
+                                    colorScheme="primary"
+                                    variant="solid"
                                 >
-                                    <Icon color="primary">
-                                        <Copy />
+                                    <Icon color="primary" style={{ marginRight: '4px' }}>
+                                        <Copy style={{ color: 'white' }} />
                                     </Icon>
+                                    Copy ({selectedItems.length})
                                 </Button>
                             </PopoverTrigger>
                         </Box>

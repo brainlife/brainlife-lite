@@ -35,7 +35,7 @@ function DataObjects() {
                     onSelectItems={noopSelectItems}
                     sizeTotalItems={dataset?.size || 0}
                     datasets={dataset?.datasets || []}
-                    showFooterActions={true}
+                    enableTableRowSelectActions={true}
                     tableContainerProps={{
                         maxW: {
                             base: 'calc(100vw - 1rem)',

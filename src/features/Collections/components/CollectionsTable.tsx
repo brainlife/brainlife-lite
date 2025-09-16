@@ -29,12 +29,12 @@ import {
     useReactTable,
 } from '@tanstack/react-table';
 import { useMemo, useState } from 'react';
-import { CollectionsTableAuthorsCell, CollectionsTableAuthorsHeader } from './CollectionsTableAuthor';
-import { CollectionsTableDatatypesCell, CollectionsTableDatatypesHeader } from './CollectionsTableDatatypes';
-import { CollectionsTableNameCell, CollectionsTableNameHeader } from './CollectionsTableName';
 import { CollectionsTableStatsCell, CollectionsTableStatsHeader } from './CollectionsTableStats';
 import { IDatatypeDisplayWithId } from '@/features/Apps/components/AppsTableHeaderFilterDatatypes';
 import { useNavigate } from 'react-router-dom';
+import { CollectionsTableNameCell, CollectionsTableNameHeader } from './CollectionsTableName';
+import { CollectionsTableAuthorsCell, CollectionsTableAuthorsHeader } from './CollectionsTableAuthor';
+import { CollectionsTableDatatypesCell, CollectionsTableDatatypesHeader } from './CollectionsTableDatatypes';
 
 const columnHelper = createColumnHelper<ICollection>();
 

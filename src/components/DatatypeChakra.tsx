@@ -215,7 +215,8 @@ function DatatypeChakra({
                                         m={margin}
                                         variant="solid"
                                         fontSize={badgeSize}
-                                        colorScheme={skipped ? 'gray' : 'primary'}
+                                        backgroundColor={skipped ? 'gray' : '#0088d1'}
+                                        color="white"
                                         key={tag}
                                         px="4px"
                                         whiteSpace="break-spaces"
@@ -231,7 +232,8 @@ function DatatypeChakra({
                                         m={margin}
                                         variant="solid"
                                         fontSize={badgeSize}
-                                        colorScheme={skipped ? 'gray' : 'primary'}
+                                        backgroundColor={skipped ? 'gray' : '#0088d1'}
+                                        color="white"
                                         key={tag._id}
                                         px="4px"
                                         whiteSpace="break-spaces"
@@ -248,7 +250,8 @@ function DatatypeChakra({
                                 variant="subtle"
                                 m="1px"
                                 fontSize={badgeSize}
-                                colorScheme="primary"
+                                backgroundColor={skipped ? 'gray' : '#0088d1'}
+                                color="white"
                                 px="4px"
                                 whiteSpace="break-spaces"
                                 overflowWrap="anywhere"
@@ -262,9 +265,10 @@ function DatatypeChakra({
                                 m={margin}
                                 variant="outline"
                                 fontSize={badgeSize}
-                                colorScheme="gray"
+                                color={skipped ? 'gray' : '#0088d1'}
                                 key={tag}
                                 px="4px"
+                                boxShadow="0 0 0 1px #0088d1"
                                 whiteSpace="break-spaces"
                                 overflowWrap="anywhere"
                                 {...datatypeTagProps}

@@ -12,10 +12,10 @@
 // } from '@chakra-ui/react';
 
 import { Box, ButtonProps, Menu, MenuItem } from '@mui/material';
-import SidebarListButton from './SidebarListButton';
+import SidenavListButton from './SidenavListButton';
 import { useState, MouseEvent } from 'react';
 
-function SidebarListItemPopupMenu({
+function SidenavListItemPopupMenu({
     icon,
     name,
     children = [],
@@ -45,7 +45,7 @@ function SidebarListItemPopupMenu({
 
     return (
         <Box>
-            <SidebarListButton expanded={expanded} name={name} icon={icon} onClick={handleClick} />
+            <SidenavListButton expanded={expanded} name={name} icon={icon} onClick={handleClick} />
             <Menu
                 anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
                 slotProps={{
@@ -70,4 +70,4 @@ function SidebarListItemPopupMenu({
     );
 }
 
-export default SidebarListItemPopupMenu;
+export default SidenavListItemPopupMenu;

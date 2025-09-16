@@ -1,5 +1,4 @@
 import { Button, FormControl, FormHelperText, OutlinedInput, OutlinedInputProps } from '@mui/material';
-import LoadingButton from './LoadingButton';
 
 function FormInput({
     isError,
@@ -32,16 +31,16 @@ function FormInput({
                 placeholder={placeholder}
                 endAdornment={
                     <>
-                        <LoadingButton
+                        <Button
                             disableElevation
                             disabled={disabled}
                             onClick={onSave}
                             color="info"
                             size="small"
-                            isLoading={isLoading}
+                            loading={isLoading}
                         >
                             Save
-                        </LoadingButton>
+                        </Button>
                         <Button onClick={onCancel} disabled={disabled} size="small" color="error">
                             Cancel
                         </Button>

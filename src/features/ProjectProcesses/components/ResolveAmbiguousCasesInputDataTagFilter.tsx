@@ -114,7 +114,7 @@ function ResolveAmbiguousCasesInputDataTagFilter({ value, onChange }: ResolveAmb
                         slotProps={{
                             input: { ...params.InputProps, sx: { fontSize: '12px' } },
                         }}
-                        placeholder="Add new data tag filter"
+                        placeholder="Add new datatype tag filter"
                     />
                 )}
             />

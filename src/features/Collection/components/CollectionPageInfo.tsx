@@ -1,7 +1,7 @@
 import DatatypeChakra from '@/components/DatatypeChakra';
 import DisplayLicenseInfo from '@/components/DisplayLicenseInfo/DisplayLicenseInfo';
 import DisplayReadMe from '@/components/Markdown/DisplayReadme';
-import useGetDataladCollectionByCollectionId from '@/hooks/useGetDataladCollectionByCollectionId';
+import useGetDataladCollectionById from '@/hooks/useGetDataladCollectionById';
 import useGetDatatypesMap from '@/hooks/useGetDatatypesMap';
 import { Badge, Box, Card, Heading, Icon, Link, Skeleton, Stat, StatLabel, StatNumber, Text } from '@chakra-ui/react';
 import { PersonStanding, Monitor } from 'lucide-react';
@@ -9,7 +9,7 @@ import { useParams } from 'react-router-dom';
 
 function CollectionPageInfo() {
     const { collectionId } = useParams<{ collectionId: string }>();
-    const { data: currentVersion } = useGetDataladCollectionByCollectionId(collectionId);
+    const { data: currentVersion } = useGetDataladCollectionById(collectionId);
     const { datatypesMap, isLoading } = useGetDatatypesMap();
 
     const datatypes = Object.entries(currentVersion?.stats?.datatypes || {}).map(([key, value]) => {

@@ -5,7 +5,7 @@ import theme from '@/theme';
 import { ChakraProvider } from '@chakra-ui/react';
 import { Box, Button, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronLeft, Trash } from 'lucide-react';
+import { ChevronLeft, Cog, Trash } from 'lucide-react';
 import { enqueueSnackbar } from 'notistack';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -24,6 +24,10 @@ function ProjectPlayground() {
             (playground) => playground._id === playgroundId
         );
     }, [data?.pipelines?.playgroundConfig?.playgrounds, playgroundId]);
+
+    const handleNavigateToProcesses = () => {
+        navigate(`/projects/${projectId}/processing/processes?type=playground&id=${playgroundId}`);
+    };
 
     const handleCloseAndDeletePlayground = (ok: boolean) => {
         if (ok && projectId && playgroundId) {
@@ -81,17 +85,35 @@ function ProjectPlayground() {
                     <ChevronLeft />
                     Back to playgrounds
                 </Button>
-                <ConfirmationDialog
-                    isLoading={deletePlaygroundIsPending}
-                    title="Are you sure you want to delete this playground?"
-                    modalContent="Playground will be deleted permanently. This cannot be undone"
-                    isOpen={confirmationDialogIsOpen}
-                    onClose={handleCloseAndDeletePlayground}
-                />
-                <Button onClick={() => setConfirmationDialogIsOpen(true)} color="error" variant="outlined" size="small">
-                    <Trash size={16} style={{ marginRight: 4 }} />
-                    Delete playground
-                </Button>
+                <Box>
+                    <Button
+                        size="small"
+                        variant="contained"
+                        disableElevation
+                        color="primary"
+                        sx={{ marginRight: '1rem' }}
+                        onClick={handleNavigateToProcesses}
+                    >
+                        <Cog size={16} style={{ marginRight: '4px' }} />
+                        View Process
+                    </Button>
+                    <ConfirmationDialog
+                        isLoading={deletePlaygroundIsPending}
+                        title="Are you sure you want to delete this playground?"
+                        modalContent="Playground will be deleted permanently. This cannot be undone"
+                        isOpen={confirmationDialogIsOpen}
+                        onClose={handleCloseAndDeletePlayground}
+                    />
+                    <Button
+                        onClick={() => setConfirmationDialogIsOpen(true)}
+                        color="error"
+                        variant="outlined"
+                        size="small"
+                    >
+                        <Trash size={16} style={{ marginRight: 4 }} />
+                        Delete playground
+                    </Button>
+                </Box>
             </Box>
             <ChakraProvider theme={theme}>
                 <ProjectProcessingPlayground />

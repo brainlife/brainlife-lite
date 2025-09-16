@@ -1,15 +1,15 @@
-import LoadingButton from '@/components/LoadingButton';
 import { projectQueries } from '@/hooks/projectQueries';
 import useCreatePlayground from '@/hooks/useCreatePlayground';
 import {
     Box,
+    Button,
     Card,
     CardContent,
-    Paper,
     Table,
     TableBody,
     TableCell,
     TableContainer,
+    TableHead,
     TableRow,
     Typography,
 } from '@mui/material';
@@ -56,38 +56,47 @@ function ProjectPlaygrounds() {
                         </Typography>
                     </Box>
                     <Box>
-                        <LoadingButton
-                            isLoading={isPending}
+                        <Button
+                            loading={isPending}
                             onClick={handleCreatePlayground}
                             size="small"
-                            color="info"
-                            loadingColor="secondary"
-                            loaderSize={23}
                             disableElevation
                             variant="contained"
                             style={{ width: '160px' }}
                         >
                             <PlusIcon size={14} />
                             New playground
-                        </LoadingButton>
+                        </Button>
                     </Box>
                 </Box>
                 <Box mt={2}>
-                    <TableContainer component={Paper}>
-                        <Table size="small">
+                    <TableContainer>
+                        <Table>
+                            <TableHead>
+                                <TableRow>
+                                    <TableCell>Name</TableCell>
+                                    <TableCell>Created</TableCell>
+                                </TableRow>
+                            </TableHead>
                             <TableBody>
-                                {playgrounds.map((playground) => (
-                                    <TableRow
-                                        key={playground._id}
-                                        style={{ marginBottom: '8px' }}
-                                        sx={{ ':hover': { bgcolor: 'lightgray', cursor: 'pointer' } }}
-                                        onClick={() => {
-                                            navigate(`/projects/${projectId}/processing/playgrounds/${playground._id}`);
-                                        }}
-                                    >
-                                        <TableCell>{playground.name || ''}</TableCell>
-                                    </TableRow>
-                                ))}
+                                {playgrounds.map((playground) => {
+                                    const createdDate = new Date(playground.create_date || '');
+                                    return (
+                                        <TableRow
+                                            key={playground._id}
+                                            style={{ marginBottom: '8px' }}
+                                            sx={{ ':hover': { bgcolor: 'lightgray', cursor: 'pointer' } }}
+                                            onClick={() => {
+                                                navigate(
+                                                    `/projects/${projectId}/processing/playgrounds/${playground._id}`
+                                                );
+                                            }}
+                                        >
+                                            <TableCell>{playground.name || ''}</TableCell>
+                                            <TableCell>{createdDate.toLocaleDateString()}</TableCell>
+                                        </TableRow>
+                                    );
+                                })}
                             </TableBody>
                         </Table>
                     </TableContainer>

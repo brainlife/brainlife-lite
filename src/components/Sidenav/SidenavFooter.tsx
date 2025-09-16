@@ -1,16 +1,17 @@
 import { getAuth, redirectToBrainlifeLogin } from '@/Auth';
 import useGetLoggedInUser from '@/hooks/useGetLoggedInUser';
 import { AddIcon } from '@chakra-ui/icons';
+import { Avatar, Box, Skeleton } from '@mui/material';
 import { LogIn, LogOut, X } from 'lucide-react';
-import SidebarListButton from './SidebarListButton';
-import SidebarListItem from './SidebarListItem';
-import SidebarListItemPopupMenu from './SidebarListItemPopupMenu';
-import { Skeleton, Box, Avatar } from '@mui/material';
+import SidenavListButton from './SidenavListButton';
+import SidenavListItemPopupMenu from './SidenavListItemPopupMenu';
+import NewProjectModal from '../NewProjectModal';
+import { useState } from 'react';
 
-function SidebarFooter({ expanded }: { expanded: boolean }) {
+function SidenavFooter({ expanded }: { expanded: boolean }) {
     const { isAuthenticated } = getAuth();
     const { data, isLoading, isError } = useGetLoggedInUser();
-
+    const [isOpen, setIsOpen] = useState(false);
     const handleLogout = () => {
         localStorage.removeItem('jwt');
         window.location.reload();
@@ -31,7 +32,7 @@ function SidebarFooter({ expanded }: { expanded: boolean }) {
     if (isError) {
         return (
             <Box style={{ width: '100%' }}>
-                <SidebarListButton
+                <SidenavListButton
                     expanded={expanded}
                     name="Error getting user"
                     sx={{ color: 'error.light', textWrap: 'nowrap' }}
@@ -44,17 +45,17 @@ function SidebarFooter({ expanded }: { expanded: boolean }) {
 
     return (
         <Box sx={{ color: 'grey.200' }} style={{ width: '100%' }}>
-            <SidebarListItem
-                path="/projects/new"
-                description=""
-                matchPath=""
-                isVisible={true}
+            <NewProjectModal isOpen={isOpen} onClose={() => setIsOpen(false)} />
+            <SidenavListButton
+                expanded={expanded}
                 name="New project"
                 icon={<AddIcon />}
-                expanded={expanded}
+                onClick={() => {
+                    setIsOpen(true);
+                }}
             />
             {isAuthenticated ? (
-                <SidebarListItemPopupMenu
+                <SidenavListItemPopupMenu
                     name={data?.fullname || ''}
                     expanded={expanded}
                     children={[
@@ -67,10 +68,10 @@ function SidebarFooter({ expanded }: { expanded: boolean }) {
                     icon={<Avatar sx={{ width: '25px', height: '25px' }} src={data?.sub?.toString()} />}
                 />
             ) : (
-                <SidebarListButton expanded={expanded} name="Login" icon={<LogIn />} onClick={handleLogin} />
+                <SidenavListButton expanded={expanded} name="Login" icon={<LogIn />} onClick={handleLogin} />
             )}
         </Box>
     );
 }
 
-export default SidebarFooter;
+export default SidenavFooter;

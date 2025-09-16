@@ -55,10 +55,10 @@ function AddAppModalConfigureAppFormComponentsOutputs({
                 <Box borderLeft="4px solid" borderColor="gray.200" paddingLeft="8" my="4">
                     <FormControl my="4">
                         <Heading size="xs" color="primary.400">
-                            Tags
+                            Annotations
                         </Heading>
                         <Text fontSize="xs" color="muted" mb="2">
-                            Add tags to all of the archived data produced by the app
+                            Add annotations to all of the archived data produced by the app
                         </Text>
                         <AddAppModalConfigureAppFormComponentsOutputsTags
                             onChange={handleUpdateTags}

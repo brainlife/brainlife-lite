@@ -184,45 +184,54 @@ function AddRuleModalConfigureRuleFormComponentsInput({
                                         />
                                     </FormControl>
                                 )}
-                                <FormControl my="2">
-                                    <Heading fontSize="sm">Data tag filters</Heading>
-                                    <Text fontSize="xs" color="muted" mb="1">
-                                        Data tags are used to describe the format and type of the data. Exclusion is
-                                        also supported (<b style={{ margin: '0 1px' }}>!</b>acpc_aligned)
-                                    </Text>
-                                    <CreatableSelect
-                                        size="sm"
-                                        placeholder="Add new data tag filter"
-                                        onCreateOption={(newVal) => {
-                                            if (!input.id) return;
-                                            if (value.filterByExtraDatatypeTags.includes(newVal)) return;
-                                            setFieldValue(
-                                                `ruleInputSettings.${index}.value.filterByExtraDatatypeTags`,
-                                                [...value.filterByExtraDatatypeTags, newVal]
-                                            );
-                                        }}
-                                    />
-                                </FormControl>
 
-                                <FormControl my="2">
-                                    <Heading fontSize="sm">Annotation filters</Heading>
-                                    <Text fontSize="xs" color="muted" mb="1">
-                                        Annotations are used to describe the data and is added by the user. Annotation
-                                        exclusion is also supported (<b style={{ margin: '0 1px' }}>!</b>9/24/2024)
-                                    </Text>
-                                    <CreatableSelect
-                                        size="sm"
-                                        placeholder="Add new annotation filter"
-                                        onCreateOption={(newVal) => {
-                                            if (!input.id) return;
-                                            if (value.filterByTags.includes(newVal)) return;
-                                            setFieldValue(`ruleInputSettings.${index}.value.filterByTags`, [
-                                                ...value.filterByTags,
-                                                newVal,
-                                            ]);
-                                        }}
-                                    />
-                                </FormControl>
+                                <Box
+                                    display="flex"
+                                    flexDirection={{ base: 'row', md: 'column' }}
+                                    alignItems="center"
+                                    gap={{ base: '4', md: '0' }}
+                                >
+                                    <FormControl my="2">
+                                        <Heading fontSize="sm">Datatype Tag Filters</Heading>
+                                        <Text fontSize="xs" color="muted" mb="1">
+                                            Data tags are used to describe the format and type of the data. Exclusion is
+                                            also supported (<b style={{ margin: '0 1px' }}>!</b>acpc_aligned)
+                                        </Text>
+                                        <CreatableSelect
+                                            size="sm"
+                                            placeholder="Add new datatype tag filter"
+                                            onCreateOption={(newVal) => {
+                                                if (!input.id) return;
+                                                if (value.filterByExtraDatatypeTags.includes(newVal)) return;
+                                                setFieldValue(
+                                                    `ruleInputSettings.${index}.value.filterByExtraDatatypeTags`,
+                                                    [...value.filterByExtraDatatypeTags, newVal]
+                                                );
+                                            }}
+                                        />
+                                    </FormControl>
+
+                                    <FormControl my="2">
+                                        <Heading fontSize="sm">Annotation filters</Heading>
+                                        <Text fontSize="xs" color="muted" mb="1">
+                                            Annotations are used to describe the data and is added by the user.
+                                            Annotation exclusion is also supported (<b style={{ margin: '0 1px' }}>!</b>
+                                            9/24/2024)
+                                        </Text>
+                                        <CreatableSelect
+                                            size="sm"
+                                            placeholder="Add new annotation filter"
+                                            onCreateOption={(newVal) => {
+                                                if (!input.id) return;
+                                                if (value.filterByTags.includes(newVal)) return;
+                                                setFieldValue(`ruleInputSettings.${index}.value.filterByTags`, [
+                                                    ...value.filterByTags,
+                                                    newVal,
+                                                ]);
+                                            }}
+                                        />
+                                    </FormControl>
+                                </Box>
 
                                 {/* not sure if we want the input session/subject option...omit for now */}
                                 {/* <Card mt="4" boxShadow="none">

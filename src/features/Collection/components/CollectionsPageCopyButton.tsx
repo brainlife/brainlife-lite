@@ -1,7 +1,5 @@
 import DatatypeChakra from '@/components/DatatypeChakra';
 import UserProjectsSelector from '@/components/UserProjectsSelector';
-import useCopyCollectionToProject from '@/hooks/useCopyCollectionToProject';
-import useGetDataladCollectionByCollectionId from '@/hooks/useGetDataladCollectionByCollectionId';
 import useGetDatatypesMap from '@/hooks/useGetDatatypesMap';
 import { IDataType } from '@/models/App.model';
 import { IProject } from '@/models/Project.model';
@@ -27,14 +25,16 @@ import {
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import CollectionsPageCopyButtonNew from './CollectionsPageCopyButtonNew';
 import { useQueryClient } from '@tanstack/react-query';
 import { datasetQueries } from '@/hooks/datasetQueries';
+import useGetDataladCollectionById from '@/hooks/useGetDataladCollectionById';
+import useCopyCollectionToProject from '@/hooks/useCopyCollectionToProject';
+import CollectionsPageCopyButtonNew from './CollectionsPageCopyButtonNew';
 
 function CollectionsPageCopyButton() {
     const { datatypesMap, isLoading } = useGetDatatypesMap();
     const { collectionId } = useParams<{ collectionId: string }>();
-    const { data: currentVersion } = useGetDataladCollectionByCollectionId(collectionId);
+    const { data: currentVersion } = useGetDataladCollectionById(collectionId);
     const [selectedDatatypes, setSelectedDatatypes] = useState<IDataType[]>([]);
     const [createNewProject, setCreateNewProject] = useState<'new' | 'existing'>('new');
     const [selectedProject, setSelectedProject] = useState<IProject>();

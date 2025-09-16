@@ -61,7 +61,7 @@ function FlowChartSideMenu() {
     if (isPlayground) {
         return (
             <Slide direction="right" in={menuOpen} style={{ zIndex: 10, width: '50vw', maxWidth: '50vw' }}>
-                <Box color="white" h="100%" display="block" width="50vw" maxW="50vw" bg="gray.600">
+                <Box color="white" h="100%" display="block" width="50vw" maxW="50vw" bg="primary.main">
                     {!menuOpen ? null : selectedNode?.data?.nodeType === ENodeType.APP ? (
                         <FlowchartSideMenuApp selectedNode={selectedNode as Node<INodeAppData>} onClose={onClose} />
                     ) : selectedNode?.data?.nodeType === ENodeType.DATATYPE ? (
@@ -79,7 +79,7 @@ function FlowChartSideMenu() {
 
     return (
         <Slide direction="right" in={menuOpen} style={{ zIndex: 10, width: '50vw', maxWidth: '50vw' }}>
-            <Box color="white" h="100%" display="block" width="50vw" maxW="50vw" bg="gray.600">
+            <Box color="white" h="100%" display="block" width="50vw" maxW="50vw" bg="primary.main">
                 {!menuOpen ? null : selectedNode?.data?.nodeType === ENodeType.APP ? (
                     <FlowchartSideMenuRule selectedNode={selectedNode as Node<INodeAppData>} onClose={onClose} />
                 ) : selectedNode?.data?.nodeType === ENodeType.DATATYPE ? (

@@ -1,11 +1,11 @@
 import { SIDEBAR_WIDTH, SIDEBAR_WIDTH_SMALL } from '@/App';
 import { Box, Divider, IconButton, Typography } from '@mui/material';
 import { MenuIcon } from 'lucide-react';
-import './Sidebar.styles.css';
-import SidebarFooter from './SidebarFooter';
-import SidebarGeneral from './SidebarGeneral';
+import './Sidenav.styles.css';
+import SidenavFooter from './SidenavFooter';
+import SidenavGeneral from './SidenavGeneral';
 
-function Sidebar({ expanded, setExpanded }: { expanded: boolean; setExpanded: (expanded: boolean) => void }) {
+function Sidenav({ expanded, setExpanded }: { expanded: boolean; setExpanded: (expanded: boolean) => void }) {
     return (
         <Box
             style={{
@@ -19,7 +19,10 @@ function Sidebar({ expanded, setExpanded }: { expanded: boolean; setExpanded: (e
                 display: 'flex',
                 flexDirection: 'column',
             }}
-            sx={{ transition: '300ms ease-in-out', bgcolor: '#2d3748' }} // TODO: we have to hardcode this because chakra styling is overriding it. We need to replace this with "primary..." when we remove chakra
+            sx={{
+                transition: '300ms ease-in-out',
+                bgcolor: 'primary.main',
+            }}
         >
             <Box
                 style={{
@@ -46,14 +49,8 @@ function Sidebar({ expanded, setExpanded }: { expanded: boolean; setExpanded: (e
                 <Divider sx={{ bgcolor: 'white' }} />
             </Box>
 
-            <Box
-                style={{
-                    overflowY: 'auto',
-                    overflowX: 'hidden',
-                }}
-                className="sidebar-scrollbar"
-            >
-                <SidebarGeneral expanded={expanded} />
+            <Box style={{ overflowY: 'auto', overflowX: 'hidden' }} className="sidenav-scrollbar">
+                <SidenavGeneral expanded={expanded} />
             </Box>
 
             <Box
@@ -66,10 +63,10 @@ function Sidebar({ expanded, setExpanded }: { expanded: boolean; setExpanded: (e
                     width: '100%',
                 }}
             >
-                <SidebarFooter expanded={expanded} />
+                <SidenavFooter expanded={expanded} />
             </Box>
         </Box>
     );
 }
 
-export default Sidebar;
+export default Sidenav;

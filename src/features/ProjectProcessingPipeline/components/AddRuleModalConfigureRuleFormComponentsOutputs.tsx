@@ -78,7 +78,7 @@ function AddRuleModalConfigureRuleFormComponentsOutputs({
                                             md: '50%',
                                         }}
                                     >
-                                        <Heading fontSize="sm">Add tags</Heading>
+                                        <Heading fontSize="sm">Annotations</Heading>
                                         <Text fontSize="xs" color="muted" mb="1">
                                             Annotate the outputted data
                                         </Text>

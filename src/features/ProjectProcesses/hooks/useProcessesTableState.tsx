@@ -23,11 +23,11 @@ import {
     useReactTable,
 } from '@tanstack/react-table';
 import { useEffect, useMemo, useState } from 'react';
-import { v4 as uuid } from 'uuid';
 import ProcessesTableCell from '../components/ProcessesTableCell';
 import ProcessesTableHeader from '../components/ProcessesTableHeader';
 import { ProcessesTableSelectCell, ProcessesTableSelectHeader } from '../components/ProcessesTableSelect';
 import useGetRuleLogsForProject from './useGetRuleLogsForProject';
+import { ProcessesTableLocalStorage } from './useProcessesTableStateLocalStorage.utils';
 
 const columnHelper = createColumnHelper<ITask>();
 export const LOCAL_STORAGE_KEY_PREFIX_PROCESSES = 'project-processes-table-state-';
@@ -69,21 +69,9 @@ function useProcessesTableState(projectId: string | undefined, group_id: number 
 
     useEffect(() => {
         if (!projectId) return;
-        let state: { columnFilters: ColumnFiltersState; sorting: SortingState };
-        try {
-            const localStorageState = localStorage.getItem(`${LOCAL_STORAGE_KEY_PREFIX_PROCESSES}${projectId}`);
-            if (!localStorageState) throw new Error('no local storage state');
-            state = JSON.parse(localStorageState);
-            if (!state.columnFilters || !state.sorting) throw new Error('invalid table schema');
-        } catch (e) {
-            state = {
-                columnFilters: [],
-                sorting: [],
-            };
-        }
-
-        setSorting(state.sorting);
-        setColumnFilters(state.columnFilters);
+        const localStorageState = ProcessesTableLocalStorage.getData(projectId);
+        setSorting(localStorageState.sorting);
+        setColumnFilters(localStorageState.columnFilters);
     }, [projectId]);
 
     const data: ITask[] = useMemo(() => {
@@ -99,7 +87,7 @@ function useProcessesTableState(projectId: string | undefined, group_id: number 
                 const [subject, session] = group.groupId.split('/');
                 // add data rows for each ambiguous group. these are "fake" rows that are not real tasks
                 data.push({
-                    _id: uuid(),
+                    _id: `${subject}${session ? `/${session}` : ''}`,
                     service: (rule.app as IApp)?.github,
                     desc: 'Ambiguous: There are multiple datasets that match the criteria for this subject and session. Please select a dataset.',
                     name: (rule.app as IApp)?.name,
@@ -277,6 +265,8 @@ function useProcessesTableState(projectId: string | undefined, group_id: number 
     // useEffect(() => {
     //     localStorage.setItem(`${LOCAL_STORAGE_KEY_PREFIX_PROCESSES}${projectId}`, JSON.stringify({ columnFilters }));
     // }, [columnFilters, projectId]);
+
+    console.log({ columnFilters });
 
     return {
         table,

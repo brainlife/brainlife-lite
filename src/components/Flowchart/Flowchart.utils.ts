@@ -1,6 +1,6 @@
-import { IDataType } from '@/models/App.model';
+import { IApp, IDataType } from '@/models/App.model';
 import { ITaskConfig } from '@/models/Instance.model';
-import { createDatatypeIdentifier, getDatatypeIdFromDatatype } from '@/utils/Datatype.helpers';
+import { createDatatypeIdentifier, tagsMatch } from '@/utils/Datatype.helpers';
 import * as dagre from '@dagrejs/dagre';
 import { Edge, Node, Position } from 'reactflow';
 import {
@@ -34,6 +34,17 @@ export const getHeight = (type: ENodeType) => {
         default:
             return DATATYPE_NODE_HEIGHT;
     }
+};
+
+export const isOutputOfThisApp = (app: IApp, datatypeNode: INodeDatatypeData) => {
+    return app.outputs.some((appOutput) => {
+        const outputDatatypeId = getId(appOutput.datatype);
+        if (!outputDatatypeId) return false;
+        return (
+            outputDatatypeId === datatypeNode.datatypeId &&
+            tagsMatch(appOutput.datatype_tags ?? [], datatypeNode.datatypeTags, false)
+        );
+    });
 };
 
 export function constructPlaygroundDatatypeNode(

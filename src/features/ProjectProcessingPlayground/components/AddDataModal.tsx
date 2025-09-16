@@ -1,6 +1,6 @@
 import { useGetInstancesTasksObj, useGetTaskData } from '@/components/Flowchart/store/Flowchart.store.getters';
 import TableSkeleton from '@/components/TableSkeleton';
-import DataTable from '@/features/ProjectWorkflowData/components/DataTable';
+import DataTable from '@/features/ProjectData/components/DataTable';
 import { datasetQueries } from '@/hooks/datasetQueries';
 import { IDataset } from '@/models/Dataset.model';
 import {

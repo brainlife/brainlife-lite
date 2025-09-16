@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { closeSnackbar, SnackbarProvider } from 'notistack';
 import { BrowserRouter } from 'react-router-dom';
 import { updateAuth, updateAuthDev } from './Auth.ts';
-import Sidebar from './components/Sidebar/Sidebar.tsx';
+import Sidenav from './components/Sidenav/Sidenav.tsx';
 import themeMui from './themeMui.ts';
 import { useState } from 'react';
 import { XIcon } from 'lucide-react';
@@ -45,7 +45,7 @@ function App() {
                 >
                     <div>
                         <ThemeProvider theme={themeMui}>
-                            <Sidebar expanded={expanded} setExpanded={setExpanded} />
+                            <Sidenav expanded={expanded} setExpanded={setExpanded} />
                         </ThemeProvider>
                         <Box
                             sx={{

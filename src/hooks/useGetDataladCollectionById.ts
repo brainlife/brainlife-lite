@@ -3,7 +3,7 @@ import { ICollection } from '@/models/Collection.model';
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 
-function useGetDataladCollectionByCollectionId(collectionId: string | undefined) {
+function useGetDataladCollectionById(collectionId: string | undefined) {
     return useQuery<ICollection | null, AxiosError, ICollection, [string, string | undefined]>({
         queryKey: ['collections', collectionId],
         queryFn: async () => {
@@ -28,4 +28,4 @@ function useGetDataladCollectionByCollectionId(collectionId: string | undefined)
     });
 }
 
-export default useGetDataladCollectionByCollectionId;
+export default useGetDataladCollectionById;

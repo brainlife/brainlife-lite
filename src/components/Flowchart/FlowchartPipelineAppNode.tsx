@@ -54,7 +54,7 @@ function PipelineFlowchartAppNode(props: NodeProps<INodeAppData>) {
             color: '#dc3545',
         },
         {
-            label: 'Stuck',
+            label: 'Waiting',
             value: rule?.stats?.counts?.waiting || 0,
             color: 'var(--mui-palette-warning-main)',
         },

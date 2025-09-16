@@ -1,9 +1,8 @@
-import LoadingButton from '@/components/LoadingButton';
 import { projectQueries } from '@/hooks/projectQueries';
 import { brainlifeDataUserAgreement } from '@assets/consents/brainlifeDataUserAgreement';
 import EditProjectPermissionsAgreement from '@features/ProjectOverviewEdit/components/EditProjectPermissionsAgreement';
 import useUpdateProjectById from '@hooks/useUpdateProjectById';
-import { Box, ButtonGroup, Menu, MenuItem, Typography } from '@mui/material';
+import { Box, ButtonGroup, Menu, MenuItem, Typography, Button } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronDown } from 'lucide-react';
 import { useSnackbar } from 'notistack';
@@ -80,20 +79,16 @@ function EditProjectPermissionsAgreements() {
                     Project Description
                 </Typography>
                 <ButtonGroup size="small">
-                    <LoadingButton
-                        sx={{ width: '164px' }}
-                        isLoading={addAgreementIsPending}
-                        onClick={handleAddAgreement}
-                    >
+                    <Button sx={{ width: '164px' }} loading={addAgreementIsPending} onClick={handleAddAgreement}>
                         Add new agreement
-                    </LoadingButton>
-                    <LoadingButton
-                        isLoading={addBrainlifeAgreementIsPending}
+                    </Button>
+                    <Button
+                        loading={addBrainlifeAgreementIsPending}
                         onClick={(event) => setAnchorEl(event.currentTarget)}
                         size="small"
                     >
                         <ChevronDown />
-                    </LoadingButton>
+                    </Button>
                 </ButtonGroup>
                 <Menu open={open} anchorEl={anchorEl} onClose={() => setAnchorEl(null)}>
                     <MenuItem sx={{ fontSize: '14px' }} onClick={handleAddBrainlifeDataUserAgreement}>

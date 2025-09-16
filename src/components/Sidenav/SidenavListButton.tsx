@@ -1,15 +1,10 @@
-import { Box, Button, ButtonOwnProps, ButtonProps, Tooltip, Typography } from '@mui/material';
+import { Box, ButtonOwnProps, Tooltip, Typography } from '@mui/material';
 import { MouseEventHandler } from 'react';
 import { Link } from 'react-router-dom';
-import { ISidebarItem } from './Sidebar.types';
+import { ISidenavItem } from './Sidenav.types';
+import ButtonThatAcceptsReactRouterDomLink from '../ButtonThatAcceptsReactRouterDomLink';
 
-function ButtonThatAcceptsReactRouterDomLink(
-    props: ButtonProps<'link', { component: typeof Link; to: string | undefined }>
-) {
-    return <Button {...props} />;
-}
-
-function SidebarListButton({
+function SidenavListButton({
     selected,
     expanded = true,
     icon,
@@ -21,7 +16,7 @@ function SidebarListButton({
     expanded?: boolean;
     selected?: boolean;
     onClick?: MouseEventHandler<HTMLButtonElement | HTMLLinkElement>;
-} & Omit<ISidebarItem, 'allowedRoles' | 'matchPath' | 'buttonProps'>) {
+} & Omit<ISidenavItem, 'allowedRoles' | 'matchPath' | 'buttonProps'>) {
     if (!expanded) {
         return (
             <Tooltip title={name} placement="right">
@@ -96,4 +91,4 @@ function SidebarListButton({
     );
 }
 
-export default SidebarListButton;
+export default SidenavListButton;

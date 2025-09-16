@@ -10,6 +10,7 @@ import {
     constructOutputEdgeNode,
     constructPipelineAppNode,
     constructPipelineDatatypeNode,
+    isOutputOfThisApp,
 } from './Flowchart.utils';
 
 export function constructPipelineNodes(
@@ -117,7 +118,8 @@ export function constructPipelineNodes(
                             { datatype: input.datatype, datatypeTags: ruleInputDatatypeTags },
                             { datatype: typedNode.datatypeId, datatypeTags: typedNode.datatypeTags },
                             false
-                        )
+                        ) &&
+                        !isOutputOfThisApp(app, typedNode)
                     ) {
                         const edgeNode = constructInputEdgeNode(
                             ruleId as string,

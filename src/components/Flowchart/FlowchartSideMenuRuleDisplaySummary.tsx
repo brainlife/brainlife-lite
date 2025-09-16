@@ -1,4 +1,6 @@
+import { ProcessesTableLocalStorage } from '@/features/ProjectProcesses/hooks/useProcessesTableStateLocalStorage.utils';
 import useGetRuleLogByRuleId, { IRuleLogGroup } from '@/hooks/useGetRuleLog';
+import { IApp } from '@/models/App.model';
 import { ETaskStatus } from '@/models/Instance.model';
 import {
     Box,
@@ -20,30 +22,20 @@ import {
     Text,
     Tr,
 } from '@chakra-ui/react';
-import { Dispatch, SetStateAction, useMemo } from 'react';
-import { RuleDisplayView } from './FlowchartSideMenuRuleDisplay';
+import { Cog } from 'lucide-react';
+import { useMemo } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import FlowchartSideMenuRuleSummaryWaitingGroups from './FlowchartSideMenuRuleSummaryWaitingGroups';
 import { useGetRuleByRuleId } from './store/Flowchart.store.getters';
 import { getLogStatusGroupsForRuleLog } from './utils/utils';
 
 export type IRuleLogGroupWithId = IRuleLogGroup & { groupId: string };
 
-function FlowchartSideMenuRuleDisplaySummary({
-    ruleId,
-    onChangeView,
-    onSelectTaskOrGroupId,
-}: {
-    ruleId: string | undefined;
-    onChangeView: Dispatch<SetStateAction<RuleDisplayView>>;
-    onSelectTaskOrGroupId: Dispatch<SetStateAction<null | undefined | string>>;
-}) {
+function FlowchartSideMenuRuleDisplaySummary({ ruleId }: { ruleId: string | undefined }) {
     const rule = useGetRuleByRuleId(ruleId);
+    const { projectId } = useParams<{ projectId: string }>();
+    const navigate = useNavigate();
     const { data: ruleLog, isLoading, isError } = useGetRuleLogByRuleId(ruleId);
-
-    const openJobView = (taskId: string) => {
-        onSelectTaskOrGroupId(taskId);
-        onChangeView(RuleDisplayView.jobsView);
-    };
 
     const { waitingGroups, completeGroups, ambiguousGroups, processingGroups, failedGroups } = useMemo(() => {
         return getLogStatusGroupsForRuleLog(ruleLog);
@@ -94,13 +86,25 @@ function FlowchartSideMenuRuleDisplaySummary({
     }
 
     return (
-        <Box color="black" h="100%" w="100%">
+        <Box bgColor="white" borderRadius="md" p="4" flexGrow="1" mt="2" color="black" w="100%">
             <Box w="100%" display="flex" justifyContent="space-between" alignItems="center" mb="2">
                 <Heading mb="2" size="sm">
                     Rule Summary:
                 </Heading>
-                <Button size="sm" w="140px" onClick={() => onChangeView(RuleDisplayView.jobsView)}>
-                    View all jobs
+                <Button
+                    size="sm"
+                    variant="solid"
+                    colorScheme="primary"
+                    onClick={() => {
+                        if (!projectId) return;
+                        ProcessesTableLocalStorage.updateColumnFilters(projectId, [
+                            { id: 'App', value: (rule.app as IApp)?.name },
+                        ]);
+                        navigate(`/projects/${projectId}/processing/processes`);
+                    }}
+                >
+                    <Cog size={16} style={{ marginRight: '4px' }} />
+                    View rule processes
                 </Button>
             </Box>
 
@@ -160,7 +164,13 @@ function FlowchartSideMenuRuleDisplaySummary({
                                             bgColor="error"
                                             color="currBgColor"
                                             _hover={{ bgColor: 'red.500', cursor: 'pointer' }}
-                                            onClick={() => openJobView(group.taskId)}
+                                            onClick={() => {
+                                                if (!projectId) return;
+                                                ProcessesTableLocalStorage.clear(projectId);
+                                                navigate(
+                                                    `/projects/${projectId}/processing/processes?type=pipeline&id=${group.taskId}`
+                                                );
+                                            }}
                                         >
                                             <Td width="50px">{index + 1}</Td>
                                             <Td>{group.groupId}</Td>
@@ -170,8 +180,9 @@ function FlowchartSideMenuRuleDisplaySummary({
                                         <Tr
                                             key={group.groupId}
                                             onClick={() => {
-                                                onSelectTaskOrGroupId(group.groupId);
-                                                onChangeView(RuleDisplayView.resolveAmbiguousCaseView);
+                                                navigate(
+                                                    `/projects/${projectId}/processing/processes?type=ambiguous&id=${group.groupId}`
+                                                );
                                             }}
                                             bgColor="warning"
                                             color="currBgColor"
@@ -206,7 +217,13 @@ function FlowchartSideMenuRuleDisplaySummary({
                                     {processingGroups.map((group, index) => (
                                         <Tr
                                             key={group.groupId}
-                                            onClick={() => openJobView(group.taskId)}
+                                            onClick={() => {
+                                                if (!projectId) return;
+                                                ProcessesTableLocalStorage.clear(projectId);
+                                                navigate(
+                                                    `/projects/${projectId}/processing/processes?type=pipeline&id=${group.taskId}`
+                                                );
+                                            }}
                                             bgColor={
                                                 group.taskStatus === ETaskStatus.REQUESTED ? '#50bfff' : 'primary.500'
                                             }
@@ -240,7 +257,13 @@ function FlowchartSideMenuRuleDisplaySummary({
                                 <Tbody>
                                     {completeGroups.map((group, index) => (
                                         <Tr
-                                            onClick={() => openJobView(group.taskId)}
+                                            onClick={() => {
+                                                if (!projectId) return;
+                                                ProcessesTableLocalStorage.clear(projectId);
+                                                navigate(
+                                                    `/projects/${projectId}/processing/processes?type=pipeline&id=${group.taskId}`
+                                                );
+                                            }}
                                             key={group.groupId}
                                             bgColor="success"
                                             color="currBgColor"

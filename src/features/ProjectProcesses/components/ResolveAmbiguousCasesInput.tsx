@@ -86,8 +86,8 @@ function ResolveAmbiguousCasesInput({
                                     variant="filled"
                                     datatypeTagStyles={{
                                         fontSize: 14,
-                                        height: 28,
-                                        padding: 4,
+                                        height: 22,
+                                        padding: 2,
                                         margin: 2,
                                     }}
                                     onDelete={(text) => {
@@ -108,8 +108,8 @@ function ResolveAmbiguousCasesInput({
                                     variant="outlined"
                                     datatypeTagStyles={{
                                         fontSize: 14,
-                                        height: 28,
-                                        padding: 3,
+                                        height: 22,
+                                        padding: 2,
                                         margin: 2,
                                     }}
                                     onDelete={(text) => {

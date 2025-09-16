@@ -15,20 +15,20 @@ import PublicProjects from '@features/Projects/components/PublicProjects';
 import ProjectsPage from '@features/Projects/ProjectsPage';
 import { ThemeProvider } from '@mui/material';
 import { Navigate, Route, Routes } from 'react-router-dom';
+import AppRouteGuard from './AppRouteGuard';
 import AppsPage from './features/Apps/AppsPage';
 import CollectionPage from './features/Collection/CollectionPage';
 import CollectionPageData from './features/Collection/components/CollectionPageData';
 import CollectionPageInfo from './features/Collection/components/CollectionPageInfo';
 import CollectionsPage from './features/Collections/CollectionsPage';
+import ProjectData from './features/ProjectData/ProjectData';
 import ProjectPlayground from './features/ProjectPlayground/ProjectPlayground';
+import ProjectPlaygrounds from './features/ProjectPlaygrounds/ProjectPlaygrounds';
 import ProjectProcesses from './features/ProjectProcesses/ProjectProcesses';
-import DataObjects from './features/ProjectWorkflowData/components/DataObjects';
+import InitialPrompt from './features/ProjectProcessing/components/InitialPrompt';
+import ProjectProcessing from './features/ProjectProcessing/ProjectProcessing';
 import theme from './theme';
 import themeMui from './themeMui';
-import ProjectPlaygrounds from './features/ProjectPlaygrounds/ProjectPlaygrounds';
-import ProjectProcessing from './features/ProjectProcessing/ProjectProcessing';
-import InitialPrompt from './features/ProjectProcessing/components/InitialPrompt';
-import AppRouteGuard from './AppRouteGuard';
 
 function AppRoutes() {
     return (
@@ -91,9 +91,7 @@ function AppRoutes() {
                         path="data"
                         element={
                             <AppRouteGuard>
-                                <ChakraProvider theme={theme}>
-                                    <DataObjects />
-                                </ChakraProvider>
+                                <ProjectData />
                             </AppRouteGuard>
                         }
                     />,

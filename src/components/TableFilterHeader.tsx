@@ -6,12 +6,12 @@ import AppsTableHeaderFilterSelectType from '@/features/Apps/components/AppsTabl
 import CollectionsDataTableFilterDatatypes from '@/features/Collection/components/CollectionsDataTableFilterDatatypes';
 import CollectionsDataTableFilterTags from '@/features/Collection/components/CollectionsDataTableFilterTags';
 import CollectionsTableFilterDatatypes from '@/features/Collections/components/CollectionsTableFilterDatatypes';
-import DataTableFilterDatatypes from '@/features/ProjectWorkflowData/components/DataTableFilterDatatypes';
-import DataTableFilterTags from '@/features/ProjectWorkflowData/components/DataTableFilterTags';
 import { Box } from '@chakra-ui/react';
 import { Column, RowData } from '@tanstack/react-table';
 import { useCallback } from 'react';
 import InputDebouncedChakra from './InputDebouncedChakra';
+import DataTableFilterTags from '@/features/ProjectData/components/DataTableFilterTags';
+import DataTableFilterDatatypes from '@/features/ProjectData/components/DataTableFilterDatatypes';
 
 //allows us to define custom properties for our columns
 declare module '@tanstack/react-table' {

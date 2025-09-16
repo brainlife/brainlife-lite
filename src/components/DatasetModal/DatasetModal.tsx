@@ -10,7 +10,6 @@ import { useParams } from 'react-router-dom';
 import Datatype from '../Datatype';
 import DownloadDatasetButton from '../DownloadDatasetButton';
 import JSONEditor from '../JSONEditor';
-import LoadingButton from '../LoadingButton';
 import VisualizeDatatypeButton from '../VisualizeDatatypeButton';
 import DatasetModalAlerts from './DatasetModalAlerts';
 import DatasetModalDetails from './DatasetModalDetails';
@@ -373,18 +372,17 @@ function DatasetModal({ open, onClose, datasetId }: IDatasetModal) {
                         >
                             Undo
                         </Button>
-                        <LoadingButton
+                        <Button
                             sx={{ width: '49%' }}
                             variant="contained"
                             size="small"
-                            loadingColor="secondary"
                             disableElevation
                             disabled={!isDirty || !isValidJSON || datasetForm.subject === '' || !userCanEdit}
-                            isLoading={updateDatsetIsPending}
+                            loading={updateDatsetIsPending}
                             onClick={handleSave}
                         >
                             Save
-                        </LoadingButton>
+                        </Button>
                     </Box>
                 </Box>
             </Box>

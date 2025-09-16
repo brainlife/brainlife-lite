@@ -1,4 +1,4 @@
-.sidebar-scrollbar {
+.sidenav-scrollbar {
     /* scrollbar-color: var(--chakra-colors-gray-300) var(--chakra-colors-gray-700); */
     scrollbar-color: var(--mui-palette-grey-500) var(--mui-palette-primary-main);
 }

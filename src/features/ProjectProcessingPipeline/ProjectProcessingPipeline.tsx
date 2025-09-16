@@ -13,12 +13,11 @@ import { ruleQueries } from '@/hooks/ruleQueries';
 import useGetAllDatatypes from '@/hooks/useGetAllDatatypes';
 import { Box, Button, Skeleton, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
-import { Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { ReactFlowProvider } from 'reactflow';
-import { LOCAL_STORAGE_KEY_PREFIX_PROCESSES } from '../ProjectProcesses/hooks/useProcessesTableState';
 import AddRuleModal from './components/AddRuleModal';
+import { AddIcon } from '@chakra-ui/icons';
 
 function ProjectProcessingPipeline() {
     const { projectId } = useParams<{ projectId: string }>();
@@ -34,7 +33,6 @@ function ProjectProcessingPipeline() {
         isError,
     } = useQuery(instanceTasksCompositeQueries.groupLegacy.filters(project?.group_id, 'pipeline'));
     const { data: datatypes, isLoading: getDatatypesIsLoading } = useGetAllDatatypes();
-    const navigate = useNavigate();
 
     const [addRuleModalIsOpen, setAddRuleModalIsOpen] = useState(false);
 
@@ -89,31 +87,21 @@ function ProjectProcessingPipeline() {
                             <Button
                                 zIndex={5}
                                 mb={1}
+                                size="sm"
                                 colorScheme="primary"
-                                size="sm"
-                                onClick={() => {
-                                    localStorage.removeItem(`${LOCAL_STORAGE_KEY_PREFIX_PROCESSES}${projectId}`);
-                                    navigate(`/projects/${projectId}/processing/processes`);
-                                }}
-                            >
-                                View Processes
-                            </Button>
-                            <Button
-                                zIndex={5}
-                                mb={1}
-                                size="sm"
-                                colorScheme="orange"
+                                variant="solid"
                                 onClick={() => setAddRuleModalIsOpen(true)}
                             >
+                                <AddIcon style={{ marginRight: '4px' }} />
                                 Add Rule
                             </Button>
-                            <Button zIndex={5} mb={1} size="sm" colorScheme="orange" isDisabled>
+                            {/* <Button zIndex={5} mb={1} size="sm" colorScheme="orange" isDisabled>
                                 Add Playground
                             </Button>
                             <Button isDisabled zIndex={5} size="sm">
                                 <Search style={{ marginRight: '4px' }} />
                                 Find Rule
-                            </Button>
+                            </Button> */}
                         </Box>
                     </Flowchart>
                 </Box>

@@ -1,7 +1,7 @@
 import { ButtonOwnProps } from '@mui/material';
 import { BrainCog, Folder, LayoutGrid } from 'lucide-react';
 
-export interface ISidebarItem {
+export interface ISidenavItem {
     name: string;
     path?: string;
     icon?: JSX.Element;
@@ -11,7 +11,7 @@ export interface ISidebarItem {
     buttonProps?: ButtonOwnProps;
 }
 
-export const SIDEBAR_GENERAL_ITEMS: ISidebarItem[] = [
+export const SIDENAV_GENERAL_ITEMS: ISidenavItem[] = [
     {
         name: 'Projects',
         path: '/projects',

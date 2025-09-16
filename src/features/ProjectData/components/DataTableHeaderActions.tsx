@@ -1,34 +1,18 @@
 import ConfirmationModalChakra from '@/components/ConfirmationModalChakra';
 import useDeleteDatasets from '@/hooks/useDeleteDatasets';
 import { IDataset } from '@/models/Dataset.model';
-import {
-    Box,
-    Button,
-    Icon,
-    Stack,
-    StackDivider,
-    Stat,
-    StatLabel,
-    StatNumber,
-    Tooltip,
-    useToast,
-} from '@chakra-ui/react';
+import { Box, Button, ButtonGroup, Icon, Tooltip, useToast } from '@chakra-ui/react';
 import { Row, Table } from '@tanstack/react-table';
 import { Download, Trash } from 'lucide-react';
-import prettyBytes from 'pretty-bytes';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import DataTableFooterActionCopy from './DataTableFooterActionCopy';
 
-function DataTableFooterActions({
-    numTotalItems,
-    sizeTotalItems,
+function DataTableHeaderActions({
     selectedItems,
     table,
     showActions = false,
 }: {
-    numTotalItems: number;
-    sizeTotalItems: number;
     selectedItems: Row<IDataset>[];
     table: Table<IDataset>;
     showActions?: boolean;
@@ -39,7 +23,6 @@ function DataTableFooterActions({
     const [confirmationModalIsOpen, setConfirmationModalIsOpen] = useState(false);
 
     const hasSelectedItems = selectedItems.length > 0;
-    const selectedSize = selectedItems.reduce((acc, curr) => acc + (curr.original?.size || 0), 0);
 
     const onCloseConfirmationModal = (ok: boolean | undefined) => {
         if (!projectId) return;
@@ -80,7 +63,7 @@ function DataTableFooterActions({
     };
 
     return (
-        <Box ml="auto" display="flex" alignItems="center">
+        <Box ml="auto" display="flex" alignItems="center" mr={1}>
             {showActions && hasSelectedItems && (
                 <>
                     <ConfirmationModalChakra
@@ -90,47 +73,34 @@ function DataTableFooterActions({
                         title="Are you sure you want to delete the selected datasets?"
                         modalContent={<></>}
                     />
-                    <Stack direction="row" divider={<StackDivider sx={{ margin: '0px !important' }} />} mr="4">
+                    <ButtonGroup spacing={1}>
                         <Tooltip label="Delete selected datasets">
                             <Button
                                 onClick={() => setConfirmationModalIsOpen(true)}
-                                size={{ base: 'xs', xl: 'md' }}
-                                // colorScheme="red"
-                                borderRightRadius={0}
-                                variant="ghost"
+                                size={{ base: 'xs', xl: 'sm' }}
+                                variant="solid"
+                                colorScheme="red"
                             >
-                                <Icon color="error">
+                                <Icon style={{ marginRight: '4px' }}>
                                     <Trash />
                                 </Icon>
+                                Delete ({selectedItems.length})
                             </Button>
                         </Tooltip>
                         <Tooltip label="Download selected datasets (not yet implemented)">
-                            <Button borderRadius={0} size={{ base: 'xs', xl: 'md' }} variant="ghost">
-                                <Icon>
+                            <Button size={{ base: 'xs', xl: 'sm' }} variant="solid" colorScheme="blue">
+                                <Icon style={{ marginRight: '4px' }}>
                                     <Download />
                                 </Icon>
+                                Download ({selectedItems.length})
                             </Button>
                         </Tooltip>
                         <DataTableFooterActionCopy selectedItems={selectedItems} />
-                    </Stack>
+                    </ButtonGroup>
                 </>
             )}
-            <Stat>
-                <StatLabel fontSize="xs">Total Datasets</StatLabel>
-                <StatNumber mr="2" fontSize="sm">
-                    {hasSelectedItems ? (
-                        <>
-                            {selectedItems.length} of {numTotalItems} ({prettyBytes(selectedSize)})
-                        </>
-                    ) : (
-                        <>
-                            {numTotalItems} ({prettyBytes(sizeTotalItems)})
-                        </>
-                    )}
-                </StatNumber>
-            </Stat>
         </Box>
     );
 }
 
-export default DataTableFooterActions;
+export default DataTableHeaderActions;

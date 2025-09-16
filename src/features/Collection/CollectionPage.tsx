@@ -1,6 +1,6 @@
 import AppRoutesStyles from '@/AppRoutes.styles';
 import BreadcrumbsChakra from '@/components/BreadcrumbsChakra';
-import useGetDataladCollectionByCollectionId from '@/hooks/useGetDataladCollectionByCollectionId';
+import useGetDataladCollectionById from '@/hooks/useGetDataladCollectionById';
 import useGetDataladCollectionVersions from '@/hooks/useGetDataladCollectionVersions';
 import { Box, Heading, Select, Skeleton, Tab, TabList, Tabs, Text } from '@chakra-ui/react';
 import { ChangeEvent, useMemo, useState } from 'react';
@@ -9,8 +9,7 @@ import CollectionsPageCopyButton from './components/CollectionsPageCopyButton';
 
 function CollectionPage() {
     const { collectionId } = useParams<{ collectionId: string }>();
-    const { data: currentVersion, isLoading: getCollectionIsLoading } =
-        useGetDataladCollectionByCollectionId(collectionId);
+    const { data: currentVersion, isLoading: getCollectionIsLoading } = useGetDataladCollectionById(collectionId);
     const { data: collectionVersions } = useGetDataladCollectionVersions(currentVersion?.path);
     const { pathname } = useLocation();
     const navigate = useNavigate();
