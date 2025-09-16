@@ -38,8 +38,8 @@ import {
 } from '@tanstack/react-table';
 import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react';
 import { DataTableSubjectCell, DataTableSubjectHeader } from '@/features/ProjectData/components/DataTableSubject';
-import { DataTableDatatypeHeader, DataTableDatypeCell } from '@/features/ProjectData/components/DataTableDatatype';
-import { DataTableTagsCell } from '@/features/ProjectData/components/DataTableTags';
+import { DataTableAnnotationsCell } from '@/features/ProjectData/components/DataTableAnnotationsCell';
+import DataTableDatypeCell from '@/features/ProjectData/components/DataTableDatatypeCell';
 
 const columnHelper = createColumnHelper<ICollectionDataset>();
 
@@ -94,7 +94,7 @@ function CollectionDataTable({
                 minSize: 20,
                 maxSize: 20,
                 cell: DataTableDatypeCell,
-                header: DataTableDatatypeHeader,
+                header: () => <Heading size="sm">Datatype</Heading>,
                 meta: {
                     filterVariant: 'collection-data-table-select-datatypes',
                 },
@@ -116,7 +116,7 @@ function CollectionDataTable({
                 meta: {
                     filterVariant: 'collection-data-table-select-tags',
                 },
-                cell: DataTableTagsCell,
+                cell: DataTableAnnotationsCell,
                 header: () => <Heading size="sm">Tags</Heading>,
             })
         );
@@ -173,7 +173,6 @@ function CollectionDataTable({
             onRowsPerPageChange={(rowsPerPage) => {
                 table.setPageSize(rowsPerPage);
             }}
-            tableContainerProps={tableContainerProps}
             SummaryFooterComponent={
                 <Box ml="auto">
                     <Stat size="xs">

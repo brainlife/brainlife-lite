@@ -2,16 +2,16 @@ import AppsTableHeaderFilterDatatypes, {
     IDatatypeDisplayWithId,
 } from '@/features/Apps/components/AppsTableHeaderFilterDatatypes';
 import AppsTableHeaderFilterSelectTags from '@/features/Apps/components/AppsTableHeaderFilterSelectTags';
-import AppsTableHeaderFilterSelectType from '@/features/Apps/components/AppsTableHeaderFilterSelectType';
+import AppsTableHeaderFilterType from '@/features/Apps/components/AppsTableHeaderFilterType';
 import CollectionsDataTableFilterDatatypes from '@/features/Collection/components/CollectionsDataTableFilterDatatypes';
 import CollectionsDataTableFilterTags from '@/features/Collection/components/CollectionsDataTableFilterTags';
 import CollectionsTableFilterDatatypes from '@/features/Collections/components/CollectionsTableFilterDatatypes';
-import { Box } from '@chakra-ui/react';
+import DataTableHeaderFilterDatatypes from '@/features/ProjectData/components/DataTableHeaderFilterDatatypes';
+import DataTableFilterTags from '@/features/ProjectData/components/DataTableFilterTags';
+import { Box } from '@mui/material';
 import { Column, RowData } from '@tanstack/react-table';
 import { useCallback } from 'react';
-import InputDebouncedChakra from './InputDebouncedChakra';
-import DataTableFilterTags from '@/features/ProjectData/components/DataTableFilterTags';
-import DataTableFilterDatatypes from '@/features/ProjectData/components/DataTableFilterDatatypes';
+import InputDebounced from './InputDebounced';
 
 //allows us to define custom properties for our columns
 declare module '@tanstack/react-table' {
@@ -69,91 +69,89 @@ function TableFilterHeader({ column }: { column: Column<any, unknown> }) {
     switch (filterVariant) {
         case 'app-select-tags':
             return (
-                <Box my="2">
-                    <AppsTableHeaderFilterSelectTags
+                <Box sx={{ my: '0.5rem' }}>
+                    {/* <AppsTableHeaderFilterSelectTags
                         onChange={handleTagsFilterChange}
                         value={(columnFilterValue ?? []) as string[]}
-                    />
+                    /> */}
                 </Box>
             );
         case 'data-select-tags':
             return (
-                <Box my="2">
-                    <DataTableFilterTags
+                <Box sx={{ margin: '0.5rem 0' }}>
+                    {/* <DataTableFilterTags
                         onChange={handleTagsFilterChange}
                         value={(columnFilterValue ?? []) as string[]}
-                    />
+                    /> */}
                 </Box>
             );
         case 'app-select-datatypes':
             return (
-                <Box my="2">
-                    <AppsTableHeaderFilterDatatypes
+                <Box sx={{ margin: '0.5rem 0' }}>
+                    {/* <AppsTableHeaderFilterDatatypes
                         onChange={handleSelectDatatypes}
                         value={(columnFilterValue ?? []) as IDatatypeDisplayWithId[]}
-                    />
+                    /> */}
                 </Box>
             );
         case 'data-select-datatypes':
             return (
-                <Box my="2">
-                    <DataTableFilterDatatypes
+                <Box sx={{ margin: '0.5rem 0' }}>
+                    {/* <DataTableFilterDatatypes
                         onChange={handleSelectDatatypes}
                         value={(columnFilterValue ?? []) as IDatatypeDisplayWithId[]}
-                    />
+                    /> */}
                 </Box>
             );
         case 'collection-select-datatypes':
             return (
-                <Box my="2">
-                    <CollectionsTableFilterDatatypes
+                <Box sx={{ margin: '0.5rem 0' }}>
+                    {/* <CollectionsTableFilterDatatypes
                         onChange={handleSelectDatatypes}
                         value={(columnFilterValue ?? []) as IDatatypeDisplayWithId[]}
-                    />
+                    /> */}
                 </Box>
             );
         case 'collection-data-table-select-datatypes':
             return (
-                <Box my="2">
-                    <CollectionsDataTableFilterDatatypes
+                <Box sx={{ margin: '0.5rem 0' }}>
+                    {/* <CollectionsDataTableFilterDatatypes
                         onChange={handleSelectDatatypes}
                         value={columnFilterValue as IDatatypeDisplayWithId[]}
-                    />
+                    /> */}
                 </Box>
             );
         case 'collection-data-table-select-tags':
             return (
-                <Box my="2">
-                    <CollectionsDataTableFilterTags
+                <Box sx={{ margin: '0.5rem 0' }}>
+                    {/* <CollectionsDataTableFilterTags
                         onChange={handleTagsFilterChange}
                         value={columnFilterValue as string[]}
-                    />
+                    /> */}
                 </Box>
             );
         case 'select-type':
             return (
-                <Box my="2">
-                    <AppsTableHeaderFilterSelectType
+                <Box sx={{ margin: '0.5rem 0' }}>
+                    {/* <AppsTableHeaderFilterSelectType
                         onChange={handleSelectType}
                         value={(columnFilterValue ?? '') as string}
-                    />
+                    /> */}
                 </Box>
             );
         case 'text':
             return (
-                <Box my="2" width="100%" h="32px">
-                    <InputDebouncedChakra
+                <Box sx={{ margin: '0.5rem 0', height: '32px', width: '100%' }}>
+                    {/* <InputDebounced
                         type="text"
-                        size="sm"
-                        bgColor="currBgColor"
                         placeholder="search..."
                         value={(columnFilterValue ?? '') as string}
                         onDebouncedChange={handleDebounedChange}
-                    />
+                    /> */}
                 </Box>
             );
         default:
-            return <Box h="32px" my="8px" w="100%"></Box>;
+            return <Box height="32px" margin="0.5rem 0" width="100%"></Box>;
     }
 }
 

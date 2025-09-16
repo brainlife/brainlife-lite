@@ -11,13 +11,15 @@ import { instanceTasksCompositeQueries } from '@/hooks/instanceTasksCompositeQue
 import { projectQueries } from '@/hooks/projectQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';
 import useGetAllDatatypes from '@/hooks/useGetAllDatatypes';
-import { Box, Button, Skeleton, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { ReactFlowProvider } from 'reactflow';
-import AddRuleModal from './components/AddRuleModal';
-import { AddIcon } from '@chakra-ui/icons';
+import AddRuleModalMui from './components/AddRuleModalMui';
+import { Plus } from 'lucide-react';
+import { Box, Button, Skeleton, Typography } from '@mui/material';
+import { ChakraProvider } from '@chakra-ui/react';
+import theme from '@/theme';
 
 function ProjectProcessingPipeline() {
     const { projectId } = useParams<{ projectId: string }>();
@@ -66,35 +68,38 @@ function ProjectProcessingPipeline() {
     }, [datasets, setProjectDatasets]);
 
     if (isLoading || getRulesIsLoading || getDatasetsIsLoading || getDatatypesIsLoading) {
-        return <Skeleton height="calc(100vh - 140px)" w="100%" />;
+        return (
+            <Skeleton
+                sx={{ transformOrigin: '0 0', transform: 'none', height: 'calc(100vh - 140px)', width: '100%' }}
+            />
+        );
     }
 
     if (isError || getRulesIsError || getDatasetsIsError) {
         return (
-            <Text color="error" fontSize="sm">
+            <Typography color="error" fontSize="sm">
                 There was an error loading the pipeline
-            </Text>
+            </Typography>
         );
     }
 
     return (
         <ReactFlowProvider>
             <Box display="flex" flexDirection="row">
-                <Box height="calc(100vh - 140px)" width="100%" bgColor="gray.50">
-                    <Flowchart mode="pipeline">
-                        <Box display="flex" flexDirection="column" right="0" position="absolute" padding="0.5rem">
-                            <AddRuleModal isOpen={addRuleModalIsOpen} onClose={() => setAddRuleModalIsOpen(false)} />
-                            <Button
-                                zIndex={5}
-                                mb={1}
-                                size="sm"
-                                colorScheme="primary"
-                                variant="solid"
-                                onClick={() => setAddRuleModalIsOpen(true)}
-                            >
-                                <AddIcon style={{ marginRight: '4px' }} />
-                                Add Rule
-                            </Button>
+                <Box sx={{ height: 'calc(100vh - 140px)', width: '100%' }}>
+                    <AddRuleModalMui isOpen={addRuleModalIsOpen} onClose={() => setAddRuleModalIsOpen(false)} />
+                    <Button
+                        sx={{ zIndex: 5 }}
+                        size="small"
+                        variant="contained"
+                        onClick={() => setAddRuleModalIsOpen(true)}
+                        disableElevation
+                    >
+                        <Plus style={{ marginRight: '4px' }} />
+                        Add Rule
+                    </Button>
+                    <ChakraProvider theme={theme}>
+                        <Flowchart mode="pipeline">
                             {/* <Button zIndex={5} mb={1} size="sm" colorScheme="orange" isDisabled>
                                 Add Playground
                             </Button>
@@ -102,8 +107,8 @@ function ProjectProcessingPipeline() {
                                 <Search style={{ marginRight: '4px' }} />
                                 Find Rule
                             </Button> */}
-                        </Box>
-                    </Flowchart>
+                        </Flowchart>
+                    </ChakraProvider>
                 </Box>
             </Box>
         </ReactFlowProvider>

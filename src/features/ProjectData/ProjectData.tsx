@@ -1,11 +1,11 @@
 import { datasetQueries } from '@/hooks/datasetQueries';
-import Theme from '@/theme';
-import { ChakraProvider } from '@chakra-ui/react';
 import { Box, Skeleton } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
-import DataObjects from './components/DataObjects';
 import InitialPrompt from './components/InitialPrompt';
+import DataTable from './components/DataTable';
+
+const noopSelectItems = () => {};
 
 function ProjectData() {
     const { projectId } = useParams<{ projectId: string }>();
@@ -26,10 +26,8 @@ function ProjectData() {
     }
 
     return (
-        <Box sx={{ width: '100%' }}>
-            <ChakraProvider theme={Theme}>
-                <DataObjects />
-            </ChakraProvider>
+        <Box>
+            <DataTable onSelectItems={noopSelectItems} />
         </Box>
     );
 }

@@ -2,7 +2,7 @@ import { getPastelColorForTaskStatus } from '@/hooks/useTaskStatusColor';
 import { ETaskStatus, ITask } from '@/models/Instance.model';
 import { TableCell, TableRow } from '@mui/material';
 import { flexRender, Row, Table } from '@tanstack/react-table';
-import useSidePanelState from '../hooks/useSidePanelState';
+import useProcessesSidePanelState from '../hooks/useSidePanelState';
 
 interface ProcessesTableRowProps {
     row: Row<ITask>;
@@ -10,7 +10,7 @@ interface ProcessesTableRowProps {
 }
 
 function ProcessesTableBodyRow({ row }: ProcessesTableRowProps) {
-    const { selectedItem, open, close } = useSidePanelState();
+    const { selectedItem, open, close } = useProcessesSidePanelState();
     return (
         <TableRow
             onClick={() => {

@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { ETaskStatus } from '@/models/Instance.model';
 import { TSelectionType } from '@/components/SidePanelProvider';
 
-function useSidePanelState() {
+function useProcessesSidePanelState() {
     const [searchParams, setSearchParams] = useSearchParams();
 
     const open = useCallback(
@@ -37,4 +37,4 @@ function useSidePanelState() {
     return { open, close, selectedItem, size };
 }
 
-export default useSidePanelState;
+export default useProcessesSidePanelState;

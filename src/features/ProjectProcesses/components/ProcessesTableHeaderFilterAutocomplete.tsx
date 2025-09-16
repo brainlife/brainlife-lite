@@ -1,9 +1,9 @@
 import { ITask } from '@/models/Instance.model';
 import { Autocomplete, Box, TextField } from '@mui/material';
-import { Column, Table } from '@tanstack/react-table';
+import { Column } from '@tanstack/react-table';
 import { useCallback } from 'react';
 
-function ProcessesTableHeaderFilterAutocomplete({ column }: { table: Table<ITask>; column: Column<ITask, unknown> }) {
+function ProcessesTableHeaderFilterAutocomplete({ column }: { column: Column<ITask, unknown> }) {
     const currentFilterValue = column.getFilterValue() as string | undefined;
     const uniqueValues: string[] = Array.from(column.getFacetedUniqueValues().keys()).filter(
         (val) => val !== undefined && val !== null && val !== ''

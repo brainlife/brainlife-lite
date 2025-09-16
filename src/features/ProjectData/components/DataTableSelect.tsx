@@ -1,5 +1,5 @@
 import { IDataset } from '@/models/Dataset.model';
-import { Box, Checkbox, Tooltip } from '@chakra-ui/react';
+import { Box, Checkbox, Tooltip } from '@mui/material';
 import { CellContext, HeaderContext } from '@tanstack/react-table';
 import { ChangeEvent, useCallback } from 'react';
 
@@ -34,29 +34,26 @@ export function DataTableSelectCell({ row, table }: CellContext<IDataset, unknow
         return (
             <Box onClick={(e) => e.stopPropagation()}>
                 <Checkbox
-                    size="lg"
-                    isChecked={isChecked}
-                    isIndeterminate={isIndeterminate}
+                    size="medium"
+                    checked={isChecked}
+                    indeterminate={isIndeterminate}
                     onChange={updateSelected}
-                    borderColor="primary.200"
-                    ml="2"
+                    sx={{
+                        ml: 2,
+                        '&.MuiCheckbox-root': {
+                            color: 'primary.200',
+                        },
+                    }}
                 />
             </Box>
         );
     } else {
         return (
-            <Tooltip
-                label={shouldDisable ? 'This data object is already in the pipeline' : ''}
-                shouldWrapChildren
-                placement="right"
-            >
+            <Tooltip title={shouldDisable ? 'This data object is already in the pipeline' : ''} placement="right">
                 <Box onClick={(e) => e.stopPropagation()}>
                     <Checkbox
-                        borderColor="primary.200"
-                        size="lg"
-                        isDisabled={shouldDisable}
-                        isChecked={row.getIsSelected()}
-                        ml="2"
+                        disabled={shouldDisable}
+                        checked={row.getIsSelected()}
                         onChange={row.getToggleSelectedHandler()}
                     />
                 </Box>
@@ -70,11 +67,10 @@ export function DataTableSelectHeader({ table }: HeaderContext<IDataset, unknown
     const isIndeterminate = table.getSelectedRowModel().rows.length > 0 && !isChecked;
     return (
         <Checkbox
-            size="lg"
-            borderColor="primary.200"
+            size="medium"
             onChange={table.getToggleAllRowsSelectedHandler()}
-            isIndeterminate={isIndeterminate}
-            isChecked={isChecked}
+            indeterminate={isIndeterminate}
+            checked={isChecked}
         />
     );
 }

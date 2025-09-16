@@ -33,7 +33,7 @@ export const SIDENAV_GENERAL_ITEMS: ISidenavItem[] = [
         path: '/collections',
         icon: <BrainCog />,
         description: 'explore existing collections',
-        matchPath: ['/collections', '/collections/:collectionId'],
+        matchPath: ['/collections', '/collections/:collectionId/*'],
         allowedRoles: undefined,
     },
 ];

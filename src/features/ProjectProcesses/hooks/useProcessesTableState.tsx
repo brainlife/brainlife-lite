@@ -17,7 +17,6 @@ import {
     getGroupedRowModel,
     getSortedRowModel,
     GroupingState,
-    Row,
     RowSelectionState,
     SortingState,
     useReactTable,
@@ -28,27 +27,10 @@ import ProcessesTableHeader from '../components/ProcessesTableHeader';
 import { ProcessesTableSelectCell, ProcessesTableSelectHeader } from '../components/ProcessesTableSelect';
 import useGetRuleLogsForProject from './useGetRuleLogsForProject';
 import { ProcessesTableLocalStorage } from './useProcessesTableStateLocalStorage.utils';
+import { filterDateFunction } from '@/components/Table/table.utils';
 
 const columnHelper = createColumnHelper<ITask>();
 export const LOCAL_STORAGE_KEY_PREFIX_PROCESSES = 'project-processes-table-state-';
-
-const filterDateFunction = (
-    row: Row<ITask>,
-    colId: string,
-    filter: [string | undefined, string | undefined] | undefined
-) => {
-    const value = row.getValue<string | undefined>(colId);
-    const from = filter?.[0];
-    const to = filter?.[1];
-    if (!value) return true;
-    if (!from && !to) return true;
-
-    const valueDate = new Date(value);
-    const fromDate = from ? new Date(`${from}T00:00:00Z`) : null;
-    const toDate = to ? new Date(`${to}T23:59:59.999Z`) : null;
-
-    return (!fromDate || valueDate >= fromDate) && (!toDate || valueDate <= toDate);
-};
 
 function useProcessesTableState(projectId: string | undefined, group_id: number | undefined) {
     const { data: instancesTasks, isLoading: getAppTasksIsLoading } = useQuery(

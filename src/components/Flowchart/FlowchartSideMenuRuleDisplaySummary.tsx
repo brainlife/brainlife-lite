@@ -49,7 +49,7 @@ function FlowchartSideMenuRuleDisplaySummary({ ruleId }: { ruleId: string | unde
 
     if (isLoading) {
         return (
-            <>
+            <Box bgColor="white" p="4" borderRadius="md">
                 <Box display="flex" mb="4">
                     <Box display="flex" alignItems="center">
                         <SkeletonCircle w="60px" h="60px" mr="4" />
@@ -77,7 +77,16 @@ function FlowchartSideMenuRuleDisplaySummary({ ruleId }: { ruleId: string | unde
                         <SkeletonText w="100%" noOfLines={2} />
                     </Box>
                 </Box>
-            </>
+                <Box display="flex" mb="4">
+                    <Box display="flex" alignItems="center">
+                        <SkeletonCircle w="60px" h="60px" mr="4" />
+                    </Box>
+                    <Box display="flex" flexDirection="column" w="100%">
+                        <Skeleton h="30px" mb="2" w="100%" />
+                        <SkeletonText w="100%" noOfLines={2} />
+                    </Box>
+                </Box>
+            </Box>
         );
     }
 

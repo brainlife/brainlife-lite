@@ -85,13 +85,13 @@ function Datatype({
                     },
                     datatypeTagStyles: {
                         fontSize: 9,
-                        height: 16,
+                        height: 14,
                         padding: 2,
                         margin: 2,
                     },
                     annotationTagStyles: {
                         fontSize: 9,
-                        height: 16,
+                        height: 14,
                         padding: 2,
                         margin: 2,
                     },
@@ -165,7 +165,7 @@ function Datatype({
                     key={annotation}
                     textContent={annotation}
                     displayMode={displayMode}
-                    datatypeTagTypographyProps={annotationTagStyles}
+                    datatypeTagTypographyProps={datatypeTagTypographyProps}
                     variant="outlined"
                     datatypeTagStyles={annotationTagStyles}
                 />

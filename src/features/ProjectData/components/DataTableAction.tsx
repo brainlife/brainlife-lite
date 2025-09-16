@@ -1,7 +1,8 @@
+import VisualizeDatatypeButton from '@/components/VisualizeDatatypeButton';
 import { IDataset } from '@/models/Dataset.model';
-import { Box } from '@chakra-ui/react';
+import { Box } from '@mui/material';
 import { CellContext } from '@tanstack/react-table';
-import SelectDatatypeVisualizer from './SelectDatatypeVisualizer';
+import { ChevronDown, Eye } from 'lucide-react';
 
 export function DataTableAction({ row }: CellContext<IDataset, unknown>) {
     if (row.getIsGrouped()) {
@@ -10,7 +11,16 @@ export function DataTableAction({ row }: CellContext<IDataset, unknown>) {
 
     return (
         <Box>
-            <SelectDatatypeVisualizer dataset={row.original} />
+            <VisualizeDatatypeButton
+                disableElevation
+                dataset={row.original ?? undefined}
+                variant="contained"
+                sx={{ fontSize: '12px', padding: '4px' }}
+            >
+                <Eye size={14} style={{ marginRight: '4px' }} />
+                Visualize
+                <ChevronDown size={14} style={{ marginLeft: '4px' }} />
+            </VisualizeDatatypeButton>
         </Box>
     );
 }

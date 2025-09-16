@@ -1,10 +1,9 @@
-import { ITask } from '@/models/Instance.model';
 import { Box, IconButton, TextField, Typography } from '@mui/material';
-import { Column, Table } from '@tanstack/react-table';
+import { Column } from '@tanstack/react-table';
 import { XIcon } from 'lucide-react';
 import { useCallback } from 'react';
 
-function ProcessesTableHeaderFilterDate({ column }: { table: Table<ITask>; column: Column<ITask, unknown> }) {
+function TableHeaderFilterDate<T>({ column }: { column: Column<T, unknown> }) {
     const currentFilterValue = column.getFilterValue() as [string | undefined, string | undefined] | undefined;
 
     const from = currentFilterValue?.[0];
@@ -85,4 +84,4 @@ function ProcessesTableHeaderFilterDate({ column }: { table: Table<ITask>; colum
     );
 }
 
-export default ProcessesTableHeaderFilterDate;
+export default TableHeaderFilterDate;

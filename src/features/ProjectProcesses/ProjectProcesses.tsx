@@ -11,7 +11,7 @@ import ProcessesTableSkeleton from './components/ProcessesTableSkeleton';
 import ProcessesTableTransformations from './components/ProcessesTableTransformations';
 import SidePanelContents from './components/SidePanelContents';
 import useProcessesTableState from './hooks/useProcessesTableState';
-import useSidePanelState from './hooks/useSidePanelState';
+import useProcessesSidePanelState from './hooks/useSidePanelState';
 
 export const LOCAL_STORAGE_KEY_PREFIX = 'project-processes-selected-row-';
 
@@ -19,7 +19,7 @@ function ProjectProcesses() {
     const { projectId } = useParams<{ projectId: string }>();
     const { data } = useQuery(projectQueries.detail(projectId));
     const { table, isLoading } = useProcessesTableState(projectId, data?.group_id);
-    const { close, selectedItem, size } = useSidePanelState();
+    const { close, selectedItem, size } = useProcessesSidePanelState();
 
     const tableRef = useRef<HTMLDivElement>(null);
     const [offsetTopTable, setOffsetTopTable] = useState(0);

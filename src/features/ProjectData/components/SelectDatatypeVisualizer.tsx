@@ -7,11 +7,24 @@ import { IDataType, IDatatypeVisualizerOption } from '@/models/App.model';
 import { IDataset } from '@/models/Dataset.model';
 import { ETaskStatus, ITask } from '@/models/Instance.model';
 import { IProject } from '@/models/Project.model';
-import { ChevronDownIcon } from '@chakra-ui/icons';
-import { Box, Button, Heading, Image, Menu, MenuButton, MenuItem, MenuList, Text, Tooltip } from '@chakra-ui/react';
-import { Eye, Monitor, Server } from 'lucide-react';
+import {
+    Box,
+    Button,
+    Typography,
+    Menu,
+    MenuItem,
+    Tooltip,
+    Avatar,
+    ListItemIcon,
+    ListItemText,
+    CircularProgress,
+} from '@mui/material';
+import { ChevronDown, Eye, Monitor, Server } from 'lucide-react';
+import { useState } from 'react';
 
 function SelectDatatypeVisualizer({ dataset }: { dataset: IDataset | undefined }) {
+    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+    const open = Boolean(anchorEl);
     const visualizerOptions = (dataset?.datatype?.uis || []) as IDatatypeVisualizerOption[];
     const { mutateAsync: getExistingStagedTaskIfExists, isPending: getStagedTaskIsPending } =
         useGetStagedTaskByDatasetIdImperative();
@@ -19,6 +32,16 @@ function SelectDatatypeVisualizer({ dataset }: { dataset: IDataset | undefined }
     const { mutateAsync: stage, isPending: stageDataIsPending } = useStageData();
     const { mutateAsync: getTaskFiles, isPending: getTaskFilesIsPending } = useGetTaskFilesByTaskIdImperative();
     const { mutateAsync: createNewInstance, isPending: createNewInstanceIsPending } = useCreateInstance();
+
+    const handleClick = (event: React.MouseEvent<HTMLElement>) => {
+        event.stopPropagation();
+        event.preventDefault();
+        setAnchorEl(event.currentTarget);
+    };
+
+    const handleClose = () => {
+        setAnchorEl(null);
+    };
 
     const searchForExistingStagedTask = async () => {
         if (!dataset?._id) throw new Error('No dataset id');
@@ -95,7 +118,7 @@ function SelectDatatypeVisualizer({ dataset }: { dataset: IDataset | undefined }
         task: ITask,
         datatype: IDataType | undefined,
         subdir: string | undefined,
-        files: any | undefined,
+        files: { [key: string]: string | number | boolean } | undefined | null,
         option: IDatatypeVisualizerOption
     ) => {
         let path = `https://brainlife.io${option.docker ? '/novnc/' : '/view/'}${task._id}/${option.ui}/${btoa(datatype?.name || '')}`;
@@ -115,6 +138,7 @@ function SelectDatatypeVisualizer({ dataset }: { dataset: IDataset | undefined }
 
     const handleSelectVisualizer = async (option: IDatatypeVisualizerOption) => {
         if (!dataset?._id) throw new Error('No dataset id');
+        handleClose();
 
         const { files, subdir, task } = await searchForExistingStagedTask();
 
@@ -132,64 +156,76 @@ function SelectDatatypeVisualizer({ dataset }: { dataset: IDataset | undefined }
         }
     };
 
+    const isLoading =
+        getStagedTaskIsPending ||
+        findTaskByParamsIsPending ||
+        stageDataIsPending ||
+        getTaskFilesIsPending ||
+        createNewInstanceIsPending;
+
     return (
-        <Menu preventOverflow>
-            <MenuButton
-                size="xs"
-                colorScheme="primary"
-                as={Button}
-                rightIcon={<ChevronDownIcon />}
-                leftIcon={<Eye size={16} />}
-                isLoading={
-                    getStagedTaskIsPending ||
-                    findTaskByParamsIsPending ||
-                    stageDataIsPending ||
-                    getTaskFilesIsPending ||
-                    createNewInstanceIsPending
-                }
+        <>
+            <Button
+                size="small"
+                disableElevation
+                variant="contained"
+                color="primary"
+                loading={isLoading}
+                endIcon={<ChevronDown size={16} />}
+                startIcon={<Eye size={16} />}
+                onClick={handleClick}
+                disabled={isLoading}
             >
                 Visualize
-            </MenuButton>
-            <MenuList maxH="50vh" overflowY="scroll">
+            </Button>
+            <Menu anchorEl={anchorEl} open={open} onClose={handleClose}>
                 {visualizerOptions.map((option, index) => (
                     <MenuItem
                         key={index}
-                        display="flex"
-                        alignItems="center"
                         onClick={() => handleSelectVisualizer(option)}
-                        maxW="400px"
+                        sx={{ maxWidth: '400px', minWidth: '300px' }}
                     >
-                        <Box marginRight="10px">
-                            <Image w="75px" h="50px" src={option.avatar} />
-                        </Box>
-                        <Box display="flex" justifyContent="space-between" width="100%">
-                            <Box>
-                                <Heading size="xs" display="flex">
+                        <ListItemIcon>
+                            <Avatar
+                                src={option.avatar}
+                                sx={{ width: 70, height: 50, marginRight: '0.75rem' }}
+                                variant="rounded"
+                            />
+                        </ListItemIcon>
+                        <ListItemText
+                            primary={
+                                <Box display="flex" alignItems="center">
                                     <Tooltip
-                                        placement="top"
-                                        label={
+                                        title={
                                             option.docker
                                                 ? 'This visualizer runs via VNC. It may take some time to start up'
                                                 : 'This visualizer runs in the browser'
                                         }
+                                        placement="top"
                                     >
-                                        {option.docker ? (
-                                            <Server style={{ marginRight: '8px' }} size={16} />
-                                        ) : (
-                                            <Monitor style={{ marginRight: '8px' }} size={16} />
-                                        )}
+                                        <Box display="flex" alignItems="center" mr={1}>
+                                            {option.docker ? <Server size={16} /> : <Monitor size={16} />}
+                                        </Box>
                                     </Tooltip>
-                                    {option.name}
-                                </Heading>
-                                <Text color="muted" fontSize="xs" whiteSpace="wrap">
+                                    <Typography variant="subtitle2" component="span">
+                                        {option.name}
+                                    </Typography>
+                                </Box>
+                            }
+                            secondary={
+                                <Typography
+                                    variant="body2"
+                                    color="text.secondary"
+                                    sx={{ whiteSpace: 'normal', fontSize: '12px' }}
+                                >
                                     {option.desc || ''}
-                                </Text>
-                            </Box>
-                        </Box>
+                                </Typography>
+                            }
+                        />
                     </MenuItem>
                 ))}
-            </MenuList>
-        </Menu>
+            </Menu>
+        </>
     );
 }
 

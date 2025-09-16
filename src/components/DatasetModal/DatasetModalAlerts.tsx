@@ -36,26 +36,27 @@ function DatasetModalAlerts({ dataset }: { dataset: IDataset | undefined }) {
 
     return (
         <Box>
-            {archiveTask && taskStatus === ETaskStatus.FAILED && (
-                <Box
-                    sx={{
-                        margin: '4px 0',
-                        borderLeft: '4px solid',
-                        borderColor: 'error.light',
-                        paddingLeft: '8px',
-                    }}
-                >
-                    <Typography variant="body2" color="error">
-                        Failed to store this dataset
-                    </Typography>
-                    <TaskStatus
-                        task={{
-                            ...archiveTask,
-                            status: taskStatus,
+            {(archiveTask && taskStatus === ETaskStatus.FAILED) ||
+                (dataset?.status === EDatasetStatus.FAILED && (
+                    <Box
+                        sx={{
+                            margin: '4px 0',
+                            borderLeft: '4px solid',
+                            borderColor: 'error.light',
+                            paddingLeft: '8px',
                         }}
-                    />
-                </Box>
-            )}
+                    >
+                        <Typography variant="body2" color="error">
+                            Failed to store this dataset
+                        </Typography>
+                        <TaskStatus
+                            task={{
+                                ...archiveTask,
+                                status: taskStatus,
+                            }}
+                        />
+                    </Box>
+                ))}
             {validatorTask && validatorTask.status === ETaskStatus.FAILED && (
                 <Box
                     sx={{

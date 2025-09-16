@@ -1,5 +1,5 @@
 import { IDataset } from '@/models/Dataset.model';
-import { Box, Text } from '@chakra-ui/react';
+import { Box, Typography } from '@mui/material';
 import { CellContext } from '@tanstack/react-table';
 
 export function DataTableDescriptionCell({ getValue }: CellContext<IDataset, unknown>) {
@@ -9,9 +9,15 @@ export function DataTableDescriptionCell({ getValue }: CellContext<IDataset, unk
     }
     return (
         <Box>
-            <Text whiteSpace="wrap" fontSize="xs">
+            <Typography
+                variant="caption"
+                sx={{
+                    whiteSpace: 'wrap',
+                    fontSize: '0.75rem',
+                }}
+            >
                 {value}
-            </Text>
+            </Typography>
         </Box>
     );
 }

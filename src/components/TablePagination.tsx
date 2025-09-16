@@ -1,6 +1,5 @@
 import themeMui from '@/themeMui';
-import { Box, BoxProps, Button, Select, Text } from '@chakra-ui/react';
-import { Pagination, ThemeProvider } from '@mui/material';
+import { Box, BoxProps, Button, Pagination, Select, ThemeProvider, Typography } from '@mui/material';
 import { Table } from '@tanstack/react-table';
 import { PropsWithChildren, useMemo } from 'react';
 
@@ -41,17 +40,19 @@ function TablePagination<T>({
     const isShowingDisabledRows = isSelectable && table?.getColumn('select')?.getIsFiltered();
 
     return (
-        <Box w="100%">
+        <Box width="100%">
             <Box
-                mb="4"
-                display="flex"
-                justifyContent="space-between"
-                alignItems="center"
-                position="sticky"
-                top={0}
-                zIndex={1000}
-                bgColor="currBgColor"
-                padding="0.5rem 0rem"
+                sx={{
+                    marginTop: '1rem',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    position: 'sticky',
+                    top: 0,
+                    zIndex: 1000,
+                    bgcolor: 'currBgColor',
+                    padding: '0.5rem 0rem',
+                }}
             >
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
                     {actions && <Box>{actions}</Box>}
@@ -69,24 +70,16 @@ function TablePagination<T>({
                 <Box display="flex" alignItems="center">
                     {isSelectable && hasDisabledItems && (
                         <Box mr="2">
-                            <Button
-                                onClick={onToggleShowDisabledColumns}
-                                size="sm"
-                                colorScheme="primary"
-                                width="160px"
-                                variant="outline"
-                            >
+                            <Button onClick={onToggleShowDisabledColumns} size="small" variant="outlined">
                                 {isShowingDisabledRows ? 'Show' : 'Hide'} disabled rows
                             </Button>
                         </Box>
                     )}
                     {showGrouping && (
                         <Box display="flex" alignItems="center">
-                            <Text fontSize="xs" mr="2" whiteSpace="nowrap">
-                                Group table by
-                            </Text>
+                            <Typography sx={{ whiteSpace: 'nowrap' }}>Group table by</Typography>
                             <Select
-                                size="sm"
+                                size="small"
                                 value={table.getState().grouping[0]}
                                 onChange={(e) => {
                                     const value = e.target.value;
@@ -115,9 +108,23 @@ function TablePagination<T>({
 
             <Box {...tableContainerProps}>{children}</Box>
 
-            <Box bgColor="currBgColor" height="60px" {...(stickyFooter ? { position: 'sticky', bottom: 0 } : {})}>
-                <Box display="flex" alignItems="center" w="100%" h="100%" px="4">
-                    <Box mr="2" display="flex" alignItems="center">
+            <Box sx={{ height: '60px' }} {...(stickyFooter ? { position: 'sticky', bottom: 0 } : {})}>
+                <Box
+                    sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        width: '100%',
+                        height: '100%',
+                        padding: '0.5rem 0rem',
+                    }}
+                >
+                    <Box
+                        sx={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            marginRight: '0.5rem',
+                        }}
+                    >
                         <ThemeProvider theme={themeMui}>
                             <Pagination
                                 size="small"
@@ -130,21 +137,22 @@ function TablePagination<T>({
                         </ThemeProvider>
                     </Box>
                     <Box display="flex" alignItems="center">
-                        <Text mr="2" fontSize="xs" whiteSpace="nowrap">
+                        <Typography mr="2" fontSize="xs" whiteSpace="nowrap">
                             Rows per page
-                        </Text>
+                        </Typography>
                         <Select
-                            size="sm"
-                            onChange={(e) => onRowsPerPageChange(parseInt(e.target.value))}
+                            size="small"
+                            type="number"
+                            onChange={(e) => onRowsPerPageChange(e.target.value)}
                             value={rowsPerPage}
                         >
-                            <option>10</option>
-                            <option>20</option>
-                            <option>50</option>
-                            <option>100</option>
+                            <option value={10}>10</option>
+                            <option value={20}>20</option>
+                            <option value={50}>50</option>
+                            <option value={100}>100</option>
                         </Select>
                     </Box>
-                    <Box marginLeft="auto">{SummaryFooterComponent}</Box>
+                    <Box sx={{ marginLeft: 'auto' }}>{SummaryFooterComponent}</Box>
                 </Box>
             </Box>
         </Box>

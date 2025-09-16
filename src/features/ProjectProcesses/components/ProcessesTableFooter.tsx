@@ -20,14 +20,14 @@ import { useSnackbar } from 'notistack';
 import useCreatePlayground from '@/hooks/useCreatePlayground';
 import { projectQueries } from '@/hooks/projectQueries';
 import { useQuery } from '@tanstack/react-query';
-import useSidePanelState from '../hooks/useSidePanelState';
+import useProcessesSidePanelState from '../hooks/useSidePanelState';
 
 function ProcessesTableFooter() {
     const { projectId } = useParams<{ projectId: string }>();
     const { data } = useQuery(projectQueries.detail(projectId));
     const { enqueueSnackbar } = useSnackbar();
     const { mutate, isPending } = useCreatePlayground(projectId);
-    const { selectedItem, open, close } = useSidePanelState();
+    const { selectedItem, open, close } = useProcessesSidePanelState();
 
     const playgrounds = useMemo(() => {
         return data?.pipelines?.playgroundConfig?.playgrounds || [];

@@ -1,21 +1,28 @@
 import AppRoutesStyles from '@/AppRoutes.styles';
-import BreadcrumbsChakra from '@/components/BreadcrumbsChakra';
-import { Box, Heading, Text } from '@chakra-ui/react';
-import Apps from './components/Apps';
+import { Box, Typography } from '@mui/material';
+import AppsTable from './components/AppsTable';
+
+const MarginAsList = [
+    AppRoutesStyles.margin.base,
+    AppRoutesStyles.margin.md,
+    AppRoutesStyles.margin.lg,
+    AppRoutesStyles.margin.xl,
+];
 
 function AppsPage() {
     return (
-        <Box display="flex" width="100%">
-            <Box pt="4" margin={AppRoutesStyles.margin} w="100%">
-                <BreadcrumbsChakra mb="2" breadcrumbItems={[{ name: 'Apps' }]} />
-                <Heading size="md" color="primary">
+        <Box style={{ paddingTop: '0.5rem' }} margin={MarginAsList}>
+            <Box>
+                <Typography variant="h6" color="primary">
                     Apps Page
-                </Heading>
-                <Text color="muted">
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
                     Apps process data, taking in specific datatypes as input and outputting resulting datatypes.
-                </Text>
+                </Typography>
 
-                <Apps />
+                <Box sx={{ marginTop: '1rem' }}>
+                    <AppsTable />
+                </Box>
             </Box>
         </Box>
     );

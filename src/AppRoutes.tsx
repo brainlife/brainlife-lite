@@ -37,17 +37,17 @@ function AppRoutes() {
             <Route
                 path="/apps"
                 element={
-                    <ChakraProvider theme={theme}>
+                    <ThemeProvider theme={themeMui}>
                         <AppsPage />
-                    </ChakraProvider>
+                    </ThemeProvider>
                 }
             />
             <Route
                 path="/collections"
                 element={
-                    <ChakraProvider theme={theme}>
+                    <ThemeProvider theme={themeMui}>
                         <CollectionsPage />
-                    </ChakraProvider>
+                    </ThemeProvider>
                 }
             />
             <Route
@@ -87,7 +87,7 @@ function AppRoutes() {
                 children={[
                     <Route key="overview" index path="overview" element={<ProjectOverview />} />,
                     <Route
-                        key="workflow-data"
+                        key="data"
                         path="data"
                         element={
                             <AppRouteGuard>

@@ -1,76 +1,31 @@
-import { IDatatypeDisplay } from '@/components/DatatypeChakra';
-import InputDebouncedChakra from '@/components/InputDebouncedChakra';
+import TableHeaderFilter from '@/components/Table/TableHeaderFilter';
+import TableHeaderFilterAutocomplete from '@/components/Table/TableHeaderFilterAutocomplete';
 import { IBrainlifeLiteApp } from '@/models/App.model';
 import { Box } from '@chakra-ui/react';
-import { Column } from '@tanstack/react-table';
-import { useCallback } from 'react';
-import AppsTableHeaderFilterDatatypes, { IDatatypeDisplayWithId } from './AppsTableHeaderFilterDatatypes';
-import AppsTableHeaderFilterSelectTags from './AppsTableHeaderFilterSelectTags';
-import AppsTableHeaderFilterSelectType from './AppsTableHeaderFilterSelectType';
+import { Column, Table } from '@tanstack/react-table';
+import TableHeaderFilterText from '../../../components/Table/TableHeaderFilterText';
+import AppsTableHeaderFilterDatatypes from './AppsTableHeaderFilterDatatypes';
 
-function AppsTableHeaderFilter({ column }: { column: Column<IBrainlifeLiteApp, unknown> }) {
-    const columnFilterValue = column.getFilterValue();
-    const { filterVariant } = column.columnDef.meta ?? {};
-
-    const handleDebounedChange = useCallback(
-        (val: string) => {
-            column.setFilterValue(val);
-        },
-        [column]
+function AppsTableHeaderFilter({
+    column,
+    table,
+}: {
+    table: Table<IBrainlifeLiteApp>;
+    column: Column<IBrainlifeLiteApp, unknown>;
+}) {
+    return (
+        <Box>
+            <TableHeaderFilter column={column}>
+                {column.id === 'Type' || column.id === 'Name' || column.id === 'Github' ? (
+                    <TableHeaderFilterAutocomplete column={column} />
+                ) : column.id === 'Inputs' || column.id === 'Outputs' ? (
+                    <AppsTableHeaderFilterDatatypes table={table} column={column} />
+                ) : column.id === 'Description' ? (
+                    <TableHeaderFilterText column={column} />
+                ) : null}
+            </TableHeaderFilter>
+        </Box>
     );
-
-    const handleFilterChange = useCallback(
-        (val: string[] | IDatatypeDisplay[] | string | null) => {
-            if (val === null) {
-                column.setFilterValue(undefined);
-            } else {
-                column.setFilterValue(val);
-            }
-        },
-        [column]
-    );
-
-    if (filterVariant === 'select-tags') {
-        return (
-            <Box my="2">
-                <AppsTableHeaderFilterSelectTags
-                    onChange={handleFilterChange}
-                    value={(columnFilterValue ?? []) as string[]}
-                />
-            </Box>
-        );
-    } else if (filterVariant === 'select-datatypes') {
-        return (
-            <Box my="2">
-                <AppsTableHeaderFilterDatatypes
-                    onChange={handleFilterChange}
-                    value={(columnFilterValue ?? []) as IDatatypeDisplayWithId[]}
-                />
-            </Box>
-        );
-    } else if (filterVariant === 'select-type') {
-        return (
-            <Box my="2">
-                <AppsTableHeaderFilterSelectType
-                    onChange={handleFilterChange}
-                    value={(columnFilterValue ?? '') as string}
-                />
-            </Box>
-        );
-    } else {
-        return (
-            <Box my="2" width="100%" h="32px">
-                <InputDebouncedChakra
-                    type="text"
-                    size="sm"
-                    bgColor="currBgColor"
-                    placeholder="search..."
-                    value={(columnFilterValue ?? '') as string}
-                    onDebouncedChange={handleDebounedChange}
-                />
-            </Box>
-        );
-    }
 }
 
 export default AppsTableHeaderFilter;
