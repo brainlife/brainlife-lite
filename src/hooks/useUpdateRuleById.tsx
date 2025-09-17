@@ -14,18 +14,23 @@ function useUpdateRuleById() {
         mutationKey: ['rule'],
         onSuccess: (res, { projectId }) => {
             const cachedRules = queryClient.getQueryData(ruleQueries.projects.id(projectId).queryKey);
-            if (!cachedRules) return;
+            if (cachedRules) {
+                const rulesUpdate = [...cachedRules];
+                const indexToUpdate = rulesUpdate.findIndex((rule) => rule._id === res._id);
+                if (indexToUpdate < 0) {
+                    rulesUpdate[indexToUpdate] = {
+                        ...rulesUpdate[indexToUpdate],
+                        ...res,
+                        app: rulesUpdate[indexToUpdate].app, // we dont want to update the app as we will get an id returned, not a nested object
+                    };
+                    queryClient.setQueryData(ruleQueries.projects.id(projectId).queryKey, rulesUpdate);
+                }
+            }
 
-            const rulesUpdate = [...cachedRules];
-            const indexToUpdate = rulesUpdate.findIndex((rule) => rule._id === res._id);
-            if (indexToUpdate < 0) return;
-            rulesUpdate[indexToUpdate] = {
-                ...rulesUpdate[indexToUpdate],
-                ...res,
-                app: rulesUpdate[indexToUpdate].app, // we dont want to update the app as we will get an id returned, not a nested object
-            };
-
-            queryClient.setQueryData(ruleQueries.projects.id(projectId).queryKey, rulesUpdate);
+            const cachedrule = queryClient.getQueryData(ruleQueries.detail(res._id).queryKey);
+            if (cachedrule) {
+                queryClient.setQueryData(ruleQueries.detail(res._id).queryKey, res);
+            }
         },
     });
 }

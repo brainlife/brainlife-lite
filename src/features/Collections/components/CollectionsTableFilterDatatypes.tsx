@@ -9,7 +9,7 @@ import { useMemo } from 'react';
 
 function CollectionsTableFilterDatatypes({ column }: { column: Column<ICollection, unknown> }) {
     const { data: collections, isLoading: getCollectionsIsLoading } = useGetDataladCollections();
-    const { datatypesMap, isLoading } = useGetDatatypesMap();
+    const { data: datatypesMap, isLoading } = useGetDatatypesMap();
 
     const options = useMemo(() => {
         if (getCollectionsIsLoading || isLoading || !collections) return [];
@@ -18,7 +18,7 @@ function CollectionsTableFilterDatatypes({ column }: { column: Column<ICollectio
 
         for (const collection of collections) {
             Object.keys(collection.stats?.datatypes || {}).forEach((datatypeId) => {
-                const datatype = datatypesMap.get(datatypeId);
+                const datatype = datatypesMap?.get(datatypeId);
                 if (!datatype || !datatype._id) return;
                 distinctDatatypes.set(datatype._id, {
                     ...datatype,
@@ -31,7 +31,7 @@ function CollectionsTableFilterDatatypes({ column }: { column: Column<ICollectio
         });
     }, [collections, datatypesMap, getCollectionsIsLoading, isLoading]);
 
-    const selectedValue = datatypesMap.get(column.getFilterValue() as string);
+    const selectedValue = datatypesMap?.get(column.getFilterValue() as string);
 
     return (
         <Box sx={{ padding: '6px' }}>

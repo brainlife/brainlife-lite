@@ -16,8 +16,6 @@ function TaskStatus({ task }: { task: ITask }) {
     const { data: app } = useQuery(appQueries.detail(task.config?._app));
     const remaining = calculateRemain(task, app || undefined);
 
-    console.log({ task });
-
     return (
         <Alert
             severity={muiPaletteColor as AlertProps['severity']}

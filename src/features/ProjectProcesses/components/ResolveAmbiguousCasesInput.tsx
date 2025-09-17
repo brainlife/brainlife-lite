@@ -2,7 +2,6 @@ import Datatype from '@/components/Datatype';
 import { legacyBrainlifeStringToColor } from '@/components/DatatypeChakra';
 import DatatypeChip from '@/components/DatatypeChips';
 import FilteredSubjectSessionByInputDisplayTable from '@/components/FilteredSubjectSessionByInputDisplayTable';
-import { IRuleInputControl } from '@/features/ProjectProcessingPipeline/components/AddRuleModal.types';
 import { IApp, IDataType } from '@/models/App.model';
 import {
     Box,
@@ -19,6 +18,7 @@ import {
 import { useParams } from 'react-router-dom';
 import ResolveAmbiguousCasesInputAnnotationFilter from './ResolveAmbiguousCasesInputAnnotationFilter';
 import ResolveAmbiguousCasesInputDataTagFilter from './ResolveAmbiguousCasesInputDataTagFilter';
+import { IRuleInputControl } from '@/features/ProjectPipeline/components/AddRuleModal.types';
 
 function ResolveAmbiguousCasesInput({
     input,

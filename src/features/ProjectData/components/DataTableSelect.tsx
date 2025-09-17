@@ -9,7 +9,6 @@ export function DataTableSelectCell({ row, table }: CellContext<IDataset, unknow
     const updateSelected = useCallback(
         (e: ChangeEvent<HTMLInputElement>) => {
             e.stopPropagation();
-            e.preventDefault();
             if (disableDatasetIds) {
                 row.subRows.forEach((subrow) => {
                     if (subrow?.original._id && !disableDatasetIds.has(subrow.original._id)) {
@@ -34,16 +33,11 @@ export function DataTableSelectCell({ row, table }: CellContext<IDataset, unknow
         return (
             <Box onClick={(e) => e.stopPropagation()}>
                 <Checkbox
-                    size="medium"
+                    size="small"
                     checked={isChecked}
                     indeterminate={isIndeterminate}
                     onChange={updateSelected}
-                    sx={{
-                        ml: 2,
-                        '&.MuiCheckbox-root': {
-                            color: 'primary.200',
-                        },
-                    }}
+                    sx={{ padding: '2px' }}
                 />
             </Box>
         );
@@ -52,9 +46,11 @@ export function DataTableSelectCell({ row, table }: CellContext<IDataset, unknow
             <Tooltip title={shouldDisable ? 'This data object is already in the pipeline' : ''} placement="right">
                 <Box onClick={(e) => e.stopPropagation()}>
                     <Checkbox
+                        size="small"
                         disabled={shouldDisable}
                         checked={row.getIsSelected()}
                         onChange={row.getToggleSelectedHandler()}
+                        sx={{ padding: '2px' }}
                     />
                 </Box>
             </Tooltip>
@@ -66,11 +62,14 @@ export function DataTableSelectHeader({ table }: HeaderContext<IDataset, unknown
     const isChecked = table.getIsAllRowsSelected();
     const isIndeterminate = table.getSelectedRowModel().rows.length > 0 && !isChecked;
     return (
-        <Checkbox
-            size="medium"
-            onChange={table.getToggleAllRowsSelectedHandler()}
-            indeterminate={isIndeterminate}
-            checked={isChecked}
-        />
+        <Box sx={{ padding: '0px 4px' }}>
+            <Checkbox
+                size="small"
+                sx={{ padding: '2px' }}
+                onChange={table.getToggleAllRowsSelectedHandler()}
+                indeterminate={isIndeterminate}
+                checked={isChecked}
+            />
+        </Box>
     );
 }

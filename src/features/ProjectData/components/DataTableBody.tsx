@@ -40,42 +40,51 @@ function DataTableBody({ table }: { table: Table<IDataset> }) {
                             });
                         }}
                     >
-                        {row.getVisibleCells().map((cell) => (
-                            <TableCell
-                                key={cell.id}
-                                onClick={(e) => {
-                                    if (cell.column.id === 'select' || cell.column.id === 'Actions') {
-                                        e.stopPropagation();
-                                        e.preventDefault();
-                                    }
-                                }}
-                            >
-                                <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                                    {cell.getIsGrouped() ? (
-                                        <>
-                                            <IconButton
-                                                onClick={row.getToggleExpandedHandler()}
-                                                aria-label={row.getIsExpanded() ? 'collapse' : 'expand'}
-                                                size="small"
-                                                sx={{ mr: 2, color: 'secondary.main' }}
-                                            >
-                                                {row.getIsExpanded() ? (
-                                                    <ChevronUpIcon size={16} />
-                                                ) : (
-                                                    <ChevronDownIcon size={16} />
-                                                )}
-                                            </IconButton>
-                                            <Typography variant="body2" sx={{ mr: 2, color: 'secondary.main' }}>
-                                                ({row.subRows.length})
-                                            </Typography>
-                                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                                        </>
-                                    ) : (
-                                        flexRender(cell.column.columnDef.cell, cell.getContext())
-                                    )}
-                                </Box>
-                            </TableCell>
-                        ))}
+                        {row.getVisibleCells().map((cell) => {
+                            const rowIsExpanded = row.getIsExpanded();
+                            const cellIsGrouped = cell.getIsGrouped();
+
+                            return (
+                                <TableCell
+                                    key={cell.id}
+                                    sx={{ padding: '2px 8px !important' }}
+                                    onClick={(e) => {
+                                        if (cell.column.id === 'select' || cell.column.id === 'Actions') {
+                                            e.stopPropagation();
+                                            e.preventDefault();
+                                        }
+                                    }}
+                                >
+                                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                                        {cellIsGrouped ? (
+                                            <>
+                                                <IconButton
+                                                    onClick={row.getToggleExpandedHandler()}
+                                                    aria-label={rowIsExpanded ? 'collapse' : 'expand'}
+                                                    size="small"
+                                                    sx={{ mx: '0.2rem', padding: '2px' }}
+                                                >
+                                                    {rowIsExpanded ? (
+                                                        <ChevronUpIcon size={16} />
+                                                    ) : (
+                                                        <ChevronDownIcon size={16} />
+                                                    )}
+                                                </IconButton>
+                                                {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                                                <Typography
+                                                    variant="body2"
+                                                    style={{ marginLeft: '0.5rem', fontSize: '12px' }}
+                                                >
+                                                    ({row.subRows.length})
+                                                </Typography>
+                                            </>
+                                        ) : (
+                                            flexRender(cell.column.columnDef.cell, cell.getContext())
+                                        )}
+                                    </Box>
+                                </TableCell>
+                            );
+                        })}
                     </TableRow>
                 ))}
             </TableBody>

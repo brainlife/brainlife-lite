@@ -8,6 +8,7 @@ import {
     Pagination,
     Paper,
     Select,
+    Skeleton,
     Table,
     TableContainer,
     Typography,
@@ -17,13 +18,13 @@ import { useEffect } from 'react';
 import useDataTableState from '../hooks/useDataTableState';
 import DataTableBody from './DataTableBody';
 import DataTableHead from './DataTableHead';
+import DataTableHeaderActions from './DataTableHeaderActions';
 
 // This declare module statement affects all files
 declare module '@tanstack/table-core' {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     interface TableMeta<TData extends RowData> {
         disabledDatasetIds?: Set<string>; // just for AppsTable and DataTable
-        datatypesMap?: Map<string, IDataType>;
     }
 }
 
@@ -34,11 +35,13 @@ export interface IDataTableNavigation {
 
 function DataTable({
     onSelectItems,
+    showHeaderActions = false,
     disabledDatasetIds,
     stickyFooter = false,
     tableContainerProps = {},
 }: {
     onSelectItems?: (rows: IDataset[]) => void;
+    showHeaderActions?: boolean;
     stickyFooter?: boolean;
     disabledDatasetIds?: Set<string>;
     tableContainerProps?: React.ComponentProps<typeof TableContainer>;
@@ -55,7 +58,7 @@ function DataTable({
     const rowsPerPage = table.getState().pagination.pageSize;
     const isSelectable = table.getAllColumns().some((column) => column.id === 'select');
     const hasDisabledItems = table.getAllColumns().some((column) => column.id === 'disabled');
-    const showGrouping = table.getAllColumns().some((column) => column.getCanGroup());
+
     const onPaginate = (index: number) => {
         table.setPagination({ pageIndex: index, pageSize: rowsPerPage });
     };
@@ -89,6 +92,10 @@ function DataTable({
 
     const isShowingDisabledRows = isSelectable && table?.getColumn('select')?.getIsFiltered();
 
+    if (isLoading) {
+        return <Skeleton sx={{ transform: 'none', transformOrigin: '0 0', height: '76vh', marginTop: '4rem' }} />;
+    }
+
     return (
         <Box>
             <Box
@@ -105,7 +112,7 @@ function DataTable({
                 }}
             >
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                    {/* {actions && <Box>{actions}</Box>} */}
+                    {showHeaderActions && <DataTableHeaderActions selectedItems={selectedRows} table={table} />}
                     <Pagination
                         size="small"
                         count={totalPages}
@@ -135,10 +142,10 @@ function DataTable({
                                         </Typography>
                                     );
                                 }
-                                return <Typography sx={{ fontSize: '12px' }}>Group by value</Typography>;
+                                return <Typography sx={{ fontSize: '12px' }}>Select an option to group</Typography>;
                             }}
                             sx={{ fontSize: '12px', width: '180px' }}
-                            value={table.getState().grouping[0]}
+                            value={table.getState().grouping[0] ?? ''}
                             onChange={(e) => {
                                 const value = e.target.value;
                                 if (!value) {
@@ -164,7 +171,7 @@ function DataTable({
                     </FormControl>
                 </Box>
             </Box>
-            <TableContainer component={Paper} {...tableContainerProps}>
+            <TableContainer component={Paper} elevation={0} {...tableContainerProps}>
                 <Table size="small">
                     <DataTableHead table={table} />
                     <DataTableBody table={table} />
@@ -199,7 +206,7 @@ function DataTable({
                         </Select>
                     </Box>
                     <Box>
-                        <Typography fontSize="14px">Total Apps</Typography>
+                        <Typography fontSize="14px">Total Datasets</Typography>
                         <Typography fontSize="14px">{numTotalItems}</Typography>
                     </Box>
                 </Box>

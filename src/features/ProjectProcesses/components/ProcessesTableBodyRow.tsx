@@ -2,7 +2,7 @@ import { getPastelColorForTaskStatus } from '@/hooks/useTaskStatusColor';
 import { ETaskStatus, ITask } from '@/models/Instance.model';
 import { TableCell, TableRow } from '@mui/material';
 import { flexRender, Row, Table } from '@tanstack/react-table';
-import useProcessesSidePanelState from '../hooks/useSidePanelState';
+import useProcessesSidePanelState from '../hooks/useProcessesSidePanelState';
 
 interface ProcessesTableRowProps {
     row: Row<ITask>;

@@ -14,8 +14,8 @@ export function DataTableAnnotationsCell({ getValue }: CellContext<IDataset, unk
                     variant="outlined"
                     datatypeTagStyles={{
                         fontSize: 9,
-                        height: 14,
-                        padding: 2,
+                        height: 13,
+                        padding: 1,
                         margin: 2,
                     }}
                 />

@@ -10,11 +10,11 @@ import { useParams } from 'react-router-dom';
 function CollectionPageInfo() {
     const { collectionId } = useParams<{ collectionId: string }>();
     const { data: currentVersion } = useGetDataladCollectionById(collectionId);
-    const { datatypesMap, isLoading } = useGetDatatypesMap();
+    const { data: datatypesMap, isLoading } = useGetDatatypesMap();
 
     const datatypes = Object.entries(currentVersion?.stats?.datatypes || {}).map(([key, value]) => {
         return {
-            datatype: datatypesMap.get(key),
+            datatype: datatypesMap?.get(key),
             count: value,
         };
     });

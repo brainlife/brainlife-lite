@@ -1,29 +1,17 @@
 import { projectQueries } from '@/hooks/projectQueries';
 import useCreatePlayground from '@/hooks/useCreatePlayground';
-import {
-    Box,
-    Button,
-    Card,
-    CardContent,
-    Table,
-    TableBody,
-    TableCell,
-    TableContainer,
-    TableHead,
-    TableRow,
-    Typography,
-} from '@mui/material';
+import { Box, Button, Card, CardContent, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { PlusIcon } from 'lucide-react';
 import { useSnackbar } from 'notistack';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
+import ProjectPlaygroundsTable from './components/ProjectPlaygroundsTable';
 
 function ProjectPlaygrounds() {
     const { projectId } = useParams<{ projectId: string }>();
     const { data } = useQuery(projectQueries.detail(projectId));
     const { enqueueSnackbar } = useSnackbar();
     const { mutate, isPending } = useCreatePlayground(projectId);
-    const navigate = useNavigate();
 
     const handleCreatePlayground = () => {
         mutate(undefined, {
@@ -70,38 +58,9 @@ function ProjectPlaygrounds() {
                     </Box>
                 </Box>
                 <Box mt={2}>
-                    <TableContainer>
-                        <Table>
-                            <TableHead>
-                                <TableRow>
-                                    <TableCell>Name</TableCell>
-                                    <TableCell>Created</TableCell>
-                                </TableRow>
-                            </TableHead>
-                            <TableBody>
-                                {playgrounds.map((playground) => {
-                                    const createdDate = new Date(playground.create_date || '');
-                                    return (
-                                        <TableRow
-                                            key={playground._id}
-                                            style={{ marginBottom: '8px' }}
-                                            sx={{ ':hover': { bgcolor: 'lightgray', cursor: 'pointer' } }}
-                                            onClick={() => {
-                                                navigate(
-                                                    `/projects/${projectId}/processing/playgrounds/${playground._id}`
-                                                );
-                                            }}
-                                        >
-                                            <TableCell>{playground.name || ''}</TableCell>
-                                            <TableCell>{createdDate.toLocaleDateString()}</TableCell>
-                                        </TableRow>
-                                    );
-                                })}
-                            </TableBody>
-                        </Table>
-                    </TableContainer>
+                    <ProjectPlaygroundsTable playgrounds={playgrounds} />
                     {playgrounds.length === 0 && (
-                        <Typography color="warning" variant="body2">
+                        <Typography color="warning" variant="body2" sx={{ margin: '1rem 0' }}>
                             You have no playgrounds.
                         </Typography>
                     )}

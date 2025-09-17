@@ -4,7 +4,7 @@ import { flexRender, Table } from '@tanstack/react-table';
 
 function CollectionsTableHead({ table }: { table: Table<ICollection> }) {
     return (
-        <TableHead sx={{ position: 'sticky', top: 0, zIndex: 1000 }}>
+        <TableHead>
             {table.getHeaderGroups().map((headerGroup) => (
                 <TableRow key={headerGroup.id}>
                     {headerGroup.headers.map((header) => (

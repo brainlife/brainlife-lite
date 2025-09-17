@@ -20,7 +20,7 @@ import { useSnackbar } from 'notistack';
 import useCreatePlayground from '@/hooks/useCreatePlayground';
 import { projectQueries } from '@/hooks/projectQueries';
 import { useQuery } from '@tanstack/react-query';
-import useProcessesSidePanelState from '../hooks/useSidePanelState';
+import useProcessesSidePanelState from '../hooks/useProcessesSidePanelState';
 
 function ProcessesTableFooter() {
     const { projectId } = useParams<{ projectId: string }>();

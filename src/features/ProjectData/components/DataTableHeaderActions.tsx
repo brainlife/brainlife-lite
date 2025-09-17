@@ -1,24 +1,16 @@
-import ConfirmationModalChakra from '@/components/ConfirmationModalChakra';
+import ConfirmationDialog from '@/components/ConfirmationDialog';
 import useDeleteDatasets from '@/hooks/useDeleteDatasets';
 import { IDataset } from '@/models/Dataset.model';
-import { Box, Button, ButtonGroup, Icon, Tooltip, useToast } from '@chakra-ui/react';
+import { Box, Button, Tooltip } from '@mui/material';
 import { Row, Table } from '@tanstack/react-table';
 import { Download, Trash } from 'lucide-react';
+import { enqueueSnackbar } from 'notistack';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import DataTableFooterActionCopy from './DataTableFooterActionCopy';
 
-function DataTableHeaderActions({
-    selectedItems,
-    table,
-    showActions = false,
-}: {
-    selectedItems: Row<IDataset>[];
-    table: Table<IDataset>;
-    showActions?: boolean;
-}) {
+function DataTableHeaderActions({ selectedItems, table }: { selectedItems: Row<IDataset>[]; table: Table<IDataset> }) {
     const { mutate, isPending } = useDeleteDatasets();
-    const toast = useToast();
     const { projectId } = useParams<{ projectId: string }>();
     const [confirmationModalIsOpen, setConfirmationModalIsOpen] = useState(false);
 
@@ -37,21 +29,15 @@ function DataTableHeaderActions({
                 },
                 {
                     onSuccess: () => {
-                        toast({
-                            title: 'Dataset(s) deleted',
-                            status: 'success',
-                            isClosable: true,
-                            position: 'top-right',
+                        enqueueSnackbar('Dataset(s) deleted', {
+                            variant: 'success',
                         });
                         table.resetRowSelection();
                     },
                     onError: (err) => {
                         console.error(err);
-                        toast({
-                            title: 'There was an error',
-                            status: 'error',
-                            isClosable: true,
-                            position: 'top-right',
+                        enqueueSnackbar('There was an error', {
+                            variant: 'error',
                         });
                     },
                     onSettled: () => {
@@ -63,40 +49,42 @@ function DataTableHeaderActions({
     };
 
     return (
-        <Box ml="auto" display="flex" alignItems="center" mr={1}>
-            {showActions && hasSelectedItems && (
+        <Box sx={{ ml: 'auto', display: 'flex', alignItems: 'center', mr: 1 }}>
+            {hasSelectedItems && (
                 <>
-                    <ConfirmationModalChakra
+                    <ConfirmationDialog
                         isLoading={isPending}
                         isOpen={confirmationModalIsOpen}
                         onClose={onCloseConfirmationModal}
                         title="Are you sure you want to delete the selected datasets?"
-                        modalContent={<></>}
+                        modalContent=""
                     />
-                    <ButtonGroup spacing={1}>
-                        <Tooltip label="Delete selected datasets">
+                    <Box sx={{ display: 'flex', gap: 1 }}>
+                        <Tooltip title="Delete selected datasets">
                             <Button
                                 onClick={() => setConfirmationModalIsOpen(true)}
-                                size={{ base: 'xs', xl: 'sm' }}
-                                variant="solid"
-                                colorScheme="red"
+                                color="error"
+                                size="small"
+                                variant="contained"
+                                disableElevation
+                                startIcon={<Trash size={16} />}
                             >
-                                <Icon style={{ marginRight: '4px' }}>
-                                    <Trash />
-                                </Icon>
                                 Delete ({selectedItems.length})
                             </Button>
                         </Tooltip>
-                        <Tooltip label="Download selected datasets (not yet implemented)">
-                            <Button size={{ base: 'xs', xl: 'sm' }} variant="solid" colorScheme="blue">
-                                <Icon style={{ marginRight: '4px' }}>
-                                    <Download />
-                                </Icon>
+                        <Tooltip title="Download selected datasets (not yet implemented)">
+                            <Button
+                                color="info"
+                                size="small"
+                                variant="contained"
+                                disableElevation
+                                startIcon={<Download size={16} />}
+                            >
                                 Download ({selectedItems.length})
                             </Button>
                         </Tooltip>
                         <DataTableFooterActionCopy selectedItems={selectedItems} />
-                    </ButtonGroup>
+                    </Box>
                 </>
             )}
         </Box>

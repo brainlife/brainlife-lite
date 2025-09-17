@@ -1,31 +1,41 @@
 import Datatype from '@/components/Datatype';
+import useGetDatatypesMap from '@/hooks/useGetDatatypesMap';
 import { IDataset } from '@/models/Dataset.model';
-import { Box } from '@mui/material';
 import { CellContext } from '@tanstack/react-table';
 
 function DataTableDatypeCell({ column, row, getValue }: CellContext<IDataset, unknown>) {
     const value = getValue<string>();
+    const { data, isLoading } = useGetDatatypesMap();
+    const datatype = data?.get(value);
 
-    if (!value) return null;
+    if (!value || isLoading || !data || !datatype) return null;
 
-    const datatype = row.original;
-    const hasGroupAnalysis = datatype.datatype?.groupAnalysis ?? false;
-    const datatypeTags = datatype?.datatype_tags ?? [];
+    const hasGroupAnalysis = datatype?.groupAnalysis ?? false;
+    const datatypeTags = (datatype?.datatype_tags ?? []).map((datatypeTag) => {
+        return typeof datatypeTag === 'string' ? datatypeTag : datatypeTag.datatype_tag;
+    });
 
-    if (row.getIsExpanded() && column.getIsGrouped() && row.depth === 1) {
-        return '';
+    if (column.getIsGrouped() && row.depth === 0) {
+        return (
+            <Datatype
+                name={datatype.name || ''}
+                supportsGroupAnalysis={hasGroupAnalysis}
+                datatypeTags={[]}
+                useShortName
+                annotations={[]}
+                displayMode="single-line-all"
+            />
+        );
     } else {
         return (
-            <Box>
-                <Datatype
-                    name={value}
-                    supportsGroupAnalysis={hasGroupAnalysis}
-                    datatypeTags={datatypeTags}
-                    useShortName
-                    annotations={[]}
-                    displayMode="single-line-all"
-                />
-            </Box>
+            <Datatype
+                name={datatype.name || ''}
+                supportsGroupAnalysis={hasGroupAnalysis}
+                datatypeTags={datatypeTags}
+                useShortName
+                annotations={[]}
+                displayMode="single-line-all"
+            />
         );
     }
 }

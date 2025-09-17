@@ -21,7 +21,7 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Node } from 'reactflow';
-import useTasksWebsocket from '../../features/ProjectProcessingPlayground/hooks/useTasksWebsocket';
+import useTasksWebsocket from '../../features/ProjectPlayground/hooks/useTasksWebsocket';
 import DisplayAppConfigsChakra from '../DisplayAppConfigsChakra';
 import DisplayAppInputsOutputs from '../DisplayAppInputsOutputs';
 import './FlowchartSideMenuApp.styles.css';

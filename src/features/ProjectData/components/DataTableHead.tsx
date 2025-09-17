@@ -12,6 +12,7 @@ function DataTableHead({ table }: { table: Table<IDataset> }) {
                             key={header.id}
                             sx={{
                                 width: `${header.column.getSize()}%`,
+                                padding: '4px',
                             }}
                         >
                             <Box sx={{ display: 'flex', flexDirection: 'column' }}>

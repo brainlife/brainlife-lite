@@ -6,14 +6,14 @@ import { Box, Typography } from '@mui/material';
 import { CellContext } from '@tanstack/react-table';
 
 export function CollectionsTableDatatypes({ getValue }: CellContext<ICollection, { [datatypeId: string]: number }>) {
-    const { datatypesMap } = useGetDatatypesMap();
+    const { data: datatypesMap } = useGetDatatypesMap();
     const datatypeIdsList = getValue();
     return (
         <Box>
             {Object.entries(datatypeIdsList).map(([datatypeId]) => {
                 let datatype: IDataType | string = datatypeId;
-                if (datatypesMap && datatypesMap.has(datatypeId)) {
-                    datatype = datatypesMap!.get(datatypeId) as IDataType;
+                if (datatypesMap && datatypesMap?.has(datatypeId)) {
+                    datatype = datatypesMap?.get(datatypeId) as IDataType;
                 }
 
                 if (typeof datatype === 'string') return <Typography variant="body2">{datatype}</Typography>;

@@ -9,6 +9,7 @@ function DatatypeChip({
     datatypeTagStyles,
     onDelete,
     deleteIconSize,
+    ignored = false,
 }: {
     textContent: string;
     displayMode: 'single-line-all' | 'single-line-ellipses' | 'multi-line';
@@ -21,6 +22,7 @@ function DatatypeChip({
         margin: number;
     };
     deleteIconSize?: number;
+    ignored?: boolean;
     onDelete?: (dataTerm: string) => void;
 }) {
     return (
@@ -31,12 +33,13 @@ function DatatypeChip({
                 sx={{
                     wordBreak: 'break-word',
                     display: displayMode === 'single-line-ellipses' ? 'inline-flex' : 'inline-table',
-                    backgroundColor: variant === 'filled' ? 'info.main' : undefined,
-                    color: variant === 'filled' ? 'white' : 'info.main',
+                    backgroundColor:
+                        ignored && variant === 'filled' ? 'gray' : variant === 'filled' ? 'info.main' : undefined,
+                    color: ignored && variant !== 'filled' ? 'gray' : variant === 'filled' ? 'white' : 'info.main',
                     borderRadius: '4px',
                     boxSizing: 'border-box',
                     border: variant === 'filled' ? undefined : '1px solid',
-                    borderColor: variant === 'filled' ? undefined : 'info.main',
+                    borderColor: ignored ? 'gray' : variant === 'filled' ? undefined : 'info.main',
                     height: `${datatypeTagStyles.height}px`,
                     padding: `${datatypeTagStyles.padding}px ${datatypeTagStyles.padding + 3}px`,
                     fontSize: `${datatypeTagStyles.fontSize}px`,

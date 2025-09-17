@@ -1,7 +1,7 @@
 import axiosInstance from '@/axios.config';
 import { IFlowchartTask } from '@/components/Flowchart/Flowchart.types';
 import { createAppRuleIdentifier } from '@/components/Flowchart/FlowchartPlayground.utils';
-import { IInstanceAndTasks } from '@/features/ProjectProcessingPipeline/hooks/useGetInstancesAndTasksFromGroupId';
+import { IInstanceAndTasks } from '@/features/ProjectPipeline/hooks/useGetInstancesAndTasksFromGroupId';
 import { EBrainlifeServiceName, ETaskStatus, IInstance, ITask } from '@/models/Instance.model';
 import { queryOptions } from '@tanstack/react-query';
 

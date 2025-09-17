@@ -1,6 +1,6 @@
 import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
 import { Box, Tooltip, Typography, TypographyOwnProps } from '@mui/material';
-import { BookCheck, ShieldCheck } from 'lucide-react';
+import { BookCheck, HelpCircle, ShieldCheck, XIcon } from 'lucide-react';
 import { useMemo } from 'react';
 import { legacyBrainlifeStringToColor } from './DatatypeChakra';
 import DatatypeChip from './DatatypeChips';
@@ -16,6 +16,9 @@ export interface IDisplayDatatype {
     size?: 'sm' | 'md' | 'lg';
     supportsValidation?: boolean;
     supportsGroupAnalysis?: boolean;
+    ignored?: boolean;
+    optional?: boolean;
+    datatypesPass?: string;
 }
 
 function Datatype({
@@ -29,6 +32,9 @@ function Datatype({
     size = 'sm',
     supportsValidation = false,
     supportsGroupAnalysis = false,
+    ignored = false,
+    optional = false,
+    datatypesPass = '',
 }: IDisplayDatatype) {
     const { datatypeStyles, datatypeTagStyles, annotationTagStyles } = useMemo(() => {
         switch (size) {
@@ -41,15 +47,15 @@ function Datatype({
                         margin: 2,
                     },
                     datatypeTagStyles: {
-                        fontSize: 11,
-                        height: 20,
-                        padding: 3,
+                        fontSize: 12,
+                        height: 17,
+                        padding: 1,
                         margin: 2,
                     },
                     annotationTagStyles: {
-                        fontSize: 11,
-                        height: 20,
-                        padding: 2,
+                        fontSize: 12,
+                        height: 17,
+                        padding: 1,
                         margin: 2,
                     },
                 };
@@ -85,14 +91,14 @@ function Datatype({
                     },
                     datatypeTagStyles: {
                         fontSize: 9,
-                        height: 14,
-                        padding: 2,
+                        height: 13,
+                        padding: 1,
                         margin: 2,
                     },
                     annotationTagStyles: {
                         fontSize: 9,
-                        height: 14,
-                        padding: 2,
+                        height: 13,
+                        padding: 1,
                         margin: 2,
                     },
                 };
@@ -100,9 +106,10 @@ function Datatype({
     }, [size]);
 
     const computedColor = useMemo(() => {
-        if (!name) return '#000000';
+        if (!name || ignored) return '#a9a9a9';
+
         return legacyBrainlifeStringToColor(name);
-    }, [name]);
+    }, [ignored, name]);
 
     const shortName = useMemo(() => {
         return formatDatatypeToShortName(name);
@@ -126,6 +133,16 @@ function Datatype({
                 {supportsGroupAnalysis && (
                     <Tooltip title="This datatype supports analysis via jupyter notebooks" placement="top">
                         <BookCheck size={datatypeStyles.fontSize} />
+                    </Tooltip>
+                )}
+                {ignored && (
+                    <Tooltip title="This datatype is not being used" placement="top">
+                        <XIcon size={datatypeStyles.fontSize} />
+                    </Tooltip>
+                )}
+                {optional && (
+                    <Tooltip title="This datatype is optional" placement="top">
+                        <HelpCircle size={datatypeStyles.fontSize} />
                     </Tooltip>
                 )}
             </Typography>
@@ -155,15 +172,27 @@ function Datatype({
                     key={datatypeTag}
                     textContent={datatypeTag}
                     displayMode={displayMode}
+                    ignored={ignored}
                     datatypeTagTypographyProps={datatypeTagTypographyProps}
                     variant="filled"
                     datatypeTagStyles={datatypeTagStyles}
                 />
             ))}
+            {datatypesPass && (
+                <DatatypeChip
+                    textContent={`+ all ${datatypesPass} tags`}
+                    displayMode={displayMode}
+                    ignored={ignored}
+                    datatypeTagTypographyProps={{ ...datatypeTagTypographyProps, fontWeight: 'bold' }}
+                    variant="filled"
+                    datatypeTagStyles={datatypeTagStyles}
+                />
+            )}
             {annotations.map((annotation) => (
                 <DatatypeChip
                     key={annotation}
                     textContent={annotation}
+                    ignored={ignored}
                     displayMode={displayMode}
                     datatypeTagTypographyProps={datatypeTagTypographyProps}
                     variant="outlined"

@@ -1,5 +1,5 @@
 import { getLogStatusGroupsForRuleLog } from '@/components/Flowchart/utils/utils';
-import { EDefaultBrainlifeServices } from '@/features/ProjectProcessingPlayground/ProjectProcessingPlayground.types';
+import { EDefaultBrainlifeServices } from '@/features/ProjectPlayground/components/ProjectProcessingPlayground.types';
 import { instanceTasksCompositeQueries } from '@/hooks/instanceTasksCompositeQueries';
 import useGetResourcesByIds from '@/hooks/useGetResourcesByIds';
 import { IApp } from '@/models/App.model';
@@ -247,8 +247,6 @@ function useProcessesTableState(projectId: string | undefined, group_id: number 
     // useEffect(() => {
     //     localStorage.setItem(`${LOCAL_STORAGE_KEY_PREFIX_PROCESSES}${projectId}`, JSON.stringify({ columnFilters }));
     // }, [columnFilters, projectId]);
-
-    console.log({ columnFilters });
 
     return {
         table,

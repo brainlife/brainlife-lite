@@ -3,7 +3,6 @@ import { getPastelColorForTaskStatus } from '@/hooks/useTaskStatusColor';
 import { ETaskStatus } from '@/models/Instance.model';
 import {
     Box,
-    Card,
     CircularProgress,
     Table,
     TableBody,
@@ -103,7 +102,7 @@ function FilteredSubjectSessionGlobalDisplayTable({
                     No subjects
                 </Typography>
             ) : (
-                <Card>
+                <Box>
                     <TableContainer sx={{ height: '100%', overflow: 'auto', maxHeight: '600px' }}>
                         <Table size="small">
                             <TableHead>
@@ -144,7 +143,7 @@ function FilteredSubjectSessionGlobalDisplayTable({
                             </TableBody>
                         </Table>
                     </TableContainer>
-                </Card>
+                </Box>
             )}
         </Box>
     );

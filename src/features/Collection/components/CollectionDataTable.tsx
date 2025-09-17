@@ -1,250 +1,165 @@
-import { ICollectionDataset } from '@/models/Dataset.model';
-import { useEffect, useMemo, useState } from 'react';
-import TableFilterHeader from '@/components/TableFilterHeader';
-import TablePagination from '@/components/TablePagination';
-import { IDatatypeDisplayWithId } from '@/features/Apps/components/AppsTableHeaderFilterDatatypes';
-import { IDataType } from '@/models/App.model';
 import {
     Box,
-    BoxProps,
-    Heading,
-    IconButton,
-    Stat,
-    StatLabel,
-    StatNumber,
+    FormControl,
+    MenuItem,
+    Pagination,
+    Paper,
+    Select,
+    Skeleton,
     Table,
     TableContainer,
-    Tbody,
-    Td,
-    Text,
-    Th,
-    Thead,
-    Tr,
-} from '@chakra-ui/react';
-import {
-    ColumnFiltersState,
-    createColumnHelper,
-    flexRender,
-    getCoreRowModel,
-    getExpandedRowModel,
-    getFilteredRowModel,
-    getGroupedRowModel,
-    getPaginationRowModel,
-    getSortedRowModel,
-    GroupingState,
-    PaginationState,
-    SortingState,
-    useReactTable,
-} from '@tanstack/react-table';
-import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react';
-import { DataTableSubjectCell, DataTableSubjectHeader } from '@/features/ProjectData/components/DataTableSubject';
-import { DataTableAnnotationsCell } from '@/features/ProjectData/components/DataTableAnnotationsCell';
-import DataTableDatypeCell from '@/features/ProjectData/components/DataTableDatatypeCell';
-
-const columnHelper = createColumnHelper<ICollectionDataset>();
+    Typography,
+} from '@mui/material';
+import { useEffect } from 'react';
+import useCollectionDataTableState from '../hooks/useCollectionDataTableState';
+import CollectionDataTableBody from './CollectionDataTableBody';
+import CollectionDataTableHead from './CollectionDataTableHead';
 
 function CollectionDataTable({
-    datasets,
-    numTotalItems,
-    stickyFooter = true,
-    disabledDatasetIds,
     tableContainerProps = {},
 }: {
-    datasets: ICollectionDataset[];
-    numTotalItems: number;
-    stickyFooter?: boolean;
-    disabledDatasetIds?: Set<string>;
-    tableContainerProps?: BoxProps;
+    tableContainerProps?: React.ComponentProps<typeof TableContainer>;
 }) {
-    const [pagination, setPagination] = useState<PaginationState>({
-        pageIndex: 0,
-        pageSize: 20,
-    });
-    const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
-    const [grouping, setGrouping] = useState<GroupingState>([]);
-    const [sorting, setSorting] = useState<SortingState>([]);
+    const { table, isLoading } = useCollectionDataTableState();
 
-    const columns = useMemo(() => {
-        const columns = [];
+    const totalPages = table.getPageCount();
+    const pageIndex = table.getState().pagination.pageIndex;
+    const onPaginate = (pageIndex: number) => {
+        table.setPageIndex(pageIndex);
+    };
 
-        columns.push(
-            columnHelper.accessor(
-                ({ dataset }) => {
-                    const meta = dataset?.meta;
-                    const sessionString = meta?.session ? ` / ${meta?.session}` : '';
-                    return `${meta?.subject || ''}${sessionString}`;
-                },
-                {
-                    id: 'subjectSession',
-                    size: 15,
-                    minSize: 15,
-                    maxSize: 15,
-                    cell: DataTableSubjectCell,
-                    header: DataTableSubjectHeader,
-                    enableSorting: true,
-                    sortingFn: 'text',
-                    meta: {
-                        filterVariant: 'text',
-                    },
-                }
-            ),
-            columnHelper.accessor('dataset.datatype.name', {
-                id: 'datatype',
-                size: 20,
-                minSize: 20,
-                maxSize: 20,
-                cell: DataTableDatypeCell,
-                header: () => <Heading size="sm">Datatype</Heading>,
-                meta: {
-                    filterVariant: 'collection-data-table-select-datatypes',
-                },
-                filterFn: (row, _columnId, filterValue) => {
-                    const filters = filterValue as IDatatypeDisplayWithId[];
-
-                    return filters.every((filter) => {
-                        return (row.original.dataset?.datatype as IDataType)._id === filter._id;
-                    });
-                },
-            }),
-            columnHelper.accessor('dataset.tags', {
-                id: 'tags',
-                size: 15,
-                minSize: 15,
-                maxSize: 15,
-                enableGrouping: false,
-                filterFn: 'arrIncludesSome',
-                meta: {
-                    filterVariant: 'collection-data-table-select-tags',
-                },
-                cell: DataTableAnnotationsCell,
-                header: () => <Heading size="sm">Tags</Heading>,
-            })
-        );
-
-        return columns;
-    }, []);
-
-    const data = useMemo(() => datasets, [datasets]);
-
-    const table = useReactTable({
-        data: data,
-        columns: columns,
-        onSortingChange: setSorting,
-        onGroupingChange: setGrouping,
-        onPaginationChange: setPagination,
-        getCoreRowModel: getCoreRowModel(),
-        getSortedRowModel: getSortedRowModel(),
-        getPaginationRowModel: getPaginationRowModel(),
-        getFilteredRowModel: getFilteredRowModel(),
-        getGroupedRowModel: getGroupedRowModel(),
-        getExpandedRowModel: getExpandedRowModel(),
-        onColumnFiltersChange: setColumnFilters,
-        groupedColumnMode: false,
-        meta: {
-            disabledDatasetIds: disabledDatasetIds,
-        },
-        enableSubRowSelection: true,
-        state: {
-            pagination: pagination,
-            columnFilters: columnFilters,
-            grouping: grouping,
-            sorting: sorting,
-        },
-        initialState: {
-            expanded: true,
-        },
-    });
+    const rowsPerPage = table.getState().pagination.pageSize;
+    const onRowsPerPageChange = (rowsPerPage: number) => {
+        table.setPageSize(rowsPerPage);
+    };
+    const numTotalItems = table.getRowCount();
 
     useEffect(() => {
-        table.setGrouping(['subjectSession']);
-        table.setSorting([{ id: 'subjectSession', desc: false }]);
+        table.setGrouping(['Subject / Session']);
+        table.setSorting([{ id: 'Subject / Session', desc: false }]);
     }, [table]);
 
+    if (isLoading) {
+        return <Skeleton sx={{ transform: 'none', transformOrigin: '0 0' }} height="66vh" />;
+    }
+
     return (
-        <TablePagination
-            stickyFooter={stickyFooter}
-            rowsPerPage={table.getState().pagination.pageSize}
-            pageIndex={table.getState().pagination.pageIndex}
-            totalPages={table.getPageCount()}
-            numTotalItems={numTotalItems}
-            onPaginate={(index) => {
-                table.setPageIndex(index);
-            }}
-            onRowsPerPageChange={(rowsPerPage) => {
-                table.setPageSize(rowsPerPage);
-            }}
-            SummaryFooterComponent={
-                <Box ml="auto">
-                    <Stat size="xs">
-                        <StatLabel fontSize="xs">Total Data Objects</StatLabel>
-                        <Box>
-                            <StatNumber mr="2">{numTotalItems}</StatNumber>
-                        </Box>
-                    </Stat>
+        <Box>
+            <Box
+                sx={{
+                    marginTop: '1rem',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    position: 'sticky',
+                    top: 0,
+                    zIndex: 1000,
+                    bgcolor: 'white',
+                    padding: '0.5rem 0rem',
+                }}
+            >
+                <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                    <Pagination
+                        size="small"
+                        count={totalPages}
+                        boundaryCount={1}
+                        siblingCount={1}
+                        page={pageIndex + 1}
+                        onChange={(e, value) => onPaginate(value - 1)}
+                    />
                 </Box>
-            }
-            table={table}
-        >
-            <TableContainer bgColor="gray.50" width="100%" borderRadius="md" overflowX="auto">
-                <Table size="sm" style={{ tableLayout: 'fixed', minWidth: '900px' }}>
-                    <Thead>
-                        {table.getHeaderGroups().map((headerGroup) => (
-                            <Tr key={headerGroup.id}>
-                                {headerGroup.headers.map((header) => (
-                                    <Th fontSize="md" key={header.id} py="0" width={`${header.column.getSize()}%`}>
-                                        <Box py="2" display="flex" flexDirection="column">
-                                            {flexRender(header.column.columnDef.header, header.getContext())}
-                                            <TableFilterHeader column={header.column} />
-                                        </Box>
-                                    </Th>
+                <Box display="flex" alignItems="center">
+                    <FormControl sx={{ display: 'flex', alignItems: 'center' }}>
+                        <Select
+                            size="small"
+                            displayEmpty={true}
+                            renderValue={() => {
+                                if (table.getState().grouping[0]) {
+                                    return (
+                                        <Typography sx={{ fontSize: '12px' }}>
+                                            {table.getState().grouping[0]}
+                                        </Typography>
+                                    );
+                                }
+                                return <Typography sx={{ fontSize: '12px' }}>Select an option to group</Typography>;
+                            }}
+                            sx={{ fontSize: '12px', width: '180px' }}
+                            value={table.getState().grouping[0] ?? ''}
+                            onChange={(e) => {
+                                const value = e.target.value;
+                                if (!value) {
+                                    table.resetGrouping();
+                                } else {
+                                    table.resetGrouping();
+                                    table.getColumn(value)?.toggleGrouping();
+                                }
+                            }}
+                        >
+                            <MenuItem sx={{ fontSize: '12px' }} value="">
+                                No grouping selected
+                            </MenuItem>
+                            {table
+                                .getAllColumns()
+                                .filter((x) => x.getCanGroup())
+                                .map((column) => (
+                                    <MenuItem sx={{ fontSize: '12px' }} key={column.id} value={column.id}>
+                                        {column.id}
+                                    </MenuItem>
                                 ))}
-                            </Tr>
-                        ))}
-                    </Thead>
-                    <Tbody>
-                        {table.getRowModel().rows.map((row) => (
-                            <Tr key={row.id}>
-                                {row.getVisibleCells().map((cell) => (
-                                    <Td key={cell.id} bgColor={row.getIsGrouped() ? 'gray.100' : 'gray.50'}>
-                                        <Box display="flex" alignItems="center">
-                                            {cell.getIsGrouped() ? (
-                                                <>
-                                                    {row.getIsExpanded() ? (
-                                                        <IconButton
-                                                            onClick={row.getToggleExpandedHandler()}
-                                                            aria-label="collapse"
-                                                            size="xs"
-                                                            mr="2"
-                                                            color="secondary"
-                                                            icon={<ChevronUpIcon />}
-                                                        />
-                                                    ) : (
-                                                        <IconButton
-                                                            onClick={row.getToggleExpandedHandler()}
-                                                            aria-label="expand"
-                                                            size="xs"
-                                                            color="secondary"
-                                                            mr="2"
-                                                            icon={<ChevronDownIcon />}
-                                                        />
-                                                    )}
-                                                    <Text mr="2" color="secondary">
-                                                        ({row.subRows.length})
-                                                    </Text>
-                                                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                                                </>
-                                            ) : (
-                                                flexRender(cell.column.columnDef.cell, cell.getContext())
-                                            )}
-                                        </Box>
-                                    </Td>
-                                ))}
-                            </Tr>
-                        ))}
-                    </Tbody>
+                        </Select>
+                    </FormControl>
+                </Box>
+            </Box>
+            <TableContainer
+                component={Paper}
+                elevation={0}
+                sx={{
+                    width: '100%',
+                    borderRadius: 1,
+                    overflowX: 'auto',
+                }}
+                {...tableContainerProps}
+            >
+                <Table size="small" sx={{ tableLayout: 'fixed', minWidth: '900px' }}>
+                    <CollectionDataTableHead table={table} />
+                    <CollectionDataTableBody table={table} />
                 </Table>
             </TableContainer>
-        </TablePagination>
+            <Box sx={{ height: '60px', position: 'sticky', bottom: 0, zIndex: 1000, bgcolor: 'white' }}>
+                <Box
+                    sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        width: '100%',
+                        height: '100%',
+                        padding: '0.5rem 0rem',
+                    }}
+                >
+                    <Box display="flex" alignItems="center">
+                        <Typography sx={{ marginRight: '0.5rem', whiteSpace: 'nowrap' }} variant="body2">
+                            Rows per page
+                        </Typography>
+                        <Select
+                            size="small"
+                            type="number"
+                            sx={{ width: '100px', fontSize: '12px' }}
+                            onChange={(e) => onRowsPerPageChange(e.target.value)}
+                            value={rowsPerPage}
+                        >
+                            <MenuItem value={10}>10</MenuItem>
+                            <MenuItem value={20}>20</MenuItem>
+                            <MenuItem value={50}>50</MenuItem>
+                            <MenuItem value={100}>100</MenuItem>
+                        </Select>
+                    </Box>
+                    <Box>
+                        <Typography fontSize="14px">Total Datasets</Typography>
+                        <Typography fontSize="14px">{numTotalItems}</Typography>
+                    </Box>
+                </Box>
+            </Box>
+        </Box>
     );
 }
 

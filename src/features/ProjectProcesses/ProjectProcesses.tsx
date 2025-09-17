@@ -11,7 +11,7 @@ import ProcessesTableSkeleton from './components/ProcessesTableSkeleton';
 import ProcessesTableTransformations from './components/ProcessesTableTransformations';
 import SidePanelContents from './components/SidePanelContents';
 import useProcessesTableState from './hooks/useProcessesTableState';
-import useProcessesSidePanelState from './hooks/useSidePanelState';
+import useProcessesSidePanelState from './hooks/useProcessesSidePanelState';
 
 export const LOCAL_STORAGE_KEY_PREFIX = 'project-processes-selected-row-';
 

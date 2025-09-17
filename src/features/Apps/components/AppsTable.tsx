@@ -5,6 +5,7 @@ import {
     MenuItem,
     Pagination,
     Paper,
+    PaperProps,
     Select,
     Skeleton,
     Table,
@@ -18,14 +19,13 @@ import AppsTableHead from './AppsTableHead';
 
 function AppsTable({
     onSelectItem,
-    stickyFooter = true,
     disabledIds,
     tableContainerProps = {},
 }: {
     onSelectItem?: (row: IApp | undefined) => void;
     stickyFooter?: boolean;
     disabledIds?: Set<string>;
-    tableContainerProps?: Record<string, unknown>;
+    tableContainerProps?: PaperProps;
 }) {
     const { table, isLoading, isError } = useAppsTableState({ disabledIds, onSelectItem });
 
@@ -47,17 +47,17 @@ function AppsTable({
         if (onSelectItem) table.getColumn('select')?.setFilterValue(true);
     }, [onSelectItem, table]);
 
+    const selectedRow = table.getSelectedRowModel().flatRows[0];
     useEffect(() => {
         if (!onSelectItem) return;
-        const row = table.getSelectedRowModel().flatRows[0];
-        if (!row) {
+        if (!selectedRow) {
             onSelectItem(undefined);
             return;
         }
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        const { appType, ...app } = row.original;
+        const { appType, ...app } = selectedRow.original;
         onSelectItem(app);
-    }, [onSelectItem, table]);
+    }, [onSelectItem, table, selectedRow]);
 
     const handleToggleShowDisabledColumns = () => {
         const column = table.getColumn('select');
@@ -86,7 +86,7 @@ function AppsTable({
     }
 
     return (
-        <Box sx={{ marginBottom: '4rem' }}>
+        <Box>
             <Box
                 sx={{
                     display: 'flex',
@@ -119,7 +119,7 @@ function AppsTable({
                             return <Typography sx={{ fontSize: '12px' }}>Group by value</Typography>;
                         }}
                         sx={{ fontSize: '12px', width: '180px' }}
-                        value={table.getState().grouping[0]}
+                        value={table.getState().grouping[0] ?? ''}
                         onChange={(e) => {
                             const value = e.target.value;
                             if (!value) {
@@ -144,12 +144,7 @@ function AppsTable({
                     </Select>
                 </FormControl>
             </Box>
-            <TableContainer
-                sx={{ overflow: 'auto', scrollbarColor: 'grey white' }}
-                component={Paper}
-                elevation={0}
-                {...tableContainerProps}
-            >
+            <TableContainer component={Paper} elevation={0} {...tableContainerProps}>
                 <Table size="small">
                     <AppsTableHead table={table} />
                     <AppsTableBody table={table} />
@@ -160,7 +155,6 @@ function AppsTable({
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
-                    marginTop: '1rem',
                     position: 'sticky',
                     bottom: 0,
                     backgroundColor: 'white',

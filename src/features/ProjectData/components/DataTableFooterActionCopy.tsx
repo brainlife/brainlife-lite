@@ -2,34 +2,20 @@ import UserProjectsSelector from '@/components/UserProjectsSelector';
 import useCopyDatasetsToProject from '@/hooks/useCopyDatasetsToProject';
 import { IDataset } from '@/models/Dataset.model';
 import { IProject } from '@/models/Project.model';
-import {
-    Box,
-    Button,
-    Icon,
-    Popover,
-    PopoverArrow,
-    PopoverBody,
-    PopoverCloseButton,
-    PopoverContent,
-    PopoverHeader,
-    PopoverTrigger,
-    Portal,
-    Tooltip,
-    useToast,
-} from '@chakra-ui/react';
+import { Box, Button, Popover, Tooltip, Typography } from '@mui/material';
 import { Row } from '@tanstack/react-table';
 import { Copy } from 'lucide-react';
+import { enqueueSnackbar } from 'notistack';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 
 function DataTableFooterActionCopy({ selectedItems }: { selectedItems: Row<IDataset>[] }) {
-    const handleCopy = () => {};
     const { projectId } = useParams<{ projectId: string }>();
-    const toast = useToast();
     const { mutate: copyDatasetsToProject, isPending } = useCopyDatasetsToProject();
     const [selectedProject, setSelectedProject] = useState<IProject>();
+    const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
 
-    const handleCopyData = (onClose: () => void) => {
+    const handleCopyData = () => {
         if (!selectedProject?._id) return;
         copyDatasetsToProject(
             {
@@ -38,94 +24,83 @@ function DataTableFooterActionCopy({ selectedItems }: { selectedItems: Row<IData
             },
             {
                 onSuccess: () => {
-                    toast({
-                        title: 'Dataset(s) copied',
-                        status: 'success',
-                        isClosable: true,
-                        position: 'top-right',
+                    enqueueSnackbar('Dataset(s) copied', {
+                        variant: 'success',
                     });
+                    handleClose();
                 },
                 onError: () => {
-                    toast({
-                        title: 'There was an error',
-                        status: 'error',
-                        isClosable: true,
-                        position: 'top-right',
+                    enqueueSnackbar('There was an error', {
+                        variant: 'error',
                     });
-                },
-                onSettled: () => {
-                    onClose();
                 },
             }
         );
     };
 
+    const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+        setAnchorEl(event.currentTarget);
+    };
+
+    const handleClose = () => {
+        setAnchorEl(null);
+        setSelectedProject(undefined);
+    };
+
     return (
-        <Popover
-            onClose={() => {
-                setSelectedProject(undefined);
-            }}
-        >
-            {({ onClose }) => (
-                <>
-                    <Tooltip label="Copy data to project">
-                        <Box display="inline-block">
-                            <PopoverTrigger>
-                                <Button
-                                    onClick={handleCopy}
-                                    size={{ base: 'xs', xl: 'sm' }}
-                                    colorScheme="primary"
-                                    variant="solid"
-                                >
-                                    <Icon color="primary" style={{ marginRight: '4px' }}>
-                                        <Copy style={{ color: 'white' }} />
-                                    </Icon>
-                                    Copy ({selectedItems.length})
-                                </Button>
-                            </PopoverTrigger>
-                        </Box>
-                    </Tooltip>
-                    <Portal>
-                        <PopoverContent>
-                            <PopoverArrow />
-                            <PopoverHeader fontSize="sm" fontWeight="bold">
-                                Choose a project to copy this data to
-                            </PopoverHeader>
-                            <PopoverCloseButton />
-                            <PopoverBody>
-                                <UserProjectsSelector
-                                    omitProjectFromOptions={projectId}
-                                    onSelectProject={setSelectedProject}
-                                    selectedProject={selectedProject}
-                                />
-                                <Box display="flex" justifyContent="space-between" mt="4">
-                                    <Button
-                                        onClick={() => onClose()}
-                                        variant="solid"
-                                        colorScheme="red"
-                                        size="sm"
-                                        w="48%"
-                                    >
-                                        Cancel
-                                    </Button>
-                                    <Button
-                                        variant="solid"
-                                        colorScheme="primary"
-                                        size="sm"
-                                        w="48%"
-                                        isLoading={isPending}
-                                        onClick={() => handleCopyData(onClose)}
-                                        isDisabled={!selectedProject}
-                                    >
-                                        Submit
-                                    </Button>
-                                </Box>
-                            </PopoverBody>
-                        </PopoverContent>
-                    </Portal>
-                </>
-            )}
-        </Popover>
+        <>
+            <Tooltip title="Copy data to project">
+                <Button
+                    disableElevation
+                    onClick={handleClick}
+                    size="small"
+                    color="primary"
+                    variant="contained"
+                    startIcon={<Copy size={16} />}
+                >
+                    Copy ({selectedItems.length})
+                </Button>
+            </Tooltip>
+            <Popover
+                open={Boolean(anchorEl)}
+                anchorEl={anchorEl}
+                onClose={handleClose}
+                anchorOrigin={{
+                    vertical: 'bottom',
+                    horizontal: 'left',
+                }}
+                transformOrigin={{
+                    vertical: 'top',
+                    horizontal: 'left',
+                }}
+            >
+                <Box sx={{ p: '1rem', maxWidth: 300 }}>
+                    <Typography variant="body2" sx={{ mb: '1rem' }}>
+                        Choose a project to copy this data to
+                    </Typography>
+                    <UserProjectsSelector
+                        omitProjectFromOptions={projectId}
+                        onSelectProject={setSelectedProject}
+                        selectedProject={selectedProject}
+                    />
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 2, gap: 1 }}>
+                        <Button onClick={handleClose} variant="outlined" color="error" size="small" sx={{ flex: 1 }}>
+                            Cancel
+                        </Button>
+                        <Button
+                            variant="contained"
+                            color="primary"
+                            size="small"
+                            sx={{ flex: 1 }}
+                            disabled={isPending || !selectedProject}
+                            onClick={handleCopyData}
+                        >
+                            {isPending ? 'Copying...' : 'Submit'}
+                        </Button>
+                    </Box>
+                </Box>
+            </Popover>
+        </>
     );
 }
 

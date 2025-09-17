@@ -10,59 +10,54 @@ function AppsTableBody({ table }: { table: Table<IBrainlifeLiteApp> }) {
                 <TableRow
                     key={row.id}
                     sx={{
+                        backgroundColor: row.getIsSelected() ? 'grey.300' : 'grey.50',
                         '&:hover': {
-                            backgroundColor: row.getIsSelected() ? 'primary.200' : 'grey.100',
+                            filter: 'brightness(0.9)',
                         },
                     }}
                 >
-                    {row.getVisibleCells().map((cell, index) => {
-                        if (row.getIsGrouped() && index > 0) {
-                            return null;
-                        }
-
-                        return (
-                            <TableCell
-                                key={cell.id}
-                                colSpan={cell.getIsGrouped() ? 6 : 1}
-                                sx={{
-                                    width: cell.column.getSize(),
-                                    minWidth: cell.column.getSize(),
-                                }}
-                            >
-                                <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                                    {cell.getIsGrouped() ? (
-                                        <>
-                                            {row.getIsExpanded() ? (
-                                                <IconButton
-                                                    onClick={row.getToggleExpandedHandler()}
-                                                    aria-label="collapse"
-                                                    size="small"
-                                                    sx={{ mr: 2 }}
-                                                >
-                                                    <ChevronUpIcon />
-                                                </IconButton>
-                                            ) : (
-                                                <IconButton
-                                                    onClick={row.getToggleExpandedHandler()}
-                                                    aria-label="expand"
-                                                    size="small"
-                                                    sx={{ mr: 2 }}
-                                                >
-                                                    <ChevronDownIcon />
-                                                </IconButton>
-                                            )}
-                                            <Typography variant="body2" sx={{ width: '40px' }}>
-                                                ({row.subRows.length})
-                                            </Typography>
-                                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                                        </>
-                                    ) : (
-                                        flexRender(cell.column.columnDef.cell, cell.getContext())
-                                    )}
-                                </Box>
-                            </TableCell>
-                        );
-                    })}
+                    {row.getVisibleCells().map((cell) => (
+                        <TableCell
+                            key={cell.id}
+                            sx={{
+                                bgcolor: row.getIsGrouped() ? 'grey.100' : 'inherit',
+                                width: cell.column.getSize(),
+                                minWidth: cell.column.getSize(),
+                            }}
+                        >
+                            <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                                {cell.getIsGrouped() ? (
+                                    <>
+                                        {row.getIsExpanded() ? (
+                                            <IconButton
+                                                onClick={row.getToggleExpandedHandler()}
+                                                aria-label="collapse"
+                                                size="small"
+                                                sx={{ mr: 2 }}
+                                            >
+                                                <ChevronUpIcon />
+                                            </IconButton>
+                                        ) : (
+                                            <IconButton
+                                                onClick={row.getToggleExpandedHandler()}
+                                                aria-label="expand"
+                                                size="small"
+                                                sx={{ mr: 2 }}
+                                            >
+                                                <ChevronDownIcon />
+                                            </IconButton>
+                                        )}
+                                        <Typography variant="body2" sx={{ width: '40px' }}>
+                                            ({row.subRows.length})
+                                        </Typography>
+                                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                                    </>
+                                ) : (
+                                    flexRender(cell.column.columnDef.cell, cell.getContext())
+                                )}
+                            </Box>
+                        </TableCell>
+                    ))}
                 </TableRow>
             ))}
         </TableBody>

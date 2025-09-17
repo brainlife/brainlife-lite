@@ -15,7 +15,7 @@ function CollectionsTableHeaderFilterDatatypes({
 }) {
     const columnFilterValue = column.getFilterValue();
     const allRows = table.getCoreRowModel().rows;
-    const { datatypesMap, isLoading } = useGetDatatypesMap();
+    const { data: datatypesMap, isLoading } = useGetDatatypesMap();
 
     const options = useMemo(() => {
         if (isLoading || !datatypesMap) return [];
@@ -38,7 +38,7 @@ function CollectionsTableHeaderFilterDatatypes({
         });
     }, [allRows, datatypesMap, isLoading]);
 
-    const selectedValue = datatypesMap.get(columnFilterValue as string);
+    const selectedValue = datatypesMap?.get(columnFilterValue as string);
 
     return (
         <Box sx={{ padding: '6px' }}>

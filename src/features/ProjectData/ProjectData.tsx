@@ -27,7 +27,7 @@ function ProjectData() {
 
     return (
         <Box>
-            <DataTable onSelectItems={noopSelectItems} />
+            <DataTable onSelectItems={noopSelectItems} showHeaderActions />
         </Box>
     );
 }

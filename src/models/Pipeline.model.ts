@@ -74,7 +74,7 @@ export interface IRule {
     input_selection?: { [key: string]: 'ignore' | false };
     input_session?: { [key: string]: string | null };
     input_subject?: { [key: string]: string | null };
-    input_tags?: { [key: string]: any[] };
+    input_tags?: { [key: string]: string[] };
     name?: string;
     archive?: {
         [key: string]: {

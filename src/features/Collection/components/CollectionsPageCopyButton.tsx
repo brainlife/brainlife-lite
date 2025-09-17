@@ -1,5 +1,5 @@
 import DatatypeChakra from '@/components/DatatypeChakra';
-import UserProjectsSelector from '@/components/UserProjectsSelector';
+import UserProjectsSelectorChakra from '@/components/UserProjectsSelectorChakra';
 import useGetDatatypesMap from '@/hooks/useGetDatatypesMap';
 import { IDataType } from '@/models/App.model';
 import { IProject } from '@/models/Project.model';
@@ -32,7 +32,7 @@ import useCopyCollectionToProject from '@/hooks/useCopyCollectionToProject';
 import CollectionsPageCopyButtonNew from './CollectionsPageCopyButtonNew';
 
 function CollectionsPageCopyButton() {
-    const { datatypesMap, isLoading } = useGetDatatypesMap();
+    const { data: datatypesMap, isLoading } = useGetDatatypesMap();
     const { collectionId } = useParams<{ collectionId: string }>();
     const { data: currentVersion } = useGetDataladCollectionById(collectionId);
     const [selectedDatatypes, setSelectedDatatypes] = useState<IDataType[]>([]);
@@ -45,7 +45,7 @@ function CollectionsPageCopyButton() {
 
     const datatypes = Object.entries(currentVersion?.stats?.datatypes || {}).map(([key, value]) => {
         return {
-            datatype: datatypesMap.get(key),
+            datatype: datatypesMap?.get(key),
             count: value,
         };
     });
@@ -196,7 +196,7 @@ function CollectionsPageCopyButton() {
                                                     />
                                                 ) : (
                                                     <Box>
-                                                        <UserProjectsSelector
+                                                        <UserProjectsSelectorChakra
                                                             omitProjectFromOptions={undefined}
                                                             selectedProject={selectedProject}
                                                             onSelectProject={setSelectedProject}

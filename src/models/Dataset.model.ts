@@ -46,7 +46,7 @@ export interface IDataset {
 export interface ICollectionDataset {
     _id?: string;
     dataset?: {
-        datatype?: IDataType | string;
+        datatype?: string;
         datatype_tags?: string[];
         desc?: string;
         meta?: { [key: string]: string | number | boolean };

@@ -15,11 +15,11 @@ export function DataTableAction({ row }: CellContext<IDataset, unknown>) {
                 disableElevation
                 dataset={row.original ?? undefined}
                 variant="contained"
-                sx={{ fontSize: '12px', padding: '4px' }}
+                sx={{ fontSize: '9px', padding: '2px 4px' }}
             >
-                <Eye size={14} style={{ marginRight: '4px' }} />
+                <Eye size={12} style={{ marginRight: '4px' }} />
                 Visualize
-                <ChevronDown size={14} style={{ marginLeft: '4px' }} />
+                <ChevronDown size={12} style={{ marginLeft: '4px' }} />
             </VisualizeDatatypeButton>
         </Box>
     );

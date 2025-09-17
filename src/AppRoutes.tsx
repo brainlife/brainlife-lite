@@ -59,7 +59,15 @@ function AppRoutes() {
                 }
                 children={[
                     <Route key="info" path="/collections/:collectionId/info" element={<CollectionPageInfo />} />,
-                    <Route key="data" path="/collections/:collectionId/data" element={<CollectionPageData />} />,
+                    <Route
+                        key="data"
+                        path="/collections/:collectionId/data"
+                        element={
+                            <ThemeProvider theme={themeMui}>
+                                <CollectionPageData />
+                            </ThemeProvider>
+                        }
+                    />,
                     <Route key="collections-index" index element={<Navigate replace to="info" />} />,
                 ]}
             />
