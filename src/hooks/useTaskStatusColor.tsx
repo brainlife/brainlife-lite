@@ -28,7 +28,9 @@ export function getColorForTaskStatus(taskStatus: ETaskStatus | undefined) {
         case ETaskStatus.FAILED:
             return 'red';
         case ETaskStatus.REQUESTED:
-            return '#3bb3db';
+            return 'var(--mui-palette-info-main)';
+        case ETaskStatus.AMBIGUOUS:
+            return 'var(--mui-palette-warning-dark)';
         default:
             return 'lightgray';
     }

@@ -1,9 +1,8 @@
-import { ITask } from '@/models/Instance.model';
 import { Box, IconButton, useTheme } from '@mui/material';
-import { Column, Table } from '@tanstack/react-table';
+import { Column } from '@tanstack/react-table';
 import { ArrowDown } from 'lucide-react';
 
-function ProcessesTableHeaderSort({ column }: { table: Table<ITask>; column: Column<ITask, unknown> }) {
+function ProcessesTableHeaderSort({ column }: { column: Column<unknown, unknown> }) {
     const theme = useTheme();
 
     const handleSort = () => {

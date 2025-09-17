@@ -1,5 +1,5 @@
 import { IBrainlifeLiteApp } from '@/models/App.model';
-import { Checkbox, Tooltip } from '@chakra-ui/react';
+import { Checkbox, Tooltip } from '@mui/material';
 import { CellContext, HeaderContext } from '@tanstack/react-table';
 import { ChangeEvent, useCallback } from 'react';
 
@@ -20,18 +20,14 @@ export function AppsTableSelectCell({ row, table }: CellContext<IBrainlifeLiteAp
     if (!row.getIsGrouped()) {
         return (
             <Tooltip
-                label={shouldDisable ? 'This app is not compatible with the data in this pipeline' : ''}
-                zIndex={999}
-                shouldWrapChildren
+                title={shouldDisable ? 'This app is not compatible with the data in this pipeline' : ''}
                 placement="right"
             >
                 <Checkbox
-                    borderColor="primary.200"
-                    size="lg"
-                    isDisabled={shouldDisable}
-                    isChecked={row.getIsSelected()}
-                    ml="3"
+                    checked={row.getIsSelected()}
+                    disabled={shouldDisable}
                     onChange={handleSelect}
+                    sx={{ ml: 1 }}
                 />
             </Tooltip>
         );
@@ -43,11 +39,9 @@ export function AppsTableSelectHeader({ table }: HeaderContext<IBrainlifeLiteApp
     const isIndeterminate = table.getSelectedRowModel().rows.length > 0 && !isChecked;
     return (
         <Checkbox
-            size="lg"
-            borderColor="primary.200"
             onChange={table.getToggleAllRowsSelectedHandler()}
-            isIndeterminate={isIndeterminate}
-            isChecked={isChecked}
+            indeterminate={isIndeterminate}
+            checked={isChecked}
         />
     );
 }

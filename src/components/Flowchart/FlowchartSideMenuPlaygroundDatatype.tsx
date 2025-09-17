@@ -32,15 +32,7 @@ function FlowchartSideMenuPlaygroundDatatype({
             overflowY="auto"
             className="flowchart-sidemenu-scrollbar"
         >
-            <Box
-                pt="4"
-                display="flex"
-                justifyContent="space-between"
-                position="sticky"
-                top="0"
-                zIndex={999}
-                bgColor="gray.600"
-            >
+            <Box pt="4" display="flex" justifyContent="space-between" position="sticky" top="0" zIndex={999}>
                 <Box width="100%" mb="4">
                     <DatatypeChakra
                         size="lg"

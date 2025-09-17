@@ -11,14 +11,14 @@ import { memo, useEffect, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import ResolveAmbiguousCases from './ResolveAmbiguousCases';
 import SidePanelTask from './SidePanelTask';
-import { TSelectionType } from '@/components/SidePanelProvider';
+import { TProcessesSelectionType } from '../hooks/useProcessesSidePanelState';
 
 function SidePanelContents({
     selectedItem,
     onCloseSidePanel,
     table,
 }: {
-    selectedItem: TSelectionType | undefined;
+    selectedItem: TProcessesSelectionType | undefined;
     onCloseSidePanel: () => void;
     table: Table<ITask>;
 }) {

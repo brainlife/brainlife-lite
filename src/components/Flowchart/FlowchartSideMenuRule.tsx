@@ -11,8 +11,8 @@ import { Node } from 'reactflow';
 import './FlowchartSideMenuApp.styles.css';
 import FlowchartSideMenuRuleActions from './FlowchartSideMenuRuleActions';
 import FlowchartSideMenuRuleConfigs from './FlowchartSideMenuRuleConfigs';
-import FlowchartSideMenuRuleDisplay from './FlowchartSideMenuRuleDisplay';
 import FlowchartSideMenuRuleEditForm from './FlowchartSideMenuRuleEditForm';
+import FlowchartSideMenuRuleDisplaySummary from './FlowchartSideMenuRuleDisplaySummary';
 
 function FlowchartSideMenuRule({ onClose, selectedNode }: { selectedNode: Node<INodeAppData>; onClose: () => void }) {
     const { data: app, isLoading, isError } = useQuery(appQueries.detail(selectedNode.data.appId));
@@ -80,7 +80,7 @@ function FlowchartSideMenuRule({ onClose, selectedNode }: { selectedNode: Node<I
                     </Box>
                     <Box overflowY="auto">
                         <FlowchartSideMenuRuleConfigs rule={rule} app={app ?? undefined} />
-                        <FlowchartSideMenuRuleDisplay rule={rule} selectedNode={selectedNode} />
+                        <FlowchartSideMenuRuleDisplaySummary ruleId={selectedNode.data.ruleId} />
                     </Box>
                 </>
             )}

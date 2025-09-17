@@ -6,19 +6,19 @@ import { useMemo, useState } from 'react';
 import BaseConfigTable, { IConfigRow } from './BaseConfigTable/BaseConfigTable';
 
 function DisplayTaskConfigs({
-    appConfig,
-    ruleOrTaskConfig,
+    originalAppConfig,
+    newRuleOrTaskConfig,
 }: {
-    appConfig: IApp['config'] | undefined;
-    ruleOrTaskConfig: ITaskConfig | undefined;
+    originalAppConfig: IApp['config'] | undefined;
+    newRuleOrTaskConfig: ITaskConfig | undefined;
 }) {
     const [advancedSettingsExpanded, setAdvancedSettingsExpanded] = useState(false);
 
     const configRows: IConfigRow[] = useMemo(() => {
-        return Object.entries(appConfig || {})
+        return Object.entries(originalAppConfig || {})
             .filter(([, value]) => value.default !== undefined && value.type !== 'input' && !value.advanced)
             .map(([key, value]) => {
-                const override = (ruleOrTaskConfig || {})[key];
+                const override = (newRuleOrTaskConfig || {})[key];
 
                 return {
                     key,
@@ -26,13 +26,13 @@ function DisplayTaskConfigs({
                     default: value.default,
                 };
             });
-    }, [appConfig, ruleOrTaskConfig]);
+    }, [originalAppConfig, newRuleOrTaskConfig]);
 
     const advancedConfigRows: IConfigRow[] = useMemo(() => {
-        return Object.entries(appConfig || {})
+        return Object.entries(originalAppConfig || {})
             .filter(([, value]) => value.default !== undefined && value.type !== 'input' && value.advanced)
             .map(([key, value]) => {
-                const override = (ruleOrTaskConfig || {})[key];
+                const override = (newRuleOrTaskConfig || {})[key];
 
                 return {
                     key,
@@ -40,7 +40,7 @@ function DisplayTaskConfigs({
                     default: value.default,
                 };
             });
-    }, [appConfig, ruleOrTaskConfig]);
+    }, [originalAppConfig, newRuleOrTaskConfig]);
 
     if (configRows.length === 0 && advancedConfigRows.length === 0) {
         return (

@@ -1,43 +1,37 @@
-import DatatypeChakra from '@/components/DatatypeChakra';
+import Datatype from '@/components/Datatype';
+import useGetDatatypesMap from '@/hooks/useGetDatatypesMap';
 import { IDataType } from '@/models/App.model';
 import { ICollection } from '@/models/Collection.model';
-import { Box, Heading, Text } from '@chakra-ui/react';
+import { Box, Typography } from '@mui/material';
 import { CellContext } from '@tanstack/react-table';
 
-export function CollectionsTableDatatypesCell({
-    getValue,
-    table,
-}: CellContext<ICollection, { [datatypeId: string]: number }>) {
-    const datatypesMap = table.options.meta?.datatypesMap;
+export function CollectionsTableDatatypes({ getValue }: CellContext<ICollection, { [datatypeId: string]: number }>) {
+    const { data: datatypesMap } = useGetDatatypesMap();
     const datatypeIdsList = getValue();
     return (
-        <Box my="1">
-            {Object.entries(datatypeIdsList).map(([datatypeId, value]) => {
+        <Box>
+            {Object.entries(datatypeIdsList).map(([datatypeId]) => {
                 let datatype: IDataType | string = datatypeId;
-                if (datatypesMap && datatypesMap.has(datatypeId)) {
-                    datatype = datatypesMap!.get(datatypeId) as IDataType;
+                if (datatypesMap && datatypesMap?.has(datatypeId)) {
+                    datatype = datatypesMap?.get(datatypeId) as IDataType;
                 }
 
-                if (typeof datatype === 'string') return <Text>{datatype}</Text>;
+                if (typeof datatype === 'string') return <Typography variant="body2">{datatype}</Typography>;
 
                 return (
-                    <Box key={datatypeId} display="flex" alignItems="center">
-                        <Text color="muted" mr="2">
-                            {value}
-                        </Text>
-                        <DatatypeChakra
+                    <Box key={datatypeId}>
+                        <Datatype
                             name={datatype.name || ''}
                             datatypeTags={[]}
-                            supportsJupyterNotebook={datatype.groupAnalysis || false}
-                            validator={!!datatype.validator || false}
+                            useShortName
+                            annotations={[]}
+                            supportsGroupAnalysis={datatype.groupAnalysis || false}
+                            supportsValidation={!!datatype.validator || false}
+                            displayMode="single-line-all"
                         />
                     </Box>
                 );
             })}
         </Box>
     );
-}
-
-export function CollectionsTableDatatypesHeader() {
-    return <Heading size="sm">Datatypes</Heading>;
 }

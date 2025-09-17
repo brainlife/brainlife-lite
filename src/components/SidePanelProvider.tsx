@@ -8,9 +8,6 @@ const MIN_SIZE = window.innerWidth / 3;
 interface SidePanelValues {
     width: number;
 }
-
-export type TSelectionType = { type: 'playground' | 'pipeline' | 'ambiguous'; id: string } | null;
-
 export const SidePanelValuesContext = createContext<SidePanelValues | undefined>({
     width: 0,
 });

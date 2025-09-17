@@ -1,4 +1,4 @@
-import { IRuleInputControl } from '@/features/ProjectProcessingPipeline/components/AddRuleModal.types';
+import { IRuleInputControl } from '@/features/ProjectPipeline/components/AddRuleModal.types';
 import { datasetQueries } from '@/hooks/datasetQueries';
 import { Autocomplete, FormControl, TextField, Typography, createFilterOptions } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
@@ -114,7 +114,7 @@ function ResolveAmbiguousCasesInputDataTagFilter({ value, onChange }: ResolveAmb
                         slotProps={{
                             input: { ...params.InputProps, sx: { fontSize: '12px' } },
                         }}
-                        placeholder="Add new data tag filter"
+                        placeholder="Add new datatype tag filter"
                     />
                 )}
             />

@@ -1,6 +1,6 @@
-import DatatypeChakra from '@/components/DatatypeChakra';
+import Datatype from '@/components/Datatype';
 import { IBrainlifeLiteApp, IDataType } from '@/models/App.model';
-import { Box, Heading } from '@chakra-ui/react';
+import { Box } from '@mui/material';
 import { CellContext } from '@tanstack/react-table';
 
 export function AppsTableOutputsCell({ getValue }: CellContext<IBrainlifeLiteApp, IBrainlifeLiteApp['outputs']>) {
@@ -17,25 +17,17 @@ export function AppsTableOutputsCell({ getValue }: CellContext<IBrainlifeLiteApp
                 const datatype = output.datatype as IDataType;
 
                 return (
-                    <DatatypeChakra
+                    <Datatype
                         key={output._id}
                         datatypeTags={output.datatype_tags || []}
                         name={datatype?.name || ''}
-                        supportsJupyterNotebook={datatype?.groupAnalysis || false}
-                        noOfLines={3}
-                        datatypesPass={output.datatype_tags_pass || ''}
-                        validator={!!datatype.validator}
+                        supportsGroupAnalysis={datatype?.groupAnalysis || false}
+                        supportsValidation={!!datatype.validator}
+                        displayMode="single-line-ellipses"
+                        annotations={[]}
                     />
                 );
             })}
-        </Box>
-    );
-}
-
-export function AppsTableOutputsHeader() {
-    return (
-        <Box>
-            <Heading size="sm">Outputs</Heading>
         </Box>
     );
 }

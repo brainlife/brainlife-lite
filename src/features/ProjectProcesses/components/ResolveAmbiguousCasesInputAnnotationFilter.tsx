@@ -1,4 +1,4 @@
-import { IRuleInputControl } from '@/features/ProjectProcessingPipeline/components/AddRuleModal.types';
+import { IRuleInputControl } from '@/features/ProjectPipeline/components/AddRuleModal.types';
 import useGetDatasetTagsInProjectByProjectId from '@/hooks/useGetAllDatasetTagsInProjectByProjectId';
 import { Autocomplete, FormControl, TextField, Typography, createFilterOptions } from '@mui/material';
 import { useState } from 'react';

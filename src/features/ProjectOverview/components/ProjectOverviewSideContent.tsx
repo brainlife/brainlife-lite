@@ -1,10 +1,14 @@
 import AvatarProfileProjectUser from '@/components/AvatarProfile/AvatarProfileProjectUser';
+import ConfirmationDialog from '@/components/ConfirmationDialog';
 import { projectQueries } from '@/hooks/projectQueries';
+import useDeleteProjectById from '@/hooks/useDeleteProjectById';
 import useProjectPrivileges from '@/hooks/useProjectPrivileges';
-import { Box, Skeleton, Tab, Tabs, Typography } from '@mui/material';
+import { Box, Button, Skeleton, Tab, Tabs, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { SyntheticEvent } from 'react';
-import { useParams } from 'react-router-dom';
+import { TrashIcon } from 'lucide-react';
+import { useSnackbar } from 'notistack';
+import { SyntheticEvent, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 
 export enum EProjectTab {
     CITATIONS = 'CITATIONS',
@@ -25,6 +29,10 @@ function ProjectOverviewSideContent({
     const { projectId } = useParams<{ projectId: string }>();
     const { data, isLoading, isError } = useQuery(projectQueries.detail(projectId));
     const { isAdmin } = useProjectPrivileges(projectId);
+    const [confirmationDialogIsOpen, setConfirmationDialogIsOpen] = useState(false);
+    const navigate = useNavigate();
+    const { enqueueSnackbar } = useSnackbar();
+    const { mutate: deleteProject, isPending } = useDeleteProjectById();
 
     const handleSelectTab = (_event: SyntheticEvent, value: number) => {
         switch (value) {
@@ -47,6 +55,31 @@ function ProjectOverviewSideContent({
             default:
                 break;
         }
+    };
+
+    const handleDeleteProject = (ok: boolean) => {
+        if (!ok) {
+            setConfirmationDialogIsOpen(false);
+            return;
+        }
+
+        if (!projectId) return;
+        deleteProject(projectId, {
+            onSuccess: () => {
+                navigate('/projects');
+                enqueueSnackbar({
+                    variant: 'success',
+                    message: 'Project deleted',
+                });
+                setConfirmationDialogIsOpen(false);
+            },
+            onError: () => {
+                enqueueSnackbar({
+                    variant: 'error',
+                    message: 'There was an error',
+                });
+            },
+        });
     };
 
     if (isLoading) {
@@ -108,10 +141,10 @@ function ProjectOverviewSideContent({
 
                 <Box mt={2}>
                     <Box mb="2">
-                        <Typography textAlign="center">Admins</Typography>
-                        <Box>
+                        <Typography>Admins</Typography>
+                        <Box sx={{ margin: '0.5rem 0' }}>
                             {(data?.admins || []).length === 0 && (
-                                <Typography variant="caption" color="warning">
+                                <Typography variant="body2" sx={{ fontSize: '12px' }} color="warning">
                                     No admins
                                 </Typography>
                             )}
@@ -121,10 +154,10 @@ function ProjectOverviewSideContent({
                         </Box>
                     </Box>
                     <Box mb="2">
-                        <Typography textAlign="center">Members</Typography>
-                        <Box>
+                        <Typography>Members</Typography>
+                        <Box sx={{ margin: '0.5rem 0' }}>
                             {(data?.members || []).length === 0 && (
-                                <Typography variant="caption" color="warning">
+                                <Typography variant="body2" sx={{ fontSize: '12px' }} color="warning">
                                     No members
                                 </Typography>
                             )}
@@ -134,10 +167,10 @@ function ProjectOverviewSideContent({
                         </Box>
                     </Box>
                     <Box>
-                        <Typography textAlign="center">Guests</Typography>
-                        <Box>
+                        <Typography>Guests</Typography>
+                        <Box sx={{ margin: '0.5rem 0' }}>
                             {(data?.guests || []).length === 0 && (
-                                <Typography sx={{ textAlign: 'center' }} variant="caption" color="warning">
+                                <Typography variant="body2" sx={{ fontSize: '12px' }} color="warning">
                                     No guests
                                 </Typography>
                             )}
@@ -146,6 +179,27 @@ function ProjectOverviewSideContent({
                             ))}
                         </Box>
                     </Box>
+                </Box>
+
+                <Box sx={{ marginTop: '1rem' }}>
+                    <ConfirmationDialog
+                        isOpen={confirmationDialogIsOpen}
+                        onClose={handleDeleteProject}
+                        title="Are you sure you want to delete this project?"
+                        modalContent="This action cannot be undone."
+                        cancelButtonText="Cancel"
+                        okButtonText="Delete"
+                        isLoading={isPending}
+                    />
+                    <Button
+                        color="error"
+                        variant="outlined"
+                        size="small"
+                        onClick={() => setConfirmationDialogIsOpen(true)}
+                    >
+                        <TrashIcon size={14} style={{ marginRight: '4px' }} />
+                        Delete project
+                    </Button>
                 </Box>
             </Box>
         </Box>

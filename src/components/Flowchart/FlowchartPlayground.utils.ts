@@ -1,4 +1,4 @@
-import { IInstanceAndTasks } from '@/features/ProjectProcessingPipeline/hooks/useGetInstancesAndTasksFromGroupId';
+import { IInstanceAndTasks } from '@/features/ProjectPipeline/hooks/useGetInstancesAndTasksFromGroupId';
 import { ITaskConfig, ITaskInput, ITaskOutput, ETaskStatus } from '@/models/Instance.model';
 import { IEdgeData, IFlowchartTask } from './Flowchart.types';
 import hash from 'object-hash';

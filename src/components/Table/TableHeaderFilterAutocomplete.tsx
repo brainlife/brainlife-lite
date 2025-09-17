@@ -1,0 +1,53 @@
+import { Autocomplete, Box, TextField } from '@mui/material';
+import { Column } from '@tanstack/react-table';
+import { useCallback } from 'react';
+
+function TableHeaderFilterAutocomplete<T>({ column }: { column: Column<T, unknown> }) {
+    const currentFilterValue = column.getFilterValue() as string | undefined;
+    const uniqueValues: string[] = Array.from(column.getFacetedUniqueValues().keys()).filter(
+        (val) => val !== undefined && val !== null && val !== ''
+    );
+
+    const handleUpdatefilter = useCallback(
+        (newVal: string | undefined | null) => {
+            column.setFilterValue(newVal ?? undefined);
+        },
+        [column]
+    );
+
+    return (
+        <Box sx={{ padding: '6px' }}>
+            <Autocomplete
+                options={uniqueValues}
+                value={currentFilterValue ?? null}
+                onChange={(_, newVal) => handleUpdatefilter(newVal)}
+                renderOption={(props, option, state, ownerState) => {
+                    const { key, ...optionProps } = props;
+                    return (
+                        <Box key={key} component="li" sx={{ fontSize: '12px' }} {...optionProps}>
+                            {ownerState.getOptionLabel(option)}
+                        </Box>
+                    );
+                }}
+                slotProps={{ paper: { sx: { fontSize: '12px' } } }}
+                renderInput={(params) => (
+                    <TextField
+                        {...params}
+                        placeholder="filter..."
+                        value={currentFilterValue}
+                        size="small"
+                        slotProps={{
+                            input: {
+                                sx: { fontSize: '12px', minWidth: '180px' },
+                                ...params.InputProps,
+                            },
+                            inputLabel: params.InputLabelProps,
+                        }}
+                    />
+                )}
+            />
+        </Box>
+    );
+}
+
+export default TableHeaderFilterAutocomplete;

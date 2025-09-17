@@ -1,5 +1,4 @@
 import { Box, Button, Dialog, Typography } from '@mui/material';
-import LoadingButton from './LoadingButton';
 
 function ConfirmationDialog({
     title,
@@ -29,14 +28,9 @@ function ConfirmationDialog({
                     <Button sx={{ width: '40%' }} color="error" onClick={() => onClose(false)}>
                         {cancelButtonText}
                     </Button>
-                    <LoadingButton
-                        sx={{ width: '40%' }}
-                        color="info"
-                        isLoading={isLoading}
-                        onClick={() => onClose(true)}
-                    >
+                    <Button sx={{ width: '40%' }} color="info" loading={isLoading} onClick={() => onClose(true)}>
                         {okButtonText}
-                    </LoadingButton>
+                    </Button>
                 </Box>
             </Box>
         </Dialog>

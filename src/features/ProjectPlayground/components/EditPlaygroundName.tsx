@@ -1,4 +1,3 @@
-import LoadingButton from '@/components/LoadingButton';
 import useUpdatePipelineGroupById from '@/hooks/useUpdatePipelineGroupById';
 import { IProjectPipeline, IProjectPipelinePlayground } from '@/models/Pipeline.model';
 import { Box, Button, FormControl, FormHelperText, OutlinedInput } from '@mui/material';
@@ -72,16 +71,16 @@ function EditPlaygroundName({
                     onChange={(e) => setNewName(e.target.value)}
                     endAdornment={
                         <>
-                            <LoadingButton
+                            <Button
                                 disableElevation
                                 disabled={(playground?.name || '') === newName}
                                 onClick={handleSave}
                                 color="info"
                                 size="small"
-                                isLoading={updateIsPending}
+                                loading={updateIsPending}
                             >
                                 Save
-                            </LoadingButton>
+                            </Button>
                             <Button
                                 onClick={() => setNewName(playground?.name || '')}
                                 disabled={(playground?.name || '') === newName}

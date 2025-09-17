@@ -11,23 +11,23 @@ import {
     Typography,
     TableHead,
     Box,
+    Button,
 } from '@mui/material';
 import { ChevronDown, PlusIcon } from 'lucide-react';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import { useSnackbar } from 'notistack';
 import useCreatePlayground from '@/hooks/useCreatePlayground';
-import LoadingButton from '@/components/LoadingButton';
 import { projectQueries } from '@/hooks/projectQueries';
 import { useQuery } from '@tanstack/react-query';
-import useSidePanelState from '../hooks/useSidePanelState';
+import useProcessesSidePanelState from '../hooks/useProcessesSidePanelState';
 
 function ProcessesTableFooter() {
     const { projectId } = useParams<{ projectId: string }>();
     const { data } = useQuery(projectQueries.detail(projectId));
     const { enqueueSnackbar } = useSnackbar();
     const { mutate, isPending } = useCreatePlayground(projectId);
-    const { selectedItem, open, close } = useSidePanelState();
+    const { selectedItem, open, close } = useProcessesSidePanelState();
 
     const playgrounds = useMemo(() => {
         return data?.pipelines?.playgroundConfig?.playgrounds || [];
@@ -78,21 +78,19 @@ function ProcessesTableFooter() {
                                 }}
                             >
                                 <Typography variant="body2">Playgrounds</Typography>
-                                <LoadingButton
-                                    isLoading={isPending}
+                                <Button
+                                    loading={isPending}
                                     onClick={handleCreatePlayground}
                                     size="small"
                                     color="primary"
-                                    loaderSize={18}
                                     variant="contained"
-                                    loadingColor="secondary"
                                     sx={{ fontSize: '10px', marginLeft: '1rem', minWidth: '126px', width: '126px' }}
                                     disableElevation
                                     component="span"
                                 >
                                     <PlusIcon size={16} />
                                     Add playground
-                                </LoadingButton>
+                                </Button>
                             </Box>
                         </AccordionSummary>
                         <AccordionDetails sx={{ padding: 0, margin: 0 }}>

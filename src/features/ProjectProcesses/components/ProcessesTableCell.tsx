@@ -60,9 +60,7 @@ function ProcessesTableCell({ getValue, column, cell }: CellContext<ITask, unkno
     }
 
     if (column.id === 'Subject / Session') {
-        const foundInstance = pipelineInstanceTasks.find(
-            (instanceTasks) => instanceTasks.instance._id === cell.row.original.instance_id
-        );
+        const tasks = cell.row.subRows.map((row) => row.original);
 
         if (isGrouped) {
             return (
@@ -71,7 +69,7 @@ function ProcessesTableCell({ getValue, column, cell }: CellContext<ITask, unkno
                         {cellValue as string}
                     </Typography>
                     <Box>
-                        <ProcessesTableGroupedTasks tasks={foundInstance?.tasks ?? []} />
+                        <ProcessesTableGroupedTasks tasks={tasks ?? []} />
                     </Box>
                 </Box>
             );

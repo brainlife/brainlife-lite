@@ -156,12 +156,10 @@ function ProjectPage() {
     return (
         <Box style={{ paddingTop: '0.5rem' }} margin={MarginAsList}>
             <Box>
-                <Box>
-                    <Breadcrumbs breadcrumbs={breadcrumbs} />
-                    <Typography color="primary.main" variant="h6" className="line-clamp-1" fontWeight="bold">
-                        {data?.name}
-                    </Typography>
-                </Box>
+                <Breadcrumbs breadcrumbs={breadcrumbs} />
+                <Typography color="primary.main" variant="h6" className="line-clamp-1" fontWeight="bold">
+                    {data?.name}
+                </Typography>
                 <Box sx={{ borderBottom: '1px solid #ccc', display: 'flex' }}>
                     <Tabs value={selectedTab} sx={{ minHeight: '20px' }} onChange={handleSelectTab}>
                         <Tab

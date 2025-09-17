@@ -1,20 +1,18 @@
 import AppRoutesStyles from '@/AppRoutes.styles';
 import BreadcrumbsChakra from '@/components/BreadcrumbsChakra';
-import useGetDataladCollectionByCollectionId from '@/hooks/useGetDataladCollectionByCollectionId';
+import useGetDataladCollectionById from '@/hooks/useGetDataladCollectionById';
 import useGetDataladCollectionVersions from '@/hooks/useGetDataladCollectionVersions';
 import { Box, Heading, Select, Skeleton, Tab, TabList, Tabs, Text } from '@chakra-ui/react';
-import { ChangeEvent, useMemo, useState } from 'react';
+import { ChangeEvent, useMemo } from 'react';
 import { Link, matchPath, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
 import CollectionsPageCopyButton from './components/CollectionsPageCopyButton';
 
 function CollectionPage() {
     const { collectionId } = useParams<{ collectionId: string }>();
-    const { data: currentVersion, isLoading: getCollectionIsLoading } =
-        useGetDataladCollectionByCollectionId(collectionId);
+    const { data: currentVersion, isLoading: getCollectionIsLoading } = useGetDataladCollectionById(collectionId);
     const { data: collectionVersions } = useGetDataladCollectionVersions(currentVersion?.path);
     const { pathname } = useLocation();
     const navigate = useNavigate();
-    const [importModalIsOpen, setImportModalIsOpen] = useState(false);
 
     const displayVersions = useMemo(() => {
         if (!collectionVersions || !currentVersion) return [];
@@ -35,13 +33,6 @@ function CollectionPage() {
         if (index === 0) return curr;
         return `${acc}, ${curr}`;
     }, '');
-
-    const handleImportModalClose = (ok: boolean | undefined) => {
-        if (!ok) {
-            setImportModalIsOpen(false);
-            return;
-        }
-    };
 
     const handleChangeVersion = (event: ChangeEvent<HTMLSelectElement>) => {
         if (pathname.includes('info')) {

@@ -1,123 +1,81 @@
-import { IAutocompleteBaseOption } from '@/components/AutocompleteChakra/AutocompleteChakra.types';
-import AutocompleteMulti from '@/components/AutocompleteChakra/AutocompleteMultiChakra';
+import Datatype from '@/components/Datatype';
 import { IDatatypeDisplay } from '@/components/DatatypeChakra';
-import { appQueries } from '@/hooks/appQueries';
-import { IDataType } from '@/models/App.model';
-import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
-import { Box } from '@chakra-ui/react';
-import { useQuery } from '@tanstack/react-query';
-import { MultiValue } from 'chakra-react-select';
+import { IBrainlifeLiteApp, IDataType } from '@/models/App.model';
+import { getId } from '@/utils/common';
+import { Autocomplete, Box, TextField } from '@mui/material';
+import { Column, Table } from '@tanstack/react-table';
 import { useMemo } from 'react';
 
 export type IDatatypeDisplayWithId = IDatatypeDisplay & { _id: string };
 
 function AppsTableHeaderFilterDatatypes({
-    value,
-    onChange,
+    table,
+    column,
 }: {
-    value: IDatatypeDisplayWithId[];
-    onChange: (datatypes: IDatatypeDisplayWithId[]) => void;
+    table: Table<IBrainlifeLiteApp>;
+    column: Column<IBrainlifeLiteApp, unknown>;
 }) {
-    const { data } = useQuery(appQueries.list());
+    const columnFilterValue = column.getFilterValue();
+    const allRows = table.getCoreRowModel().rows;
 
-    const allDatatypes = useMemo(() => {
-        if (!data) return [];
-
-        const distinctDatatypes = new Map<string, IDatatypeDisplayWithId>();
-
-        for (const app of data) {
-            for (const input of app.inputs) {
-                const inputDatatype = input.datatype as IDataType;
-                if (inputDatatype._id && !distinctDatatypes.has(inputDatatype._id)) {
-                    distinctDatatypes.set(inputDatatype._id, {
-                        _id: inputDatatype._id,
-                        supportsJupyterNotebook: inputDatatype?.groupAnalysis || false,
-                        name: formatDatatypeToShortName(inputDatatype?.name || ''),
-                        datatypeTags: inputDatatype.datatype_tags || [],
-                        validator: !!inputDatatype.validator,
-                    });
-                }
-            }
-
-            for (const output of app.outputs) {
-                const outputDatatype = output.datatype as IDataType;
-                if (outputDatatype._id && !distinctDatatypes.has(outputDatatype._id)) {
-                    distinctDatatypes.set(outputDatatype._id, {
-                        _id: outputDatatype._id,
-                        supportsJupyterNotebook: outputDatatype?.groupAnalysis || false,
-                        name: formatDatatypeToShortName(outputDatatype?.name || ''),
-                        datatypeTags: outputDatatype.datatype_tags || [],
-                    });
-                }
-            }
+    const datatypesMap = useMemo(() => {
+        const uniqueDatatypes = new Map<string, IDataType>();
+        for (const row of allRows) {
+            row.original.inputs.forEach((input) => {
+                if (input?.datatype) uniqueDatatypes.set(getId(input?.datatype) || '', input?.datatype as IDataType);
+            });
+            row.original.outputs.forEach((output) => {
+                if (output?.datatype) uniqueDatatypes.set(getId(output?.datatype) || '', output?.datatype as IDataType);
+            });
         }
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        return Array.from(distinctDatatypes).map(([_, dataset]) => {
-            return {
-                value: dataset,
-                label: dataset.name,
-            };
-        });
-    }, [data]);
+        return uniqueDatatypes;
+    }, [allRows]);
 
-    const selectedOptions = useMemo(() => {
-        if (!value) return [];
-        return value.map((x) => ({
-            value: x,
-            label: x.name,
-        }));
-    }, [value]);
+    const options = useMemo(() => {
+        return Array.from(datatypesMap.values());
+    }, [datatypesMap]);
 
-    const handleChange = (newValue: MultiValue<IAutocompleteBaseOption<IDatatypeDisplayWithId>>) => {
-        onChange(newValue.map((x) => x.value));
-    };
+    const selectedValue = datatypesMap.get(columnFilterValue as string);
 
     return (
-        <Box bgColor="currBgColor">
-            <AutocompleteMulti
-                size="sm"
-                placeholder="datatype..."
-                chakraStyles={{
-                    placeholder: (provided) => ({
-                        ...provided,
-                        fontSize: 'xs',
-                        fontWeight: 'normal',
-                        textTransform: 'none',
-                    }),
-                    control: (provided, state) => ({
-                        ...provided,
-                        h: state.isFocused ? '100%' : '32px',
-                    }),
-                    valueContainer: (provided) => ({
-                        ...provided,
-                        height: '100%',
-                        overflowY: 'auto',
-                        bgColor: 'currBgColor',
-                    }),
-                    option: (provided) => ({
-                        ...provided,
-                        fontSize: 'xs',
-                        wordBreak: 'break-all',
-                        textOverflow: 'wrap',
-                    }),
-                    multiValue: (provided) => ({
-                        ...provided,
-                        fontSize: '10px',
-                        textTransform: 'lowercase',
-                        padding: '0px 2px',
-                    }),
-                    multiValueRemove: (provided) => ({
-                        ...provided,
-                        marginLeft: '0px',
-                    }),
-                    dropdownIndicator: (provided) => ({
-                        ...provided,
-                        padding: '0 4px',
-                    }),
+        <Box sx={{ padding: '6px' }}>
+            <Autocomplete
+                size="small"
+                options={options}
+                value={selectedValue ?? null}
+                isOptionEqualToValue={(option, value) => option._id === value._id}
+                getOptionLabel={(option) => option?.name || ''}
+                onChange={(_, newVal) => column.setFilterValue(newVal?._id)}
+                renderOption={(props, option) => {
+                    const { key, ...optionProps } = props;
+                    return (
+                        <Box key={key} component="li" sx={{ fontSize: '12px' }} {...optionProps}>
+                            <Datatype
+                                name={option?.name || ''}
+                                useShortName
+                                displayMode="single-line-ellipses"
+                                datatypeTags={[]}
+                                annotations={[]}
+                            />
+                        </Box>
+                    );
                 }}
-                onChange={handleChange}
-                selectedOptions={selectedOptions}
-                options={allDatatypes}
+                slotProps={{ paper: { sx: { fontSize: '12px' } } }}
+                renderInput={(params) => (
+                    <TextField
+                        {...params}
+                        placeholder="filter by app..."
+                        value={selectedValue?.name}
+                        size="small"
+                        slotProps={{
+                            input: {
+                                sx: { fontSize: '12px', minWidth: '180px' },
+                                ...params.InputProps,
+                            },
+                            inputLabel: params.InputLabelProps,
+                        }}
+                    />
+                )}
             />
         </Box>
     );

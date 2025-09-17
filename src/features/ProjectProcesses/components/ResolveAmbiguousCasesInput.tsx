@@ -2,7 +2,6 @@ import Datatype from '@/components/Datatype';
 import { legacyBrainlifeStringToColor } from '@/components/DatatypeChakra';
 import DatatypeChip from '@/components/DatatypeChips';
 import FilteredSubjectSessionByInputDisplayTable from '@/components/FilteredSubjectSessionByInputDisplayTable';
-import { IRuleInputControl } from '@/features/ProjectProcessingPipeline/components/AddRuleModal.types';
 import { IApp, IDataType } from '@/models/App.model';
 import {
     Box,
@@ -19,6 +18,7 @@ import {
 import { useParams } from 'react-router-dom';
 import ResolveAmbiguousCasesInputAnnotationFilter from './ResolveAmbiguousCasesInputAnnotationFilter';
 import ResolveAmbiguousCasesInputDataTagFilter from './ResolveAmbiguousCasesInputDataTagFilter';
+import { IRuleInputControl } from '@/features/ProjectPipeline/components/AddRuleModal.types';
 
 function ResolveAmbiguousCasesInput({
     input,
@@ -86,8 +86,8 @@ function ResolveAmbiguousCasesInput({
                                     variant="filled"
                                     datatypeTagStyles={{
                                         fontSize: 14,
-                                        height: 28,
-                                        padding: 4,
+                                        height: 22,
+                                        padding: 2,
                                         margin: 2,
                                     }}
                                     onDelete={(text) => {
@@ -108,8 +108,8 @@ function ResolveAmbiguousCasesInput({
                                     variant="outlined"
                                     datatypeTagStyles={{
                                         fontSize: 14,
-                                        height: 28,
-                                        padding: 3,
+                                        height: 22,
+                                        padding: 2,
                                         margin: 2,
                                     }}
                                     onDelete={(text) => {

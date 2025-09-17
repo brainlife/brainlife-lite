@@ -32,7 +32,7 @@ function SidePanelRunConfigs({ appTask }: { appTask: ITask }) {
                 {isLoading ? (
                     <CircularProgress size={18} />
                 ) : (
-                    <DisplayTaskConfigs appConfig={data?.config} ruleOrTaskConfig={appTask.config} />
+                    <DisplayTaskConfigs originalAppConfig={data?.config} newRuleOrTaskConfig={appTask.config} />
                 )}
             </AccordionDetails>
         </Accordion>

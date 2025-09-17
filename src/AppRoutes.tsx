@@ -15,20 +15,20 @@ import PublicProjects from '@features/Projects/components/PublicProjects';
 import ProjectsPage from '@features/Projects/ProjectsPage';
 import { ThemeProvider } from '@mui/material';
 import { Navigate, Route, Routes } from 'react-router-dom';
+import AppRouteGuard from './AppRouteGuard';
 import AppsPage from './features/Apps/AppsPage';
 import CollectionPage from './features/Collection/CollectionPage';
 import CollectionPageData from './features/Collection/components/CollectionPageData';
 import CollectionPageInfo from './features/Collection/components/CollectionPageInfo';
 import CollectionsPage from './features/Collections/CollectionsPage';
+import ProjectData from './features/ProjectData/ProjectData';
 import ProjectPlayground from './features/ProjectPlayground/ProjectPlayground';
+import ProjectPlaygrounds from './features/ProjectPlaygrounds/ProjectPlaygrounds';
 import ProjectProcesses from './features/ProjectProcesses/ProjectProcesses';
-import DataObjects from './features/ProjectWorkflowData/components/DataObjects';
+import InitialPrompt from './features/ProjectProcessing/components/InitialPrompt';
+import ProjectProcessing from './features/ProjectProcessing/ProjectProcessing';
 import theme from './theme';
 import themeMui from './themeMui';
-import ProjectPlaygrounds from './features/ProjectPlaygrounds/ProjectPlaygrounds';
-import ProjectProcessing from './features/ProjectProcessing/ProjectProcessing';
-import InitialPrompt from './features/ProjectProcessing/components/InitialPrompt';
-import AppRouteGuard from './AppRouteGuard';
 
 function AppRoutes() {
     return (
@@ -37,17 +37,17 @@ function AppRoutes() {
             <Route
                 path="/apps"
                 element={
-                    <ChakraProvider theme={theme}>
+                    <ThemeProvider theme={themeMui}>
                         <AppsPage />
-                    </ChakraProvider>
+                    </ThemeProvider>
                 }
             />
             <Route
                 path="/collections"
                 element={
-                    <ChakraProvider theme={theme}>
+                    <ThemeProvider theme={themeMui}>
                         <CollectionsPage />
-                    </ChakraProvider>
+                    </ThemeProvider>
                 }
             />
             <Route
@@ -59,7 +59,15 @@ function AppRoutes() {
                 }
                 children={[
                     <Route key="info" path="/collections/:collectionId/info" element={<CollectionPageInfo />} />,
-                    <Route key="data" path="/collections/:collectionId/data" element={<CollectionPageData />} />,
+                    <Route
+                        key="data"
+                        path="/collections/:collectionId/data"
+                        element={
+                            <ThemeProvider theme={themeMui}>
+                                <CollectionPageData />
+                            </ThemeProvider>
+                        }
+                    />,
                     <Route key="collections-index" index element={<Navigate replace to="info" />} />,
                 ]}
             />
@@ -87,13 +95,11 @@ function AppRoutes() {
                 children={[
                     <Route key="overview" index path="overview" element={<ProjectOverview />} />,
                     <Route
-                        key="workflow-data"
+                        key="data"
                         path="data"
                         element={
                             <AppRouteGuard>
-                                <ChakraProvider theme={theme}>
-                                    <DataObjects />
-                                </ChakraProvider>
+                                <ProjectData />
                             </AppRouteGuard>
                         }
                     />,

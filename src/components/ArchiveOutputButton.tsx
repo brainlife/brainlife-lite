@@ -1,8 +1,7 @@
 import useArchiveDataset from '@/hooks/useArchiveDataset';
-import { ButtonOwnProps } from '@mui/material';
+import { Button, ButtonOwnProps } from '@mui/material';
 import { useSnackbar } from 'notistack';
 import { forwardRef } from 'react';
-import LoadingButton from './LoadingButton';
 
 const ArchiveOutputButton = forwardRef(function ArchiveOutputButton(
     {
@@ -53,9 +52,9 @@ const ArchiveOutputButton = forwardRef(function ArchiveOutputButton(
     };
 
     return (
-        <LoadingButton {...buttonProps} onClick={handleClick} isLoading={isPending} ref={ref}>
+        <Button {...buttonProps} onClick={handleClick} loading={isPending} ref={ref}>
             {children}
-        </LoadingButton>
+        </Button>
     );
 });
 

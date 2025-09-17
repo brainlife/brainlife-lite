@@ -6,9 +6,6 @@ import { datatypesAreCompatible, tagsMatch } from '@/utils/Datatype.helpers';
 import {
     Box,
     Button,
-    Card,
-    Link,
-    Paper,
     Skeleton,
     Table,
     TableBody,
@@ -22,11 +19,11 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle, CheckCircle, CircleSlash } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
+import DatasetModal from './DatasetModal/DatasetModal';
+import useModalState from './DatasetModal/usModalState';
 import Datatype from './Datatype';
 import DatatypeChip from './DatatypeChips';
 import { stringMatchesRegex } from './FilteredSubjectSessionGlobalDisplayTableChakra';
-import DatasetModal from './DatasetModal/DatasetModal';
-import useModalState from './DatasetModal/usModalState';
 
 export const getSubjectSessionInclusionStatus = (
     input: { datatypeId: string; datatypeTags: string[] },
@@ -192,8 +189,8 @@ function FilteredSubjectSessionByInputDisplayTable({
     }
 
     return (
-        <Card>
-            <TableContainer component={Paper}>
+        <Box>
+            <TableContainer>
                 <Table size="small">
                     <TableHead>
                         <TableRow>
@@ -385,7 +382,7 @@ function FilteredSubjectSessionByInputDisplayTable({
                     </TableBody>
                 </Table>
             </TableContainer>
-        </Card>
+        </Box>
     );
 }
 

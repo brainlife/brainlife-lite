@@ -1,8 +1,8 @@
-import { IRuleModalConfigureState } from '@/features/ProjectProcessingPipeline/components/AddRuleModal.types';
-import AddRuleModalConfigureRuleFormComponentsInputs from '@/features/ProjectProcessingPipeline/components/AddRuleModalConfigureRuleFormComponentsInputs';
-import AddRuleModalConfigureRuleFormComponentsOutputs from '@/features/ProjectProcessingPipeline/components/AddRuleModalConfigureRuleFormComponentsOutputs';
-import AddRuleModalConfigureRuleFormComponentsSettings from '@/features/ProjectProcessingPipeline/components/AddRuleModalConfigureRuleFormComponentsSettings';
-import { IConfigureAppConfig } from '@/features/ProjectProcessingPlayground/components/AddAppModal.types';
+import { IRuleModalConfigureState } from '@/features/ProjectPipeline/components/AddRuleModal.types';
+import AddRuleModalConfigureRuleFormComponentsInputs from '@/features/ProjectPipeline/components/AddRuleModalConfigureRuleFormComponentsInputs';
+import AddRuleModalConfigureRuleFormComponentsOutputs from '@/features/ProjectPipeline/components/AddRuleModalConfigureRuleFormComponentsOutputs';
+import AddRuleModalConfigureRuleFormComponentsSettings from '@/features/ProjectPipeline/components/AddRuleModalConfigureRuleFormComponentsSettings';
+import { IConfigureAppConfig } from '@/features/ProjectPlayground/components/AddAppModal.types';
 import { IApp } from '@/models/App.model';
 import { Box, Button, Tab, TabList, TabPanel, TabPanels, Tabs } from '@chakra-ui/react';
 import { FormikProps } from 'formik';

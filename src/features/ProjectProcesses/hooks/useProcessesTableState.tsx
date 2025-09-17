@@ -1,5 +1,5 @@
 import { getLogStatusGroupsForRuleLog } from '@/components/Flowchart/utils/utils';
-import { EDefaultBrainlifeServices } from '@/features/ProjectProcessingPlayground/ProjectProcessingPlayground.types';
+import { EDefaultBrainlifeServices } from '@/features/ProjectPlayground/components/ProjectProcessingPlayground.types';
 import { instanceTasksCompositeQueries } from '@/hooks/instanceTasksCompositeQueries';
 import useGetResourcesByIds from '@/hooks/useGetResourcesByIds';
 import { IApp } from '@/models/App.model';
@@ -17,38 +17,20 @@ import {
     getGroupedRowModel,
     getSortedRowModel,
     GroupingState,
-    Row,
     RowSelectionState,
     SortingState,
     useReactTable,
 } from '@tanstack/react-table';
 import { useEffect, useMemo, useState } from 'react';
-import { v4 as uuid } from 'uuid';
 import ProcessesTableCell from '../components/ProcessesTableCell';
 import ProcessesTableHeader from '../components/ProcessesTableHeader';
 import { ProcessesTableSelectCell, ProcessesTableSelectHeader } from '../components/ProcessesTableSelect';
 import useGetRuleLogsForProject from './useGetRuleLogsForProject';
+import { ProcessesTableLocalStorage } from './useProcessesTableStateLocalStorage.utils';
+import { filterDateFunction } from '@/components/Table/table.utils';
 
 const columnHelper = createColumnHelper<ITask>();
 export const LOCAL_STORAGE_KEY_PREFIX_PROCESSES = 'project-processes-table-state-';
-
-const filterDateFunction = (
-    row: Row<ITask>,
-    colId: string,
-    filter: [string | undefined, string | undefined] | undefined
-) => {
-    const value = row.getValue<string | undefined>(colId);
-    const from = filter?.[0];
-    const to = filter?.[1];
-    if (!value) return true;
-    if (!from && !to) return true;
-
-    const valueDate = new Date(value);
-    const fromDate = from ? new Date(`${from}T00:00:00Z`) : null;
-    const toDate = to ? new Date(`${to}T23:59:59.999Z`) : null;
-
-    return (!fromDate || valueDate >= fromDate) && (!toDate || valueDate <= toDate);
-};
 
 function useProcessesTableState(projectId: string | undefined, group_id: number | undefined) {
     const { data: instancesTasks, isLoading: getAppTasksIsLoading } = useQuery(
@@ -69,21 +51,9 @@ function useProcessesTableState(projectId: string | undefined, group_id: number 
 
     useEffect(() => {
         if (!projectId) return;
-        let state: { columnFilters: ColumnFiltersState; sorting: SortingState };
-        try {
-            const localStorageState = localStorage.getItem(`${LOCAL_STORAGE_KEY_PREFIX_PROCESSES}${projectId}`);
-            if (!localStorageState) throw new Error('no local storage state');
-            state = JSON.parse(localStorageState);
-            if (!state.columnFilters || !state.sorting) throw new Error('invalid table schema');
-        } catch (e) {
-            state = {
-                columnFilters: [],
-                sorting: [],
-            };
-        }
-
-        setSorting(state.sorting);
-        setColumnFilters(state.columnFilters);
+        const localStorageState = ProcessesTableLocalStorage.getData(projectId);
+        setSorting(localStorageState.sorting);
+        setColumnFilters(localStorageState.columnFilters);
     }, [projectId]);
 
     const data: ITask[] = useMemo(() => {
@@ -99,7 +69,7 @@ function useProcessesTableState(projectId: string | undefined, group_id: number 
                 const [subject, session] = group.groupId.split('/');
                 // add data rows for each ambiguous group. these are "fake" rows that are not real tasks
                 data.push({
-                    _id: uuid(),
+                    _id: `${subject}${session ? `/${session}` : ''}`,
                     service: (rule.app as IApp)?.github,
                     desc: 'Ambiguous: There are multiple datasets that match the criteria for this subject and session. Please select a dataset.',
                     name: (rule.app as IApp)?.name,

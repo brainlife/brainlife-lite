@@ -4,6 +4,8 @@ import { ColumnFiltersState, SortingState, Table } from '@tanstack/react-table';
 import { ArrowDown, FilterIcon, XIcon } from 'lucide-react';
 import { PropsWithChildren } from 'react';
 import '../styles/ProjectProcesses.modules.css';
+import { ProcessesTableLocalStorage } from '../hooks/useProcessesTableStateLocalStorage.utils';
+import { useParams } from 'react-router-dom';
 
 function TransformationTab({
     title,
@@ -57,6 +59,7 @@ function ProcessesTableTransformations({
     sorting: SortingState;
     columnFilters: ColumnFiltersState;
 }) {
+    const { projectId } = useParams<{ projectId: string }>();
     return (
         <Box>
             <Tabs
@@ -86,6 +89,8 @@ function ProcessesTableTransformations({
                             description={sorting.desc ? 'Descending' : 'Ascending'}
                             onRemove={() => {
                                 table.getColumn(sorting.id)?.clearSorting();
+                                if (!projectId) return;
+                                ProcessesTableLocalStorage.updateSorting(projectId, []);
                             }}
                         />
                     );
@@ -117,6 +122,8 @@ function ProcessesTableTransformations({
                             description={columnFilterValue}
                             onRemove={() => {
                                 table.getColumn(columnFilter.id)?.setFilterValue(undefined);
+                                if (!projectId) return;
+                                ProcessesTableLocalStorage.updateColumnFilters(projectId, []);
                             }}
                         />
                     );

@@ -1,17 +1,16 @@
-import useStageData from '@/features/ProjectProcessingPlayground/hooks/useStageData';
+import useStageData from '@/features/ProjectPlayground/hooks/useStageData';
 import useCreateInstance from '@/hooks/useCreateInstance';
 import useGetDataTypeById from '@/hooks/useGetDataTypeById';
 import useGetStagedTaskByDatasetIdImperative from '@/hooks/useGetStagedTaskByDatasetIdImperative';
-import useGetTasksImperative from '@/hooks/useGetTasksImperative';
 import useGetTaskFilesByTaskIdImperative from '@/hooks/useGetTaskFilesByTaskIdImperative';
+import useGetTasksImperative from '@/hooks/useGetTasksImperative';
 import { IDataType, IDatatypeVisualizerOption } from '@/models/App.model';
 import { IDataset } from '@/models/Dataset.model';
 import { ETaskStatus, ITask, ITaskOutput } from '@/models/Instance.model';
 import { IProject } from '@/models/Project.model';
-import { Box, ButtonOwnProps, Menu, MenuItem, Typography } from '@mui/material';
+import { Box, Button, ButtonOwnProps, Menu, MenuItem, Typography } from '@mui/material';
 import { Monitor, Server } from 'lucide-react';
 import { forwardRef, useMemo, useState } from 'react';
-import LoadingButton from './LoadingButton';
 
 const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
     {
@@ -208,10 +207,10 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                     </MenuItem>
                 ))}
             </Menu>
-            <LoadingButton
+            <Button
                 {...buttonProps}
                 onClick={(e) => setAnchorEl(e.currentTarget)}
-                isLoading={
+                loading={
                     findTaskByParamsIsPending ||
                     getTaskFilesIsPending ||
                     stageDataIsPending ||
@@ -219,11 +218,10 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                     getStagedTaskIsPending ||
                     isLoading
                 }
-                loaderSize={12}
                 ref={ref}
             >
                 {children}
-            </LoadingButton>
+            </Button>
         </>
     );
 });

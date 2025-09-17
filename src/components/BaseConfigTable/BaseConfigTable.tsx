@@ -3,7 +3,7 @@ import './BaseConfigTable.styles.css';
 
 export interface IConfigRow {
     key: string;
-    value: string | null | undefined | boolean | number;
+    value: string | null | undefined | boolean | number | unknown;
     default: string | null | undefined | boolean | number;
 }
 
