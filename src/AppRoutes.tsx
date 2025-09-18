@@ -1,4 +1,3 @@
-import CreateProjectPage from '@/CreateProject/CreateProjectPage';
 import ErrorPageNotAllowed from '@/features/Error/ErrorPageNotAllowed';
 import ErrorPageNotFound from '@/features/Error/ErrorPageNotFound';
 import ProjectPipeline from '@/features/ProjectPipeline/ProjectPipeline';
@@ -183,14 +182,6 @@ function AppRoutes() {
                     />,
                     <Route key="project-index" index element={<Navigate replace to="overview" />} />,
                 ]}
-            />
-            <Route
-                path="/projects/new"
-                element={
-                    <ChakraProvider theme={theme}>
-                        <CreateProjectPage />
-                    </ChakraProvider>
-                }
             />
             <Route
                 path="/notallowed"

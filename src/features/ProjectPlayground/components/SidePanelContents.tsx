@@ -6,8 +6,7 @@ function SidePanelContents() {
     const { selectedItem } = usePlaygroundSidePanelState();
 
     if (selectedItem?.type === 'task') {
-        // TODO: for now, lets just use the appId to get the task. In the future,
-        // we should chnage this
+        // TODO: for now, lets just use the appId to get the task. In the future, we should change this
         return <SidePanelContentsTask appId={selectedItem?.id} />;
     } else {
         return <SidePanelContentsDataset datatypeId={selectedItem?.id} />;

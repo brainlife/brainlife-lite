@@ -11,9 +11,7 @@ function DataTableDatypeCell({ column, row, getValue }: CellContext<IDataset, un
     if (!value || isLoading || !data || !datatype) return null;
 
     const hasGroupAnalysis = datatype?.groupAnalysis ?? false;
-    const datatypeTags = (datatype?.datatype_tags ?? []).map((datatypeTag) => {
-        return typeof datatypeTag === 'string' ? datatypeTag : datatypeTag.datatype_tag;
-    });
+    const datatypeTags = row.original.datatype_tags ?? [];
 
     if (column.getIsGrouped() && row.depth === 0) {
         return (

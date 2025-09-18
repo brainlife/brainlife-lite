@@ -44,12 +44,6 @@ function ExpandableText({
         }, 0);
     }, []);
 
-    // console.log({
-    //     shouldShowExpandButton,
-    //     scrollHeight: textRef.current?.scrollHeight,
-    //     clientHeight: textRef.current?.clientHeight,
-    // });
-
     return (
         <Box display="flex">
             <Typography

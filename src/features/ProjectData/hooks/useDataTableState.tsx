@@ -43,6 +43,7 @@ function useDataTableState({
         pageIndex: 0,
         pageSize: 20,
     });
+    console.log({ datasets });
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
     const [grouping, setGrouping] = useState<GroupingState>([]);
     const [sorting, setSorting] = useState<SortingState>([]);
@@ -119,7 +120,7 @@ function useDataTableState({
                 enableSorting: true,
                 sortingFn: 'alphanumeric',
             }),
-            columnHelper.accessor('datatype.name', {
+            columnHelper.accessor('datatype._id', {
                 id: 'Datatype',
                 size: 15,
                 minSize: 15,
