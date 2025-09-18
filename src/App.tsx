@@ -4,19 +4,13 @@ import { Box, IconButton, ThemeProvider } from '@mui/material';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { closeSnackbar, SnackbarProvider } from 'notistack';
 import { BrowserRouter } from 'react-router-dom';
-import { updateAuth, updateAuthDev } from './Auth.ts';
+import { AuthProvider } from './contexts/AuthContext';
 import Sidenav from './components/Sidenav/Sidenav.tsx';
 import themeMui from './themeMui.ts';
 import { useState } from 'react';
 import { XIcon } from 'lucide-react';
 
 const queryClient = new QueryClient();
-
-if (import.meta.env.MODE === 'production') {
-    updateAuth();
-} else {
-    updateAuthDev();
-}
 
 export const SIDEBAR_WIDTH = 240;
 export const SIDEBAR_WIDTH_SMALL = 60;
@@ -33,30 +27,32 @@ function App() {
     return (
         <QueryClientProvider client={queryClient}>
             <BrowserRouter>
-                <SnackbarProvider
-                    anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
-                    autoHideDuration={3000}
-                    maxSnack={5}
-                    action={(key) => (
-                        <IconButton sx={{ color: 'white' }} onClick={() => closeSnackbar(key)}>
-                            <XIcon />
-                        </IconButton>
-                    )}
-                >
-                    <div>
-                        <ThemeProvider theme={themeMui}>
-                            <Sidenav expanded={expanded} setExpanded={setExpanded} />
-                        </ThemeProvider>
-                        <Box
-                            sx={{
-                                marginLeft: expanded ? `${SIDEBAR_WIDTH}px` : `${SIDEBAR_WIDTH_SMALL}px`,
-                                transition: '300ms ease-in-out',
-                            }}
-                        >
-                            <AppRoutes />
-                        </Box>
-                    </div>
-                </SnackbarProvider>
+                <AuthProvider>
+                    <SnackbarProvider
+                        anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+                        autoHideDuration={3000}
+                        maxSnack={5}
+                        action={(key) => (
+                            <IconButton sx={{ color: 'white' }} onClick={() => closeSnackbar(key)}>
+                                <XIcon />
+                            </IconButton>
+                        )}
+                    >
+                        <div>
+                            <ThemeProvider theme={themeMui}>
+                                <Sidenav expanded={expanded} setExpanded={setExpanded} />
+                            </ThemeProvider>
+                            <Box
+                                sx={{
+                                    marginLeft: expanded ? `${SIDEBAR_WIDTH}px` : `${SIDEBAR_WIDTH_SMALL}px`,
+                                    transition: '300ms ease-in-out',
+                                }}
+                            >
+                                <AppRoutes />
+                            </Box>
+                        </div>
+                    </SnackbarProvider>
+                </AuthProvider>
             </BrowserRouter>
         </QueryClientProvider>
     );
