@@ -1,5 +1,4 @@
-import { getAuth, redirectToBrainlifeLogin } from '@/Auth';
-import useGetLoggedInUser from '@/hooks/useGetLoggedInUser';
+import { useAuth, redirectToBrainlifeLogin } from '@/contexts/AuthContext';
 import { AddIcon } from '@chakra-ui/icons';
 import { Avatar, Box, Skeleton } from '@mui/material';
 import { LogIn, LogOut, X } from 'lucide-react';
@@ -7,10 +6,11 @@ import SidenavListButton from './SidenavListButton';
 import SidenavListItemPopupMenu from './SidenavListItemPopupMenu';
 import NewProjectModal from '../NewProjectModal';
 import { useState } from 'react';
+import useGetUserById from '@/hooks/useGetUserById';
 
 function SidenavFooter({ expanded }: { expanded: boolean }) {
-    const { isAuthenticated } = getAuth();
-    const { data, isLoading, isError } = useGetLoggedInUser();
+    const { auth } = useAuth();
+    const { data, isLoading, isError } = useGetUserById(auth.payload?.sub?.toString());
     const [isOpen, setIsOpen] = useState(false);
     const handleLogout = () => {
         localStorage.removeItem('jwt');
@@ -54,7 +54,7 @@ function SidenavFooter({ expanded }: { expanded: boolean }) {
                     setIsOpen(true);
                 }}
             />
-            {isAuthenticated ? (
+            {auth.payload.sub ? (
                 <SidenavListItemPopupMenu
                     name={data?.fullname || ''}
                     expanded={expanded}

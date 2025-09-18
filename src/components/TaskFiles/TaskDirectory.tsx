@@ -6,6 +6,7 @@ import { enqueueSnackbar } from 'notistack';
 import prettyBytes from 'pretty-bytes';
 import { Fragment, useState } from 'react';
 import TaskFile, { getDownloadURLForFile } from './TaskFile';
+import { useAuth } from '@/contexts/AuthContext';
 import { TaskFilesTableCell, TaskFilesTableRow } from './TaskFiles.styles';
 
 function TaskDirectory({
@@ -29,6 +30,7 @@ function TaskDirectory({
         isRefetching,
     } = useQuery(taskFileQueries.list(loadDirectory ? taskId : undefined, path));
     const prettySize = prettyBytes(file.attrs.size || 0);
+    const { auth } = useAuth();
 
     const handleSelect = () => {
         setLoadDirectory((prev) => !prev);
@@ -37,7 +39,8 @@ function TaskDirectory({
     const handleDownload = (e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
         e.stopPropagation();
-        const url = getDownloadURLForFile(taskId, path);
+        if (!auth.jwt) return;
+        const url = getDownloadURLForFile(taskId, path, auth.jwt);
         enqueueSnackbar({
             message: 'Downloading directory',
             variant: 'info',

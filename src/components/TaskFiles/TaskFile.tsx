@@ -1,12 +1,11 @@
-import { getAuth } from '@/Auth';
+import { useAuth } from '@/contexts/AuthContext';
 import { ITaskFile } from '@/hooks/taskFileQueries';
 import { TableCell, TableRow, Typography } from '@mui/material';
 import { useSnackbar } from 'notistack';
 import prettyBytes from 'pretty-bytes';
 import { TaskFilesTableCell, TaskFilesTableRow } from './TaskFiles.styles';
 
-export const getDownloadURLForFile = (taskId: string, filePathAndName?: string) => {
-    const { jwt } = getAuth();
+export const getDownloadURLForFile = (taskId: string, filePathAndName: string | undefined, jwt: string) => {
     let url = `${import.meta.env.VITE_AMARETTI_API_URL}task/download/${taskId}/`;
     if (filePathAndName) url += `${filePathAndName}/`;
     url += `?at=${jwt}`;
@@ -16,9 +15,11 @@ export const getDownloadURLForFile = (taskId: string, filePathAndName?: string) 
 function TaskFile({ file, taskId, depth, path }: { file: ITaskFile; path: string; taskId: string; depth: number }) {
     const prettySize = prettyBytes(file.attrs.size || 0);
     const { enqueueSnackbar } = useSnackbar();
+    const { auth } = useAuth();
 
     const handleSelectFile = () => {
-        const downloadPath = getDownloadURLForFile(taskId, path); // path includes the filename
+        if (!auth.jwt) return;
+        const downloadPath = getDownloadURLForFile(taskId, path, auth.jwt); // path includes the filename
         enqueueSnackbar({
             message: 'Downloading file',
             variant: 'info',

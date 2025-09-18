@@ -56,9 +56,7 @@ function NewProjectModal({ isOpen, onClose }: NewProjectModalProps) {
 
     return (
         <Dialog open={isOpen} onClose={handleClose} maxWidth="sm" fullWidth>
-            <DialogTitle>
-                <Typography variant="h6">Create New Project</Typography>
-            </DialogTitle>
+            <DialogTitle variant="h6">Create New Project</DialogTitle>
 
             <DialogContent>
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3, padding: '6px 0' }}>

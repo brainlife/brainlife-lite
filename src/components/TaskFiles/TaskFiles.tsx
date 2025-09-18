@@ -7,14 +7,16 @@ import { Fragment } from 'react';
 import RefreshIconButton from '../RefreshIconButton';
 import TaskDirectory from './TaskDirectory';
 import TaskFile, { getDownloadURLForFile } from './TaskFile';
+import { useAuth } from '@/contexts/AuthContext';
 
 function TaskFiles({ taskId }: { taskId?: string }) {
     const { data, isLoading, isRefetching, isError, error, refetch } = useQuery(taskFileQueries.list(taskId, ''));
     const { enqueueSnackbar } = useSnackbar();
+    const { auth } = useAuth();
 
     const handleDownload = () => {
-        if (!taskId) return;
-        const url = getDownloadURLForFile(taskId);
+        if (!taskId || !auth.jwt) return;
+        const url = getDownloadURLForFile(taskId, undefined, auth.jwt);
         enqueueSnackbar({
             message: 'Downloading directory',
             variant: 'info',

@@ -1,4 +1,4 @@
-import { getAuth } from '@/Auth';
+import { useAuth } from '@/contexts/AuthContext';
 import { ITask } from '@/models/Instance.model';
 import { useEffect, useRef } from 'react';
 
@@ -34,7 +34,7 @@ function useWebSocket({
     onClose?: (e?: CloseEvent) => void;
     onError?: (e: Event) => void;
 }) {
-    const { jwt } = getAuth();
+    const { auth } = useAuth();
 
     const webSocketRef = useRef<{
         ws: WebSocket | undefined;
@@ -51,49 +51,50 @@ function useWebSocket({
      */
 
     useEffect(() => {
-        if (!bindKey) return;
-        if (webSocketRef.current.ws !== undefined) return;
+        if (!bindKey || !auth.jwt) return;
+        const refState = webSocketRef.current;
+        if (refState.ws !== undefined) return;
         const protocol = import.meta.env.MODE === 'production' ? 'wss:' : 'ws:';
-        const eventWebSocketURL = `${protocol}${import.meta.env.VITE_EVENT_WS_URL}subscribe?jwt=${jwt}`;
-        webSocketRef.current.ws = new WebSocket(eventWebSocketURL);
-        webSocketRef.current.ws.onopen = (e) => {
-            if (!webSocketRef.current.ws) return;
-            if (webSocketRef.current.ws.readyState === 0) return;
-            webSocketRef.current.ws?.send(
+        const eventWebSocketURL = `${protocol}${import.meta.env.VITE_EVENT_WS_URL}subscribe?jwt=${auth.jwt}`;
+        refState.ws = new WebSocket(eventWebSocketURL);
+        refState.ws.onopen = (e) => {
+            if (!refState.ws) return;
+            if (refState.ws.readyState === 0) return;
+            refState.ws?.send(
                 JSON.stringify({
                     bind: { ex: bindEx, key: bindKey },
                 })
             );
             onOpen && onOpen(e);
-            webSocketRef.current.ws.onmessage = (message: MessageEvent<string>) => {
+            refState.ws.onmessage = (message: MessageEvent<string>) => {
                 try {
                     const parsedData: IWebSocketMessage = JSON.parse(message.data);
                     onMessage && onMessage(parsedData);
                 } catch (e) {
-                    throw new Error('could not parsed incoming message');
+                    throw new Error('could not parse incoming message');
                 }
             };
         };
 
-        webSocketRef.current.ws.onclose = (e) => {
+        refState.ws.onclose = (e) => {
             onClose && onClose(e);
         };
 
-        webSocketRef.current.ws.onerror = (e) => {
-            if (!webSocketRef.current.ws) return;
-            webSocketRef.current.ws.close();
-            webSocketRef.current.ws = undefined;
+        refState.ws.onerror = (e) => {
+            if (!refState.ws) return;
+            refState.ws.close();
+            refState.ws = undefined;
             onError && onError(e);
         };
 
         return () => {
-            if (webSocketRef.current?.ws && webSocketRef.current.ws.readyState === 1) {
-                webSocketRef.current.ws?.close();
-                webSocketRef.current.ws = undefined;
+            if (refState.ws && refState.ws.readyState === 1) {
+                refState.ws.close();
+                refState.ws = undefined;
                 onClose && onClose();
             }
         };
-    }, [jwt, onClose, onError, onMessage, onOpen, bindEx, bindKey]);
+    }, [onClose, onError, onMessage, onOpen, bindEx, bindKey, auth.jwt]);
 }
 
 export default useWebSocket;

@@ -1,4 +1,4 @@
-import { getAuth } from '@/Auth';
+import { useAuth } from '@/contexts/AuthContext';
 import { Box, Typography } from '@mui/material';
 import LoadingImage from '../LoadingImage';
 
@@ -9,13 +9,21 @@ function SecondaryAnat({
     validatorTaskId: string | undefined;
     outputId: string | undefined;
 }) {
-    const { jwt } = getAuth();
+    const { auth } = useAuth();
+
+    if (!validatorTaskId || !outputId || !auth.jwt) {
+        return (
+            <Typography variant="body2" color="warning">
+                Could not get images.
+            </Typography>
+        );
+    }
 
     const baseURL = `${import.meta.env.VITE_WAREHOUSE_API_URL}/secondary/${validatorTaskId}/${outputId}/secondary/`;
 
-    const sagittalURL = `${baseURL}x.png?at=${jwt}`;
-    const coronalURL = `${baseURL}/y.png?at=${jwt}`;
-    const axialURL = `${baseURL}/z.png?at=${jwt}`;
+    const sagittalURL = `${baseURL}x.png?at=${auth.jwt}`;
+    const coronalURL = `${baseURL}/y.png?at=${auth.jwt}`;
+    const axialURL = `${baseURL}/z.png?at=${auth.jwt}`;
 
     return (
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>

@@ -1,23 +1,9 @@
-import { getAuth } from '@/Auth';
-import { Box, Heading, Skeleton } from '@chakra-ui/react';
+import { useAuth } from '@/contexts/AuthContext';
+import { Box, Heading } from '@chakra-ui/react';
 import ProjectPublicationNewForm from '@features/ProjectPublicationNew/components/ProjectPublicationNewForm';
 
 function ProjectPublicationNew() {
-    const { payload, isInitialized } = getAuth();
-
-    if (!isInitialized) {
-        return (
-            <Box>
-                <Skeleton mb="10" w="50%" h="20px" />
-                <Skeleton mb="8" h="40px" />
-                <Skeleton mb="8" h="40px" />
-                <Skeleton mb="8" h="40px" />
-                <Skeleton mb="8" h="40px" />
-                <Skeleton mb="8" h="40px" />
-                <Skeleton mb="8" h="40px" />
-            </Box>
-        );
-    }
+    const { auth } = useAuth();
 
     return (
         <Box>
@@ -25,7 +11,7 @@ function ProjectPublicationNew() {
                 New Publication
             </Heading>
 
-            <ProjectPublicationNewForm userSub={payload?.sub?.toString() || ''} />
+            <ProjectPublicationNewForm userSub={auth.payload?.sub?.toString() || ''} />
         </Box>
     );
 }

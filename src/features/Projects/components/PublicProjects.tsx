@@ -1,4 +1,4 @@
-import { getAuth } from '@/Auth';
+import { useAuth } from '@/contexts/AuthContext';
 import InputDebouncedChakra from '@/components/InputDebouncedChakra';
 import { projectQueries } from '@/hooks/projectQueries';
 import { Box, Text } from '@chakra-ui/react';
@@ -9,8 +9,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 
 function PublicProjects() {
-    const { payload } = getAuth();
-    const { data, isLoading, isError } = useQuery(projectQueries.list.public(payload.sub?.toString() ?? ''));
+    const { auth } = useAuth();
+    const { data, isLoading, isError } = useQuery(projectQueries.list.public(auth.payload.sub?.toString() ?? ''));
     const [filteredProjects, setFilteredProjects] = useState<IProject[]>(data ?? []);
     const [searchTerm, setSearchTerm] = useState('');
 

@@ -1,10 +1,9 @@
-import { getAuth } from '@/Auth';
+import { useAuth } from '@/contexts/AuthContext';
 import { ITaskFile } from '@/hooks/taskFileQueries';
 import { Text, Th, Tr, useToast } from '@chakra-ui/react';
 import prettyBytes from 'pretty-bytes';
 
-const getDownloadURLForFile = (filePath: string, taskId: string) => {
-    const { jwt } = getAuth();
+const getDownloadURLForFile = (filePath: string, taskId: string, jwt: string) => {
     const url = `${import.meta.env.VITE_AMARETTI_API_URL}tasks/download/${taskId}/${filePath}?at=${jwt}`;
     return url;
 };
@@ -22,11 +21,13 @@ function TaskFileChakra({
 }) {
     const prettySize = prettyBytes(file.attrs.size || 0);
     const toast = useToast();
+    const { auth } = useAuth();
     // TODO: implement file viewer
     // const [fileViewerOpen, setFileViewerOpen] = useState(false);
 
     const handleSelectFile = () => {
-        const downloadPath = getDownloadURLForFile(path, taskId);
+        if (!auth.jwt) return;
+        const downloadPath = getDownloadURLForFile(path, taskId, auth.jwt);
         toast({
             title: 'File downloading',
             status: 'info',

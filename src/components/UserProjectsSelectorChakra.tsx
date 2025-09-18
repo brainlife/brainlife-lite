@@ -1,4 +1,4 @@
-import { getAuth } from '@/Auth';
+import { useAuth } from '@/contexts/AuthContext';
 import { projectQueries } from '@/hooks/projectQueries';
 import { IProject } from '@/models/Project.model';
 import { Box, Button, Input, Spinner } from '@chakra-ui/react';
@@ -15,8 +15,8 @@ function UserProjectsSelectorChakra({
     selectedProject: IProject | undefined;
 }) {
     const [searchedValue, setSearchedValue] = useState('');
-    const { payload } = getAuth();
-    const { data, isLoading } = useQuery(projectQueries.list.userProjects(payload.sub?.toString()));
+    const { auth } = useAuth();
+    const { data, isLoading } = useQuery(projectQueries.list.userProjects(auth.payload.sub?.toString()));
 
     const totalProjects = [...(data?.owns || []), ...(data?.memberOf || [])];
     const filteredProjects = totalProjects.filter(

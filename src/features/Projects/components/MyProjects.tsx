@@ -1,4 +1,4 @@
-import { getAuth } from '@/Auth';
+import { useAuth } from '@/contexts/AuthContext';
 import { projectQueries } from '@/hooks/projectQueries';
 import { Box, Link as ChakraLink, Heading, Input, Text } from '@chakra-ui/react';
 import ProjectsLoadingSkeleton from '@features/Projects/components/ProjectsLoadingSkeleton';
@@ -10,8 +10,8 @@ import ProjectsPageListItem from './ProjectsPageListItem';
 let debounce: NodeJS.Timeout;
 
 function MyProjects() {
-    const { payload } = getAuth();
-    const { data, isLoading, isError } = useQuery(projectQueries.list.userProjects(payload.sub?.toString()));
+    const { auth } = useAuth();
+    const { data, isLoading, isError } = useQuery(projectQueries.list.userProjects(auth.payload.sub?.toString()));
 
     const ownedProjects = useMemo(() => {
         return [...(data?.owns || [])].sort(

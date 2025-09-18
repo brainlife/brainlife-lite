@@ -15,12 +15,11 @@ axiosInstance.interceptors.response.use(
     }
 );
 
-export function setJWTInAxios(jwt: string | undefined) {
-    axiosInstance.interceptors.request.use((config) => {
-        if (!jwt) return config;
-        config.headers.Authorization = `Bearer ${jwt}`;
-        return config;
-    });
-}
+axiosInstance.interceptors.request.use((config) => {
+    const jwt = localStorage.getItem('jwt');
+    if (!jwt) return config;
+    config.headers.Authorization = `Bearer ${jwt}`;
+    return config;
+});
 
 export default axiosInstance;

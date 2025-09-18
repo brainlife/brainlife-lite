@@ -7,8 +7,10 @@ import { useParams } from 'react-router-dom';
 import { useAddOrUpdateStoreTask, useCreateGraphFromState } from '@/components/Flowchart/store/Flowchart.store.actions';
 import { useStoreTaskIdsMap } from '@/components/Flowchart/store/Flowchart.store.getters';
 import { datasetQueries } from '@/hooks/datasetQueries';
+import { useAuth } from '@/contexts/AuthContext';
 
 function useTasksWebsocket(instanceId: string | undefined) {
+    const { auth } = useAuth();
     const addOrUpdateTaskById = useAddOrUpdateStoreTask();
     const initFlowchartNodesAndEdges = useCreateGraphFromState();
     const taskIdsMap = useStoreTaskIdsMap();
@@ -62,6 +64,7 @@ function useTasksWebsocket(instanceId: string | undefined) {
     initWebsocket(
         `wf.task`,
         instanceId ? `${instanceId}.#` : undefined,
+        auth.jwt,
         handleOnOpen,
         handleOnError,
         handleOnClose,

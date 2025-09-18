@@ -1,4 +1,3 @@
-import { getAuth } from '@/Auth';
 import { ITask } from '@/models/Instance.model';
 
 export interface IWebSocketMessage {
@@ -20,8 +19,7 @@ export interface IWebSocketMessage {
 
 const activeWebsockets: { [bindKey: string]: WebSocket } = {};
 
-const createNewWebsocket = (bindKey: string) => {
-    const { jwt } = getAuth();
+const createNewWebsocket = (bindKey: string, jwt: string) => {
     if (!jwt) throw new Error('no jwt');
     const protocol = import.meta.env.MODE === 'production' ? 'wss:' : 'ws:';
     const eventWebSocketURL = `${protocol}${import.meta.env.VITE_EVENT_WS_URL}subscribe?jwt=${jwt}`;
@@ -72,18 +70,20 @@ const registerFunctionsWithWebsocket = (
 const initWebsocket = (
     bindEx: string,
     bindKey: string | undefined,
+    jwt: string | undefined,
     onOpen: (e: Event) => void,
     onError: (e: Event) => void,
     onClose: (e: CloseEvent) => void,
     onMessage: (message: IWebSocketMessage) => void
 ) => {
-    if (!bindKey) return;
+    if (!jwt) throw new Error('no jwt');
+    if (!bindKey) throw new Error('no bindKey');
 
     let websocket: WebSocket;
     if (activeWebsockets[bindKey]) {
         websocket = activeWebsockets[bindKey];
     } else {
-        websocket = createNewWebsocket(bindKey);
+        websocket = createNewWebsocket(bindKey, jwt);
     }
     registerFunctionsWithWebsocket(websocket, bindEx, bindKey, onOpen, onError, onClose, onMessage);
 };
