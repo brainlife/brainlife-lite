@@ -36,7 +36,7 @@ function usePipelineSidePanelState() {
         open,
         close,
         selectedItem,
-        size: 0.6, // we have no  need for dependant sizing for now
+        size: 0.6, // we have no  need for dependent sizing for now
     };
 }
 
