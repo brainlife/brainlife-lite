@@ -78,6 +78,7 @@ function DataTableHeaderActions({ selectedItems, table }: { selectedItems: Row<I
                                 size="small"
                                 variant="contained"
                                 disableElevation
+                                disabled
                                 startIcon={<Download size={16} />}
                             >
                                 Download ({selectedItems.length})

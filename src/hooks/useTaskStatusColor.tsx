@@ -14,8 +14,11 @@ export function getPastelColorForTaskStatus(taskStatus: ETaskStatus | undefined)
         case ETaskStatus.UNKNOWN:
         case ETaskStatus.AMBIGUOUS:
             return '#f0eddf';
+        case ETaskStatus.STOPPED:
+        case ETaskStatus.STOP_REQUESTED:
+            return '#ffe3b1';
         default:
-            'primary';
+            'var(--mui-palette-primary-main)';
     }
 }
 
@@ -31,8 +34,10 @@ export function getColorForTaskStatus(taskStatus: ETaskStatus | undefined) {
             return 'var(--mui-palette-info-main)';
         case ETaskStatus.AMBIGUOUS:
             return 'var(--mui-palette-warning-dark)';
+        case ETaskStatus.STOPPED:
+            return 'orange';
         default:
-            return 'lightgray';
+            return 'gray';
     }
 }
 

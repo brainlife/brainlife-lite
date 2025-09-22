@@ -27,6 +27,8 @@ import { DataTableSelectCell, DataTableSelectHeader } from '../components/DataTa
 import { DataTableAnnotationsCell } from '../components/DataTableAnnotationsCell';
 import { filterDateFunction } from '@/components/Table/table.utils';
 import DataTableDatypeCell from '../components/DataTableDatatypeCell';
+import useGetDatatypesMap from '@/hooks/useGetDatatypesMap';
+import DataTableStatusCell from '../components/DataTableStatusCell';
 
 const columnHelper = createColumnHelper<IDataset>();
 
@@ -43,7 +45,7 @@ function useDataTableState({
         pageIndex: 0,
         pageSize: 20,
     });
-    console.log({ datasets });
+    const { isLoading: isLoadingDatatypesMap } = useGetDatatypesMap();
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
     const [grouping, setGrouping] = useState<GroupingState>([]);
     const [sorting, setSorting] = useState<SortingState>([]);
@@ -69,6 +71,13 @@ function useDataTableState({
         }
 
         columns.push(
+            columnHelper.accessor((val) => val.status, {
+                id: 'Status',
+                size: 10,
+                minSize: 10,
+                maxSize: 10,
+                cell: DataTableStatusCell,
+            }),
             columnHelper.accessor(
                 ({ meta }) => {
                     const sessionString = meta?.session ? ` / ${meta?.session}` : '';
@@ -198,7 +207,7 @@ function useDataTableState({
         },
     });
 
-    return { table, isLoading };
+    return { table, isLoading: isLoading || isLoadingDatatypesMap };
 }
 
 export default useDataTableState;

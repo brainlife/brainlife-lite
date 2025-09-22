@@ -7,7 +7,7 @@ import { useSnackbar } from 'notistack';
 import { useState } from 'react';
 import ConfirmationDialog from '../../../components/ConfirmationDialog';
 import usePipelineSidePanelState from '../hooks/usePipelineSidePanelState';
-import EditRuleModalMui from './EditRuleModalMui';
+import EditRuleModal from './EditRuleModal';
 
 function FlowchartSideMenuRuleActionsMui({ rule }: { rule: IRule | undefined }) {
     const { mutate: deleteRule, isPending: deleteRuleIsPending } = useDeleteRuleById();
@@ -109,7 +109,7 @@ function FlowchartSideMenuRuleActionsMui({ rule }: { rule: IRule | undefined }) 
                 )}
             </Box>
             <Box display="flex" alignItems="center">
-                <EditRuleModalMui isOpen={editModalIsOpen} onClose={() => setEditModalIsOpen(false)} rule={rule} />
+                <EditRuleModal isOpen={editModalIsOpen} onClose={() => setEditModalIsOpen(false)} rule={rule} />
                 <Button
                     variant="contained"
                     color="warning"

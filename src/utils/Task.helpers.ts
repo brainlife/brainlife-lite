@@ -14,11 +14,7 @@ export const isSecondaryTaskServiceName = (taskServiceName: string) => {
 
 export const getInputTasksForAppTask = <T extends ITask>(appTask: T, tasks: T[]): T[] => {
     const appTaskInputs = appTask.config?._inputs || [];
-    return tasks.filter((task) =>
-        // removing this line: It's possible that the input for a task is a secondary task (the output of another task, such as a validator)
-        // task.service === EDefaultBrainlifeServices.APPSTAGE &&
-        appTaskInputs.some((input) => input.task_id === task._id)
-    );
+    return tasks.filter((task) => appTaskInputs.some((input) => input.task_id === task._id));
 };
 
 export const getSecondaryTasksForAppTask = <T extends ITask>(appTask: T, tasks: T[]): T[] => {

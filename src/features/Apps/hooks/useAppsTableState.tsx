@@ -1,5 +1,5 @@
 import { appQueries } from '@/hooks/appQueries';
-import { IApp, IBrainlifeLiteApp } from '@/models/App.model';
+import { IBrainlifeLiteApp } from '@/models/App.model';
 import { getId } from '@/utils/common';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -19,42 +19,19 @@ import {
     SortingState,
     useReactTable,
 } from '@tanstack/react-table';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import AppsTableCell from '../components/AppsTableCell';
 import AppsTableHeader from '../components/AppsTableHeader';
 import { AppsTableInputsCell } from '../components/AppsTableInputs';
 import { AppsTableOutputsCell } from '../components/AppsTableOutputs';
-import { AppsTableSelectCell } from '../components/AppsTableSelect';
 
 const columnHelper = createColumnHelper<IBrainlifeLiteApp>();
 
-function useAppsTableState({
-    disabledIds,
-    onSelectItem,
-}: {
-    disabledIds?: Set<string>;
-    onSelectItem?: (row: IApp | undefined) => void;
-}) {
+function useAppsTableState(disabledIds: Set<string> | undefined, enableGlobalFilter: boolean) {
     const { data: apps, isLoading, isError } = useQuery(appQueries.list());
 
     const columns = useMemo(() => {
         const columns = [];
-
-        if (onSelectItem) {
-            columns.push(
-                columnHelper.display({
-                    id: 'select',
-                    size: 5,
-                    minSize: 5,
-                    maxSize: 5,
-                    cell: AppsTableSelectCell,
-                    filterFn: (row) => {
-                        if (!disabledIds) return true;
-                        return !disabledIds.has(row.original._id || '');
-                    },
-                })
-            );
-        }
 
         columns.push(
             columnHelper.accessor('appType', {
@@ -127,7 +104,7 @@ function useAppsTableState({
         );
 
         return columns;
-    }, [disabledIds, onSelectItem]);
+    }, []);
 
     const [pagination, setPagination] = useState<PaginationState>({
         pageIndex: 0,
@@ -137,6 +114,11 @@ function useAppsTableState({
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
     const [grouping, setGrouping] = useState<GroupingState>([]);
     const [sorting, setSorting] = useState<SortingState>([]);
+    const [globalFilter, setGlobalFilter] = useState<Set<string> | undefined>(disabledIds);
+
+    useEffect(() => {
+        setGlobalFilter(enableGlobalFilter ? disabledIds : undefined);
+    }, [disabledIds, enableGlobalFilter]);
 
     const data = useMemo(() => {
         return [...(apps || [])];
@@ -158,15 +140,18 @@ function useAppsTableState({
         onColumnFiltersChange: setColumnFilters,
         getFacetedRowModel: getFacetedRowModel(),
         getFacetedUniqueValues: getFacetedUniqueValues(),
+        onGlobalFilterChange: setGlobalFilter,
         groupedColumnMode: false,
         enableRowSelection: (row) => {
             if (!disabledIds || !row.original._id) return true;
             return !disabledIds.has(row.original._id);
         },
-        enableMultiRowSelection: false,
-        meta: {
-            disabledDatasetIds: disabledIds,
+        enableGlobalFilter: enableGlobalFilter,
+        globalFilterFn: (row) => {
+            if (!enableGlobalFilter || !disabledIds || !row.original._id) return true;
+            return !disabledIds.has(row.original._id);
         },
+        enableMultiRowSelection: false,
         enableSubRowSelection: true,
         state: {
             pagination: pagination,
@@ -174,6 +159,7 @@ function useAppsTableState({
             grouping: grouping,
             sorting: sorting,
             rowSelection: selectedItem,
+            globalFilter: globalFilter,
         },
         initialState: {
             expanded: true,

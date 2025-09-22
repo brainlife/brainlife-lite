@@ -1,28 +1,34 @@
 import { FlowchartNodeType } from '@/components/Flowchart/Flowchart.types';
-import FlowchartAppNode from '@/components/Flowchart/FlowchartAppNode';
-import FlowchartDatatypeNode from '@/components/Flowchart/FlowchartDatatypeNode';
 import PipelineFlowchartAppNode from '@/components/Flowchart/FlowchartPipelineAppNode';
-import FlowChartSideMenu from '@/components/Flowchart/FlowchartSideMenu';
-import { Box, Text } from '@chakra-ui/react';
+import FlowchartPlaygroundTaskNode from '@/components/Flowchart/FlowchartPlaygroundTaskNode';
+import FlowchartPlaygroundDatatypeNode from '@/components/Flowchart/FlowchartPlaygroundDatatypeNode';
 import '@components/Flowchart/Flowchart.styles.css';
+import { Box } from '@mui/material';
 import React, { PropsWithChildren, useEffect } from 'react';
 import ReactFlow, { Background, BackgroundVariant, MiniMap, useReactFlow } from 'reactflow';
 import 'reactflow/dist/style.css';
 import FlowchartPipelineDatatypeNode from './FlowchartPipelineDatatypeNode';
+import useFlowchartSelection from './hooks/useFlowchartSelection';
 import { useOnEdgesChange, useOnNodesChange } from './store/Flowchart.store.actions';
-import { useGetFlowchartEdges, useGetFlowchartNodes, useGetInstancesTasksObj } from './store/Flowchart.store.getters';
+import { useGetFlowchartEdges, useGetFlowchartNodes } from './store/Flowchart.store.getters';
 import { useSetMeta } from './store/Flowchart.store.setters';
+import XEdge from './XEdge';
 
 export const nodeTypes = {
-    [FlowchartNodeType.AppNode]: FlowchartAppNode,
+    [FlowchartNodeType.PlaygroundTaskNode]: FlowchartPlaygroundTaskNode,
     [FlowchartNodeType.PipelineAppNode]: PipelineFlowchartAppNode,
-    [FlowchartNodeType.DatatypeNode]: FlowchartDatatypeNode,
+    [FlowchartNodeType.PlaygroundDatatypeNode]: FlowchartPlaygroundDatatypeNode,
     [FlowchartNodeType.PipelineDatatypeNode]: FlowchartPipelineDatatypeNode,
 };
 
-function Flowchart({ mode, children = <></> }: PropsWithChildren<{ mode: 'playground' | 'pipeline' }>) {
+export const edgeTypes = {
+    XEdge: XEdge,
+};
+
+function Flowchart({ children = <></> }: PropsWithChildren) {
+    useFlowchartSelection();
+
     const { fitView, setCenter } = useReactFlow();
-    const instancesTasksObj = useGetInstancesTasksObj();
     const setMeta = useSetMeta();
     const onEdgesChange = useOnEdgesChange();
     const onNodesChange = useOnNodesChange();
@@ -43,37 +49,30 @@ function Flowchart({ mode, children = <></> }: PropsWithChildren<{ mode: 'playgr
         }, 100);
     }, [fitView]);
 
-    if (instancesTasksObj.length === 0 && mode === 'playground') {
-        return (
-            <Box>
-                <Text color="error">This playground has no instance. Please delete it, and create a new one.</Text>
-            </Box>
-        );
-    }
-
     return (
         <Box width="100%" height="100%">
             <ReactFlow
                 onNodesChange={onNodesChange}
                 onEdgesChange={onEdgesChange}
                 nodesDraggable={true}
-                selectionOnDrag={true}
+                selectionOnDrag={false}
                 selectNodesOnDrag={false}
                 className="react-flow-nodes"
                 fitView
                 minZoom={0.05}
                 maxZoom={4}
                 multiSelectionKeyCode={null}
+                selectionKeyCode={null}
                 nodeTypes={nodeTypes}
+                edgeTypes={edgeTypes}
                 nodes={nodes}
                 edges={edges}
                 onError={() => {}}
                 panOnDrag={[0]}
             >
-                {<Box>{children}</Box>}
+                <Box>{children}</Box>
                 <MiniMap position="bottom-right" pannable />
                 <Background variant={BackgroundVariant.Dots} size={1} />
-                <FlowChartSideMenu />
             </ReactFlow>
         </Box>
     );

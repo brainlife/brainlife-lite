@@ -1,8 +1,7 @@
 import FormInput from '@/components/FormInput';
 import { projectQueries } from '@/hooks/projectQueries';
-import { Box } from '@chakra-ui/react';
 import useUpdateProjectById from '@hooks/useUpdateProjectById';
-import { Badge, IconButton, Typography } from '@mui/material';
+import { Badge, Box, IconButton, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { XIcon } from 'lucide-react';
 import { useSnackbar } from 'notistack';

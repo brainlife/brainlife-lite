@@ -6,6 +6,6 @@ export const useSetPlayground = () => useFlowchartStore((state) => state.setPlay
 export const useSetRules = () => useFlowchartStore((state) => state.setRules);
 export const useSetFlowchartNodes = () => useFlowchartStore((state) => state.setFlowchartNodes);
 export const useSetFlowchartEdges = () => useFlowchartStore((state) => state.setFlowchartEdges);
-export const useSetInstancesTasksObj = () => useFlowchartStore((state) => state.setInstancesTasksObj);
+export const useSetInstancesTasksObj = () => useFlowchartStore((state) => state.setPlaygroundInstanceTasks);
 export const useSetProjectDatasets = () => useFlowchartStore((state) => state.setProjectDatasets);
 export const useAddOrUpdateStoreRule = () => useFlowchartStore((state) => state.addOrUpdateStoreRule);

@@ -1,21 +1,29 @@
 import { IWebSocketMessage } from '@/hooks/useWebSocket';
 import { initWebsocket, unsubscribeWebsocket } from '@/websocketManager';
-import { useCallback, useEffect } from 'react';
-import { EBrainlifeServiceName, ETaskStatus } from '@/models/Instance.model';
+import { useCallback, useEffect, useMemo } from 'react';
+import { EBrainlifeServiceName, ETaskStatus, ITask } from '@/models/Instance.model';
 import { useQueryClient } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
 import { useAddOrUpdateStoreTask, useCreateGraphFromState } from '@/components/Flowchart/store/Flowchart.store.actions';
-import { useStoreTaskIdsMap } from '@/components/Flowchart/store/Flowchart.store.getters';
 import { datasetQueries } from '@/hooks/datasetQueries';
 import { useAuth } from '@/contexts/AuthContext';
+import { useGetInstanceTasksObj } from '@/components/Flowchart/store/Flowchart.store.getters';
 
 function useTasksWebsocket(instanceId: string | undefined) {
     const { auth } = useAuth();
     const addOrUpdateTaskById = useAddOrUpdateStoreTask();
     const initFlowchartNodesAndEdges = useCreateGraphFromState();
-    const taskIdsMap = useStoreTaskIdsMap();
+    const instanceTasks = useGetInstanceTasksObj();
     const queryClient = useQueryClient();
     const { projectId } = useParams<{ projectId: string }>();
+
+    const taskIdsMap = useMemo(() => {
+        const map = new Map<string, ITask>();
+        instanceTasks?.tasks.forEach((task) => {
+            if (task._id) map.set(task._id, task);
+        });
+        return map;
+    }, [instanceTasks]);
 
     const handleOnOpen = useCallback((e: Event) => {
         console.log('ONOPEN', e);
@@ -45,7 +53,7 @@ function useTasksWebsocket(instanceId: string | undefined) {
                 addOrUpdateTaskById(websocketTask);
                 const hasTask = taskIdsMap.has(websocketTask._id || '');
                 if (!hasTask) {
-                    initFlowchartNodesAndEdges();
+                    initFlowchartNodesAndEdges(new URLSearchParams());
                     // load products
                 }
             }

@@ -43,7 +43,10 @@ export function DataTableSelectCell({ row, table }: CellContext<IDataset, unknow
         );
     } else {
         return (
-            <Tooltip title={shouldDisable ? 'This data object is already in the pipeline' : ''} placement="right">
+            <Tooltip
+                title={shouldDisable ? 'This data failed to store, or is already in the pipeline' : ''}
+                placement="right"
+            >
                 <Box onClick={(e) => e.stopPropagation()}>
                     <Checkbox
                         size="small"

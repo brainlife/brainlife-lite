@@ -1,39 +1,82 @@
 import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
-export type TPlaygroundSelectionType = {
-    type: 'task' | 'datatype';
-    id: string; // id is taskId or datatypeId
+export type TPlaygroundTaskSelectionType = {
+    type: 'task';
+    nodeId: string;
+    taskId: string;
+} | null;
+
+export type TPlaygroundDatasetSelectionType = {
+    type: 'dataset';
+    nodeId: string;
+    inputOrOutputId: string;
+    taskId: string;
 } | null;
 
 function usePlaygroundSidePanelState() {
     const [searchParams, setSearchParams] = useSearchParams();
 
-    const open = useCallback(
-        (selectedItem: TPlaygroundSelectionType) => {
+    const openTaskPanel = useCallback(
+        (selectedItem: TPlaygroundTaskSelectionType) => {
             searchParams.set('type', selectedItem?.type ?? '');
-            searchParams.set('id', selectedItem?.id ?? '');
+            searchParams.set('nodeId', selectedItem?.nodeId ?? '');
+            searchParams.set('taskId', selectedItem?.taskId ?? '');
+            setSearchParams(searchParams);
+        },
+        [searchParams, setSearchParams]
+    );
+
+    const openDatasetPanel = useCallback(
+        (selectedItem: TPlaygroundDatasetSelectionType) => {
+            searchParams.set('type', selectedItem?.type ?? '');
+            searchParams.set('nodeId', selectedItem?.nodeId ?? '');
+            searchParams.set('inputOrOutputId', selectedItem?.inputOrOutputId ?? '');
+            searchParams.set('taskId', selectedItem?.taskId ?? '');
             setSearchParams(searchParams);
         },
         [searchParams, setSearchParams]
     );
 
     const close = useCallback(() => {
-        searchParams.delete('type');
-        searchParams.delete('id');
-        setSearchParams(searchParams);
-    }, [searchParams, setSearchParams]);
+        setSearchParams({});
+    }, [setSearchParams]);
 
-    const selectedItem: TPlaygroundSelectionType | undefined = useMemo(() => {
+    const selectedTaskItem: TPlaygroundTaskSelectionType | undefined = useMemo(() => {
         const type = searchParams.get('type');
-        const id = searchParams.get('id');
-        if (type === null || id === null) return undefined;
-        if (type !== 'task' && type !== 'datatype') return undefined;
-        return { type, id };
+        const nodeId = searchParams.get('nodeId');
+        const taskId = searchParams.get('taskId');
+
+        if (type !== 'task' || !nodeId || !taskId) return undefined;
+
+        return {
+            type: 'task',
+            nodeId,
+            taskId,
+        };
     }, [searchParams]);
 
+    const selectedDatasetItem: TPlaygroundDatasetSelectionType | undefined = useMemo(() => {
+        const type = searchParams.get('type');
+        const nodeId = searchParams.get('nodeId');
+        const inputOrOutputId = searchParams.get('inputOrOutputId');
+        const taskId = searchParams.get('taskId');
+
+        if (type !== 'dataset' || !nodeId || !inputOrOutputId || !taskId) return undefined;
+
+        return {
+            type: 'dataset',
+            nodeId,
+            inputOrOutputId,
+            taskId,
+        };
+    }, [searchParams]);
+
+    const selectedItem = selectedTaskItem || selectedDatasetItem;
+
     return {
-        open,
+        openTaskPanel,
+        openDatasetPanel,
         close,
         selectedItem,
         size: 0.6, // we have no need for dependent sizing for now

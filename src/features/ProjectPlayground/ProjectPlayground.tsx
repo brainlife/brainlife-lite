@@ -1,8 +1,7 @@
 import ConfirmationDialog from '@/components/ConfirmationDialog';
+import { SidePanelProvider } from '@/components/SidePanelProvider';
 import { projectQueries } from '@/hooks/projectQueries';
 import useDeletePlayground, { PIPELINE_ERRORS } from '@/hooks/useDeletePlayground';
-import theme from '@/theme';
-import { ChakraProvider } from '@chakra-ui/react';
 import { Box, Button, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronLeft, Cog, Trash } from 'lucide-react';
@@ -10,9 +9,8 @@ import { enqueueSnackbar } from 'notistack';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import ProjectProcessingPlayground from './components/ProjectProcessingPlayground';
-import { SidePanelProvider } from '@/components/SidePanelProvider';
-import usePlaygroundSidePanelState from './hooks/usePlaygroundSidePanelState';
 import SidePanelContents from './components/SidePanelContents';
+import usePlaygroundSidePanelState from './hooks/usePlaygroundSidePanelState';
 
 function ProjectPlayground() {
     const { projectId, playgroundId } = useParams<{ projectId: string; playgroundId: string }>();
@@ -127,11 +125,9 @@ function ProjectPlayground() {
                         </Button>
                     </Box>
                 </Box>
-                <ChakraProvider theme={theme}>
-                    <ProjectProcessingPlayground />
-                </ChakraProvider>
+                <ProjectProcessingPlayground />
             </Box>
-            <Box sx={{ height: `calc(100vh - ${offsetTopPage}px)` }}>
+            <Box sx={{ height: `calc(100vh - ${offsetTopPage}px)`, overflow: 'hidden' }}>
                 <SidePanelProvider open={!!selectedItem} size={size}>
                     <SidePanelContents />
                 </SidePanelProvider>

@@ -52,12 +52,9 @@ export const tagsMatch = (inputTags: string[], tagsToCompare: string[], exact: b
 };
 
 // this combination of inputs ensures uniqueness across all data types: DatatypeId x DatatypeTags. Multiple datasets may have the same identifier
-export function createDatatypeIdentifier(datatypeId: string, datatypeTags: string[]) {
+export function createDatatypeIdentifier(datatypeId: string, datatypeTags: string[], taskId?: string) {
     return hash(
-        {
-            datatypeId,
-            datatypeTags: datatypeTags || [],
-        },
+        { datatypeId, taskId: taskId || '', datatypeTags: datatypeTags || [] },
         { unorderedArrays: true, unorderedObjects: true }
     );
 }

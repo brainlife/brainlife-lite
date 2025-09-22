@@ -31,7 +31,7 @@ function SidePanelTaskResultOutput({
 }: {
     output: Omit<ITaskSecondaryArchiveConfig['requests'][0]['output'], 'files'>;
     secondaryTasks: ITask[];
-    appTask: ITask;
+    appTask: ITask | undefined;
 }) {
     const { data, isLoading: dataTypeIsLoading } = useGetDataTypeById(output.datatype);
     const { projectId } = useParams<{ projectId: string }>();
@@ -106,6 +106,7 @@ function SidePanelTaskResultOutput({
                     <Box sx={{ marginRight: '4px', display: 'flex', alignItems: 'center' }}>
                         <OutputStatusIcon
                             datasetStatus={dataset?.status} // technically the archive task should always exist if the dataset exists, but we pass the dataset status just in case
+                            runStatus={appTask?.status}
                             shouldArchive={shouldArchive}
                             shouldValidate={shouldValidate}
                             validateStatus={
@@ -167,10 +168,11 @@ function SidePanelTaskResultOutput({
                                     // technically validatorTask.config._outputs[0].id should === output.id, but this is
                                     // in the original brainlife so I'll do this just in case
                                     outputId={validatorTask ? validatorTask.config?._outputs?.[0]?.id : output.id}
-                                    taskId={validatorTask ? validatorTask._id : appTask._id}
+                                    taskId={validatorTask ? validatorTask._id : appTask?._id}
                                     desc={validatorTask ? validatorTask.config?._outputs?.[0]?.desc : output.desc}
                                     variant="contained"
                                     disableElevation
+                                    disabled={appTask?.status !== ETaskStatus.FINISHED}
                                     sx={{
                                         fontSize: '10px',
                                         padding: '2px 4px',
@@ -193,7 +195,8 @@ function SidePanelTaskResultOutput({
                                 maxWidth: '130px',
                                 marginRight: '4px',
                             }}
-                            taskId={appTask._id}
+                            taskId={appTask?._id}
+                            disabled={appTask?.status !== ETaskStatus.FINISHED}
                             output={output}
                         >
                             <Download size={14} style={{ marginRight: '4px' }} />
@@ -208,6 +211,7 @@ function SidePanelTaskResultOutput({
                                 maxWidth: '130px',
                             }}
                             variant="outlined"
+                            disabled={appTask?.status !== ETaskStatus.FINISHED}
                             disableElevation
                             runConfigs={{
                                 task: appTask,

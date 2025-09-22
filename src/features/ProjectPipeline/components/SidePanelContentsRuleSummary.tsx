@@ -1,6 +1,6 @@
-import { useGetRuleByRuleId } from '@/components/Flowchart/store/Flowchart.store.getters';
 import { getLogStatusGroupsForRuleLog } from '@/components/Flowchart/utils/utils';
 import { ProcessesTableLocalStorage } from '@/features/ProjectProcesses/hooks/useProcessesTableStateLocalStorage.utils';
+import { ruleQueries } from '@/hooks/ruleQueries';
 import useGetRuleLogByRuleId, { IRuleLogGroup } from '@/hooks/useGetRuleLog';
 import { getPastelColorForTaskStatus } from '@/hooks/useTaskStatusColor';
 import { IApp } from '@/models/App.model';
@@ -20,6 +20,7 @@ import {
     TableRow,
     Typography,
 } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import { Cog } from 'lucide-react';
 import { useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -28,7 +29,7 @@ import SidePanelContentsRuleSummaryWaitingRow from './SidePanelContentsRuleSumma
 export type IRuleLogGroupWithId = IRuleLogGroup & { groupId: string };
 
 function SidePanelContentsRuleSummary({ ruleId }: { ruleId: string | undefined }) {
-    const rule = useGetRuleByRuleId(ruleId);
+    const { data: rule, isLoading: ruleIsLoading } = useQuery(ruleQueries.detail(ruleId));
     const { projectId } = useParams<{ projectId: string }>();
     const navigate = useNavigate();
     const { data: ruleLog, isLoading, isError } = useGetRuleLogByRuleId(ruleId);
@@ -47,7 +48,7 @@ function SidePanelContentsRuleSummary({ ruleId }: { ruleId: string | undefined }
         );
     }
 
-    if (isLoading) {
+    if (isLoading || ruleIsLoading) {
         return (
             <Box sx={{ p: 2, marginTop: '1rem' }}>
                 {[...Array(4)].map((_, index) => (
@@ -83,10 +84,9 @@ function SidePanelContentsRuleSummary({ ruleId }: { ruleId: string | undefined }
                 flexGrow: 1,
                 marginTop: '1rem',
                 color: 'black',
-                width: '100%',
             }}
         >
-            <Box width="100%" display="flex" justifyContent="space-between" alignItems="center" mb={1}>
+            <Box display="flex" justifyContent="space-between" alignItems="center" mb={1}>
                 <Typography variant="h6" mb={1}>
                     Rule Summary:
                 </Typography>
@@ -112,7 +112,7 @@ function SidePanelContentsRuleSummary({ ruleId }: { ruleId: string | undefined }
                 {/* Step 1: WAITING FOR DATA */}
                 <Step>
                     <StepLabel>
-                        <Box width="100%">
+                        <Box>
                             <Box mb={1}>
                                 <Typography variant="subtitle2" fontWeight="bold">
                                     WAITING FOR DATA
@@ -132,6 +132,9 @@ function SidePanelContentsRuleSummary({ ruleId }: { ruleId: string | undefined }
 
                             <TableContainer
                                 sx={{
+                                    padding: '0 1rem',
+                                    width: '100%',
+                                    boxSizing: 'border-box',
                                     maxHeight: 160,
                                     overflowY: 'auto',
                                 }}
@@ -155,7 +158,7 @@ function SidePanelContentsRuleSummary({ ruleId }: { ruleId: string | undefined }
                 {/* Step 2: REQUIRES ATTENTION */}
                 <Step>
                     <StepLabel>
-                        <Box width="100%">
+                        <Box>
                             <Box mb={1}>
                                 <Typography variant="subtitle2" fontWeight="bold">
                                     REQUIRES ATTENTION
@@ -175,6 +178,8 @@ function SidePanelContentsRuleSummary({ ruleId }: { ruleId: string | undefined }
                             <TableContainer
                                 sx={{
                                     padding: '0 1rem',
+                                    width: '100%',
+                                    boxSizing: 'border-box',
                                     maxHeight: 160,
                                     overflowY: 'auto',
                                 }}
@@ -187,6 +192,9 @@ function SidePanelContentsRuleSummary({ ruleId }: { ruleId: string | undefined }
                                                 onClick={() => {
                                                     if (!projectId) return;
                                                     ProcessesTableLocalStorage.clear(projectId);
+                                                    ProcessesTableLocalStorage.updateColumnFilters(projectId, [
+                                                        { id: 'App', value: (rule.app as IApp)?.name },
+                                                    ]);
                                                     navigate(
                                                         `/projects/${projectId}/processing/processes?type=pipeline&id=${group.taskId}`
                                                     );
@@ -206,6 +214,9 @@ function SidePanelContentsRuleSummary({ ruleId }: { ruleId: string | undefined }
                                                 onClick={() => {
                                                     if (!projectId) return;
                                                     ProcessesTableLocalStorage.clear(projectId);
+                                                    ProcessesTableLocalStorage.updateColumnFilters(projectId, [
+                                                        { id: 'App', value: (rule.app as IApp)?.name },
+                                                    ]);
                                                     navigate(
                                                         `/projects/${projectId}/processing/processes?type=ambiguous&id=${group.groupId}`
                                                     );
@@ -229,7 +240,7 @@ function SidePanelContentsRuleSummary({ ruleId }: { ruleId: string | undefined }
                 {/* Step 3: READY FOR PROCESSING */}
                 <Step>
                     <StepLabel>
-                        <Box width="100%">
+                        <Box>
                             <Box mb={1}>
                                 <Typography variant="subtitle2" fontWeight="bold">
                                     READY FOR PROCESSING
@@ -249,6 +260,8 @@ function SidePanelContentsRuleSummary({ ruleId }: { ruleId: string | undefined }
                             <TableContainer
                                 sx={{
                                     padding: '0 1rem',
+                                    width: '100%',
+                                    boxSizing: 'border-box',
                                     maxHeight: 160,
                                     overflowY: 'auto',
                                 }}
@@ -261,6 +274,9 @@ function SidePanelContentsRuleSummary({ ruleId }: { ruleId: string | undefined }
                                                 onClick={() => {
                                                     if (!projectId) return;
                                                     ProcessesTableLocalStorage.clear(projectId);
+                                                    ProcessesTableLocalStorage.updateColumnFilters(projectId, [
+                                                        { id: 'App', value: (rule.app as IApp)?.name },
+                                                    ]);
                                                     navigate(
                                                         `/projects/${projectId}/processing/processes?type=pipeline&id=${group.taskId}`
                                                     );
@@ -284,7 +300,7 @@ function SidePanelContentsRuleSummary({ ruleId }: { ruleId: string | undefined }
                 {/* Step 4: COMPLETE */}
                 <Step>
                     <StepLabel>
-                        <Box width="100%">
+                        <Box>
                             <Box mb={1}>
                                 <Typography variant="subtitle2" fontWeight="bold">
                                     COMPLETE
@@ -303,6 +319,8 @@ function SidePanelContentsRuleSummary({ ruleId }: { ruleId: string | undefined }
                             <TableContainer
                                 sx={{
                                     padding: '0 1rem',
+                                    width: '100%',
+                                    boxSizing: 'border-box',
                                     maxHeight: 160,
                                     overflowY: 'auto',
                                 }}
@@ -315,6 +333,9 @@ function SidePanelContentsRuleSummary({ ruleId }: { ruleId: string | undefined }
                                                 onClick={() => {
                                                     if (!projectId) return;
                                                     ProcessesTableLocalStorage.clear(projectId);
+                                                    ProcessesTableLocalStorage.updateColumnFilters(projectId, [
+                                                        { id: 'App', value: (rule.app as IApp)?.name },
+                                                    ]);
                                                     navigate(
                                                         `/projects/${projectId}/processing/processes?type=pipeline&id=${group.taskId}`
                                                     );

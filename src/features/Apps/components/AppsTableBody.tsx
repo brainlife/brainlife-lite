@@ -10,17 +10,30 @@ function AppsTableBody({ table }: { table: Table<IBrainlifeLiteApp> }) {
                 <TableRow
                     key={row.id}
                     sx={{
-                        backgroundColor: row.getIsSelected() ? 'grey.300' : 'grey.50',
+                        backgroundColor: row.getIsSelected()
+                            ? 'secondary.light'
+                            : row.getCanSelect()
+                              ? 'white'
+                              : 'grey.100',
                         '&:hover': {
-                            filter: 'brightness(0.9)',
+                            filter: row.getIsGrouped()
+                                ? 'default'
+                                : row.getCanSelect()
+                                  ? 'brightness(0.9)'
+                                  : 'brightness(1)',
+                            cursor: row.getIsGrouped() ? 'default' : row.getCanSelect() ? 'pointer' : 'not-allowed',
+                        },
+                        '&:active': {
+                            backgroundColor: row.getCanSelect() ? 'secondary.main' : '',
                         },
                     }}
+                    onClick={row.getToggleSelectedHandler()}
                 >
                     {row.getVisibleCells().map((cell) => (
                         <TableCell
                             key={cell.id}
                             sx={{
-                                bgcolor: row.getIsGrouped() ? 'grey.100' : 'inherit',
+                                bgcolor: row.getIsGrouped() ? 'grey.300' : 'inherit',
                                 width: cell.column.getSize(),
                                 minWidth: cell.column.getSize(),
                             }}

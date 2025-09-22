@@ -1,17 +1,59 @@
 .react-flow {
-    .react-flow__node-AppNode.selected,
+    .react-flow__node-PlaygroundTaskNode.selected,
     .react-flow__node-PipelineAppNode.selected {
-        & .app-node-container {
+        & .playground-task-node-container,
+        & .pipeline-app-node-container {
             outline: 40px solid;
-            outline-color: var(--chakra-colors-gray-200);
+            outline-color: var(--mui-palette-grey-300);
         }
     }
 
-    .react-flow__node-DatatypeNode.selected,
+    .react-flow__node-PlaygroundDatatypeNode.selected,
     .react-flow__node-PipelineDatatypeNode.selected {
-        & .datatype-node-container {
+        & .playground-datatype-node-container,
+        & .pipeline-datatype-node-container {
             outline: 30px solid;
-            outline-color: var(--chakra-colors-gray-200);
+            outline-color: var(--mui-palette-grey-300);
         }
     }
+}
+
+.playground-task-node-container {
+    background-color: var(--mui-palette-blue-900);
+    color: white;
+    white-space: wrap;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.playground-datatype-node-container {
+    background-color: var(--mui-palette-blue-500);
+    color: white;
+    white-space: wrap;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pipeline-app-node-container {
+    background-color: var(--mui-palette-primary-main);
+    color: white;
+    white-space: wrap;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pipeline-datatype-node-container {
+    background-color: var(--mui-palette-primary-light);
+    color: white;
+    white-space: wrap;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }

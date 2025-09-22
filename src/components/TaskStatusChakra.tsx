@@ -198,7 +198,7 @@ function TaskStatusChakra({
                         position: 'top-right',
                     });
                     removeStoreTaskByTaskId(task._id as string);
-                    recreateGraph();
+                    recreateGraph(new URLSearchParams());
                     fitView();
                 },
                 onError: () => {

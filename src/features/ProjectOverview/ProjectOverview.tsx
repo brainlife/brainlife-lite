@@ -149,7 +149,7 @@ function ProjectOverview() {
                             ref={editProjectDetailsAccordionRef}
                             sx={{
                                 borderTop: '4px solid',
-                                borderColor: 'orange',
+                                borderColor: isAdmin ? 'orange !important' : 'primary.main !important',
                                 boxShadow: '0 4px 20px rgba(50, 110, 70, 0.2)',
                                 marginBottom: '1.4rem',
                                 borderRadius: '0px !important',
@@ -188,7 +188,7 @@ function ProjectOverview() {
                             ref={editProjectPermissionsAccordionRef}
                             sx={{
                                 borderTop: '4px solid',
-                                borderColor: 'orange',
+                                borderColor: isAdmin ? 'orange !important' : 'primary.main !important',
                                 boxShadow: '0 4px 20px rgba(50, 110, 70, 0.2)',
                                 marginBottom: '1.4rem',
                             }}
@@ -230,7 +230,7 @@ function ProjectOverview() {
                         defaultExpanded={!isAdmin}
                         sx={{
                             borderTop: '4px solid',
-                            borderColor: isAdmin ? 'orange' : 'primary.light',
+                            borderColor: isAdmin ? 'orange !important' : 'primary.main !important',
                             boxShadow: '0 4px 20px rgba(50, 110, 70, 0.2)',
                             marginBottom: '1.4rem',
                         }}

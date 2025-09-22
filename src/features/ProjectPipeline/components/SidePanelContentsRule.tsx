@@ -18,6 +18,7 @@ import usePipelineSidePanelState from '../hooks/usePipelineSidePanelState';
 import SidePanelContentsRuleActions from './SidePanelContentsRuleActions';
 import SidePanelContentsRuleInputsOutputs from './SidePanelContentsRuleInputsOutputs';
 import SidePanelContentsRuleSummary from './SidePanelContentsRuleSummary';
+import ExpandableText from '@/components/ExpandableText';
 
 function SidePanelContentsRule({ ruleId }: { ruleId: string }) {
     const { close } = usePipelineSidePanelState();
@@ -72,9 +73,9 @@ function SidePanelContentsRule({ ruleId }: { ruleId: string }) {
                             <XIcon />
                         </IconButton>
                     </Box>
-                    <Typography variant="body2" sx={{ fontSize: '12px', margin: '0.5rem 0' }}>
+                    <ExpandableText variant="body2" sx={{ margin: '0.5rem 0' }}>
                         {app?.desc_override || app?.desc || 'No description'}
-                    </Typography>
+                    </ExpandableText>
                 </Box>
             </Box>
             <SidePanelContentsRuleActions rule={rule} />
@@ -86,7 +87,6 @@ function SidePanelContentsRule({ ruleId }: { ruleId: string }) {
                         borderBottom: 'none',
                     }}
                     elevation={2}
-                    // variant="outlined"
                 >
                     <AccordionSummary
                         sx={{ minHeight: '0px' }}
@@ -105,7 +105,6 @@ function SidePanelContentsRule({ ruleId }: { ruleId: string }) {
                         minHeight: '0',
                     }}
                     elevation={2}
-                    // variant="outlined"
                 >
                     <AccordionSummary
                         sx={{ minHeight: '0px' }}

@@ -1,4 +1,4 @@
-import useGetDatasetTagsInProjectByProjectId from '@/hooks/useGetAllDatasetTagsInProjectByProjectId';
+import useGetAnnotationsInProject from '@/hooks/useGetAllDatasetTagsInProject';
 import { Autocomplete, Box, createFilterOptions, TextField, Typography } from '@mui/material';
 import { XIcon } from 'lucide-react';
 import { useMemo } from 'react';
@@ -19,7 +19,7 @@ function DatasetModalDetailsAnnotations({
     onChange: (annotations: string[]) => void;
 }) {
     const { projectId } = useParams<{ projectId: string }>();
-    const { data, isLoading } = useGetDatasetTagsInProjectByProjectId(projectId);
+    const { data, isLoading } = useGetAnnotationsInProject(projectId);
     const autocompleteValues: IAnnotation[] = useMemo(() => {
         return annotations.map((a) => ({ title: a }));
     }, [annotations]);

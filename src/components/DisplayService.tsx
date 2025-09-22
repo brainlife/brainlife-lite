@@ -1,4 +1,4 @@
-import { Box, Chip, Typography, TypographyOwnProps } from '@mui/material';
+import { Box, Typography, TypographyOwnProps } from '@mui/material';
 import { GitBranch } from 'lucide-react';
 
 function DisplayService({

@@ -1,11 +1,11 @@
-import { taskQueries } from '@/hooks/taskQueries';
-import useGetTaskById from '@/hooks/useGetTaskById';
+// import { taskQueries } from '@/hooks/taskQueries';
+// import useGetTaskById from '@/hooks/useGetTaskById';
+// import { isValidatorService } from '@/utils/Task.helpers';
+// import { useQuery } from '@tanstack/react-query';
+// import { useSnackbar } from 'notistack';
 import { IDataset } from '@/models/Dataset.model';
-import { isValidatorService } from '@/utils/Task.helpers';
 import { Button, ButtonOwnProps, Divider, ListSubheader, Menu, MenuItem } from '@mui/material';
-import { useQuery } from '@tanstack/react-query';
 import { DownloadIcon } from 'lucide-react';
-import { useSnackbar } from 'notistack';
 import prettyBytes from 'pretty-bytes';
 import { forwardRef, useMemo, useState } from 'react';
 
@@ -14,18 +14,18 @@ const DownloadDatasetButton = forwardRef(function DownloadOutputButton(
     ref: React.ForwardedRef<HTMLButtonElement>
 ) {
     const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
-    const { enqueueSnackbar } = useSnackbar();
+    // const { enqueueSnackbar } = useSnackbar();
 
-    const appTaskId = useMemo(() => {
-        if (isValidatorService(dataset?.prov?.task?.service || '')) {
-            return dataset?.prov?.task?.follow_task_id;
-        } else {
-            // we assume the dataset is being archived directly from the app task
-            return dataset?.prov?.task_id;
-        }
-    }, [dataset?.prov]);
+    // const appTaskId = useMemo(() => {
+    //     if (isValidatorService(dataset?.prov?.task?.service || '')) {
+    //         return dataset?.prov?.task?.follow_task_id;
+    //     } else {
+    //         // we assume the dataset is being archived directly from the app task
+    //         return dataset?.prov?.task_id;
+    //     }
+    // }, [dataset?.prov]);
 
-    const { data: appTask } = useQuery(taskQueries.detail(appTaskId));
+    // const { data: appTask } = useQuery(taskQueries.detail(appTaskId));
 
     const datasetSize = useMemo(() => {
         if (!dataset?.size) return '';

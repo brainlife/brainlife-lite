@@ -5,9 +5,9 @@ import { useSnackbar } from 'notistack';
 import { FormikProps } from 'formik';
 import { useCallback } from 'react';
 import { IRuleModalConfigureState } from './AddRuleModal.types';
-import AddRuleModalConfigureRuleFormComponentsSettingsMui from './AddRuleModalConfigureRuleFormComponentsSettingsMui';
-import AddRuleModalConfigureRuleFormComponentsInputsMui from './AddRuleModalConfigureRuleFormComponentsInputsMui';
-import AddRuleModalConfigureRuleFormComponentsOutputsMui from './AddRuleModalConfigureRuleFormComponentsOutputsMui';
+import AddRuleModalConfigureSettings from './AddRuleModalConfigureSettings';
+import AddRuleModalConfigureInputs from './AddRuleModalConfigureInputs';
+import AddRuleModalConfigureOutputs from './AddRuleModalConfigureOutputs';
 
 enum TWizardStep {
     CONFIGURE_SETTINGS = 'CONFIGURE_SETTINGS',
@@ -69,24 +69,21 @@ function EditRuleModalConfigureRuleFormComponentsMui({
         <Box sx={{ width: '100%', flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
             <Box sx={{ flexGrow: 1, mb: 10, px: 1 }}>
                 {currentStep === TWizardStep.CONFIGURE_SETTINGS ? (
-                    <AddRuleModalConfigureRuleFormComponentsSettingsMui
+                    <AddRuleModalConfigureSettings
                         onUpdateAppConfig={updateAppConfig}
                         selectedApp={selectedApp}
                         appConfigs={values.appConfigs}
                         errors={errors}
                     />
                 ) : currentStep === TWizardStep.CONFIGURE_INPUTS ? (
-                    <AddRuleModalConfigureRuleFormComponentsInputsMui
+                    <AddRuleModalConfigureInputs
                         inputs={values.ruleInputSettings}
                         sessionFilter={values.globalInputSessionFilter}
                         subjectFilter={values.globalInputSubjectFilter}
                         setFieldValue={setFieldValue}
                     />
                 ) : currentStep === TWizardStep.CONFIGURE_OUTPUTS ? (
-                    <AddRuleModalConfigureRuleFormComponentsOutputsMui
-                        outputs={values.ruleOutputSettings}
-                        setFieldValue={setFieldValue}
-                    />
+                    <AddRuleModalConfigureOutputs outputs={values.ruleOutputSettings} setFieldValue={setFieldValue} />
                 ) : null}
             </Box>
 

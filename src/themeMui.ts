@@ -1,3 +1,4 @@
+import { colors } from '@mui/material';
 import { grey } from '@mui/material/colors';
 import { createTheme } from '@mui/material/styles';
 
@@ -21,13 +22,22 @@ const Theme = createTheme({
             primary: '#2D3748',
             secondary: '#718096',
         },
-        grey: grey,
+        ...colors,
     },
     components: {
         MuiSkeleton: {
             styleOverrides: {
                 root: {
                     backgroundColor: grey[500],
+                },
+            },
+        },
+        MuiSelect: {
+            styleOverrides: {
+                root: {
+                    '&.Mui-disabled': {
+                        backgroundColor: grey[200],
+                    },
                 },
             },
         },
@@ -70,6 +80,15 @@ const Theme = createTheme({
                 paper: {
                     backgroundColor: '#2D3748',
                     color: '#FFFFFF',
+                },
+            },
+        },
+        MuiCheckbox: {
+            styleOverrides: {
+                root: {
+                    '&.Mui-disabled': {
+                        color: grey[300],
+                    },
                 },
             },
         },

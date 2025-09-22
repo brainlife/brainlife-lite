@@ -1,4 +1,4 @@
-import { useGetInstancesTasksObj, useGetTaskData } from '@/components/Flowchart/store/Flowchart.store.getters';
+import { useGetInstanceTasksObj } from '@/components/Flowchart/store/Flowchart.store.getters';
 import TableSkeleton from '@/components/TableSkeleton';
 import DataTable from '@/features/ProjectData/components/DataTable';
 import { datasetQueries } from '@/hooks/datasetQueries';
@@ -6,29 +6,33 @@ import { IDataset } from '@/models/Dataset.model';
 import {
     Box,
     Button,
-    Link as ChakraLink,
-    Heading,
-    HTMLChakraProps,
-    Modal,
-    ModalBody,
-    ModalCloseButton,
-    ModalContent,
-    ModalFooter,
-    ModalHeader,
-    ModalOverlay,
-    Text,
-    useToast,
-} from '@chakra-ui/react';
+    CircularProgress,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogTitle,
+    IconButton,
+    Link,
+    Slide,
+    Typography,
+} from '@mui/material';
+import { TransitionProps } from '@mui/material/transitions';
 import { useQuery } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import useStageData from '../../ProjectPlayground/hooks/useStageData';
+import { XIcon } from 'lucide-react';
+import { useSnackbar } from 'notistack';
+import { forwardRef, useMemo, useState } from 'react';
+import { Link as RouterLink, useParams } from 'react-router-dom';
+import useStageData from '../../../hooks/useStageData';
+import { EDatasetStatus } from '@/models/Dataset.model';
 
-const tableContainerProps: HTMLChakraProps<'div'> = {
-    width: '100%',
-    maxHeight: 'calc(100vh - 268px)',
-    overflowY: 'auto',
-};
+const Transition = forwardRef(function Transition(
+    props: TransitionProps & {
+        children: React.ReactElement<unknown>;
+    },
+    ref: React.Ref<unknown>
+) {
+    return <Slide direction="up" ref={ref} {...props} />;
+});
 
 function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isOpen: boolean; onClose: () => void }) {
     const { projectId } = useParams<{ projectId: string }>();
@@ -37,162 +41,152 @@ function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isO
         isLoading: getDatasetIsLoading,
         isRefetching,
     } = useQuery(datasetQueries.project.id(projectId, undefined));
-    const toast = useToast();
-    const { mutate, isPending } = useStageData();
+    const { enqueueSnackbar } = useSnackbar();
+    const { mutateAsync, isPending } = useStageData();
     const [selectedRows, setSelectedRows] = useState<IDataset[]>([]);
-    const instancesTasks = useGetInstancesTasksObj();
-    const taskData = useGetTaskData();
+    const instanceTasks = useGetInstanceTasksObj();
+    const { data: datasets } = useQuery(datasetQueries.project.id(projectId, undefined));
 
-    // todo remove
-    const instanceTask = instancesTasks[0];
+    const disabledDatasetIds = useMemo(() => {
+        const disabledDatasetIds = new Set<string>();
 
-    const isLoading = getDatasetIsLoading || isRefetching;
+        instanceTasks?.tasks.forEach((task) => {
+            task.config?._inputs?.forEach((input) => {
+                if (input.dataset_id) {
+                    disabledDatasetIds.add(input.dataset_id);
+                }
+            });
+            task.config?._outputs?.forEach((output) => {
+                if (output.dataset_id) {
+                    disabledDatasetIds.add(output.dataset_id);
+                }
+            });
+        });
 
-    const { validDatasets, invalidDatasets } = useMemo(() => {
-        const validDatasets: IDataset[] = [];
-        const disabledDatasets = new Set<string>();
-
-        if (!dataset || !instanceTask) {
-            return {
-                validDatasets,
-                invalidDatasets: disabledDatasets,
-            };
-        }
-
-        for (const data of taskData) {
-            if (data.datasetId) disabledDatasets.add(data.datasetId);
-        }
-
-        dataset.datasets.forEach((dataset) => {
-            const datasetId = dataset._id;
-            if (!datasetId) return;
-
-            if (!disabledDatasets.has(datasetId)) {
-                validDatasets.push(dataset);
+        datasets?.datasets?.forEach((dataset) => {
+            if (dataset.status === EDatasetStatus.FAILED && dataset._id) {
+                disabledDatasetIds.add(dataset._id);
             }
         });
 
-        return {
-            validDatasets,
-            invalidDatasets: disabledDatasets,
-        };
-    }, [dataset, instanceTask, taskData]);
+        return disabledDatasetIds;
+    }, [instanceTasks, datasets]);
 
+    const isLoading = getDatasetIsLoading || isRefetching;
+
+    // we want one task per dataset so that users dont get confused when they delete a staging task and
+    // accidentally remove multiple datasets
     const handleAddData = () => {
         if (!instanceId) return;
-        mutate(
-            {
-                instanceId: instanceId,
-                datasetIds: selectedRows.map((row) => {
-                    if (!row._id) throw new Error('No dataset id');
-                    return row._id;
-                }),
-            },
-            {
-                onSuccess: () => {
-                    toast({
-                        status: 'success',
-                        title: 'Data added to pipeline',
-                        position: 'top-right',
-                        isClosable: true,
-                    });
-                    onClose();
-                },
-                onError: () => {
-                    toast({
-                        status: 'error',
-                        title: 'There was an error',
-                        position: 'top-right',
-                        isClosable: true,
-                    });
-                },
-            }
-        );
-    };
 
-    const size = useMemo(() => {
-        return validDatasets.reduce((acc, curr) => acc + (curr.size || 0), 0);
-    }, [validDatasets]);
+        Promise.all(
+            selectedRows.map((row) => {
+                return mutateAsync({
+                    instanceId: instanceId,
+                    datasetIds: [row?._id ?? ''],
+                });
+            })
+        )
+            .then(() => {
+                enqueueSnackbar({
+                    message: 'Data added to pipeline',
+                    variant: 'success',
+                });
+                onClose();
+            })
+            .catch(() => {
+                enqueueSnackbar({
+                    message: 'There was an error',
+                    variant: 'error',
+                });
+            });
+    };
 
     const projectHasData = dataset?.datasets && dataset?.datasets.length > 0;
 
     return (
-        <Modal isOpen={isOpen} onClose={onClose} size="full">
-            <ModalOverlay />
-            <ModalContent>
-                <ModalHeader py="2" mx="16">
+        <Dialog open={isOpen} onClose={onClose} fullScreen slots={{ transition: Transition }}>
+            <DialogTitle sx={{ padding: '1rem 4rem 0.5rem 4rem' }}>
+                <Box
+                    sx={{
+                        display: 'flex',
+                        alignItems: 'flex-start',
+                        justifyContent: 'space-between',
+                    }}
+                >
                     <Box>
-                        <Heading mt="2" size="md">
+                        <Typography variant="h6" sx={{ marginTop: '0.5rem' }}>
                             Add Data to Playground
-                        </Heading>
+                        </Typography>
                         {projectHasData && (
-                            <Text fontSize="md" color="muted">
+                            <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.875rem' }}>
                                 Use the table below to select the data you want to add. You can group and filter by
                                 different fields.
-                            </Text>
+                            </Typography>
                         )}
                     </Box>
-                </ModalHeader>
-                <ModalCloseButton />
-                <ModalBody display="flex" pb="0" mb="0" mx="16">
-                    <Box alignSelf="stretch" w="100%">
-                        <Box>
-                            {isLoading ? (
-                                <TableSkeleton />
-                            ) : projectHasData ? (
-                                <DataTable
-                                    tableContainerProps={tableContainerProps}
-                                    onSelectItems={setSelectedRows}
-                                    stickyFooter={false}
-                                    numTotalItems={validDatasets.length}
-                                    sizeTotalItems={size}
-                                    datasets={dataset.datasets}
-                                    disabledDatasetIds={invalidDatasets}
-                                />
-                            ) : (
-                                <Box fontSize="sm">
-                                    <Text display="inline" color="warning">
-                                        This project doesn't have any data yet.{' '}
-                                    </Text>
-                                    <ChakraLink
-                                        color="primary"
-                                        display="inline"
-                                        as={Link}
-                                        to={`/projects/${projectId}/workflow/data`}
-                                    >
-                                        Click here to import data
-                                    </ChakraLink>
-                                </Box>
-                            )}
-                        </Box>
-                    </Box>
-                </ModalBody>
+                    <IconButton onClick={onClose} sx={{ marginLeft: '1rem', padding: '4px' }} size="small">
+                        <XIcon size={20} color="red" />
+                    </IconButton>
+                </Box>
+            </DialogTitle>
 
-                <ModalFooter
-                    justifyContent="space-between"
-                    display="flex"
-                    my="0"
-                    py="4"
-                    mx="16"
-                    position="sticky"
-                    bottom="0"
-                    bgColor="currBgColor"
+            <DialogContent sx={{ padding: '0 4rem', flex: 1, display: 'flex', flexDirection: 'column' }}>
+                <Box sx={{ flex: 1, width: '100%' }}>
+                    {isLoading ? (
+                        <TableSkeleton />
+                    ) : projectHasData ? (
+                        <DataTable
+                            tableContainerProps={{
+                                sx: { height: `calc(100vh - 290px)` },
+                            }}
+                            onSelectItems={setSelectedRows}
+                            disabledDatasetIds={disabledDatasetIds}
+                        />
+                    ) : (
+                        <Box sx={{ fontSize: '0.875rem' }}>
+                            <Typography component="span" color="warning.main" sx={{ display: 'inline' }}>
+                                This project doesn't have any data yet.{' '}
+                            </Typography>
+                            <Link
+                                component={RouterLink}
+                                to={`/projects/${projectId}/workflow/data`}
+                                color="primary"
+                                sx={{ display: 'inline' }}
+                            >
+                                Click here to import data
+                            </Link>
+                        </Box>
+                    )}
+                </Box>
+            </DialogContent>
+
+            <DialogActions
+                sx={{
+                    padding: '1rem 4rem',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    borderTop: '1px solid',
+                    borderColor: 'divider',
+                    backgroundColor: 'background.paper',
+                }}
+            >
+                <Button variant="outlined" color="error" sx={{ width: '250px' }} onClick={onClose}>
+                    Cancel
+                </Button>
+                <Button
+                    variant="contained"
+                    disableElevation
+                    color="primary"
+                    sx={{ width: '250px' }}
+                    onClick={handleAddData}
+                    disabled={selectedRows.length === 0 || isPending}
+                    startIcon={isPending ? <CircularProgress size={16} color="inherit" /> : undefined}
                 >
-                    <Button w="250px" colorScheme="red" onClick={onClose}>
-                        Cancel
-                    </Button>
-                    <Button
-                        onClick={handleAddData}
-                        colorScheme="primary"
-                        w="250px"
-                        isLoading={isPending}
-                        isDisabled={selectedRows.length === 0}
-                    >
-                        Import {selectedRows.length > 0 ? selectedRows.length : ''} data objects
-                    </Button>
-                </ModalFooter>
-            </ModalContent>
-        </Modal>
+                    Import {selectedRows.length > 0 ? selectedRows.length : ''} data objects
+                </Button>
+            </DialogActions>
+        </Dialog>
     );
 }
 

@@ -20,6 +20,7 @@ export function AppsTableInputsCell({ getValue }: CellContext<IBrainlifeLiteApp,
                         key={input.id}
                         datatypeTags={input.datatype_tags || []}
                         name={datatype?.name || ''}
+                        useShortName
                         supportsGroupAnalysis={datatype?.groupAnalysis || false}
                         supportsValidation={!!datatype.validator}
                         displayMode="single-line-all"

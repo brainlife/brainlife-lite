@@ -12,7 +12,7 @@ import { enqueueSnackbar } from 'notistack';
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import ResolveAmbiguousCasesInput from './ResolveAmbiguousCasesInput';
-import ResolveAmbiguousCasesSubjectSessionGlobalFilter from './ResolveAmbiguousCasesSubjectSessionGlobalFilter';
+import ResolveAmbiguousCasesSubjectSessionFilter from './ResolveAmbiguousCasesSubjectSessionFilter';
 import { getSubjectSessionInclusionStatus } from '@/components/FilteredSubjectSessionByInputDisplayTable';
 import { datasetQueries } from '@/hooks/datasetQueries';
 import { IRuleInputControl } from '@/features/ProjectPipeline/components/AddRuleModal.types';
@@ -196,7 +196,7 @@ function ResolveAmbiguousCases({ task, onClose }: ResolveAmbiguousCasesProps) {
 
             <Box>
                 <Box sx={{ margin: '0 0.5rem 2rem 0.5rem' }}>
-                    <ResolveAmbiguousCasesSubjectSessionGlobalFilter
+                    <ResolveAmbiguousCasesSubjectSessionFilter
                         subjectFilter={subjectFilter}
                         sessionFilter={sessionFilter}
                         onSubjectFilterChange={setSubjectFilter}
