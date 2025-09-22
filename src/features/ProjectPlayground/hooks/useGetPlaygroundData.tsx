@@ -88,7 +88,7 @@ function useGetPlaygroundData(instanceId: string | undefined) {
                     }
                 });
                 // if the primary task datatype supports a validator, and that validator has been run, we find it here
-                // validators will only have one output, which is the datatyoe that is being validated
+                // validators will only have one output, which is the datatype that is being validated
                 const dtvTask = secondaryTasks.find(({ follow_task_id = '', service = '', config }) => {
                     const secondaryOutput = (config?._outputs || [])[0];
                     return (
