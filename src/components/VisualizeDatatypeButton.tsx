@@ -1,4 +1,4 @@
-import useStageData from '@/features/ProjectPlayground/hooks/useStageData';
+import useStageData from '@/hooks/useStageData';
 import useCreateInstance from '@/hooks/useCreateInstance';
 import useGetDataTypeById from '@/hooks/useGetDataTypeById';
 import useGetStagedTaskByDatasetIdImperative from '@/hooks/useGetStagedTaskByDatasetIdImperative';
@@ -18,7 +18,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         runConfigs, // either dataset OR runConfigs
         children,
         ...buttonProps
-    }: { dataset?: IDataset | undefined; runConfigs?: { task: ITask; output: ITaskOutput } } & ButtonOwnProps,
+    }: { dataset?: IDataset | undefined; runConfigs?: { task?: ITask; output?: ITaskOutput } } & ButtonOwnProps,
     ref: React.ForwardedRef<HTMLButtonElement>
 ) {
     const { mutateAsync: getExistingStagedTaskIfExists, isPending: getStagedTaskIsPending } =
@@ -138,7 +138,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
     const handleSelectVisualizer = async (option: IDatatypeVisualizerOption) => {
         if (runConfigs) {
             // data is produced directly from the app, we can open the visualizer directly as data is staged/active
-            if (!runConfigs.task?._id || !runConfigs.output)
+            if (!runConfigs.task?._id || !runConfigs.output?.id)
                 throw new Error('Tried to open visualizer with runConfigs but none found');
 
             openViewerInNewPage(

@@ -1,71 +1,58 @@
-import { ENodeType, INodeDatatypeData } from '@/components/Flowchart/Flowchart.types';
-import { useGetFlowchartNodes } from '@/components/Flowchart/store/Flowchart.store.getters';
+import { useGetInstanceTasksObj } from '@/components/Flowchart/store/Flowchart.store.getters';
 import AppsTable from '@/features/Apps/components/AppsTable';
 import { appQueries } from '@/hooks/appQueries';
 import { datasetQueries } from '@/hooks/datasetQueries';
 import useGetAppByIdImperative from '@/hooks/useGetAppByIdImperative';
-import { IApp, IBrainlifeLiteApp } from '@/models/App.model';
+import { IApp } from '@/models/App.model';
+import { getId } from '@/utils/common';
 import { tagsMatch } from '@/utils/Datatype.helpers';
-import {
-    Box,
-    Button,
-    Link as ChakraLink,
-    HTMLChakraProps,
-    ModalBody,
-    ModalFooter,
-    Skeleton,
-    Text,
-} from '@chakra-ui/react';
+import { Box, Button, DialogActions, DialogContent, Skeleton, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import React, { useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-
-const tableContainerProps: HTMLChakraProps<'div'> = {
-    width: '100%',
-    maxHeight: 'calc(100vh - 286px)',
-    overflowY: 'auto',
-};
-
-const getDatatypeIdFromInput = (input: IApp['inputs'][0]) => {
-    if (typeof input.datatype === 'string') {
-        return input.datatype;
-    } else {
-        return input?.datatype?._id;
-    }
-};
+import { useParams } from 'react-router-dom';
+import useGetPlaygroundData from '../hooks/useGetPlaygroundData';
 
 function AddAppModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void; onClose: () => void }) {
     const [selectedApp, setSelectedApp] = useState<IApp>();
 
     const { projectId } = useParams<{ projectId: string }>();
-    const { data: dataset, isLoading: getDatasetIsLoading } = useQuery(datasetQueries.project.id(projectId, undefined));
+    const { data: projectDatasets, isLoading: getDatasetIsLoading } = useQuery(
+        datasetQueries.project.id(projectId, undefined)
+    );
     const { data: apps, isLoading: getAppsIsLoading } = useQuery(appQueries.list());
     const { mutateAsync, isPending } = useGetAppByIdImperative();
-    const nodes = useGetFlowchartNodes();
+    const instanceTasks = useGetInstanceTasksObj();
 
-    const projectHasData = dataset?.datasets && dataset?.datasets.length > 0;
-    const pipelineHasData = useMemo(() => {
-        return nodes.some((node) => node.data.nodeType === ENodeType.DATATYPE);
-    }, [nodes]);
+    const { data: playgroundData, isLoading: getPlaygroundDataIsLoading } = useGetPlaygroundData(
+        instanceTasks?.instance._id
+    );
 
-    const { validApps, invalidApps } = useMemo(() => {
-        const invalidApps = new Set<string>();
-        const validApps: IBrainlifeLiteApp[] = [];
+    const projectHasData = projectDatasets?.datasets && projectDatasets?.datasets.length > 0;
 
-        if (nodes.length === 0 || !apps) return { validApps, invalidApps };
+    const getDatatypeIdFromInput = (input: IApp['inputs'][0]) => {
+        if (typeof input.datatype === 'string') {
+            return input.datatype;
+        } else {
+            return input?.datatype?._id;
+        }
+    };
+
+    const disabledAppIds = useMemo(() => {
+        const disabledAppIds = new Set<string>();
+
+        if (!apps || !projectDatasets) return disabledAppIds;
 
         const dataMap = new Map<string, string[]>();
-        nodes
-            .filter((n) => n.data.nodeType === ENodeType.DATATYPE)
-            .forEach((node) => {
-                const nodeData = node.data as INodeDatatypeData;
-                dataMap.set(nodeData.datatypeId, nodeData.datatypeTags);
-            });
+        playgroundData.forEach((data) => {
+            const datatypeId = getId(data.datatype);
+            const datatypeTags = data.datatypeTags;
+            dataMap.set(datatypeId ?? '', datatypeTags ?? []);
+        });
 
         for (const app of apps) {
             // should not show apps that accept no inputs.
             if (app.inputs.length === 0) {
-                invalidApps.add(app._id);
+                disabledAppIds.add(app._id);
                 continue;
             }
 
@@ -80,30 +67,24 @@ function AddAppModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void
                     return !tagsMatch(input.datatype_tags || [], tags || [], false);
                 })
             ) {
-                invalidApps.add(app._id);
+                disabledAppIds.add(app._id);
                 continue;
             }
 
-            let isValid = true;
             for (const input of app.inputs) {
                 if (input.optional) continue;
 
-                const datatypeId = getDatatypeIdFromInput(input);
+                const datatypeId = getId(input.datatype);
                 const tags = dataMap.get(datatypeId || '');
                 if (!tags || !datatypeId || !tagsMatch(input.datatype_tags || [], tags || [], false)) {
-                    isValid = false;
+                    disabledAppIds.add(app._id);
                     break;
                 }
             }
-
-            isValid ? validApps.push(app) : invalidApps.add(app._id);
         }
 
-        return {
-            invalidApps,
-            validApps,
-        };
-    }, [apps, nodes]);
+        return disabledAppIds;
+    }, [apps, playgroundData, projectDatasets]);
 
     const handleSelectApp = async () => {
         const app = await mutateAsync(selectedApp?._id);
@@ -111,89 +92,78 @@ function AddAppModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void
         onNext(app);
     };
 
-    if (getAppsIsLoading || getDatasetIsLoading) {
-        return (
-            <Box>
-                <Skeleton mt="16" h="calc(100vh - 248px)" mx="16" />
-            </Box>
-        );
-    }
-
     return (
         <>
-            <ModalBody py="0" mb="0" mx="16">
-                <Box>
-                    {getDatasetIsLoading ? (
-                        <Skeleton />
+            <DialogContent sx={{ padding: '0 4rem', flex: 1, display: 'flex', flexDirection: 'column' }}>
+                <Box sx={{ flex: 1, width: '100%' }}>
+                    {getDatasetIsLoading || getAppsIsLoading || getPlaygroundDataIsLoading ? (
+                        <Skeleton
+                            sx={{ transformOrigin: '0 0', transform: 'none', mt: '4rem' }}
+                            width="100%"
+                            height="calc(100vh - 300px)"
+                        />
                     ) : !projectHasData ? (
-                        <Box fontSize="sm">
-                            <Text display="inline" color="warning">
+                        <Box sx={{ fontSize: '12px' }}>
+                            <Typography component="span" color="warning.main">
                                 This project doesn't have any data yet.{' '}
-                            </Text>
-                            <ChakraLink
-                                color="primary"
-                                display="inline"
-                                as={Link}
-                                to={`/projects/${projectId}/workflow/data`}
+                            </Typography>
+                            <Typography
+                                component="a"
+                                href={`/projects/${projectId}/workflow/data`}
+                                sx={{ color: 'primary.main', textDecoration: 'underline', cursor: 'pointer' }}
                             >
                                 Click here to import data
-                            </ChakraLink>
+                            </Typography>
                         </Box>
-                    ) : !pipelineHasData ? (
-                        <Box fontSize="sm">
-                            <Text display="inline" color="warning">
+                    ) : playgroundData.length <= 0 ? (
+                        <Box sx={{ fontSize: '12px' }}>
+                            <Typography component="span" color="warning.main">
                                 This pipeline needs data in order to add apps. Exit this window and click the{' '}
                                 <b>+ Data</b> button to get started.
-                            </Text>
-                        </Box>
-                    ) : validApps.length === 0 ? (
-                        <Box fontSize="sm">
-                            <Text display="inline" color="warning">
-                                You have data in your playground, but none of the apps available are compatible with
-                                that data. Add more data into your playground to see more app options.
-                            </Text>
+                            </Typography>
                         </Box>
                     ) : (
                         <AppsTable
-                            tableContainerProps={tableContainerProps}
-                            stickyFooter={false}
-                            numTotalItems={validApps.length || 0}
-                            disabledIds={invalidApps}
-                            apps={apps || []}
+                            tableContainerProps={{
+                                sx: { height: `calc(100vh - 300px)` },
+                            }}
+                            disabledIds={disabledAppIds}
                             onSelectItem={setSelectedApp}
                         />
                     )}
                 </Box>
-            </ModalBody>
-            <ModalFooter
-                justifyContent="space-between"
-                alignItems="flex-end"
-                display="flex"
-                my="0"
-                pb="4"
-                pt="0"
-                position="sticky"
-                bottom="0"
-                bgColor="currBgColor"
-                mx="16"
+            </DialogContent>
+            <DialogActions
+                sx={{
+                    padding: '1rem 4rem',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    borderTop: '1px solid',
+                    borderColor: 'divider',
+                    backgroundColor: 'background.paper',
+                }}
             >
-                <Button w="120px" colorScheme="red" onClick={onClose}>
+                <Button variant="outlined" color="error" onClick={onClose} sx={{ width: '250px' }}>
                     Cancel
                 </Button>
-                <Text fontSize="xs" color="muted" fontWeight="normal" mx="8">
-                    Use the table to select the app you want to add. You can group and filter by different fields.{' '}
-                    <b>Only apps compatible with data in this pipeline will be selectable.</b>
-                </Text>
+                <Box>
+                    <Typography sx={{ color: 'text.secondary', fontSize: '12px', textAlign: 'center', px: 4 }}>
+                        Use the table to select the app you want to add. You can group and filter by different fields.{' '}
+                        <b>Only apps compatible with data in this pipeline will be selectable.</b>
+                    </Typography>
+                </Box>
                 <Button
-                    w="140px"
-                    colorScheme="primary"
+                    variant="contained"
+                    color="primary"
                     onClick={handleSelectApp}
-                    isDisabled={selectedApp === undefined}
-                    isLoading={isPending}
+                    disabled={selectedApp === undefined}
+                    disableElevation
+                    loading={isPending}
+                    sx={{ width: '250px' }}
                 >
                     Select App
                 </Button>
-            </ModalFooter>
+            </DialogActions>
         </>
     );
 }

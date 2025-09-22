@@ -23,7 +23,7 @@ import DatasetModal from './DatasetModal/DatasetModal';
 import useModalState from './DatasetModal/usModalState';
 import Datatype from './Datatype';
 import DatatypeChip from './DatatypeChips';
-import { stringMatchesRegex } from './FilteredSubjectSessionGlobalDisplayTableChakra';
+import { stringMatchesRegex } from './FilteredSubjectSessionDisplayTable';
 
 export const getSubjectSessionInclusionStatus = (
     input: { datatypeId: string; datatypeTags: string[] },

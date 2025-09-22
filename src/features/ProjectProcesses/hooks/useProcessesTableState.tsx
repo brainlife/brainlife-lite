@@ -1,9 +1,8 @@
 import { getLogStatusGroupsForRuleLog } from '@/components/Flowchart/utils/utils';
-import { EDefaultBrainlifeServices } from '@/features/ProjectPlayground/components/ProjectProcessingPlayground.types';
 import { instanceTasksCompositeQueries } from '@/hooks/instanceTasksCompositeQueries';
 import useGetResourcesByIds from '@/hooks/useGetResourcesByIds';
 import { IApp } from '@/models/App.model';
-import { ETaskStatus, ITask } from '@/models/Instance.model';
+import { EBrainlifeServiceName, ETaskStatus, ITask } from '@/models/Instance.model';
 import { isPipeline } from '@/utils/instance.helpers';
 import { isSecondaryTaskServiceName } from '@/utils/Task.helpers';
 import { useQuery } from '@tanstack/react-query';
@@ -111,7 +110,7 @@ function useProcessesTableState(projectId: string | undefined, group_id: number 
                         subject = task.config?._rule?.subject;
                         session = task.config?._rule?.session;
                     } else if (
-                        task.service === EDefaultBrainlifeServices.APPSTAGE ||
+                        task.service === EBrainlifeServiceName.BRAINLIFEAPPSTAGE ||
                         isSecondaryTaskServiceName(task.service || '')
                     ) {
                         // stager

@@ -82,6 +82,11 @@ function DatasetModal({ open, onClose, datasetId }: IDatasetModal) {
     const { isAdmin, isMember, isLoading: projectPrivilegesIsLoading } = useProjectPrivileges(projectId);
     const userCanEdit = (isAdmin || isMember) && !projectPrivilegesIsLoading;
 
+    const handleClose = () => {
+        setSelectedTab(0);
+        onClose();
+    };
+
     const [datasetForm, setDatasetForm] = useState<{
         metaWithoutSubjectOrSession: string;
         subject: string;
@@ -190,7 +195,7 @@ function DatasetModal({ open, onClose, datasetId }: IDatasetModal) {
         return (
             <BaseDatasetModalDialog
                 open={open}
-                onClose={onClose}
+                onClose={handleClose}
                 datasetId={datasetId}
                 title={
                     <Alert severity="error" sx={{ width: '100%' }}>
@@ -205,7 +210,7 @@ function DatasetModal({ open, onClose, datasetId }: IDatasetModal) {
         return (
             <BaseDatasetModalDialog
                 open={open}
-                onClose={onClose}
+                onClose={handleClose}
                 datasetId={datasetId}
                 title={
                     <Skeleton
@@ -225,7 +230,7 @@ function DatasetModal({ open, onClose, datasetId }: IDatasetModal) {
     return (
         <BaseDatasetModalDialog
             open={open}
-            onClose={onClose}
+            onClose={handleClose}
             datasetId={datasetId}
             title={
                 <Datatype

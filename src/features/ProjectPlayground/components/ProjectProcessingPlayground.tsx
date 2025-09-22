@@ -11,16 +11,15 @@ import { instanceTasksCompositeQueries } from '@/hooks/instanceTasksCompositeQue
 import { projectQueries } from '@/hooks/projectQueries';
 import useGetAllDatatypes from '@/hooks/useGetAllDatatypes';
 import { IProjectPipeline } from '@/models/Pipeline.model';
-import { AddIcon } from '@chakra-ui/icons';
-import { Box, Button, Skeleton, Text } from '@chakra-ui/react';
+import { Box, Button, Card, CardContent, Skeleton, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
+import { PlusIcon, Shapes } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { ReactFlowProvider } from 'reactflow';
+import AddAppModal from './AddAppModal';
+import AddDataModal from './AddDataModal';
 import EditPlaygroundName from './EditPlaygroundName';
-import AddAppModal from '../../ProjectPlayground/components/AddAppModal';
-import AddDataModal from '../../ProjectPlayground/components/AddDataModal';
-import useTasksPolling from '../hooks/useTasksPolling';
 
 function ProjectProcessingPlayground() {
     const { playgroundId, projectId } = useParams<{ playgroundId: string; projectId: string }>();
@@ -40,10 +39,10 @@ function ProjectProcessingPlayground() {
         );
     }, [project?.pipelines?.playgroundConfig?.playgrounds, playgroundId]);
     const {
-        data: taskInstanceObj,
+        data: instanceTasks,
         isLoading,
         isError,
-    } = useQuery(instanceTasksCompositeQueries.instance.id(playground?.instanceId));
+    } = useQuery(instanceTasksCompositeQueries.instance.allTasks(playground?.instanceId));
     const { data: datatypes, isLoading: getAllDatatypesIsLoading } = useGetAllDatatypes();
 
     const setTaskInstanceObjs = useSetInstancesTasksObj();
@@ -56,20 +55,12 @@ function ProjectProcessingPlayground() {
         isError: getDatasetsIsError,
     } = useQuery(datasetQueries.project.id(projectId, undefined));
     useEffect(() => {
-        if (!taskInstanceObj || !taskInstanceObj.instance || !taskInstanceObj.tasks || !datatypes) return;
+        if (!instanceTasks || !instanceTasks.instance || !instanceTasks.tasks || !datatypes) return;
         if (playground) setPlayground(playground);
-        setTaskInstanceObjs([{ instance: taskInstanceObj.instance, tasks: taskInstanceObj.tasks }]);
+        setTaskInstanceObjs({ instance: instanceTasks.instance, tasks: instanceTasks.tasks });
         setDatatypes(datatypes);
-        createGraphFromState();
-    }, [
-        taskInstanceObj,
-        setTaskInstanceObjs,
-        createGraphFromState,
-        datatypes,
-        setDatatypes,
-        setPlayground,
-        playground,
-    ]);
+        createGraphFromState(new URLSearchParams());
+    }, [instanceTasks, setTaskInstanceObjs, createGraphFromState, datatypes, setDatatypes, setPlayground, playground]);
 
     const clearStore = useClearStore();
     useEffect(() => {
@@ -83,12 +74,6 @@ function ProjectProcessingPlayground() {
         setPlaygroundDatasets(datasets?.datasets || []);
     }, [datasets, setPlaygroundDatasets]);
 
-    const pollingData = useTasksPolling(playground?.instanceId);
-    useEffect(() => {
-        if (pollingData.length === 0) return;
-        setTaskInstanceObjs(pollingData);
-    }, [pollingData, setTaskInstanceObjs]);
-
     const handleCloseModal = useCallback(() => {
         setAddAppModalIsOpen(false);
     }, []);
@@ -96,72 +81,89 @@ function ProjectProcessingPlayground() {
     if (getProjectIsError) {
         return (
             <Box>
-                <Text color="error">There was an error</Text>
+                <Typography color="error">There was an error</Typography>
             </Box>
         );
     }
 
     if (getProjectIsLoading || isLoading || getDatasetsIsLoading || getAllDatatypesIsLoading) {
-        return <Skeleton height="calc(100vh - 178px)" />;
+        return <Skeleton sx={{ transform: 'none', transformOrigin: '0 0' }} height="calc(100vh - 178px)" />;
     }
 
     if (!playground || isError || getDatasetsIsError) {
         return (
             <Box>
-                <Text color="warning">No playground exists with this ID</Text>
+                <Typography color="warning">No playground exists with this ID</Typography>
             </Box>
         );
     }
 
     return (
-        <ReactFlowProvider>
-            <Box height="calc(100vh - 178px)" mb={8} bgColor="gray.50">
-                <Flowchart mode="playground">
-                    <Box
-                        sx={{
-                            display: 'flex',
-                            flexDirection: 'column',
-                            position: 'absolute',
-                            right: 0,
-                            padding: '0.5rem',
-                            alignItems: 'flex-end',
-                        }}
-                    >
-                        <Box sx={{ width: '350px', marginBottom: '0.5rem' }}>
-                            <EditPlaygroundName
-                                playground={playground}
-                                pipeline={project?.pipelines as IProjectPipeline}
-                            />
-                        </Box>
-                        <AddDataModal
-                            instanceId={playground.instanceId || ''}
-                            isOpen={addDataModalIsOpen}
-                            onClose={() => setAddDataModalIsOpen(false)}
-                        />
-                        <Button
-                            zIndex={5}
-                            leftIcon={<AddIcon />}
-                            size="sm"
-                            w="80px"
-                            marginBottom="0.5rem"
-                            colorScheme="primary"
-                            onClick={() => setAddDataModalIsOpen(true)}
-                        >
-                            Data
-                        </Button>
-                        <AddAppModal isOpen={addAppModalIsOpen} onClose={handleCloseModal} />
-                        <Button
-                            onClick={() => setAddAppModalIsOpen(true)}
-                            leftIcon={<AddIcon />}
-                            size="sm"
-                            // top="3rem"
-                            zIndex={5}
-                            w="80px"
-                            colorScheme="primary"
-                        >
-                            App
-                        </Button>
-                        {/* {exportToPipelineModalIsOpen && (
+        <Card sx={{ borderTop: '4px solid', borderColor: 'primary.light' }}>
+            <CardContent>
+                <ReactFlowProvider>
+                    <Box height="calc(100vh - 220px)">
+                        <Flowchart>
+                            <Box
+                                sx={{
+                                    position: 'absolute',
+                                    top: 0,
+                                    left: 0,
+                                }}
+                            >
+                                <Shapes size={30} />
+                            </Box>
+                            <Box
+                                sx={{
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    position: 'absolute',
+                                    right: 0,
+                                    padding: '0.5rem',
+                                    alignItems: 'flex-end',
+                                }}
+                            >
+                                <Box sx={{ width: '350px', marginBottom: '0.5rem' }}>
+                                    <EditPlaygroundName
+                                        playground={playground}
+                                        pipeline={project?.pipelines as IProjectPipeline}
+                                    />
+                                </Box>
+                                <AddDataModal
+                                    instanceId={playground.instanceId || ''}
+                                    isOpen={addDataModalIsOpen}
+                                    onClose={() => setAddDataModalIsOpen(false)}
+                                />
+                                <Button
+                                    sx={{
+                                        zIndex: 5,
+                                        width: '80px',
+                                        marginBottom: '0.5rem',
+                                    }}
+                                    disableElevation
+                                    variant="contained"
+                                    size="small"
+                                    onClick={() => setAddDataModalIsOpen(true)}
+                                >
+                                    <PlusIcon style={{ marginRight: '4px' }} />
+                                    Data
+                                </Button>
+                                <AddAppModal isOpen={addAppModalIsOpen} onClose={handleCloseModal} />
+                                <Button
+                                    onClick={() => setAddAppModalIsOpen(true)}
+                                    size="small"
+                                    variant="contained"
+                                    disableElevation
+                                    sx={{
+                                        zIndex: 5,
+                                        width: '80px',
+                                        marginBottom: '0.5rem',
+                                    }}
+                                >
+                                    <PlusIcon style={{ marginRight: '4px' }} />
+                                    App
+                                </Button>
+                                {/* {exportToPipelineModalIsOpen && (
                             // we only want the code to execute in ExportToPipelineModal if the modal is open so we
                             // prevent it from rendering unless the modal is open
                             <ExportToPipelineModal
@@ -170,7 +172,7 @@ function ProjectProcessingPlayground() {
                                 handleClose={() => setExportToPipelineModalIsOpen(false)}
                             />
                         )} */}
-                        {/* <Badge>
+                                {/* <Badge>
                             <Button
                                 onClick={() => setExportToPipelineModalIsOpen(true)}
                                 colorScheme="secondary"
@@ -198,10 +200,12 @@ function ProjectProcessingPlayground() {
                                 </Box>
                             </Button>
                         </Badge> */}
+                            </Box>
+                        </Flowchart>
                     </Box>
-                </Flowchart>
-            </Box>
-        </ReactFlowProvider>
+                </ReactFlowProvider>
+            </CardContent>
+        </Card>
     );
 }
 

@@ -19,6 +19,7 @@ export function AppsTableOutputsCell({ getValue }: CellContext<IBrainlifeLiteApp
                 return (
                     <Datatype
                         key={output._id}
+                        useShortName
                         datatypeTags={output.datatype_tags || []}
                         name={datatype?.name || ''}
                         supportsGroupAnalysis={datatype?.groupAnalysis || false}

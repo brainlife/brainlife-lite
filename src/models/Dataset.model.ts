@@ -1,7 +1,44 @@
-import { EDatasetStatus } from '@/components/TaskDataArchiveStatusChakra';
 import { IDataType } from './App.model';
 import { ITask } from './Instance.model';
 import { IProject } from './Project.model';
+
+export enum EDatasetStatus {
+    ARCHIVED = 'stored', // used in the server
+    FAILED = 'failed', // used in the server
+    STORING = 'storing', // used in the server
+    UNSTAGED = 'removed', // only used in the client
+    RUNNING = 'running', // only used in the client
+    STAGED = 'temporarily_stored', // only used in the client
+    UNKNOWN = 'unknown', // only used in the client
+    WAITING = 'waiting', // only used in the client
+}
+
+export const DatasetStatusToColor = {
+    [EDatasetStatus.RUNNING]: {
+        color: 'var(--mui-palette-primary-main)',
+    },
+    [EDatasetStatus.ARCHIVED]: {
+        color: 'var(--mui-palette-success-main)',
+    },
+    [EDatasetStatus.FAILED]: {
+        color: 'var(--mui-palette-error-main)',
+    },
+    [EDatasetStatus.UNSTAGED]: {
+        color: 'var(--mui-palette-warning-main)',
+    },
+    [EDatasetStatus.STAGED]: {
+        color: 'var(--mui-palette-warning-main)',
+    },
+    [EDatasetStatus.UNKNOWN]: {
+        color: 'var(--mui-palette-grey-400)',
+    },
+    [EDatasetStatus.WAITING]: {
+        color: 'var(--mui-palette-primary-main)',
+    },
+    [EDatasetStatus.STORING]: {
+        color: 'var(--mui-palette-primary-main)',
+    },
+};
 
 export interface IDataset {
     archive_task_id?: string;

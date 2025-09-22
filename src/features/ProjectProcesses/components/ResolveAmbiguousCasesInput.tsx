@@ -17,7 +17,7 @@ import {
 } from '@mui/material';
 import { useParams } from 'react-router-dom';
 import ResolveAmbiguousCasesInputAnnotationFilter from './ResolveAmbiguousCasesInputAnnotationFilter';
-import ResolveAmbiguousCasesInputDataTagFilter from './ResolveAmbiguousCasesInputDataTagFilter';
+import ResolveAmbiguousCasesInputDatatypeTagFilter from './ResolveAmbiguousCasesInputDatatypeTagFilter';
 import { IRuleInputControl } from '@/features/ProjectPipeline/components/AddRuleModal.types';
 
 function ResolveAmbiguousCasesInput({
@@ -166,7 +166,7 @@ function ResolveAmbiguousCasesInput({
                                     </FormControl>
                                 )}
                                 <Box sx={{ display: 'flex', gap: 2 }}>
-                                    <ResolveAmbiguousCasesInputDataTagFilter value={value} onChange={onChange} />
+                                    <ResolveAmbiguousCasesInputDatatypeTagFilter value={value} onChange={onChange} />
 
                                     <ResolveAmbiguousCasesInputAnnotationFilter value={value} onChange={onChange} />
                                 </Box>

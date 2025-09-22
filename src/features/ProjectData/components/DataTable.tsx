@@ -1,13 +1,14 @@
 import { IDataset } from '@models/Dataset.model';
 import {
     Box,
-    Button,
     FormControl,
+    FormControlLabel,
     MenuItem,
     Pagination,
     Paper,
     Select,
     Skeleton,
+    Switch,
     Table,
     TableContainer,
     Typography,
@@ -36,12 +37,10 @@ function DataTable({
     onSelectItems,
     showHeaderActions = false,
     disabledDatasetIds,
-    stickyFooter = false,
     tableContainerProps = {},
 }: {
     onSelectItems?: (rows: IDataset[]) => void;
     showHeaderActions?: boolean;
-    stickyFooter?: boolean;
     disabledDatasetIds?: Set<string>;
     tableContainerProps?: React.ComponentProps<typeof TableContainer>;
 }) {
@@ -56,7 +55,7 @@ function DataTable({
     const pageIndex = table.getState().pagination.pageIndex;
     const rowsPerPage = table.getState().pagination.pageSize;
     const isSelectable = table.getAllColumns().some((column) => column.id === 'select');
-    const hasDisabledItems = table.getAllColumns().some((column) => column.id === 'disabled');
+    const hasDisabledItems = disabledDatasetIds && disabledDatasetIds.size > 0;
 
     const onPaginate = (index: number) => {
         table.setPagination({ pageIndex: index, pageSize: rowsPerPage });
@@ -106,7 +105,7 @@ function DataTable({
                     position: 'sticky',
                     top: 0,
                     zIndex: 1000,
-                    bgcolor: 'currBgColor',
+                    bgcolor: 'background.paper',
                     padding: '0.5rem 0rem',
                 }}
             >
@@ -118,15 +117,26 @@ function DataTable({
                         boundaryCount={1}
                         siblingCount={1}
                         page={pageIndex + 1}
-                        onChange={(e, value) => onPaginate(value - 1)}
+                        onChange={(_, value) => onPaginate(value - 1)}
                     />
                 </Box>
                 <Box display="flex" alignItems="center">
                     {isSelectable && hasDisabledItems && (
                         <Box mr="2">
-                            <Button onClick={handleToggleShowDisabledColumns} size="small" variant="outlined">
-                                {isShowingDisabledRows ? 'Show' : 'Hide'} disabled rows
-                            </Button>
+                            <FormControlLabel
+                                control={
+                                    <Switch
+                                        checked={!isShowingDisabledRows}
+                                        onChange={handleToggleShowDisabledColumns}
+                                        size="small"
+                                    />
+                                }
+                                label={
+                                    <Typography variant="body2" sx={{ fontSize: '0.875rem' }}>
+                                        Show disabled rows
+                                    </Typography>
+                                }
+                            />
                         </Box>
                     )}
                     <FormControl sx={{ display: 'flex', alignItems: 'center' }}>
@@ -176,42 +186,41 @@ function DataTable({
                     <DataTableBody table={table} />
                 </Table>
             </TableContainer>
-            <Box sx={{ height: '60px' }} {...(stickyFooter ? { position: 'sticky', bottom: 0 } : {})}>
-                <Box
-                    sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        width: '100%',
-                        height: '100%',
-                        padding: '0.5rem 0rem',
-                    }}
-                >
-                    <Box display="flex" alignItems="center">
-                        <Typography sx={{ marginRight: '0.5rem', whiteSpace: 'nowrap' }} variant="body2">
-                            Rows per page
-                        </Typography>
-                        <Select
-                            size="small"
-                            type="number"
-                            sx={{ width: '100px', fontSize: '12px' }}
-                            onChange={(e) => onRowsPerPageChange(e.target.value)}
-                            value={rowsPerPage}
-                        >
-                            <MenuItem value={10}>10</MenuItem>
-                            <MenuItem value={20}>20</MenuItem>
-                            <MenuItem value={50}>50</MenuItem>
-                            <MenuItem value={100}>100</MenuItem>
-                        </Select>
-                    </Box>
-                    <Box>
-                        <Typography fontSize="14px">Total Datasets</Typography>
-                        <Typography fontSize="14px">{numTotalItems}</Typography>
-                    </Box>
+            <Box
+                sx={{
+                    height: '60px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    bgcolor: 'background.paper',
+                    position: 'sticky',
+                    bottom: 0,
+                    zIndex: 1000,
+                }}
+            >
+                <Box display="flex" alignItems="center">
+                    <Typography sx={{ marginRight: '0.5rem', fontSize: '12px', whiteSpace: 'nowrap' }} variant="body2">
+                        Rows per page
+                    </Typography>
+                    <Select
+                        size="small"
+                        type="number"
+                        sx={{ width: '100px', fontSize: '12px' }}
+                        onChange={(e) => onRowsPerPageChange(e.target.value)}
+                        value={rowsPerPage}
+                    >
+                        <MenuItem value={10}>10</MenuItem>
+                        <MenuItem value={20}>20</MenuItem>
+                        <MenuItem value={50}>50</MenuItem>
+                        <MenuItem value={100}>100</MenuItem>
+                    </Select>
+                </Box>
+                <Box>
+                    <Typography fontSize="14px">Total Datasets</Typography>
+                    <Typography fontSize="14px">{numTotalItems}</Typography>
                 </Box>
             </Box>
         </Box>
     );
 }
-
 export default DataTable;

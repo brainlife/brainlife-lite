@@ -24,7 +24,6 @@ function TaskFile({ file, taskId, depth, path }: { file: ITaskFile; path: string
             message: 'Downloading file',
             variant: 'info',
         });
-        alert(downloadPath);
         document.location = downloadPath;
     };
 

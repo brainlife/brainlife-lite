@@ -11,7 +11,7 @@ function useDeleteInstance() {
             return res.data;
         },
         onSuccess: (res, { instanceId }) => {
-            const queryKey = instanceTasksCompositeQueries.instance.id(instanceId).queryKey;
+            const queryKey = instanceTasksCompositeQueries.instance.appTasks(instanceId).queryKey;
             const cached = queryClient.getQueryData(queryKey);
             if (!cached) return;
 

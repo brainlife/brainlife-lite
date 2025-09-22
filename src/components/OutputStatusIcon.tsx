@@ -1,9 +1,9 @@
 import useTaskStatusColor from '@/hooks/useTaskStatusColor';
 import { ETaskStatus } from '@/models/Instance.model';
 import { Box, CircularProgress, Tooltip } from '@mui/material';
-import { CheckCircle, Database, ShieldCheck, ShieldX } from 'lucide-react';
+import { CheckCircle, Database, PauseCircle, ShieldCheck, ShieldX, XCircle } from 'lucide-react';
 import { useMemo } from 'react';
-import { EDatasetStatus } from './TaskDataArchiveStatusChakra';
+import { EDatasetStatus } from '@/models/Dataset.model';
 
 function OutputStatusIcon({
     datasetStatus,
@@ -11,12 +11,14 @@ function OutputStatusIcon({
     shouldValidate,
     validateStatus,
     archiveStatus,
+    runStatus,
 }: {
     datasetStatus?: EDatasetStatus;
     shouldValidate?: boolean;
     shouldArchive?: boolean;
     validateStatus?: ETaskStatus;
     archiveStatus?: ETaskStatus;
+    runStatus?: ETaskStatus;
 }) {
     const { color: validateStatusColor } = useTaskStatusColor(validateStatus);
 
@@ -75,12 +77,15 @@ function OutputStatusIcon({
         validateStatus,
     ]);
 
-    const ValidateIcon = validateStatus === ETaskStatus.FAILED ? ShieldX : ShieldCheck;
+    const ValidateIcon = validateStatus === ETaskStatus.FINISHED ? ShieldCheck : ShieldX;
+    const RunIcon =
+        runStatus === ETaskStatus.FINISHED ? CheckCircle : runStatus === ETaskStatus.STOPPED ? PauseCircle : XCircle;
+    const { color: runStatusColor } = useTaskStatusColor(runStatus);
 
     return (
         <Tooltip title={tooltipText} placement="top">
             <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                <CheckCircle size={22} color="green" style={{ marginRight: '14px' }} />
+                {<RunIcon size={22} color={runStatusColor} style={{ marginRight: '14px' }} />}
                 <Box sx={{ display: 'flex', flexDirection: 'column', position: 'absolute', left: '32px' }}>
                     <Box>
                         {archiveStatus === ETaskStatus.RUNNING ? (

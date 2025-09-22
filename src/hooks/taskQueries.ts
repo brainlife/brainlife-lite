@@ -32,6 +32,31 @@ export const taskQueries = {
             },
         });
     },
+    list: {
+        root: () => [...taskQueries.all(), 'list'],
+        secondaryForAppTask: (instanceId: string | undefined, appTaskId: string | undefined) => {
+            return queryOptions({
+                queryKey: [...taskQueries.list.root(), 'secondary', instanceId, appTaskId],
+                queryFn: async () => {
+                    const res = await axiosInstance.get<{ tasks: ITask[] }>(
+                        `${import.meta.env.VITE_AMARETTI_API_URL}task`,
+                        {
+                            params: {
+                                find: JSON.stringify({
+                                    instance_id: instanceId,
+                                    $or: [
+                                        { follow_task_id: appTaskId }, // get validators
+                                        { 'deps_config.task': appTaskId }, // get archive tasks
+                                    ],
+                                }),
+                            },
+                        }
+                    );
+                    return res?.data?.tasks ?? [];
+                },
+            });
+        },
+    },
     details: () => [...taskQueries.all(), 'detail'],
     detail: (taskId: string | undefined) =>
         queryOptions({

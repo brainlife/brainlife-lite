@@ -22,17 +22,18 @@ function SidePanelContentsRuleInputsOutputs({ rule, app }: { rule: IRule | undef
                         })
                         .map((input) => {
                             const isSkipped = !!rule && rule?.input_selection?.[input?.id || ''] === 'ignore';
-                            const inputTags = rule?.input_tags?.[input?.id || ''] || [];
+                            const inputAnnotations = rule?.input_tags?.[input?.id || ''] || [];
+                            const extraDatatypeTags = rule?.extra_datatype_tags?.[input?.id || ''] || [];
                             return (
                                 <Datatype
                                     key={input.id}
                                     ignored={isSkipped}
                                     size="md"
-                                    datatypeTags={input.datatype_tags || []}
+                                    datatypeTags={[...(input.datatype_tags ?? []), ...extraDatatypeTags]}
                                     name={(input.datatype as IDataType)?.name || ''}
                                     useShortName
                                     displayMode="single-line-all"
-                                    annotations={inputTags}
+                                    annotations={inputAnnotations}
                                 />
                             );
                         })}

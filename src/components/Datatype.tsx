@@ -13,7 +13,7 @@ export interface IDisplayDatatype {
     nameTypographyProps?: TypographyOwnProps;
     datatypeTagTypographyProps?: TypographyOwnProps;
     useShortName?: boolean;
-    size?: 'sm' | 'md' | 'lg';
+    size?: 'sm' | 'md' | 'lg' | 'xl';
     supportsValidation?: boolean;
     supportsGroupAnalysis?: boolean;
     ignored?: boolean;
@@ -69,15 +69,36 @@ function Datatype({
                     },
                     datatypeTagStyles: {
                         fontSize: 14,
-                        height: 22,
+                        height: 21,
                         padding: 2,
                         margin: 2,
                     },
                     annotationTagStyles: {
                         fontSize: 14,
-                        height: 22,
+                        height: 21,
                         padding: 2,
                         margin: 2,
+                    },
+                };
+            case 'xl':
+                return {
+                    datatypeStyles: {
+                        fontSize: 26,
+                        height: 40,
+                        padding: 4,
+                        margin: 4,
+                    },
+                    datatypeTagStyles: {
+                        fontSize: 24,
+                        height: 38,
+                        padding: 4,
+                        margin: 4,
+                    },
+                    annotationTagStyles: {
+                        fontSize: 24,
+                        height: 38,
+                        padding: 4,
+                        margin: 4,
                     },
                 };
             case 'sm':
@@ -98,7 +119,7 @@ function Datatype({
                     annotationTagStyles: {
                         fontSize: 9,
                         height: 13,
-                        padding: 1,
+                        padding: 0,
                         margin: 2,
                     },
                 };

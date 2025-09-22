@@ -17,7 +17,7 @@ function useUpdateTaskById() {
             queryClient.setQueryData(taskQueries.detail(res._id).queryKey, res);
 
             const cached = queryClient.getQueryData(
-                instanceTasksCompositeQueries.instance.id(res.instance_id).queryKey
+                instanceTasksCompositeQueries.instance.appTasks(res.instance_id).queryKey
             );
             if (!cached?.tasks) return;
 
@@ -27,7 +27,7 @@ function useUpdateTaskById() {
 
             tasksUpdate[indexToUpdate] = { ...tasksUpdate[indexToUpdate], ...res };
 
-            queryClient.setQueryData(instanceTasksCompositeQueries.instance.id(res.instance_id).queryKey, {
+            queryClient.setQueryData(instanceTasksCompositeQueries.instance.appTasks(res.instance_id).queryKey, {
                 ...cached,
                 tasks: tasksUpdate,
             });

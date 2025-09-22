@@ -2,7 +2,6 @@ import Flowchart from '@/components/Flowchart/Flowchart';
 import { useClearStore, useCreateGraphFromState } from '@/components/Flowchart/store/Flowchart.store.actions';
 import {
     useSetDatatypes,
-    useSetInstancesTasksObj,
     useSetProjectDatasets,
     useSetRules,
 } from '@/components/Flowchart/store/Flowchart.store.setters';
@@ -11,15 +10,13 @@ import { instanceTasksCompositeQueries } from '@/hooks/instanceTasksCompositeQue
 import { projectQueries } from '@/hooks/projectQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';
 import useGetAllDatatypes from '@/hooks/useGetAllDatatypes';
-import { useQuery } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
-import { ReactFlowProvider } from 'reactflow';
-import { Plus } from 'lucide-react';
 import { Box, Button, Card, CardContent, Skeleton, Typography } from '@mui/material';
-import { ChakraProvider } from '@chakra-ui/react';
-import theme from '@/theme';
-import AddRuleModalMui from './AddRuleModalMui';
+import { useQuery } from '@tanstack/react-query';
+import { Bot, Plus } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useParams, useSearchParams } from 'react-router-dom';
+import { ReactFlowProvider } from 'reactflow';
+import AddRuleModal from './AddRuleModal';
 
 function ProjectProcessingPipeline() {
     const { projectId } = useParams<{ projectId: string }>();
@@ -38,17 +35,34 @@ function ProjectProcessingPipeline() {
 
     const [addRuleModalIsOpen, setAddRuleModalIsOpen] = useState(false);
 
-    const setTaskInstanceObjs = useSetInstancesTasksObj();
     const createGraphFromState = useCreateGraphFromState();
+    const [searchParams] = useSearchParams();
     const setRules = useSetRules();
     const setDatatypes = useSetDatatypes();
+    const {
+        data: datasets,
+        isLoading: getDatasetsIsLoading,
+        isError: getDatasetsIsError,
+    } = useQuery(datasetQueries.project.id(projectId, undefined));
+    const setProjectDatasets = useSetProjectDatasets();
+
     useEffect(() => {
-        if (!instancesTasks || !rules || !datatypes) return;
-        setTaskInstanceObjs([...instancesTasks]);
+        if (!instancesTasks || !rules || !datatypes || !datasets?.datasets) return;
         setDatatypes(datatypes);
+        setProjectDatasets(datasets.datasets);
         setRules(rules);
-        createGraphFromState();
-    }, [instancesTasks, createGraphFromState, setTaskInstanceObjs, rules, setRules, setDatatypes, datatypes]);
+        createGraphFromState(searchParams);
+    }, [
+        instancesTasks,
+        createGraphFromState,
+        rules,
+        setRules,
+        setDatatypes,
+        datatypes,
+        datasets,
+        setProjectDatasets,
+        searchParams,
+    ]);
 
     const clearStore = useClearStore();
     useEffect(() => {
@@ -56,16 +70,6 @@ function ProjectProcessingPipeline() {
             clearStore();
         };
     }, [clearStore]);
-
-    const {
-        data: datasets,
-        isLoading: getDatasetsIsLoading,
-        isError: getDatasetsIsError,
-    } = useQuery(datasetQueries.project.id(projectId, undefined));
-    const setProjectDatasets = useSetProjectDatasets();
-    useEffect(() => {
-        setProjectDatasets(datasets?.datasets || []);
-    }, [datasets, setProjectDatasets]);
 
     if (isLoading || getRulesIsLoading || getDatasetsIsLoading || getDatatypesIsLoading) {
         return (
@@ -86,7 +90,7 @@ function ProjectProcessingPipeline() {
     return (
         <Box sx={{ width: '100%' }}>
             <Box sx={{ padding: '0.75rem', display: 'flex', justifyContent: 'flex-end' }}>
-                <AddRuleModalMui isOpen={addRuleModalIsOpen} onClose={() => setAddRuleModalIsOpen(false)} />
+                <AddRuleModal isOpen={addRuleModalIsOpen} onClose={() => setAddRuleModalIsOpen(false)} />
                 <Button size="small" variant="contained" onClick={() => setAddRuleModalIsOpen(true)} disableElevation>
                     <Plus style={{ marginRight: '4px' }} />
                     Add Rule
@@ -102,17 +106,24 @@ function ProjectProcessingPipeline() {
                 <CardContent>
                     <ReactFlowProvider>
                         <Box sx={{ height: 'calc(100vh - 220px)', width: '100%' }}>
-                            <ChakraProvider theme={theme}>
-                                <Flowchart mode="pipeline">
-                                    {/* <Button zIndex={5} mb={1} size="sm" colorScheme="orange" isDisabled>
+                            <Flowchart>
+                                <Box
+                                    sx={{
+                                        position: 'absolute',
+                                        top: 0,
+                                        left: 0,
+                                    }}
+                                >
+                                    <Bot size={30} />
+                                </Box>
+                                {/* <Button zIndex={5} mb={1} size="sm" colorScheme="orange" isDisabled>
                                         Add Playground
                                     </Button>
                                     <Button isDisabled zIndex={5} size="sm">
                                         <Search style={{ marginRight: '4px' }} />
                                         Find Rule
                                     </Button> */}
-                                </Flowchart>
-                            </ChakraProvider>
+                            </Flowchart>
                         </Box>
                     </ReactFlowProvider>
                 </CardContent>

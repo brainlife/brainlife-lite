@@ -1,5 +1,5 @@
+import { IRuleLogGroupWithId } from '@/features/ProjectPipeline/components/SidePanelContentsRuleSummary';
 import { IRuleLog } from '@/hooks/useGetRuleLog';
-import { IRuleLogGroupWithId } from '../FlowchartSideMenuRuleDisplaySummary';
 import { ETaskStatus } from '@/models/Instance.model';
 
 export const getLogStatusGroupsForRuleLog = (ruleLog: IRuleLog | null | undefined) => {

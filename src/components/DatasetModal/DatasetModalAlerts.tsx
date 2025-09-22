@@ -5,7 +5,7 @@ import { isValidatorService } from '@/utils/Task.helpers';
 import { Box, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import { EDatasetStatus } from '../TaskDataArchiveStatusChakra';
+import { EDatasetStatus } from '@/models/Dataset.model';
 import TaskStatus from '../TaskStatus';
 
 function DatasetModalAlerts({ dataset }: { dataset: IDataset | undefined }) {

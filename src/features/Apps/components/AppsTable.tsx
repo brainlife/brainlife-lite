@@ -2,17 +2,19 @@ import { IApp } from '@/models/App.model';
 import {
     Box,
     FormControl,
+    FormControlLabel,
     MenuItem,
     Pagination,
     Paper,
     PaperProps,
     Select,
     Skeleton,
+    Switch,
     Table,
     TableContainer,
     Typography,
 } from '@mui/material';
-import { memo, useEffect } from 'react';
+import { memo, useEffect, useState } from 'react';
 import useAppsTableState from '../hooks/useAppsTableState';
 import AppsTableBody from './AppsTableBody';
 import AppsTableHead from './AppsTableHead';
@@ -23,11 +25,11 @@ function AppsTable({
     tableContainerProps = {},
 }: {
     onSelectItem?: (row: IApp | undefined) => void;
-    stickyFooter?: boolean;
     disabledIds?: Set<string>;
     tableContainerProps?: PaperProps;
 }) {
-    const { table, isLoading, isError } = useAppsTableState({ disabledIds, onSelectItem });
+    const [enableGlobalFilter, setEnableGlobalFilter] = useState(!!disabledIds);
+    const { table, isLoading, isError } = useAppsTableState(disabledIds, enableGlobalFilter);
 
     const totalPages = table.getPageCount();
     const pageIndex = table.getState().pagination.pageIndex;
@@ -43,9 +45,7 @@ function AppsTable({
     useEffect(() => {
         table.setGrouping(['Type']);
         table.setSorting([{ id: 'Type', desc: false }]);
-
-        if (onSelectItem) table.getColumn('select')?.setFilterValue(true);
-    }, [onSelectItem, table]);
+    }, [table]);
 
     const selectedRow = table.getSelectedRowModel().flatRows[0];
     useEffect(() => {
@@ -58,16 +58,6 @@ function AppsTable({
         const { appType, ...app } = selectedRow.original;
         onSelectItem(app);
     }, [onSelectItem, table, selectedRow]);
-
-    const handleToggleShowDisabledColumns = () => {
-        const column = table.getColumn('select');
-        if (column?.getIsFiltered()) {
-            column.setFilterValue(undefined);
-        } else {
-            // its a custom filter value so passing this as an argument should not do anything
-            column!.setFilterValue(true);
-        }
-    };
 
     if (isLoading) {
         return (
@@ -89,13 +79,15 @@ function AppsTable({
         <Box>
             <Box
                 sx={{
+                    marginTop: '1rem',
                     display: 'flex',
                     justifyContent: 'space-between',
+                    alignItems: 'center',
                     position: 'sticky',
                     top: 0,
                     zIndex: 1000,
                     backgroundColor: 'white',
-                    padding: '1rem',
+                    padding: '0.5rem 0rem',
                 }}
             >
                 <Pagination
@@ -104,61 +96,80 @@ function AppsTable({
                     boundaryCount={1}
                     siblingCount={1}
                     page={pageIndex + 1}
-                    onChange={(e, value) => onPaginate(value - 1)}
+                    onChange={(_, value) => onPaginate(value - 1)}
                 />
-                <FormControl sx={{ display: 'flex', alignItems: 'center' }}>
-                    <Select
-                        size="small"
-                        displayEmpty={true}
-                        renderValue={() => {
-                            if (table.getState().grouping[0]) {
-                                return (
-                                    <Typography sx={{ fontSize: '12px' }}>{table.getState().grouping[0]}</Typography>
-                                );
-                            }
-                            return <Typography sx={{ fontSize: '12px' }}>Group by value</Typography>;
-                        }}
-                        sx={{ fontSize: '12px', width: '180px' }}
-                        value={table.getState().grouping[0] ?? ''}
-                        onChange={(e) => {
-                            const value = e.target.value;
-                            if (!value) {
-                                table.resetGrouping();
-                            } else {
-                                table.resetGrouping();
-                                table.getColumn(value)?.toggleGrouping();
-                            }
-                        }}
-                    >
-                        <MenuItem sx={{ fontSize: '12px' }} value="">
-                            No grouping selected
-                        </MenuItem>
-                        {table
-                            .getAllColumns()
-                            .filter((x) => x.getCanGroup())
-                            .map((column) => (
-                                <MenuItem sx={{ fontSize: '12px' }} key={column.id} value={column.id}>
-                                    {column.id}
-                                </MenuItem>
-                            ))}
-                    </Select>
-                </FormControl>
+                <Box display="flex" alignItems="center">
+                    {!!disabledIds && (
+                        <Box mr="2">
+                            <FormControlLabel
+                                control={
+                                    <Switch
+                                        checked={enableGlobalFilter}
+                                        onChange={() => setEnableGlobalFilter((prev) => !prev)}
+                                        size="small"
+                                    />
+                                }
+                                label={
+                                    <Typography variant="body2" sx={{ fontSize: '0.875rem' }}>
+                                        Only show compatible apps
+                                    </Typography>
+                                }
+                            />
+                        </Box>
+                    )}
+                    <FormControl sx={{ display: 'flex', alignItems: 'center' }}>
+                        <Select
+                            size="small"
+                            displayEmpty={true}
+                            renderValue={() => {
+                                if (table.getState().grouping[0]) {
+                                    return (
+                                        <Typography sx={{ fontSize: '12px' }}>
+                                            {table.getState().grouping[0]}
+                                        </Typography>
+                                    );
+                                }
+                                return <Typography sx={{ fontSize: '12px' }}>Group by value</Typography>;
+                            }}
+                            sx={{ fontSize: '12px', width: '180px' }}
+                            value={table.getState().grouping[0] ?? ''}
+                            onChange={(e) => {
+                                const value = e.target.value;
+                                if (!value) {
+                                    table.resetGrouping();
+                                } else {
+                                    table.resetGrouping();
+                                    table.getColumn(value)?.toggleGrouping();
+                                }
+                            }}
+                        >
+                            <MenuItem sx={{ fontSize: '12px' }} value="">
+                                No grouping selected
+                            </MenuItem>
+                            {table
+                                .getAllColumns()
+                                .filter((x) => x.getCanGroup())
+                                .map((column) => (
+                                    <MenuItem sx={{ fontSize: '12px' }} key={column.id} value={column.id}>
+                                        {column.id}
+                                    </MenuItem>
+                                ))}
+                        </Select>
+                    </FormControl>
+                </Box>
             </Box>
             <TableContainer component={Paper} elevation={0} {...tableContainerProps}>
-                <Table size="small">
+                <Table size="small" stickyHeader>
                     <AppsTableHead table={table} />
                     <AppsTableBody table={table} />
                 </Table>
             </TableContainer>
             <Box
                 sx={{
+                    height: '60px',
                     display: 'flex',
-                    justifyContent: 'space-between',
                     alignItems: 'center',
-                    position: 'sticky',
-                    bottom: 0,
-                    backgroundColor: 'white',
-                    padding: '1rem',
+                    justifyContent: 'space-between',
                 }}
             >
                 <Box display="flex" alignItems="center">

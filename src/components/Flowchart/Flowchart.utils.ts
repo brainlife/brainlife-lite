@@ -1,6 +1,7 @@
-import { IApp, IDataType } from '@/models/App.model';
+import { IDataType } from '@/models/App.model';
 import { ITaskConfig } from '@/models/Instance.model';
-import { createDatatypeIdentifier, tagsMatch } from '@/utils/Datatype.helpers';
+import { getId } from '@/utils/common';
+import { createDatatypeIdentifier } from '@/utils/Datatype.helpers';
 import * as dagre from '@dagrejs/dagre';
 import { Edge, Node, Position } from 'reactflow';
 import {
@@ -10,15 +11,12 @@ import {
     ENodeType,
     FlowchartNodeType,
     IEdgeData,
-    INodeAppData,
-    INodeDatatypeData,
+    IPipelineAppNodeData,
 } from './Flowchart.types';
-import { createAppRuleIdentifier } from './FlowchartPlayground.utils';
-import { getId } from '@/utils/common';
 
 export const getWidth = (type: ENodeType) => {
     switch (type) {
-        case ENodeType.APP:
+        case ENodeType.TASK_OR_RULE:
             return DATATYPE_NODE_WIDTH * 2 + DATATYPE_NODE_PADDING;
         case ENodeType.DATATYPE:
         default:
@@ -28,86 +26,13 @@ export const getWidth = (type: ENodeType) => {
 
 export const getHeight = (type: ENodeType) => {
     switch (type) {
-        case ENodeType.APP:
+        case ENodeType.TASK_OR_RULE:
             return DATATYPE_NODE_HEIGHT * 2;
         case ENodeType.DATATYPE:
         default:
             return DATATYPE_NODE_HEIGHT;
     }
 };
-
-export const isOutputOfThisApp = (app: IApp, datatypeNode: INodeDatatypeData) => {
-    return app.outputs.some((appOutput) => {
-        const outputDatatypeId = getId(appOutput.datatype);
-        if (!outputDatatypeId) return false;
-        return (
-            outputDatatypeId === datatypeNode.datatypeId &&
-            tagsMatch(appOutput.datatype_tags ?? [], datatypeNode.datatypeTags, false)
-        );
-    });
-};
-
-export function constructPlaygroundDatatypeNode(
-    output: {
-        datatype?: string | IDataType;
-        datatype_tags?: string[];
-        id?: string;
-        datatypeTagsPass: string | undefined;
-    },
-    nodeIdsSet: Set<string>
-) {
-    const datatypeId = getId(output.datatype);
-    if (!datatypeId || typeof datatypeId !== 'string' || !output.id) return;
-    // we want to use a datatype id that is unique based on the datatype and datatype tags
-    const generatedDatatypeId = createDatatypeIdentifier(datatypeId, output.datatype_tags || []);
-    if (nodeIdsSet.has(generatedDatatypeId)) return undefined;
-    const node: Node<INodeDatatypeData> = {
-        id: generatedDatatypeId,
-        type: FlowchartNodeType.DatatypeNode,
-        data: {
-            datatypeId: datatypeId,
-            datatypeTags: output.datatype_tags || [],
-            nodeType: ENodeType.DATATYPE,
-            datatypeTagsPass: output.datatypeTagsPass,
-        },
-        position: { x: 0, y: 0 },
-        width: DATATYPE_NODE_WIDTH,
-        height: getHeight(ENodeType.DATATYPE),
-    };
-    nodeIdsSet.add(generatedDatatypeId);
-    return node;
-}
-
-export function constructPipelineDatatypeNode(
-    output: {
-        datatype?: string | IDataType;
-        datatype_tags?: string[];
-        id?: string;
-        datatypeTagsPass: string | undefined;
-    },
-    nodeIdsSet: Set<string>
-) {
-    const datatypeId = getId(output.datatype);
-    if (!datatypeId || typeof datatypeId !== 'string' || !output.id) return;
-    // we want to use a datatype id that is unique based on the datatype and datatype tags
-    const generatedDatatypeId = createDatatypeIdentifier(datatypeId, output.datatype_tags || []);
-    if (nodeIdsSet.has(generatedDatatypeId)) return undefined;
-    const node: Node<INodeDatatypeData> = {
-        id: generatedDatatypeId,
-        type: FlowchartNodeType.PipelineDatatypeNode,
-        data: {
-            datatypeId: datatypeId,
-            datatypeTags: output.datatype_tags || [],
-            nodeType: ENodeType.DATATYPE,
-            datatypeTagsPass: output.datatypeTagsPass,
-        },
-        position: { x: 0, y: 0 },
-        width: DATATYPE_NODE_WIDTH,
-        height: getHeight(ENodeType.DATATYPE),
-    };
-    nodeIdsSet.add(generatedDatatypeId);
-    return node;
-}
 
 export function constructPipelineAppNode(
     ruleId: string,
@@ -117,94 +42,66 @@ export function constructPipelineAppNode(
 ) {
     // set app as node
     if (!appId || typeof appId !== 'string') return;
-    const generatedAppId = createAppRuleIdentifier(appId, taskConfigs);
     if (nodeIdsSet.has(ruleId)) return undefined;
-    const node: Node<INodeAppData> = {
+    const node: Node<IPipelineAppNodeData> = {
         id: ruleId,
         type: FlowchartNodeType.PipelineAppNode,
         data: {
             ruleId: ruleId,
             appId: appId,
-            appRuleIdentifier: generatedAppId,
             config: taskConfigs,
-            nodeType: ENodeType.APP,
+            nodeType: ENodeType.TASK_OR_RULE,
         },
         position: { x: 0, y: 0 },
         width: DATATYPE_NODE_WIDTH * 2 + DATATYPE_NODE_PADDING,
-        height: getHeight(ENodeType.APP),
+        height: getHeight(ENodeType.TASK_OR_RULE),
     };
-    nodeIdsSet.add(generatedAppId);
+    nodeIdsSet.add(node.id);
     return node;
 }
 
-export function constructPlaygroundAppNode(
-    ruleId: string | undefined,
-    appId: string,
-    taskConfigs: ITaskConfig,
-    nodeIdsSet: Set<string>
-) {
-    // set app as node
-    if (!appId || typeof appId !== 'string') return;
-    const generatedAppId = createAppRuleIdentifier(appId, taskConfigs);
-    const appNodeId = ruleId ? ruleId : generatedAppId;
-    if (nodeIdsSet.has(appNodeId)) return undefined;
-    const node: Node<INodeAppData> = {
-        id: appNodeId,
-        type: FlowchartNodeType.AppNode,
-        data: {
-            ruleId: ruleId,
-            appId: appId,
-            appRuleIdentifier: generatedAppId,
-            config: taskConfigs,
-            nodeType: ENodeType.APP,
-        },
-        position: { x: 0, y: 0 },
-        width: DATATYPE_NODE_WIDTH * 2 + DATATYPE_NODE_PADDING,
-        height: getHeight(ENodeType.APP),
-    };
-    nodeIdsSet.add(generatedAppId);
-    return node;
-}
-
-export function constructInputEdgeNode(
-    appId: string,
+export function constructInputEdge(
+    taskOrRuleId: string,
     datatypeId: string,
     datatypeTags: string[],
-    edgesIdSet: Set<string>
+    edgesIdSet: Set<string>,
+    taskId?: string
 ) {
-    const dataNodeId = createDatatypeIdentifier(datatypeId, datatypeTags);
-    const edgeId = `${dataNodeId}->${appId}`;
+    const dataNodeId = createDatatypeIdentifier(datatypeId, datatypeTags, taskId);
+    const edgeId = `${dataNodeId}->${taskOrRuleId}`;
     if (edgesIdSet.has(edgeId)) return undefined;
     const edge: Edge<IEdgeData> = {
         id: edgeId,
         source: dataNodeId,
         sourceHandle: `${dataNodeId}:output`,
-        target: appId,
-        targetHandle: `${appId}:input`,
+        target: taskOrRuleId,
+        targetHandle: `${taskOrRuleId}:input`,
         data: {
             sourceId: dataNodeId,
             sourceNodeType: ENodeType.DATATYPE,
-            targetId: appId,
-            targetNodeType: ENodeType.APP,
+            targetId: taskOrRuleId,
+            targetNodeType: ENodeType.TASK_OR_RULE,
             nodeType: ENodeType.EDGE,
         },
         type: 'default',
-        style: { stroke: 'darkgray', strokeWidth: '2px' },
+        style: { stroke: 'darkgray', strokeWidth: '6px' },
     };
     edgesIdSet.add(edgeId);
     return edge;
 }
 
-export function constructOutputEdgeNode(
+export function constructOutputEdge(
     appId: string,
     datatype: string | IDataType | undefined,
     datatypeTags: string[],
-    edgesIdSet: Set<string>
+    edgesIdSet: Set<string>,
+    taskId?: string,
+    shouldArchive?: boolean
 ) {
     const datatypeId = getId(datatype);
     if (!datatypeId) return undefined;
 
-    const dataNodeId = createDatatypeIdentifier(datatypeId, datatypeTags || []);
+    const dataNodeId = createDatatypeIdentifier(datatypeId, datatypeTags || [], taskId);
     const edgeId = `${appId}->${dataNodeId}`;
     if (edgesIdSet.has(edgeId)) return undefined;
     const edge: Edge<IEdgeData> = {
@@ -215,13 +112,16 @@ export function constructOutputEdgeNode(
         targetHandle: `${dataNodeId}:input`,
         data: {
             sourceId: appId,
-            sourceNodeType: ENodeType.APP,
+            sourceNodeType: ENodeType.TASK_OR_RULE,
             targetId: dataNodeId,
             targetNodeType: ENodeType.DATATYPE,
             nodeType: ENodeType.EDGE,
         },
-        type: 'default',
-        style: { stroke: 'darkgray', strokeWidth: '2px' },
+        type: shouldArchive ? 'default' : 'XEdge',
+        style: {
+            stroke: shouldArchive ? 'darkgray' : 'var(--mui-palette-secondary-dark)',
+            strokeWidth: shouldArchive ? '6px' : '1px',
+        },
     };
     edgesIdSet.add(edgeId);
     return edge;

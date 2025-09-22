@@ -1,4 +1,4 @@
-import { EDatasetStatus } from '@/components/TaskDataArchiveStatusChakra';
+import { EDatasetStatus } from '@/models/Dataset.model';
 import { datasetQueries } from '@/hooks/datasetQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';
 import useGetDataTypeById from '@/hooks/useGetDataTypeById';
@@ -8,7 +8,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 
-function useTasksForOutput(appTask: ITask, output: ITaskOutput, secondaryTasks: ITask[]) {
+function useTasksForOutput(appTask: ITask | undefined, output: ITaskOutput, secondaryTasks: ITask[]) {
     const { projectId } = useParams<{ projectId: string }>();
     const {
         data: rules,
@@ -19,7 +19,7 @@ function useTasksForOutput(appTask: ITask, output: ITaskOutput, secondaryTasks: 
         data: projectDatasets,
         isLoading: getProjectDatasetsIsLoading,
         isError: getProjectDatasetsIsError,
-    } = useQuery(datasetQueries.project.id(projectId, appTask.config?._rule?.subject ?? undefined));
+    } = useQuery(datasetQueries.project.id(projectId, appTask?.config?._rule?.subject ?? undefined));
     const {
         data: datatype,
         isLoading: getDatatypeIsLoading,
@@ -27,8 +27,8 @@ function useTasksForOutput(appTask: ITask, output: ITaskOutput, secondaryTasks: 
     } = useGetDataTypeById(output.datatype);
 
     const rule = useMemo(() => {
-        return rules?.find((rule) => rule._id === appTask.config?._rule?.id);
-    }, [appTask.config?._rule?.id, rules]);
+        return rules?.find((rule) => rule._id === appTask?.config?._rule?.id);
+    }, [appTask?.config?._rule?.id, rules]);
 
     const {
         dataset,
@@ -47,7 +47,8 @@ function useTasksForOutput(appTask: ITask, output: ITaskOutput, secondaryTasks: 
         const foundArchivedDataset = projectDatasets?.datasets.find((dataset) => {
             if (dataset.removed) return false;
             if (!dataset.prov) return false;
-            if (dataset.prov.task_id !== appTask._id && dataset.prov.task?.follow_task_id !== appTask._id) return false;
+            if (dataset.prov.task_id !== appTask?._id && dataset.prov.task?.follow_task_id !== appTask?._id)
+                return false;
             if (dataset.prov.output_id !== output.id) return false;
             return true;
         });
@@ -56,14 +57,14 @@ function useTasksForOutput(appTask: ITask, output: ITaskOutput, secondaryTasks: 
             (task) =>
                 task.service === EBrainlifeServiceName.BRAINLIFEAPPARCHIVE &&
                 task.deps_config &&
-                task.deps_config[0].task === appTask._id &&
+                task.deps_config[0].task === appTask?._id &&
                 task.deps_config[0].subdirs?.includes(output.id || '')
         );
 
         const foundValidatorTaskForOutput = secondaryTasks.find(
             (task) =>
                 isValidatorService(task.service ?? '') &&
-                task.follow_task_id === appTask._id &&
+                task.follow_task_id === appTask?._id &&
                 task.config?._outputs &&
                 task.config._outputs[0].id === output.id
         );
@@ -107,7 +108,7 @@ function useTasksForOutput(appTask: ITask, output: ITaskOutput, secondaryTasks: 
                 (foundArchivedDataset?.status && foundArchivedDataset.status === EDatasetStatus.FAILED),
             shouldArchive: !!output.id && rule?.archive?.[output.id].do === true,
         };
-    }, [appTask._id, datatype?.validator, output.id, projectDatasets?.datasets, rule?.archive, secondaryTasks]);
+    }, [appTask?._id, datatype?.validator, output.id, projectDatasets?.datasets, rule?.archive, secondaryTasks]);
 
     return {
         dataset,

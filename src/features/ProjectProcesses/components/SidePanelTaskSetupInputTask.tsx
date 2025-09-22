@@ -21,7 +21,7 @@ import { ChevronDown, Loader } from 'lucide-react';
 import { useMemo } from 'react';
 import SidePanelTaskSetupInputTaskActions from './SidePanelTaskSetupInputTaskActions';
 
-function SidePanelTaskSetupInputTask({ task }: { task: ITask }) {
+function SidePanelTaskSetupInputTask({ task, defaultExpanded = false }: { task: ITask; defaultExpanded?: boolean }) {
     const { data } = useGetTaskEvents(task._id);
     const taskEvents = data || [];
     const stagedOutputs = task.config?._outputs || [];
@@ -42,7 +42,13 @@ function SidePanelTaskSetupInputTask({ task }: { task: ITask }) {
     }, [task.name]);
 
     return (
-        <Accordion key={task._id} sx={{ minHeight: '0px' }} disableGutters variant="outlined">
+        <Accordion
+            key={task._id}
+            sx={{ minHeight: '0px' }}
+            disableGutters
+            variant="outlined"
+            defaultExpanded={defaultExpanded}
+        >
             <AccordionSummary
                 sx={{ minHeight: '0px', paddingX: '8px' }}
                 slotProps={{ content: { sx: { marginY: '8px' } } }}

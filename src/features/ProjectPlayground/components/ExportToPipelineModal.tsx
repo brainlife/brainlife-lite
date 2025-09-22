@@ -53,7 +53,7 @@ function ExportToPipelineModal({
 
         const buildRules = async () => {
             const rulesToBuild: IRule[] = [];
-            const appNodes = flowchartNodes.filter((node) => node.data.nodeType === ENodeType.APP);
+            const appNodes = flowchartNodes.filter((node) => node.data.nodeType === ENodeType.TASK_OR_RULE);
             const appsToMakeRulesFor: IApp[] = [];
             for (const flowchartNode of appNodes) {
                 const typedNode = flowchartNode as Node<INodeAppData>;

@@ -1,41 +1,94 @@
 import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
-export type TPipelineSelectionType = {
-    type: 'rule' | 'datatype';
-    id: string; // id is ruleId or datatypeId
+export type TPipelineRuleSelectionType = {
+    type: 'rule';
+    nodeId: string;
+    ruleId: string;
+} | null;
+
+export type TPipelineDatatypeSelectionType = {
+    type: 'datatype';
+    nodeId: string;
+    datatypeId: string;
+    datatypeTags: string[];
 } | null;
 
 function usePipelineSidePanelState() {
     const [searchParams, setSearchParams] = useSearchParams();
 
-    const open = useCallback(
-        (selectedItem: TPipelineSelectionType) => {
+    const openRulePanel = useCallback(
+        (selectedItem: TPipelineRuleSelectionType) => {
             searchParams.set('type', selectedItem?.type ?? '');
-            searchParams.set('id', selectedItem?.id ?? '');
+            searchParams.set('nodeId', selectedItem?.nodeId ?? '');
+            searchParams.set('ruleId', selectedItem?.ruleId ?? '');
+            setSearchParams(searchParams);
+        },
+        [searchParams, setSearchParams]
+    );
+
+    const openDatatypePanel = useCallback(
+        (selectedItem: TPipelineDatatypeSelectionType) => {
+            searchParams.set('type', selectedItem?.type ?? '');
+            searchParams.set('nodeId', selectedItem?.nodeId ?? '');
+            searchParams.set('datatypeId', selectedItem?.datatypeId ?? '');
+            searchParams.set('datatypeTags', JSON.stringify(selectedItem?.datatypeTags ?? []));
             setSearchParams(searchParams);
         },
         [searchParams, setSearchParams]
     );
 
     const close = useCallback(() => {
-        searchParams.delete('type');
-        searchParams.delete('id');
-        setSearchParams(searchParams);
-    }, [searchParams, setSearchParams]);
+        setSearchParams({});
+    }, [setSearchParams]);
 
-    const selectedItem: TPipelineSelectionType | undefined = useMemo(() => {
+    const selectedRuleItem: TPipelineRuleSelectionType | undefined = useMemo(() => {
         const type = searchParams.get('type');
-        const id = searchParams.get('id');
-        if (type === null || id === null) return undefined;
-        if (type !== 'rule' && type !== 'datatype') return undefined;
-        return { type, id };
+        const nodeId = searchParams.get('nodeId');
+        const ruleId = searchParams.get('ruleId');
+
+        if (type !== 'rule' || !nodeId || !ruleId) return undefined;
+
+        return {
+            type: 'rule',
+            nodeId,
+            ruleId,
+        };
     }, [searchParams]);
 
+    const selectedDatatypeItem: TPipelineDatatypeSelectionType | undefined = useMemo(() => {
+        const type = searchParams.get('type');
+        const nodeId = searchParams.get('nodeId');
+        const datatypeId = searchParams.get('datatypeId');
+        const datatypeTags = searchParams.get('datatypeTags');
+
+        if (type !== 'datatype' || !nodeId || !datatypeId || !datatypeTags) return undefined;
+
+        try {
+            const parsedDatatypeTags = JSON.parse(datatypeTags);
+            if (!Array.isArray(parsedDatatypeTags)) return undefined;
+
+            return {
+                type: 'datatype',
+                nodeId,
+                datatypeId,
+                datatypeTags: parsedDatatypeTags,
+            };
+        } catch (error) {
+            console.error('Error parsing datatypeTags:', error);
+            return undefined;
+        }
+    }, [searchParams]);
+
+    const selectedItem = selectedRuleItem || selectedDatatypeItem;
+
     return {
-        open,
+        openRulePanel,
+        openDatatypePanel,
         close,
         selectedItem,
+        selectedRuleItem,
+        selectedDatatypeItem,
         size: 0.6, // we have no  need for dependent sizing for now
     };
 }

@@ -1,11 +1,11 @@
 import Datatype from '@/components/Datatype';
-import { IRuleLogGroupWithId } from '@/components/Flowchart/FlowchartSideMenuRuleDisplaySummary';
 import useGetDatatypesMap from '@/hooks/useGetDatatypesMap';
 import { IApp } from '@/models/App.model';
 import { IRule } from '@/models/Pipeline.model';
 import { getId } from '@/utils/common';
 import { Box, TableCell, TableRow, Typography } from '@mui/material';
 import { useMemo } from 'react';
+import { IRuleLogGroupWithId } from './SidePanelContentsRuleSummary';
 
 function SidePanelContentsRuleSummaryWaitingRow({ group, rule }: { group: IRuleLogGroupWithId; rule: IRule }) {
     const { data: datatypeMap } = useGetDatatypesMap();

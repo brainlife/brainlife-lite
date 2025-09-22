@@ -1,7 +1,4 @@
 import axiosInstance from '@/axios.config';
-import { IFlowchartTask } from '@/components/Flowchart/Flowchart.types';
-import { createAppRuleIdentifier } from '@/components/Flowchart/FlowchartPlayground.utils';
-import { IInstanceAndTasks } from '@/features/ProjectPipeline/hooks/useGetInstancesAndTasksFromGroupId';
 import { ITask } from '@/models/Instance.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
@@ -32,13 +29,7 @@ function useCreateTask() {
             );
             if (foundInstanceIndex < 0) return;
 
-            const updatedTasks: IFlowchartTask[] = [
-                ...cached[foundInstanceIndex].tasks,
-                {
-                    ...resTask,
-                    appRuleIdentifier: createAppRuleIdentifier(resTask?.config?._app as string, resTask?.config),
-                },
-            ];
+            const updatedTasks: ITask[] = [...cached[foundInstanceIndex].tasks, { ...resTask }];
 
             const update = [...cached];
             update[foundInstanceIndex] = {

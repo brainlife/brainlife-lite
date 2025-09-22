@@ -26,3 +26,17 @@ export interface IRuleModalConfigureState {
     globalInputSubjectFilter: string | undefined;
     globalInputSessionFilter: string | undefined;
 }
+
+export enum TWizardStep {
+    SELECT_APP = 'SELECT_APP',
+    CONFIGURE_SETTINGS = 'CONFIGURE_SETTINGS',
+    CONFIGURE_INPUTS = 'CONFIGURE_INPUTS',
+    CONFIGURE_OUTPUTS = 'CONFIGURE_OUTPUTS',
+}
+
+export const steps = [
+    { key: TWizardStep.SELECT_APP, label: 'Select App' },
+    { key: TWizardStep.CONFIGURE_SETTINGS, label: 'Configure App Settings' },
+    { key: TWizardStep.CONFIGURE_INPUTS, label: 'Configure Inputs' },
+    { key: TWizardStep.CONFIGURE_OUTPUTS, label: 'Configure Outputs' },
+];

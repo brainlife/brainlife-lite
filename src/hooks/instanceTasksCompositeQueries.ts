@@ -1,40 +1,48 @@
 import axiosInstance from '@/axios.config';
-import { IFlowchartTask } from '@/components/Flowchart/Flowchart.types';
-import { createAppRuleIdentifier } from '@/components/Flowchart/FlowchartPlayground.utils';
-import { IInstanceAndTasks } from '@/features/ProjectPipeline/hooks/useGetInstancesAndTasksFromGroupId';
 import { EBrainlifeServiceName, ETaskStatus, IInstance, ITask } from '@/models/Instance.model';
 import { queryOptions } from '@tanstack/react-query';
 
-export const getInstanceAndTasksHelper = async (instanceId: string | undefined) => {
-    if (!instanceId) return null;
-    const instanceRes = await axiosInstance.get<{ instances: IInstance[] }>(
+export interface IInstanceAndTasks {
+    instance: IInstance;
+    tasks: ITask[];
+}
+
+export const getInstanceAndAppTasksHelper = async (instanceId: string | undefined): Promise<IInstanceAndTasks> => {
+    const instance = await axiosInstance.get<{ instances: IInstance[] }>(
         `${import.meta.env.VITE_AMARETTI_API_URL}instance`,
         {
             params: {
-                find: JSON.stringify({ _id: instanceId }),
-                limit: 1,
+                find: JSON.stringify({
+                    _id: instanceId,
+                }),
             },
         }
     );
-    const tasksRes = await axiosInstance.get<{ tasks: ITask[] }>(`${import.meta.env.VITE_AMARETTI_API_URL}task`, {
+
+    const appTasks = await axiosInstance.get<{ tasks: ITask[] }>(`${import.meta.env.VITE_AMARETTI_API_URL}task`, {
         params: {
             find: JSON.stringify({
                 instance_id: instanceId,
-                status: { $ne: 'removed' },
+                status: { $ne: ETaskStatus.REMOVED },
+                service: {
+                    $nin: [
+                        EBrainlifeServiceName.BRAINLIFEAPPSTAGE,
+                        EBrainlifeServiceName.BRAINLIFEAPPARCHIVE,
+                        EBrainlifeServiceName.BRAINLIFEAPPARCHIVESECONDARY,
+                    ],
+                    $not: { $regex: `^${EBrainlifeServiceName.STARTSWITHVALIDATORSTR}` },
+                },
             }),
+            populate: 'resource',
             sort: 'create_date',
-            limit: 1000,
+            // limit: 1000, we should not need this limit anymore as we are only retrieving appTasks
         },
     });
+
     return {
-        instance: instanceRes.data.instances[0],
-        tasks: tasksRes.data.tasks.map((task) => {
-            return {
-                ...task,
-                appRuleIdentifier: createAppRuleIdentifier(task.config?._app as string, task.config),
-            };
-        }) as IFlowchartTask[],
-    } as IInstanceAndTasks;
+        instance: instance.data.instances[0],
+        tasks: appTasks.data.tasks,
+    };
 };
 
 export const instanceTasksCompositeQueries = {
@@ -141,37 +149,65 @@ export const instanceTasksCompositeQueries = {
                         if (!instanceId) return;
                         const instanceTask = instancesTasks.get(instanceId);
                         if (instanceTask) {
-                            instanceTask.tasks.push({
-                                ...task,
-                                appRuleIdentifier: createAppRuleIdentifier(task.config?._app as string, task.config),
-                            });
+                            instanceTask.tasks.push({ ...task });
                         } else {
                             instancesTasks.set(instanceId, {
                                 instance: filteredInstances.find((i) => i._id === instanceId)!,
-                                tasks: [
-                                    {
-                                        ...task,
-                                        appRuleIdentifier: createAppRuleIdentifier(
-                                            task.config?._app as string,
-                                            task.config
-                                        ),
-                                    },
-                                ],
+                                tasks: [{ ...task }],
                             });
                         }
                     });
 
                     return Array.from(instancesTasks).map(([, instanceTasks]) => instanceTasks);
                 },
+                refetchInterval: 30000,
             }),
     },
     instance: {
         root: () => [...instanceTasksCompositeQueries.all(), 'byInstanceId'],
-        id: (instanceId: string | undefined) =>
+        appTasks: (instanceId: string | undefined) =>
             queryOptions({
-                queryKey: [...instanceTasksCompositeQueries.instance.root(), instanceId],
-                queryFn: async () => await getInstanceAndTasksHelper(instanceId),
+                queryKey: [...instanceTasksCompositeQueries.instance.root(), 'appTasks', instanceId],
+                queryFn: async () => {
+                    return getInstanceAndAppTasksHelper(instanceId);
+                },
                 enabled: !!instanceId,
+            }),
+        allTasks: (instanceId: string | undefined) =>
+            queryOptions({
+                queryKey: [...instanceTasksCompositeQueries.instance.root(), 'allTasks', instanceId],
+                queryFn: async () => {
+                    const instance = await axiosInstance.get<{ instances: IInstance[] }>(
+                        `${import.meta.env.VITE_AMARETTI_API_URL}instance`,
+                        {
+                            params: {
+                                find: JSON.stringify({
+                                    _id: instanceId,
+                                }),
+                            },
+                        }
+                    );
+
+                    const appTasks = await axiosInstance.get<{ tasks: ITask[] }>(
+                        `${import.meta.env.VITE_AMARETTI_API_URL}task`,
+                        {
+                            params: {
+                                find: JSON.stringify({
+                                    instance_id: instanceId,
+                                    status: { $ne: ETaskStatus.REMOVED },
+                                }),
+                                populate: 'resource',
+                                sort: 'create_date',
+                            },
+                        }
+                    );
+
+                    return {
+                        instance: instance.data.instances[0],
+                        tasks: appTasks.data.tasks,
+                    };
+                },
+                refetchInterval: 30000,
             }),
     },
 };

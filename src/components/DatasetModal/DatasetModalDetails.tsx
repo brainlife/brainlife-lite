@@ -2,7 +2,7 @@ import { taskQueries } from '@/hooks/taskQueries';
 import useGetResourceById from '@/hooks/useGetResourceById';
 import useGetUserById from '@/hooks/useGetUserById';
 import useProjectPrivileges from '@/hooks/useProjectPrivileges';
-import { IDataset } from '@/models/Dataset.model';
+import { EDatasetStatus, IDataset } from '@/models/Dataset.model';
 import { getDatasetAppTaskId } from '@/utils/Dataset.helpers';
 import { isValidatorService } from '@/utils/Task.helpers';
 import {
@@ -26,8 +26,7 @@ import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import BaseConfigTable, { IConfigRow } from '../BaseConfigTable/BaseConfigTable';
 import FormInput from '../FormInput';
-import { EDatasetStatus } from '../TaskDataArchiveStatusChakra';
-import DatasetModalDetailsAnnotations from './DatasetModalDetailsAnnotations';
+import SelectProjectAnnotationsAutocomplete from '../SelectProjectAnnotationsAutocomplete';
 import DatasetModalDetailsValidation from './DatasetModalDetailsValidation';
 
 function DatasetModalDetails({
@@ -118,7 +117,12 @@ function DatasetModalDetails({
                 {canEdit && (
                     <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%', marginBottom: '0.5rem' }}>
                         <InputLabel sx={{ marginBottom: '4px', fontSize: '12px' }}>Annotations</InputLabel>
-                        <DatasetModalDetailsAnnotations annotations={annotations} onChange={onChangeAnnotations} />
+                        <SelectProjectAnnotationsAutocomplete
+                            annotations={annotations}
+                            onChange={onChangeAnnotations}
+                            projectId={projectId}
+                            placeholder="Add annotations"
+                        />
                     </Box>
                 )}
                 {canEdit ? (

@@ -1,46 +1,30 @@
-import SidePanelTask from '@/features/ProjectProcesses/components/SidePanelTask';
-import { instanceTasksCompositeQueries } from '@/hooks/instanceTasksCompositeQueries';
-import { projectQueries } from '@/hooks/projectQueries';
-import { EBrainlifeServiceName, ETaskStatus } from '@/models/Instance.model';
-import { isSecondaryTaskServiceName, isValidatorService } from '@/utils/Task.helpers';
-import { Box, IconButton, Skeleton, Stepper, Typography } from '@mui/material';
+import SidePanelTaskRun from '@/features/ProjectProcesses/components/SidePanelTaskRun';
+import { taskQueries } from '@/hooks/taskQueries';
+import { Box, IconButton, Skeleton, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { XIcon } from 'lucide-react';
-import { useMemo } from 'react';
-import { useParams } from 'react-router-dom';
 import usePlaygroundSidePanelState from '../hooks/usePlaygroundSidePanelState';
-import { appQueries } from '@/hooks/appQueries';
+import { useMemo } from 'react';
 
-function SidePanelContentsTask({ appId }: { appId: string }) {
+function SidePanelContentsTask({ taskId }: { taskId: string | undefined }) {
     const { close } = usePlaygroundSidePanelState();
-    const { data: app } = useQuery(appQueries.detail(appId));
-    const { playgroundId, projectId } = useParams<{ playgroundId: string; projectId: string }>();
-    const {
-        data: project,
-        isLoading: getProjectIsLoading,
-        isError: getProjectIsError,
-    } = useQuery(projectQueries.detail(projectId));
+    const { data: task, isLoading: getTaskIsLoading, isError: getTaskIsError } = useQuery(taskQueries.detail(taskId));
 
-    const playground = useMemo(() => {
-        if (!playgroundId) return;
-        return (project?.pipelines?.playgroundConfig?.playgrounds || []).find(
-            (playground) => playground._id === playgroundId
-        );
-    }, [project?.pipelines?.playgroundConfig?.playgrounds, playgroundId]);
+    const subjectSessions = useMemo(() => {
+        if (!task?.config?._inputs) return [];
+        return task?.config?._inputs?.map((input) => ({
+            subject: input.meta?.subject,
+            session: input.meta?.session,
+        }));
+    }, [task?.config?._inputs]);
 
-    const {
-        data: taskInstanceObj,
-        isLoading,
-        isError,
-    } = useQuery(instanceTasksCompositeQueries.instance.id(playground?.instanceId));
-
-    if (getProjectIsLoading || isLoading) {
+    if (getTaskIsLoading) {
         return <Skeleton width="100%" height="100%" sx={{ transform: 'none', transformOrigin: '0 0' }} />;
     }
 
-    if (getProjectIsError || isError) {
+    if (getTaskIsError || !task) {
         return (
-            <Typography variant="body2" color="warning">
+            <Typography variant="body2" color="error" sx={{ padding: '1rem' }}>
                 There was an error
             </Typography>
         );
@@ -50,42 +34,23 @@ function SidePanelContentsTask({ appId }: { appId: string }) {
         <Box sx={{ padding: '1rem', width: '100%', overflow: 'auto' }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Typography variant="h6" color="text.primary">
-                    Playground
+                    Playground: {task.name}
                 </Typography>
                 <IconButton onClick={() => close()}>
                     <XIcon size={20} color="red" />
                 </IconButton>
             </Box>
-            <Stepper
-                orientation="vertical"
-                nonLinear
-                sx={{
-                    width: '100%',
-                    marginBottom: '3rem',
-                    '.MuiStepConnector-root, .MuiStepContent-root': { marginLeft: '14px' },
-                }}
-            >
-                {(taskInstanceObj?.tasks ?? [])
-                    .filter((t) => {
-                        return (
-                            t.status !== ETaskStatus.REMOVED &&
-                            t.status !== ETaskStatus.REMOVE_REQUESTED &&
-                            !t.follow_task_id &&
-                            !isSecondaryTaskServiceName(t.service || '') &&
-                            !isValidatorService(t.service || '') &&
-                            t.service !== EBrainlifeServiceName.BRAINLIFEAPPSTAGE
-                        );
-                    })
-                    .map((appTask, index) => {
-                        return (
-                            <SidePanelTask
-                                key={appTask?._id || index}
-                                isSelected={false} // if a playground is selected, this will just be false
-                                appTask={appTask}
-                            />
-                        );
-                    })}
-            </Stepper>
+            <Box>
+                {subjectSessions.map((subjectSession) => (
+                    <Typography variant="h6" color="gray" key={subjectSession.subject}>
+                        {subjectSession.subject}
+                        {subjectSession.session ? `/${subjectSession.session}` : ''}
+                    </Typography>
+                ))}
+            </Box>
+            <Box sx={{ marginTop: '1rem' }}>
+                <SidePanelTaskRun appTask={task} />
+            </Box>
         </Box>
     );
 }
