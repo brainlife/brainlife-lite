@@ -42,6 +42,7 @@ export const ruleQueries = {
                     {
                         params: {
                             find: JSON.stringify({ _id: ruleId }),
+                            populate: 'app',
                             limit: 1,
                         },
                     }
