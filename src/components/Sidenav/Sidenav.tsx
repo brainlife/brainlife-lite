@@ -39,7 +39,7 @@ function Sidenav({ expanded, setExpanded }: { expanded: boolean; setExpanded: (e
                     style={{ fontWeight: 'bold', textWrap: 'nowrap' }}
                     sx={{ display: expanded ? 'block' : 'none' }}
                 >
-                    Brainlife Lite
+                    APEX Platform
                 </Typography>
                 <IconButton color="secondary" onClick={() => setExpanded(!expanded)}>
                     <MenuIcon size={24} color="white" />

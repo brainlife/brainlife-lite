@@ -92,6 +92,7 @@ function AddRuleModalConfigureInput({
                                         padding: 2,
                                         margin: 2,
                                     }}
+                                    deleteIconSize={16}
                                     onDelete={(text) => {
                                         if (!input.id) return;
                                         setFieldValue(
@@ -113,6 +114,7 @@ function AddRuleModalConfigureInput({
                                         padding: 2,
                                         margin: 2,
                                     }}
+                                    deleteIconSize={16}
                                     onDelete={(text) => {
                                         if (!input.id) return;
                                         setFieldValue(

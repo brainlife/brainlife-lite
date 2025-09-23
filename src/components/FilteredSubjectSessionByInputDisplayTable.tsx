@@ -219,6 +219,7 @@ function FilteredSubjectSessionByInputDisplayTable({
                                     Annotations
                                 </Typography>
                             </TableCell>
+                            <TableCell></TableCell>
                         </TableRow>
                     </TableHead>
                     <TableBody>
