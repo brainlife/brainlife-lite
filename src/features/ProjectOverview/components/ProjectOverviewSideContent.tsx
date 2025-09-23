@@ -109,18 +109,18 @@ function ProjectOverviewSideContent({
                     }}
                 >
                     {isAdmin && (
-                        <>
-                            <Tab
-                                value={0}
-                                sx={{ display: 'flex', alignItems: 'flex-start', marginLeft: '1rem' }}
-                                label="Edit Details"
-                            />
-                            <Tab
-                                value={1}
-                                sx={{ display: 'flex', alignItems: 'flex-start', marginLeft: '1rem' }}
-                                label="Edit Permissions"
-                            />
-                        </>
+                        <Tab
+                            value={0}
+                            sx={{ display: 'flex', alignItems: 'flex-start', marginLeft: '1rem' }}
+                            label="Edit Details"
+                        />
+                    )}
+                    {isAdmin && (
+                        <Tab
+                            value={1}
+                            sx={{ display: 'flex', alignItems: 'flex-start', marginLeft: '1rem' }}
+                            label="Edit Permissions"
+                        />
                     )}
                     <Tab
                         value={2}
