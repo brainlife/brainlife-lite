@@ -42,8 +42,8 @@ function ProjectOverview() {
                     !citationsAccordionRef.current ||
                     !readMeAccordionRef.current ||
                     !relatedArticlesAccordionRef.current ||
-                    !editProjectDetailsAccordionRef.current ||
-                    !editProjectPermissionsAccordionRef.current
+                    (isAdmin && !editProjectDetailsAccordionRef.current) ||
+                    (isAdmin && !editProjectPermissionsAccordionRef.current)
                 ) {
                     return;
                 }
@@ -58,10 +58,16 @@ function ProjectOverview() {
                 } else if (readMeAccordionRef.current.offsetTop < fromTop) {
                     setCurrTabIndex(2);
                     return;
-                } else if (editProjectPermissionsAccordionRef.current.offsetTop < fromTop) {
+                } else if (
+                    editProjectPermissionsAccordionRef.current &&
+                    editProjectPermissionsAccordionRef.current.offsetTop < fromTop
+                ) {
                     setCurrTabIndex(1);
                     return;
-                } else if (editProjectDetailsAccordionRef.current.offsetTop < fromTop) {
+                } else if (
+                    editProjectDetailsAccordionRef.current &&
+                    editProjectDetailsAccordionRef.current.offsetTop < fromTop
+                ) {
                     setCurrTabIndex(0);
                     return;
                 } else {
