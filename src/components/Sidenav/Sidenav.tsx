@@ -1,5 +1,5 @@
 import { SIDEBAR_WIDTH, SIDEBAR_WIDTH_SMALL } from '@/App';
-import { Box, Divider, IconButton, Typography } from '@mui/material';
+import { Avatar, Box, Divider, IconButton, Typography } from '@mui/material';
 import { MenuIcon } from 'lucide-react';
 import './Sidenav.styles.css';
 import SidenavFooter from './SidenavFooter';
@@ -37,9 +37,13 @@ function Sidenav({ expanded, setExpanded }: { expanded: boolean; setExpanded: (e
                     variant="h6"
                     color="primary.contrastText"
                     style={{ fontWeight: 'bold', textWrap: 'nowrap' }}
-                    sx={{ display: expanded ? 'block' : 'none' }}
+                    sx={{ display: expanded ? 'flex' : 'none', flexDirection: 'column', alignItems: 'flex-end' }}
                 >
                     APEX Platform
+                    <span style={{ fontSize: '10px', display: 'flex', alignItems: 'center' }}>
+                        Powered by Brainlife
+                        <Avatar src="/src/assets/logo.svg" sx={{ width: '14px', height: '14px', marginLeft: '4px' }} />
+                    </span>
                 </Typography>
                 <IconButton color="secondary" onClick={() => setExpanded(!expanded)}>
                     <MenuIcon size={24} color="white" />
