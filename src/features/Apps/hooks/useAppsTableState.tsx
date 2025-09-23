@@ -27,7 +27,10 @@ import { AppsTableOutputsCell } from '../components/AppsTableOutputs';
 
 const columnHelper = createColumnHelper<IBrainlifeLiteApp>();
 
-function useAppsTableState(disabledIds: Set<string> | undefined, enableGlobalFilter: boolean) {
+function useAppsTableState(
+    globalFilterDisabledIds: Set<string> | undefined,
+    globalFilterSearchString: string | undefined
+) {
     const { data: apps, isLoading, isError } = useQuery(appQueries.list());
 
     const columns = useMemo(() => {
@@ -114,11 +117,20 @@ function useAppsTableState(disabledIds: Set<string> | undefined, enableGlobalFil
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
     const [grouping, setGrouping] = useState<GroupingState>([]);
     const [sorting, setSorting] = useState<SortingState>([]);
-    const [globalFilter, setGlobalFilter] = useState<Set<string> | undefined>(disabledIds);
+    const [globalFilter, setGlobalFilter] = useState<{
+        disabledIds: Set<string> | undefined;
+        searchString: string | undefined;
+    }>({
+        disabledIds: undefined,
+        searchString: undefined,
+    });
 
     useEffect(() => {
-        setGlobalFilter(enableGlobalFilter ? disabledIds : undefined);
-    }, [disabledIds, enableGlobalFilter]);
+        setGlobalFilter({
+            disabledIds: globalFilterDisabledIds,
+            searchString: globalFilterSearchString,
+        });
+    }, [globalFilterDisabledIds, globalFilterSearchString]);
 
     const data = useMemo(() => {
         return [...(apps || [])];
@@ -143,13 +155,29 @@ function useAppsTableState(disabledIds: Set<string> | undefined, enableGlobalFil
         onGlobalFilterChange: setGlobalFilter,
         groupedColumnMode: false,
         enableRowSelection: (row) => {
-            if (!disabledIds || !row.original._id) return true;
-            return !disabledIds.has(row.original._id);
+            if (!globalFilterDisabledIds || !row.original._id) return true;
+            return !globalFilterDisabledIds.has(row.original._id);
         },
-        enableGlobalFilter: enableGlobalFilter,
-        globalFilterFn: (row) => {
-            if (!enableGlobalFilter || !disabledIds || !row.original._id) return true;
-            return !disabledIds.has(row.original._id);
+        enableGlobalFilter: true,
+        globalFilterFn: (
+            row,
+            _colId,
+            globalFilter: { disabledIds: Set<string> | undefined; searchString: string | undefined }
+        ) => {
+            if (!row.original._id) return true;
+
+            let shouldAllow = true;
+            if (globalFilter.disabledIds) {
+                shouldAllow = !globalFilter.disabledIds.has(row.original._id);
+            }
+
+            if (shouldAllow && globalFilter.searchString) {
+                shouldAllow = row.original.name
+                    .toLocaleLowerCase()
+                    .includes(globalFilter.searchString.toLocaleLowerCase());
+            }
+
+            return shouldAllow;
         },
         enableMultiRowSelection: false,
         enableSubRowSelection: true,

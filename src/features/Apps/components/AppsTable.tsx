@@ -18,6 +18,7 @@ import { memo, useEffect, useState } from 'react';
 import useAppsTableState from '../hooks/useAppsTableState';
 import AppsTableBody from './AppsTableBody';
 import AppsTableHead from './AppsTableHead';
+import InputDebounced from '@/components/InputDebounced';
 
 function AppsTable({
     onSelectItem,
@@ -28,8 +29,9 @@ function AppsTable({
     disabledIds?: Set<string>;
     tableContainerProps?: PaperProps;
 }) {
-    const [enableGlobalFilter, setEnableGlobalFilter] = useState(!!disabledIds);
-    const { table, isLoading, isError } = useAppsTableState(disabledIds, enableGlobalFilter);
+    const [globalFilterDisabledIds, setGlobalFilterDisabledIds] = useState<Set<string> | undefined>(disabledIds);
+    const [globalFilterSearchString, setGlobalFilterSearchString] = useState('');
+    const { table, isLoading, isError } = useAppsTableState(globalFilterDisabledIds, globalFilterSearchString);
 
     const totalPages = table.getPageCount();
     const pageIndex = table.getState().pagination.pageIndex;
@@ -104,8 +106,10 @@ function AppsTable({
                             <FormControlLabel
                                 control={
                                     <Switch
-                                        checked={enableGlobalFilter}
-                                        onChange={() => setEnableGlobalFilter((prev) => !prev)}
+                                        checked={!!globalFilterDisabledIds}
+                                        onChange={() =>
+                                            setGlobalFilterDisabledIds((prev) => (prev ? undefined : disabledIds))
+                                        }
                                         size="small"
                                     />
                                 }
@@ -155,6 +159,15 @@ function AppsTable({
                                     </MenuItem>
                                 ))}
                         </Select>
+                    </FormControl>
+                    <FormControl size="small" sx={{ marginLeft: '1rem', minWidth: '280px' }}>
+                        <InputDebounced
+                            size="small"
+                            placeholder="Search apps..."
+                            slotProps={{ input: { sx: { fontSize: '12px' } } }}
+                            value={globalFilterSearchString}
+                            onDebouncedChange={setGlobalFilterSearchString}
+                        />
                     </FormControl>
                 </Box>
             </Box>
