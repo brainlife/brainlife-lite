@@ -25,7 +25,7 @@ function useProjectPrivileges(projectId: string | undefined) {
         if (!data?.guests) return false;
         const userId = auth.payload.sub?.toString();
         if (!userId) return false;
-        return data.members.includes(userId);
+        return data.guests.includes(userId);
     }, [data, auth.payload]);
 
     return {

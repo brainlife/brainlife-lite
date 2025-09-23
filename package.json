@@ -5,7 +5,7 @@
     "type": "module",
     "scripts": {
         "dev": "vite",
-        "prod": "vite --mode production",
+        "prod": "vite --mode production --port 3000",
         "build": "tsc && vite build",
         "build-no-check": "vite build --mode production",
         "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
