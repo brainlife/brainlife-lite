@@ -173,7 +173,7 @@ function AddRuleModalConfigure({
             },
             {
                 onSuccess: (res) => {
-                    enqueueSnackbar(`New rule created (${selectedApp.name})!`, {
+                    enqueueSnackbar(`New automation created (${selectedApp.name})!`, {
                         variant: 'success',
                         anchorOrigin: { vertical: 'top', horizontal: 'right' },
                     });
@@ -280,7 +280,7 @@ function AddRuleModalConfigure({
                                 }
                             }}
                         >
-                            {currentStep === TWizardStep.CONFIGURE_OUTPUTS ? 'Add Rule' : 'Next'}
+                            {currentStep === TWizardStep.CONFIGURE_OUTPUTS ? 'Add Automation' : 'Next'}
                         </Button>
                     </DialogActions>
                 </>

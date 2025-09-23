@@ -34,7 +34,7 @@ function SidePanelContentsRule({ ruleId }: { ruleId: string }) {
     }
 
     if (ruleIsError || appIsError) {
-        return <Typography color="error">There was an error loading the rule</Typography>;
+        return <Typography color="error">There was an error loading the automation</Typography>;
     }
 
     return (
@@ -53,7 +53,7 @@ function SidePanelContentsRule({ ruleId }: { ruleId: string }) {
                 <Box>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                         <Typography variant="h6" sx={{ whiteSpace: 'break-spaces' }}>
-                            <span style={{ marginRight: '0.5rem' }}>RULE: {app?.name || ''}</span>
+                            <span style={{ marginRight: '0.5rem' }}>Automation: {app?.name || ''}</span>
                             {app?.github && (
                                 <Chip
                                     size="small"

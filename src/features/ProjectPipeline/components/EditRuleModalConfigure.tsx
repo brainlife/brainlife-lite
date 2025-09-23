@@ -157,7 +157,7 @@ function EditRuleModalConfigure({
             },
             {
                 onSuccess: (res) => {
-                    enqueueSnackbar(`Rule updated successfully!`, {
+                    enqueueSnackbar(`Automation updated successfully!`, {
                         variant: 'success',
                         anchorOrigin: { vertical: 'top', horizontal: 'right' },
                     });
@@ -183,7 +183,7 @@ function EditRuleModalConfigure({
                 },
                 onError: (err) => {
                     console.log({ err });
-                    enqueueSnackbar('There was an error updating the rule', {
+                    enqueueSnackbar('There was an error updating the automation', {
                         variant: 'error',
                         anchorOrigin: { vertical: 'top', horizontal: 'right' },
                     });
@@ -261,7 +261,7 @@ function EditRuleModalConfigure({
                                 props.handleSubmit();
                             }}
                         >
-                            Save Rule
+                            Save Automation
                         </Button>
                     </DialogActions>
                 </>

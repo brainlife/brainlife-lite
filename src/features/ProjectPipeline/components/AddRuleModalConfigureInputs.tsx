@@ -23,7 +23,8 @@ function AddRuleModalConfigureInputs({ values, setFieldValue }: FormikProps<IRul
         <Box>
             <Typography color="primary">Apply Filters To Select Subjects and/or Sessions</Typography>
             <Typography color="text.secondary" variant="body2" sx={{ mb: 2 }}>
-                Use the inputs below to identify subjects and sessions to analyze for this rule. Brainlife will use{' '}
+                Use the inputs below to identify subjects and sessions to analyze for this automation. Brainlife will
+                use{' '}
                 <Link
                     href="https://en.wikipedia.org/wiki/Regular_expression"
                     target="_blank"

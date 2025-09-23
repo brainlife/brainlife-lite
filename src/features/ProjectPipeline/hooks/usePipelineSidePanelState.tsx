@@ -2,7 +2,7 @@ import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 export type TPipelineRuleSelectionType = {
-    type: 'rule';
+    type: 'automation';
     nodeId: string;
     ruleId: string;
 } | null;
@@ -47,10 +47,10 @@ function usePipelineSidePanelState() {
         const nodeId = searchParams.get('nodeId');
         const ruleId = searchParams.get('ruleId');
 
-        if (type !== 'rule' || !nodeId || !ruleId) return undefined;
+        if (type !== 'automation' || !nodeId || !ruleId) return undefined;
 
         return {
-            type: 'rule',
+            type: 'automation',
             nodeId,
             ruleId,
         };

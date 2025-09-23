@@ -227,7 +227,7 @@ function ProjectPage() {
                                         </Typography>,
                                         <Typography sx={{ display: 'flex', alignItems: 'center' }} variant="body2">
                                             <Bot size={18} style={{ marginRight: '8px' }} />
-                                            Pipeline
+                                            Automations
                                         </Typography>,
                                         <Typography variant="body2" sx={{ display: 'flex', alignItems: 'center' }}>
                                             <Cog size={18} style={{ marginRight: '8px' }} />
