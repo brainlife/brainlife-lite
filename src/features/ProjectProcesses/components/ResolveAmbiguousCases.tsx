@@ -112,13 +112,13 @@ function ResolveAmbiguousCases({ task, onClose }: ResolveAmbiguousCasesProps) {
             {
                 onSuccess: () => {
                     enqueueSnackbar(
-                        'Rule updated successfully. Please allow a few minutes for your changes to be reflected.',
+                        'Automation updated successfully. Please allow a few minutes for your changes to be reflected.',
                         { variant: 'success' }
                     );
                     onClose();
                 },
                 onError: () => {
-                    enqueueSnackbar('There was an error updating the rule', { variant: 'error' });
+                    enqueueSnackbar('There was an error updating the automation', { variant: 'error' });
                 },
             }
         );

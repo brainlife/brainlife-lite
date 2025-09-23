@@ -180,7 +180,7 @@ function PipelineFlowchartAppNode(props: NodeProps<IPipelineAppNodeData>) {
                                     openRulePanel({
                                         nodeId: id,
                                         ruleId: data.ruleId,
-                                        type: 'rule',
+                                        type: 'automation',
                                     });
                                 },
                             },

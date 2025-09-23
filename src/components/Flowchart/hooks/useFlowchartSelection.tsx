@@ -117,7 +117,7 @@ function useFlowchartSelection() {
                     openRulePanel({
                         nodeId: nodes[0].id,
                         ruleId: node.ruleId,
-                        type: 'rule',
+                        type: 'automation',
                     });
                 } else {
                     const node = nodes[0].data as IPipelineDatatypeNodeData;

@@ -93,7 +93,7 @@ function ProjectProcessingPipeline() {
                 <AddRuleModal isOpen={addRuleModalIsOpen} onClose={() => setAddRuleModalIsOpen(false)} />
                 <Button size="small" variant="contained" onClick={() => setAddRuleModalIsOpen(true)} disableElevation>
                     <Plus style={{ marginRight: '4px' }} />
-                    Add Rule
+                    Add Automation
                 </Button>
             </Box>
 
@@ -121,7 +121,7 @@ function ProjectProcessingPipeline() {
                                     </Button>
                                     <Button isDisabled zIndex={5} size="sm">
                                         <Search style={{ marginRight: '4px' }} />
-                                        Find Rule
+                                        Find Automation
                                     </Button> */}
                             </Flowchart>
                         </Box>

@@ -9,7 +9,7 @@ function SidePanelContents() {
         return null;
     }
 
-    if (selectedItem?.type === 'rule') {
+    if (selectedItem?.type === 'automation') {
         return <SidePanelContentsRule ruleId={selectedItem?.ruleId} />;
     } else {
         return (

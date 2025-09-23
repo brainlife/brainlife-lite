@@ -29,7 +29,7 @@ function FlowchartSideMenuRuleActionsMui({ rule }: { rule: IRule | undefined }) 
                 onSuccess: () => {
                     enqueueSnackbar({
                         variant: 'success',
-                        message: 'Rule deleted',
+                        message: 'Automation deleted',
                     });
                     setConfirmationModalIsOpen(false);
                     close();
@@ -59,7 +59,7 @@ function FlowchartSideMenuRuleActionsMui({ rule }: { rule: IRule | undefined }) 
                 onSuccess: () => {
                     enqueueSnackbar({
                         variant: 'success',
-                        message: 'Rule updated',
+                        message: 'Automation updated',
                     });
                 },
                 onError: () => {
@@ -126,12 +126,12 @@ function FlowchartSideMenuRuleActionsMui({ rule }: { rule: IRule | undefined }) 
                     isOpen={confirmationModalIsOpen}
                     onClose={handleCloseConfirmationModal}
                     isLoading={deleteRuleIsPending}
-                    title="Delete Rule"
+                    title="Delete Automation"
                     modalContent={
                         <Box>
-                            <Typography>Are you sure you want to delete this rule?</Typography>
+                            <Typography>Are you sure you want to delete this automation?</Typography>
                             <Typography>
-                                Deleting this rule will also remove all jobs being processed by this rule.
+                                Deleting this automation will also remove all jobs being processed by this automation.
                             </Typography>
                             <Typography fontWeight="bold">This action cannot be reversed.</Typography>
                         </Box>

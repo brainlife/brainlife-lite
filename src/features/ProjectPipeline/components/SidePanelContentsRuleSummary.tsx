@@ -43,7 +43,7 @@ function SidePanelContentsRuleSummary({ ruleId }: { ruleId: string | undefined }
     if (isError) {
         return (
             <Typography sx={{ margin: '1rem 0' }} color="error">
-                Could not get rule info.
+                Could not get automation info.
             </Typography>
         );
     }
@@ -70,7 +70,7 @@ function SidePanelContentsRuleSummary({ ruleId }: { ruleId: string | undefined }
     if (!rule.active) {
         return (
             <Typography sx={{ margin: '1rem 0' }} color="warning.main">
-                This rule is inactive
+                This automation is inactive
             </Typography>
         );
     }
@@ -88,7 +88,7 @@ function SidePanelContentsRuleSummary({ ruleId }: { ruleId: string | undefined }
         >
             <Box display="flex" justifyContent="space-between" alignItems="center" mb={1}>
                 <Typography variant="h6" mb={1}>
-                    Rule Summary:
+                    Summary:
                 </Typography>
                 <Button
                     size="small"
@@ -104,7 +104,7 @@ function SidePanelContentsRuleSummary({ ruleId }: { ruleId: string | undefined }
                     }}
                     startIcon={<Cog size={16} />}
                 >
-                    View rule processes
+                    Automation processes
                 </Button>
             </Box>
 
