@@ -2,14 +2,15 @@ import { IApp, IDataType } from '@/models/App.model';
 import { Accordion, AccordionDetails, AccordionSummary, Avatar, Box, Chip, Typography } from '@mui/material';
 import Datatype from './Datatype';
 import { ChevronDown } from 'lucide-react';
+import ExpandableText from './ExpandableText';
 
 function DisplayAppSummary({ app, defaultExpanded = false }: { app: IApp; defaultExpanded?: boolean }) {
     return (
         <Box sx={{ width: '100%' }}>
             <Box sx={{ display: 'flex', marginY: 2 }}>
-                <Avatar src={app.avatar} sx={{ marginRight: 2, width: 60, height: 60 }} />
+                <Avatar src={app.avatar} sx={{ marginRight: 2, width: 50, height: 50 }} />
                 <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                    <Typography variant="h6">
+                    <Typography variant="body1">
                         {app.name}
                         {app?.github && (
                             <Chip size="small" sx={{ marginLeft: 1, borderRadius: '4px' }} label={app?.github}></Chip>
@@ -18,15 +19,21 @@ function DisplayAppSummary({ app, defaultExpanded = false }: { app: IApp; defaul
                             <Chip size="small" sx={{ marginLeft: 1, borderRadius: '4px' }} label={app?.github_branch} />
                         )}
                     </Typography>
-                    <Typography variant="body2" color="text.secondary">
+                    <ExpandableText variant="body2" color="text.secondary">
                         {app.desc}
-                    </Typography>
+                    </ExpandableText>
                 </Box>
             </Box>
 
             <Box>
-                <Accordion sx={{ width: '100%', my: 2 }} elevation={2} defaultExpanded={defaultExpanded}>
-                    <AccordionSummary expandIcon={<ChevronDown />}>
+                <Accordion
+                    slotProps={{ transition: { unmountOnExit: true } }}
+                    disableGutters
+                    sx={{ minHeight: '0px' }}
+                    variant="elevation"
+                    elevation={2}
+                >
+                    <AccordionSummary expandIcon={<ChevronDown />} sx={{ minHeight: '0px' }}>
                         <Typography variant="body2">App Inputs and Outputs</Typography>
                     </AccordionSummary>
                     <AccordionDetails>
@@ -34,8 +41,7 @@ function DisplayAppSummary({ app, defaultExpanded = false }: { app: IApp; defaul
                             sx={{
                                 display: 'grid',
                                 gridTemplateColumns: 'auto auto',
-                                gap: 2,
-                                padding: '0.5rem',
+                                gap: 1,
                                 width: '100%',
                             }}
                         >
@@ -49,7 +55,7 @@ function DisplayAppSummary({ app, defaultExpanded = false }: { app: IApp; defaul
                                 {app.inputs.map((input) => (
                                     <Datatype
                                         key={input.id}
-                                        size="md"
+                                        size="sm"
                                         optional={input.optional}
                                         name={(input.datatype as IDataType)?.name || ''}
                                         datatypeTags={input.datatype_tags ?? []}
@@ -69,7 +75,7 @@ function DisplayAppSummary({ app, defaultExpanded = false }: { app: IApp; defaul
                                 {app.outputs.map((output) => (
                                     <Datatype
                                         key={output.id}
-                                        size="md"
+                                        size="sm"
                                         name={(output.datatype as IDataType)?.name || ''}
                                         datatypeTags={output.datatype_tags ?? []}
                                         useShortName

@@ -53,7 +53,7 @@ function EditRuleModal({ isOpen, onClose, rule }: { isOpen: boolean; onClose: ()
                         <XIcon size={24} />
                     </IconButton>
                 </Box>
-                <DisplayAppSummary defaultExpanded={false} app={data} />
+                <DisplayAppSummary app={data} />
                 <Tabs value={currentStepIndex} onChange={handleTabChange} sx={{ mt: 2 }}>
                     {tabs.map((tab) => (
                         <Tab key={tab.key} label={tab.label} />
