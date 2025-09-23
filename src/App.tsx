@@ -40,7 +40,13 @@ function App() {
                     >
                         <div>
                             <ThemeProvider theme={themeMui}>
-                                <Sidenav expanded={expanded} setExpanded={setExpanded} />
+                                <Sidenav
+                                    expanded={expanded}
+                                    setExpanded={() => {
+                                        localStorage.setItem(LOCAL_STORAGE_KEY_PREFIX, String(!expanded));
+                                        setExpanded(!expanded);
+                                    }}
+                                />
                             </ThemeProvider>
                             <Box
                                 sx={{
