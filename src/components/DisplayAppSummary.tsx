@@ -3,7 +3,7 @@ import { Accordion, AccordionDetails, AccordionSummary, Avatar, Box, Chip, Typog
 import Datatype from './Datatype';
 import { ChevronDown } from 'lucide-react';
 
-function DisplayAppSummary({ app, defaultExpanded = true }: { app: IApp; defaultExpanded?: boolean }) {
+function DisplayAppSummary({ app, defaultExpanded = false }: { app: IApp; defaultExpanded?: boolean }) {
     return (
         <Box sx={{ width: '100%' }}>
             <Box sx={{ display: 'flex', marginY: 2 }}>
