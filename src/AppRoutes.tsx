@@ -13,7 +13,7 @@ import MyProjects from '@features/Projects/components/MyProjects';
 import PublicProjects from '@features/Projects/components/PublicProjects';
 import ProjectsPage from '@features/Projects/ProjectsPage';
 import { ThemeProvider } from '@mui/material';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import AppRouteGuard from './AppRouteGuard';
 import AppsPage from './features/Apps/AppsPage';
 import CollectionPage from './features/Collection/CollectionPage';
@@ -30,9 +30,13 @@ import theme from './theme';
 import themeMui from './themeMui';
 
 function AppRoutes() {
+    const location = useLocation();
     return (
         <Routes>
-            <Route path="/" element={<Navigate replace to="/projects/myprojects" />} />
+            <Route
+                path="/"
+                element={<Navigate replace to={{ pathname: '/projects/myprojects', search: location.search }} />}
+            />
             <Route
                 path="/apps"
                 element={
