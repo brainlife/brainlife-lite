@@ -30,6 +30,7 @@ function DisplayAppSummary({ app, defaultExpanded = false }: { app: IApp; defaul
                     slotProps={{ transition: { unmountOnExit: true } }}
                     disableGutters
                     sx={{ minHeight: '0px' }}
+                    defaultExpanded={defaultExpanded}
                     variant="elevation"
                     elevation={2}
                 >

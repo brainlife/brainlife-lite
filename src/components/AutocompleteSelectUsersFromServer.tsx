@@ -1,5 +1,5 @@
 import { IBrainlifeLiteProfile } from '@/hooks/useGetUserById';
-import { queryUsers } from '@/hooks/useGetUsersById';
+import useGetUsersById, { queryUsers } from '@/hooks/useGetUsersById';
 import { Autocomplete, CircularProgress, TextField } from '@mui/material';
 import { useEffect, useState } from 'react';
 
@@ -13,36 +13,7 @@ function AutocompleteSelectUsersFromServer({
     onSelectUser: (user: IBrainlifeLiteProfile) => void;
 }) {
     const [value, setValue] = useState<string | null>(null);
-    const [users, setUsers] = useState<{ count: number; profiles: IBrainlifeLiteProfile[] }>({
-        count: 0,
-        profiles: [],
-    });
-    const [fetchUsersIsLoading, setFetchUsersIsLoading] = useState(false);
-
-    useEffect(() => {
-        if (value === null || value === '') {
-            return setUsers({ count: 0, profiles: [] });
-        }
-        setFetchUsersIsLoading(true);
-        const debounce = setTimeout(async () => {
-            try {
-                const users = await queryUsers({
-                    find: JSON.stringify({ $or: [{ fullname: { $regex: value, $options: 'i' } }] }),
-                });
-
-                setUsers(users);
-            } catch (e) {
-                console.error(e);
-            } finally {
-                setFetchUsersIsLoading(false);
-            }
-        }, 500);
-
-        return () => {
-            setFetchUsersIsLoading(false);
-            clearTimeout(debounce);
-        };
-    }, [value]);
+    const { data: allUsers, isLoading: getUsersIsLoading } = useGetUsersById([], true);
 
     return (
         <Autocomplete
@@ -53,10 +24,15 @@ function AutocompleteSelectUsersFromServer({
             sx={{
                 width: '100%',
             }}
-            filterOptions={(x) => x}
-            disabled={disabled}
+            filterOptions={(options) => {
+                return options.filter((option) => {
+                    const optionWithValues = `${option.fullname?.toLocaleLowerCase() ?? ''}${option.email?.toLocaleLowerCase() || ''}${option.username?.toLocaleLowerCase() || ''}`;
+                    return optionWithValues.includes(value?.toLocaleLowerCase() ?? '');
+                });
+            }}
+            loading={isLoading}
             getOptionLabel={(x) => x.fullname || ''}
-            options={users.profiles}
+            options={allUsers?.profiles ?? []}
             renderOption={(params, option) => (
                 <li {...params} style={{ fontSize: '10px' }} key={option._id}>
                     {option.fullname} {`<${option.email}>`}
@@ -73,7 +49,7 @@ function AutocompleteSelectUsersFromServer({
                                 fontSize: '10px',
                             },
                             endAdornment:
-                                fetchUsersIsLoading || isLoading ? (
+                                getUsersIsLoading || isLoading ? (
                                     <CircularProgress color="primary" size={16} />
                                 ) : (
                                     params.InputProps.endAdornment || null
