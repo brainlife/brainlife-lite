@@ -1,10 +1,13 @@
+import InputDebounced from '@/components/InputDebounced';
 import { useAuth } from '@/contexts/AuthContext';
 import { projectQueries } from '@/hooks/projectQueries';
-import { Box, Link as ChakraLink, Heading, Input, Text } from '@chakra-ui/react';
-import ProjectsLoadingSkeleton from '@features/Projects/components/ProjectsLoadingSkeleton';
+import Box from '@mui/material/Box';
+import Link from '@mui/material/Link';
+import Skeleton from '@mui/material/Skeleton';
+import Typography from '@mui/material/Typography';
 import { useQuery } from '@tanstack/react-query';
-import { ChangeEvent, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Link as ReactRouterLink } from 'react-router-dom';
 import ProjectsPageListItem from './ProjectsPageListItem';
 
 let debounce: NodeJS.Timeout;
@@ -36,10 +39,6 @@ function MyProjects() {
         guestOf: guestOfProjects,
     });
 
-    const handleSearchInput = (event: ChangeEvent<HTMLInputElement>) => {
-        setSearchTerm(event.target.value);
-    };
-
     useEffect(() => {
         if (searchTerm === '') {
             setFilteredProjects({ owned: ownedProjects, memberOf: memberOfProjects, guestOf: guestOfProjects });
@@ -66,56 +65,59 @@ function MyProjects() {
 
     if (isLoading) {
         return (
-            <>
-                <ProjectsLoadingSkeleton />
-                <ProjectsLoadingSkeleton />
-                <ProjectsLoadingSkeleton />
-                <ProjectsLoadingSkeleton />
-            </>
+            <Box>
+                <Skeleton height="80px" width="100%" sx={{ transform: 'none', transformOrigin: '0 0', mt: 2 }} />
+                <Skeleton height="80px" width="100%" sx={{ transform: 'none', transformOrigin: '0 0', mt: 2 }} />
+                <Skeleton height="80px" width="100%" sx={{ transform: 'none', transformOrigin: '0 0', mt: 2 }} />
+                <Skeleton height="80px" width="100%" sx={{ transform: 'none', transformOrigin: '0 0', mt: 2 }} />
+            </Box>
         );
     }
 
     if (isError) {
         return (
-            <Text color="error">
+            <Typography color="error">
                 There was an error, please refresh the page. If the issue persists, please contact the brainlife team.
-            </Text>
+            </Typography>
         );
     }
 
     if ((data?.owns || []).length === 0 && (data?.memberOf || []).length === 0 && (data?.guestOf || []).length === 0) {
         return (
             <>
-                <Text display="inline" color="warning">
+                <Typography display="inline" color="warning">
                     You are not part of any projects yet.
-                </Text>{' '}
-                <ChakraLink color="primary" as={Link} to="/projects/new">
+                </Typography>{' '}
+                <Link color="primary" component={ReactRouterLink} to="/projects/new">
                     Click here to get started.
-                </ChakraLink>
+                </Link>
             </>
         );
     }
 
     return (
-        <Box mb="10">
-            <Input value={searchTerm} mb="3" py="6" placeholder="Search my projects" onChange={handleSearchInput} />
+        <Box sx={{ marginBottom: '2rem' }}>
+            <InputDebounced
+                fullWidth
+                sx={{ mt: 2, mb: 1 }}
+                debounceMs={200}
+                value={searchTerm}
+                onDebouncedChange={setSearchTerm}
+                placeholder="Search my projects"
+            />
 
             {/* owned projects */}
-            <Box mb="6">
+            <Box sx={{ marginBottom: '1rem' }}>
                 <Box py="2" display="flex" alignItems="center">
-                    <Heading p="0.4rem 1rem" size="sm" color="gray.500">
-                        Projects you are an admin of
-                    </Heading>
+                    <Typography variant="body1">Projects you are an admin of</Typography>
                 </Box>
                 {searchTerm === '' && ownedProjects.length === 0 && (
-                    <Text color="warning" mb="4" px="4">
-                        You do not own any projects.
-                    </Text>
+                    <Typography color="warning">You do not own any projects.</Typography>
                 )}
                 {searchTerm !== '' && filteredProjects.owned.length === 0 && (
-                    <Text color="warning" mb="4" px="4">
+                    <Typography color="warning" variant="body2">
                         No projects found.
-                    </Text>
+                    </Typography>
                 )}
                 {filteredProjects.owned.map((project) => (
                     <ProjectsPageListItem key={project._id} {...project} />
@@ -123,21 +125,17 @@ function MyProjects() {
             </Box>
 
             {/* member projects */}
-            <Box mb="6">
+            <Box sx={{ marginBottom: '1rem' }}>
                 <Box py="2" display="flex" alignItems="center">
-                    <Heading p="0.4rem 1rem" size="sm" color="gray.500">
-                        Projects you are a member of
-                    </Heading>
+                    <Typography variant="body1">Projects you are a member of</Typography>
                 </Box>
                 {searchTerm === '' && memberOfProjects.length === 0 && (
-                    <Text color="warning" mb="4" px="4">
-                        You are not a member of any projects
-                    </Text>
+                    <Typography color="warning">You are not a member of any projects</Typography>
                 )}
                 {searchTerm !== '' && filteredProjects.memberOf.length === 0 && (
-                    <Text color="warning" mb="4" px="4">
+                    <Typography color="warning" variant="body2">
                         No projects found.
-                    </Text>
+                    </Typography>
                 )}
                 {filteredProjects.memberOf.map((project) => (
                     <ProjectsPageListItem key={project._id} {...project} />
@@ -145,20 +143,18 @@ function MyProjects() {
             </Box>
 
             {/* guest projects */}
-            <Box py="2" display="flex" alignItems="center">
-                <Heading p="0.4rem 1rem" size="sm" color="gray.500">
-                    Projects you are a guest of
-                </Heading>
+            <Box>
+                <Typography variant="body1">Projects you are a guest of</Typography>
             </Box>
             {searchTerm === '' && guestOfProjects.length === 0 && (
-                <Text color="warning" mb="4" px="4">
+                <Typography color="warning" mb="4" px="4">
                     You are not a guest of any projects
-                </Text>
+                </Typography>
             )}
             {searchTerm !== '' && filteredProjects.guestOf.length === 0 && (
-                <Text color="warning" mb="4" px="4">
+                <Typography color="warning" variant="body2">
                     No projects found.
-                </Text>
+                </Typography>
             )}
             {filteredProjects.guestOf.map((project) => (
                 <ProjectsPageListItem key={project._id} {...project} />

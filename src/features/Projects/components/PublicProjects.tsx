@@ -1,10 +1,11 @@
+import InputDebounced from '@/components/InputDebounced';
 import { useAuth } from '@/contexts/AuthContext';
-import InputDebouncedChakra from '@/components/InputDebouncedChakra';
 import { projectQueries } from '@/hooks/projectQueries';
-import { Box, Text } from '@chakra-ui/react';
-import ProjectsLoadingSkeleton from '@features/Projects/components/ProjectsLoadingSkeleton';
 import ProjectsPageListItem from '@features/Projects/components/ProjectsPageListItem';
 import { IProject } from '@models/Project.model';
+import { Skeleton } from '@mui/material';
+import Box from '@mui/material/Box';
+import Typography from '@mui/material/Typography';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 
@@ -28,37 +29,42 @@ function PublicProjects() {
 
     if (isError) {
         return (
-            <Text color="error">
+            <Typography color="error">
                 There was an error, please refresh the page. If the issue persists, please contact the brainlife team.
-            </Text>
+            </Typography>
         );
     }
 
-    if (isLoading || !data || !filteredProjects || filteredProjects.length === 0) {
+    if (isLoading || !data || !filteredProjects) {
         return (
-            <Box w="100%">
-                <ProjectsLoadingSkeleton />
-                <ProjectsLoadingSkeleton />
-                <ProjectsLoadingSkeleton />
-                <ProjectsLoadingSkeleton />
+            <Box sx={{ width: '100%' }}>
+                <Skeleton height={80} width="100%" sx={{ transform: 'none', transformOrigin: '0 0', mt: 2 }} />
+                <Skeleton height={80} width="100%" sx={{ transform: 'none', transformOrigin: '0 0', mt: 2 }} />
+                <Skeleton height={80} width="100%" sx={{ transform: 'none', transformOrigin: '0 0', mt: 2 }} />
+                <Skeleton height={80} width="100%" sx={{ transform: 'none', transformOrigin: '0 0', mt: 2 }} />
             </Box>
         );
     }
 
     if (data && data.length === 0) {
         return (
-            <>
-                <Text display="inline" color="warning">
-                    Did not find any public projects
-                </Text>
-            </>
+            <Typography display="inline" color="warning">
+                Did not find any public projects
+            </Typography>
         );
     }
 
     return (
-        <Box mb="20">
-            <InputDebouncedChakra mb="4" py="6" placeholder="Search my projects" onDebouncedChange={setSearchTerm} />
-            {filteredProjects.length === 0 && <Text color="warning">No projects found</Text>}
+        <Box>
+            <InputDebounced
+                fullWidth
+                sx={{ mt: 2, mb: 1 }}
+                debounceMs={200}
+                value={searchTerm}
+                onDebouncedChange={setSearchTerm}
+                placeholder="Search my projects"
+            />
+            {filteredProjects.length === 0 && <Typography color="warning">No projects found</Typography>}
             {filteredProjects.map((project) => (
                 <ProjectsPageListItem key={project._id} {...project} />
             ))}
