@@ -73,9 +73,9 @@ function AppRoutes() {
             <Route
                 path="/projects"
                 element={
-                    <ChakraProvider theme={theme}>
+                    <ThemeProvider theme={themeMui}>
                         <ProjectsPage />
-                    </ChakraProvider>
+                    </ThemeProvider>
                 }
                 children={[
                     <Route key="my-projects" path="/projects/myprojects" element={<MyProjects />} />,

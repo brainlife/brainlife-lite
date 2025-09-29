@@ -1,10 +1,16 @@
 import AppRoutesStyles from '@/AppRoutes.styles';
+import Breadcrumbs from '@/components/Breadcrumbs';
 import { useAuth } from '@/contexts/AuthContext';
-import BreadcrumbsChakra from '@/components/BreadcrumbsChakra';
-import { Box, Heading, Tab, TabList, Tabs } from '@chakra-ui/react';
+import Box from '@mui/material/Box';
+import Tab, { TabProps } from '@mui/material/Tab';
+import Tabs from '@mui/material/Tabs';
 import { useMemo } from 'react';
 import { Link, Outlet, matchPath, useLocation } from 'react-router-dom';
 import PublicProjects from './components/PublicProjects';
+
+function TabThatAcceptsReactRouterDomLink(props: TabProps<'link', { component: typeof Link; to: string | undefined }>) {
+    return <Tab {...props} />;
+}
 
 function ProjectsPage() {
     const { auth } = useAuth();
@@ -17,35 +23,31 @@ function ProjectsPage() {
 
     if (!auth.payload.sub) {
         return (
-            <Box display="flex">
-                <Box margin={AppRoutesStyles.margin} w="100%">
-                    <BreadcrumbsChakra mt="4" breadcrumbItems={[{ name: 'Projects' }]} />
-                    <PublicProjects />
-                </Box>
+            <Box margin={AppRoutesStyles.margin} sx={{ display: 'flex', flexDirection: 'column' }}>
+                <Breadcrumbs breadcrumbs={[{ name: 'Projects' }]} sx={{ my: 1 }} />
+                <PublicProjects />
             </Box>
         );
     }
 
     return (
-        <Box display="flex" w="100%">
-            <Box margin={AppRoutesStyles.margin} w="100%">
-                <BreadcrumbsChakra my="4" breadcrumbItems={[{ name: 'Projects' }]} />
-                <Tabs index={currentIndex} colorScheme="primary" mb="6" variant="enclosed" size="lg">
-                    <TabList>
-                        <Tab as={Link} to="/projects/myprojects">
-                            <Heading size="md" color="primary">
-                                My Projects
-                            </Heading>
-                        </Tab>
-                        <Tab as={Link} to="/projects/public">
-                            <Heading size="md" color="primary">
-                                Browse Public Projects
-                            </Heading>
-                        </Tab>
-                    </TabList>
-                </Tabs>
-                <Outlet />
-            </Box>
+        <Box margin={AppRoutesStyles.margin}>
+            <Breadcrumbs breadcrumbs={[{ name: 'Projects' }]} sx={{ my: 1 }} />
+            <Tabs value={currentIndex}>
+                <TabThatAcceptsReactRouterDomLink
+                    value={0}
+                    component={Link}
+                    to="/projects/myprojects"
+                    label="My Projects"
+                ></TabThatAcceptsReactRouterDomLink>
+                <TabThatAcceptsReactRouterDomLink
+                    value={1}
+                    component={Link}
+                    to="/projects/public"
+                    label="Browse Public Projects"
+                ></TabThatAcceptsReactRouterDomLink>
+            </Tabs>
+            <Outlet />
         </Box>
     );
 }

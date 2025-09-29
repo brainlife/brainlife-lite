@@ -1,4 +1,4 @@
-import { Avatar, Badge, Box, Card, CardBody, Heading, Icon, Text } from '@chakra-ui/react';
+import { Avatar, Box, Card, CardContent, Chip, Typography } from '@mui/material';
 import DonutChart, { IDonutChartSegment } from '@components/DonutChart';
 import { IProject } from '@models/Project.model';
 import { BrainCog, Globe, LockIcon, PersonStanding } from 'lucide-react';
@@ -59,65 +59,126 @@ function ProjectsPageListItem(project: IProject) {
     }, [stats]);
 
     return (
-        <Card borderRadius={0} mb="1">
-            <CardBody p="0">
+        <Card sx={{ borderRadius: 0, my: 1 }}>
+            <CardContent sx={{ padding: '0px !important' }}>
                 <Box
-                    as={Link}
+                    component={Link}
                     to={`/projects/${_id}`}
-                    display="flex"
-                    alignItems="center"
-                    py="1"
-                    px="6"
-                    transition="ease-in-out 0.2s"
-                    _hover={{
-                        bgColor: 'hover',
+                    sx={{
+                        textDecoration: 'none',
+                        color: 'inherit',
+                        padding: '0.5rem 0',
+                        display: 'flex',
+                        alignItems: 'center',
                         transition: 'ease-in-out 0.2s',
+                        '&:hover': {
+                            bgcolor: 'action.hover',
+                            transition: 'ease-in-out 0.2s',
+                        },
                     }}
                 >
-                    <Box mr="2" display="flex" justifyContent="center" alignItems="center" minH="100px" minW="100px">
-                        <DonutChart height="100px" width="100px" segments={runProgress} />
-                        <Avatar mb="3px" ml="2px" position="absolute" w="36px" h="36px" src={avatar} />
+                    <Box
+                        sx={{
+                            mr: 2,
+                            display: 'flex',
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            minHeight: '100px',
+                            minWidth: '100px',
+                            position: 'relative',
+                        }}
+                    >
+                        <DonutChart height="90px" width="90px" segments={runProgress} />
+                        <Avatar
+                            src={avatar}
+                            sx={{
+                                position: 'absolute',
+                                width: '40px',
+                                height: '40px',
+                                mb: '3px',
+                                ml: '2px',
+                            }}
+                        />
                     </Box>
-                    <Box flexGrow={1} display="flex" justifyContent="center" flexDirection="column">
-                        <Heading color="primary" size="sm" mb="1" display="flex" alignItems="center">
+                    <Box
+                        sx={{
+                            flexGrow: 1,
+                            display: 'flex',
+                            justifyContent: 'center',
+                            flexDirection: 'column',
+                        }}
+                    >
+                        <Typography
+                            variant="h6"
+                            color="primary"
+                            sx={{
+                                mb: 1,
+                                display: 'flex',
+                                alignItems: 'center',
+                                fontSize: '1rem',
+                                fontWeight: 600,
+                            }}
+                        >
                             {name}
-                        </Heading>
-                        <Text fontSize="sm" color="muted" noOfLines={2}>
+                        </Typography>
+                        <Typography
+                            variant="body2"
+                            color="text.secondary"
+                            sx={{
+                                mb: 1,
+                                display: '-webkit-box',
+                                WebkitLineClamp: 2,
+                                WebkitBoxOrient: 'vertical',
+                                overflow: 'hidden',
+                            }}
+                        >
                             {desc}
-                        </Text>
+                        </Typography>
                         <Box>
                             {isPrivate ? (
-                                <Badge colorScheme="secondary">
-                                    <Box display="flex" alignItems="center">
-                                        <Icon mr="1">
-                                            <LockIcon />
-                                        </Icon>
-                                        Private
-                                    </Box>
-                                </Badge>
+                                <Chip icon={<LockIcon size={16} />} label="Private" color="secondary" size="small" />
                             ) : (
-                                <Badge colorScheme="blue">
-                                    <Box display="flex" alignItems="center">
-                                        <Icon mr="1">
-                                            <Globe />
-                                        </Icon>
-                                        Public
-                                    </Box>
-                                </Badge>
+                                <Chip icon={<Globe size={16} />} label="Public" color="primary" size="small" />
                             )}
                         </Box>
                     </Box>
-                    <Box display="flex" flexDirection="column" color="primary" minWidth="220px" width="220px" ml="2">
-                        <Text mb="2" display="flex" fontSize="sm">
-                            <PersonStanding /> {stats?.datasets?.subject_count || 0} subjects
-                        </Text>
-                        <Text display="flex" fontSize="sm">
-                            <BrainCog style={{ marginRight: '4px' }} /> {stats?.datasets?.count || 0} data objects
+                    <Box
+                        sx={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            color: 'primary.main',
+                            minWidth: '220px',
+                            width: '220px',
+                            ml: 2,
+                        }}
+                    >
+                        <Typography
+                            variant="body2"
+                            sx={{
+                                mb: 1,
+                                display: 'flex',
+                                alignItems: 'center',
+                                fontSize: '0.875rem',
+                            }}
+                        >
+                            <PersonStanding size={16} style={{ marginRight: '8px' }} />
+                            {stats?.datasets?.subject_count || 0} subjects
+                        </Typography>
+                        <Typography
+                            variant="body2"
+                            sx={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                fontSize: '0.875rem',
+                            }}
+                        >
+                            <BrainCog size={16} style={{ marginRight: '8px' }} />
+                            {stats?.datasets?.count || 0} data objects
                             {prettyFileSize}
-                        </Text>
+                        </Typography>
                     </Box>
                 </Box>
-            </CardBody>
+            </CardContent>
         </Card>
     );
 }
