@@ -12,7 +12,7 @@ import ProjectPublications from '@features/ProjectPublications/ProjectPublicatio
 import MyProjects from '@features/Projects/components/MyProjects';
 import PublicProjects from '@features/Projects/components/PublicProjects';
 import ProjectsPage from '@features/Projects/ProjectsPage';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
 import AppRouteGuard from './AppRouteGuard';
 import AppsPage from './features/Apps/AppsPage';
 import BossDBPage from './features/BossDB/BossDBPage';
@@ -33,9 +33,11 @@ import ProjectProcessing from './features/ProjectProcessing/ProjectProcessing';
 import theme from './theme';
 
 function AppRoutes() {
+    const [searchParams] = useSearchParams();
+
     return (
         <Routes>
-            <Route path="/" element={<Navigate replace to="/projects/myprojects" />} />
+            <Route path="/" element={<Navigate replace to={`/projects?${searchParams.toString()}`} />} />
             <Route path="/apps" element={<AppsPage />} />
             <Route
                 path="/dandi"
