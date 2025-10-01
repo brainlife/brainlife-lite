@@ -98,6 +98,8 @@ export interface IProject {
     create_date: string;
     group_id: number;
     avatar?: string;
+    type?: 'raw';
+    storage?: 's3';
     stats: {
         instances?: IProjectInstance | null;
         datasets: {

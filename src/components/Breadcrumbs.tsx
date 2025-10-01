@@ -2,8 +2,9 @@ import { BreadcrumbsProps, Link as MuiLink, Breadcrumbs as MuiBreadCrumbs, LinkP
 
 import { Link } from 'react-router-dom';
 
-interface IBreadcrumbItem {
+export interface IBreadcrumbItem {
     name: string | undefined;
+    onClick?: () => void;
     path?: string;
 }
 
@@ -41,9 +42,15 @@ function Breadcrumbs({ breadcrumbs, ...props }: { breadcrumbs: IBreadcrumbItem[]
                         key={index}
                         component={Link}
                         underline={isLastItem ? 'none' : 'hover'}
-                        to={breadcrumb.path}
+                        to={breadcrumb.onClick ? undefined : breadcrumb.path}
+                        onClick={(event) => {
+                            if (breadcrumb.onClick) {
+                                event.preventDefault();
+                                breadcrumb.onClick();
+                            }
+                        }}
                         style={{ textTransform: 'capitalize' }}
-                        // color={index === breadcrumbs.length - 1 ? 'secondary.dark' : 'primary.dark'}
+                        color={index === breadcrumbs.length - 1 ? 'secondary.dark' : 'primary.dark'}
                     >
                         {breadcrumb.name}
                     </LinkThatAcceptsReactRouterDomLink>

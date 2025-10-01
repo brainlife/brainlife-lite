@@ -9,6 +9,7 @@ import Sidenav from './components/Sidenav/Sidenav.tsx';
 import themeMui from './themeMui.ts';
 import { useState } from 'react';
 import { XIcon } from 'lucide-react';
+import LoadingSnackbar from './components/LoadingSnackbar.tsx';
 
 const queryClient = new QueryClient();
 
@@ -28,26 +29,27 @@ function App() {
         <QueryClientProvider client={queryClient}>
             <BrowserRouter>
                 <AuthProvider>
-                    <SnackbarProvider
-                        anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
-                        autoHideDuration={3000}
-                        maxSnack={5}
-                        action={(key) => (
-                            <IconButton sx={{ color: 'white' }} onClick={() => closeSnackbar(key)}>
-                                <XIcon />
-                            </IconButton>
-                        )}
-                    >
-                        <div>
-                            <ThemeProvider theme={themeMui}>
-                                <Sidenav
-                                    expanded={expanded}
-                                    setExpanded={() => {
-                                        localStorage.setItem(LOCAL_STORAGE_KEY_PREFIX, String(!expanded));
-                                        setExpanded(!expanded);
-                                    }}
-                                />
-                            </ThemeProvider>
+                    <ThemeProvider theme={themeMui}>
+                        <SnackbarProvider
+                            Components={{
+                                loading: LoadingSnackbar,
+                            }}
+                            anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+                            autoHideDuration={3000}
+                            maxSnack={5}
+                            action={(key) => (
+                                <IconButton sx={{ color: 'white' }} onClick={() => closeSnackbar(key)}>
+                                    <XIcon />
+                                </IconButton>
+                            )}
+                        >
+                            <Sidenav
+                                expanded={expanded}
+                                setExpanded={() => {
+                                    localStorage.setItem(LOCAL_STORAGE_KEY_PREFIX, String(!expanded));
+                                    setExpanded(!expanded);
+                                }}
+                            />
                             <Box
                                 sx={{
                                     marginLeft: expanded ? `${SIDEBAR_WIDTH}px` : `${SIDEBAR_WIDTH_SMALL}px`,
@@ -56,8 +58,8 @@ function App() {
                             >
                                 <AppRoutes />
                             </Box>
-                        </div>
-                    </SnackbarProvider>
+                        </SnackbarProvider>
+                    </ThemeProvider>
                 </AuthProvider>
             </BrowserRouter>
         </QueryClientProvider>

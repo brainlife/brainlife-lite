@@ -5,18 +5,12 @@ import { projectQueries } from '@/hooks/projectQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';
 import useGetParticipantsByProjectId from '@/hooks/useGetParticipantsByProjectId';
 import useProjectPrivileges from '@/hooks/useProjectPrivileges';
+import { isLeanProject } from '@/utils/Project.helpers';
 import { Box, Skeleton, Tab, Tabs, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Bot, Cog, Shapes } from 'lucide-react';
 import { SyntheticEvent, useMemo } from 'react';
 import { matchPath, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
-
-const MarginAsList = [
-    AppRoutesStyles.margin.base,
-    AppRoutesStyles.margin.md,
-    AppRoutesStyles.margin.lg,
-    AppRoutesStyles.margin.xl,
-];
 
 function ProjectPage() {
     const { projectId } = useParams<{ projectId: string }>();
@@ -40,6 +34,7 @@ function ProjectPage() {
     const selectedTab = useMemo(() => {
         if (matchPath('/projects/:projectId/overview', pathname)) return 0;
         if (matchPath('/projects/:projectId/data', pathname)) return 1;
+        if (matchPath('/projects/:projectId/data-s3', pathname)) return 1;
         if (matchPath('/projects/:projectId/processing/*', pathname)) return 2;
         if (matchPath('/projects/:projectId/analysis', pathname)) return 3;
         if (matchPath('/projects/:projectId/publications', pathname)) return 4;
@@ -85,7 +80,7 @@ function ProjectPage() {
                 navigate('overview');
                 return;
             case 1:
-                navigate('data');
+                navigate(isLeanProject(data) ? 'data-s3' : 'data');
                 return;
             case 2:
                 navigate('processing');
@@ -124,9 +119,17 @@ function ProjectPage() {
         }
     };
 
+    if (isError) {
+        return (
+            <Box style={{ width: '100%', paddingTop: '1rem' }} margin={AppRoutesStyles.margin}>
+                <Typography color="error">There was an error. Please refresh the page.</Typography>
+            </Box>
+        );
+    }
+
     if (projectIsLoading || projectPrivilegesIsLoading || participantsIsLoading) {
         return (
-            <Box margin={MarginAsList} style={{ paddingTop: '0.5rem' }}>
+            <Box margin={AppRoutesStyles.margin} style={{ paddingTop: '0.5rem' }}>
                 <Skeleton height="20px" />
                 <Skeleton height="40px" />
                 <Box style={{ display: 'flex' }}>
@@ -145,16 +148,43 @@ function ProjectPage() {
         );
     }
 
-    if (isError) {
+    if (isLeanProject(data)) {
         return (
-            <Box style={{ width: '100%', paddingTop: '1rem' }} margin={MarginAsList}>
-                <Typography color="error">There was an error. Please refresh the page.</Typography>
+            <Box style={{ paddingTop: '0.5rem' }} margin={AppRoutesStyles.margin}>
+                <Box>
+                    <Breadcrumbs breadcrumbs={breadcrumbs} />
+                    <Typography color="primary.main" variant="h6" className="line-clamp-1" fontWeight="bold">
+                        {data?.name}
+                    </Typography>
+                </Box>
+                <Box sx={{ borderBottom: '1px solid #ccc', display: 'flex' }}>
+                    <Tabs value={selectedTab} sx={{ minHeight: '20px' }} onChange={handleSelectTab}>
+                        {[
+                            { label: '1. Overview', value: 0 },
+                            { label: '2. Data', value: 1 },
+                            { label: '3. Publications', value: 4 },
+                        ].map((tab) => (
+                            <Tab
+                                key={tab.value}
+                                sx={{
+                                    fontSize: '0.8rem',
+                                    color: 'primary.main',
+                                    padding: '6px 8px',
+                                    minHeight: '0px',
+                                }}
+                                value={tab.value}
+                                label={tab.label}
+                            />
+                        ))}
+                    </Tabs>
+                </Box>
+                <Outlet />
             </Box>
         );
     }
 
     return (
-        <Box style={{ paddingTop: '0.5rem' }} margin={MarginAsList}>
+        <Box style={{ paddingTop: '0.5rem' }} margin={AppRoutesStyles.margin}>
             <Box>
                 <Breadcrumbs breadcrumbs={breadcrumbs} />
                 <Typography color="primary.main" variant="h6" className="line-clamp-1" fontWeight="bold">
@@ -162,51 +192,19 @@ function ProjectPage() {
                 </Typography>
                 <Box sx={{ borderBottom: '1px solid #ccc', display: 'flex' }}>
                     <Tabs value={selectedTab} sx={{ minHeight: '20px' }} onChange={handleSelectTab}>
-                        <Tab
-                            sx={{
-                                fontSize: '0.8rem',
-                                color: 'primary.main',
-                                padding: '6px 8px',
-                                minHeight: '0px',
-                            }}
-                            label="1. Overview"
-                        />
-                        <Tab
-                            sx={{
-                                fontSize: '0.8rem',
-                                color: 'primary.main',
-                                padding: '6px 8px',
-                                minHeight: '0px',
-                            }}
-                            label="2. Data"
-                        />
-                        <Tab
-                            sx={{
-                                fontSize: '0.8rem',
-                                color: 'primary.main',
-                                padding: '6px 8px',
-                                minHeight: '0px',
-                            }}
-                            label="3. Processing"
-                        />
-                        <Tab
-                            sx={{
-                                fontSize: '0.8rem',
-                                color: 'primary.main',
-                                padding: '6px 8px',
-                                minHeight: '0px',
-                            }}
-                            label="4. Analysis"
-                        />
-                        <Tab
-                            sx={{
-                                fontSize: '0.8rem',
-                                color: 'primary.main',
-                                padding: '6px 8px',
-                                minHeight: '0px',
-                            }}
-                            label="5. Publications"
-                        />
+                        {[
+                            { label: '1. Overview', value: 0 },
+                            { label: '2. Data', value: 1 },
+                            { label: '3. Processing', value: 2 },
+                            { label: '4. Analysis', value: 3 },
+                            { label: '5. Publications', value: 4 },
+                        ].map((tab) => (
+                            <Tab
+                                key={tab.value}
+                                sx={{ fontSize: '0.8rem', color: 'primary.main', padding: '6px 8px', minHeight: '0px' }}
+                                label={tab.label}
+                            />
+                        ))}
                     </Tabs>
                     {/* If processing and it least one rule/playground has been initialized, show this tab */}
                     {selectedTab === 2 &&

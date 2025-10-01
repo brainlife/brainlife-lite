@@ -183,6 +183,9 @@ function AppsTable({
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
+                    position: 'sticky',
+                    bottom: 0,
+                    backgroundColor: 'white',
                 }}
             >
                 <Box display="flex" alignItems="center">

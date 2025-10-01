@@ -12,7 +12,6 @@ import ProjectPublications from '@features/ProjectPublications/ProjectPublicatio
 import MyProjects from '@features/Projects/components/MyProjects';
 import PublicProjects from '@features/Projects/components/PublicProjects';
 import ProjectsPage from '@features/Projects/ProjectsPage';
-import { ThemeProvider } from '@mui/material';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import AppRouteGuard from './AppRouteGuard';
 import AppsPage from './features/Apps/AppsPage';
@@ -21,34 +20,20 @@ import CollectionPageData from './features/Collection/components/CollectionPageD
 import CollectionPageInfo from './features/Collection/components/CollectionPageInfo';
 import CollectionsPage from './features/Collections/CollectionsPage';
 import ProjectData from './features/ProjectData/ProjectData';
+import ProjectDataS3 from './features/ProjectDataS3/ProjectDataS3';
 import ProjectPlayground from './features/ProjectPlayground/ProjectPlayground';
 import ProjectPlaygrounds from './features/ProjectPlaygrounds/ProjectPlaygrounds';
 import ProjectProcesses from './features/ProjectProcesses/ProjectProcesses';
 import InitialPrompt from './features/ProjectProcessing/components/InitialPrompt';
 import ProjectProcessing from './features/ProjectProcessing/ProjectProcessing';
 import theme from './theme';
-import themeMui from './themeMui';
 
 function AppRoutes() {
     return (
         <Routes>
             <Route path="/" element={<Navigate replace to="/projects/myprojects" />} />
-            <Route
-                path="/apps"
-                element={
-                    <ThemeProvider theme={themeMui}>
-                        <AppsPage />
-                    </ThemeProvider>
-                }
-            />
-            <Route
-                path="/collections"
-                element={
-                    <ThemeProvider theme={themeMui}>
-                        <CollectionsPage />
-                    </ThemeProvider>
-                }
-            />
+            <Route path="/apps" element={<AppsPage />} />
+            <Route path="/collections" element={<CollectionsPage />} />
             <Route
                 path="/collections/:collectionId"
                 element={
@@ -58,25 +43,13 @@ function AppRoutes() {
                 }
                 children={[
                     <Route key="info" path="/collections/:collectionId/info" element={<CollectionPageInfo />} />,
-                    <Route
-                        key="data"
-                        path="/collections/:collectionId/data"
-                        element={
-                            <ThemeProvider theme={themeMui}>
-                                <CollectionPageData />
-                            </ThemeProvider>
-                        }
-                    />,
+                    <Route key="data" path="/collections/:collectionId/data" element={<CollectionPageData />} />,
                     <Route key="collections-index" index element={<Navigate replace to="info" />} />,
                 ]}
             />
             <Route
                 path="/projects"
-                element={
-                    <ThemeProvider theme={themeMui}>
-                        <ProjectsPage />
-                    </ThemeProvider>
-                }
+                element={<ProjectsPage />}
                 children={[
                     <Route key="my-projects" path="/projects/myprojects" element={<MyProjects />} />,
                     <Route key="public-projects" path="/projects/public" element={<PublicProjects />} />,
@@ -86,11 +59,7 @@ function AppRoutes() {
 
             <Route
                 path="/projects/:projectId"
-                element={
-                    <ThemeProvider theme={themeMui}>
-                        <ProjectPage />
-                    </ThemeProvider>
-                }
+                element={<ProjectPage />}
                 children={[
                     <Route key="overview" index path="overview" element={<ProjectOverview />} />,
                     <Route
@@ -102,14 +71,13 @@ function AppRoutes() {
                             </AppRouteGuard>
                         }
                     />,
+                    <Route key="data-s3" path="data-s3" element={<ProjectDataS3 />} />,
                     <Route
                         key="playground"
                         path="processing/playgrounds/:playgroundId"
                         element={
                             <AppRouteGuard strict>
-                                <ThemeProvider theme={themeMui}>
-                                    <ProjectPlayground />
-                                </ThemeProvider>
+                                <ProjectPlayground />
                             </AppRouteGuard>
                         }
                     />,
