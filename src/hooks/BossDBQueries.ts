@@ -8,7 +8,7 @@ export const bossDBQueries = {
         queryOptions({
             queryKey: [...bossDBQueries.collections(), 'list', params],
             queryFn: async (): Promise<IBossDBCollection[]> => {
-                const response = await fetch('/api/mongo-data.json');
+                const response = await fetch('/api/bossdb/mongo-data.json');
 
                 if (!response.ok) {
                     throw new Error(`HTTP error! status: ${response.status}`);
@@ -28,7 +28,7 @@ export const bossDBQueries = {
             queryFn: async (): Promise<IBossDBCollection | IBossDBCollection[]> => {
                 if (!collectionId) {
                     // If no collection ID provided, return all collections
-                    const response = await fetch('/api/mongo-data.json');
+                    const response = await fetch('/api/bossdb/mongo-data.json');
 
                     if (!response.ok) {
                         throw new Error(`HTTP error! status: ${response.status}`);
@@ -39,7 +39,7 @@ export const bossDBQueries = {
                 }
 
                 // Get specific collection
-                const response = await fetch('/api/mongo-data.json');
+                const response = await fetch('/api/bossdb/mongo-data.json');
 
                 if (!response.ok) {
                     throw new Error(`HTTP error! status: ${response.status}`);

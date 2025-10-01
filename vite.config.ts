@@ -13,7 +13,7 @@ export default defineConfig(({ mode }) => {
             host: true,
             strictPort: true,
             proxy: {
-                '/api/mongo-data.json': {
+                '/api/bossdb/mongo-data.json': {
                     target: 'https://bossdb-metadata-snapshot.s3.amazonaws.com/mongo-data.json',
                     changeOrigin: true,
                     rewrite: (path) => path.replace(/^\/api\/mongo-data.json/, ''),
