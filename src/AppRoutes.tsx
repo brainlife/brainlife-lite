@@ -16,6 +16,10 @@ import { ThemeProvider } from '@mui/material';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import AppRouteGuard from './AppRouteGuard';
 import AppsPage from './features/Apps/AppsPage';
+import BossDBPage from './features/BossDB/BossDBPage';
+import BossDBDetailPage from './features/BossDB/BossDBDetailPage';
+import DANDIPage from './features/DANDI/DANDIPage';
+import DANDIDetailPage from './features/DANDI/DANDIDetailPage';
 import CollectionPage from './features/Collection/CollectionPage';
 import CollectionPageData from './features/Collection/components/CollectionPageData';
 import CollectionPageInfo from './features/Collection/components/CollectionPageInfo';
@@ -39,6 +43,38 @@ function AppRoutes() {
                     <ThemeProvider theme={themeMui}>
                         <AppsPage />
                     </ThemeProvider>
+                }
+            />
+            <Route
+                path="/dandi"
+                element={
+                    <ChakraProvider theme={theme}>
+                        <DANDIPage />
+                    </ChakraProvider>
+                }
+            />
+            <Route
+                path="/dandi/:identifier"
+                element={
+                    <ChakraProvider theme={theme}>
+                        <DANDIDetailPage />
+                    </ChakraProvider>
+                }
+            />
+            <Route
+                path="/bossdb"
+                element={
+                    <ChakraProvider theme={theme}>
+                        <BossDBPage />
+                    </ChakraProvider>
+                }
+            />
+            <Route
+                path="/bossdb/:id"
+                element={
+                    <ChakraProvider theme={theme}>
+                        <BossDBDetailPage />
+                    </ChakraProvider>
                 }
             />
             <Route
