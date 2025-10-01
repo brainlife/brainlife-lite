@@ -12,6 +12,13 @@ export default defineConfig(({ mode }) => {
             port: env.VITE_PORT || 5173,
             host: true,
             strictPort: true,
+            proxy: {
+                '/api/bossdb/mongo-data.json': {
+                    target: 'https://bossdb-metadata-snapshot.s3.amazonaws.com/mongo-data.json',
+                    changeOrigin: true,
+                    rewrite: (path) => path.replace(/^\/api\/mongo-data.json/, ''),
+                },
+            },
         },
         resolve: {
             alias: {
