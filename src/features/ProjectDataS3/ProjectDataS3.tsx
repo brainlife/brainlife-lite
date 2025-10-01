@@ -1,0 +1,497 @@
+import Breadcrumbs, { IBreadcrumbItem } from '@/components/Breadcrumbs';
+import useGetS3Files from '@/features/ProjectDataS3/hooks/useGetS3Files';
+import { projectQueries } from '@/hooks/projectQueries';
+import {
+    Box,
+    Button,
+    Card,
+    CardContent,
+    InputAdornment,
+    LinearProgress,
+    Paper,
+    Snackbar,
+    TextField,
+    Typography,
+} from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
+import { DownloadIcon, Filter, Search, XCircle } from 'lucide-react';
+import { useSnackbar } from 'notistack';
+import prettyBytes from 'pretty-bytes';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useParams, useSearchParams } from 'react-router-dom';
+import FilesTableS3 from './components/FilesTableS3';
+import { getFileExtension, getFilenameFromContentDisposition, saveBlob } from './helpers/s3.helpers';
+import useDownloadMultipleFiles from './hooks/useDownloadMultipleFiles';
+import useDownloadSingleFile from './hooks/useDownloadSingleFile';
+
+export interface S3Item {
+    name: string;
+    path: string;
+    type: 'file' | 'folder';
+    size?: number;
+    selected: boolean;
+    modified?: string;
+}
+
+function ProjectDataS3() {
+    const { projectId } = useParams<{ projectId: string }>();
+    const { data: project } = useQuery(projectQueries.detail(projectId));
+    const { enqueueSnackbar } = useSnackbar();
+    const [continuationToken, setContinuationToken] = useState<string | null>(null);
+    const { mutateAsync: getS3Files, isPending: getS3FilesIsPending } = useGetS3Files();
+    const { mutateAsync: downloadMultipleFiles } = useDownloadMultipleFiles();
+
+    const { mutateAsync: downloadFile, isPending: downloadSingleFileIsPending } = useDownloadSingleFile();
+
+    const [s3Items, setS3Items] = useState<S3Item[]>([]);
+    const [filteredS3Items, setFilteredS3Items] = useState<S3Item[]>([]);
+
+    const [openSnackbar, setOpenSnackbar] = useState(false);
+
+    const [nameFilter, setNameFilter] = useState('');
+    const [typeFilter, setTypeFilter] = useState('');
+    const [sortByModified, setSortByModified] = useState<'desc' | 'asc' | undefined>(undefined);
+    const [sortBySize, setSortBySize] = useState<'desc' | 'asc' | undefined>(undefined);
+    const [sortByName, setSortByName] = useState<'desc' | 'asc' | undefined>(undefined);
+
+    const [searchParams, setSearchParams] = useSearchParams();
+
+    const [downloadProgress, setDownloadProgress] = useState<{
+        type: 'single' | 'multiple';
+        progress?: number;
+        percentageComplete?: number;
+    }>();
+    const [breadcrumbItems, setBreadcrumbItems] = useState<IBreadcrumbItem[]>([]);
+
+    const updateBreadcrumbs = useCallback(
+        (prefix: string) => {
+            if (!projectId) return;
+            const segments = prefix.split('/').filter(Boolean);
+
+            const breadcrumbItems = segments.reduce(
+                (acc, segment) => [
+                    ...acc,
+                    {
+                        name: segment,
+                        path: `${acc.at(-1)?.path}${segment}/`,
+                        onClick: () => {
+                            setS3Items([]);
+                            searchParams.set('path', `${acc.at(-1)?.path}${segment}/`);
+                            setSearchParams(searchParams);
+                        },
+                    },
+                ],
+                [
+                    {
+                        name: project?.name,
+                        path: '',
+                        onClick: () => {
+                            setS3Items([]);
+                            searchParams.set('path', '');
+                            setSearchParams(searchParams);
+                        },
+                    },
+                ]
+            );
+            setBreadcrumbItems(breadcrumbItems);
+        },
+        [project?.name, projectId, searchParams, setSearchParams]
+    );
+
+    const fetchFiles = useCallback(
+        async (projectId: string, prefix: string, continuationToken: string | null) => {
+            const res = await getS3Files({
+                projectId: projectId,
+                prefix: prefix,
+                continuationToken: continuationToken,
+            });
+            const newItems: S3Item[] = [
+                ...res.folders.map((folder) => ({
+                    name: folder.Name,
+                    path: folder.Prefix,
+                    type: 'folder' as const,
+                    size: undefined,
+                    selected: false,
+                    modified: undefined,
+                })),
+                ...res.objects.map((obj) => ({
+                    name: obj.Name,
+                    path: obj.Key,
+                    type: 'file' as const,
+                    size: obj.Size,
+                    selected: false,
+                    modified: obj.LastModified,
+                })),
+            ];
+            setS3Items((prev) => {
+                if (continuationToken) {
+                    return [...prev, ...newItems];
+                } else {
+                    return newItems;
+                }
+            });
+            setContinuationToken(res.nextContinuationToken || null);
+            updateBreadcrumbs(prefix);
+        },
+        [getS3Files, updateBreadcrumbs]
+    );
+
+    // initial fetch
+    useEffect(() => {
+        if (!projectId) return;
+        const path = searchParams.get('path');
+        fetchFiles(projectId, path ?? '', null);
+    }, [fetchFiles, projectId, searchParams, updateBreadcrumbs]);
+
+    // apply filters
+    useEffect(() => {
+        let filtered = [...s3Items];
+        if (nameFilter) {
+            filtered = filtered.filter((item) => item.name.toLowerCase().includes(nameFilter.toLowerCase()));
+        }
+        if (typeFilter) {
+            filtered = filtered.filter((item) => {
+                const extension = getFileExtension(item.name);
+                return extension.includes(typeFilter.toLowerCase());
+            });
+        }
+
+        if (sortByModified) {
+            filtered.sort((a, b) => {
+                if (!a.modified && !b.modified) return 0;
+                if (!a.modified) return 1;
+                if (!b.modified) return -1;
+
+                if (sortByModified === 'desc') {
+                    return new Date(b.modified).getTime() - new Date(a.modified).getTime();
+                } else {
+                    return new Date(a.modified).getTime() - new Date(b.modified).getTime();
+                }
+            });
+        }
+
+        if (sortBySize) {
+            filtered.sort((a, b) => {
+                if (!a.size && !b.size) return 0;
+                if (!a.size) return 1;
+                if (!b.size) return -1;
+
+                if (sortBySize === 'desc') {
+                    return (b.size || 0) - (a.size || 0);
+                } else {
+                    return (a.size || 0) - (b.size || 0);
+                }
+            });
+        }
+
+        if (sortByName) {
+            filtered.sort((a, b) => {
+                if (!a.name && !b.name) return 0;
+                if (!a.name) return 1;
+                if (!b.name) return -1;
+
+                if (sortByName === 'desc') {
+                    return b.name.localeCompare(a.name);
+                } else {
+                    return a.name.localeCompare(b.name);
+                }
+            });
+        }
+
+        setFilteredS3Items(filtered);
+    }, [nameFilter, s3Items, sortByModified, sortByName, sortBySize, typeFilter]);
+
+    const handleClick = (item: S3Item) => {
+        if (item.type === 'folder') {
+            setContinuationToken(null);
+            setS3Items([]);
+
+            searchParams.set('path', item.path);
+            setSearchParams(searchParams);
+        } else {
+            handleDownloadSingleFile(item);
+        }
+    };
+
+    const handleDownloadSingleFile = async (file: S3Item) => {
+        if (!projectId || downloadSingleFileIsPending) return;
+        try {
+            const total = file.size || 0;
+            setDownloadProgress(undefined);
+            setOpenSnackbar(true);
+
+            const response = await downloadFile({
+                projectId: projectId,
+                filePath: file.path,
+                onDownloadProgress: (progressEvent) => {
+                    const current = progressEvent.loaded;
+                    const percentageComplete = Math.round(100 * (current / total));
+                    setDownloadProgress({
+                        type: 'single',
+                        percentageComplete: percentageComplete,
+                        progress: current,
+                    });
+                },
+            });
+
+            setDownloadProgress(undefined);
+            setOpenSnackbar(false);
+            enqueueSnackbar('Download complete', { variant: 'success' });
+
+            const contentType = response.headers?.['content-type'] || response.headers?.['Content-Type'];
+            const cd = response.headers?.['content-disposition'] || response.headers?.['Content-Disposition'];
+            const filename = getFilenameFromContentDisposition(cd) || file.name;
+
+            const blob = new Blob([response.data], { type: contentType || 'application/octet-stream' });
+            saveBlob(blob, filename);
+        } catch (error) {
+            console.error('Error downloading file:', error);
+            enqueueSnackbar('Error downloading file', { variant: 'error' });
+            setOpenSnackbar(false);
+            setDownloadProgress(undefined);
+        }
+    };
+
+    const downloadMultipleItems = async (items: S3Item[]) => {
+        if (!projectId) return;
+
+        try {
+            setDownloadProgress(undefined);
+            setOpenSnackbar(true);
+
+            // const total = await getDownloadMultipleTotal({
+            //     projectId: projectId,
+            //     currentPrefix: searchParams.get('path') ?? '',
+            //     items,
+            // });
+
+            const response = await downloadMultipleFiles({
+                projectId,
+                currentPrefix: searchParams.get('path') ?? '',
+                items,
+                onDownloadProgressCallback: (progressEvent) => {
+                    const current = progressEvent.loaded;
+                    setDownloadProgress({
+                        type: 'multiple',
+                        percentageComplete: undefined,
+                        progress: current,
+                    });
+                },
+            });
+
+            setDownloadProgress(undefined);
+            setOpenSnackbar(false);
+            enqueueSnackbar('Download complete', { variant: 'success' });
+
+            const contentType = response.headers?.['content-type'] ?? response.headers?.['Content-Type'];
+            const cd = response.headers?.['content-disposition'] ?? response.headers?.['Content-Disposition'];
+            const filename = getFilenameFromContentDisposition(cd) ?? `selected_items_${Date.now()}.tar`;
+
+            const blob = new Blob([response.data], { type: contentType || 'application/x-tar' });
+            saveBlob(blob, filename);
+        } catch (error) {
+            console.error('Error downloading multiple items:', error);
+            enqueueSnackbar('Error downloading', { variant: 'error' });
+            setOpenSnackbar(false);
+            setDownloadProgress(undefined);
+        }
+    };
+
+    const downloadSelected = async () => {
+        if (selectedItems.length === 0) return;
+
+        if (selectedItems.length === 1 && selectedItems[0].type === 'file') {
+            await handleDownloadSingleFile(selectedItems[0]);
+        } else {
+            await downloadMultipleItems(selectedItems);
+        }
+    };
+
+    const handleClickDownload = (item: S3Item) => {
+        if (item.type === 'file') {
+            handleDownloadSingleFile(item);
+        } else {
+            downloadMultipleItems([item]);
+        }
+    };
+
+    const handleSelectItem = (selectedItem: S3Item) => {
+        setS3Items((prev) =>
+            prev.map((item) => (selectedItem.path === item.path ? { ...item, selected: !item.selected } : item))
+        );
+    };
+
+    const selectedItems = s3Items.filter((item) => item.selected);
+
+    const refScrollContainer = useRef<HTMLDivElement>(null);
+    const [offsetTopPage, setOffsetTopPage] = useState(0);
+    useEffect(() => {
+        if (refScrollContainer.current) {
+            const top = refScrollContainer.current.getBoundingClientRect().top;
+            setOffsetTopPage(top);
+        }
+    }, [selectedItems.length]);
+
+    return (
+        <Box
+            sx={{
+                height: '100%',
+                display: 'flex',
+                flexDirection: 'column',
+                position: 'relative',
+                bgcolor: 'background.paper',
+                mt: 2,
+            }}
+        >
+            <Snackbar
+                open={openSnackbar}
+                onClose={(_, reason) => {
+                    if (reason === 'clickaway') return;
+                    setOpenSnackbar(false);
+                }}
+                message="Downloading..."
+                anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+            >
+                <Card
+                    style={{
+                        backgroundColor: 'var(--mui-palette-info-main)',
+                        color: 'white',
+                    }}
+                >
+                    <CardContent sx={{ padding: '0.5rem 1rem !important', minWidth: 288, maxWidth: 288 }}>
+                        <Typography variant="body2">Downloading file</Typography>
+                        {downloadProgress?.type === 'single' ? (
+                            <>
+                                <LinearProgress
+                                    sx={{ height: '6px', margin: '0.5rem 0' }}
+                                    color="primary"
+                                    variant="determinate"
+                                    value={downloadProgress.percentageComplete ?? 0}
+                                />
+                                <Typography variant="body2" sx={{ textAlign: 'start' }}>
+                                    {downloadProgress.percentageComplete ?? 0}%
+                                </Typography>
+                            </>
+                        ) : (
+                            <Typography variant="body2">{prettyBytes(downloadProgress?.progress || 0)}</Typography>
+                        )}
+                    </CardContent>
+                </Card>
+            </Snackbar>
+            {/* Filter controls */}
+            <Paper sx={{ mb: 2, p: 2 }}>
+                <Box sx={{ display: 'flex', gap: 2 }}>
+                    <TextField
+                        label="Filter by name"
+                        placeholder="Search files and folders..."
+                        value={nameFilter}
+                        onChange={(e) => setNameFilter(e.target.value)}
+                        size="small"
+                        fullWidth
+                        slotProps={{
+                            input: {
+                                startAdornment: (
+                                    <InputAdornment position="start">
+                                        <Search size={16} />
+                                    </InputAdornment>
+                                ),
+                            },
+                        }}
+                    />
+                    {downloadSingleFileIsPending && <>pending!</>}
+                    <TextField
+                        label="Filter by extension"
+                        placeholder="e.g. dcm, png, txt..."
+                        value={typeFilter}
+                        onChange={(e) => setTypeFilter(e.target.value)}
+                        size="small"
+                        fullWidth
+                        slotProps={{
+                            input: {
+                                startAdornment: (
+                                    <InputAdornment position="start">
+                                        <Filter size={16} />
+                                    </InputAdornment>
+                                ),
+                            },
+                        }}
+                    />
+                </Box>
+            </Paper>
+
+            {selectedItems.length > 0 && (
+                <Box sx={{ mb: 1 }}>
+                    <Button
+                        onClick={() => setS3Items((prev) => prev.map((item) => ({ ...item, selected: false })))}
+                        disableElevation
+                        size="small"
+                        variant="contained"
+                        color="error"
+                        sx={{ mr: 1 }}
+                    >
+                        <XCircle size={16} style={{ marginRight: '4px' }} />
+                        Unselect all
+                    </Button>
+                    <Button
+                        disableElevation
+                        size="small"
+                        variant="contained"
+                        color="primary"
+                        onClick={() => downloadSelected()}
+                    >
+                        <DownloadIcon style={{ marginRight: '4px' }} size={16} />
+                        Download{' '}
+                        {selectedItems.length > 1
+                            ? `${selectedItems.length} as .tar`
+                            : selectedItems[0].type === 'file'
+                              ? `${selectedItems[0].name}`
+                              : `${selectedItems[0].name} folder`}
+                    </Button>
+                </Box>
+            )}
+
+            <Box sx={{ mb: 1 }}>
+                <Breadcrumbs breadcrumbs={breadcrumbItems} />
+            </Box>
+
+            {/* File table */}
+            <Box sx={{ overflow: 'auto' }}>
+                <FilesTableS3
+                    toggleSizeSort={() => {
+                        setSortByModified(undefined);
+                        setSortByName(undefined);
+                        setSortBySize((prev) => (prev === 'desc' ? undefined : prev === 'asc' ? 'desc' : 'asc'));
+                    }}
+                    toggleModifiedSort={() => {
+                        setSortBySize(undefined);
+                        setSortByName(undefined);
+                        setSortByModified((prev) => (prev === 'desc' ? undefined : prev === 'asc' ? 'desc' : 'asc'));
+                    }}
+                    toggleNameSort={() => {
+                        setSortByModified(undefined);
+                        setSortBySize(undefined);
+                        setSortByName((prev) => (prev === 'desc' ? undefined : prev === 'asc' ? 'desc' : 'asc'));
+                    }}
+                    sortBySize={sortBySize}
+                    sortByModified={sortByModified}
+                    sortByName={sortByName}
+                    ref={refScrollContainer}
+                    s3Items={filteredS3Items}
+                    onClickDownload={handleClickDownload}
+                    isLoading={getS3FilesIsPending}
+                    handleUpdateSelection={handleSelectItem}
+                    handleClick={handleClick}
+                    onScrollToEnd={() => {
+                        if (!projectId || !continuationToken) return;
+                        fetchFiles(projectId, searchParams.get('path') ?? '', continuationToken);
+                    }}
+                    tableContainerProps={{
+                        sx: { maxHeight: `calc(100vh - ${offsetTopPage}px)`, overflow: 'auto' },
+                    }}
+                />
+            </Box>
+        </Box>
+    );
+}
+
+export default ProjectDataS3;

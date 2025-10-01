@@ -60,7 +60,17 @@ function CollectionPage() {
 
     return (
         <Box display="flex">
-            <Box pt="4" margin={AppRoutesStyles.margin} w="100%" sx={{ marginBottom: '4rem !important' }}>
+            <Box
+                pt="4"
+                margin={{
+                    base: '0 2rem',
+                    md: '0 4rem',
+                    lg: '0 5rem',
+                    xl: '0 6rem',
+                }}
+                w="100%"
+                sx={{ marginBottom: '4rem !important' }}
+            >
                 <BreadcrumbsChakra
                     mb="2"
                     breadcrumbItems={[

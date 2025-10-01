@@ -1,10 +1,11 @@
 import { Avatar, Box, Card, CardContent, Chip, Typography } from '@mui/material';
 import DonutChart, { IDonutChartSegment } from '@components/DonutChart';
 import { IProject } from '@models/Project.model';
-import { BrainCog, Globe, LockIcon, PersonStanding } from 'lucide-react';
+import { BrainCog, Cloud, Globe, LockIcon, PersonStanding } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';
 import { memo, useMemo } from 'react';
 import { Link } from 'react-router-dom';
+import { isLeanProject } from '@/utils/Project.helpers';
 
 function ProjectsPageListItem(project: IProject) {
     const { name, desc, avatar, stats, access, _id } = project;
@@ -17,6 +18,8 @@ function ProjectsPageListItem(project: IProject) {
         const prettyByteResult = prettyBytes(stats?.datasets?.size || 0);
         return ` (${prettyByteResult})`;
     }, [stats?.datasets?.size]);
+
+    const leanProject = isLeanProject(project);
 
     const runProgress = useMemo(() => {
         const statsAsList: IDonutChartSegment[] = [];
@@ -139,6 +142,15 @@ function ProjectsPageListItem(project: IProject) {
                                 <Chip icon={<LockIcon size={16} />} label="Private" color="secondary" size="small" />
                             ) : (
                                 <Chip icon={<Globe size={16} />} label="Public" color="primary" size="small" />
+                            )}
+                            {leanProject && (
+                                <Chip
+                                    icon={<Cloud size={16} />}
+                                    label="S3 Storage"
+                                    color="info"
+                                    size="small"
+                                    style={{ marginLeft: '4px' }}
+                                />
                             )}
                         </Box>
                     </Box>

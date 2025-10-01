@@ -114,8 +114,8 @@ function ProjectAnalyses() {
                     New analysis
                 </Button>
             </Box>
-            {(data?.tasks || []).length === 0 && <Text color="warning">No analyses have been added yet</Text>}
-            {(data?.tasks || []).map((task) => (
+            {(data ?? []).length === 0 && <Text color="warning">No analyses have been added yet</Text>}
+            {(data ?? []).map((task) => (
                 <ProjectAnalysisListItem key={task._id} {...task} />
             ))}
         </Box>

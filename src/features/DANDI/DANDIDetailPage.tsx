@@ -50,8 +50,16 @@ function DANDIDetailPage() {
 
     if (isLoading || !data) {
         return (
-            <Box display="flex">
-                <Box margin={AppRoutesStyles.margin} w="100%">
+            <Box
+                display="flex"
+                margin={{
+                    base: '0 2rem',
+                    md: '0 4rem',
+                    lg: '0 5rem',
+                    xl: '0 6rem',
+                }}
+            >
+                <Box w="100%">
                     <BreadcrumbsChakra
                         mt="4"
                         breadcrumbItems={[{ name: 'DANDI Archive', path: '/dandi' }, { name: 'Loading...' }]}
@@ -71,8 +79,16 @@ function DANDIDetailPage() {
     const publishedVersion = publishedVersionData;
 
     return (
-        <Box display="flex">
-            <Box margin={AppRoutesStyles.margin} w="100%">
+        <Box
+            display="flex"
+            margin={{
+                base: '0 2rem',
+                md: '0 4rem',
+                lg: '0 5rem',
+                xl: '0 6rem',
+            }}
+        >
+            <Box w="100%">
                 <BreadcrumbsChakra
                     mt="4"
                     breadcrumbItems={[

@@ -4,6 +4,7 @@ import { MenuIcon } from 'lucide-react';
 import './Sidenav.styles.css';
 import SidenavFooter from './SidenavFooter';
 import SidenavGeneral from './SidenavGeneral';
+import logo from '@/assets/logo.svg';
 
 function Sidenav({ expanded, setExpanded }: { expanded: boolean; setExpanded: (expanded: boolean) => void }) {
     return (
@@ -42,7 +43,7 @@ function Sidenav({ expanded, setExpanded }: { expanded: boolean; setExpanded: (e
                     APEX Platform
                     <span style={{ fontSize: '10px', display: 'flex', alignItems: 'center' }}>
                         Powered by Brainlife
-                        <Avatar src="/src/assets/logo.svg" sx={{ width: '14px', height: '14px', marginLeft: '4px' }} />
+                        <Avatar src={logo} sx={{ width: '14px', height: '14px', marginLeft: '4px' }} />
                     </span>
                 </Typography>
                 <IconButton color="secondary" onClick={() => setExpanded(!expanded)}>

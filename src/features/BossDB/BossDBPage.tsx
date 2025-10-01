@@ -62,8 +62,16 @@ function BossDBPage() {
 
     if (isError) {
         return (
-            <Box display="flex">
-                <Box margin={AppRoutesStyles.margin} w="100%">
+            <Box
+                display="flex"
+                margin={{
+                    base: '0 2rem',
+                    md: '0 4rem',
+                    lg: '0 5rem',
+                    xl: '0 6rem',
+                }}
+            >
+                <Box w="100%">
                     <BreadcrumbsChakra mt="4" breadcrumbItems={[{ name: 'BossDB' }]} />
                     <Text color="error">
                         There was an error loading BossDB collections, please refresh the page. If the issue persists,
@@ -76,8 +84,16 @@ function BossDBPage() {
 
     if (isLoading || !data) {
         return (
-            <Box display="flex">
-                <Box margin={AppRoutesStyles.margin} w="100%">
+            <Box
+                display="flex"
+                margin={{
+                    base: '0 2rem',
+                    md: '0 4rem',
+                    lg: '0 5rem',
+                    xl: '0 6rem',
+                }}
+            >
+                <Box w="100%">
                     <BreadcrumbsChakra mt="4" breadcrumbItems={[{ name: 'BossDB' }]} />
                     <Box w="100%" mt="6">
                         <BossDBLoadingSkeleton />
@@ -92,8 +108,16 @@ function BossDBPage() {
 
     if (data.length === 0) {
         return (
-            <Box display="flex">
-                <Box margin={AppRoutesStyles.margin} w="100%">
+            <Box
+                display="flex"
+                margin={{
+                    base: '0 2rem',
+                    md: '0 4rem',
+                    lg: '0 5rem',
+                    xl: '0 6rem',
+                }}
+            >
+                <Box w="100%">
                     <BreadcrumbsChakra mt="4" breadcrumbItems={[{ name: 'BossDB' }]} />
                     <Text color="warning">No BossDB collections found</Text>
                 </Box>
@@ -102,8 +126,16 @@ function BossDBPage() {
     }
 
     return (
-        <Box display="flex">
-            <Box margin={AppRoutesStyles.margin} w="100%">
+        <Box
+            display="flex"
+            margin={{
+                base: '0 2rem',
+                md: '0 4rem',
+                lg: '0 5rem',
+                xl: '0 6rem',
+            }}
+        >
+            <Box w="100%">
                 <BreadcrumbsChakra mt="4" breadcrumbItems={[{ name: 'BossDB' }]} />
                 <Box mb="20" mt="6">
                     <InputDebouncedChakra

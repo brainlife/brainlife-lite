@@ -1,9 +1,10 @@
-import { Badge, Box, Card, CardBody, Heading, Icon, Text } from '@chakra-ui/react';
+import { Badge, Box, Card, CardBody, Heading, Icon, Text, Image } from '@chakra-ui/react';
 import { IDandiset } from '@/models/Dandi.model';
 import { Database, Calendar, FileText } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';
 import { memo, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import dandiLogo from '../img/dandi_logo.svg';
 
 function DANDIPageListItem(dandiset: IDandiset) {
     const { identifier, contact_person, most_recent_published_version, draft_version, created, modified } = dandiset;
@@ -55,11 +56,7 @@ function DANDIPageListItem(dandiset: IDandiset) {
                         bg="gray.100"
                         p="2"
                     >
-                        <img
-                            src={'src/features/DANDI/img/dandi_logo.svg'}
-                            alt="DANDI Logo"
-                            style={{ maxHeight: '40px', maxWidth: '40px' }}
-                        />
+                        <Image src={dandiLogo} alt="DANDI Logo" maxH="40px" maxW="40px" />
                     </Box>
                     <Box flexGrow={1} display="flex" justifyContent="center" flexDirection="column">
                         <Heading color="primary" size="sm" mb="1" display="flex" alignItems="center">

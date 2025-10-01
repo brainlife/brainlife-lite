@@ -42,8 +42,16 @@ function BossDBDetailPage() {
 
     if (isLoading || !data) {
         return (
-            <Box display="flex">
-                <Box margin={AppRoutesStyles.margin} w="100%">
+            <Box
+                display="flex"
+                margin={{
+                    base: '0 2rem',
+                    md: '0 4rem',
+                    lg: '0 5rem',
+                    xl: '0 6rem',
+                }}
+            >
+                <Box w="100%">
                     <BreadcrumbsChakra
                         mt="4"
                         breadcrumbItems={[{ name: 'BossDB', path: '/bossdb' }, { name: 'Loading...' }]}
@@ -61,8 +69,16 @@ function BossDBDetailPage() {
     }
 
     return (
-        <Box display="flex">
-            <Box margin={AppRoutesStyles.margin} w="100%">
+        <Box
+            display="flex"
+            margin={{
+                base: '0 2rem',
+                md: '0 4rem',
+                lg: '0 5rem',
+                xl: '0 6rem',
+            }}
+        >
+            <Box w="100%">
                 <BreadcrumbsChakra
                     mt="4"
                     breadcrumbItems={[{ name: 'BossDB', path: '/bossdb' }, { name: data.name }]}

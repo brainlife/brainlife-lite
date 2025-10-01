@@ -1,9 +1,8 @@
-import AppRoutesStyles from '@/AppRoutes.styles';
 import BreadcrumbsChakra from '@/components/BreadcrumbsChakra';
 import InputDebouncedChakra from '@/components/InputDebouncedChakra';
 import { dandiQueries } from '@/hooks/DandiQueries';
 import { IDandiResponse, IDandiset } from '@/models/Dandi.model';
-import { Box, Text, Skeleton, Card, CardBody } from '@chakra-ui/react';
+import { Box, Card, CardBody, Skeleton, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import DANDIPageListItem from './components/DANDIPageListItem';
@@ -63,8 +62,16 @@ function DANDIPage() {
 
     if (isError) {
         return (
-            <Box display="flex">
-                <Box margin={AppRoutesStyles.margin} w="100%">
+            <Box
+                display="flex"
+                margin={{
+                    base: '0 2rem',
+                    md: '0 4rem',
+                    lg: '0 5rem',
+                    xl: '0 6rem',
+                }}
+            >
+                <Box w="100%">
                     <BreadcrumbsChakra mt="4" breadcrumbItems={[{ name: 'DANDI Archive' }]} />
                     <Text color="error">
                         There was an error loading DANDI datasets, please refresh the page. If the issue persists,
@@ -77,8 +84,16 @@ function DANDIPage() {
 
     if (isLoading || !dandiResponse) {
         return (
-            <Box display="flex">
-                <Box margin={AppRoutesStyles.margin} w="100%">
+            <Box
+                display="flex"
+                margin={{
+                    base: '0 2rem',
+                    md: '0 4rem',
+                    lg: '0 5rem',
+                    xl: '0 6rem',
+                }}
+            >
+                <Box w="100%">
                     <BreadcrumbsChakra mt="4" breadcrumbItems={[{ name: 'DANDI Archive' }]} />
                     <Box w="100%" mt="6">
                         <DANDILoadingSkeleton />
@@ -93,8 +108,16 @@ function DANDIPage() {
 
     if (dandiResponse.results.length === 0) {
         return (
-            <Box display="flex">
-                <Box margin={AppRoutesStyles.margin} w="100%">
+            <Box
+                display="flex"
+                margin={{
+                    base: '0 2rem',
+                    md: '0 4rem',
+                    lg: '0 5rem',
+                    xl: '0 6rem',
+                }}
+            >
+                <Box w="100%">
                     <BreadcrumbsChakra mt="4" breadcrumbItems={[{ name: 'DANDI Archive' }]} />
                     <Text color="warning">No DANDI datasets found</Text>
                 </Box>
@@ -103,8 +126,16 @@ function DANDIPage() {
     }
 
     return (
-        <Box display="flex">
-            <Box margin={AppRoutesStyles.margin} w="100%">
+        <Box
+            display="flex"
+            margin={{
+                base: '0 2rem',
+                md: '0 4rem',
+                lg: '0 5rem',
+                xl: '0 6rem',
+            }}
+        >
+            <Box w="100%">
                 <BreadcrumbsChakra mt="4" breadcrumbItems={[{ name: 'DANDI Archive' }]} />
                 <Box mb="20" mt="6">
                     <InputDebouncedChakra
