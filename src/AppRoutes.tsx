@@ -15,6 +15,10 @@ import ProjectsPage from '@features/Projects/ProjectsPage';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import AppRouteGuard from './AppRouteGuard';
 import AppsPage from './features/Apps/AppsPage';
+import BossDBPage from './features/BossDB/BossDBPage';
+import BossDBDetailPage from './features/BossDB/BossDBDetailPage';
+import DANDIPage from './features/DANDI/DANDIPage';
+import DANDIDetailPage from './features/DANDI/DANDIDetailPage';
 import CollectionPage from './features/Collection/CollectionPage';
 import CollectionPageData from './features/Collection/components/CollectionPageData';
 import CollectionPageInfo from './features/Collection/components/CollectionPageInfo';
@@ -33,6 +37,38 @@ function AppRoutes() {
         <Routes>
             <Route path="/" element={<Navigate replace to="/projects/myprojects" />} />
             <Route path="/apps" element={<AppsPage />} />
+            <Route
+                path="/dandi"
+                element={
+                    <ChakraProvider theme={theme}>
+                        <DANDIPage />
+                    </ChakraProvider>
+                }
+            />
+            <Route
+                path="/dandi/:identifier"
+                element={
+                    <ChakraProvider theme={theme}>
+                        <DANDIDetailPage />
+                    </ChakraProvider>
+                }
+            />
+            <Route
+                path="/bossdb"
+                element={
+                    <ChakraProvider theme={theme}>
+                        <BossDBPage />
+                    </ChakraProvider>
+                }
+            />
+            <Route
+                path="/bossdb/:id"
+                element={
+                    <ChakraProvider theme={theme}>
+                        <BossDBDetailPage />
+                    </ChakraProvider>
+                }
+            />
             <Route path="/collections" element={<CollectionsPage />} />
             <Route
                 path="/collections/:collectionId"

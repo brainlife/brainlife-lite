@@ -1,17 +1,10 @@
-import AppRoutesStyles from '@/AppRoutes.styles';
 import { Box, Typography } from '@mui/material';
 import CollectionsTable from './components/CollectionsTable';
-
-const MarginAsList = [
-    AppRoutesStyles.margin.base,
-    AppRoutesStyles.margin.md,
-    AppRoutesStyles.margin.lg,
-    AppRoutesStyles.margin.xl,
-];
+import AppRoutesStyles from '@/AppRoutes.styles';
 
 function CollectionsPage() {
     return (
-        <Box style={{ paddingTop: '0.5rem' }} margin={MarginAsList}>
+        <Box style={{ paddingTop: '0.5rem' }} margin={AppRoutesStyles.margin}>
             <Box>
                 <Typography variant="h6">Public Dataset Collections Page</Typography>
                 <Typography variant="body2" color="text.secondary">

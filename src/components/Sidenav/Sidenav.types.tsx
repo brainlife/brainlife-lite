@@ -1,5 +1,5 @@
 import { ButtonOwnProps } from '@mui/material';
-import { BrainCog, Folder, LayoutGrid } from 'lucide-react';
+import { BrainCog, Folder, LayoutGrid, Database } from 'lucide-react';
 
 export interface ISidenavItem {
     name: string;
@@ -34,6 +34,22 @@ export const SIDENAV_GENERAL_ITEMS: ISidenavItem[] = [
         icon: <BrainCog />,
         description: 'explore existing collections',
         matchPath: ['/collections', '/collections/:collectionId/*'],
+        allowedRoles: undefined,
+    },
+    {
+        name: 'DANDI',
+        path: '/dandi',
+        icon: <Database />,
+        description: 'explore DANDI datasets',
+        matchPath: ['/dandi', '/dandi/:dandisetId/*'],
+        allowedRoles: undefined,
+    },
+    {
+        name: 'BossDB',
+        path: '/bossdb',
+        icon: <Database />,
+        description: 'explore BossDB datasets',
+        matchPath: ['/bossdb', '/bossdb/:collectionId/*'],
         allowedRoles: undefined,
     },
 ];
