@@ -13,7 +13,7 @@ import MyProjects from '@features/Projects/components/MyProjects';
 import PublicProjects from '@features/Projects/components/PublicProjects';
 import ProjectsPage from '@features/Projects/ProjectsPage';
 import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
-import AppRouteGuard from './AppRouteGuard';
+import ProjectRouteGuard from './guards/ProjectRouteGuard';
 import AppsPage from './features/Apps/AppsPage';
 import BossDBPage from './features/BossDB/BossDBPage';
 import BossDBDetailPage from './features/BossDB/BossDBDetailPage';
@@ -31,6 +31,8 @@ import ProjectProcesses from './features/ProjectProcesses/ProjectProcesses';
 import InitialPrompt from './features/ProjectProcessing/components/InitialPrompt';
 import ProjectProcessing from './features/ProjectProcessing/ProjectProcessing';
 import theme from './theme';
+import Hub from './features/Hub/Hub';
+import AuthRouteGuard from './guards/AuthRouteGuard';
 
 function AppRoutes() {
     const [searchParams] = useSearchParams();
@@ -86,6 +88,14 @@ function AppRoutes() {
                 ]}
             />
             <Route
+                path="/dashboard"
+                element={
+                    <AuthRouteGuard>
+                        <Hub />
+                    </AuthRouteGuard>
+                }
+            />
+            <Route
                 path="/projects"
                 element={<ProjectsPage />}
                 children={[
@@ -94,7 +104,6 @@ function AppRoutes() {
                     <Route key="projects-index" index element={<Navigate replace to="/projects/myprojects" />} />,
                 ]}
             />
-
             <Route
                 path="/projects/:projectId"
                 element={<ProjectPage />}
@@ -104,9 +113,9 @@ function AppRoutes() {
                         key="data"
                         path="data"
                         element={
-                            <AppRouteGuard>
+                            <ProjectRouteGuard>
                                 <ProjectData />
-                            </AppRouteGuard>
+                            </ProjectRouteGuard>
                         }
                     />,
                     <Route key="data-s3" path="data-s3" element={<ProjectDataS3 />} />,
@@ -114,18 +123,18 @@ function AppRoutes() {
                         key="playground"
                         path="processing/playgrounds/:playgroundId"
                         element={
-                            <AppRouteGuard strict>
+                            <ProjectRouteGuard strict>
                                 <ProjectPlayground />
-                            </AppRouteGuard>
+                            </ProjectRouteGuard>
                         }
                     />,
                     <Route
                         key="processing"
                         path="processing"
                         element={
-                            <AppRouteGuard strict>
+                            <ProjectRouteGuard strict>
                                 <ProjectProcessing />
-                            </AppRouteGuard>
+                            </ProjectRouteGuard>
                         }
                         children={[
                             <Route key="base" path="" element={<InitialPrompt />} />,
@@ -139,33 +148,33 @@ function AppRoutes() {
                         key="analysis"
                         path="analysis"
                         element={
-                            <AppRouteGuard strict>
+                            <ProjectRouteGuard strict>
                                 <ChakraProvider theme={theme}>
                                     <ProjectAnalyses />
                                 </ChakraProvider>
-                            </AppRouteGuard>
+                            </ProjectRouteGuard>
                         }
                     />,
                     <Route
                         key="publications"
                         path="publications"
                         element={
-                            <AppRouteGuard strict>
+                            <ProjectRouteGuard strict>
                                 <ChakraProvider theme={theme}>
                                     <ProjectPublications />
                                 </ChakraProvider>
-                            </AppRouteGuard>
+                            </ProjectRouteGuard>
                         }
                     />,
                     <Route
                         key="publication-edit"
                         path="publications/:publicationId/edit"
                         element={
-                            <AppRouteGuard strict>
+                            <ProjectRouteGuard strict>
                                 <ChakraProvider theme={theme}>
                                     <ProjectPublicationEdit />
                                 </ChakraProvider>
-                            </AppRouteGuard>
+                            </ProjectRouteGuard>
                         }
                     />,
                     <Route
