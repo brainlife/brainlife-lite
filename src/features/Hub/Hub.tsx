@@ -18,7 +18,11 @@ function Hub() {
                         display: 'grid',
                         // split view into a 12 x 12 grid
                         gridTemplateColumns: 'repeat(12, 1fr)',
-                        gridTemplateRows: 'auto 350px 350px 350px',
+                        gridTemplateRows: {
+                            xs: 'auto repeat(7, 350px)',
+                            md: 'auto repeat(5, 350px)',
+                            lg: 'auto 350px 350px 350px',
+                        },
                         gap: 3,
                     }}
                 >
@@ -72,25 +76,88 @@ function Hub() {
                             </Button>
                         </Box>
                     </Box>
-                    <Box sx={{ gridArea: '2 / 1 / 3 / 5', height: '100%' }}>
+                    <Box
+                        sx={{
+                            gridArea: {
+                                xs: '2 / 1 / 3 / 13',
+                                md: '2 / 1 / 3 / 7',
+                                lg: '2 / 1 / 3 / 5',
+                            },
+                            height: '100%',
+                        }}
+                    >
                         <CardExplore />
                     </Box>
-                    <Box sx={{ gridArea: '2 / 5 / 3 / 9', height: '100%' }}>
+                    <Box
+                        sx={{
+                            gridArea: {
+                                xs: '3 / 1 / 4 / 13',
+                                md: '3 / 1 / 4 / 7',
+                                lg: '2 / 5 / 3 / 9',
+                            },
+                            height: '100%',
+                        }}
+                    >
                         <CardAutomations />
                     </Box>
-                    <Box sx={{ gridArea: '2 / 9 / 4 / 13', height: '100%' }}>
+                    <Box
+                        sx={{
+                            gridArea: {
+                                xs: '4 / 1 / 5 / 13',
+                                md: '2 / 7 / 4 / 13',
+                                lg: '2 / 9 / 4 / 13',
+                            },
+                            height: '100%',
+                        }}
+                    >
                         <CardLatestUpdates />
                     </Box>
-                    <Box sx={{ gridColumn: '1 / 9', gridRow: '3 / 4', height: '100%' }}>
+                    <Box
+                        sx={{
+                            gridArea: {
+                                xs: '5 / 1 / 6 / 13',
+                                md: '4 / 1 / 5 / 13',
+                                lg: '3 / 1 / 4 / 9',
+                            },
+                            height: '100%',
+                        }}
+                    >
                         <CardProjects />
                     </Box>
-                    <Box sx={{ gridColumn: '1 / 5', gridRow: '4 / 5', height: '100%' }}>
+                    <Box
+                        sx={{
+                            gridArea: {
+                                xs: '6 / 1 / 7 / 13',
+                                md: '5 / 1 / 6 / 7',
+                                lg: '4 / 1 / 5 / 5',
+                            },
+                            height: '100%',
+                        }}
+                    >
                         <CardUsers />
                     </Box>
-                    <Box sx={{ gridColumn: '5 / 9', gridRow: '4 / 5', height: '100%' }}>
+                    <Box
+                        sx={{
+                            gridArea: {
+                                xs: '7 / 1 / 8 / 13',
+                                md: '5 / 7 / 6 / 13',
+                                lg: '4 / 5 / 5 / 9',
+                            },
+                            height: '100%',
+                        }}
+                    >
                         <CardResources />
                     </Box>
-                    <Box sx={{ gridColumn: '9 / 13', gridRow: '4 / 5', height: '100%' }}>
+                    <Box
+                        sx={{
+                            gridArea: {
+                                xs: '8 / 1 / 9 / 13',
+                                md: '6 / 1 / 7 / 7',
+                                lg: '4 / 9 / 5 / 13',
+                            },
+                            height: '100%',
+                        }}
+                    >
                         <CardDataGovernance />
                     </Box>
                 </Box>

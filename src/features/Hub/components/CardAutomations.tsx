@@ -48,7 +48,7 @@ function CardAutomations() {
                 }}
                 className="sleek-scrollbar"
             >
-                <Accordion sx={{ mb: 1 }} disableGutters elevation={0} variant="outlined" defaultExpanded>
+                <Accordion sx={{ mb: 2 }} disableGutters elevation={0} variant="outlined" defaultExpanded>
                     <AccordionSummary expandIcon={<ChevronDown size={18} />}>
                         <Box
                             sx={{
@@ -57,7 +57,7 @@ function CardAutomations() {
                                 width: '100%',
                             }}
                         >
-                            <Typography variant="body2">Resample T1w in DWI space</Typography>
+                            <Typography variant="body1">Resample T1w in DWI space</Typography>
                             <Link
                                 component={Typography}
                                 underline="hover"
@@ -76,7 +76,7 @@ function CardAutomations() {
                                 variant="body2"
                                 fontWeight="bold"
                                 gutterBottom
-                                sx={{ cursor: 'pointer' }}
+                                sx={{ cursor: 'pointer', fontSize: '12px' }}
                             >
                                 Apply transformations to T1w
                             </Link>
@@ -125,7 +125,7 @@ function CardAutomations() {
                                 variant="body2"
                                 fontWeight="bold"
                                 gutterBottom
-                                sx={{ cursor: 'pointer' }}
+                                sx={{ cursor: 'pointer', fontSize: '12px' }}
                             >
                                 DBB_preprocessing_t1w
                             </Link>
@@ -170,7 +170,7 @@ function CardAutomations() {
                         </Box>
                     </AccordionDetails>
                 </Accordion>
-                <Paper variant="outlined" sx={{ mb: 1, px: 2, py: 1 }}>
+                <Paper variant="outlined" sx={{ mb: 2, px: 2, py: 1 }}>
                     <Link
                         component={Typography}
                         underline="hover"
@@ -227,7 +227,7 @@ function CardAutomations() {
                         </Link>
                     </Box>
                 </Paper>
-                <Paper variant="outlined" sx={{ mb: 1, px: 2, py: 1 }}>
+                <Paper variant="outlined" sx={{ mb: 2, px: 2, py: 1 }}>
                     <Link
                         component={Typography}
                         underline="hover"

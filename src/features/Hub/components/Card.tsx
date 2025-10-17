@@ -1,7 +1,7 @@
 import { Box, Divider, Icon, Paper, Typography } from '@mui/material';
 import React, { PropsWithChildren } from 'react';
 
-function Card({
+function DashboardCard({
     children,
     title,
     titleIcon,
@@ -42,4 +42,4 @@ function Card({
     );
 }
 
-export default Card;
+export default DashboardCard;
