@@ -176,7 +176,6 @@ function CardAutomations() {
                         underline="hover"
                         variant="body2"
                         fontWeight="bold"
-                        gutterBottom
                         sx={{ cursor: 'pointer' }}
                     >
                         DWI-to-Anatomical MRI Registration
@@ -234,7 +233,6 @@ function CardAutomations() {
                         underline="hover"
                         variant="body2"
                         fontWeight="bold"
-                        gutterBottom
                         sx={{ cursor: 'pointer' }}
                     >
                         Freesurfer 7.3.2

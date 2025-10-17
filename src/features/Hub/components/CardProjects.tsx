@@ -1,8 +1,6 @@
 import AvatarProfileProjectUser from '@/components/AvatarProfile/AvatarProfileProjectUser';
-import UserProfile from '@/components/AvatarProfile/UserProfile';
 import {
     Box,
-    Button,
     Chip,
     Divider,
     Icon,
@@ -107,10 +105,10 @@ function CardProjects() {
                                     </Typography>
                                 </Link>
                             </Box>
-                            <Box sx={{ my: 0.5, display: 'flex', gap: 0.5 }}>
+                            <Box sx={{ my: 0.5, display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                                <Chip label="Created: 5/29/2018" size="small" />
                                 <Chip label="Public" size="small" />
                                 <Chip label="Group ID: 178" size="small" />
-                                <Chip label="Created: 5/29/2018" size="small" />
                             </Box>
                             <Box sx={{ my: 1 }}>
                                 <Typography variant="body1">Governance</Typography>

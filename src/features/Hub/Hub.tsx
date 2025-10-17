@@ -18,7 +18,7 @@ function Hub() {
                         display: 'grid',
                         // split view into a 12 x 12 grid
                         gridTemplateColumns: 'repeat(12, 1fr)',
-                        gridTemplateRows: 'auto 300px 400px 300px',
+                        gridTemplateRows: 'auto 350px 350px 350px',
                         gap: 3,
                     }}
                 >
