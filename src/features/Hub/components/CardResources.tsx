@@ -1,4 +1,4 @@
-import { Box, Chip, Typography } from '@mui/material';
+import { Box, Link, Typography } from '@mui/material';
 import { PieChart } from '@mui/x-charts/PieChart';
 import { CloudIcon, ServerIcon } from 'lucide-react';
 import DashboardCard from './Card';
@@ -39,10 +39,9 @@ function CardResources() {
         <DashboardCard title="Resources" titleIcon={<ServerIcon size={20} />}>
             <Box
                 sx={{
-                    my: 1,
+                    p: 2,
                     overflowY: 'auto',
-                    pr: 1,
-                    gap: 1,
+                    gap: 2,
                     display: 'grid',
                     gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))',
                 }}
@@ -65,16 +64,25 @@ function CardResources() {
                                 flexDirection: 'column',
                             }}
                         >
-                            <Typography variant="body2" gutterBottom title={resource.name} className="line-clamp-1">
+                            <Link
+                                component={Typography}
+                                underline="hover"
+                                variant="body2"
+                                gutterBottom
+                                title={resource.name}
+                                className="line-clamp-1"
+                                textAlign="center"
+                                sx={{ cursor: 'pointer' }}
+                            >
                                 <CloudIcon size={18} style={{ marginRight: '8px', verticalAlign: 'middle' }} />
                                 {resource.name}
-                            </Typography>
+                            </Link>
 
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
                                 <Box sx={{ position: 'relative' }}>
                                     <PieChart
-                                        width={70}
-                                        height={70}
+                                        width={90}
+                                        height={50}
                                         hideLegend
                                         series={[
                                             {
@@ -98,14 +106,14 @@ function CardResources() {
                                                         color: '#f44336',
                                                     },
                                                 ],
-                                                innerRadius: 25,
-                                                outerRadius: 35,
+                                                innerRadius: 35,
+                                                outerRadius: 45,
                                                 paddingAngle: 2,
                                                 cornerRadius: 4,
                                                 startAngle: -90,
-                                                endAngle: 270,
+                                                endAngle: 90,
                                                 cx: '50%',
-                                                cy: '50%',
+                                                cy: '100%',
                                             },
                                         ]}
                                     />
@@ -113,7 +121,7 @@ function CardResources() {
                                     <Box
                                         sx={{
                                             position: 'absolute',
-                                            top: '50%',
+                                            top: '65%',
                                             left: '50%',
                                             display: 'flex',
                                             flexDirection: 'column',
@@ -129,23 +137,6 @@ function CardResources() {
                                             Total
                                         </Typography>
                                     </Box>
-                                </Box>
-
-                                <Box>
-                                    <Chip
-                                        label={resource.active ? 'Active' : 'Inactive'}
-                                        color={resource.active ? 'success' : 'error'}
-                                        size="small"
-                                        sx={{ my: 1, fontSize: '12px' }}
-                                    />
-                                    <Typography
-                                        variant="caption"
-                                        display="block"
-                                        noWrap
-                                        sx={{ color: 'rgb(113, 128, 150)', textTransform: 'capitalize' }}
-                                    >
-                                        Type: {resource.type}
-                                    </Typography>
                                 </Box>
                             </Box>
                         </Box>

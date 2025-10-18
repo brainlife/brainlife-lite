@@ -3,6 +3,7 @@ import DashboardCard from './Card';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Link, Paper, Typography } from '@mui/material';
 import { ETaskStatus } from '@/models/Instance.model';
 import { getColorForTaskStatus } from '@/hooks/useTaskStatusColor';
+import { PieChart } from '@mui/x-charts/PieChart';
 
 function StackedProgressBar({ counts }: { counts: Record<string, number> }) {
     const total = Object.values(counts).reduce((a, b) => a + b, 0) || 1;
@@ -42,19 +43,20 @@ function CardAutomations() {
         <DashboardCard title="Automation Status" titleIcon={<BotIcon size={20} />}>
             <Box
                 sx={{
-                    my: 1,
+                    my: 2,
                     overflowY: 'auto',
-                    pr: 1,
+                    px: 2,
                 }}
                 className="sleek-scrollbar"
             >
-                <Accordion sx={{ mb: 2 }} disableGutters elevation={0} variant="outlined" defaultExpanded>
-                    <AccordionSummary expandIcon={<ChevronDown size={18} />}>
+                <Accordion sx={{ mb: 2 }} disableGutters variant="elevation" elevation={0} defaultExpanded>
+                    <AccordionSummary expandIcon={<ChevronDown size={18} />} sx={{ bgcolor: 'grey.100' }}>
                         <Box
                             sx={{
                                 display: 'flex',
                                 flexDirection: 'column',
                                 width: '100%',
+                                px: 1,
                             }}
                         >
                             <Typography variant="body1">Resample T1w in DWI space</Typography>
@@ -69,127 +71,134 @@ function CardAutomations() {
                         </Box>
                     </AccordionSummary>
                     <AccordionDetails>
-                        <Box mb={0.5}>
-                            <Link
-                                component={Typography}
-                                underline="hover"
-                                variant="body2"
-                                fontWeight="bold"
-                                gutterBottom
-                                sx={{ cursor: 'pointer', fontSize: '12px' }}
-                            >
-                                Apply transformations to T1w
-                            </Link>
-                            <StackedProgressBar
-                                counts={{
-                                    [ETaskStatus.FINISHED]: 10,
-                                    [ETaskStatus.RUNNING]: 5,
-                                    [ETaskStatus.FAILED]: 2,
-                                    [ETaskStatus.REQUESTED]: 3,
-                                    [ETaskStatus.STOPPED]: 0,
-                                    Archived: 23,
-                                }}
-                            />
-
-                            <Box sx={{ display: 'flex', gap: 2, color: 'text.secondary' }}>
-                                <Link
-                                    component={Typography}
-                                    underline="hover"
-                                    variant="body2"
-                                    sx={{ fontSize: '10px', cursor: 'pointer' }}
-                                >
-                                    Waiting: 10
-                                </Link>
-                                <Link
-                                    component={Typography}
-                                    underline="hover"
-                                    variant="body2"
-                                    sx={{ fontSize: '10px', cursor: 'pointer' }}
-                                >
-                                    Running: 5
-                                </Link>
-                                <Link
-                                    component={Typography}
-                                    underline="hover"
-                                    variant="body2"
-                                    sx={{ fontSize: '10px', cursor: 'pointer' }}
-                                >
-                                    Archived: 2
-                                </Link>
-                            </Box>
-                        </Box>
-                        <Box mb={0.5}>
-                            <Link
-                                component={Typography}
-                                underline="hover"
-                                variant="body2"
-                                fontWeight="bold"
-                                gutterBottom
-                                sx={{ cursor: 'pointer', fontSize: '12px' }}
-                            >
-                                DBB_preprocessing_t1w
-                            </Link>
-                            <StackedProgressBar
-                                counts={{
-                                    [ETaskStatus.WAITING]: 203,
-                                    [ETaskStatus.FINISHED]: 1,
-                                    [ETaskStatus.RUNNING]: 50,
-                                    [ETaskStatus.FAILED]: 9,
-                                    [ETaskStatus.REQUESTED]: 4,
-                                    [ETaskStatus.STOPPED]: 0,
-                                    Archived: 400,
-                                }}
-                            />
-
-                            <Box sx={{ display: 'flex', gap: 2, color: 'text.secondary' }}>
-                                <Link
-                                    component={Typography}
-                                    underline="hover"
-                                    variant="body2"
-                                    sx={{ fontSize: '10px', cursor: 'pointer' }}
-                                >
-                                    Waiting: 14
-                                </Link>
-                                <Link
-                                    component={Typography}
-                                    underline="hover"
-                                    variant="body2"
-                                    sx={{ fontSize: '10px', cursor: 'pointer' }}
-                                >
-                                    Running: 1
-                                </Link>
-                                <Link
-                                    component={Typography}
-                                    underline="hover"
-                                    variant="body2"
-                                    sx={{ fontSize: '10px', cursor: 'pointer' }}
-                                >
-                                    Archived: 3
-                                </Link>
-                            </Box>
+                        <Box
+                            sx={{
+                                display: 'grid',
+                                gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
+                                gap: 2,
+                            }}
+                        >
+                            {[
+                                'Apply transformations to T1w',
+                                'DBB_preprocessing_t1w',
+                                'Freesurfer 7.3.2',
+                                'DWI-to-Anatomical MRI Registration',
+                            ].map((name) => (
+                                <Box mb={2} px={1} sx={{ display: 'flex', alignItems: 'center' }}>
+                                    <Box sx={{ mr: 2 }}>
+                                        <PieChart
+                                            width={60}
+                                            height={60}
+                                            hideLegend
+                                            onItemClick={(_event, _chart, item) => {
+                                                console.log(item);
+                                            }}
+                                            series={[
+                                                {
+                                                    data: [
+                                                        {
+                                                            id: 0,
+                                                            value: Math.floor(Math.random() * 100),
+                                                            label: 'Archived',
+                                                            color: 'green',
+                                                        },
+                                                        {
+                                                            id: 1,
+                                                            value: Math.floor(Math.random() * 100),
+                                                            label: 'Failed',
+                                                            color: 'red',
+                                                        },
+                                                        {
+                                                            id: 2,
+                                                            value: Math.floor(Math.random() * 100),
+                                                            label: 'Running',
+                                                            color: 'blue',
+                                                        },
+                                                    ],
+                                                    highlightScope: {
+                                                        highlight: 'item',
+                                                        fade: 'global',
+                                                    },
+                                                    innerRadius: 15,
+                                                    outerRadius: 30,
+                                                    paddingAngle: 6,
+                                                    cornerRadius: 2,
+                                                    startAngle: -90,
+                                                    endAngle: 270,
+                                                    cx: '50%',
+                                                    cy: '50%',
+                                                },
+                                            ]}
+                                        />
+                                    </Box>
+                                    <Link
+                                        component={Typography}
+                                        underline="hover"
+                                        variant="body2"
+                                        fontWeight="bold"
+                                        gutterBottom
+                                        sx={{ cursor: 'pointer', fontSize: '12px' }}
+                                    >
+                                        {name}
+                                    </Link>
+                                </Box>
+                            ))}
                         </Box>
                     </AccordionDetails>
                 </Accordion>
-                <Paper variant="outlined" sx={{ mb: 2, px: 2, py: 1 }}>
-                    <Link
-                        component={Typography}
-                        underline="hover"
-                        variant="body2"
-                        fontWeight="bold"
-                        sx={{ cursor: 'pointer' }}
-                    >
-                        DWI-to-Anatomical MRI Registration
-                    </Link>
-                    <Link
-                        component={Typography}
-                        gutterBottom
-                        underline="hover"
-                        variant="body2"
-                        sx={{ fontSize: '12px', color: 'grey', cursor: 'pointer' }}
-                    >
-                        O3D
-                    </Link>
-                    <StackedProgressBar
+                <Paper variant="outlined" sx={{ mb: 2, px: 3, py: 1, display: 'flex', alignItems: 'center' }}>
+                    <Box sx={{ mr: 2 }}>
+                        <PieChart
+                            width={60}
+                            height={60}
+                            hideLegend
+                            onItemClick={(_event, _chart, item) => {
+                                console.log(item);
+                            }}
+                            series={[
+                                {
+                                    data: [
+                                        { id: 0, value: 100, label: 'Archived', color: 'green' },
+                                        { id: 1, value: 12, label: 'Failed', color: 'red' },
+                                        { id: 2, value: 10, label: 'Running', color: 'blue' },
+                                    ],
+                                    highlightScope: {
+                                        highlight: 'item',
+                                        fade: 'global',
+                                    },
+                                    innerRadius: 15,
+                                    outerRadius: 30,
+                                    paddingAngle: 6,
+                                    cornerRadius: 2,
+                                    startAngle: -90,
+                                    endAngle: 270,
+                                    cx: '50%',
+                                    cy: '50%',
+                                },
+                            ]}
+                        />
+                    </Box>
+                    <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                        <Link
+                            component={Typography}
+                            underline="hover"
+                            variant="body2"
+                            fontWeight="bold"
+                            sx={{ cursor: 'pointer' }}
+                        >
+                            DWI-to-Anatomical MRI Registration
+                        </Link>
+                        <Link
+                            component={Typography}
+                            gutterBottom
+                            underline="hover"
+                            variant="body2"
+                            sx={{ fontSize: '12px', color: 'grey', cursor: 'pointer' }}
+                        >
+                            O3D
+                        </Link>
+                    </Box>
+                    {/* <StackedProgressBar
                         counts={{
                             [ETaskStatus.FINISHED]: 10,
                             [ETaskStatus.RUNNING]: 5,
@@ -198,54 +207,60 @@ function CardAutomations() {
                             [ETaskStatus.STOPPED]: 0,
                             Archived: 23,
                         }}
-                    />
-
-                    <Box sx={{ display: 'flex', gap: 2, color: 'text.secondary' }}>
+                    /> */}
+                </Paper>
+                <Paper variant="outlined" sx={{ mb: 2, px: 3, py: 1, display: 'flex', alignItems: 'center' }}>
+                    <Box sx={{ mr: 2 }}>
+                        <PieChart
+                            width={60}
+                            height={60}
+                            hideLegend
+                            onItemClick={(_event, _chart, item) => {
+                                console.log(item);
+                            }}
+                            series={[
+                                {
+                                    data: [
+                                        { id: 0, value: 7, label: 'Archived', color: 'green' },
+                                        { id: 1, value: 24, label: 'Failed', color: 'red' },
+                                        { id: 2, value: 18, label: 'Running', color: 'blue' },
+                                    ],
+                                    highlightScope: {
+                                        highlight: 'item',
+                                        fade: 'series',
+                                    },
+                                    innerRadius: 15,
+                                    outerRadius: 30,
+                                    paddingAngle: 6,
+                                    cornerRadius: 2,
+                                    startAngle: -90,
+                                    endAngle: 270,
+                                    cx: '50%',
+                                    cy: '50%',
+                                },
+                            ]}
+                        />
+                    </Box>
+                    <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                         <Link
                             component={Typography}
                             underline="hover"
                             variant="body2"
-                            sx={{ fontSize: '10px', cursor: 'pointer' }}
+                            fontWeight="bold"
+                            sx={{ cursor: 'pointer' }}
                         >
-                            Waiting: 100
+                            Freesurfer 7.3.2
                         </Link>
                         <Link
                             component={Typography}
+                            gutterBottom
                             underline="hover"
                             variant="body2"
-                            sx={{ fontSize: '10px', cursor: 'pointer' }}
+                            sx={{ fontSize: '12px', color: 'grey', cursor: 'pointer' }}
                         >
-                            Running: 5
-                        </Link>
-                        <Link
-                            component={Typography}
-                            underline="hover"
-                            variant="body2"
-                            sx={{ fontSize: '10px', cursor: 'pointer' }}
-                        >
-                            Archived: 2
+                            A dorso-ventral attention network in the human brain
                         </Link>
                     </Box>
-                </Paper>
-                <Paper variant="outlined" sx={{ mb: 2, px: 2, py: 1 }}>
-                    <Link
-                        component={Typography}
-                        underline="hover"
-                        variant="body2"
-                        fontWeight="bold"
-                        sx={{ cursor: 'pointer' }}
-                    >
-                        Freesurfer 7.3.2
-                    </Link>
-                    <Link
-                        component={Typography}
-                        gutterBottom
-                        underline="hover"
-                        variant="body2"
-                        sx={{ fontSize: '12px', color: 'grey', cursor: 'pointer' }}
-                    >
-                        A dorso-ventral attention network in the human brain
-                    </Link>
                     <StackedProgressBar
                         counts={{
                             [ETaskStatus.FINISHED]: 100,
@@ -256,33 +271,6 @@ function CardAutomations() {
                             Archived: 100,
                         }}
                     />
-
-                    <Box sx={{ display: 'flex', gap: 2, color: 'text.secondary' }}>
-                        <Link
-                            component={Typography}
-                            underline="hover"
-                            variant="body2"
-                            sx={{ fontSize: '10px', cursor: 'pointer' }}
-                        >
-                            Waiting: 100
-                        </Link>
-                        <Link
-                            component={Typography}
-                            underline="hover"
-                            variant="body2"
-                            sx={{ fontSize: '10px', cursor: 'pointer' }}
-                        >
-                            Running: 5
-                        </Link>
-                        <Link
-                            component={Typography}
-                            underline="hover"
-                            variant="body2"
-                            sx={{ fontSize: '10px', cursor: 'pointer' }}
-                        >
-                            Archived: 2
-                        </Link>
-                    </Box>
                 </Paper>
             </Box>
         </DashboardCard>

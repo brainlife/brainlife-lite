@@ -2,14 +2,17 @@ import {
     Accordion,
     AccordionDetails,
     AccordionSummary,
+    Badge,
     Box,
     Divider,
     Icon,
+    IconButton,
     Link,
     Paper,
+    Tooltip,
     Typography,
 } from '@mui/material';
-import { Activity, CheckCircle, ChevronDown, LoaderCircle, XCircle } from 'lucide-react';
+import { Activity, ChevronDown, CircleCheck, LoaderCircle, XCircle } from 'lucide-react';
 import { useState } from 'react';
 import './Card.styles.css';
 
@@ -157,60 +160,84 @@ const activityData: DateGroup[] = [
 
 function StatusButtons({ statusCounts }: { statusCounts: TaskStatusCounts }) {
     return (
-        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+        <Box sx={{ display: 'flex' }}>
             {statusCounts.finished !== undefined && statusCounts.finished > 0 && (
-                <Link
-                    component={Typography}
-                    variant="body2"
-                    sx={{
-                        fontSize: '12px',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        color: 'success.main',
-                        whiteSpace: 'nowrap',
-                    }}
-                    underline="hover"
-                >
-                    <CheckCircle size={14} style={{ marginRight: '4px' }} />
-                    {statusCounts.finished} finished
-                </Link>
+                <Box>
+                    <Tooltip title={`${statusCounts.finished} new task(s) finished`} placement="top">
+                        <IconButton color="success" size="small">
+                            <Badge
+                                badgeContent={statusCounts.finished}
+                                color="success"
+                                slotProps={{
+                                    badge: {
+                                        sx: {
+                                            top: '-3px',
+                                            right: '-3px',
+                                            fontSize: '8px',
+                                            padding: '0',
+                                            height: '16px',
+                                            minWidth: '16px',
+                                        },
+                                    },
+                                }}
+                            >
+                                <CircleCheck size={20} />
+                            </Badge>
+                        </IconButton>
+                    </Tooltip>
+                </Box>
             )}
             {statusCounts.running !== undefined && statusCounts.running > 0 && (
-                <Link
-                    component={Typography}
-                    variant="body2"
-                    sx={{
-                        fontSize: '12px',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        color: 'info.main',
-                        whiteSpace: 'nowrap',
-                    }}
-                    underline="hover"
-                >
-                    <LoaderCircle size={14} style={{ marginRight: '4px' }} />
-                    {statusCounts.running} running
-                </Link>
+                <Box>
+                    <Tooltip title={`${statusCounts.running} new task(s) running`} placement="top">
+                        <IconButton color="info" size="small">
+                            <Badge
+                                badgeContent={statusCounts.running}
+                                color="info"
+                                slotProps={{
+                                    badge: {
+                                        sx: {
+                                            top: '-3px',
+                                            right: '-3px',
+                                            fontSize: '8px',
+                                            padding: '0',
+                                            height: '16px',
+                                            minWidth: '16px',
+                                        },
+                                    },
+                                }}
+                            >
+                                <LoaderCircle size={20} />
+                            </Badge>
+                        </IconButton>
+                    </Tooltip>
+                </Box>
             )}
             {statusCounts.failed !== undefined && statusCounts.failed > 0 && (
-                <Link
-                    component={Typography}
-                    variant="body2"
-                    sx={{
-                        fontSize: '12px',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        color: 'error.main',
-                        whiteSpace: 'nowrap',
-                    }}
-                    underline="hover"
-                >
-                    <XCircle size={14} style={{ marginRight: '4px' }} />
-                    {statusCounts.failed} failed
-                </Link>
+                <Box>
+                    <Tooltip title={`${statusCounts.failed} new task(s) failed`} placement="top">
+                        <IconButton color="error" size="small">
+                            <Badge
+                                badgeContent={statusCounts.failed}
+                                color="error"
+                                slotProps={{
+                                    badge: {
+                                        sx: {
+                                            top: '-3px',
+                                            right: '-3px',
+                                            fontSize: '8px',
+                                            padding: '0',
+                                            height: '16px',
+                                            minWidth: '16px',
+                                        },
+                                    },
+                                }}
+                            >
+                                <XCircle size={20} />
+                            </Badge>
+                        </IconButton>
+                    </Tooltip>
+                </Box>
             )}
         </Box>
     );
@@ -266,7 +293,7 @@ function UpdateListItem({ update }: { update: UpdateItem }) {
                         {/* Long part of the L shaped connector */}
                         <Box
                             sx={{
-                                height: 'calc(100% - 42px)',
+                                height: 'calc(100% - 37px)',
                                 width: '2px',
                                 position: 'absolute',
                                 top: 0,
@@ -290,7 +317,7 @@ function UpdateListItem({ update }: { update: UpdateItem }) {
                                     borderColor: 'grey.200',
                                     bgcolor: 'white',
                                     borderRadius: '4px',
-                                    minHeight: '55px',
+                                    minHeight: '45px',
                                     zIndex: 1,
                                     ':before': {
                                         content: '""',
@@ -394,7 +421,7 @@ function CardLatestUpdates() {
             <Box
                 sx={{
                     overflowY: 'auto',
-                    pr: 1,
+                    px: 2,
                 }}
                 className="sleek-scrollbar"
             >
@@ -417,7 +444,7 @@ function CardLatestUpdates() {
                             {dateGroup.date}
                         </Typography>
                         {dateGroup.updates.slice(0, 3).map((update, updateIdx) => (
-                            <Box key={updateIdx}>
+                            <Box key={updateIdx} mb={2}>
                                 <UpdateListItem update={update} />
                             </Box>
                         ))}

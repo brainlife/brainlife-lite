@@ -2,7 +2,6 @@ import AppRoutesStyles from '@/AppRoutes.styles';
 import { Box, Button, Divider, Typography } from '@mui/material';
 import { Bot } from 'lucide-react';
 import CardDataGovernance from './components/CardDataGovernance';
-import CardExplore from './components/CardExplore';
 import CardLatestUpdates from './components/CardLatestUpdates';
 import CardProjects from './components/CardProjects';
 import CardResources from './components/CardResources';
@@ -19,11 +18,10 @@ function Hub() {
                         // split view into a 12 x 12 grid
                         gridTemplateColumns: 'repeat(12, 1fr)',
                         gridTemplateRows: {
-                            xs: 'auto repeat(7, 350px)',
-                            md: 'auto repeat(5, 350px)',
-                            lg: 'auto 350px 350px 350px',
+                            xs: 'auto repeat(6, 400px)',
+                            md: 'auto repeat(3, 400px)',
                         },
-                        gap: 3,
+                        gap: 4,
                     }}
                 >
                     <Box
@@ -79,21 +77,21 @@ function Hub() {
                     <Box
                         sx={{
                             gridArea: {
-                                xs: '2 / 1 / 3 / 13',
-                                md: '2 / 1 / 3 / 7',
-                                lg: '2 / 1 / 3 / 5',
+                                xs: '3 / 1 / 4 / 13',
+                                md: '2 / 1 / 3 / 8',
+                                lg: '2 / 1 / 3 / 9',
                             },
                             height: '100%',
                         }}
                     >
-                        <CardExplore />
+                        <CardProjects />
                     </Box>
                     <Box
                         sx={{
                             gridArea: {
-                                xs: '3 / 1 / 4 / 13',
-                                md: '3 / 1 / 4 / 7',
-                                lg: '2 / 5 / 3 / 9',
+                                xs: '4 / 1 / 5 / 13',
+                                md: '3 / 1 / 4 / 8',
+                                lg: '3 / 1 / 4 / 9',
                             },
                             height: '100%',
                         }}
@@ -103,8 +101,8 @@ function Hub() {
                     <Box
                         sx={{
                             gridArea: {
-                                xs: '4 / 1 / 5 / 13',
-                                md: '2 / 7 / 4 / 13',
+                                xs: '2 / 1 / 3 / 13',
+                                md: '2 / 8 / 4 / 13',
                                 lg: '2 / 9 / 4 / 13',
                             },
                             height: '100%',
@@ -116,19 +114,7 @@ function Hub() {
                         sx={{
                             gridArea: {
                                 xs: '5 / 1 / 6 / 13',
-                                md: '4 / 1 / 5 / 13',
-                                lg: '3 / 1 / 4 / 9',
-                            },
-                            height: '100%',
-                        }}
-                    >
-                        <CardProjects />
-                    </Box>
-                    <Box
-                        sx={{
-                            gridArea: {
-                                xs: '6 / 1 / 7 / 13',
-                                md: '5 / 1 / 6 / 7',
+                                md: '4 / 1 / 5 / 5',
                                 lg: '4 / 1 / 5 / 5',
                             },
                             height: '100%',
@@ -139,8 +125,8 @@ function Hub() {
                     <Box
                         sx={{
                             gridArea: {
-                                xs: '7 / 1 / 8 / 13',
-                                md: '5 / 7 / 6 / 13',
+                                xs: '6 / 1 / 7 / 13',
+                                md: '4 / 5 / 5 / 9',
                                 lg: '4 / 5 / 5 / 9',
                             },
                             height: '100%',
@@ -151,8 +137,8 @@ function Hub() {
                     <Box
                         sx={{
                             gridArea: {
-                                xs: '8 / 1 / 9 / 13',
-                                md: '6 / 1 / 7 / 7',
+                                xs: '7 / 1 / 8 / 13',
+                                md: '4 / 9 / 5 / 13',
                                 lg: '4 / 9 / 5 / 13',
                             },
                             height: '100%',
