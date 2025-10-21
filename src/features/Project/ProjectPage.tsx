@@ -41,6 +41,8 @@ function ProjectPage() {
         return 0;
     }, [pathname]);
 
+    const isLeanProject = usesS3Storage(data) && data?.type === 'raw';
+
     const breadcrumbs = useMemo(() => {
         let path = '';
         return pathname
@@ -80,7 +82,7 @@ function ProjectPage() {
                 navigate('overview');
                 return;
             case 1:
-                navigate(usesS3Storage(data) ? 'data-s3' : 'data');
+                navigate(isLeanProject ? 'data-s3' : 'data');
                 return;
             case 2:
                 navigate('processing');
@@ -148,7 +150,7 @@ function ProjectPage() {
         );
     }
 
-    if (usesS3Storage(data)) {
+    if (isLeanProject) {
         return (
             <Box style={{ paddingTop: '0.5rem' }} margin={AppRoutesStyles.margin}>
                 <Box>
