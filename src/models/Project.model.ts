@@ -99,7 +99,7 @@ export interface IProject {
     group_id: number;
     avatar?: string;
     type?: 'raw';
-    storage?: 's3';
+    storage?: 's3' | 's3fs';
     stats: {
         instances?: IProjectInstance | null;
         datasets: {
