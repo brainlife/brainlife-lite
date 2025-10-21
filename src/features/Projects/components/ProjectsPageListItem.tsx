@@ -5,7 +5,7 @@ import { BrainCog, Cloud, Globe, LockIcon, PersonStanding } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';
 import { memo, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { isLeanProject } from '@/utils/Project.helpers';
+import { usesS3Storage } from '@/utils/Project.helpers';
 
 function ProjectsPageListItem(project: IProject) {
     const { name, desc, avatar, stats, access, _id } = project;
@@ -19,7 +19,7 @@ function ProjectsPageListItem(project: IProject) {
         return ` (${prettyByteResult})`;
     }, [stats?.datasets?.size]);
 
-    const leanProject = isLeanProject(project);
+    const projectUsesS3Storage = usesS3Storage(project);
 
     const runProgress = useMemo(() => {
         const statsAsList: IDonutChartSegment[] = [];
@@ -143,7 +143,7 @@ function ProjectsPageListItem(project: IProject) {
                             ) : (
                                 <Chip icon={<Globe size={16} />} label="Public" color="primary" size="small" />
                             )}
-                            {leanProject && (
+                            {projectUsesS3Storage && (
                                 <Chip
                                     icon={<Cloud size={16} />}
                                     label="S3 Storage"

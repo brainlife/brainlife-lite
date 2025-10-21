@@ -18,7 +18,7 @@ function ProjectsPage() {
     const currentIndex = useMemo(() => {
         if (matchPath('/projects/myprojects', pathname)) return 0;
         if (matchPath('/projects/public', pathname)) return 1;
-        return -1;
+        return 1;
     }, [pathname]);
 
     if (!auth.payload.sub) {
