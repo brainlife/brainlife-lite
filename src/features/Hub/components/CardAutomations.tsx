@@ -87,8 +87,8 @@ function CardAutomations() {
                                 <Box mb={2} px={1} sx={{ display: 'flex', alignItems: 'center' }}>
                                     <Box sx={{ mr: 2 }}>
                                         <PieChart
-                                            width={60}
-                                            height={60}
+                                            width={50}
+                                            height={50}
                                             hideLegend
                                             onItemClick={(_event, _chart, item) => {
                                                 console.log(item);
@@ -120,7 +120,7 @@ function CardAutomations() {
                                                         fade: 'global',
                                                     },
                                                     innerRadius: 15,
-                                                    outerRadius: 30,
+                                                    outerRadius: 25,
                                                     paddingAngle: 6,
                                                     cornerRadius: 2,
                                                     startAngle: -90,
@@ -149,8 +149,8 @@ function CardAutomations() {
                 <Paper variant="outlined" sx={{ mb: 2, px: 3, py: 1, display: 'flex', alignItems: 'center' }}>
                     <Box sx={{ mr: 2 }}>
                         <PieChart
-                            width={60}
-                            height={60}
+                            width={50}
+                            height={50}
                             hideLegend
                             onItemClick={(_event, _chart, item) => {
                                 console.log(item);
@@ -167,7 +167,7 @@ function CardAutomations() {
                                         fade: 'global',
                                     },
                                     innerRadius: 15,
-                                    outerRadius: 30,
+                                    outerRadius: 25,
                                     paddingAngle: 6,
                                     cornerRadius: 2,
                                     startAngle: -90,
@@ -212,8 +212,8 @@ function CardAutomations() {
                 <Paper variant="outlined" sx={{ mb: 2, px: 3, py: 1, display: 'flex', alignItems: 'center' }}>
                     <Box sx={{ mr: 2 }}>
                         <PieChart
-                            width={60}
-                            height={60}
+                            width={50}
+                            height={50}
                             hideLegend
                             onItemClick={(_event, _chart, item) => {
                                 console.log(item);
@@ -230,7 +230,7 @@ function CardAutomations() {
                                         fade: 'series',
                                     },
                                     innerRadius: 15,
-                                    outerRadius: 30,
+                                    outerRadius: 25,
                                     paddingAngle: 6,
                                     cornerRadius: 2,
                                     startAngle: -90,
