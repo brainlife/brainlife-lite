@@ -1,6 +1,6 @@
 import AppRoutesStyles from '@/AppRoutes.styles';
 import { Box, Button, Divider, Typography } from '@mui/material';
-import { Bot } from 'lucide-react';
+import { Bot, Construction } from 'lucide-react';
 import CardDataGovernance from './components/CardDataGovernance';
 import CardLatestUpdates from './components/CardLatestUpdates';
 import CardProjects from './components/CardProjects';
@@ -18,7 +18,7 @@ function Hub() {
                         // split view into a 12 x 12 grid
                         gridTemplateColumns: 'repeat(12, 1fr)',
                         gridTemplateRows: {
-                            xs: 'auto repeat(6, 400px)',
+                            xs: 'auto repeat(4, 400px)',
                             md: 'auto repeat(3, 400px)',
                         },
                         gap: 4,
@@ -51,14 +51,20 @@ function Hub() {
                                 color="inherit"
                                 sx={{ backgroundColor: 'white', width: '140px' }}
                                 size="large"
+                                disabled
                             >
                                 <Typography
                                     sx={{
-                                        color: 'black',
                                         textTransform: 'none',
                                     }}
                                 >
-                                    <span style={{ color: '#319795' }}>ez</span>GOV
+                                    <span
+                                    // keep these colors for now when we enable this button
+                                    // style={{ color: '#319795' }}
+                                    >
+                                        ez
+                                    </span>
+                                    GOV
                                 </Typography>
                             </Button>
                             <Button
@@ -66,10 +72,21 @@ function Hub() {
                                 color="inherit"
                                 sx={{ backgroundColor: 'white', width: '140px' }}
                                 size="large"
+                                disabled
                             >
-                                <Typography sx={{ color: 'black', textTransform: 'none' }}>
-                                    <span style={{ color: '#3883e5' }}>ez</span>
-                                    <span style={{ color: '#20ac5c' }}>BIDS</span>
+                                <Typography sx={{ textTransform: 'none' }}>
+                                    <span
+                                    // keep these colors for now when we enable this button
+                                    // style={{ color: '#3883e5' }}
+                                    >
+                                        ez
+                                    </span>
+                                    <span
+                                    // keep these colors for now when we enable this button
+                                    // style={{ color: '#20ac5c' }}
+                                    >
+                                        BIDS
+                                    </span>
                                 </Typography>
                             </Button>
                         </Box>
@@ -114,15 +131,15 @@ function Hub() {
                         sx={{
                             gridArea: {
                                 xs: '5 / 1 / 6 / 13',
-                                md: '4 / 1 / 5 / 5',
-                                lg: '4 / 1 / 5 / 5',
+                                md: '4 / 1 / 5 / 13',
+                                lg: '4 / 1 / 5 / 13',
                             },
                             height: '100%',
                         }}
                     >
-                        <CardUsers />
+                        <CardResources />
                     </Box>
-                    <Box
+                    {/* <Box
                         sx={{
                             gridArea: {
                                 xs: '6 / 1 / 7 / 13',
@@ -132,9 +149,9 @@ function Hub() {
                             height: '100%',
                         }}
                     >
-                        <CardResources />
-                    </Box>
-                    <Box
+                        <CardUsers />
+                    </Box> */}
+                    {/* <Box
                         sx={{
                             gridArea: {
                                 xs: '7 / 1 / 8 / 13',
@@ -145,7 +162,7 @@ function Hub() {
                         }}
                     >
                         <CardDataGovernance />
-                    </Box>
+                    </Box> */}
                 </Box>
             </Box>
         </Box>

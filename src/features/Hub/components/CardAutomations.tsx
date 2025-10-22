@@ -84,7 +84,7 @@ function CardAutomations() {
                                 'Freesurfer 7.3.2',
                                 'DWI-to-Anatomical MRI Registration',
                             ].map((name) => (
-                                <Box mb={2} px={1} sx={{ display: 'flex', alignItems: 'center' }}>
+                                <Box key={name} mb={2} px={1} sx={{ display: 'flex', alignItems: 'center' }}>
                                     <Box sx={{ mr: 2 }}>
                                         <PieChart
                                             width={50}

@@ -1,5 +1,5 @@
 import { projectQueries } from '@/hooks/projectQueries';
-import useGetBestResourcesByGroupId from '@/hooks/useGetBestResourcesByGroupId';
+import { resourceQueries } from '@/hooks/resourceQueries';
 import { FormControl, MenuItem, Select, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
@@ -15,7 +15,7 @@ function SelectPreferredResource({
 }) {
     const { projectId } = useParams<{ projectId: string }>();
     const { data: project } = useQuery(projectQueries.detail(projectId));
-    const { data: resources } = useGetBestResourcesByGroupId(project?.group_id?.toString(), appRepo);
+    const { data: resources } = useQuery(resourceQueries.group.byId(project?.group_id?.toString(), appRepo));
 
     return (
         <FormControl size="small" sx={{ my: 2, width: '100%' }}>

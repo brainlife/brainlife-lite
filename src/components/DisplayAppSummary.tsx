@@ -10,15 +10,17 @@ function DisplayAppSummary({ app, defaultExpanded = false }: { app: IApp; defaul
             <Box sx={{ display: 'flex', marginY: 2 }}>
                 <Avatar src={app.avatar} sx={{ marginRight: 2, width: 50, height: 50 }} />
                 <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                    <Typography variant="body1">
-                        {app.name}
+                    <Box>
+                        <Typography variant="body1" sx={{ display: 'inline' }}>
+                            {app.name}
+                        </Typography>
                         {app?.github && (
-                            <Chip size="small" sx={{ marginLeft: 1, borderRadius: '4px' }} label={app?.github}></Chip>
+                            <Chip size="small" sx={{ marginLeft: 1, borderRadius: '4px' }} label={app?.github} />
                         )}
                         {app?.github_branch && (
                             <Chip size="small" sx={{ marginLeft: 1, borderRadius: '4px' }} label={app?.github_branch} />
                         )}
-                    </Typography>
+                    </Box>
                     <ExpandableText variant="body2" color="text.secondary">
                         {app.desc}
                     </ExpandableText>

@@ -67,7 +67,7 @@ function useGetUserById(userId: string | undefined) {
 
             return {
                 ...profile,
-                avatar: profile.email ? `//www.gravatar.com/avatar/${md5(profile.email)}?s=3000&d=mp` : undefined,
+                avatar: profile.email ? `//www.gravatar.com/avatar/${md5(profile.email)}?s=25&d=mp` : undefined,
             };
         },
         enabled: !!userId,

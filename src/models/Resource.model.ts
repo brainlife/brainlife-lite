@@ -1,5 +1,6 @@
 export interface IResource {
     _id: string;
+    organization?: string;
     active?: boolean;
     name: string;
     avatar: string;
