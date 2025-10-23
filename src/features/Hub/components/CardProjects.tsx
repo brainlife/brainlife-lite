@@ -190,40 +190,29 @@ function CardProjects() {
                         className="sleek-scrollbar"
                     >
                         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-                            <Box
+                            <Typography variant="caption" color="text.secondary" noWrap>
+                                Updated {new Date(selectedProject?.update_date || '').toLocaleDateString()}
+                            </Typography>
+                            <Typography
+                                component={Link}
+                                to={`/projects/${selectedProject?._id}`}
+                                variant="h6"
+                                mr={2}
                                 sx={{
-                                    display: 'flex',
-                                    justifyContent: 'space-between',
-                                    width: '100%',
-                                    alignItems: 'flex-start',
+                                    cursor: 'pointer',
+                                    display: 'inline-block',
+                                    color: 'primary.main',
+                                    textDecoration: 'none',
+                                    ':hover': {
+                                        textDecoration: 'underline',
+                                    },
                                 }}
                             >
-                                <Typography
-                                    component={Link}
-                                    to={`/projects/${selectedProject?._id}`}
-                                    variant="h6"
-                                    mr={2}
-                                    sx={{
-                                        cursor: 'pointer',
-                                        display: 'inline-block',
-                                        color: 'primary.main',
-                                        textDecoration: 'none',
-                                        ':hover': {
-                                            textDecoration: 'underline',
-                                        },
-                                    }}
-                                >
-                                    {selectedProject?.name}
-                                </Typography>
-                                <Box>
-                                    <Typography variant="caption" color="text.secondary" noWrap>
-                                        Updated {new Date(selectedProject?.update_date || '').toLocaleDateString()}
-                                    </Typography>
-                                </Box>
-                            </Box>
+                                {selectedProject?.name}
+                            </Typography>
 
                             <ExpandableText
-                                variant="body2"
+                                variant="body1"
                                 noOfLines={2}
                                 sx={{ wordBreak: 'break-word', color: 'grey' }}
                             >
