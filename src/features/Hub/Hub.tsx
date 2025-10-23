@@ -1,12 +1,10 @@
 import AppRoutesStyles from '@/AppRoutes.styles';
 import { Box, Button, Divider, Typography } from '@mui/material';
-import { Bot, Construction } from 'lucide-react';
-import CardDataGovernance from './components/CardDataGovernance';
+import { Bot } from 'lucide-react';
+import CardAutomations from './components/CardAutomations';
 import CardLatestUpdates from './components/CardLatestUpdates';
 import CardProjects from './components/CardProjects';
 import CardResources from './components/CardResources';
-import CardUsers from './components/CardUsers';
-import CardAutomations from './components/CardAutomations';
 
 function Hub() {
     return (
@@ -51,6 +49,17 @@ function Hub() {
                                 color="inherit"
                                 sx={{ backgroundColor: 'white', width: '140px' }}
                                 size="large"
+                            >
+                                <Typography sx={{ textTransform: 'none' }}>
+                                    <span style={{ color: '#3883e5' }}>ez</span>
+                                    <span style={{ color: '#20ac5c' }}>BIDS</span>
+                                </Typography>
+                            </Button>
+                            <Button
+                                variant="contained"
+                                color="inherit"
+                                sx={{ backgroundColor: 'white', width: '140px' }}
+                                size="large"
                                 disabled
                             >
                                 <Typography
@@ -65,28 +74,6 @@ function Hub() {
                                         ez
                                     </span>
                                     GOV
-                                </Typography>
-                            </Button>
-                            <Button
-                                variant="contained"
-                                color="inherit"
-                                sx={{ backgroundColor: 'white', width: '140px' }}
-                                size="large"
-                                disabled
-                            >
-                                <Typography sx={{ textTransform: 'none' }}>
-                                    <span
-                                    // keep these colors for now when we enable this button
-                                    // style={{ color: '#3883e5' }}
-                                    >
-                                        ez
-                                    </span>
-                                    <span
-                                    // keep these colors for now when we enable this button
-                                    // style={{ color: '#20ac5c' }}
-                                    >
-                                        BIDS
-                                    </span>
                                 </Typography>
                             </Button>
                         </Box>

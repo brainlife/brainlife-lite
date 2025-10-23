@@ -1,6 +1,21 @@
 import axiosInstance from '@/axios.config';
+import { ITask } from '@/models/Instance.model';
 import { IResource } from '@/models/Resource.model';
 import { queryOptions } from '@tanstack/react-query';
+
+type IResourceTask = Pick<
+    ITask,
+    | 'create_date'
+    | 'finish_date'
+    | 'request_date'
+    | 'service'
+    | 'start_date'
+    | 'status'
+    | 'status_msg'
+    | 'user_id'
+    | '_group_id'
+    | '_id'
+>;
 
 export const resourceQueries = {
     all: () => ['resources'],
@@ -81,6 +96,21 @@ export const resourceQueries = {
                     return res.data;
                 },
                 enabled: !!groupId && !!githubRepo,
+            }),
+    },
+    tasks: {
+        root: () => [...resourceQueries.all(), 'tasks'],
+        byResourceId: (resourceId: string | undefined) =>
+            queryOptions({
+                queryKey: [...resourceQueries.tasks.root(), resourceId],
+                queryFn: async () => {
+                    const res = await axiosInstance.get<{
+                        recent: IResourceTask[];
+                        running: IResourceTask[];
+                    }>(`${import.meta.env.VITE_AMARETTI_API_URL}resource/tasks/${resourceId}`);
+                    return res.data;
+                },
+                enabled: !!resourceId,
             }),
     },
 };

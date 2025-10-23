@@ -69,23 +69,23 @@ export const projectQueries = {
                     const ownedProjects = data
                         .filter((x) => x.admins.includes(sub))
                         .sort((a, b) => {
-                            const aDate = new Date(a.create_date);
-                            const bDate = new Date(b.create_date);
-                            return bDate.getTime() - aDate.getTime();
+                            const aDate = new Date(a.update_date || a.create_date || '').valueOf();
+                            const bDate = new Date(b.update_date || b.create_date || '').valueOf();
+                            return bDate - aDate;
                         });
                     const memberProjects = data
                         .filter((x) => x.members.includes(sub))
                         .sort((a, b) => {
-                            const aDate = new Date(a.create_date);
-                            const bDate = new Date(b.create_date);
-                            return bDate.getTime() - aDate.getTime();
+                            const aDate = new Date(a.update_date || a.create_date || '').valueOf();
+                            const bDate = new Date(b.update_date || b.create_date || '').valueOf();
+                            return bDate - aDate;
                         });
                     const guestProjects = data
                         .filter((x) => x.guests.includes(sub))
                         .sort((a, b) => {
-                            const aDate = new Date(a.create_date);
-                            const bDate = new Date(b.create_date);
-                            return bDate.getTime() - aDate.getTime();
+                            const aDate = new Date(a.update_date || a.create_date || '').valueOf();
+                            const bDate = new Date(b.update_date || b.create_date || '').valueOf();
+                            return bDate - aDate;
                         });
 
                     return {

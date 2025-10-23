@@ -23,8 +23,13 @@ export interface IResource {
     lastok_date?: string;
     stats?: {
         recent_job_counts?: [];
+        total?: {
+            failed?: number;
+            finished?: number;
+            running?: number;
+        };
     };
-    status?: string;
+    status?: 'failed' | 'ok';
     status_msg?: string;
     status_update?: string;
     update_date?: string;
