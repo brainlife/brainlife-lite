@@ -12,13 +12,15 @@ import ProjectPublications from '@features/ProjectPublications/ProjectPublicatio
 import MyProjects from '@features/Projects/components/MyProjects';
 import PublicProjects from '@features/Projects/components/PublicProjects';
 import ProjectsPage from '@features/Projects/ProjectsPage';
-import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import AppRouteGuard from './AppRouteGuard';
 import AppsPage from './features/Apps/AppsPage';
 import BossDBPage from './features/BossDB/BossDBPage';
 import BossDBDetailPage from './features/BossDB/BossDBDetailPage';
+import BossDBS3Browser from './features/BossDB/BossDBS3Browser';
 import DANDIPage from './features/DANDI/DANDIPage';
 import DANDIDetailPage from './features/DANDI/DANDIDetailPage';
+import DandiS3Browser from './features/DANDI/DandiS3Browser';
 import CollectionPage from './features/Collection/CollectionPage';
 import CollectionPageData from './features/Collection/components/CollectionPageData';
 import CollectionPageInfo from './features/Collection/components/CollectionPageInfo';
@@ -33,11 +35,9 @@ import ProjectProcessing from './features/ProjectProcessing/ProjectProcessing';
 import theme from './theme';
 
 function AppRoutes() {
-    const [searchParams] = useSearchParams();
-
     return (
         <Routes>
-            <Route path="/" element={<Navigate replace to={`/projects?${searchParams.toString()}`} />} />
+            <Route path="/" element={<Navigate replace to="/projects/myprojects" />} />
             <Route path="/apps" element={<AppsPage />} />
             <Route
                 path="/dandi"
@@ -63,11 +63,20 @@ function AppRoutes() {
                     </ChakraProvider>
                 }
             />
+            <Route path="/dandi-s3-browser" element={<DandiS3Browser />} />
             <Route
                 path="/bossdb/:id"
                 element={
                     <ChakraProvider theme={theme}>
                         <BossDBDetailPage />
+                    </ChakraProvider>
+                }
+            />
+            <Route
+                path="/bossdb-s3-browser"
+                element={
+                    <ChakraProvider theme={theme}>
+                        <BossDBS3Browser />
                     </ChakraProvider>
                 }
             />
@@ -94,7 +103,6 @@ function AppRoutes() {
                     <Route key="projects-index" index element={<Navigate replace to="/projects/myprojects" />} />,
                 ]}
             />
-
             <Route
                 path="/projects/:projectId"
                 element={<ProjectPage />}

@@ -1,13 +1,119 @@
 import { IBossDBCollection } from '@/models/BossDB.model';
-import { Badge, Box, Card, CardBody, Text, Avatar, HStack, VStack } from '@chakra-ui/react';
+import {
+    Badge,
+    Box,
+    Card,
+    CardBody,
+    Text,
+    Avatar,
+    HStack,
+    VStack,
+    Menu,
+    MenuButton,
+    MenuList,
+    MenuItem,
+    Button,
+    useToast,
+    useDisclosure,
+} from '@chakra-ui/react';
 import { Link as ChakraLink } from '@chakra-ui/react';
 import { Link as ReactRouterLink } from 'react-router-dom';
 import { memo } from 'react';
+import { ChevronDownIcon, ExternalLinkIcon, DownloadIcon } from '@chakra-ui/icons';
+import { FolderPlus } from 'lucide-react';
+import { CreateProjectModal } from '@/components/CreateProjectModal';
+import { IProjectDataset } from '@/models/Project.model';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface BossDBPageListItemProps extends IBossDBCollection {}
 
 function BossDBPageListItem(props: BossDBPageListItemProps) {
-    const { id, name, public: isPublic, date, hero, species, blurb, tags, publications, dataTypes, status } = props;
+    const {
+        id,
+        name,
+        public: isPublic,
+        date,
+        hero,
+        species,
+        blurb,
+        tags,
+        publications,
+        dataTypes,
+        status,
+        links,
+    } = props;
+    const toast = useToast();
+    const { auth } = useAuth();
+    const { isOpen: isCreateProjectOpen, onOpen: onCreateProjectOpen, onClose: onCreateProjectClose } = useDisclosure();
+
+    // Create dataset object for project creation
+    // For now, start at bucket root and let user navigate to their dataset
+    const projectDataset: IProjectDataset = {
+        type: 'bossdb',
+        id: '', // Empty string means start at bucket root
+        metadata: {
+            name,
+            description: blurb,
+            species,
+            dataTypes,
+            publications,
+            originalId: id.toString(), // Keep original ID for reference
+        },
+    };
+
+    const handleVisualize = () => {
+        // Find Neuroglancer link in the dataset's links
+        const neuroglancerLink = links?.find((link) => link.name.toLowerCase().includes('neuroglancer'));
+
+        if (neuroglancerLink && neuroglancerLink.url) {
+            // Open Neuroglancer link in new tab
+            window.open(neuroglancerLink.url, '_blank');
+            toast({
+                title: 'Opening Neuroglancer',
+                description: `Opening ${name} in Neuroglancer viewer`,
+                status: 'success',
+                duration: 3000,
+                isClosable: true,
+            });
+        } else {
+            // No Neuroglancer link found
+            toast({
+                title: 'Neuroglancer Not Available',
+                description: `No Neuroglancer link found for ${name}`,
+                status: 'warning',
+                duration: 3000,
+                isClosable: true,
+            });
+        }
+    };
+    const handleProjectCreation = (e: React.MouseEvent) => {
+        e.stopPropagation();
+
+        // Check if user is authenticated
+        if (!auth.jwt || !auth.payload.sub) {
+            toast({
+                title: 'Authentication Required',
+                description: 'Please log in to create a new project',
+                status: 'warning',
+                duration: 5000,
+                isClosable: true,
+            });
+            return;
+        }
+
+        onCreateProjectOpen();
+    };
+
+    const handleDownload = () => {
+        toast({
+            title: 'Download Dataset',
+            description: `Preparing download for ${name} (placeholder)`,
+            status: 'info',
+            duration: 3000,
+            isClosable: true,
+        });
+        // TODO: Integrate with download service
+    };
 
     return (
         <Card borderRadius={0} mb="1" _hover={{ bg: 'gray.50' }}>
@@ -84,9 +190,43 @@ function BossDBPageListItem(props: BossDBPageListItemProps) {
                                 Status: {status}
                             </Text>
                         )}
+
+                        {/* Action Button */}
+                        <Box mt="2">
+                            <Menu>
+                                <MenuButton
+                                    as={Button}
+                                    rightIcon={<ChevronDownIcon />}
+                                    variant="outline"
+                                    size="sm"
+                                    colorScheme="blue"
+                                    onClick={(e) => e.stopPropagation()} // Prevent card click
+                                >
+                                    Actions
+                                </MenuButton>
+                                <MenuList>
+                                    <MenuItem icon={<ExternalLinkIcon />} onClick={handleVisualize}>
+                                        Visualize in Neuroglancer
+                                    </MenuItem>
+                                    <MenuItem icon={<FolderPlus size={16} />} onClick={handleProjectCreation}>
+                                        Create Project w/ Dataset
+                                    </MenuItem>
+                                    <MenuItem icon={<DownloadIcon />} onClick={handleDownload}>
+                                        Download Dataset
+                                    </MenuItem>
+                                </MenuList>
+                            </Menu>
+                        </Box>
                     </VStack>
                 </Box>
             </CardBody>
+
+            {/* Project Creation Modal */}
+            <CreateProjectModal
+                isOpen={isCreateProjectOpen}
+                onClose={onCreateProjectClose}
+                initialDatasets={[projectDataset]}
+            />
         </Card>
     );
 }

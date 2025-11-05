@@ -1,16 +1,91 @@
-import { Badge, Box, Card, CardBody, Heading, Icon, Text, Image } from '@chakra-ui/react';
+import {
+    Badge,
+    Box,
+    Card,
+    CardBody,
+    Heading,
+    Icon,
+    Text,
+    Image,
+    Menu,
+    MenuButton,
+    MenuList,
+    MenuItem,
+    Button,
+    useToast,
+    useDisclosure,
+} from '@chakra-ui/react';
 import { IDandiset } from '@/models/Dandi.model';
-import { Database, Calendar, FileText } from 'lucide-react';
+import { Database, Calendar, FileText, FolderPlus } from 'lucide-react';
+import { ChevronDownIcon, ExternalLinkIcon, DownloadIcon } from '@chakra-ui/icons';
 import prettyBytes from 'pretty-bytes';
 import { memo, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import dandiLogo from '../img/dandi_logo.svg';
+import { CreateProjectModal } from '@/components/CreateProjectModal';
+import { IProjectDataset } from '@/models/Project.model';
+import { useAuth } from '@/contexts/AuthContext';
 
 function DANDIPageListItem(dandiset: IDandiset) {
     const { identifier, contact_person, most_recent_published_version, draft_version, created, modified } = dandiset;
     const navigate = useNavigate();
+    const toast = useToast();
+    const { auth } = useAuth();
+    const { isOpen: isCreateProjectOpen, onOpen: onCreateProjectOpen, onClose: onCreateProjectClose } = useDisclosure();
+
+    const handleVisualize = () => {
+        toast({
+            title: 'Visualize Dataset',
+            description: `Opening DANDI dataset ${identifier} in Neuroglancer (placeholder)`,
+            status: 'info',
+            duration: 3000,
+            isClosable: true,
+        });
+        // TODO: Integrate with Neuroglancer
+    };
+
+    const handleCreateProject = (e: React.MouseEvent) => {
+        e.stopPropagation();
+
+        // Check if user is authenticated
+        if (!auth.jwt || !auth.payload.sub) {
+            toast({
+                title: 'Authentication Required',
+                description: 'Please log in to create a new project',
+                status: 'warning',
+                duration: 5000,
+                isClosable: true,
+            });
+            return;
+        }
+
+        onCreateProjectOpen();
+    };
+
+    const handleDownload = () => {
+        toast({
+            title: 'Download Dataset',
+            description: `Preparing download for DANDI dataset ${identifier} (placeholder)`,
+            status: 'info',
+            duration: 3000,
+            isClosable: true,
+        });
+        // TODO: Integrate with download service
+    };
 
     const displayVersion = most_recent_published_version || draft_version;
+
+    // Create dataset object for project creation
+    // Use the specific dandiset ID to go directly to that dataset
+    const projectDataset: IProjectDataset = {
+        type: 'dandi',
+        id: `dandisets/${identifier}/`, // Go directly to the selected dataset
+        metadata: {
+            name: displayVersion?.name || `Dataset ${identifier}`,
+            description: contact_person,
+            originalId: identifier, // Keep the original DANDI identifier for reference
+        },
+    };
     const displayName = displayVersion?.name || `Dataset ${identifier}`;
 
     const prettyFileSize = useMemo(() => {
@@ -101,9 +176,43 @@ function DANDIPageListItem(dandiset: IDandiset) {
                             <Calendar style={{ marginRight: '4px', width: '18px', height: '18px' }} /> Modified:{' '}
                             {formatDate(modified)}
                         </Text>
+
+                        {/* Action Button */}
+                        <Box mt="2">
+                            <Menu>
+                                <MenuButton
+                                    as={Button}
+                                    rightIcon={<ChevronDownIcon />}
+                                    variant="outline"
+                                    size="sm"
+                                    colorScheme="blue"
+                                    onClick={(e) => e.stopPropagation()} // Prevent card click
+                                >
+                                    Actions
+                                </MenuButton>
+                                <MenuList>
+                                    <MenuItem icon={<ExternalLinkIcon />} onClick={handleVisualize}>
+                                        Visualize in Neuroglancer
+                                    </MenuItem>
+                                    <MenuItem icon={<FolderPlus size={16} />} onClick={handleCreateProject}>
+                                        Create Project w/ Dataset
+                                    </MenuItem>
+                                    <MenuItem icon={<DownloadIcon />} onClick={handleDownload}>
+                                        Download Dataset
+                                    </MenuItem>
+                                </MenuList>
+                            </Menu>
+                        </Box>
                     </Box>
                 </Box>
             </CardBody>
+
+            {/* Project Creation Modal */}
+            <CreateProjectModal
+                isOpen={isCreateProjectOpen}
+                onClose={onCreateProjectClose}
+                initialDatasets={[projectDataset]}
+            />
         </Card>
     );
 }
