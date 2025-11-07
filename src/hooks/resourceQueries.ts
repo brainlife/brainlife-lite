@@ -1,0 +1,116 @@
+import axiosInstance from '@/axios.config';
+import { ITask } from '@/models/Instance.model';
+import { IResource } from '@/models/Resource.model';
+import { queryOptions } from '@tanstack/react-query';
+
+type IResourceTask = Pick<
+    ITask,
+    | 'create_date'
+    | 'finish_date'
+    | 'request_date'
+    | 'service'
+    | 'start_date'
+    | 'status'
+    | 'status_msg'
+    | 'user_id'
+    | '_group_id'
+    | '_id'
+>;
+
+export const resourceQueries = {
+    all: () => ['resources'],
+    // this get all resources gids such that the user contains their gid OR the user is the owner or admin
+    list: () =>
+        queryOptions({
+            queryKey: [...resourceQueries.all()],
+            queryFn: async () => {
+                const res = await axiosInstance.get<{ count: number; resources: IResource[] }>(
+                    `${import.meta.env.VITE_AMARETTI_API_URL}resource`,
+                    {
+                        params: {
+                            find: JSON.stringify({
+                                status: { $ne: 'removed' },
+                            }),
+                            select: 'resource_id config.desc config.maxtask name citation status status_msg lastok_date active gids stats avatar organization',
+                        },
+                    }
+                );
+                return res.data;
+            },
+        }),
+    resource: {
+        root: () => [...resourceQueries.all(), 'resource'],
+        byId: (resourceId: string | undefined) =>
+            queryOptions({
+                queryKey: [...resourceQueries.resource.root(), resourceId],
+                queryFn: async () => {
+                    const res = await axiosInstance.get<{ count: number; resources: IResource[] }>(
+                        `${import.meta.env.VITE_AMARETTI_API_URL}resource`,
+                        {
+                            params: {
+                                find: JSON.stringify({ _id: { $eq: resourceId } }),
+                                limit: 1,
+                                select: 'name config.desc citation',
+                            },
+                        }
+                    );
+                    return res.data?.resources?.[0] ?? null;
+                },
+                enabled: !!resourceId,
+            }),
+        byIds: (resourceIds: string[]) =>
+            queryOptions({
+                queryKey: [...resourceQueries.resource.root(), ...resourceIds],
+                queryFn: async () => {
+                    const res = await axiosInstance.get<{ count: number; resources: IResource[] }>(
+                        `${import.meta.env.VITE_AMARETTI_API_URL}resource`,
+                        {
+                            params: {
+                                find: JSON.stringify({ _id: { $in: resourceIds } }),
+                                limit: 0,
+                                select: 'name config.desc citation',
+                            },
+                        }
+                    );
+                    return res.data;
+                },
+                enabled: resourceIds.length > 0,
+            }),
+    },
+    group: {
+        root: () => [...resourceQueries.all(), 'group'],
+        byId: (groupId: string | undefined, githubRepo: string | undefined) =>
+            queryOptions({
+                queryKey: [...resourceQueries.group.root(), groupId, githubRepo],
+                queryFn: async () => {
+                    const res = await axiosInstance.get<{ nomatch: boolean; considered: IResource[] }>(
+                        `${import.meta.env.VITE_AMARETTI_API_URL}resource/best`,
+                        {
+                            params: {
+                                gids: ['1', groupId],
+                                service: githubRepo,
+                            },
+                        }
+                    );
+                    res.data.considered.sort((a, b) => ((a.score || 0) > (b.score || 0) ? -1 : 1));
+                    return res.data;
+                },
+                enabled: !!groupId && !!githubRepo,
+            }),
+    },
+    tasks: {
+        root: () => [...resourceQueries.all(), 'tasks'],
+        byResourceId: (resourceId: string | undefined) =>
+            queryOptions({
+                queryKey: [...resourceQueries.tasks.root(), resourceId],
+                queryFn: async () => {
+                    const res = await axiosInstance.get<{
+                        recent: IResourceTask[];
+                        running: IResourceTask[];
+                    }>(`${import.meta.env.VITE_AMARETTI_API_URL}resource/tasks/${resourceId}`);
+                    return res.data;
+                },
+                enabled: !!resourceId,
+            }),
+    },
+};

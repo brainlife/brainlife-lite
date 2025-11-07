@@ -45,7 +45,7 @@ function ExpandableText({
     }, []);
 
     return (
-        <Box display="flex">
+        <Box>
             <Typography
                 ref={textRef}
                 {...props}
@@ -72,8 +72,7 @@ function ExpandableText({
                         underline="hover"
                         whiteSpace="nowrap"
                         variant="caption"
-                        color="blue"
-                        sx={{ ...props.sx, ':hover': { cursor: 'pointer' }, ml: 1 }}
+                        sx={{ color: 'blue !important', ...props.sx, ':hover': { cursor: 'pointer' }, ml: 1 }}
                         onClick={() => setIsExpanded((prev) => !prev)}
                     >
                         show less
@@ -85,8 +84,7 @@ function ExpandableText({
                     underline="hover"
                     whiteSpace="nowrap"
                     variant="caption"
-                    color="blue"
-                    sx={{ ...props.sx, ':hover': { cursor: 'pointer' } }}
+                    sx={{ color: 'blue !important', ...props.sx, ':hover': { cursor: 'pointer' } }}
                     onClick={() => setIsExpanded((prev) => !prev)}
                 >
                     show more

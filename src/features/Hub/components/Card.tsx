@@ -1,0 +1,45 @@
+import { Box, Divider, Icon, Paper, Typography } from '@mui/material';
+import React, { PropsWithChildren } from 'react';
+
+function DashboardCard({
+    children,
+    title,
+    titleIcon,
+}: PropsWithChildren & {
+    title: string;
+    titleIcon: React.ReactNode;
+}) {
+    return (
+        <Paper
+            sx={{
+                padding: '1rem',
+                boxSizing: 'border-box',
+                width: '100%',
+                height: '100%',
+                overflow: 'hidden',
+                display: 'flex',
+                flexDirection: 'column',
+                borderTop: '4px solid',
+                borderTopColor: 'primary.main',
+            }}
+        >
+            <Box sx={{ display: 'flex', alignItems: 'center' }} mb={2}>
+                <Icon
+                    sx={{
+                        marginRight: '8px',
+                        bgcolor: 'secondary.light',
+                        padding: '4px',
+                        borderRadius: '4px',
+                    }}
+                >
+                    {titleIcon}
+                </Icon>
+                <Typography variant="h6">{title}</Typography>
+            </Box>
+            <Divider />
+            {children}
+        </Paper>
+    );
+}
+
+export default DashboardCard;

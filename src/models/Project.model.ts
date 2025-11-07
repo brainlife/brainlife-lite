@@ -24,7 +24,7 @@ export interface IProjectInstance {
     stopped: number;
 }
 
-export interface IResource {
+export interface IProjectResource {
     resource_id?: string;
     name?: string;
     services?: string[];
@@ -109,7 +109,7 @@ export interface IProject {
             datatypes_detail?: IDatatypeDetail[];
             datatypes?: string[];
         };
-        resources?: IResource[];
+        resources?: IProjectResource[];
         apps: { count: number; app: IApp | string; task: ITask; _id?: string }[];
         rules?: {
             active?: number;

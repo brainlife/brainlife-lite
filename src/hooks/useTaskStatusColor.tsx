@@ -41,29 +41,33 @@ export function getColorForTaskStatus(taskStatus: ETaskStatus | undefined) {
     }
 }
 
+export function getMuiPaletteColorForTaskStatus(taskStatus: ETaskStatus | undefined) {
+    switch (taskStatus) {
+        case ETaskStatus.OK:
+        case ETaskStatus.FINISHED:
+            return 'success';
+        case ETaskStatus.RUNNING_SYNC:
+        case ETaskStatus.WAITING:
+        case ETaskStatus.REQUESTED:
+        case ETaskStatus.RUNNING:
+            return 'info';
+        case ETaskStatus.STOPPED:
+        case ETaskStatus.STOP_REQUESTED:
+        case ETaskStatus.REMOVE_REQUESTED:
+        case ETaskStatus.REMOVED:
+            return 'warning';
+        case ETaskStatus.FAILED:
+            return 'error';
+        case ETaskStatus.UNKNOWN:
+        case ETaskStatus.EMPTY:
+        default:
+            return 'info';
+    }
+}
+
 function useTaskStatusColor(taskStatus: ETaskStatus | undefined) {
     const muiPaletteColor = useMemo(() => {
-        switch (taskStatus) {
-            case ETaskStatus.OK:
-            case ETaskStatus.FINISHED:
-                return 'success';
-            case ETaskStatus.RUNNING_SYNC:
-            case ETaskStatus.WAITING:
-            case ETaskStatus.REQUESTED:
-            case ETaskStatus.RUNNING:
-                return 'info';
-            case ETaskStatus.STOPPED:
-            case ETaskStatus.STOP_REQUESTED:
-            case ETaskStatus.REMOVE_REQUESTED:
-            case ETaskStatus.REMOVED:
-                return 'warning';
-            case ETaskStatus.FAILED:
-                return 'error';
-            case ETaskStatus.UNKNOWN:
-            case ETaskStatus.EMPTY:
-            default:
-                return 'info';
-        }
+        return getMuiPaletteColorForTaskStatus(taskStatus);
     }, [taskStatus]);
 
     const pastelColor = useMemo(() => {

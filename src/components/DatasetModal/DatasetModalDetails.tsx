@@ -1,5 +1,5 @@
+import { resourceQueries } from '@/hooks/resourceQueries';
 import { taskQueries } from '@/hooks/taskQueries';
-import useGetResourceById from '@/hooks/useGetResourceById';
 import useGetUserById from '@/hooks/useGetUserById';
 import useProjectPrivileges from '@/hooks/useProjectPrivileges';
 import { EDatasetStatus, IDataset } from '@/models/Dataset.model';
@@ -61,7 +61,9 @@ function DatasetModalDetails({
     const { projectId } = useParams<{ projectId: string }>();
     const { data: user, isLoading: getUserIsLoading } = useGetUserById(dataset?.user_id);
     const { data: task, isLoading: getTaskIsLoading } = useQuery(taskQueries.detail(producedByTaskId));
-    const { data: resource, isLoading: getResourceIsLoading } = useGetResourceById(dataset?.prov?.task?.resource_id);
+    const { data: resource, isLoading: getResourceIsLoading } = useQuery(
+        resourceQueries.resource.byId(dataset?.prov?.task?.resource_id)
+    );
     const { canEdit } = useProjectPrivileges(projectId);
 
     const createDate = new Date(dataset?.create_date || '');

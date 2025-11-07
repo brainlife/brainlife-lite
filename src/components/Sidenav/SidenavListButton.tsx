@@ -3,6 +3,7 @@ import { MouseEventHandler } from 'react';
 import { Link } from 'react-router-dom';
 import { ISidenavItem } from './Sidenav.types';
 import ButtonThatAcceptsReactRouterDomLink from '../ButtonThatAcceptsReactRouterDomLink';
+import { SIDEBAR_WIDTH } from '@/App';
 
 function SidenavListButton({
     selected,
@@ -68,7 +69,7 @@ function SidenavListButton({
                 ...props.sx,
             }}
             style={{
-                width: '100%',
+                width: `${SIDEBAR_WIDTH}px`,
                 display: 'flex',
                 justifyContent: 'start',
                 alignItems: 'center',
