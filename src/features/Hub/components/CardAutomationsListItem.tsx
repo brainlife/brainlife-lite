@@ -93,7 +93,9 @@ function CardAutomationsListItem({ status }: { status: IAutomationRuleStatus }) 
                                     width: '100%',
                                 }}
                             >
-                                <Typography variant="body1">{status.name}</Typography>
+                                <Typography variant="body1">
+                                    {status.name} ({status.children.length})
+                                </Typography>
                                 <Typography
                                     variant="body2"
                                     color="text.secondary"
