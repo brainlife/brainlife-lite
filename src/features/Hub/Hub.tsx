@@ -1,6 +1,6 @@
 import AppRoutesStyles from '@/AppRoutes.styles';
-import { Box, Button, Divider, Typography } from '@mui/material';
-import { Bot } from 'lucide-react';
+import { Box, Button, Divider, Link, Typography } from '@mui/material';
+import { Bot, ExternalLink } from 'lucide-react';
 import CardAutomations from './components/CardAutomations';
 import CardLatestUpdates from './components/CardLatestUpdates';
 import CardProjects from './components/CardProjects';
@@ -49,10 +49,16 @@ function Hub() {
                                 color="inherit"
                                 sx={{ backgroundColor: 'white', width: '140px' }}
                                 size="large"
+                                component={Link}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                href="https://brainlife.io/ezbids"
+                                aria-label="ezBIDS (opens in new tab)"
                             >
-                                <Typography sx={{ textTransform: 'none' }}>
+                                <Typography sx={{ textTransform: 'none', display: 'flex', alignItems: 'center' }}>
                                     <span style={{ color: '#3883e5' }}>ez</span>
                                     <span style={{ color: '#20ac5c' }}>BIDS</span>
+                                    <ExternalLink size={18} style={{ marginLeft: '6px' }} />
                                 </Typography>
                             </Button>
                             <Button

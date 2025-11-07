@@ -106,4 +106,23 @@ export const projectQueries = {
             enabled: !!projectId,
         });
     },
+    byIds: {
+        root: () => [...projectQueries.all(), 'byIds'],
+        ids: (ids: string[]) =>
+            queryOptions({
+                queryKey: [...projectQueries.byIds.root(), ...ids],
+                queryFn: async () => {
+                    const res = await axiosInstance.get<{ count: number; projects: IProject[] }>(
+                        `${import.meta.env.VITE_WAREHOUSE_API_URL}project`,
+                        {
+                            params: {
+                                find: JSON.stringify({ _id: { $in: ids } }),
+                            },
+                        }
+                    );
+                    return res.data.projects ?? [];
+                },
+                enabled: ids.length > 0,
+            }),
+    },
 };

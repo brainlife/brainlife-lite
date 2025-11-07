@@ -76,8 +76,8 @@ function CardProjects() {
                         <ListSubheader sx={{ lineHeight: 'normal', py: 2 }}>My Projects</ListSubheader>
                         {isLoading && (
                             <>
-                                {[...Array(10)].map((i) => (
-                                    <ListItem disablePadding key={i}>
+                                {[...Array(10)].map((i, idx) => (
+                                    <ListItem disablePadding key={idx}>
                                         <Skeleton
                                             sx={{
                                                 transformOrigin: '0 0',
@@ -248,7 +248,7 @@ function CardProjects() {
                                 </Typography>
                                 <Box sx={{ display: 'flex', flexWrap: 'wrap' }}>
                                     {selectedProject?.admins.map((admin) => (
-                                        <AvatarProfileProjectUser userId={admin} showUsername={true} />
+                                        <AvatarProfileProjectUser key={admin} userId={admin} showUsername={true} />
                                     ))}
                                 </Box>
                             </Box>
