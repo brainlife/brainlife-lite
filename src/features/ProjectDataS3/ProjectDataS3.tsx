@@ -488,6 +488,9 @@ function ProjectDataS3() {
                     tableContainerProps={{
                         sx: { maxHeight: `calc(100vh - ${offsetTopPage}px)`, overflow: 'auto' },
                     }}
+                    bucketName={project?.storage_config?.bucket || 'apex-connects'}
+                    currentPath={searchParams.get('path') ?? ''}
+                    project={project}
                 />
             </Box>
         </Box>
