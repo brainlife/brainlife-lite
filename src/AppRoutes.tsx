@@ -21,6 +21,8 @@ import BossDBS3Browser from './features/BossDB/BossDBS3Browser';
 import DANDIPage from './features/DANDI/DANDIPage';
 import DANDIDetailPage from './features/DANDI/DANDIDetailPage';
 import DandiS3Browser from './features/DANDI/DandiS3Browser';
+import EMBERPage from './features/EMBER/EMBERPage';
+import EMBERDetailPage from './features/EMBER/EMBERDetailPage';
 import CollectionPage from './features/Collection/CollectionPage';
 import CollectionPageData from './features/Collection/components/CollectionPageData';
 import CollectionPageInfo from './features/Collection/components/CollectionPageInfo';
@@ -52,6 +54,22 @@ function AppRoutes() {
                 element={
                     <ChakraProvider theme={theme}>
                         <DANDIDetailPage />
+                    </ChakraProvider>
+                }
+            />
+            <Route
+                path="/ember"
+                element={
+                    <ChakraProvider theme={theme}>
+                        <EMBERPage />
+                    </ChakraProvider>
+                }
+            />
+            <Route
+                path="/ember/:identifier"
+                element={
+                    <ChakraProvider theme={theme}>
+                        <EMBERDetailPage />
                     </ChakraProvider>
                 }
             />

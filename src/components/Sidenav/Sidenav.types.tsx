@@ -45,6 +45,14 @@ export const SIDENAV_GENERAL_ITEMS: ISidenavItem[] = [
         allowedRoles: undefined,
     },
     {
+        name: 'EMBER',
+        path: '/ember',
+        icon: <Database />,
+        description: 'explore EMBER datasets',
+        matchPath: ['/ember', '/ember/:identifier/*'],
+        allowedRoles: undefined,
+    },
+    {
         name: 'BossDB',
         path: '/bossdb',
         icon: <Database />,
