@@ -34,6 +34,7 @@ import theme from './theme';
 import Hub from './features/Hub/Hub';
 import AuthRouteGuard from './guards/AuthRouteGuard';
 import Assistant from './features/Assistant/Assistant';
+import { AssistantProvider } from './features/Assistant/contexts/AssistantContext';
 
 function AppRoutes() {
     const [searchParams] = useSearchParams();
@@ -100,7 +101,9 @@ function AppRoutes() {
                 path="/assistant"
                 element={
                     <AuthRouteGuard>
-                        <Assistant />
+                        <AssistantProvider>
+                            <Assistant />
+                        </AssistantProvider>
                     </AuthRouteGuard>
                 }
             />

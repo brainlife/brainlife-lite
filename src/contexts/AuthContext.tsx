@@ -60,11 +60,7 @@ const jwtIsExpired = (jwtPayload: IAuth['payload']) => {
     return Date.now() >= jwtPayload.exp * 1000;
 };
 
-interface AuthProviderProps {
-    children: ReactNode;
-}
-
-export function AuthProvider({ children }: AuthProviderProps) {
+export function AuthProvider({ children }: { children: ReactNode }) {
     const [auth, setAuth] = useState<IAuth>(initialAuth);
 
     const validateAndSetJWT = useCallback((jwt: string, doExpirationCheck: boolean) => {

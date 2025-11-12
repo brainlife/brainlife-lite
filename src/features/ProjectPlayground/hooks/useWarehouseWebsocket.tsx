@@ -25,7 +25,7 @@ function useWarehouseWebsocket() {
         console.log('ONERROR', e);
     }, []);
 
-    useWebSocket({
+    useWebSocket<IWebSocketMessage>({
         bindEx: `wf.task`,
         bindKey: `dataset.*.*.${projectId}.#`,
         onMessage: handleOnMessage,

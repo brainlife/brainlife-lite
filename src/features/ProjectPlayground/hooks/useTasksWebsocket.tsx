@@ -1,5 +1,5 @@
 import { IWebSocketMessage } from '@/hooks/useWebSocket';
-import { initWebsocket, unsubscribeWebsocket } from '@/websocketManager';
+import { legacyInitWebsocket, legacyUnsubscribeWebsocket } from '@/legacyWebsocketManager';
 import { useCallback, useEffect, useMemo } from 'react';
 import { EBrainlifeServiceName, ETaskStatus, ITask } from '@/models/Instance.model';
 import { useQueryClient } from '@tanstack/react-query';
@@ -69,7 +69,7 @@ function useTasksWebsocket(instanceId: string | undefined) {
         console.log('ONERROR', e);
     }, []);
 
-    initWebsocket(
+    legacyInitWebsocket(
         `wf.task`,
         instanceId ? `${instanceId}.#` : undefined,
         auth.jwt,
@@ -81,7 +81,7 @@ function useTasksWebsocket(instanceId: string | undefined) {
 
     useEffect(() => {
         return () => {
-            unsubscribeWebsocket(instanceId ? `${instanceId}.#` : undefined);
+            legacyUnsubscribeWebsocket(instanceId ? `${instanceId}.#` : undefined);
         };
     }, [instanceId]);
 }
