@@ -13,7 +13,6 @@ import MyProjects from '@features/Projects/components/MyProjects';
 import PublicProjects from '@features/Projects/components/PublicProjects';
 import ProjectsPage from '@features/Projects/ProjectsPage';
 import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
-import AppRouteGuard from './AppRouteGuard';    
 import ProjectRouteGuard from './guards/ProjectRouteGuard';
 import AppsPage from './features/Apps/AppsPage';
 import BossDBPage from './features/BossDB/BossDBPage';
@@ -42,6 +41,7 @@ import Assistant from './features/Assistant/Assistant';
 import { AssistantProvider } from './features/Assistant/contexts/AssistantContext';
 
 function AppRoutes() {
+    const [searchParams] = useSearchParams();
     return (
         <Routes>
             <Route path="/" element={<Navigate replace to={`/dashboard?${searchParams.toString()}`} />} />
