@@ -10,10 +10,12 @@ export const isZarrDirectory = (fileName: string): boolean => {
 };
 
 export const isZarrSlice = (fileName: string, parentPath?: string): boolean => {
-    // Check if this is a slice folder inside a .zarr directory
+    // Check if this is a slice folder inside a .zarr directory (PS-OCT data uses Slice_N pattern)
     const isSlicePattern = /^Slice_\d+$/i.test(fileName);
+    // Check if this is a position folder for tract-tracing data inside a .zarr directory (uses PosN pattern, may have prefix)
+    const isPosPattern = /Pos\d+$/i.test(fileName);
     const isInZarrDir = parentPath ? parentPath.toLowerCase().includes('.zarr') : false;
-    return isSlicePattern && isInZarrDir;
+    return (isSlicePattern || isPosPattern) && isInZarrDir;
 };
 
 // Check if a file/folder should be treated as a neuroimaging item for visualization

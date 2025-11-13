@@ -6,6 +6,9 @@ export interface NeuroglancerPresets {
     t1: { range: [number, number]; window: [number, number] };
     t2: { range: [number, number]; window: [number, number] };
     dwi: { range: [number, number]; window: [number, number] };
+    // Zarr data presets
+    psoct: { range: [number, number]; window: [number, number] };
+    tractTracing: { range: [number, number]; window: [number, number] };
 }
 
 export const NEUROGLANCER_PRESETS: NeuroglancerPresets = {
@@ -13,6 +16,10 @@ export const NEUROGLANCER_PRESETS: NeuroglancerPresets = {
     t1: { range: [0, 1500], window: [0, 1500] },
     t2: { range: [0, 3000], window: [0, 3000] },
     dwi: { range: [0, 4000], window: [0, 4000] },
+    // PS-OCT data typically has lower intensity values
+    psoct: { range: [0, 255], window: [0, 255] },
+    // Tract-tracing data - actual measured range
+    tractTracing: { range: [111, 416], window: [111, 416] },
 };
 
 export type NeuroglancerPreset = keyof NeuroglancerPresets;
@@ -116,16 +123,90 @@ export function generateNiftiNeuroglancerUrl(src: string, options: NeuroglancerO
 }
 
 /**
- * Generate Neuroglancer URL for Zarr files
+ * Generate Neuroglancer URL for Zarr files with data-type specific configurations
  */
 export function generateZarrNeuroglancerUrl(src: string, options: NeuroglancerOptions = {}): string {
+    // Determine data type based on the source URL
+    const isSliceData = /Slice_\d+/i.test(src);
+    const isPosData = /Pos\d+/i.test(src);
+
+    // Set default configurations based on data type
+    let defaultConfig: Partial<NeuroglancerOptions>;
+    let dimensions: Record<string, [number, string]>;
+    let shaderControls:
+        | {
+              normalized: {
+                  range: [number, number];
+                  window: [number, number];
+              };
+          }
+        | undefined;
+
+    if (isPosData) {
+        // Tract-tracing data configuration
+        defaultConfig = {
+            layout: 'xz', // Use XZ cross-sectional view
+            position: [16885, -45040, -8497, 0], // Center position for tract-tracing data based on actual data coordinates
+            crossSectionScale: 4,
+            projectionScale: 4096,
+        };
+        // Try 3D dimensions for tract-tracing
+        dimensions = {
+            x: [1e-6, 'm'],
+            y: [1e-6, 'm'],
+            z: [1e-6, 'm'],
+        };
+        // Use actual measured intensity range for tract-tracing data
+        const tractPreset = NEUROGLANCER_PRESETS.tractTracing;
+        shaderControls = {
+            normalized: {
+                range: [tractPreset.range[0], tractPreset.range[1]],
+                window: [tractPreset.window[0], tractPreset.window[1]],
+            },
+        };
+    } else if (isSliceData) {
+        // PS-OCT data configuration
+        defaultConfig = {
+            layout: 'xy',
+            position: [2225, 2528], // Optimized for PS-OCT
+            crossSectionScale: 1,
+            projectionScale: 1024,
+        };
+        // 2D dimensions for PS-OCT
+        dimensions = { x: [1, ''], y: [1, ''] };
+        // Use PS-OCT intensity preset
+        const psoctPreset = NEUROGLANCER_PRESETS.psoct;
+        shaderControls = {
+            normalized: {
+                range: [psoctPreset.range[0], psoctPreset.range[1]],
+                window: [psoctPreset.window[0], psoctPreset.window[1]],
+            },
+        };
+    } else {
+        // Generic Zarr data configuration
+        defaultConfig = {
+            layout: 'xy',
+            position: [500, 500],
+            crossSectionScale: 1,
+            projectionScale: 1024,
+        };
+        dimensions = { x: [1, ''], y: [1, ''] };
+        // Use a moderate intensity range for unknown data
+        shaderControls = {
+            normalized: {
+                range: [0, 1000],
+                window: [0, 1000],
+            },
+        };
+    }
+
     const {
-        layout = 'xy',
+        layout,
         host = 'https://neuroglancer-demo.appspot.com',
-        position = [2225, 2528],
-        crossSectionScale = 1,
-        projectionScale = 1024,
-    } = options;
+        position,
+        crossSectionScale,
+        projectionScale,
+    } = { ...defaultConfig, ...options };
 
     const processedSrc = ensureZarrSuffix(src);
     const layerName =
@@ -133,7 +214,7 @@ export function generateZarrNeuroglancerUrl(src: string, options: NeuroglancerOp
 
     const state = {
         layout,
-        dimensions: { x: [1, ''], y: [1, ''] }, // 2D view
+        dimensions,
         position,
         crossSectionScale,
         projectionScale,
@@ -142,6 +223,8 @@ export function generateZarrNeuroglancerUrl(src: string, options: NeuroglancerOp
                 type: 'image',
                 source: processedSrc,
                 name: layerName,
+                tab: 'source',
+                ...(shaderControls && { shaderControls }),
             },
         ],
         selectedLayer: { visible: true, layer: layerName },
@@ -164,7 +247,12 @@ export function isNiftiFile(filename: string): boolean {
  */
 export function isZarrFile(filename: string): boolean {
     const lowercaseName = filename.toLowerCase();
-    return lowercaseName.endsWith('.zarr') || lowercaseName.includes('.zarr/') || /^Slice_\d+$/i.test(filename);
+    return (
+        lowercaseName.endsWith('.zarr') ||
+        lowercaseName.includes('.zarr/') ||
+        /^Slice_\d+$/i.test(filename) ||
+        /Pos\d+$/i.test(filename)
+    );
 }
 
 /**
@@ -200,6 +288,29 @@ export function extractZarrBasePath(path: string): string {
  * Example: "Slice_152" → 152
  */
 export function parseSliceNumber(sliceName: string): number | null {
-    const match = sliceName.match(/Slice_(\d+)/);
+    const match = sliceName.match(/Slice_(\d+)/i);
     return match ? parseInt(match[1], 10) : null;
+}
+
+/**
+ * Parse position number from Zarr position path (for tract-tracing data)
+ * Example: "Pos0" → 0, "Pos2" → 2
+ */
+export function parsePositionNumber(positionName: string): number | null {
+    const match = positionName.match(/Pos(\d+)/i);
+    return match ? parseInt(match[1], 10) : null;
+}
+
+/**
+ * Determine Zarr content type based on folder structure
+ * Returns 'slice' for PS-OCT data with Slice_ folders, 'position' for tract-tracing data with Pos folders
+ */
+export function getZarrContentType(folderName: string): 'slice' | 'position' | 'unknown' {
+    if (/^Slice_\d+$/i.test(folderName)) {
+        return 'slice';
+    }
+    if (/Pos\d+$/i.test(folderName)) {
+        return 'position';
+    }
+    return 'unknown';
 }

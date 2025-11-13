@@ -33,7 +33,7 @@ const ZarrThumbnail = memo(
                     throw new Error('Failed to generate Neuroglancer URL');
                 }
 
-                // Use Neuroglancer's screenshot API to generate thumbnail
+                // Use screenshot API to generate thumbnail
                 // This is a conceptual approach - we'd need to implement actual screenshot capture
                 generateZarrThumbnail(neuroglancerUrl, src)
                     .then((thumbnailUrl) => {
@@ -139,9 +139,9 @@ export default ZarrThumbnail;
  */
 async function generateZarrThumbnail(_neuroglancerUrl: string, zarrSrc: string): Promise<string> {
     // Option 1: Use a headless browser service to capture Neuroglancer screenshot
-    // This would require a backend service
+    // This would require a backend service (future feature/implementation)
 
-    // Option 2: Check if there's a preview image already stored in S3
+    // Option 2: Check if there's a preview image already stored in S3 (future feature? Perhaps a combo of Options 1 and 2)
     const previewImageUrl = zarrSrc.replace(/\/$/, '') + '/preview.png';
 
     try {
@@ -156,7 +156,7 @@ async function generateZarrThumbnail(_neuroglancerUrl: string, zarrSrc: string):
     // Option 3: Use Neuroglancer embed approach (if available)
     // This would require additional Neuroglancer integration
 
-    // Option 4: Generate a placeholder with slice information
+    // Option 4: Generate a placeholder with slice information (fallback)
     return generatePlaceholderThumbnail(zarrSrc);
 }
 
@@ -187,13 +187,21 @@ function generatePlaceholderThumbnail(zarrSrc: string): Promise<string> {
         ctx.fillStyle = '#ffffff';
         ctx.font = 'bold 12px Arial';
         ctx.textAlign = 'center';
-        ctx.fillText('ZARR', canvas.width / 2, 25);
 
-        // Extract slice number
-        const sliceMatch = zarrSrc.match(/Slice_(\d+)/);
+        // Extract slice number or position number to determine data type
+        const sliceMatch = zarrSrc.match(/Slice_(\d+)/i);
+        const posMatch = zarrSrc.match(/Pos(\d+)/i);
+
         if (sliceMatch) {
+            ctx.fillText('PS-OCT', canvas.width / 2, 20);
             ctx.font = '10px Arial';
-            ctx.fillText(`Slice ${sliceMatch[1]}`, canvas.width / 2, 45);
+            ctx.fillText(`Slice ${sliceMatch[1]}`, canvas.width / 2, 35);
+        } else if (posMatch) {
+            ctx.fillText('TRACT', canvas.width / 2, 20);
+            ctx.font = '10px Arial';
+            ctx.fillText(`Pos ${posMatch[1]}`, canvas.width / 2, 35);
+        } else {
+            ctx.fillText('ZARR', canvas.width / 2, 25);
         }
 
         resolve(canvas.toDataURL('image/png'));
