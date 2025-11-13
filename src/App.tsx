@@ -13,7 +13,7 @@ import LoadingSnackbar from './components/LoadingSnackbar.tsx';
 
 const queryClient = new QueryClient();
 
-export const SIDEBAR_WIDTH = 280;
+export const SIDEBAR_WIDTH = 250;
 export const SIDEBAR_WIDTH_SMALL = 60;
 
 function App() {

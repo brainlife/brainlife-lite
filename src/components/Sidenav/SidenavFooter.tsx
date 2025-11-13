@@ -1,15 +1,14 @@
-import { useAuth, redirectToBrainlifeLogin } from '@/contexts/AuthContext';
-import { AddIcon } from '@chakra-ui/icons';
-import { Avatar, Box, Divider, Skeleton, Typography } from '@mui/material';
-import { LogIn, LogOut, X } from 'lucide-react';
+import { SIDEBAR_WIDTH } from '@/App';
+import aws from '@/assets/aws.png';
+import logo from '@/assets/logo.svg';
+import { redirectToBrainlifeLogin, useAuth } from '@/contexts/AuthContext';
+import useGetUserById from '@/hooks/useGetUserById';
+import { Avatar, Box, Skeleton, Typography } from '@mui/material';
+import { LogIn, LogOut, Plus, X } from 'lucide-react';
+import { useState } from 'react';
+import NewProjectModal from '../NewProjectModal';
 import SidenavListButton from './SidenavListButton';
 import SidenavListItemPopupMenu from './SidenavListItemPopupMenu';
-import NewProjectModal from '../NewProjectModal';
-import { useState } from 'react';
-import useGetUserById from '@/hooks/useGetUserById';
-import logo from '@/assets/logo.svg';
-import aws from '@/assets/aws.png';
-import { SIDEBAR_WIDTH } from '@/App';
 
 function SidenavFooter({ expanded }: { expanded: boolean }) {
     const { auth } = useAuth();
@@ -17,7 +16,7 @@ function SidenavFooter({ expanded }: { expanded: boolean }) {
     const [isOpen, setIsOpen] = useState(false);
     const handleLogout = () => {
         localStorage.removeItem('jwt');
-        window.location.reload();
+        window.location.href = '/projects';
     };
 
     const handleLogin = () => {
@@ -50,15 +49,21 @@ function SidenavFooter({ expanded }: { expanded: boolean }) {
         <Box sx={{ color: 'grey.200' }} style={{ width: '100%' }}>
             <NewProjectModal isOpen={isOpen} onClose={() => setIsOpen(false)} />
             <SidenavListButton
+                sx={{ py: 1.5 }}
                 expanded={expanded}
                 name="New project"
-                icon={<AddIcon />}
+                icon={
+                    <Box sx={{ width: '25px', height: '25px' }}>
+                        <Plus size={28} />
+                    </Box>
+                }
                 onClick={() => {
                     setIsOpen(true);
                 }}
             />
             {auth.payload.sub ? (
                 <SidenavListItemPopupMenu
+                    buttonProps={{ sx: { py: 1.5 } }}
                     name={data?.fullname || ''}
                     expanded={expanded}
                     children={[
@@ -74,7 +79,7 @@ function SidenavFooter({ expanded }: { expanded: boolean }) {
                 <SidenavListButton expanded={expanded} name="Login" icon={<LogIn />} onClick={handleLogin} />
             )}
             {expanded && (
-                <Box p={2} sx={{ width: `${SIDEBAR_WIDTH}px` }}>
+                <Box px={2} py={1} sx={{ width: `${SIDEBAR_WIDTH}px` }}>
                     <Typography variant="body2" sx={{ fontSize: '12px' }} mb={1}>
                         Powered by
                     </Typography>

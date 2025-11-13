@@ -1,5 +1,5 @@
 import { ButtonOwnProps } from '@mui/material';
-import { BrainCog, Folder, LayoutGrid, Database, LayoutDashboard, Brain, Bot } from 'lucide-react';
+import { Bot, BrainCog, Database, Folder, LayoutDashboard, LayoutGrid } from 'lucide-react';
 
 export interface ISidenavItem {
     name: string;
@@ -33,7 +33,7 @@ export const SIDENAV_GENERAL_ITEMS: ISidenavItem[] = [
         path: '/projects',
         icon: <Folder />,
         description: 'view my projects',
-        matchPath: ['/projects/myprojects', '/projects/public', '/projects/:projectId/*'],
+        matchPath: ['/projects', '/projects/myprojects', '/projects/public', '/projects/:projectId/*'],
         allowedRoles: undefined,
     },
     {

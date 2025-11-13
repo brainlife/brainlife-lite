@@ -41,7 +41,7 @@ function AppRoutes() {
 
     return (
         <Routes>
-            <Route path="/" element={<Navigate replace to={`/projects?${searchParams.toString()}`} />} />
+            <Route path="/" element={<Navigate replace to={`/dashboard?${searchParams.toString()}`} />} />
             <Route path="/apps" element={<AppsPage />} />
             <Route
                 path="/dandi"

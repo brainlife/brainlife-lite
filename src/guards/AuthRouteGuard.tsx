@@ -6,9 +6,11 @@ function AuthRouteGuard({ children }: PropsWithChildren) {
     const { auth } = useAuth();
 
     if (!auth.jwt) {
-        <Typography color="warning.dark" sx={{ margin: '1rem' }}>
-            You are not logged in. Please login to continue.
-        </Typography>;
+        return (
+            <Typography color="warning.dark" p={4}>
+                You must be logged in to access this page. Please login to continue.
+            </Typography>
+        );
     }
 
     return <>{children}</>;

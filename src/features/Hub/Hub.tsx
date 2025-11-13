@@ -1,10 +1,12 @@
 import AppRoutesStyles from '@/AppRoutes.styles';
 import { Box, Button, Divider, Link, Typography } from '@mui/material';
+import { Link as RouterLink } from 'react-router-dom';
 import { Bot, ExternalLink } from 'lucide-react';
 import CardAutomations from './components/CardAutomations';
 import CardLatestUpdates from './components/CardLatestUpdates';
 import CardProjects from './components/CardProjects';
 import CardResources from './components/CardResources';
+import ButtonThatAcceptsReactRouterDomLink from '@/components/ButtonThatAcceptsReactRouterDomLink';
 
 function Hub() {
     return (
@@ -35,7 +37,9 @@ function Hub() {
                         <Typography variant="h5">Dashboard</Typography>
                         <Box sx={{ display: 'flex', gap: 2 }}>
                             <Divider orientation="vertical" flexItem />
-                            <Button
+                            <ButtonThatAcceptsReactRouterDomLink
+                                component={RouterLink}
+                                to="/assistant"
                                 variant="contained"
                                 color="inherit"
                                 sx={{ backgroundColor: 'white', width: '140px' }}
@@ -43,7 +47,7 @@ function Hub() {
                             >
                                 <Bot size={16} style={{ marginRight: '4px' }} />
                                 <Typography sx={{ color: 'black', textTransform: 'none' }}>Assistant</Typography>
-                            </Button>
+                            </ButtonThatAcceptsReactRouterDomLink>
                             <Button
                                 variant="contained"
                                 color="inherit"

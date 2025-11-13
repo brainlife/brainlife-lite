@@ -1,10 +1,9 @@
 import { SIDEBAR_WIDTH, SIDEBAR_WIDTH_SMALL } from '@/App';
-import { Avatar, Box, Divider, IconButton, Typography } from '@mui/material';
+import { Box, Divider, IconButton, Typography } from '@mui/material';
 import { MenuIcon } from 'lucide-react';
 import './Sidenav.styles.css';
-import SidenavFooter from './SidenavFooter';
 import SidenavGeneral from './SidenavGeneral';
-import logo from '@/assets/logo.svg';
+import SidenavFooter from './SidenavFooter';
 
 function Sidenav({ expanded, setExpanded }: { expanded: boolean; setExpanded: (expanded: boolean) => void }) {
     return (
