@@ -33,6 +33,8 @@ import ProjectProcessing from './features/ProjectProcessing/ProjectProcessing';
 import theme from './theme';
 import Hub from './features/Hub/Hub';
 import AuthRouteGuard from './guards/AuthRouteGuard';
+import Assistant from './features/Assistant/Assistant';
+import { AssistantProvider } from './features/Assistant/contexts/AssistantContext';
 
 function AppRoutes() {
     const [searchParams] = useSearchParams();
@@ -92,6 +94,16 @@ function AppRoutes() {
                 element={
                     <AuthRouteGuard>
                         <Hub />
+                    </AuthRouteGuard>
+                }
+            />
+            <Route
+                path="/assistant"
+                element={
+                    <AuthRouteGuard>
+                        <AssistantProvider>
+                            <Assistant />
+                        </AssistantProvider>
                     </AuthRouteGuard>
                 }
             />

@@ -2,7 +2,7 @@ import { ProcessesTableLocalStorage } from '@/features/ProjectProcesses/hooks/us
 import { getMuiPaletteColorForTaskStatus } from '@/hooks/useTaskStatusColor';
 import { ETaskStatus } from '@/models/Instance.model';
 import { Badge, Box, IconButton, Tooltip } from '@mui/material';
-import { CircleCheck } from 'lucide-react';
+import { CircleCheck, CirclePause, CircleSlash, CircleX, LoaderCircle, Send } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 function StatusButtons({
@@ -56,7 +56,19 @@ function StatusButtons({
                                     },
                                 }}
                             >
-                                <CircleCheck size={20} />
+                                {status === ETaskStatus.FINISHED ? (
+                                    <CircleCheck size={20} />
+                                ) : status === ETaskStatus.FAILED ? (
+                                    <CircleX size={20} />
+                                ) : status === ETaskStatus.STOPPED || status === ETaskStatus.STOP_REQUESTED ? (
+                                    <CirclePause size={20} />
+                                ) : status === ETaskStatus.REMOVE_REQUESTED || status === ETaskStatus.REMOVED ? (
+                                    <CircleSlash size={20} />
+                                ) : status === ETaskStatus.REQUESTED ? (
+                                    <Send size={20} />
+                                ) : status === ETaskStatus.RUNNING ? (
+                                    <LoaderCircle size={20} />
+                                ) : null}
                             </Badge>
                         </IconButton>
                     </Tooltip>

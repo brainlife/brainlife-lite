@@ -40,11 +40,7 @@ function Sidenav({ expanded, setExpanded }: { expanded: boolean; setExpanded: (e
                     style={{ fontWeight: 'bold', textWrap: 'nowrap' }}
                     sx={{ display: expanded ? 'flex' : 'none', flexDirection: 'column', alignItems: 'flex-end' }}
                 >
-                    APEX Platform
-                    <span style={{ fontSize: '10px', display: 'flex', alignItems: 'center' }}>
-                        Powered by Brainlife
-                        <Avatar src={logo} sx={{ width: '14px', height: '14px', marginLeft: '4px' }} />
-                    </span>
+                    BRAIN CONNECTS
                 </Typography>
                 <IconButton color="secondary" onClick={() => setExpanded(!expanded)}>
                     <MenuIcon size={24} color="white" />

@@ -165,7 +165,6 @@ function AddRuleModalConfigureInput({
                                     <ResolveAmbiguousCasesInputDatatypeTagFilter
                                         value={value}
                                         onChange={(newVal) => {
-                                            console.log({ newVal });
                                             if (!input.id) return;
                                             setFieldValue(
                                                 `ruleInputSettings.${index}.value.filterByExtraDatatypeTags`,
@@ -177,7 +176,6 @@ function AddRuleModalConfigureInput({
                                     <ResolveAmbiguousCasesInputAnnotationFilter
                                         value={value}
                                         onChange={(newVal) => {
-                                            console.log({ newVal });
                                             if (!input.id) return;
                                             setFieldValue(`ruleInputSettings.${index}.value.filterByTags`, [
                                                 ...newVal.filterByTags,
