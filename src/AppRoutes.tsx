@@ -13,12 +13,17 @@ import MyProjects from '@features/Projects/components/MyProjects';
 import PublicProjects from '@features/Projects/components/PublicProjects';
 import ProjectsPage from '@features/Projects/ProjectsPage';
 import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
+import AppRouteGuard from './AppRouteGuard';    
 import ProjectRouteGuard from './guards/ProjectRouteGuard';
 import AppsPage from './features/Apps/AppsPage';
 import BossDBPage from './features/BossDB/BossDBPage';
 import BossDBDetailPage from './features/BossDB/BossDBDetailPage';
+import BossDBS3Browser from './features/BossDB/BossDBS3Browser';
 import DANDIPage from './features/DANDI/DANDIPage';
 import DANDIDetailPage from './features/DANDI/DANDIDetailPage';
+import DandiS3Browser from './features/DANDI/DandiS3Browser';
+import EMBERPage from './features/EMBER/EMBERPage';
+import EMBERDetailPage from './features/EMBER/EMBERDetailPage';
 import CollectionPage from './features/Collection/CollectionPage';
 import CollectionPageData from './features/Collection/components/CollectionPageData';
 import CollectionPageInfo from './features/Collection/components/CollectionPageInfo';
@@ -37,8 +42,6 @@ import Assistant from './features/Assistant/Assistant';
 import { AssistantProvider } from './features/Assistant/contexts/AssistantContext';
 
 function AppRoutes() {
-    const [searchParams] = useSearchParams();
-
     return (
         <Routes>
             <Route path="/" element={<Navigate replace to={`/dashboard?${searchParams.toString()}`} />} />
@@ -60,6 +63,22 @@ function AppRoutes() {
                 }
             />
             <Route
+                path="/ember"
+                element={
+                    <ChakraProvider theme={theme}>
+                        <EMBERPage />
+                    </ChakraProvider>
+                }
+            />
+            <Route
+                path="/ember/:identifier"
+                element={
+                    <ChakraProvider theme={theme}>
+                        <EMBERDetailPage />
+                    </ChakraProvider>
+                }
+            />
+            <Route
                 path="/bossdb"
                 element={
                     <ChakraProvider theme={theme}>
@@ -67,11 +86,20 @@ function AppRoutes() {
                     </ChakraProvider>
                 }
             />
+            <Route path="/dandi-s3-browser" element={<DandiS3Browser />} />
             <Route
                 path="/bossdb/:id"
                 element={
                     <ChakraProvider theme={theme}>
                         <BossDBDetailPage />
+                    </ChakraProvider>
+                }
+            />
+            <Route
+                path="/bossdb-s3-browser"
+                element={
+                    <ChakraProvider theme={theme}>
+                        <BossDBS3Browser />
                     </ChakraProvider>
                 }
             />

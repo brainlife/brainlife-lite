@@ -1,17 +1,59 @@
 import { datasetQueries } from '@/hooks/datasetQueries';
+import { projectQueries } from '@/hooks/projectQueries';
 import { Box, Skeleton } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
+import { useMemo } from 'react';
 import InitialPrompt from './components/InitialPrompt';
 import DataTable from './components/DataTable';
+import ExternalDatasetS3Browser from './components/ExternalDatasetS3Browser';
+import { externalDatasetsManager } from '@/utils/externalDatasets';
 
 const noopSelectItems = () => {};
 
 function ProjectData() {
     const { projectId } = useParams<{ projectId: string }>();
     const { data, isLoading } = useQuery(datasetQueries.project.id(projectId, undefined));
+    const { data: project, isLoading: isProjectLoading } = useQuery(projectQueries.detail(projectId));
 
-    if (isLoading) {
+    // Check if this project has BossDB or DANDI datasets that should be displayed with S3 browser
+    const s3DatasetInfo = useMemo(() => {
+        if (!project) return null;
+
+        // Check for external datasets stored locally (since backend doesn't support them yet)
+        const storedDatasets = externalDatasetsManager.getProjectDatasets(project._id);
+
+        // Use stored datasets if available, otherwise fall back to project.datasets (future backend support)
+        const projectDatasets = storedDatasets || project.datasets;
+
+        if (projectDatasets && projectDatasets.length > 0) {
+            // Find the first BossDB or DANDI dataset
+            const bossdbDataset = projectDatasets.find((d) => d.type === 'bossdb');
+            const dandiDataset = projectDatasets.find((d) => d.type === 'dandi');
+
+            if (bossdbDataset) {
+                return {
+                    type: 'bossdb' as const,
+                    datasetId: bossdbDataset.id,
+                    datasetName: bossdbDataset.metadata.name || 'BossDB Dataset',
+                    rootPrefix: bossdbDataset.id, // Use the dataset ID as the root prefix (may be empty for bucket root)
+                };
+            }
+
+            if (dandiDataset) {
+                return {
+                    type: 'dandi' as const,
+                    datasetId: dandiDataset.id,
+                    datasetName: dandiDataset.metadata.name || 'DANDI Dataset',
+                    rootPrefix: dandiDataset.id, // Should be 'dandisets/' to browse from dandisets root
+                };
+            }
+        }
+
+        return null;
+    }, [project]);
+
+    if (isLoading || isProjectLoading) {
         return (
             <Skeleton
                 height="calc(100vh - 14rem)"
@@ -21,6 +63,18 @@ function ProjectData() {
         );
     }
 
+    // If project has S3 datasets (BossDB/DANDI), show the S3 browser instead of regular data table
+    if (s3DatasetInfo) {
+        return (
+            <ExternalDatasetS3Browser
+                rootPrefix={s3DatasetInfo.rootPrefix}
+                datasetType={s3DatasetInfo.type}
+                datasetName={s3DatasetInfo.datasetName}
+            />
+        );
+    }
+
+    // Regular brainlife datasets
     if (data?.datasets.length === 0) {
         return <InitialPrompt />;
     }

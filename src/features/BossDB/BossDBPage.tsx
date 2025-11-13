@@ -1,4 +1,3 @@
-import AppRoutesStyles from '@/AppRoutes.styles';
 import BreadcrumbsChakra from '@/components/BreadcrumbsChakra';
 import InputDebouncedChakra from '@/components/InputDebouncedChakra';
 import { bossDBQueries } from '@/hooks/BossDBQueries';

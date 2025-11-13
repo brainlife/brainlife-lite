@@ -13,10 +13,10 @@ export default defineConfig(({ mode }) => {
             host: true,
             strictPort: true,
             proxy: {
-                '/api/bossdb/mongo-data.json': {
-                    target: 'https://bossdb-metadata-snapshot.s3.amazonaws.com/mongo-data.json',
+                '/api/bossdb/metadata': {
+                    target: 'https://bossdb-metadata-snapshot.s3.amazonaws.com',
                     changeOrigin: true,
-                    rewrite: () => '',
+                    rewrite: () => '/mongo-data.json',
                 },
                 '/api/dandi': {
                     target: 'https://api.dandiarchive.org/api',
