@@ -9,14 +9,29 @@ export default defineConfig(({ mode }) => {
     return {
         plugins: [react()],
         server: {
-            port: env.VITE_PORT || 5173,
+            port: Number(env.VITE_PORT) || 5173,
             host: true,
             strictPort: true,
             proxy: {
                 '/api/bossdb/mongo-data.json': {
                     target: 'https://bossdb-metadata-snapshot.s3.amazonaws.com/mongo-data.json',
                     changeOrigin: true,
-                    rewrite: (path) => path.replace(/^\/api\/mongo-data.json/, ''),
+                    rewrite: () => '',
+                },
+                '/api/dandi': {
+                    target: 'https://api.dandiarchive.org/api',
+                    changeOrigin: true,
+                    rewrite: (path) => path.replace(/^\/api\/dandi/, ''),
+                },
+                '/api/warehouse': {
+                    target: env.VITE_WAREHOUSE_API_URL || 'https://warehouse.brainlife.io/api',
+                    changeOrigin: true,
+                    rewrite: (path) => path.replace(/^\/api\/warehouse/, ''),
+                },
+                '/api/auth': {
+                    target: env.VITE_AUTH_API_URL || 'https://auth.brainlife.io',
+                    changeOrigin: true,
+                    rewrite: (path) => path.replace(/^\/api\/auth/, ''),
                 },
             },
         },

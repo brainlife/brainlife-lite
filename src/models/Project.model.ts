@@ -100,6 +100,11 @@ export interface IProject {
     avatar?: string;
     type?: 'raw';
     storage?: 's3' | 's3fs';
+    storage_config?: {
+        prefix?: string;
+        bucket?: string;
+        [key: string]: any;
+    };
     stats: {
         instances?: IProjectInstance | null;
         datasets: {
