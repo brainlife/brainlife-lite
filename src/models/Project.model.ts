@@ -24,7 +24,7 @@ export interface IProjectInstance {
     stopped: number;
 }
 
-export interface IResource {
+export interface IProjectResource {
     resource_id?: string;
     name?: string;
     services?: string[];
@@ -135,7 +135,12 @@ export interface IProject {
     group_id: number;
     avatar?: string;
     type?: 'raw';
-    storage?: 's3';
+    storage?: 's3' | 's3fs';
+    storage_config?: {
+        prefix?: string;
+        bucket?: string;
+        [key: string]: any;
+    };
     stats: {
         instances?: IProjectInstance | null;
         datasets: {
@@ -145,7 +150,7 @@ export interface IProject {
             datatypes_detail?: IDatatypeDetail[];
             datatypes?: string[];
         };
-        resources?: IResource[];
+        resources?: IProjectResource[];
         apps: { count: number; app: IApp | string; task: ITask; _id?: string }[];
         rules?: {
             active?: number;

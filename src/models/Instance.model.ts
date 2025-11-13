@@ -53,18 +53,19 @@ export enum EBrainlifeServiceName {
 }
 
 export enum ETaskStatus {
-    OK = 'ok',
+    FAILED = 'failed',
     FINISHED = 'finished',
     REMOVED = 'removed',
-    STOPPED = 'stopped',
     REQUESTED = 'requested',
     RUNNING = 'running',
-    RUNNING_SYNC = 'running_sync',
-    FAILED = 'failed',
-    WAITING = 'waiting',
     STOP_REQUESTED = 'stop_requested',
-    EMPTY = 'empty',
     REMOVE_REQUESTED = 'remove_requested',
+    STOPPED = 'stopped',
+    // the statuses above are the important ones
+    OK = 'ok',
+    RUNNING_SYNC = 'running_sync',
+    WAITING = 'waiting',
+    EMPTY = 'empty',
     UNKNOWN = 'unknown', // created and only used in the client
     AMBIGUOUS = 'ambiguous', // created and only used in the client
 }
@@ -180,6 +181,7 @@ export interface IInstance {
     status?: 'running' | 'empty';
     create_date?: string;
     update_date?: string;
+    name?: string;
     desc?: string;
     config?: {
         rule_subject?: string;

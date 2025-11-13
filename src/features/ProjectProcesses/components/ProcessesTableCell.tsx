@@ -40,21 +40,49 @@ function ProcessesTableCell({ getValue, column, cell }: CellContext<ITask, unkno
         );
     }
 
-    if (column.id === 'Start Date' || column.id === 'Last Updated') {
+    if (column.id === 'Start Date') {
         if (isGrouped) {
             const foundInstance = pipelineInstanceTasks.find(
                 (instanceTasks) => instanceTasks.instance._id === cell.row.original.instance_id
             );
             if (!foundInstance) return null;
-            const foundInstanceDate =
-                column.id === 'Start Date' ? foundInstance.instance.create_date : foundInstance.instance.update_date;
+            const foundInstanceDate = new Date(foundInstance.instance.create_date as string).toLocaleString();
+            return <Box sx={{ whiteSpace: 'nowrap' }}>{foundInstanceDate}</Box>;
+        } else {
+            if (!cellValue) return null;
+            const formattedDate = new Date(cellValue as string).toLocaleString();
+            return <Box sx={{ whiteSpace: 'nowrap' }}>{formattedDate}</Box>;
+        }
+    }
+
+    if (column.id === 'Last Updated') {
+        if (isGrouped) {
+            const foundInstance = pipelineInstanceTasks.find(
+                (instanceTasks) => instanceTasks.instance._id === cell.row.original.instance_id
+            );
+            if (!foundInstance) return null;
+            const foundInstanceDate = foundInstance.instance.update_date;
 
             const formattedDate = new Date(foundInstanceDate as string).toLocaleString();
             return <Box sx={{ whiteSpace: 'nowrap' }}>{formattedDate}</Box>;
         } else {
-            if (!cellValue) return null;
+            // tasks do not have a last_updated date, so we need to derive it
+            let lastUpdatedDate;
+            if (cell.row.original.status === ETaskStatus.FINISHED) {
+                lastUpdatedDate = cell.row.original.finish_date;
+            } else if (cell.row.original.status === ETaskStatus.FAILED) {
+                lastUpdatedDate = cell.row.original.fail_date;
+            } else if (cell.row.original.status === ETaskStatus.REMOVED) {
+                lastUpdatedDate = cell.row.original.remove_date;
+            } else if (cell.row.original.status === ETaskStatus.REQUESTED) {
+                lastUpdatedDate = cell.row.original.request_date;
+            } else {
+                lastUpdatedDate = undefined;
+            }
 
-            const formattedDate = new Date(cellValue as string).toLocaleString();
+            if (!lastUpdatedDate) return null;
+
+            const formattedDate = new Date(lastUpdatedDate).toLocaleString();
             return <Box sx={{ whiteSpace: 'nowrap' }}>{formattedDate}</Box>;
         }
     }

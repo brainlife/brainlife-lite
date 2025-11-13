@@ -66,7 +66,7 @@ function ProjectAnalyses() {
         [instance?._id, queryClient]
     );
 
-    const handleClose = useCallback((e?: CloseEvent) => {
+    const handleClose = useCallback((e: CloseEvent | undefined) => {
         console.log('ONCLOSE', e);
     }, []);
 
@@ -78,7 +78,7 @@ function ProjectAnalyses() {
         console.log('ONOPEN', e);
     }, []);
 
-    useWebSocket({
+    useWebSocket<IWebSocketMessage>({
         bindEx: `wf.task`,
         bindKey: instance?._id ? `${instance?._id}.#` : undefined,
         onMessage: handleMessage,

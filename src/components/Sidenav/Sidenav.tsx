@@ -1,10 +1,9 @@
 import { SIDEBAR_WIDTH, SIDEBAR_WIDTH_SMALL } from '@/App';
-import { Avatar, Box, Divider, IconButton, Typography } from '@mui/material';
+import { Box, Divider, IconButton, Typography } from '@mui/material';
 import { MenuIcon } from 'lucide-react';
 import './Sidenav.styles.css';
-import SidenavFooter from './SidenavFooter';
 import SidenavGeneral from './SidenavGeneral';
-import logo from '@/assets/logo.svg';
+import SidenavFooter from './SidenavFooter';
 
 function Sidenav({ expanded, setExpanded }: { expanded: boolean; setExpanded: (expanded: boolean) => void }) {
     return (
@@ -40,11 +39,7 @@ function Sidenav({ expanded, setExpanded }: { expanded: boolean; setExpanded: (e
                     style={{ fontWeight: 'bold', textWrap: 'nowrap' }}
                     sx={{ display: expanded ? 'flex' : 'none', flexDirection: 'column', alignItems: 'flex-end' }}
                 >
-                    APEX Platform
-                    <span style={{ fontSize: '10px', display: 'flex', alignItems: 'center' }}>
-                        Powered by Brainlife
-                        <Avatar src={logo} sx={{ width: '14px', height: '14px', marginLeft: '4px' }} />
-                    </span>
+                    BRAIN CONNECTS
                 </Typography>
                 <IconButton color="secondary" onClick={() => setExpanded(!expanded)}>
                     <MenuIcon size={24} color="white" />

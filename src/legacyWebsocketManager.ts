@@ -1,6 +1,6 @@
 import { ITask } from '@/models/Instance.model';
 
-export interface IWebSocketMessage {
+export interface ILegacyWebSocketMessage {
     headers: unknown;
     dinfo: {
         contentType: string;
@@ -19,24 +19,23 @@ export interface IWebSocketMessage {
 
 const activeWebsockets: { [bindKey: string]: WebSocket } = {};
 
-const createNewWebsocket = (bindKey: string, jwt: string) => {
+const legacyCreateNewWebsocket = (bindKey: string, jwt: string) => {
     if (!jwt) throw new Error('no jwt');
     const protocol = import.meta.env.MODE === 'production' ? 'wss:' : 'ws:';
     const eventWebSocketURL = `${protocol}${import.meta.env.VITE_EVENT_WS_URL}subscribe?jwt=${jwt}`;
     const newWebSocket = new WebSocket(eventWebSocketURL);
     activeWebsockets[bindKey] = newWebSocket;
-    console.log({ activeWebsockets });
     return newWebSocket;
 };
 
-const registerFunctionsWithWebsocket = (
+const legacyRegisterFunctionsWithWebsocket = (
     websocket: WebSocket,
     bindEx: string,
     bindKey: string,
     onOpen: (e: Event) => void,
     onError: (e: Event) => void,
     onClose: (e: CloseEvent) => void,
-    onMessage: (message: IWebSocketMessage) => void
+    onMessage: (message: ILegacyWebSocketMessage) => void
 ) => {
     websocket.onopen = (e) => {
         websocket.send(
@@ -49,7 +48,7 @@ const registerFunctionsWithWebsocket = (
 
     websocket.onmessage = (message: MessageEvent<string>) => {
         try {
-            const parsedData: IWebSocketMessage = JSON.parse(message.data);
+            const parsedData: ILegacyWebSocketMessage = JSON.parse(message.data);
             onMessage && onMessage(parsedData);
         } catch (e) {
             throw new Error('could not parsed incoming message');
@@ -67,14 +66,14 @@ const registerFunctionsWithWebsocket = (
     };
 };
 
-const initWebsocket = (
+const legacyInitWebsocket = (
     bindEx: string,
     bindKey: string | undefined,
     jwt: string | undefined,
     onOpen: (e: Event) => void,
     onError: (e: Event) => void,
     onClose: (e: CloseEvent) => void,
-    onMessage: (message: IWebSocketMessage) => void
+    onMessage: (message: ILegacyWebSocketMessage) => void
 ) => {
     if (!jwt) throw new Error('no jwt');
     if (!bindKey) throw new Error('no bindKey');
@@ -83,12 +82,12 @@ const initWebsocket = (
     if (activeWebsockets[bindKey]) {
         websocket = activeWebsockets[bindKey];
     } else {
-        websocket = createNewWebsocket(bindKey, jwt);
+        websocket = legacyCreateNewWebsocket(bindKey, jwt);
     }
-    registerFunctionsWithWebsocket(websocket, bindEx, bindKey, onOpen, onError, onClose, onMessage);
+    legacyRegisterFunctionsWithWebsocket(websocket, bindEx, bindKey, onOpen, onError, onClose, onMessage);
 };
 
-const unsubscribeWebsocket = (bindKey: string | undefined) => {
+const legacyUnsubscribeWebsocket = (bindKey: string | undefined) => {
     if (!bindKey) return;
 
     const websocket = activeWebsockets[bindKey];
@@ -98,4 +97,4 @@ const unsubscribeWebsocket = (bindKey: string | undefined) => {
     delete activeWebsockets[bindKey];
 };
 
-export { initWebsocket, unsubscribeWebsocket };
+export { legacyInitWebsocket, legacyUnsubscribeWebsocket };

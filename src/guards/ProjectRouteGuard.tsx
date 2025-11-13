@@ -1,9 +1,9 @@
 import { CircularProgress, Typography } from '@mui/material';
 import { useParams } from 'react-router-dom';
-import useProjectPrivileges from './hooks/useProjectPrivileges';
+import useProjectPrivileges from '../hooks/useProjectPrivileges';
 import { PropsWithChildren } from 'react';
 
-function AppRouteGuard({ children, strict = false }: PropsWithChildren<{ strict?: boolean }>) {
+function ProjectRouteGuard({ children, strict = false }: PropsWithChildren<{ strict?: boolean }>) {
     const { projectId } = useParams<{ projectId: string }>();
     const { isAdmin, isMember, isGuest, projectIsPublic, isLoading } = useProjectPrivileges(projectId);
 
@@ -29,4 +29,4 @@ function AppRouteGuard({ children, strict = false }: PropsWithChildren<{ strict?
     return <>{children}</>;
 }
 
-export default AppRouteGuard;
+export default ProjectRouteGuard;

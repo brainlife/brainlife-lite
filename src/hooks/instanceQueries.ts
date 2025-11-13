@@ -6,7 +6,7 @@ import { IQueryFilters } from './taskQueries';
 export const instanceQueries = {
     all: () => ['instances'],
     filters: () => [...instanceQueries.all(), 'filters'],
-    filter: (filters: IQueryFilters) =>
+    filter: (filters: IQueryFilters, enabled?: boolean) =>
         queryOptions({
             queryKey: [...instanceQueries.filters(), filters],
             queryFn: async () => {
@@ -22,6 +22,7 @@ export const instanceQueries = {
                 );
                 return res.data.instances ?? [];
             },
+            enabled: enabled ?? true,
         }),
     details: () => [...instanceQueries.all(), 'details'],
     detail: (filters: IQueryFilters) =>

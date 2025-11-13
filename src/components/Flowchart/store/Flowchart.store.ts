@@ -264,6 +264,8 @@ export const useFlowchartStore = create<IFlowchartStore & IFlowchartStoreActions
                     edges = pipelineEdges;
                 }
 
+                // createGraphFromState is called repeatedly which can remove the visual selection state of the node.
+                // we therefore need to restore it by looking at the search params
                 const selectedNodeId = searchParams.get('nodeId');
 
                 const { layoutedNodes, layoutedEdges } = getLayoutedElements(dagreGraph, nodes, edges, 'LR');

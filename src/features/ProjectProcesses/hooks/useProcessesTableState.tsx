@@ -1,6 +1,7 @@
 import { getLogStatusGroupsForRuleLog } from '@/components/Flowchart/utils/utils';
+import { filterDateFunction } from '@/components/Table/table.utils';
 import { instanceTasksCompositeQueries } from '@/hooks/instanceTasksCompositeQueries';
-import useGetResourcesByIds from '@/hooks/useGetResourcesByIds';
+import { resourceQueries } from '@/hooks/resourceQueries';
 import { IApp } from '@/models/App.model';
 import { EBrainlifeServiceName, ETaskStatus, ITask } from '@/models/Instance.model';
 import { isPipeline } from '@/utils/instance.helpers';
@@ -26,7 +27,6 @@ import ProcessesTableHeader from '../components/ProcessesTableHeader';
 import { ProcessesTableSelectCell, ProcessesTableSelectHeader } from '../components/ProcessesTableSelect';
 import useGetRuleLogsForProject from './useGetRuleLogsForProject';
 import { ProcessesTableLocalStorage } from './useProcessesTableStateLocalStorage.utils';
-import { filterDateFunction } from '@/components/Table/table.utils';
 
 const columnHelper = createColumnHelper<ITask>();
 export const LOCAL_STORAGE_KEY_PREFIX_PROCESSES = 'project-processes-table-state-';
@@ -42,8 +42,10 @@ function useProcessesTableState(projectId: string | undefined, group_id: number 
     }, [instancesTasks]);
 
     const reducedTasks = pipelineInstanceTasks.reduce((acc, curr) => [...acc, ...curr.tasks], [] as ITask[]);
-    const { data: resources, isLoading: getResourcesIsLoading } = useGetResourcesByIds(
-        reducedTasks.map((task) => task.resource_id).filter((id) => id !== undefined && id !== null)
+    const { data: resources, isLoading: getResourcesIsLoading } = useQuery(
+        resourceQueries.resource.byIds(
+            reducedTasks.map((task) => task.resource_id).filter((id) => id !== undefined && id !== null)
+        )
     );
 
     const isLoading = getResourcesIsLoading || getAppTasksIsLoading || isLoadingRuleLogs;
