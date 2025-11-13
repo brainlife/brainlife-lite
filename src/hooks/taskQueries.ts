@@ -11,7 +11,7 @@ export interface IQueryFilters {
 export const taskQueries = {
     all: () => ['tasks'],
     filters: () => [...taskQueries.all(), 'filters'],
-    filter: (filters: IQueryFilters) => {
+    filter: (filters: IQueryFilters, enabled?: boolean) => {
         return queryOptions({
             // No matter the order of the properties in the filters object, the query key will be the same
             // as the query keys are hashed deterministically
@@ -30,6 +30,7 @@ export const taskQueries = {
                 );
                 return res?.data?.tasks ?? [];
             },
+            enabled: enabled ?? true,
         });
     },
     list: {

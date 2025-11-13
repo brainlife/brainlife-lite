@@ -20,6 +20,7 @@ function SidenavListItemPopupMenu({
     name,
     children = [],
     expanded,
+    buttonProps,
 }: {
     name: string;
     icon: JSX.Element;
@@ -45,7 +46,7 @@ function SidenavListItemPopupMenu({
 
     return (
         <Box>
-            <SidenavListButton expanded={expanded} name={name} icon={icon} onClick={handleClick} />
+            <SidenavListButton {...buttonProps} expanded={expanded} name={name} icon={icon} onClick={handleClick} />
             <Menu
                 anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
                 slotProps={{

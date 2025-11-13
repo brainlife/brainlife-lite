@@ -4,7 +4,6 @@ import { Box, Card, CardBody, Heading, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
 import ProjectOverviewAccordionItemResourceUsageChart from '../ProjectOverview/components/ProjectOverviewAccordionItemResourceUsageChart';
-import ProjectOverviewAccordionItemResourcesAvailable from './components/ProjectOverviewAccordionItemResourcesAvailable';
 import ProjectWorkflowOverviewJobSummary from './components/ProjectWorkflowOverviewJobSummary';
 import ResourceStatusSummary from './components/ResourceStatusSummary';
 import SummaryDatasets from './components/SummaryDatasets';
@@ -123,9 +122,6 @@ function ProjectWorkflow() {
                                             project. // TO DO: add a feature here that lists all resources based on app,
                                             and checks if they are up or down
                                         </Text>
-                                        <ProjectOverviewAccordionItemResourcesAvailable
-                                            projectGroupId={data?.group_id?.toString()}
-                                        />
                                     </Box>
                                 </Box>
                                 <Box>

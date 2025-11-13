@@ -5,7 +5,7 @@ import { projectQueries } from '@/hooks/projectQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';
 import useGetParticipantsByProjectId from '@/hooks/useGetParticipantsByProjectId';
 import useProjectPrivileges from '@/hooks/useProjectPrivileges';
-import { isLeanProject } from '@/utils/Project.helpers';
+import { usesS3Storage } from '@/utils/Project.helpers';
 import { Box, Skeleton, Tab, Tabs, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Bot, Cog, Shapes } from 'lucide-react';
@@ -40,6 +40,8 @@ function ProjectPage() {
         if (matchPath('/projects/:projectId/publications', pathname)) return 4;
         return 0;
     }, [pathname]);
+
+    const isLeanProject = usesS3Storage(data) && data?.type === 'raw';
 
     const breadcrumbs = useMemo(() => {
         let path = '';
@@ -80,7 +82,7 @@ function ProjectPage() {
                 navigate('overview');
                 return;
             case 1:
-                navigate(isLeanProject(data) ? 'data-s3' : 'data');
+                navigate(isLeanProject ? 'data-s3' : 'data');
                 return;
             case 2:
                 navigate('processing');
@@ -148,7 +150,7 @@ function ProjectPage() {
         );
     }
 
-    if (isLeanProject(data)) {
+    if (isLeanProject) {
         return (
             <Box style={{ paddingTop: '0.5rem' }} margin={AppRoutesStyles.margin}>
                 <Box>

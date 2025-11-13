@@ -17,19 +17,13 @@ function MyProjects() {
     const { data, isLoading, isError } = useQuery(projectQueries.list.userProjects(auth.payload.sub?.toString()));
 
     const ownedProjects = useMemo(() => {
-        return [...(data?.owns || [])].sort(
-            (a, b) => new Date(b.update_date || '').valueOf() - new Date(a.update_date || '').valueOf()
-        );
+        return [...(data?.owns || [])];
     }, [data]);
     const memberOfProjects = useMemo(() => {
-        return [...(data?.memberOf || [])].sort(
-            (a, b) => new Date(b.update_date || '').valueOf() - new Date(a.update_date || '').valueOf()
-        );
+        return [...(data?.memberOf || [])];
     }, [data]);
     const guestOfProjects = useMemo(() => {
-        return [...(data?.guestOf || [])].sort(
-            (a, b) => new Date(b.update_date || '').valueOf() - new Date(a.update_date || '').valueOf()
-        );
+        return [...(data?.guestOf || [])];
     }, [data]);
 
     const [searchTerm, setSearchTerm] = useState('');

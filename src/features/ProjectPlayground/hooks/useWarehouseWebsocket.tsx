@@ -9,8 +9,7 @@ function useWarehouseWebsocket() {
         console.log('ONOPEN', e);
     }, []);
 
-    const handleOnMessage = useCallback((e: IWebSocketMessage) => {
-        console.log({ e });
+    const handleOnMessage = useCallback(() => {
         // if (!instanceTasksObj?.tasks) return;
         // if (e.dinfo.exchange === 'warehouse') {
         //     console.log({ warehouseMsg: e });
@@ -25,7 +24,7 @@ function useWarehouseWebsocket() {
         console.log('ONERROR', e);
     }, []);
 
-    useWebSocket({
+    useWebSocket<IWebSocketMessage>({
         bindEx: `wf.task`,
         bindKey: `dataset.*.*.${projectId}.#`,
         onMessage: handleOnMessage,
