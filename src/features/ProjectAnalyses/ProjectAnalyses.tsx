@@ -66,7 +66,7 @@ function ProjectAnalyses() {
         [instance?._id, queryClient]
     );
 
-    const handleClose = useCallback((e?: CloseEvent) => {
+    const handleClose = useCallback((e: CloseEvent | undefined) => {
         console.log('ONCLOSE', e);
     }, []);
 

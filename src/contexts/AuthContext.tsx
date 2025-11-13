@@ -7,6 +7,7 @@ export interface IAuth {
         exp: number | undefined;
         gids: number[] | undefined;
         iat: number | undefined;
+        id: string | undefined;
         iss: string | undefined;
         profile:
             | {
@@ -18,7 +19,10 @@ export interface IAuth {
             | undefined;
         scopes:
             | {
-                  brainlife: string[];
+                  brainlife?: string[];
+                  amaretti?: string[];
+                  auth?: string[];
+                  warehouse?: string[];
               }
             | undefined;
         sub: number | undefined;
@@ -39,6 +43,7 @@ const initialAuth: IAuth = {
         gids: undefined,
         iat: undefined,
         iss: undefined,
+        id: undefined,
         profile: undefined,
         scopes: undefined,
         sub: undefined,

@@ -51,7 +51,6 @@ export const ruleQueries = {
                         `${import.meta.env.VITE_WAREHOUSE_API_URL}rule`,
                         { params: params }
                     );
-                    console.log({ res });
                     return res?.data?.rules ?? [];
                 },
                 enabled: projectIds.length > 0,

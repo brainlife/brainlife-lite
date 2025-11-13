@@ -31,7 +31,6 @@ function useTasksWebsocket(instanceId: string | undefined) {
 
     const handleOnMessage = useCallback(
         (e: IWebSocketMessage) => {
-            console.log({ e });
             if (e.dinfo.exchange !== 'wf.task') return;
             const websocketTask = e.msg;
             if (!websocketTask.instance_id) return;

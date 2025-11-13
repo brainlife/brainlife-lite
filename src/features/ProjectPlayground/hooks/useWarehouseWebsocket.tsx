@@ -10,7 +10,6 @@ function useWarehouseWebsocket() {
     }, []);
 
     const handleOnMessage = useCallback((e: IWebSocketMessage) => {
-        console.log({ e });
         // if (!instanceTasksObj?.tasks) return;
         // if (e.dinfo.exchange === 'warehouse') {
         //     console.log({ warehouseMsg: e });

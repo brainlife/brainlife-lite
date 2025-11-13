@@ -1,6 +1,6 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { ITask } from '@/models/Instance.model';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 export interface IWebSocketMessage {
     headers: unknown;
@@ -19,6 +19,11 @@ export interface IWebSocketMessage {
     msg: ITask;
 }
 
+export interface IWebSocketController {
+    sendMessage: (message: string | object) => boolean;
+    isConnected: boolean;
+}
+
 function useWebSocket<T>({
     url,
     bindEx,
@@ -33,10 +38,10 @@ function useWebSocket<T>({
     bindEx?: string;
     bindKey?: string;
     enabled?: boolean;
-    onMessage?: (message: T) => void;
-    onOpen?: (e: Event) => void;
-    onClose?: (e?: CloseEvent) => void;
-    onError?: (e: Event) => void;
+    onMessage?: (message: T, controller: IWebSocketController) => void;
+    onOpen?: (e: Event, controller: IWebSocketController) => void;
+    onClose?: (e: CloseEvent | undefined, controller: IWebSocketController) => void;
+    onError?: (e: Event, controller: IWebSocketController) => void;
 }) {
     const { auth } = useAuth();
     const [isConnected, setIsConnected] = useState(false);
@@ -48,7 +53,7 @@ function useWebSocket<T>({
     const onCloseRef = useRef(onClose);
     const onErrorRef = useRef(onError);
 
-    const sendMessage = (message: string | object) => {
+    const sendMessage = useCallback((message: string | object) => {
         const refState = webSocketRef.current;
         if (!refState.ws || refState.ws.readyState !== WebSocket.OPEN) {
             console.warn('WebSocket is not connected. Cannot send message.');
@@ -63,7 +68,17 @@ function useWebSocket<T>({
             console.error('Failed to send WebSocket message:', err);
             return false;
         }
-    };
+    }, []);
+
+    // Create controller object that will be passed to callbacks
+    const controllerRef = useRef<IWebSocketController>({
+        sendMessage,
+        isConnected: false,
+    });
+
+    // Update controller with latest values
+    controllerRef.current.sendMessage = sendMessage;
+    controllerRef.current.isConnected = isConnected;
 
     useEffect(() => {
         onMessageRef.current = onMessage;
@@ -83,6 +98,7 @@ function useWebSocket<T>({
     useEffect(() => {
         if (!enabled || !auth.jwt) return;
         const refState = webSocketRef.current;
+        const controller = controllerRef.current;
 
         // Close existing connection if deps changed
         if (refState.ws && refState.ws.readyState !== WebSocket.CLOSED) {
@@ -101,6 +117,7 @@ function useWebSocket<T>({
             if (!refState.ws) return;
 
             setIsConnected(true);
+            controller.isConnected = true;
 
             // Send bind message only if bindEx and bindKey are provided
             if (bindEx && bindKey) {
@@ -111,31 +128,33 @@ function useWebSocket<T>({
                 );
             }
 
-            onOpenRef.current?.(e);
+            onOpenRef.current?.(e, controller);
 
             refState.ws.onmessage = (message: MessageEvent<string>) => {
                 try {
                     const parsedData: T = JSON.parse(message.data);
-                    onMessageRef.current?.(parsedData);
+                    onMessageRef.current?.(parsedData, controller);
                 } catch (err) {
                     console.error('WebSocket message parse error:', err);
-                    onErrorRef.current?.(new Event('websocket-message-parse-error'));
+                    onErrorRef.current?.(new Event('websocket-message-parse-error'), controller);
                 }
             };
         };
 
         refState.ws.onclose = (e) => {
             setIsConnected(false);
-            onCloseRef.current?.(e);
+            controller.isConnected = false;
+            onCloseRef.current?.(e, controller);
             refState.ws = undefined;
         };
 
         refState.ws.onerror = (e) => {
             if (!refState.ws) return;
             setIsConnected(false);
+            controller.isConnected = false;
             refState.ws.close();
             refState.ws = undefined;
-            onErrorRef.current?.(e);
+            onErrorRef.current?.(e, controller);
         };
 
         return () => {
@@ -143,8 +162,9 @@ function useWebSocket<T>({
                 refState.ws.close();
             }
             setIsConnected(false);
+            controller.isConnected = false;
             refState.ws = undefined;
-            onCloseRef.current?.();
+            onCloseRef.current?.(undefined, controller);
         };
     }, [enabled, url, bindEx, bindKey, auth.jwt]);
 

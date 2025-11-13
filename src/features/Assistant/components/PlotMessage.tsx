@@ -4,7 +4,6 @@ import { ReactNode } from 'react';
 import { IMessage, TPlotMessageContent } from '../contexts/AssistantContext.types';
 
 function PlotMessage({ message }: { message: IMessage }) {
-    console.log(message.content);
     const xAxis = (message.content as TPlotMessageContent).data.map((item) => item.x);
     const yAxis = (message.content as TPlotMessageContent).data.map((item) => item.y);
     let PlotElement: ReactNode;

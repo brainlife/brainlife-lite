@@ -1,12 +1,15 @@
 import { useAuth, redirectToBrainlifeLogin } from '@/contexts/AuthContext';
 import { AddIcon } from '@chakra-ui/icons';
-import { Avatar, Box, Skeleton } from '@mui/material';
+import { Avatar, Box, Divider, Skeleton, Typography } from '@mui/material';
 import { LogIn, LogOut, X } from 'lucide-react';
 import SidenavListButton from './SidenavListButton';
 import SidenavListItemPopupMenu from './SidenavListItemPopupMenu';
 import NewProjectModal from '../NewProjectModal';
 import { useState } from 'react';
 import useGetUserById from '@/hooks/useGetUserById';
+import logo from '@/assets/logo.svg';
+import aws from '@/assets/aws.png';
+import { SIDEBAR_WIDTH } from '@/App';
 
 function SidenavFooter({ expanded }: { expanded: boolean }) {
     const { auth } = useAuth();
@@ -69,6 +72,21 @@ function SidenavFooter({ expanded }: { expanded: boolean }) {
                 />
             ) : (
                 <SidenavListButton expanded={expanded} name="Login" icon={<LogIn />} onClick={handleLogin} />
+            )}
+            {expanded && (
+                <Box p={2} sx={{ width: `${SIDEBAR_WIDTH}px` }}>
+                    <Typography variant="body2" sx={{ fontSize: '12px' }} mb={1}>
+                        Powered by
+                    </Typography>
+                    <Box sx={{ display: 'flex', gap: 1 }}>
+                        <Box sx={{ backgroundColor: 'white', borderRadius: '50%' }} p={0.3}>
+                            <Avatar src={logo} sx={{ width: '20px', height: '20px' }} />
+                        </Box>
+                        <Box sx={{ backgroundColor: 'white', borderRadius: '50%' }} p={0.3}>
+                            <Avatar src={aws} sx={{ width: '20px', height: '20px' }} />
+                        </Box>
+                    </Box>
+                </Box>
             )}
         </Box>
     );

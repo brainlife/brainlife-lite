@@ -6,10 +6,10 @@ import { IProjectPipelineGroup } from '@/models/Pipeline.model';
 import { IProject } from '@/models/Project.model';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import { getThirtyDaysAgoISOString } from './useRecentTaskUpdates';
 
 export interface IAutomationRuleStatus {
     ruleId?: string;
+    id: string; // unique identifier for the group (could be ruleId or groupId)
     name?: string;
     projectName?: string;
     projectId?: string;
@@ -47,13 +47,13 @@ function useAutomationStatus() {
     } = useQuery(projectQueries.list.userProjects(userSub));
 
     // Step 2: Extract the projectIds and just the ruleGroups. Ignore extracting the rules for now
-    const { projectIdMap, groupStatusMap, ruleGroupMap } = useMemo(() => {
+    const { projectIdMap, groupMap, ruleGroupMap } = useMemo(() => {
         const projectIdMap = new Map<string, IProject>();
-        const groupStatusMap = new Map<string, IAutomationRuleStatus>();
+        const groupMap = new Map<string, IProjectPipelineGroup>();
         const ruleGroupMap = new Map<string, string>();
 
         if (!projects?.owns && !projects?.memberOf) {
-            return { projectIds: [], groupStatusMap, ruleGroupMap };
+            return { projectIds: [], groupMap: groupMap, ruleGroupMap };
         }
 
         const userProjects = [...(projects?.owns ?? []), ...(projects?.memberOf ?? [])];
@@ -70,13 +70,7 @@ function useAutomationStatus() {
                 const group = item as IProjectPipelineGroup;
                 const groupId = group.id;
                 if (!groupId) return;
-                groupStatusMap.set(groupId, {
-                    name: group.name,
-                    projectName: project.name,
-                    projectId: project._id,
-                    counts: {},
-                    children: [],
-                });
+                groupMap.set(groupId, { ...group });
 
                 group.items?.forEach((ruleItem) => {
                     if (ruleItem.type !== 'rule' || !ruleItem.ruleId) return;
@@ -87,7 +81,7 @@ function useAutomationStatus() {
 
         return {
             projectIdMap,
-            groupStatusMap,
+            groupMap: groupMap,
             ruleGroupMap,
         };
     }, [projects]);
@@ -105,47 +99,70 @@ function useAutomationStatus() {
 
     // Step 4: Process and structure the data
     const processedData = useMemo<IAutomationRuleStatus[]>(() => {
-        if (!projectIdMap || !rules || !groupStatusMap || !ruleGroupMap) return [];
+        const groupStatusMap = new Map<string, IAutomationRuleStatus>();
+        if (!projectIdMap || !rules || !groupMap || !ruleGroupMap) return [];
 
         rules.forEach((rule) => {
             if (!rule._id || !rule.project) return;
-
             const ruleProject = projectIdMap.get(rule.project);
             if (!ruleProject) return;
 
-            if (ruleGroupMap.has(rule._id)) {
-                // rule is a child of a group
-                const groupId = ruleGroupMap.get(rule._id);
-                if (!groupId) return;
-
-                const group = groupStatusMap.get(groupId);
-                if (!group) return;
-
-                if (
-                    !group.lastUpdated ||
-                    (rule.update_date && new Date(rule.update_date).getTime() > new Date(group.lastUpdated).getTime())
-                ) {
-                    group.lastUpdated = rule.update_date;
-                }
-
-                group.children?.push({
-                    ruleId: rule._id,
-                    name: (rule.app as IApp)?.name,
-                    projectName: ruleProject.name,
-                    projectId: ruleProject._id,
-                    counts: rule.stats?.tasks ?? {},
-                });
-            } else {
-                // rule is a standalone rule
+            // rule is a standalone rule
+            if (!ruleGroupMap.has(rule._id)) {
                 groupStatusMap.set(rule._id, {
                     ruleId: rule._id,
+                    id: rule._id,
                     projectName: ruleProject.name,
                     projectId: ruleProject._id,
                     name: (rule.app as IApp)?.name,
                     counts: rule.stats?.tasks ?? {},
                     lastUpdated: rule.update_date,
                 });
+                return;
             }
+
+            // rule is a child of a group
+            const groupId = ruleGroupMap.get(rule._id);
+            if (!groupId) return;
+            const group = groupMap.get(groupId);
+            if (!group) return;
+
+            // group already exists in the map, add to group children
+            if (groupStatusMap.has(groupId)) {
+                const groupStatus = groupStatusMap.get(groupId);
+                if (!groupStatus) return;
+
+                if (
+                    !groupStatus.lastUpdated ||
+                    (rule.update_date &&
+                        new Date(rule.update_date).getTime() > new Date(groupStatus.lastUpdated).getTime())
+                ) {
+                    groupStatus.lastUpdated = rule.update_date;
+                }
+
+                groupStatus.children?.push({
+                    ruleId: rule._id,
+                    id: rule._id,
+                    name: (rule.app as IApp)?.name,
+                    projectName: ruleProject.name,
+                    projectId: ruleProject._id,
+                    counts: rule.stats?.tasks ?? {},
+                    lastUpdated: rule.update_date,
+                });
+
+                return;
+            }
+
+            // group does not exist in the map, create a new group status object
+            groupStatusMap.set(groupId, {
+                ruleId: rule._id,
+                id: groupId,
+                name: group.name,
+                projectName: ruleProject.name,
+                projectId: ruleProject._id,
+                children: [],
+                counts: {},
+            });
         });
 
         const statuses = Array.from(groupStatusMap.values());
@@ -155,7 +172,7 @@ function useAutomationStatus() {
             if (!b.lastUpdated) return -1;
             return new Date(b.lastUpdated).getTime() - new Date(a.lastUpdated).getTime();
         });
-    }, [projectIdMap, rules, groupStatusMap, ruleGroupMap]);
+    }, [projectIdMap, rules, groupMap, ruleGroupMap]);
 
     return {
         data: processedData,

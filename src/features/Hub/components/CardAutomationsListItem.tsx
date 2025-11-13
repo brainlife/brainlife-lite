@@ -125,7 +125,7 @@ function CardAutomationsListItem({ status }: { status: IAutomationRuleStatus }) 
                                 gap: 2,
                             }}
                         >
-                            {status.children?.map((rule) => (
+                            {status.children.map((rule) => (
                                 <Box key={rule.ruleId} mb={2} px={1} sx={{ display: 'flex', alignItems: 'center' }}>
                                     <Box sx={{ mr: 2 }}>
                                         <RulePieChart status={rule} />

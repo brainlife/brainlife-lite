@@ -12,9 +12,9 @@ axiosInstance.interceptors.response.use(
     (err) => {
         if (err.response && err.response.status === 401) {
             console.log('nope not allowed');
-            return;
+            return Promise.reject(err);
         }
-        return err;
+        return Promise.reject(err);
     }
 );
 

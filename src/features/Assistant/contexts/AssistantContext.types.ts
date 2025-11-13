@@ -10,7 +10,7 @@ export enum EMessageType {
 export interface IMessage {
     id: string;
     type: EMessageType;
-    author: string;
+    author: string | 'AGENT';
     content: any;
     sentAt: Date;
 }

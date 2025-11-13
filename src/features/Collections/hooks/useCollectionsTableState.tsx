@@ -119,8 +119,6 @@ function useCollectionsTableState() {
         return [...uniqueifiedCollections];
     }, [uniqueifiedCollections]);
 
-    console.log({ data });
-
     const table = useReactTable({
         data: data,
         columns: columns,

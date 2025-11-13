@@ -32,7 +32,7 @@ function CardAutomations() {
                 {!isLoading && !isError && data && (
                     <>
                         {data.map((status) => (
-                            <CardAutomationsListItem key={status.ruleId} status={status} />
+                            <CardAutomationsListItem key={status.id} status={status} />
                         ))}
                         {data.length === 0 && (
                             <Box sx={{ textAlign: 'center', py: 4 }}>

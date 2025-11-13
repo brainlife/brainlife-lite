@@ -25,7 +25,6 @@ const legacyCreateNewWebsocket = (bindKey: string, jwt: string) => {
     const eventWebSocketURL = `${protocol}${import.meta.env.VITE_EVENT_WS_URL}subscribe?jwt=${jwt}`;
     const newWebSocket = new WebSocket(eventWebSocketURL);
     activeWebsockets[bindKey] = newWebSocket;
-    console.log({ activeWebsockets });
     return newWebSocket;
 };
 
