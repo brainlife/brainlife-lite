@@ -13,6 +13,7 @@ function ProjectRouteGuard({ children, strict = false }: PropsWithChildren<{ str
 
     let isOk = false;
     if (projectIsPublic && !strict) {
+        // if strict, check if admin/member/guest even if public
         isOk = true;
     } else if (isAdmin || isMember || isGuest) {
         isOk = true;

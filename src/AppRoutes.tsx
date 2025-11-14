@@ -153,7 +153,7 @@ function AppRoutes() {
                         key="data"
                         path="data"
                         element={
-                            <ProjectRouteGuard>
+                            <ProjectRouteGuard strict>
                                 <ProjectData />
                             </ProjectRouteGuard>
                         }
