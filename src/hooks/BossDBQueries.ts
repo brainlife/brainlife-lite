@@ -8,12 +8,8 @@ export const bossDBQueries = {
         queryOptions({
             queryKey: [...bossDBQueries.collections(), 'list', params],
             queryFn: async (): Promise<IBossDBCollection[]> => {
-                // Use proxy in development, direct URL in production
-                const url = import.meta.env.DEV
-                    ? '/api/bossdb/metadata'
-                    : 'https://bossdb-metadata-snapshot.s3.amazonaws.com/mongo-data.json';
-
-                const response = await fetch(url);
+                // Always use proxy since Vite server runs in production
+                const response = await fetch('/api/bossdb/metadata');
 
                 if (!response.ok) {
                     throw new Error(`HTTP error! status: ${response.status}`);
@@ -33,10 +29,7 @@ export const bossDBQueries = {
             queryFn: async (): Promise<IBossDBCollection | IBossDBCollection[]> => {
                 if (!collectionId) {
                     // If no collection ID provided, return all collections
-                    const url = import.meta.env.DEV
-                        ? '/api/bossdb/metadata'
-                        : 'https://bossdb-metadata-snapshot.s3.amazonaws.com/mongo-data.json';
-                    const response = await fetch(url);
+                    const response = await fetch('/api/bossdb/metadata');
 
                     if (!response.ok) {
                         throw new Error(`HTTP error! status: ${response.status}`);
@@ -47,10 +40,7 @@ export const bossDBQueries = {
                 }
 
                 // Get specific collection
-                const url = import.meta.env.DEV
-                    ? '/api/bossdb/metadata'
-                    : 'https://bossdb-metadata-snapshot.s3.amazonaws.com/mongo-data.json';
-                const response = await fetch(url);
+                const response = await fetch('/api/bossdb/metadata');
 
                 if (!response.ok) {
                     throw new Error(`HTTP error! status: ${response.status}`);

@@ -17,6 +17,11 @@ export default defineConfig(({ mode }) => {
                     target: 'https://bossdb-metadata-snapshot.s3.amazonaws.com',
                     changeOrigin: true,
                     rewrite: () => '/mongo-data.json',
+                    headers: {
+                        'Access-Control-Allow-Origin': '*',
+                        'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+                        'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+                    },
                 },
                 '/api/dandi': {
                     target: 'https://api.dandiarchive.org/api',
@@ -24,12 +29,12 @@ export default defineConfig(({ mode }) => {
                     rewrite: (path) => path.replace(/^\/api\/dandi/, ''),
                 },
                 '/api/warehouse': {
-                    target: env.VITE_WAREHOUSE_API_URL || 'https://warehouse.brainlife.io/api',
+                    target: env.VITE_WAREHOUSE_API_URL || 'https://brainlife.io/api/warehouse',
                     changeOrigin: true,
                     rewrite: (path) => path.replace(/^\/api\/warehouse/, ''),
                 },
                 '/api/auth': {
-                    target: env.VITE_AUTH_API_URL || 'https://auth.brainlife.io',
+                    target: env.VITE_AUTH_API_URL || 'https://brainlife.io/api/auth',
                     changeOrigin: true,
                     rewrite: (path) => path.replace(/^\/api\/auth/, ''),
                 },

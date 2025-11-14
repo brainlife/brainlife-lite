@@ -1,8 +1,8 @@
 import { IGroup, ICreateGroupRequest, IProject, ICreateProjectRequest } from '@/models/Project.model';
 
-const API_BASE = '/api/warehouse';
 // Use environment variable in production, proxy in development
 // Remove trailing slash to prevent double slashes in URLs
+const API_BASE = (import.meta.env.VITE_WAREHOUSE_API_URL || '/api/warehouse').replace(/\/$/, '');
 const AUTH_API_BASE = (import.meta.env.VITE_AUTH_API_URL || '/api/auth').replace(/\/$/, '');
 
 export interface ApiResponse<T> {
