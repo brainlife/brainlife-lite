@@ -16,11 +16,14 @@ export default defineConfig(({ mode }) => {
                 '/api/bossdb/metadata': {
                     target: 'https://bossdb-metadata-snapshot.s3.amazonaws.com',
                     changeOrigin: true,
+                    secure: true,
                     rewrite: () => '/mongo-data.json',
-                    headers: {
-                        'Access-Control-Allow-Origin': '*',
-                        'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-                        'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+                    configure: (proxy) => {
+                        proxy.on('proxyRes', (proxyRes) => {
+                            proxyRes.headers['access-control-allow-origin'] = '*';
+                            proxyRes.headers['access-control-allow-methods'] = 'GET,HEAD,PUT,PATCH,POST,DELETE';
+                            proxyRes.headers['access-control-allow-headers'] = 'Content-Type, Authorization';
+                        });
                     },
                 },
                 '/api/dandi': {
