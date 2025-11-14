@@ -7,7 +7,7 @@ function AuthRouteGuard({ children }: PropsWithChildren) {
 
     if (!auth.jwt) {
         return (
-            <Typography color="warning.dark" p={4}>
+            <Typography color="warning.dark" p={2}>
                 You must be logged in to access this page. Please login to continue.
             </Typography>
         );

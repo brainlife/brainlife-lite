@@ -153,9 +153,9 @@ function AppRoutes() {
                         key="data"
                         path="data"
                         element={
-                            <ProjectRouteGuard strict>
+                            <AuthRouteGuard>
                                 <ProjectData />
-                            </ProjectRouteGuard>
+                            </AuthRouteGuard>
                         }
                     />,
                     <Route key="data-s3" path="data-s3" element={<ProjectDataS3 />} />,
