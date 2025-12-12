@@ -37,6 +37,7 @@ export const projectQueries = {
                                     guests: { $nin: [sub] },
                                     user_id: { $ne: sub },
                                     removed: false,
+                                    access: 'public',
                                 }),
                                 limit: 0,
                             },
