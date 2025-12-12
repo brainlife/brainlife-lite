@@ -89,7 +89,7 @@ function ProjectProcessingPipeline() {
 
     return (
         <Box sx={{ width: '100%' }}>
-            <Box sx={{ padding: '0.75rem', display: 'flex', justifyContent: 'flex-end' }}>
+            <Box sx={{ padding: '0.75rem 0', display: 'flex', justifyContent: 'flex-end' }}>
                 <AddRuleModal isOpen={addRuleModalIsOpen} onClose={() => setAddRuleModalIsOpen(false)} />
                 <Button size="small" variant="contained" onClick={() => setAddRuleModalIsOpen(true)} disableElevation>
                     <Plus style={{ marginRight: '4px' }} />
@@ -105,7 +105,7 @@ function ProjectProcessingPipeline() {
             >
                 <CardContent>
                     <ReactFlowProvider>
-                        <Box sx={{ height: 'calc(100vh - 220px)', width: '100%' }}>
+                        <Box sx={{ height: 'calc(100vh - 240px)', width: '100%' }}>
                             <Flowchart>
                                 <Box
                                     sx={{

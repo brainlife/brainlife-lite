@@ -2,7 +2,7 @@ import { Box, Heading, useToast, Text } from '@chakra-ui/react';
 import { MultiValue } from 'chakra-react-select';
 import { useParams } from 'react-router-dom';
 import useGetPublicationById from '@hooks/useGetPublicationById';
-import { IBrainlifeLiteProfile } from '@hooks/useGetUserById';
+import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
 import useUpdatePublicationById from '@hooks/useUpdatePublicationById';
 import { IAutocompleteBaseOption } from '@components/Autocomplete/Autocomplete';
 import AutocompleteSelectUsers from '@/components/AutocompleteChakra/AutocompleteSelectUsersChakra';

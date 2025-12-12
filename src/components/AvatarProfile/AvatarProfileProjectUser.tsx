@@ -1,9 +1,10 @@
-import useGetUserById from '@/hooks/useGetUserById';
+import { userQueries } from '@/hooks/userQueries';
 import { Avatar, Box, IconButton, Skeleton, Tooltip, Typography } from '@mui/material';
 import { LucideAlertCircle } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import styles from './AvatarProfile.module.css';
 import UserProfile from './UserProfile';
+import { useQuery } from '@tanstack/react-query';
 
 function AvatarProfileProjectUser({
     showUsername,
@@ -13,7 +14,7 @@ function AvatarProfileProjectUser({
     containerRef?: React.RefObject<HTMLElement>;
     userId: string;
 }) {
-    const { data, isLoading, isError } = useGetUserById(userId);
+    const { data, isLoading, isError } = useQuery(userQueries.detail(userId));
     const { enqueueSnackbar } = useSnackbar();
 
     const handleClick = () => {

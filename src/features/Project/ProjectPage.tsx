@@ -158,6 +158,15 @@ function ProjectPage() {
                     <Typography color="primary.main" variant="h6" className="line-clamp-1" fontWeight="bold">
                         {data?.name}
                     </Typography>
+                    <Typography
+                        color="text.secondary"
+                        variant="body2"
+                        className="line-clamp-1"
+                        fontWeight="bold"
+                        gutterBottom
+                    >
+                        {data?.desc}
+                    </Typography>
                 </Box>
                 <Box sx={{ borderBottom: '1px solid #ccc', display: 'flex' }}>
                     <Tabs value={selectedTab} sx={{ minHeight: '20px' }} onChange={handleSelectTab}>
@@ -191,6 +200,15 @@ function ProjectPage() {
                 <Breadcrumbs breadcrumbs={breadcrumbs} />
                 <Typography color="primary.main" variant="h6" className="line-clamp-1" fontWeight="bold">
                     {data?.name}
+                </Typography>
+                <Typography
+                    color="text.secondary"
+                    variant="body2"
+                    className="line-clamp-1"
+                    fontWeight="bold"
+                    gutterBottom
+                >
+                    {data?.desc}
                 </Typography>
                 <Box sx={{ borderBottom: '1px solid #ccc', display: 'flex' }}>
                     <Tabs value={selectedTab} sx={{ minHeight: '20px' }} onChange={handleSelectTab}>

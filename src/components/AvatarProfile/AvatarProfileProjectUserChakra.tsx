@@ -1,8 +1,9 @@
 import { Box, Skeleton, SkeletonCircle, Text } from '@chakra-ui/react';
 import { LucideAlertCircle } from 'lucide-react';
-import useGetUserById from '@/hooks/useGetUserById';
+import { userQueries } from '@/hooks/userQueries';
 import AvatarProfileChakra from './AvatarProfileChakra';
 import styles from '@components/AvatarProfile/AvatarProfile.module.css';
+import { useQuery } from '@tanstack/react-query';
 
 function AvatarProfileProjectUserChakra({
     userId,
@@ -13,7 +14,7 @@ function AvatarProfileProjectUserChakra({
     showUsername?: boolean;
     containerRef?: React.RefObject<HTMLElement>;
 }) {
-    const { data, isLoading, isError } = useGetUserById(userId);
+    const { data, isLoading, isError } = useQuery(userQueries.detail(userId));
     if (isLoading) {
         return (
             <Box className={styles['profile-container']}>

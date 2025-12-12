@@ -29,15 +29,15 @@ export const SIDENAV_GENERAL_ITEMS: ISidenavItem[] = [
         allowedRoles: undefined,
     },
     {
-        name: 'Public Projects',
+        name: 'Projects',
         path: '/projects',
         icon: <Folder />,
-        description: 'view my projects',
+        description: 'view projects',
         matchPath: ['/projects', '/projects/myprojects', '/projects/public', '/projects/:projectId/*'],
         allowedRoles: undefined,
     },
     {
-        name: 'Public Apps',
+        name: 'Apps',
         path: '/apps',
         icon: <LayoutGrid />,
         description: 'explore available apps',

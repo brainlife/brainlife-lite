@@ -19,6 +19,13 @@ function Markdown({ markdown = '' }: { markdown: string | undefined }) {
                         </blockquote>
                     );
                 },
+                code: (props) => {
+                    return (
+                        <code {...props} className={styles.code}>
+                            {props.children}
+                        </code>
+                    );
+                },
             }}
         />
     );

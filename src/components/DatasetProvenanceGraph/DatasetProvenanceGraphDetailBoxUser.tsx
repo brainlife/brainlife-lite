@@ -1,11 +1,12 @@
 import { IProvTaskNode } from '@/hooks/useGetDatasetProvenance';
-import useGetUserById from '@/hooks/useGetUserById';
+import { userQueries } from '@/hooks/userQueries';
 import { Box, Skeleton, Typography } from '@mui/material';
 import { UserX } from 'lucide-react';
 import UserProfile from '../AvatarProfile/UserProfile';
+import { useQuery } from '@tanstack/react-query';
 
 function DatasetProvenanceGraphDetailBoxUser({ node }: { node: IProvTaskNode }) {
-    const { data: user, isLoading } = useGetUserById(node.userId);
+    const { data: user, isLoading } = useQuery(userQueries.detail(node.userId));
 
     if (isLoading) {
         return (

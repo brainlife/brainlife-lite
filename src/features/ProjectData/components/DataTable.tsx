@@ -91,7 +91,7 @@ function DataTable({
     const isShowingDisabledRows = isSelectable && table?.getColumn('select')?.getIsFiltered();
 
     if (isLoading) {
-        return <Skeleton sx={{ transform: 'none', transformOrigin: '0 0', height: '76vh', marginTop: '4rem' }} />;
+        return <Skeleton sx={{ transform: 'none', transformOrigin: '0 0', height: '66vh', marginTop: '4rem' }} />;
     }
 
     return (
