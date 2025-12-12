@@ -1,5 +1,5 @@
 import { projectQueries } from '@/hooks/projectQueries';
-import { IBrainlifeLiteProfile } from '@/hooks/useGetUserById';
+import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
 import useUpdateProjectById from '@/hooks/useUpdateProjectById';
 import { IProject } from '@/models/Project.model';
 import { Box, CircularProgress, IconButton, TableCell, TableRow, Typography } from '@mui/material';

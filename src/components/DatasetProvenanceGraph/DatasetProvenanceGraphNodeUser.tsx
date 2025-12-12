@@ -1,16 +1,17 @@
 import { IProvTaskNode } from '@/hooks/useGetDatasetProvenance';
-import useGetUserById from '@/hooks/useGetUserById';
+import { userQueries } from '@/hooks/userQueries';
 import { Box } from '@chakra-ui/react';
 import { Skeleton, Typography } from '@mui/material';
 import { Handle, NodeProps, Position } from 'reactflow';
 import { IProvenanceFlowchartNodeData } from './DatasetProvenanceGraph.types';
 import { NODE_SIZE } from './DatasetProvenanceGraph.utils';
+import { useQuery } from '@tanstack/react-query';
 
 function DatasetProvenanceGraphNodeUser({ data, id }: NodeProps<IProvenanceFlowchartNodeData>) {
     const nodeData = data.node as IProvTaskNode;
     const user = nodeData?.user; // this should exist as
 
-    const { data: userData, isLoading } = useGetUserById(user?.sub?.toString() || '');
+    const { data: userData, isLoading } = useQuery(userQueries.detail(user?.sub?.toString() || ''));
 
     if (isLoading) {
         return (

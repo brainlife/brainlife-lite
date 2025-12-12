@@ -1,6 +1,6 @@
 import { resourceQueries } from '@/hooks/resourceQueries';
 import { taskQueries } from '@/hooks/taskQueries';
-import useGetUserById from '@/hooks/useGetUserById';
+import { userQueries } from '@/hooks/userQueries';
 import useProjectPrivileges from '@/hooks/useProjectPrivileges';
 import { EDatasetStatus, IDataset } from '@/models/Dataset.model';
 import { getDatasetAppTaskId } from '@/utils/Dataset.helpers';
@@ -59,7 +59,7 @@ function DatasetModalDetails({
     }, [dataset]);
 
     const { projectId } = useParams<{ projectId: string }>();
-    const { data: user, isLoading: getUserIsLoading } = useGetUserById(dataset?.user_id);
+    const { data: user, isLoading: getUserIsLoading } = useQuery(userQueries.detail(dataset?.user_id));
     const { data: task, isLoading: getTaskIsLoading } = useQuery(taskQueries.detail(producedByTaskId));
     const { data: resource, isLoading: getResourceIsLoading } = useQuery(
         resourceQueries.resource.byId(dataset?.prov?.task?.resource_id)

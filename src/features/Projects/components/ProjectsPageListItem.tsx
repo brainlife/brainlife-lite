@@ -8,11 +8,7 @@ import { Link } from 'react-router-dom';
 import { usesS3Storage } from '@/utils/Project.helpers';
 
 function ProjectsPageListItem(project: IProject) {
-    const { name, desc, avatar, stats, access, _id } = project;
-
-    const isPrivate = useMemo(() => {
-        return access === 'private';
-    }, [access]);
+    const { name, desc, avatar, stats, access, listed, _id } = project;
 
     const prettyFileSize = useMemo(() => {
         const prettyByteResult = prettyBytes(stats?.datasets?.size || 0);
@@ -60,6 +56,8 @@ function ProjectsPageListItem(project: IProject) {
         }
         return statsAsList;
     }, [stats]);
+
+    const isPrivate = access === 'private';
 
     return (
         <Card sx={{ borderRadius: 0, my: 1 }}>
@@ -139,7 +137,12 @@ function ProjectsPageListItem(project: IProject) {
                         </Typography>
                         <Box>
                             {isPrivate ? (
-                                <Chip icon={<LockIcon size={16} />} label="Private" color="secondary" size="small" />
+                                <Chip
+                                    icon={<LockIcon size={16} />}
+                                    label={listed ? 'Listed' : 'Private'}
+                                    color="secondary"
+                                    size="small"
+                                />
                             ) : (
                                 <Chip icon={<Globe size={16} />} label="Public" color="primary" size="small" />
                             )}

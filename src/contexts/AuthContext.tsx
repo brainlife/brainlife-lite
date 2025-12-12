@@ -1,3 +1,4 @@
+import { IProfile } from '@/hooks/userQueries';
 import { jwtDecode } from 'jwt-decode';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react';
 
@@ -9,14 +10,7 @@ export interface IAuth {
         iat: number | undefined;
         id: string | undefined;
         iss: string | undefined;
-        profile:
-            | {
-                  username: string;
-                  email: string;
-                  fullname: string;
-                  aup: string; // date time string
-              }
-            | undefined;
+        profile: IProfile['profile'] | undefined;
         scopes:
             | {
                   brainlife?: string[];

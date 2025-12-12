@@ -1,7 +1,7 @@
-import { IBrainlifeLiteProfile } from '@/hooks/useGetUserById';
-import useGetUsersById, { queryUsers } from '@/hooks/useGetUsersById';
+import { IBrainlifeLiteProfile, userQueries } from '@/hooks/userQueries';
 import { Autocomplete, CircularProgress, TextField } from '@mui/material';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 
 function AutocompleteSelectUsersFromServer({
     onSelectUser,
@@ -13,7 +13,7 @@ function AutocompleteSelectUsersFromServer({
     onSelectUser: (user: IBrainlifeLiteProfile) => void;
 }) {
     const [value, setValue] = useState<string | null>(null);
-    const { data: allUsers, isLoading: getUsersIsLoading } = useGetUsersById([], true);
+    const { data: allUsers, isLoading: getUsersIsLoading } = useQuery(userQueries.byIds.ids([], true));
 
     return (
         <Autocomplete

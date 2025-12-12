@@ -2,17 +2,18 @@ import { SIDEBAR_WIDTH } from '@/App';
 import aws from '@/assets/aws.png';
 import logo from '@/assets/logo.svg';
 import { redirectToBrainlifeLogin, useAuth } from '@/contexts/AuthContext';
-import useGetUserById from '@/hooks/useGetUserById';
+import { userQueries } from '@/hooks/userQueries';
 import { Avatar, Box, Skeleton, Typography } from '@mui/material';
 import { LogIn, LogOut, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import NewProjectModal from '../NewProjectModal';
 import SidenavListButton from './SidenavListButton';
 import SidenavListItemPopupMenu from './SidenavListItemPopupMenu';
+import { useQuery } from '@tanstack/react-query';
 
 function SidenavFooter({ expanded }: { expanded: boolean }) {
     const { auth } = useAuth();
-    const { data, isLoading, isError } = useGetUserById(auth.payload?.sub?.toString());
+    const { data, isLoading, isError } = useQuery(userQueries.detail(auth.payload?.sub?.toString()));
     const [isOpen, setIsOpen] = useState(false);
     const handleLogout = () => {
         localStorage.removeItem('jwt');

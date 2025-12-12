@@ -14,7 +14,7 @@ import {
     useToast,
 } from '@chakra-ui/react';
 import { School } from 'lucide-react';
-import { IBrainlifeLiteProfile } from '@/hooks/useGetUserById';
+import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
 import styles from './AvatarProfile.module.css';
 import CopyButton from '@components/CopyButton/CopyButton';
 

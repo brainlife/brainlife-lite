@@ -1,8 +1,7 @@
 import AutocompleteSelectUsersFromServer from '@/components/AutocompleteSelectUsersFromServer';
 import { projectQueries } from '@/hooks/projectQueries';
-import useGetUsersById from '@/hooks/useGetUsersById';
 import { IProject } from '@/models/Project.model';
-import { IBrainlifeLiteProfile } from '@hooks/useGetUserById';
+import { IBrainlifeLiteProfile, userQueries } from '@/hooks/userQueries';
 import useUpdateProjectById from '@hooks/useUpdateProjectById';
 import { Box, CircularProgress, TableCell, TableRow, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
@@ -17,7 +16,11 @@ function EditProjectPermissionsUsersTableRole({
 }: {
     role: keyof Pick<IProject, 'members' | 'admins' | 'guests'>;
 }) {
-    const { data: allUsers, isLoading: getAllUsersIsLoading, isError: getAllUsersIsError } = useGetUsersById([], true);
+    const {
+        data: allUsers,
+        isLoading: getAllUsersIsLoading,
+        isError: getAllUsersIsError,
+    } = useQuery(userQueries.byIds.ids([], true));
     const { enqueueSnackbar } = useSnackbar();
     const { projectId } = useParams<{ projectId: string }>();
     const { data } = useQuery(projectQueries.detail(projectId));

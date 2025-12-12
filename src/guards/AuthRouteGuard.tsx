@@ -1,5 +1,5 @@
 import { useAuth } from '@/contexts/AuthContext';
-import { Typography } from '@mui/material';
+import { Alert, AlertTitle } from '@mui/material';
 import { PropsWithChildren } from 'react';
 
 function AuthRouteGuard({ children }: PropsWithChildren) {
@@ -7,9 +7,9 @@ function AuthRouteGuard({ children }: PropsWithChildren) {
 
     if (!auth.jwt) {
         return (
-            <Typography color="warning.dark" p={2}>
-                You must be logged in to access this page. Please login to continue.
-            </Typography>
+            <Alert severity="warning">
+                <AlertTitle>You must be logged in to access this page. Please login to continue.</AlertTitle>
+            </Alert>
         );
     }
 

@@ -6,7 +6,7 @@ import ProjectOverviewSideContent, {
 import useProjectPrivileges from '@hooks/useProjectPrivileges';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Chip, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronDown, Pen } from 'lucide-react';
+import { ChevronDown, FileIcon, Handshake, Pen } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import EditProjectDetailsAvatar from '../ProjectOverviewEdit/components/EditProjectDetailsAvatar';
@@ -19,6 +19,7 @@ import EditProjectPermissionsParticipantsInfo from '../ProjectOverviewEdit/compo
 import EditProjectPermissionsUsersTable from '../ProjectOverviewEdit/components/EditProjectPermissionsUsersTable';
 import ProjectOverviewAccordionItemResourceUsage from './components/ProjectOverviewAccordionItemCitations';
 import ProjectOverviewAccordionItemRelatedArticles from './components/ProjectOverviewAccordionItemRelatedArticles';
+import ProjectAgreementsDialog from './components/ProjectAgreementsDialog';
 
 let debounce: NodeJS.Timeout;
 
@@ -27,6 +28,7 @@ function ProjectOverview() {
     const { data: projectData } = useQuery(projectQueries.detail(projectId));
     const { isAdmin } = useProjectPrivileges(projectId);
     const [currTabIndex, setCurrTabIndex] = useState(isAdmin ? 0 : 2);
+    const [agreementsDialogIsOpen, setAgreementsDialogIsOpen] = useState(false);
 
     const citationsAccordionRef = useRef<HTMLDivElement>(null);
     const readMeAccordionRef = useRef<HTMLDivElement>(null);
@@ -121,6 +123,8 @@ function ProjectOverview() {
         }
     };
 
+    const agreements = projectData?.agreements || [];
+
     return (
         <Box mb={4}>
             <Box display="flex" my={2}>
@@ -139,6 +143,27 @@ function ProjectOverview() {
                         label={`Group ID: ${projectData?.group_id}`}
                     />
                 )}
+                <ProjectAgreementsDialog
+                    isOpen={agreementsDialogIsOpen}
+                    onClose={() => setAgreementsDialogIsOpen(false)}
+                    agreements={agreements}
+                />
+                <Chip
+                    icon={<Handshake size={14} />}
+                    color="primary"
+                    sx={{
+                        marginLeft: '4px',
+                        ':hover': { backgroundColor: 'primary.light' },
+                    }}
+                    size="small"
+                    variant="filled"
+                    onClick={() => {
+                        if (agreements.length > 0) {
+                            setAgreementsDialogIsOpen(true);
+                        }
+                    }}
+                    label={` ${agreements.length} data agreements`}
+                />
                 <Chip
                     style={{ marginLeft: '4px' }}
                     size="small"
@@ -148,8 +173,8 @@ function ProjectOverview() {
                 />
             </Box>
 
-            <Box display="flex" width="100%">
-                <Box mr={4} flexGrow={1}>
+            <Box display="grid" gridTemplateColumns="repeat(12, 1fr)" width="100%">
+                <Box gridArea="1 / 1 / 2 / 11">
                     {isAdmin && (
                         <Accordion
                             ref={editProjectDetailsAccordionRef}
@@ -302,7 +327,9 @@ function ProjectOverview() {
                         </AccordionDetails>
                     </Accordion>
                 </Box>
-                <ProjectOverviewSideContent currTabIndex={currTabIndex} onScrollTo={handleScrollTo} />
+                <Box gridArea="1 / 11 / 2 / 13">
+                    <ProjectOverviewSideContent currTabIndex={currTabIndex} onScrollTo={handleScrollTo} />
+                </Box>
             </Box>
         </Box>
     );

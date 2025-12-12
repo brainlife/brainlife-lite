@@ -87,7 +87,7 @@ function ProjectProcessingPlayground() {
     }
 
     if (getProjectIsLoading || isLoading || getDatasetsIsLoading || getAllDatatypesIsLoading) {
-        return <Skeleton sx={{ transform: 'none', transformOrigin: '0 0' }} height="calc(100vh - 178px)" />;
+        return <Skeleton sx={{ transform: 'none', transformOrigin: '0 0' }} height="calc(100vh - 200px)" />;
     }
 
     if (!playground || isError || getDatasetsIsError) {
@@ -102,7 +102,7 @@ function ProjectProcessingPlayground() {
         <Card sx={{ borderTop: '4px solid', borderColor: 'primary.light' }}>
             <CardContent>
                 <ReactFlowProvider>
-                    <Box height="calc(100vh - 220px)">
+                    <Box height="calc(100vh - 240px)">
                         <Flowchart>
                             <Box
                                 sx={{

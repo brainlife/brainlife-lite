@@ -39,6 +39,7 @@ import Hub from './features/Hub/Hub';
 import AuthRouteGuard from './guards/AuthRouteGuard';
 import Assistant from './features/Assistant/Assistant';
 import { AssistantProvider } from './features/Assistant/contexts/AssistantContext';
+import ProjectAgreementsGuard from './guards/ProjectAgreementsGuard';
 
 function AppRoutes() {
     const [searchParams] = useSearchParams();
@@ -146,35 +147,90 @@ function AppRoutes() {
             />
             <Route
                 path="/projects/:projectId"
-                element={<ProjectPage />}
+                element={
+                    <ProjectRouteGuard
+                        publicProjectAccess="all"
+                        listedProjectAccess="all"
+                        privateProjectAccess={['admin', 'member', 'guest']}
+                    >
+                        <ProjectPage />
+                    </ProjectRouteGuard>
+                }
                 children={[
-                    <Route key="overview" index path="overview" element={<ProjectOverview />} />,
+                    <Route
+                        key="overview"
+                        index
+                        path="overview"
+                        element={
+                            <ProjectRouteGuard
+                                publicProjectAccess="all"
+                                listedProjectAccess="all"
+                                privateProjectAccess={['admin', 'member', 'guest']}
+                            >
+                                <ProjectOverview />
+                            </ProjectRouteGuard>
+                        }
+                    />,
                     <Route
                         key="data"
                         path="data"
                         element={
                             <AuthRouteGuard>
-                                <ProjectData />
+                                <ProjectRouteGuard
+                                    publicProjectAccess="all"
+                                    listedProjectAccess={['admin', 'member', 'guest']}
+                                    privateProjectAccess={['admin', 'member', 'guest']}
+                                >
+                                    <ProjectAgreementsGuard>
+                                        <ProjectData />
+                                    </ProjectAgreementsGuard>
+                                </ProjectRouteGuard>
                             </AuthRouteGuard>
                         }
                     />,
-                    <Route key="data-s3" path="data-s3" element={<ProjectDataS3 />} />,
+                    <Route
+                        key="data-s3"
+                        path="data-s3"
+                        element={
+                            <AuthRouteGuard>
+                                <ProjectRouteGuard
+                                    publicProjectAccess="all"
+                                    listedProjectAccess={['admin', 'member', 'guest']}
+                                    privateProjectAccess={['admin', 'member', 'guest']}
+                                >
+                                    <ProjectDataS3 />
+                                </ProjectRouteGuard>
+                            </AuthRouteGuard>
+                        }
+                    />,
                     <Route
                         key="playground"
                         path="processing/playgrounds/:playgroundId"
                         element={
-                            <ProjectRouteGuard strict>
-                                <ProjectPlayground />
-                            </ProjectRouteGuard>
+                            <AuthRouteGuard>
+                                <ProjectRouteGuard
+                                    publicProjectAccess={['admin', 'member']}
+                                    listedProjectAccess={['admin', 'member']}
+                                    privateProjectAccess={['admin', 'member']}
+                                >
+                                    <ProjectPlayground />
+                                </ProjectRouteGuard>
+                            </AuthRouteGuard>
                         }
                     />,
                     <Route
                         key="processing"
                         path="processing"
                         element={
-                            <ProjectRouteGuard strict>
-                                <ProjectProcessing />
-                            </ProjectRouteGuard>
+                            <AuthRouteGuard>
+                                <ProjectRouteGuard
+                                    publicProjectAccess={['admin', 'member']}
+                                    listedProjectAccess={['admin', 'member']}
+                                    privateProjectAccess={['admin', 'member']}
+                                >
+                                    <ProjectProcessing />
+                                </ProjectRouteGuard>
+                            </AuthRouteGuard>
                         }
                         children={[
                             <Route key="base" path="" element={<InitialPrompt />} />,
@@ -188,42 +244,68 @@ function AppRoutes() {
                         key="analysis"
                         path="analysis"
                         element={
-                            <ProjectRouteGuard strict>
-                                <ChakraProvider theme={theme}>
-                                    <ProjectAnalyses />
-                                </ChakraProvider>
-                            </ProjectRouteGuard>
+                            <AuthRouteGuard>
+                                <ProjectRouteGuard
+                                    publicProjectAccess={['admin', 'member']}
+                                    listedProjectAccess={['admin', 'member']}
+                                    privateProjectAccess={['admin', 'member']}
+                                >
+                                    <ChakraProvider theme={theme}>
+                                        <ProjectAnalyses />
+                                    </ChakraProvider>
+                                </ProjectRouteGuard>
+                            </AuthRouteGuard>
                         }
                     />,
                     <Route
                         key="publications"
                         path="publications"
                         element={
-                            <ProjectRouteGuard strict>
-                                <ChakraProvider theme={theme}>
-                                    <ProjectPublications />
-                                </ChakraProvider>
-                            </ProjectRouteGuard>
+                            <AuthRouteGuard>
+                                <ProjectRouteGuard
+                                    publicProjectAccess={['admin', 'member']}
+                                    listedProjectAccess={['admin', 'member']}
+                                    privateProjectAccess={['admin', 'member']}
+                                >
+                                    <ChakraProvider theme={theme}>
+                                        <ProjectPublications />
+                                    </ChakraProvider>
+                                </ProjectRouteGuard>
+                            </AuthRouteGuard>
                         }
                     />,
                     <Route
                         key="publication-edit"
                         path="publications/:publicationId/edit"
                         element={
-                            <ProjectRouteGuard strict>
-                                <ChakraProvider theme={theme}>
-                                    <ProjectPublicationEdit />
-                                </ChakraProvider>
-                            </ProjectRouteGuard>
+                            <AuthRouteGuard>
+                                <ProjectRouteGuard
+                                    publicProjectAccess={['admin', 'member']}
+                                    listedProjectAccess={['admin', 'member']}
+                                    privateProjectAccess={['admin', 'member']}
+                                >
+                                    <ChakraProvider theme={theme}>
+                                        <ProjectPublicationEdit />
+                                    </ChakraProvider>
+                                </ProjectRouteGuard>
+                            </AuthRouteGuard>
                         }
                     />,
                     <Route
                         key="publication-new"
                         path="publications/new"
                         element={
-                            <ChakraProvider theme={theme}>
-                                <ProjectPublicationNew />
-                            </ChakraProvider>
+                            <AuthRouteGuard>
+                                <ProjectRouteGuard
+                                    publicProjectAccess={['admin', 'member']}
+                                    listedProjectAccess={['admin', 'member']}
+                                    privateProjectAccess={['admin', 'member']}
+                                >
+                                    <ChakraProvider theme={theme}>
+                                        <ProjectPublicationNew />
+                                    </ChakraProvider>
+                                </ProjectRouteGuard>
+                            </AuthRouteGuard>
                         }
                     />,
                     <Route

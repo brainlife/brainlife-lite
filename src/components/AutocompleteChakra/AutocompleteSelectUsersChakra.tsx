@@ -2,9 +2,9 @@ import { Box, Tag, TagCloseButton, TagLabel, Text } from '@chakra-ui/react';
 import { ActionMeta, MultiValue } from 'chakra-react-select';
 import { useMemo } from 'react';
 import AutocompleteAsync from './AutocompleteAsyncChakra';
-import { IBrainlifeLiteProfile } from '@hooks/useGetUserById';
-import useGetUsersById, { queryUsers } from '@hooks/useGetUsersById';
+import { IBrainlifeLiteProfile, queryUsers, userQueries } from '@/hooks/userQueries';
 import { IAutocompleteBaseOption } from './AutocompleteChakra.types';
+import { useQuery } from '@tanstack/react-query';
 
 let debounce: NodeJS.Timeout;
 
@@ -28,7 +28,11 @@ function AutocompleteSelectUsers({
     placeholder?: string;
     size?: 'sm' | 'md' | 'lg';
 }) {
-    const { data: allUsers, isLoading: getAllUsersIsLoading, isError: getAllUsersIsError } = useGetUsersById([], true);
+    const {
+        data: allUsers,
+        isLoading: getAllUsersIsLoading,
+        isError: getAllUsersIsError,
+    } = useQuery(userQueries.byIds.ids([], true));
 
     const getOptions = async (userInput: string): Promise<IAutocompleteBaseOption<IBrainlifeLiteProfile>[]> => {
         clearTimeout(debounce);
