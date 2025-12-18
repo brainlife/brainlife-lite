@@ -1,6 +1,6 @@
-import EditProjectPermissionsUsersTableRole from '@/features/ProjectOverviewEdit/components/EditProjectPermissionsUserTableRole';
-import EditProjectPermissionsUsersCellMaybeAllowed from '@features/ProjectOverviewEdit/components/EditProjectPermissionsUsersCellMaybeAllowed';
-import EditProjectPermissionsUsersCellNotAllowed from '@features/ProjectOverviewEdit/components/EditProjectPermissionsUsersCellNotAllowed';
+import EditProjectPermissionsUsersTableRole from '@/features/ProjectOverview/components/EditProjectPermissionsUserTableRole';
+import EditProjectPermissionsUsersCellMaybeAllowed from '@/features/ProjectOverview/components/EditProjectPermissionsUsersCellMaybeAllowed';
+import EditProjectPermissionsUsersCellNotAllowed from '@/features/ProjectOverview/components/EditProjectPermissionsUsersCellNotAllowed';
 import { Box, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
 
 function EditProjectPermissionsUsersTable() {

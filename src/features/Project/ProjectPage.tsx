@@ -198,19 +198,7 @@ function ProjectPage() {
         <Box style={{ paddingTop: '0.5rem' }} margin={AppRoutesStyles.margin}>
             <Box>
                 <Breadcrumbs breadcrumbs={breadcrumbs} />
-                <Typography color="primary.main" variant="h6" className="line-clamp-1" fontWeight="bold">
-                    {data?.name}
-                </Typography>
-                <Typography
-                    color="text.secondary"
-                    variant="body2"
-                    className="line-clamp-1"
-                    fontWeight="bold"
-                    gutterBottom
-                >
-                    {data?.desc}
-                </Typography>
-                <Box sx={{ borderBottom: '1px solid #ccc', display: 'flex' }}>
+                <Box sx={{ borderBottom: '1px solid #ccc', display: 'flex' }} mt={1}>
                     <Tabs value={selectedTab} sx={{ minHeight: '20px' }} onChange={handleSelectTab}>
                         {[
                             { label: '1. Overview', value: 0 },

@@ -44,13 +44,19 @@ const initialAuth: IAuth = {
     },
 };
 
+const ENV = import.meta.env.MODE as 'development' | 'production';
+
 export const redirectToBrainlifeLogin = () => {
     const redirectURL = encodeURIComponent(window.location.pathname);
-    if (window.location.host === 'localhost:3000') {
-        // hub is currently whitelisted for development in nginx as an app
-        window.location.href = `https://brainlife.io/auth/#!/signin?app=hub&callback=${encodeURIComponent(redirectURL)}`;
+
+    if (ENV === 'development') {
+        window.location.href = `${import.meta.env.VITE_AUTH_URL_LOGIN}?app=lite&callback=${redirectURL}`;
     } else {
-        window.location.href = `https://brainlife.io/auth/#!/signin?app=lite&callback=${encodeURIComponent(redirectURL)}`;
+        if (window.location.host === 'localhost:3000') {
+            window.location.href = `${import.meta.env.VITE_AUTH_URL_LOGIN}?app=hub&callback=${redirectURL}`;
+        } else {
+            window.location.href = `${import.meta.env.VITE_AUTH_URL_LOGIN}?app=lite&callback=${redirectURL}`;
+        }
     }
 };
 

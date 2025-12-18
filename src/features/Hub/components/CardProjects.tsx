@@ -124,6 +124,17 @@ function CardProjects() {
                             </ListItem>
                         ))}
                         <ListSubheader sx={{ lineHeight: 'normal', py: 2 }}>Projects I'm a Member of</ListSubheader>
+                        {userProjects?.memberOf.length === 0 && (
+                            <ListItem disablePadding sx={{ px: 2 }}>
+                                <ListItemText
+                                    primary={
+                                        <Typography variant="body2" sx={{ color: 'warning.dark', fontSize: '12px' }}>
+                                            You are not a member of any projects
+                                        </Typography>
+                                    }
+                                />
+                            </ListItem>
+                        )}
                         {userProjects?.memberOf.map((project) => (
                             <ListItem disablePadding key={project._id}>
                                 <ListItemButton
@@ -153,6 +164,17 @@ function CardProjects() {
                             </ListItem>
                         ))}
                         <ListSubheader sx={{ lineHeight: 'normal', py: 2 }}>Projects I'm a Guest of</ListSubheader>
+                        {userProjects?.guestOf.length === 0 && (
+                            <ListItem disablePadding sx={{ px: 2 }}>
+                                <ListItemText
+                                    primary={
+                                        <Typography variant="body2" sx={{ color: 'warning.dark', fontSize: '12px' }}>
+                                            You are not a guest of any projects
+                                        </Typography>
+                                    }
+                                />
+                            </ListItem>
+                        )}
                         {userProjects?.guestOf.map((project) => (
                             <ListItem disablePadding key={project._id}>
                                 <ListItemButton

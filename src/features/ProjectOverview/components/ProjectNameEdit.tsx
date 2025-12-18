@@ -7,7 +7,7 @@ import { useSnackbar } from 'notistack';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 
-function EditProjectDetailsName() {
+function ProjectNameEdit() {
     const { projectId } = useParams<{ projectId: string }>();
     const { data } = useQuery(projectQueries.detail(projectId));
     const { mutate, isPending } = useUpdateProjectById();
@@ -46,9 +46,6 @@ function EditProjectDetailsName() {
 
     return (
         <Box>
-            <Typography variant="body1" gutterBottom>
-                Project name
-            </Typography>
             <Box style={{ display: 'flex' }}>
                 <FormInput
                     value={projectName}
@@ -65,4 +62,4 @@ function EditProjectDetailsName() {
     );
 }
 
-export default EditProjectDetailsName;
+export default ProjectNameEdit;

@@ -2,7 +2,7 @@ import { ApexOptions } from 'apexcharts';
 import { useEffect, useState } from 'react';
 import ReactApexChart from 'react-apexcharts';
 
-export interface IPieChartSegement {
+export interface IPieChartSegment {
     value: number;
     label: string;
     color: string; // hexcolor
@@ -18,7 +18,7 @@ function PieChart({
     height = '120px',
     width = '120px',
 }: {
-    segments: IPieChartSegement[];
+    segments: IPieChartSegment[];
     height?: string;
     width?: string;
 }) {

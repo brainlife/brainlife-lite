@@ -145,7 +145,7 @@ function Datatype({
                 flexWrap: displayMode === 'multi-line' ? 'wrap' : undefined,
             }}
         >
-            <Typography sx={{ display: 'flex' }}>
+            <Typography sx={{ wordBreak: 'break-word', display: 'inline-flex' }}>
                 {supportsValidation && (
                     <Tooltip title="This datatype supports validation" placement="top">
                         <ShieldCheck size={datatypeStyles.fontSize} />

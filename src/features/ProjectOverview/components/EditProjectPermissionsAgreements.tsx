@@ -1,6 +1,6 @@
 import { projectQueries } from '@/hooks/projectQueries';
 import { brainlifeDataUserAgreement } from '@assets/consents/brainlifeDataUserAgreement';
-import EditProjectPermissionsAgreement from '@features/ProjectOverviewEdit/components/EditProjectPermissionsAgreement';
+import EditProjectPermissionsAgreement from '@/features/ProjectOverview/components/EditProjectPermissionsAgreement';
 import useUpdateProjectById from '@hooks/useUpdateProjectById';
 import { Box, ButtonGroup, Menu, MenuItem, Typography, Button } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';

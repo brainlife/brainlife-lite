@@ -1,25 +1,26 @@
 import Markdown from '@/components/Markdown/Markdown';
-import { projectQueries } from '@/hooks/projectQueries';
 import ProjectOverviewSideContent, {
     EProjectTab,
 } from '@/features/ProjectOverview/components/ProjectOverviewSideContent';
+import { projectQueries } from '@/hooks/projectQueries';
 import useProjectPrivileges from '@hooks/useProjectPrivileges';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Chip, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronDown, FileIcon, Handshake, Pen } from 'lucide-react';
+import { ChevronDown, Handshake, Pen } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import EditProjectDetailsAvatar from '../ProjectOverviewEdit/components/EditProjectDetailsAvatar';
-import EditProjectDetailsDescription from '../ProjectOverviewEdit/components/EditProjectDetailsDescription';
-import EditProjectDetailsName from '../ProjectOverviewEdit/components/EditProjectDetailsName';
-import EditProjectDetailsReadMe from '../ProjectOverviewEdit/components/EditProjectDetailsReadMe';
-import EditProjectPermissionsAccessPolicy from '../ProjectOverviewEdit/components/EditProjectPermissionsAccessPolicy';
-import EditProjectPermissionsAgreements from '../ProjectOverviewEdit/components/EditProjectPermissionsAgreements';
-import EditProjectPermissionsParticipantsInfo from '../ProjectOverviewEdit/components/EditProjectPermissionsParticipantInfo';
-import EditProjectPermissionsUsersTable from '../ProjectOverviewEdit/components/EditProjectPermissionsUsersTable';
+import EditProjectDetailsAvatar from './components/EditProjectDetailsAvatar';
+import EditProjectDetailsDescription from './components/EditProjectDetailsDescription';
+import ProjectNameEdit from './components/ProjectNameEdit';
+import EditProjectDetailsReadMe from './components/EditProjectDetailsReadMe';
+import EditProjectPermissionsAccessPolicy from './components/EditProjectPermissionsAccessPolicy';
+import EditProjectPermissionsAgreements from './components/EditProjectPermissionsAgreements';
+import EditProjectPermissionsParticipantsInfo from './components/EditProjectPermissionsParticipantInfo';
+import EditProjectPermissionsUsersTable from './components/EditProjectPermissionsUsersTable';
+import ProjectAgreementsDialog from './components/ProjectAgreementsDialog';
 import ProjectOverviewAccordionItemResourceUsage from './components/ProjectOverviewAccordionItemCitations';
 import ProjectOverviewAccordionItemRelatedArticles from './components/ProjectOverviewAccordionItemRelatedArticles';
-import ProjectAgreementsDialog from './components/ProjectAgreementsDialog';
+import ProjectName from './components/ProjectName';
 
 let debounce: NodeJS.Timeout;
 
@@ -173,6 +174,8 @@ function ProjectOverview() {
                 />
             </Box>
 
+            <ProjectName />
+
             <Box display="grid" gridTemplateColumns="repeat(12, 1fr)" width="100%">
                 <Box gridArea="1 / 1 / 2 / 11">
                     {isAdmin && (
@@ -198,9 +201,7 @@ function ProjectOverview() {
                                         Edit name, description, and project avatar
                                     </Typography>
 
-                                    <Box mt={3}>
-                                        <EditProjectDetailsName />
-                                    </Box>
+                                    <Box mt={3}>{/* <ProjectNameEdit /> */}</Box>
 
                                     <Box mt={3}>
                                         <EditProjectDetailsDescription />

@@ -40,6 +40,7 @@ import AuthRouteGuard from './guards/AuthRouteGuard';
 import Assistant from './features/Assistant/Assistant';
 import { AssistantProvider } from './features/Assistant/contexts/AssistantContext';
 import ProjectAgreementsGuard from './guards/ProjectAgreementsGuard';
+import MockNewProjectPage from './features/MockNewProjectPage/MockNewProjectPage';
 
 function AppRoutes() {
     const [searchParams] = useSearchParams();
@@ -336,6 +337,7 @@ function AppRoutes() {
                     </ChakraProvider>
                 }
             />
+            <Route path="/mock" element={<MockNewProjectPage />} />
             <Route
                 path="*"
                 element={
