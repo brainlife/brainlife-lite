@@ -29,14 +29,14 @@ export const dandiQueries = {
             refetchOnWindowFocus: false,
             refetchOnMount: false,
         }),
-    detail: (identifier?: string) =>
+    detail: (identifier?: string, includeDraft: boolean = true) =>
         queryOptions({
-            queryKey: [...dandiQueries.dandisets(), 'detail', identifier],
+            queryKey: [...dandiQueries.dandisets(), 'detail', identifier, includeDraft],
             queryFn: async (): Promise<IDandiset | IDandiResponse> => {
                 if (!identifier) {
-                    // If no identifier provided, return all dandisets
+                    // If no identifier provided, return all dandisets including drafts
                     const searchParams = new URLSearchParams({
-                        draft: 'false',
+                        draft: 'true', // Include draft versions
                         empty: 'false',
                         embargoed: 'false',
                         starred: 'false',
@@ -49,9 +49,17 @@ export const dandiQueries = {
                     return response.data;
                 }
 
-                const response = await axiosInstance.get<IDandiset>(
-                    `https://api.dandiarchive.org/api/dandisets/${identifier}/`
-                );
+                // For specific identifier, add draft parameter if requested
+                const searchParams = new URLSearchParams();
+                if (includeDraft) {
+                    searchParams.append('draft', 'true');
+                }
+
+                const url = searchParams.toString()
+                    ? `https://api.dandiarchive.org/api/dandisets/${identifier}/?${searchParams.toString()}`
+                    : `https://api.dandiarchive.org/api/dandisets/${identifier}/`;
+
+                const response = await axiosInstance.get<IDandiset>(url);
 
                 return response.data;
             },

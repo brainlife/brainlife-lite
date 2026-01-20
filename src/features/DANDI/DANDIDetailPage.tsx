@@ -133,6 +133,12 @@ function DANDIDetailPage() {
                                             </Badge>
                                         )}
 
+                                        {data.draft_version && (
+                                            <Badge colorScheme="orange" size="lg">
+                                                Draft Available
+                                            </Badge>
+                                        )}
+
                                         {data.star_count > 0 && (
                                             <Badge colorScheme="yellow" size="lg">
                                                 ⭐ {data.star_count} stars
@@ -207,6 +213,53 @@ function DANDIDetailPage() {
                                     </Box>
                                 )}
 
+                                {/* Draft Version Details */}
+                                {data.draft_version && (
+                                    <Box>
+                                        <Text fontWeight="bold" mb="3" fontSize="lg">
+                                            Draft Version
+                                        </Text>
+                                        <VStack align="start" spacing="2" pl="4">
+                                            {data?.draft_version?.name && (
+                                                <Text fontSize="sm">
+                                                    <Text as="span" fontWeight="semibold">
+                                                        Name:
+                                                    </Text>{' '}
+                                                    {data.draft_version.name}
+                                                </Text>
+                                            )}
+                                            <Text fontSize="sm">
+                                                <Text as="span" fontWeight="semibold">
+                                                    Assets:
+                                                </Text>{' '}
+                                                {data?.draft_version?.asset_count?.toLocaleString() || 0} files
+                                            </Text>
+                                            {data?.draft_version?.size && (
+                                                <Text fontSize="sm">
+                                                    <Text as="span" fontWeight="semibold">
+                                                        Size:
+                                                    </Text>{' '}
+                                                    {(data.draft_version.size / 1024 ** 3).toFixed(2)} GB
+                                                </Text>
+                                            )}
+                                            <Text fontSize="sm">
+                                                <Text as="span" fontWeight="semibold">
+                                                    Status:
+                                                </Text>
+                                                <Badge ml="2" colorScheme="orange">
+                                                    Draft
+                                                </Badge>
+                                            </Text>
+                                            <Text fontSize="sm">
+                                                <Text as="span" fontWeight="semibold">
+                                                    Last Modified:
+                                                </Text>{' '}
+                                                {new Date(data?.draft_version?.modified || '').toLocaleDateString()}
+                                            </Text>
+                                        </VStack>
+                                    </Box>
+                                )}
+
                                 {/* External Links */}
                                 <Box>
                                     <Text fontWeight="bold" mb="3" fontSize="lg">
@@ -232,6 +285,18 @@ function DANDIDetailPage() {
                                                     _hover={{ textDecoration: 'underline' }}
                                                 >
                                                     View Published Version v{publishedVersion.version}
+                                                </ChakraLink>
+                                            </Text>
+                                        )}
+                                        {data.draft_version && (
+                                            <Text fontSize="sm">
+                                                <ChakraLink
+                                                    href={`https://gui.dandiarchive.org/#/dandiset/${data.identifier}/draft/files?location=`}
+                                                    color="blue.600"
+                                                    isExternal
+                                                    _hover={{ textDecoration: 'underline' }}
+                                                >
+                                                    View Draft Version
                                                 </ChakraLink>
                                             </Text>
                                         )}
