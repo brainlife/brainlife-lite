@@ -14,6 +14,7 @@ export const dandiQueries = {
                     empty: String(params?.empty ?? false),
                     embargoed: String(params?.embargoed ?? false),
                     starred: String(params?.starred ?? false),
+                    page_size: '1000', // Increase page size to get more results
                 });
 
                 if (params?.page) {
@@ -40,6 +41,7 @@ export const dandiQueries = {
                         empty: 'false',
                         embargoed: 'false',
                         starred: 'false',
+                        page_size: '1000', // Increase page size to get more results
                     });
 
                     const response = await axiosInstance.get<IDandiResponse>(
@@ -77,6 +79,7 @@ export const dandiQueries = {
                     empty: String(params?.empty ?? false),
                     embargoed: String(params?.embargoed ?? false),
                     starred: String(params?.starred ?? false),
+                    page_size: '1000', // Increase page size to get more results
                 });
 
                 if (params?.page) {
