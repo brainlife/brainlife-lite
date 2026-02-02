@@ -13,14 +13,29 @@ import {
     Divider,
     Link as ChakraLink,
     Image,
+    Menu,
+    MenuButton,
+    MenuList,
+    MenuItem,
+    Button,
+    useToast,
+    useDisclosure,
 } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
+import { ChevronDownIcon, ExternalLinkIcon, DownloadIcon } from '@chakra-ui/icons';
+import { FolderPlus } from 'lucide-react';
+import { CreateProjectModal } from '@/components/CreateProjectModal';
+import { IProjectDataset } from '@/models/Project.model';
+import { useAuth } from '@/contexts/AuthContext';
 import dandiLogo from './img/dandi_logo.svg';
 
 function DANDIDetailPage() {
     const { identifier } = useParams<{ identifier: string }>();
     const { data: rawData, isLoading, isError } = useQuery(dandiQueries.detail(identifier!));
+    const toast = useToast();
+    const { auth } = useAuth();
+    const { isOpen: isCreateProjectOpen, onOpen: onCreateProjectOpen, onClose: onCreateProjectClose } = useDisclosure();
 
     // Ensure we have a single dandiset, not the response object
     const data = rawData && 'results' in rawData ? null : rawData;
@@ -31,6 +46,57 @@ function DANDIDetailPage() {
         ...dandiQueries.versionDetails(identifier!, publishedVersionData?.version || ''),
         enabled: !!identifier && !!publishedVersionData?.version,
     });
+
+    // Action handlers
+    const handleVisualize = () => {
+        toast({
+            title: 'Visualize Dataset',
+            description: `Opening DANDI dataset ${identifier} in Neuroglancer (placeholder)`,
+            status: 'info',
+            duration: 3000,
+            isClosable: true,
+        });
+        // TODO: Integrate with Neuroglancer
+    };
+
+    const handleCreateProject = () => {
+        // Check if user is authenticated
+        if (!auth.jwt || !auth.payload.sub) {
+            toast({
+                title: 'Authentication Required',
+                description: 'Please log in to create a new project',
+                status: 'warning',
+                duration: 5000,
+                isClosable: true,
+            });
+            return;
+        }
+
+        onCreateProjectOpen();
+    };
+
+    const handleDownload = () => {
+        toast({
+            title: 'Download Dataset',
+            description: `Preparing download for DANDI dataset ${identifier} (placeholder)`,
+            status: 'info',
+            duration: 3000,
+            isClosable: true,
+        });
+        // TODO: Integrate with DANDI Download Client Instructions
+    };
+
+    // Create dataset object for project creation
+    const displayVersion = data?.most_recent_published_version || data?.draft_version;
+    const projectDataset: IProjectDataset = {
+        type: 'dandi',
+        id: `dandisets/${identifier}/`,
+        metadata: {
+            name: displayVersion?.name || `Dataset ${identifier}`,
+            description: data?.contact_person || '',
+            originalId: identifier!,
+        },
+    };
 
     if (isError || !identifier) {
         return (
@@ -157,6 +223,32 @@ function DANDIDetailPage() {
                                             <Text color="gray.600">Contact: {data.contact_person}</Text>
                                         )}
                                     </VStack>
+
+                                    {/* Actions Menu */}
+                                    <Box mt="4">
+                                        <Menu>
+                                            <MenuButton
+                                                as={Button}
+                                                rightIcon={<ChevronDownIcon />}
+                                                variant="outline"
+                                                size="md"
+                                                colorScheme="blue"
+                                            >
+                                                Actions
+                                            </MenuButton>
+                                            <MenuList>
+                                                <MenuItem icon={<ExternalLinkIcon />} onClick={handleVisualize}>
+                                                    Visualize in Neuroglancer
+                                                </MenuItem>
+                                                <MenuItem icon={<FolderPlus size={16} />} onClick={handleCreateProject}>
+                                                    Create Project w/ Dataset
+                                                </MenuItem>
+                                                <MenuItem icon={<DownloadIcon />} onClick={handleDownload}>
+                                                    Download Dataset
+                                                </MenuItem>
+                                            </MenuList>
+                                        </Menu>
+                                    </Box>
                                 </VStack>
                             </HStack>
 
@@ -337,6 +429,13 @@ function DANDIDetailPage() {
                     </Card>
                 </Box>
             </Box>
+
+            {/* Create Project Modal */}
+            <CreateProjectModal
+                isOpen={isCreateProjectOpen}
+                onClose={onCreateProjectClose}
+                initialDatasets={[projectDataset]}
+            />
         </Box>
     );
 }
