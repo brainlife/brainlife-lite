@@ -33,15 +33,12 @@ function DANDIPageListItem(dandiset: IDandiset) {
     const { auth } = useAuth();
     const { isOpen: isCreateProjectOpen, onOpen: onCreateProjectOpen, onClose: onCreateProjectClose } = useDisclosure();
 
-    const handleVisualize = () => {
-        toast({
-            title: 'Visualize Dataset',
-            description: `Opening DANDI dataset ${identifier} in Neuroglancer (placeholder)`,
-            status: 'info',
-            duration: 3000,
-            isClosable: true,
-        });
-        // TODO: Integrate with Neuroglancer
+    const handleVisualize = async (e: React.MouseEvent) => {
+        e.stopPropagation(); // Prevent card navigation
+        // Navigate to detail page and trigger visualization
+        // The detail page will handle the visualization logic
+        // The "?visualize=true" query parameter indicates to start visualization
+        navigate(`/dandi/${identifier}?visualize=true`);
     };
 
     const handleCreateProject = (e: React.MouseEvent) => {
@@ -62,15 +59,12 @@ function DANDIPageListItem(dandiset: IDandiset) {
         onCreateProjectOpen();
     };
 
-    const handleDownload = () => {
-        toast({
-            title: 'Download Dataset',
-            description: `Preparing download for DANDI dataset ${identifier} (placeholder)`,
-            status: 'info',
-            duration: 3000,
-            isClosable: true,
-        });
-        // TODO: Integrate with download service
+    const handleDownload = (e: React.MouseEvent) => {
+        e.stopPropagation(); // Prevent card navigation
+        // Navigate to detail page and trigger download modal
+        // The detail page will handle the download modal logic
+        // The "?download=true" query parameter indicates to open the download modal
+        navigate(`/dandi/${identifier}?download=true`);
     };
 
     const displayVersion = most_recent_published_version || draft_version;
