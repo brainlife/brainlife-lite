@@ -45,7 +45,7 @@ export const SIDENAV_GENERAL_ITEMS: ISidenavItem[] = [
         allowedRoles: undefined,
     },
     {
-        name: 'Collections',
+        name: 'OpenNeuro',
         path: '/collections',
         icon: <BrainCog />,
         description: 'explore existing collections',
