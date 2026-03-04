@@ -7,10 +7,12 @@ import useGetTasksImperative from '@/hooks/useGetTasksImperative';
 import { IDataType, IDatatypeVisualizerOption } from '@/models/App.model';
 import { IDataset } from '@/models/Dataset.model';
 import { ETaskStatus, ITask, ITaskOutput } from '@/models/Instance.model';
-import { IProject } from '@/models/Project.model';
 import { Box, Button, ButtonOwnProps, Menu, MenuItem, Typography } from '@mui/material';
 import { Monitor, Server } from 'lucide-react';
 import { forwardRef, useMemo, useState } from 'react';
+import { projectQueries } from '@/hooks/projectQueries';
+import { useQuery } from '@tanstack/react-query';
+import { getId } from '@/utils/common';
 
 const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
     {
@@ -21,6 +23,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
     }: { dataset?: IDataset | undefined; runConfigs?: { task?: ITask; output?: ITaskOutput } } & ButtonOwnProps,
     ref: React.ForwardedRef<HTMLButtonElement>
 ) {
+    const { data: project } = useQuery(projectQueries.detail(getId(dataset?.project))); // preload project data for all child pages
     const { mutateAsync: getExistingStagedTaskIfExists, isPending: getStagedTaskIsPending } =
         useGetStagedTaskByDatasetIdImperative();
     const { mutateAsync: findTaskByParams, isPending: findTaskByParamsIsPending } = useGetTasksImperative();
@@ -99,7 +102,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         const newInstanceRes = await createNewInstance({
             description: '',
             name: 'brainlife.download',
-            groupId: (dataset.project as IProject).group_id,
+            groupId: project?.group_id,
         });
         if (!newInstanceRes._id) throw new Error('No instance id');
         const res = await stage({
