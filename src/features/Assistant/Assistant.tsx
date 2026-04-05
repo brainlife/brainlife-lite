@@ -8,10 +8,10 @@ import { EMessageType } from './contexts/AssistantContext.types';
 import { useSnackbar } from 'notistack';
 
 const padding = {
-    xs: '0 2rem',
-    md: '0 9rem',
-    lg: '0 12rem',
-    xl: '0 15rem',
+    xs: '0 0',
+    md: '0 0',
+    lg: '0 0',
+    xl: '0 0',
 };
 
 function Assistant() {
@@ -86,7 +86,7 @@ function Assistant() {
                             <Bot size={60} />
                         </Box>
                         <Typography variant="h5" gutterBottom>
-                            Get started with <b>BRANI</b>
+                            Get started with <b>SKAI</b>
                         </Typography>
                         <CircularProgress size={50} color="primary" />
                     </Box>
@@ -96,10 +96,7 @@ function Assistant() {
     }
 
     return (
-        <Box
-            padding={padding}
-            sx={{ display: 'flex', flexDirection: 'column', height: '100vh', backgroundColor: 'grey.200' }}
-        >
+        <Box sx={{ display: 'flex', flexDirection: 'column', height: '100vh', backgroundColor: 'grey.200' }}>
             <Box
                 sx={{
                     flexGrow: 1,
@@ -129,7 +126,7 @@ function Assistant() {
                                 <Bot size={60} />
                             </Box>
                             <Typography variant="h5" gutterBottom>
-                                Get started with <b>BRANI</b>
+                                Get started with <b>SKAI</b>
                             </Typography>
                         </Box>
                     )}

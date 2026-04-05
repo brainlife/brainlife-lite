@@ -10,6 +10,7 @@ function VisualizationMessage({ message }: { message: IMessage }) {
                 overflow: 'hidden',
                 borderRadius: 2,
                 my: 2,
+                mb: 0,
             }}
         >
             <CardContent sx={{ p: 0, pb: '0px !important' }}>
