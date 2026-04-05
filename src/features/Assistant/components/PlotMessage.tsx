@@ -6,6 +6,11 @@ import { IMessage, TPlotMessageContent } from '../contexts/AssistantContext.type
 function PlotMessage({ message }: { message: IMessage }) {
     const xAxis = (message.content as TPlotMessageContent).data.map((item) => item.x);
     const yAxis = (message.content as TPlotMessageContent).data.map((item) => item.y);
+
+    const title = message.content.title;
+    const xLabel = message.content.xLabel;
+    const yLabel = message.content.yLabel;
+
     let PlotElement: ReactNode;
 
     if (message.content.type === 'LINE') {
@@ -18,7 +23,11 @@ function PlotMessage({ message }: { message: IMessage }) {
                             y: yAxis,
                         },
                     ]}
-                    plotlyLayout={{}}
+                    plotlyLayout={{
+                        ...(title ? { title } : {}),
+                        ...(xLabel ? { xaxis: { title: xLabel } } : {}),
+                        ...(yLabel ? { yaxis: { title: yLabel } } : {}),
+                    }}
                 />
             </Box>
         );
@@ -33,7 +42,11 @@ function PlotMessage({ message }: { message: IMessage }) {
                             y: yAxis,
                         },
                     ]}
-                    plotlyLayout={{}}
+                    plotlyLayout={{
+                        ...(title ? { title } : {}),
+                        ...(xLabel ? { xaxis: { title: xLabel } } : {}),
+                        ...(yLabel ? { yaxis: { title: yLabel } } : {}),
+                    }}
                 />
             </Box>
         );
