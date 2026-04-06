@@ -21,7 +21,7 @@ export const SIDENAV_GENERAL_ITEMS: ISidenavItem[] = [
         allowedRoles: undefined,
     },
     {
-        name: 'Assistant',
+        name: 'SKAI',
         path: '/assistant',
         icon: <Bot />,
         description: 'view assistant',

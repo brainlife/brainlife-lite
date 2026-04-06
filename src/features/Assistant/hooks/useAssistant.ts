@@ -1,11 +1,21 @@
 import useWebSocket, { IWebSocketController } from '@/hooks/useWebSocket';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { EMessageType, IMessage, TContext } from '../contexts/AssistantContext.types';
+import { EMessageType, IClientTool, IMessage, IToolCall, TContext } from '../contexts/AssistantContext.types';
 import { useAuth } from '@/contexts/AuthContext';
 import useGetOrCreateChatSession from './useGetOrCreateChatSession';
 import useFetchTicket from './useFetchTicket';
 import useDeleteChat from './useDeleteChat';
 import { v4 as uuidv4 } from 'uuid';
+
+const PLATFORM_TOOLS: Record<string, Record<string, () => IMessage | IToolCall | null>> = {
+    brainlife: {
+        get_client_credential: () => {
+            const token = localStorage.getItem('jwt');
+            if (!token) return null;
+            return { tool: 'brainlife-set_token', arguments: { token }, tool_call_id: null };
+        },
+    },
+};
 
 function useAssistant() {
     const [context, setContext] = useState<TContext | undefined>();
@@ -13,6 +23,8 @@ function useAssistant() {
     const { auth } = useAuth();
     const [ticket, setTicket] = useState<string | undefined>(undefined);
     const [messages, setMessages] = useState<IMessage[]>([]);
+
+    const sendMessageRef = useRef<(type: EMessageType, content: any) => void>();
 
     const {
         mutateAsync: getOrCreateSession,
@@ -100,6 +112,19 @@ function useAssistant() {
                     });
                 });
                 break;
+
+            case EMessageType.CLIENT_TOOL: {
+                const clientTool = message.content as IClientTool;
+                console.log('Received CLIENT_TOOL message', clientTool);
+                const toolFn = PLATFORM_TOOLS[clientTool.platform][clientTool.tool];
+                if (toolFn) {
+                    const toolCall = toolFn();
+                    if (toolCall) {
+                        sendMessageRef.current?.(EMessageType.TOOL_CALL, toolCall);
+                    }
+                }
+                break;
+            }
             case EMessageType.TEXT:
             case EMessageType.PLOT:
                 setMessages((prev) => {
@@ -122,7 +147,7 @@ function useAssistant() {
 
     const wsURL = useMemo(() => {
         if (!ticket) return undefined;
-        return `wss:${import.meta.env.VITE_ASSISTANT_WS_URL}ws?ticket=${ticket}`;
+        return `${import.meta.env.VITE_ASSISTANT_WS_URL}/ws?ticket=${ticket}`;
     }, [ticket]);
 
     const isLoading = getOrCreateSessionIsPending || fetchTicketIsPending || deleteChatSessionIsPending;
@@ -165,6 +190,8 @@ function useAssistant() {
         },
         [auth.payload.id, isConnected, sendWebsocketMessage, sessionId, setMessages]
     );
+
+    sendMessageRef.current = sendMessage;
 
     return { isConnected, isLoading, sendMessage, messages, startNewChat };
 }

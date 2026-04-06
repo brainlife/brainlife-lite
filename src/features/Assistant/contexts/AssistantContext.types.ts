@@ -5,6 +5,9 @@ export enum EMessageType {
     MESSAGE_DEFER = 'MESSAGE_DEFER',
     CONTEXT = 'CONTEXT',
     SUBSCRIBE = 'SUBSCRIBE',
+
+    CLIENT_TOOL = 'CLIENT_TOOL',
+    TOOL_CALL = 'TOOL_CALL',
 }
 
 export interface IMessage {
@@ -13,6 +16,18 @@ export interface IMessage {
     author: string | 'AGENT';
     content: any;
     sentAt: Date;
+}
+
+export interface IClientTool {
+    platform: string;
+    tool: string;
+    tool_call_id: string | null;
+}
+
+export interface IToolCall {
+    tool: string;
+    arguments: Record<string, string>;
+    tool_call_id: string | null;
 }
 
 export interface IContextObject {
