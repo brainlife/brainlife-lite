@@ -28,7 +28,6 @@ import {
     ModalBody,
     ModalCloseButton,
     ModalFooter,
-    Checkbox,
     Table,
     Thead,
     Tbody,
@@ -108,7 +107,6 @@ function DANDIDetailPage() {
 
     // State for visualization assets
     const [visualizableAssets, setVisualizableAssets] = useState<VisualizableAsset[]>([]);
-    const [selectedAssets, setSelectedAssets] = useState<Set<number>>(new Set());
     const [isLoadingAssets, setIsLoadingAssets] = useState(false);
 
     // Search filters
@@ -132,9 +130,8 @@ function DANDIDetailPage() {
     const handleModalOpen = useCallback(() => {
         setSearchTerm('');
         setSelectedFileType('');
-        setSelectedAssets(new Set());
         onVisualizationOpen();
-    }, [setSearchTerm, setSelectedFileType, setSelectedAssets, onVisualizationOpen]);
+    }, [setSearchTerm, setSelectedFileType, onVisualizationOpen]);
 
     // Fetch version details for DOI if we have published version data
     const publishedVersionData = data?.most_recent_published_version;
@@ -284,44 +281,6 @@ function DANDIDetailPage() {
         }
     }, [versionDetails, toast, identifier, setVisualizableAssets, setIsLoadingAssets, handleModalOpen]);
 
-    const handleVisualizeSelected = () => {
-        const selectedAssetsList = Array.from(selectedAssets).map((index) => visualizableAssets[index]);
-
-        if (selectedAssetsList.length === 0) {
-            toast({
-                title: 'No Assets Selected',
-                description: 'Please select at least one asset to visualize',
-                status: 'warning',
-                duration: 3000,
-                isClosable: true,
-            });
-            return;
-        }
-
-        // TODO: Launch Neuroglancer with selected assets
-        //console.log('Launching Neuroglancer with assets:', selectedAssetsList);
-
-        toast({
-            title: 'Launching Neuroglancer',
-            description: `Opening ${selectedAssetsList.length} asset(s) in Neuroglancer...`,
-            status: 'info',
-            duration: 3000,
-            isClosable: true,
-        });
-
-        onVisualizationClose();
-    };
-
-    const toggleAssetSelection = (index: number) => {
-        const newSelection = new Set(selectedAssets);
-        if (newSelection.has(index)) {
-            newSelection.delete(index);
-        } else {
-            newSelection.add(index);
-        }
-        setSelectedAssets(newSelection);
-    };
-
     // Auto-trigger visualization or download if coming from list page
     useEffect(() => {
         const shouldVisualize = searchParams.get('visualize') === 'true';
@@ -385,6 +344,7 @@ function DANDIDetailPage() {
             name: displayVersion?.name || `Dataset ${identifier}`,
             description: data?.contact_person || '',
             originalId: identifier!,
+            dandiVersion: displayVersion?.version || 'draft',
         },
     };
 
@@ -528,7 +488,7 @@ function DANDIDetailPage() {
                                             </MenuButton>
                                             <MenuList>
                                                 <MenuItem icon={<ExternalLinkIcon />} onClick={handleVisualize}>
-                                                    Visualize in Neuroglancer
+                                                    Explore Dataset
                                                 </MenuItem>
                                                 <MenuItem icon={<FolderPlus size={16} />} onClick={handleCreateProject}>
                                                     Create Project w/ Dataset
@@ -961,7 +921,7 @@ for asset in dandiset.get_assets():
                                                     System Requirements
                                                 </Text>
                                                 <UnorderedList spacing={2} ml={4}>
-                                                    <ListItem>Python 3.8 or higher</ListItem>
+                                                    <ListItem>Python 3.10 or higher</ListItem>
                                                     <ListItem>Stable internet connection for downloads</ListItem>
                                                     <ListItem>Sufficient disk space for the dataset</ListItem>
                                                     {data?.most_recent_published_version && (
@@ -1027,45 +987,16 @@ for asset in dandiset.get_assets():
             <Modal isOpen={isVisualizationOpen} onClose={onVisualizationClose} size="6xl">
                 <ModalOverlay />
                 <ModalContent>
-                    <ModalHeader>Select Assets to Visualize</ModalHeader>
+                    <ModalHeader>Explore Assets</ModalHeader>
                     <ModalCloseButton />
                     <ModalBody>
                         <VStack spacing={4} align="start">
                             <Text color="gray.600">
-                                Choose which neuroimaging files you'd like to visualize in Neuroglancer
+                                Neuroimaging files in this dataset
                                 {searchTerm || selectedFileType
-                                    ? `(showing ${filteredAssets.length} of ${visualizableAssets.length} files)`
-                                    : `(${visualizableAssets.length} files available)`}
-                                :
+                                    ? ` (showing ${filteredAssets.length} of ${visualizableAssets.length} files)`
+                                    : ` (${visualizableAssets.length} files available)`}
                             </Text>
-
-                            {visualizableAssets.length > 0 && (
-                                <HStack>
-                                    <Button
-                                        size="sm"
-                                        variant="outline"
-                                        onClick={() => {
-                                            // Get indices of filtered assets in the original array
-                                            const filteredIndices = new Set(
-                                                filteredAssets
-                                                    .map((filteredAsset) =>
-                                                        visualizableAssets.findIndex(
-                                                            (asset) => asset.path === filteredAsset.path
-                                                        )
-                                                    )
-                                                    .filter((index) => index !== -1)
-                                            );
-                                            setSelectedAssets((prev) => new Set([...prev, ...filteredIndices]));
-                                        }}
-                                        isDisabled={filteredAssets.length === 0}
-                                    >
-                                        Select All Filtered ({filteredAssets.length})
-                                    </Button>
-                                    <Button size="sm" variant="outline" onClick={() => setSelectedAssets(new Set())}>
-                                        Clear All
-                                    </Button>
-                                </HStack>
-                            )}
 
                             {/* Search filters */}
                             {visualizableAssets.length > 0 && (
@@ -1111,49 +1042,36 @@ for asset in dandiset.get_assets():
                                     <Table variant="simple">
                                         <Thead>
                                             <Tr>
-                                                <Th width="60px">Select</Th>
                                                 <Th>File Path</Th>
                                                 <Th width="100px">Type</Th>
                                             </Tr>
                                         </Thead>
                                         <Tbody>
-                                            {filteredAssets.map((asset) => {
-                                                // Find the original index in the unfiltered array
-                                                const originalIndex = visualizableAssets.findIndex(
-                                                    (a) => a.path === asset.path
-                                                );
-                                                return (
-                                                    <Tr key={originalIndex}>
-                                                        <Td>
-                                                            <Checkbox
-                                                                isChecked={selectedAssets.has(originalIndex)}
-                                                                onChange={() => toggleAssetSelection(originalIndex)}
-                                                            />
-                                                        </Td>
-                                                        <Td>
-                                                            <Text fontSize="sm" fontFamily="mono" wordBreak="break-all">
-                                                                {asset.path}
-                                                            </Text>
-                                                        </Td>
-                                                        <Td>
-                                                            <Badge
-                                                                colorScheme={
-                                                                    asset.fileType === 'nwb'
-                                                                        ? 'purple'
-                                                                        : asset.fileType === 'zarr'
-                                                                          ? 'green'
-                                                                          : asset.fileType === 'nii.gz' ||
-                                                                              asset.fileType === 'nii'
-                                                                            ? 'blue'
-                                                                            : 'gray'
-                                                                }
-                                                            >
-                                                                {asset.fileType}
-                                                            </Badge>
-                                                        </Td>
-                                                    </Tr>
-                                                );
-                                            })}
+                                            {filteredAssets.map((asset, index) => (
+                                                <Tr key={index}>
+                                                    <Td>
+                                                        <Text fontSize="sm" fontFamily="mono" wordBreak="break-all">
+                                                            {asset.path}
+                                                        </Text>
+                                                    </Td>
+                                                    <Td>
+                                                        <Badge
+                                                            colorScheme={
+                                                                asset.fileType === 'nwb'
+                                                                    ? 'purple'
+                                                                    : asset.fileType === 'zarr'
+                                                                      ? 'green'
+                                                                      : asset.fileType === 'nii.gz' ||
+                                                                          asset.fileType === 'nii'
+                                                                        ? 'blue'
+                                                                        : 'gray'
+                                                            }
+                                                        >
+                                                            {asset.fileType}
+                                                        </Badge>
+                                                    </Td>
+                                                </Tr>
+                                            ))}
                                         </Tbody>
                                     </Table>
                                 </TableContainer>
@@ -1177,16 +1095,7 @@ for asset in dandiset.get_assets():
                     </ModalBody>
 
                     <ModalFooter>
-                        <Button variant="ghost" mr={3} onClick={onVisualizationClose}>
-                            Cancel
-                        </Button>
-                        <Button
-                            colorScheme="blue"
-                            onClick={handleVisualizeSelected}
-                            isDisabled={selectedAssets.size === 0}
-                        >
-                            Visualize Selected ({selectedAssets.size})
-                        </Button>
+                        <Button onClick={onVisualizationClose}>Close</Button>
                     </ModalFooter>
                 </ModalContent>
             </Modal>

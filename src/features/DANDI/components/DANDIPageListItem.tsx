@@ -78,6 +78,7 @@ function DANDIPageListItem(dandiset: IDandiset) {
             name: displayVersion?.name || `Dataset ${identifier}`,
             description: contact_person,
             originalId: identifier, // Keep the original DANDI identifier for reference
+            dandiVersion: displayVersion?.version || 'draft',
         },
     };
     const displayName = displayVersion?.name || `Dataset ${identifier}`;

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
     Modal,
@@ -22,11 +22,15 @@ import {
     Divider,
     Alert,
     AlertIcon,
+    Skeleton,
 } from '@chakra-ui/react';
+import { useQuery } from '@tanstack/react-query';
 import { useCreateProjectWithDatasets, CreateProjectWithDatasetsParams } from '@/hooks/useProject';
 import { IProjectDataset, ICreateGroupRequest } from '@/models/Project.model';
 import { useAuth } from '@/contexts/AuthContext';
 import { externalDatasetsManager } from '@/utils/externalDatasets';
+import { dandiQueries } from '@/hooks/DandiQueries';
+import prettyBytes from 'pretty-bytes';
 
 interface CreateProjectModalProps {
     isOpen: boolean;
@@ -39,10 +43,40 @@ export function CreateProjectModal({ isOpen, onClose, initialDatasets = [] }: Cr
     const [projectDesc, setProjectDesc] = useState('');
     const [projectAccess, setProjectAccess] = useState<'public' | 'private'>('private');
     const [datasets] = useState<IProjectDataset[]>(initialDatasets);
+    const [selectedVersions, setSelectedVersions] = useState<Record<string, string>>({});
 
     const { auth } = useAuth();
     const navigate = useNavigate();
     const createProjectMutation = useCreateProjectWithDatasets();
+
+    // Find DANDI datasets that need version selection
+    const dandiDataset = useMemo(() => datasets.find((d) => d.type === 'dandi'), [datasets]);
+    const dandiIdentifier = dandiDataset?.metadata?.originalId;
+
+    // Fetch available versions for the DANDI dataset
+    const { data: versionsData, isLoading: isLoadingVersions } = useQuery({
+        ...dandiQueries.versions(dandiIdentifier || ''),
+        enabled: !!dandiIdentifier && isOpen,
+    });
+
+    // Build the final datasets with the user-selected version applied
+    const finalDatasets = useMemo(() => {
+        return datasets.map((dataset) => {
+            if (dataset.type === 'dandi' && dataset.metadata?.originalId) {
+                const chosenVersion = selectedVersions[dataset.metadata.originalId];
+                if (chosenVersion) {
+                    return {
+                        ...dataset,
+                        metadata: {
+                            ...dataset.metadata,
+                            dandiVersion: chosenVersion,
+                        },
+                    };
+                }
+            }
+            return dataset;
+        });
+    }, [datasets, selectedVersions]);
 
     const handleSubmit = async () => {
         if (!projectName.trim() || !projectDesc.trim()) {
@@ -66,15 +100,15 @@ export function CreateProjectModal({ isOpen, onClose, initialDatasets = [] }: Cr
                 access: projectAccess,
                 group_id: 0, // Will be set after group creation
             },
-            datasets,
+            datasets: finalDatasets,
             createGroupIfNeeded,
         };
 
         createProjectMutation.mutate(params, {
             onSuccess: (newProject) => {
                 // Store external datasets in local storage since the backend doesn't support them yet
-                if (datasets && datasets.length > 0) {
-                    externalDatasetsManager.setProjectDatasets(newProject._id, datasets);
+                if (finalDatasets && finalDatasets.length > 0) {
+                    externalDatasetsManager.setProjectDatasets(newProject._id, finalDatasets);
                 }
 
                 onClose();
@@ -168,6 +202,44 @@ export function CreateProjectModal({ isOpen, onClose, initialDatasets = [] }: Cr
                                                             <Text fontSize="xs" color="gray.600" noOfLines={2}>
                                                                 {dataset.metadata.description}
                                                             </Text>
+                                                        )}
+
+                                                        {/* Version selector for DANDI datasets */}
+                                                        {dataset.type === 'dandi' && dataset.metadata?.originalId && (
+                                                            <FormControl mt={2}>
+                                                                <FormLabel fontSize="xs" mb={1}>
+                                                                    Version
+                                                                </FormLabel>
+                                                                {isLoadingVersions ? (
+                                                                    <Skeleton height="32px" borderRadius="md" />
+                                                                ) : (
+                                                                    <Select
+                                                                        size="sm"
+                                                                        value={
+                                                                            selectedVersions[
+                                                                                dataset.metadata.originalId
+                                                                            ] ||
+                                                                            dataset.metadata.dandiVersion ||
+                                                                            'draft'
+                                                                        }
+                                                                        onChange={(e) =>
+                                                                            setSelectedVersions((prev) => ({
+                                                                                ...prev,
+                                                                                [dataset.metadata.originalId]:
+                                                                                    e.target.value,
+                                                                            }))
+                                                                        }
+                                                                    >
+                                                                        {versionsData?.results?.map((v) => (
+                                                                            <option key={v.version} value={v.version}>
+                                                                                {v.version === 'draft'
+                                                                                    ? `Draft (${v.asset_count} assets, ${prettyBytes(v.size)})`
+                                                                                    : `${v.version}${v.status === 'Valid' ? ' (Published)' : ''} — ${v.asset_count} assets, ${prettyBytes(v.size)}`}
+                                                                            </option>
+                                                                        ))}
+                                                                    </Select>
+                                                                )}
+                                                            </FormControl>
                                                         )}
                                                     </VStack>
                                                 </HStack>

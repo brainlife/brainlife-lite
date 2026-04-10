@@ -7,6 +7,7 @@ import { useMemo } from 'react';
 import InitialPrompt from './components/InitialPrompt';
 import DataTable from './components/DataTable';
 import ExternalDatasetS3Browser from './components/ExternalDatasetS3Browser';
+import DandiDatasetBrowser from './components/DandiDatasetBrowser';
 import { externalDatasetsManager } from '@/utils/externalDatasets';
 
 const noopSelectItems = () => {};
@@ -41,11 +42,18 @@ function ProjectData() {
             }
 
             if (dandiDataset) {
+                // Extract the dandiset identifier from the id (format: "dandisets/{identifier}/")
+                const idMatch = dandiDataset.id.match(/^dandisets\/(\d+)\//);
+                const dandisetIdentifier = dandiDataset.metadata.originalId || (idMatch ? idMatch[1] : '');
+                const dandiVersion = dandiDataset.metadata.dandiVersion || 'draft';
+
                 return {
                     type: 'dandi' as const,
                     datasetId: dandiDataset.id,
                     datasetName: dandiDataset.metadata.name || 'DANDI Dataset',
-                    rootPrefix: dandiDataset.id, // Should be 'dandisets/' to browse from dandisets root
+                    rootPrefix: dandiDataset.id,
+                    dandisetIdentifier,
+                    dandiVersion,
                 };
             }
         }
@@ -63,8 +71,18 @@ function ProjectData() {
         );
     }
 
-    // If project has S3 datasets (BossDB/DANDI), show the S3 browser instead of regular data table
+    // If project has S3 datasets (BossDB/DANDI), show the appropriate browser
     if (s3DatasetInfo) {
+        if (s3DatasetInfo.type === 'dandi' && s3DatasetInfo.dandisetIdentifier) {
+            return (
+                <DandiDatasetBrowser
+                    dandisetId={s3DatasetInfo.dandisetIdentifier}
+                    dandiVersion={s3DatasetInfo.dandiVersion}
+                    datasetName={s3DatasetInfo.datasetName}
+                />
+            );
+        }
+
         return (
             <ExternalDatasetS3Browser
                 rootPrefix={s3DatasetInfo.rootPrefix}

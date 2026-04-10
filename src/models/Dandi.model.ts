@@ -41,3 +41,10 @@ export interface IDandiResponse {
     previous: string | null;
     results: IDandiset[];
 }
+
+export interface IDandiVersionListResponse {
+    count: number;
+    next: string | null;
+    previous: string | null;
+    results: IDandiVersion[];
+}

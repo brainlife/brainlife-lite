@@ -380,8 +380,10 @@ function ExternalDatasetS3Browser({ rootPrefix, datasetType, datasetName }: Exte
                                     </TableCell>
                                     <TableCell>
                                         <Typography
-                                            fontWeight={obj.isFolder ? 'medium' : 'normal'}
-                                            color={obj.isFolder ? 'primary' : 'text.primary'}
+                                            sx={{
+                                                fontWeight: obj.isFolder ? 600 : 400,
+                                                color: obj.isFolder ? 'primary.main' : 'text.primary',
+                                            }}
                                         >
                                             {obj.key}
                                         </Typography>
