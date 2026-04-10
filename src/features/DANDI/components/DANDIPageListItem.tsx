@@ -190,7 +190,7 @@ function DANDIPageListItem(dandiset: IDandiset) {
                                 </MenuButton>
                                 <MenuList>
                                     <MenuItem icon={<ExternalLinkIcon />} onClick={handleVisualize}>
-                                        Visualize in Neuroglancer
+                                        Explore Dataset
                                     </MenuItem>
                                     <MenuItem icon={<FolderPlus size={16} />} onClick={handleCreateProject}>
                                         Create Project w/ Dataset
