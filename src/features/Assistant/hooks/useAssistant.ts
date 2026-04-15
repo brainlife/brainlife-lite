@@ -24,7 +24,7 @@ function useAssistant() {
     const [ticket, setTicket] = useState<string | undefined>(undefined);
     const [messages, setMessages] = useState<IMessage[]>([]);
 
-    const sendMessageRef = useRef<(type: EMessageType, content: any) => void>();
+    const [pendingToolCalls, setPendingToolCalls] = useState<(IMessage | IToolCall)[]>([]);
 
     const {
         mutateAsync: getOrCreateSession,
@@ -116,11 +116,11 @@ function useAssistant() {
             case EMessageType.CLIENT_TOOL: {
                 const clientTool = message.content as IClientTool;
                 console.log('Received CLIENT_TOOL message', clientTool);
-                const toolFn = PLATFORM_TOOLS[clientTool.platform][clientTool.tool];
+                const toolFn = PLATFORM_TOOLS[clientTool.platform]?.[clientTool.tool];
                 if (toolFn) {
                     const toolCall = toolFn();
                     if (toolCall) {
-                        sendMessageRef.current?.(EMessageType.TOOL_CALL, toolCall);
+                        setPendingToolCalls((prev) => [...prev, toolCall]);
                     }
                 }
                 break;
@@ -191,7 +191,13 @@ function useAssistant() {
         [auth.payload.id, isConnected, sendWebsocketMessage, sessionId, setMessages]
     );
 
-    sendMessageRef.current = sendMessage;
+    useEffect(() => {
+        if (pendingToolCalls.length === 0) return;
+        for (const toolCall of pendingToolCalls) {
+            sendMessage(EMessageType.TOOL_CALL, toolCall);
+        }
+        setPendingToolCalls([]);
+    }, [pendingToolCalls, sendMessage]);
 
     return { isConnected, isLoading, sendMessage, messages, startNewChat };
 }
