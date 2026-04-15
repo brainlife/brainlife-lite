@@ -3,6 +3,11 @@ import {
     Box,
     Button,
     Breadcrumbs,
+    Checkbox,
+    Dialog,
+    DialogContent,
+    DialogTitle,
+    IconButton,
     Typography,
     Input,
     Table,
@@ -17,7 +22,16 @@ import {
     AlertTitle,
     Link,
 } from '@mui/material';
-import { Folder, InsertDriveFile, ArrowUpward, ArrowDownward, Home, Dataset } from '@mui/icons-material';
+import {
+    Folder,
+    InsertDriveFile,
+    ArrowUpward,
+    ArrowDownward,
+    Home,
+    Dataset,
+    Visibility,
+    Close,
+} from '@mui/icons-material';
 
 interface DandiPathResult {
     path: string;
@@ -43,6 +57,17 @@ interface DandiDatasetBrowserProps {
     datasetName: string;
 }
 
+const NEUROSIFT_BASE = 'https://neurosift.app';
+
+function isNwbFile(name: string) {
+    return name.toLowerCase().endsWith('.nwb');
+}
+
+function neurosiftUrl(assetId: string) {
+    const downloadUrl = `https://api.dandiarchive.org/api/assets/${assetId}/download/`;
+    return `${NEUROSIFT_BASE}/?p=/nwb&url=${encodeURIComponent(downloadUrl)}`;
+}
+
 function DandiDatasetBrowser({ dandisetId, dandiVersion, datasetName }: DandiDatasetBrowserProps) {
     const [currentPathPrefix, setCurrentPathPrefix] = useState('');
     const [results, setResults] = useState<DandiPathResult[]>([]);
@@ -52,6 +77,9 @@ function DandiDatasetBrowser({ dandisetId, dandiVersion, datasetName }: DandiDat
     const [sortBy, setSortBy] = useState<'name' | 'size' | 'files'>('name');
     const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
     const [totalCount, setTotalCount] = useState(0);
+    const [selectedNwbAssets, setSelectedNwbAssets] = useState<Map<string, string>>(new Map()); // assetId -> name
+    const [viewerTabs, setViewerTabs] = useState<{ assetId: string; name: string }[]>([]);
+    const [activeViewerAssetId, setActiveViewerAssetId] = useState<string | null>(null);
 
     const loadPaths = useCallback(
         async (pathPrefix: string) => {
@@ -85,6 +113,7 @@ function DandiDatasetBrowser({ dandisetId, dandiVersion, datasetName }: DandiDat
 
     useEffect(() => {
         loadPaths(currentPathPrefix);
+        setSelectedNwbAssets(new Map());
     }, [currentPathPrefix, loadPaths]);
 
     // Build display items from results
@@ -176,6 +205,43 @@ function DandiDatasetBrowser({ dandisetId, dandiVersion, datasetName }: DandiDat
         });
     }, [displayItems, searchQuery, sortBy, sortOrder]);
 
+    const toggleNwbSelection = (assetId: string, name: string) => {
+        setSelectedNwbAssets((prev) => {
+            const next = new Map(prev);
+            if (next.has(assetId)) next.delete(assetId);
+            else next.set(assetId, name);
+            return next;
+        });
+    };
+
+    const visualizeSelected = () => {
+        const tabs = Array.from(selectedNwbAssets.entries()).map(([assetId, name]) => ({ assetId, name }));
+        if (tabs.length === 0) return;
+        setViewerTabs(tabs);
+        setActiveViewerAssetId(tabs[0].assetId);
+    };
+
+    const openViewer = (assetId: string, name: string) => {
+        setViewerTabs((prev) => (prev.some((t) => t.assetId === assetId) ? prev : [...prev, { assetId, name }]));
+        setActiveViewerAssetId(assetId);
+    };
+
+    const closeViewerTab = (assetId: string) => {
+        setViewerTabs((prev) => {
+            const next = prev.filter((t) => t.assetId !== assetId);
+            if (activeViewerAssetId === assetId) {
+                setActiveViewerAssetId(next.length > 0 ? next[0].assetId : null);
+            }
+            return next;
+        });
+    };
+
+    const closeViewer = () => {
+        setViewerTabs([]);
+        setActiveViewerAssetId(null);
+        setSelectedNwbAssets(new Map());
+    };
+
     const handleSort = (column: 'name' | 'size' | 'files') => {
         if (sortBy === column) {
             setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
@@ -194,7 +260,7 @@ function DandiDatasetBrowser({ dandisetId, dandiVersion, datasetName }: DandiDat
     };
 
     return (
-        <Box sx={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column' }}>
+        <Box sx={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden', p: 2 }}>
             {/* Header */}
             <Alert severity="info" sx={{ mb: 2 }}>
                 <AlertTitle>
@@ -221,7 +287,7 @@ function DandiDatasetBrowser({ dandisetId, dandiVersion, datasetName }: DandiDat
                     Up
                 </Button>
 
-                <Breadcrumbs separator="/" sx={{ flexGrow: 1 }}>
+                <Breadcrumbs separator="/" sx={{ flexGrow: 1, minWidth: 0, overflow: 'hidden' }}>
                     {breadcrumbParts.map((part, index) => (
                         <Button
                             key={index}
@@ -237,13 +303,24 @@ function DandiDatasetBrowser({ dandisetId, dandiVersion, datasetName }: DandiDat
             </Box>
 
             {/* Search filter */}
-            <Box sx={{ mb: 2 }}>
+            <Box sx={{ mb: 2, display: 'flex', gap: 2, alignItems: 'center' }}>
                 <Input
-                    fullWidth
                     placeholder="Search files and folders..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
+                    sx={{ flex: 1, minWidth: 0 }}
                 />
+                {selectedNwbAssets.size > 0 && (
+                    <Button
+                        variant="contained"
+                        size="small"
+                        startIcon={<Visibility />}
+                        onClick={visualizeSelected}
+                        sx={{ whiteSpace: 'nowrap' }}
+                    >
+                        Visualize {selectedNwbAssets.size} NWB file{selectedNwbAssets.size > 1 ? 's' : ''}
+                    </Button>
+                )}
             </Box>
 
             {/* Files table */}
@@ -251,6 +328,7 @@ function DandiDatasetBrowser({ dandisetId, dandiVersion, datasetName }: DandiDat
                 <Table stickyHeader>
                     <TableHead>
                         <TableRow>
+                            <TableCell sx={{ width: '40px' }} padding="checkbox" />
                             <TableCell sx={{ width: '40px' }}></TableCell>
                             <TableCell>
                                 <Button
@@ -309,6 +387,7 @@ function DandiDatasetBrowser({ dandisetId, dandiVersion, datasetName }: DandiDat
                         {loading ? (
                             Array.from({ length: 10 }).map((_, index) => (
                                 <TableRow key={index}>
+                                    <TableCell padding="checkbox" />
                                     <TableCell>
                                         <Skeleton variant="circular" width={24} height={24} />
                                     </TableCell>
@@ -325,13 +404,13 @@ function DandiDatasetBrowser({ dandisetId, dandiVersion, datasetName }: DandiDat
                             ))
                         ) : error ? (
                             <TableRow>
-                                <TableCell colSpan={4} align="center">
+                                <TableCell colSpan={5} align="center">
                                     <Typography color="error">Error loading paths: {error}</Typography>
                                 </TableCell>
                             </TableRow>
                         ) : sortedItems.length === 0 ? (
                             <TableRow>
-                                <TableCell colSpan={4} align="center">
+                                <TableCell colSpan={5} align="center">
                                     <Typography color="text.secondary">
                                         {searchQuery ? 'No matching items found' : 'No items in this directory'}
                                     </Typography>
@@ -351,6 +430,16 @@ function DandiDatasetBrowser({ dandisetId, dandiVersion, datasetName }: DandiDat
                                         cursor: item.isFolder ? 'pointer' : 'default',
                                     }}
                                 >
+                                    <TableCell padding="checkbox">
+                                        {!item.isFolder && item.assetId && isNwbFile(item.name) && (
+                                            <Checkbox
+                                                size="small"
+                                                checked={selectedNwbAssets.has(item.assetId)}
+                                                onClick={(e) => e.stopPropagation()}
+                                                onChange={() => toggleNwbSelection(item.assetId!, item.name)}
+                                            />
+                                        )}
+                                    </TableCell>
                                     <TableCell>
                                         {item.isFolder ? (
                                             <Folder color="primary" />
@@ -377,6 +466,25 @@ function DandiDatasetBrowser({ dandisetId, dandiVersion, datasetName }: DandiDat
                                                 Download
                                             </Link>
                                         )}
+                                        {item.assetId && isNwbFile(item.name) && (
+                                            <>
+                                                {' '}
+                                                <Link
+                                                    component="button"
+                                                    variant="caption"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        openViewer(item.assetId!, item.name);
+                                                    }}
+                                                    sx={{ ml: 1 }}
+                                                >
+                                                    <Visibility
+                                                        sx={{ fontSize: 14, mr: 0.5, verticalAlign: 'middle' }}
+                                                    />
+                                                    Visualize
+                                                </Link>
+                                            </>
+                                        )}
                                     </TableCell>
                                     <TableCell align="right">{formatFileSize(item.size)}</TableCell>
                                     <TableCell align="right">
@@ -388,6 +496,124 @@ function DandiDatasetBrowser({ dandisetId, dandiVersion, datasetName }: DandiDat
                     </TableBody>
                 </Table>
             </TableContainer>
+
+            {/* Neurosift NWB Viewer Modal */}
+            <Dialog
+                open={viewerTabs.length > 0}
+                onClose={(_event, reason) => {
+                    if (reason === 'backdropClick') return;
+                    closeViewer();
+                }}
+                maxWidth={false}
+                fullWidth
+                slotProps={{
+                    paper: {
+                        sx: {
+                            width: '95vw',
+                            height: '90vh',
+                            maxWidth: '95vw',
+                            maxHeight: '90vh',
+                            display: 'flex',
+                            flexDirection: 'column',
+                        },
+                    },
+                }}
+            >
+                <DialogTitle
+                    sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        py: 1,
+                        px: 2,
+                    }}
+                >
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
+                        <Visibility fontSize="small" />
+                        <Typography variant="subtitle1" noWrap>
+                            NWB Viewer
+                        </Typography>
+                    </Box>
+                    <IconButton size="small" onClick={closeViewer} aria-label="Close viewer">
+                        <Close fontSize="small" />
+                    </IconButton>
+                </DialogTitle>
+                <DialogContent sx={{ p: 0, flex: 1, overflow: 'hidden', display: 'flex' }}>
+                    {/* Left pane — file list */}
+                    <Box
+                        sx={{
+                            width: 240,
+                            minWidth: 240,
+                            borderRight: 1,
+                            borderColor: 'divider',
+                            overflowY: 'auto',
+                            bgcolor: 'background.default',
+                        }}
+                    >
+                        {viewerTabs.map((tab) => {
+                            const isActive = tab.assetId === activeViewerAssetId;
+                            return (
+                                <Box
+                                    key={tab.assetId}
+                                    sx={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        px: 1.5,
+                                        py: 1,
+                                        cursor: 'pointer',
+                                        bgcolor: isActive ? 'action.selected' : 'transparent',
+                                        '&:hover': { bgcolor: isActive ? 'action.selected' : 'action.hover' },
+                                        borderLeft: 3,
+                                        borderColor: isActive ? 'primary.main' : 'transparent',
+                                    }}
+                                    onClick={() => setActiveViewerAssetId(tab.assetId)}
+                                >
+                                    <InsertDriveFile sx={{ fontSize: 16, flexShrink: 0, mr: 1 }} />
+                                    <Typography
+                                        variant="body2"
+                                        noWrap
+                                        sx={{ flex: 1, fontWeight: isActive ? 600 : 400 }}
+                                        title={tab.name}
+                                    >
+                                        {tab.name}
+                                    </Typography>
+                                    <IconButton
+                                        size="small"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            closeViewerTab(tab.assetId);
+                                        }}
+                                        sx={{ ml: 0.5, p: 0.25 }}
+                                        aria-label={`Close ${tab.name}`}
+                                    >
+                                        <Close sx={{ fontSize: 14 }} />
+                                    </IconButton>
+                                </Box>
+                            );
+                        })}
+                    </Box>
+                    {/* Right pane — iframes (all mounted, only active visible) */}
+                    <Box sx={{ flex: 1, position: 'relative' }}>
+                        {viewerTabs.map((tab) => (
+                            <iframe
+                                key={tab.assetId}
+                                src={neurosiftUrl(tab.assetId)}
+                                title={`Neurosift — ${tab.name}`}
+                                style={{
+                                    position: 'absolute',
+                                    inset: 0,
+                                    width: '100%',
+                                    height: '100%',
+                                    border: 'none',
+                                    visibility: tab.assetId === activeViewerAssetId ? 'visible' : 'hidden',
+                                    zIndex: tab.assetId === activeViewerAssetId ? 1 : 0,
+                                }}
+                                sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+                            />
+                        ))}
+                    </Box>
+                </DialogContent>
+            </Dialog>
         </Box>
     );
 }
