@@ -85,15 +85,11 @@ const getFileTypeFromPath = (path: string): string => {
 
 interface VisualizableAsset {
     path: string;
-    urls: string[];
     fileType: string;
-    encodingFormat?: string;
 }
 
 interface ManifestFile {
     path?: string;
-    urls: string[];
-    encodingFormat?: string;
 }
 
 function DANDIDetailPage() {
@@ -161,7 +157,11 @@ function DANDIDetailPage() {
 
                 const files: VisualizableAsset[] = [];
 
-                if (manifestLocation && manifestLocation.length > 0) {
+                // Draft versions have manifestLocation pointing to the assets API endpoint, not a YAML file
+                const hasRealManifest =
+                    manifestLocation && manifestLocation.length > 0 && manifestLocation[0].endsWith('.yaml');
+
+                if (hasRealManifest) {
                     // Published versions: parse the manifest file
                     const manifestResponse = await fetch(manifestLocation[0]);
                     if (!manifestResponse.ok) {
@@ -171,7 +171,7 @@ function DANDIDetailPage() {
                     const manifestText = await manifestResponse.text();
                     const manifestLines = manifestText.split('\n');
 
-                    let currentFile: ManifestFile = { urls: [] };
+                    let currentFile: ManifestFile = {};
 
                     for (const line of manifestLines) {
                         const trimmed = line.trim();
@@ -180,31 +180,18 @@ function DANDIDetailPage() {
                             if (currentFile.path) {
                                 files.push({
                                     path: currentFile.path,
-                                    urls: currentFile.urls || [],
                                     fileType: getFileTypeFromPath(currentFile.path),
-                                    encodingFormat: currentFile.encodingFormat,
                                 });
                             }
                             const pathValue = trimmed.replace('path:', '').trim();
-                            currentFile = { path: pathValue, urls: [] };
-                        } else if (trimmed.startsWith('contentUrl:')) {
-                            if (!currentFile.urls) currentFile.urls = [];
-                        } else if (trimmed.startsWith('- https://') || trimmed.match(/^\s*-\s+https:\/\//)) {
-                            if (currentFile.urls) {
-                                const url = trimmed.replace(/^\s*-\s*/, '');
-                                currentFile.urls.push(url);
-                            }
-                        } else if (trimmed.startsWith('encodingFormat:')) {
-                            currentFile.encodingFormat = trimmed.replace('encodingFormat:', '').trim();
+                            currentFile = { path: pathValue };
                         }
                     }
 
                     if (currentFile.path) {
                         files.push({
                             path: currentFile.path,
-                            urls: currentFile.urls || [],
                             fileType: getFileTypeFromPath(currentFile.path),
-                            encodingFormat: currentFile.encodingFormat,
                         });
                     }
                 } else {
@@ -218,7 +205,7 @@ function DANDIDetailPage() {
                             throw new Error(`Failed to fetch assets: ${assetsResponse.statusText}`);
                         }
                         const assetsData: {
-                            results: { path?: string; contentUrl?: string[]; encodingFormat?: string }[];
+                            results: { path?: string }[];
                             next: string | null;
                         } = await assetsResponse.json();
 
@@ -226,9 +213,7 @@ function DANDIDetailPage() {
                             if (asset.path) {
                                 files.push({
                                     path: asset.path,
-                                    urls: asset.contentUrl || [],
                                     fileType: getFileTypeFromPath(asset.path),
-                                    encodingFormat: asset.encodingFormat,
                                 });
                             }
                         }
@@ -404,8 +389,6 @@ function DANDIDetailPage() {
         );
     }
 
-    const publishedVersion = publishedVersionData;
-
     return (
         <Box
             display="flex"
@@ -455,9 +438,9 @@ function DANDIDetailPage() {
                                             {data.embargo_status === 'OPEN' ? 'Open Access' : data.embargo_status}
                                         </Badge>
 
-                                        {publishedVersion && (
+                                        {publishedVersionData && (
                                             <Badge colorScheme="blue" size="lg">
-                                                Published: v{publishedVersion.version}
+                                                Published: v{publishedVersionData.version}
                                             </Badge>
                                         )}
 
@@ -518,31 +501,31 @@ function DANDIDetailPage() {
 
                             <VStack align="start" spacing="6">
                                 {/* Published Version Details */}
-                                {publishedVersion && (
+                                {publishedVersionData && (
                                     <Box>
                                         <Text fontWeight="bold" mb="3" fontSize="lg">
-                                            Published Version (v{publishedVersion.version})
+                                            Published Version (v{publishedVersionData.version})
                                         </Text>
                                         <VStack align="start" spacing="2" pl="4">
-                                            {publishedVersion.name && (
+                                            {publishedVersionData.name && (
                                                 <Text fontSize="sm">
                                                     <Text as="span" fontWeight="semibold">
                                                         Name:
                                                     </Text>{' '}
-                                                    {publishedVersion.name}
+                                                    {publishedVersionData.name}
                                                 </Text>
                                             )}
                                             <Text fontSize="sm">
                                                 <Text as="span" fontWeight="semibold">
                                                     Assets:
                                                 </Text>{' '}
-                                                {publishedVersion.asset_count.toLocaleString()} files
+                                                {publishedVersionData.asset_count.toLocaleString()} files
                                             </Text>
                                             <Text fontSize="sm">
                                                 <Text as="span" fontWeight="semibold">
                                                     Size:
                                                 </Text>{' '}
-                                                {(publishedVersion.size / 1024 ** 3).toFixed(2)} GB
+                                                {(publishedVersionData.size / 1024 ** 3).toFixed(2)} GB
                                             </Text>
                                             <Text fontSize="sm">
                                                 <Text as="span" fontWeight="semibold">
@@ -551,17 +534,17 @@ function DANDIDetailPage() {
                                                 <Badge
                                                     ml="2"
                                                     colorScheme={
-                                                        publishedVersion.status === 'Published' ? 'green' : 'yellow'
+                                                        publishedVersionData.status === 'Published' ? 'green' : 'yellow'
                                                     }
                                                 >
-                                                    {publishedVersion.status}
+                                                    {publishedVersionData.status}
                                                 </Badge>
                                             </Text>
                                             <Text fontSize="sm">
                                                 <Text as="span" fontWeight="semibold">
                                                     Published:
                                                 </Text>{' '}
-                                                {new Date(publishedVersion.created).toLocaleDateString()}
+                                                {new Date(publishedVersionData.created).toLocaleDateString()}
                                             </Text>
                                         </VStack>
                                     </Box>
@@ -622,7 +605,7 @@ function DANDIDetailPage() {
                                     <VStack align="start" spacing="2" pl="4">
                                         <Text fontSize="sm">
                                             <ChakraLink
-                                                href={`https://gui.dandiarchive.org/#/dandiset/${data.identifier}/${publishedVersion?.version || 'draft'}/files?location=`}
+                                                href={`https://gui.dandiarchive.org/#/dandiset/${data.identifier}/${publishedVersionData?.version || 'draft'}/files?location=`}
                                                 color="blue.600"
                                                 isExternal
                                                 _hover={{ textDecoration: 'underline' }}
@@ -630,15 +613,15 @@ function DANDIDetailPage() {
                                                 Browse Files
                                             </ChakraLink>
                                         </Text>
-                                        {publishedVersion && (
+                                        {publishedVersionData && (
                                             <Text fontSize="sm">
                                                 <ChakraLink
-                                                    href={`https://dandiarchive.org/dandiset/${data.identifier}/${publishedVersion.version}`}
+                                                    href={`https://dandiarchive.org/dandiset/${data.identifier}/${publishedVersionData.version}`}
                                                     color="blue.600"
                                                     isExternal
                                                     _hover={{ textDecoration: 'underline' }}
                                                 >
-                                                    View Published Version v{publishedVersion.version}
+                                                    View Published Version v{publishedVersionData.version}
                                                 </ChakraLink>
                                             </Text>
                                         )}
@@ -998,7 +981,7 @@ for asset in dandiset.get_assets():
             {/* Visualization Assets Modal */}
             <Modal isOpen={isVisualizationOpen} onClose={onVisualizationClose} size="6xl">
                 <ModalOverlay />
-                <ModalContent>
+                <ModalContent maxW="90vw">
                     <ModalHeader>Explore Assets</ModalHeader>
                     <ModalCloseButton />
                     <ModalBody>
@@ -1077,7 +1060,7 @@ for asset in dandiset.get_assets():
                                     <Text>Loading assets...</Text>
                                 </Box>
                             ) : (
-                                <TableContainer maxHeight="400px" overflowY="auto">
+                                <TableContainer maxHeight="400px" overflowY="auto" width="100%">
                                     <Table variant="simple">
                                         <Thead>
                                             <Tr>
