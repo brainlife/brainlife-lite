@@ -56,6 +56,7 @@ import { ChevronDownIcon, ExternalLinkIcon, DownloadIcon } from '@chakra-ui/icon
 import { FolderPlus } from 'lucide-react';
 import { CreateProjectModal } from '@/components/CreateProjectModal';
 import { IProjectDataset } from '@/models/Project.model';
+import { IDandiVersionDetails } from '@/models/Dandi.model';
 import { useAuth } from '@/contexts/AuthContext';
 import dandiLogo from './img/dandi_logo.svg';
 
@@ -108,6 +109,7 @@ function DANDIDetailPage() {
     // State for visualization assets
     const [visualizableAssets, setVisualizableAssets] = useState<VisualizableAsset[]>([]);
     const [isLoadingAssets, setIsLoadingAssets] = useState(false);
+    const [selectedExploreVersion, setSelectedExploreVersion] = useState<string>('');
 
     // Search filters
     const [searchTerm, setSearchTerm] = useState('');
@@ -126,167 +128,164 @@ function DANDIDetailPage() {
     // Get unique file types for the filter dropdown
     const uniqueFileTypes = [...new Set(visualizableAssets.map((asset) => asset.fileType))].sort();
 
-    // Reset search when modal opens
-    const handleModalOpen = useCallback(() => {
-        setSearchTerm('');
-        setSelectedFileType('');
-        onVisualizationOpen();
-    }, [setSearchTerm, setSelectedFileType, onVisualizationOpen]);
-
-    // Fetch version details for DOI if we have published version data
+    // Fetch version details — prefer published version, fall back to draft
     const publishedVersionData = data?.most_recent_published_version;
+    const activeVersion = publishedVersionData || data?.draft_version;
     const { data: versionDetails } = useQuery({
-        ...dandiQueries.versionDetails(identifier!, publishedVersionData?.version || ''),
-        enabled: !!identifier && !!publishedVersionData?.version,
+        ...dandiQueries.versionDetails(identifier!, activeVersion?.version || ''),
+        enabled: !!identifier && !!activeVersion?.version,
     });
 
-    // Action handlers
-    const handleVisualize = useCallback(async () => {
-        try {
-            if (!versionDetails) {
-                toast({
-                    title: 'Error',
-                    description: 'Version details not available for visualization',
-                    status: 'error',
-                    duration: 3000,
-                    isClosable: true,
-                });
-                return;
-            }
+    // Fetch all available versions for the version selector
+    const { data: allVersionsData } = useQuery({
+        ...dandiQueries.versions(identifier!),
+        enabled: !!identifier,
+    });
 
-            // Use the manifest location from version details
-            const manifestLocation = versionDetails.manifestLocation;
-
-            if (!manifestLocation) {
-                toast({
-                    title: 'No Manifest Found',
-                    description: 'No manifest data available for this version',
-                    status: 'warning',
-                    duration: 3000,
-                    isClosable: true,
-                });
-                return;
-            }
-
+    // Load assets for a specific version by fetching its manifest
+    const loadAssetsForVersion = useCallback(
+        async (version: string) => {
             setIsLoadingAssets(true);
+            setVisualizableAssets([]);
 
-            // Fetch the manifest YAML file
-            const manifestResponse = await fetch(manifestLocation);
-            if (!manifestResponse.ok) {
-                throw new Error(`Failed to fetch manifest: ${manifestResponse.statusText}`);
-            }
-
-            const manifestText = await manifestResponse.text();
-
-            // Parse manifest and extract file information
-            const manifestLines = manifestText.split('\n');
-            const files: VisualizableAsset[] = [];
-
-            let currentFile: ManifestFile = { urls: [] };
-
-            //console.log('Parsing manifest with', manifestLines.length, 'lines');
-
-            for (const line of manifestLines) {
-                const trimmed = line.trim();
-
-                if (trimmed.startsWith('path:')) {
-                    // Save previous file if complete
-                    if (currentFile.path) {
-                        //console.log('Adding file:', currentFile.path, 'with', currentFile.urls?.length || 0, 'urls');
-                        files.push({
-                            path: currentFile.path,
-                            urls: currentFile.urls || [],
-                            fileType: getFileTypeFromPath(currentFile.path),
-                            encodingFormat: currentFile.encodingFormat,
-                        });
-                    }
-                    // Start new file
-                    const pathValue = trimmed.replace('path:', '').trim();
-                    //console.log('Found file path:', pathValue);
-                    currentFile = {
-                        path: pathValue,
-                        urls: [],
-                    };
-                } else if (trimmed.startsWith('contentUrl:')) {
-                    // Don't reset urls here, just ensure the array exists
-                    if (!currentFile.urls) {
-                        currentFile.urls = [];
-                    }
-                } else if (trimmed.startsWith('- https://') || trimmed.match(/^\s*-\s+https:\/\//)) {
-                    if (currentFile.urls) {
-                        // Handle both "- https://" and indented "  - https://" formats
-                        const url = trimmed.replace(/^\s*-\s*/, '');
-                        //console.log('Adding URL:', url, 'to file:', currentFile.path);
-                        currentFile.urls.push(url);
-                    }
-                } else if (trimmed.startsWith('encodingFormat:')) {
-                    currentFile.encodingFormat = trimmed.replace('encodingFormat:', '').trim();
-                    //console.log('Found encoding format:', currentFile.encodingFormat, 'for file:', currentFile.path);
+            try {
+                // Fetch version details to get the manifest location
+                const response = await fetch(
+                    `https://api.dandiarchive.org/api/dandisets/${identifier}/versions/${version}/`
+                );
+                if (!response.ok) {
+                    throw new Error(`Failed to fetch version details: ${response.statusText}`);
                 }
-            }
+                const details: IDandiVersionDetails = await response.json();
+                const manifestLocation = details.manifestLocation;
 
-            // Don't forget the last file
-            if (currentFile.path) {
-                //console.log('Adding final file:', currentFile.path, 'with', currentFile.urls?.length || 0, 'urls');
-                files.push({
-                    path: currentFile.path,
-                    urls: currentFile.urls || [],
-                    fileType: getFileTypeFromPath(currentFile.path),
-                    encodingFormat: currentFile.encodingFormat,
-                });
-            }
+                if (!manifestLocation) {
+                    toast({
+                        title: 'No Manifest Found',
+                        description: 'No manifest data available for this version',
+                        status: 'warning',
+                        duration: 3000,
+                        isClosable: true,
+                    });
+                    return;
+                }
 
-            //console.log('Total files parsed:', files.length);
-            //console.log(
-            //    'File types found:',
-            //    files.map((f) => f.fileType)
-            //);
-            // Filter for visualizable file types
-            const visualizableFiles = files.filter(
-                (file) =>
-                    file.fileType === 'nii' ||
-                    file.fileType === 'nii.gz' ||
-                    file.fileType === 'zarr' ||
-                    file.fileType === 'nwb'
-            );
+                // Fetch the manifest YAML file
+                const manifestResponse = await fetch(manifestLocation);
+                if (!manifestResponse.ok) {
+                    throw new Error(`Failed to fetch manifest: ${manifestResponse.statusText}`);
+                }
 
-            //console.log('All files:', files);
-            //console.log('Visualizable files:', visualizableFiles);
+                const manifestText = await manifestResponse.text();
 
-            if (visualizableFiles.length === 0) {
+                // Parse manifest and extract file information
+                const manifestLines = manifestText.split('\n');
+                const files: VisualizableAsset[] = [];
+
+                let currentFile: ManifestFile = { urls: [] };
+
+                for (const line of manifestLines) {
+                    const trimmed = line.trim();
+
+                    if (trimmed.startsWith('path:')) {
+                        if (currentFile.path) {
+                            files.push({
+                                path: currentFile.path,
+                                urls: currentFile.urls || [],
+                                fileType: getFileTypeFromPath(currentFile.path),
+                                encodingFormat: currentFile.encodingFormat,
+                            });
+                        }
+                        const pathValue = trimmed.replace('path:', '').trim();
+                        currentFile = {
+                            path: pathValue,
+                            urls: [],
+                        };
+                    } else if (trimmed.startsWith('contentUrl:')) {
+                        if (!currentFile.urls) {
+                            currentFile.urls = [];
+                        }
+                    } else if (trimmed.startsWith('- https://') || trimmed.match(/^\s*-\s+https:\/\//)) {
+                        if (currentFile.urls) {
+                            const url = trimmed.replace(/^\s*-\s*/, '');
+                            currentFile.urls.push(url);
+                        }
+                    } else if (trimmed.startsWith('encodingFormat:')) {
+                        currentFile.encodingFormat = trimmed.replace('encodingFormat:', '').trim();
+                    }
+                }
+
+                if (currentFile.path) {
+                    files.push({
+                        path: currentFile.path,
+                        urls: currentFile.urls || [],
+                        fileType: getFileTypeFromPath(currentFile.path),
+                        encodingFormat: currentFile.encodingFormat,
+                    });
+                }
+
+                const visualizableFiles = files.filter(
+                    (file) =>
+                        file.fileType === 'nii' ||
+                        file.fileType === 'nii.gz' ||
+                        file.fileType === 'zarr' ||
+                        file.fileType === 'nwb'
+                );
+
+                setVisualizableAssets(visualizableFiles);
+
+                if (visualizableFiles.length === 0) {
+                    toast({
+                        title: 'No Visualizable Assets',
+                        description: 'No neuroimaging files (.nii, .nii.gz, .zarr, .nwb) found in this version',
+                        status: 'warning',
+                        duration: 5000,
+                        isClosable: true,
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading visualization assets:', error);
                 toast({
-                    title: 'No Visualizable Assets',
-                    description: 'No neuroimaging files (.nii, .nii.gz, .zarr, .nwb) found in this dataset',
-                    status: 'warning',
+                    title: 'Error Loading Assets',
+                    description: `Failed to load visualization assets for dataset ${identifier}`,
+                    status: 'error',
                     duration: 5000,
                     isClosable: true,
                 });
-                return;
+            } finally {
+                setIsLoadingAssets(false);
             }
+        },
+        [identifier, toast]
+    );
 
-            // Set the assets and open the modal
-            setVisualizableAssets(visualizableFiles);
-            handleModalOpen();
-        } catch (error) {
-            console.error('Error loading visualization assets:', error);
+    // Action handlers
+    const handleVisualize = useCallback(async () => {
+        const version = activeVersion?.version;
+        if (!version) {
             toast({
-                title: 'Error Loading Assets',
-                description: `Failed to load visualization assets for dataset ${identifier}`,
+                title: 'Error',
+                description: 'No version available for visualization',
                 status: 'error',
-                duration: 5000,
+                duration: 3000,
                 isClosable: true,
             });
-        } finally {
-            setIsLoadingAssets(false);
+            return;
         }
-    }, [versionDetails, toast, identifier, setVisualizableAssets, setIsLoadingAssets, handleModalOpen]);
+
+        setSelectedExploreVersion(version);
+        setSearchTerm('');
+        setSelectedFileType('');
+        onVisualizationOpen();
+        await loadAssetsForVersion(version);
+    }, [activeVersion, toast, loadAssetsForVersion, onVisualizationOpen]);
 
     // Auto-trigger visualization or download if coming from list page
     useEffect(() => {
         const shouldVisualize = searchParams.get('visualize') === 'true';
         const shouldDownload = searchParams.get('download') === 'true';
 
-        if (shouldVisualize && versionDetails && !isVisualizationOpen && !isLoadingAssets) {
+        if (shouldVisualize && activeVersion && !isVisualizationOpen && !isLoadingAssets) {
             // Remove the parameter from URL
             searchParams.delete('visualize');
             setSearchParams(searchParams, { replace: true });
@@ -305,7 +304,7 @@ function DANDIDetailPage() {
         }
     }, [
         searchParams,
-        versionDetails,
+        activeVersion,
         data,
         isVisualizationOpen,
         isDownloadOpen,
@@ -991,12 +990,39 @@ for asset in dandiset.get_assets():
                     <ModalCloseButton />
                     <ModalBody>
                         <VStack spacing={4} align="start">
-                            <Text color="gray.600">
-                                Neuroimaging files in this dataset
-                                {searchTerm || selectedFileType
-                                    ? ` (showing ${filteredAssets.length} of ${visualizableAssets.length} files)`
-                                    : ` (${visualizableAssets.length} files available)`}
-                            </Text>
+                            {/* Version selector */}
+                            <HStack spacing={4} width="100%" align="end">
+                                <Box>
+                                    <Text fontSize="sm" mb={1} fontWeight="medium">
+                                        Version:
+                                    </Text>
+                                    <Select
+                                        value={selectedExploreVersion}
+                                        onChange={(e) => {
+                                            const newVersion = e.target.value;
+                                            setSelectedExploreVersion(newVersion);
+                                            setSearchTerm('');
+                                            setSelectedFileType('');
+                                            loadAssetsForVersion(newVersion);
+                                        }}
+                                        size="sm"
+                                        width="250px"
+                                    >
+                                        {allVersionsData?.results?.map((v) => (
+                                            <option key={v.version} value={v.version}>
+                                                {v.version === 'draft' ? 'Draft' : `v${v.version} (${v.status})`}
+                                            </option>
+                                        ))}
+                                    </Select>
+                                </Box>
+                                <Text color="gray.600" fontSize="sm" pb={1}>
+                                    {isLoadingAssets
+                                        ? 'Loading...'
+                                        : searchTerm || selectedFileType
+                                          ? `Showing ${filteredAssets.length} of ${visualizableAssets.length} files`
+                                          : `${visualizableAssets.length} files available`}
+                                </Text>
+                            </HStack>
 
                             {/* Search filters */}
                             {visualizableAssets.length > 0 && (
