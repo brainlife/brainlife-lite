@@ -142,7 +142,7 @@ function DANDIDetailPage() {
         enabled: !!identifier,
     });
 
-    // Load assets for a specific version by fetching its manifest
+    // Load assets for a specific version by fetching its manifest or asset listing
     const loadAssetsForVersion = useCallback(
         async (version: string) => {
             setIsLoadingAssets(true);
@@ -159,69 +159,82 @@ function DANDIDetailPage() {
                 const details: IDandiVersionDetails = await response.json();
                 const manifestLocation = details.manifestLocation;
 
-                if (!manifestLocation) {
-                    toast({
-                        title: 'No Manifest Found',
-                        description: 'No manifest data available for this version',
-                        status: 'warning',
-                        duration: 3000,
-                        isClosable: true,
-                    });
-                    return;
-                }
-
-                // Fetch the manifest YAML file
-                const manifestResponse = await fetch(manifestLocation);
-                if (!manifestResponse.ok) {
-                    throw new Error(`Failed to fetch manifest: ${manifestResponse.statusText}`);
-                }
-
-                const manifestText = await manifestResponse.text();
-
-                // Parse manifest and extract file information
-                const manifestLines = manifestText.split('\n');
                 const files: VisualizableAsset[] = [];
 
-                let currentFile: ManifestFile = { urls: [] };
-
-                for (const line of manifestLines) {
-                    const trimmed = line.trim();
-
-                    if (trimmed.startsWith('path:')) {
-                        if (currentFile.path) {
-                            files.push({
-                                path: currentFile.path,
-                                urls: currentFile.urls || [],
-                                fileType: getFileTypeFromPath(currentFile.path),
-                                encodingFormat: currentFile.encodingFormat,
-                            });
-                        }
-                        const pathValue = trimmed.replace('path:', '').trim();
-                        currentFile = {
-                            path: pathValue,
-                            urls: [],
-                        };
-                    } else if (trimmed.startsWith('contentUrl:')) {
-                        if (!currentFile.urls) {
-                            currentFile.urls = [];
-                        }
-                    } else if (trimmed.startsWith('- https://') || trimmed.match(/^\s*-\s+https:\/\//)) {
-                        if (currentFile.urls) {
-                            const url = trimmed.replace(/^\s*-\s*/, '');
-                            currentFile.urls.push(url);
-                        }
-                    } else if (trimmed.startsWith('encodingFormat:')) {
-                        currentFile.encodingFormat = trimmed.replace('encodingFormat:', '').trim();
+                if (manifestLocation && manifestLocation.length > 0) {
+                    // Published versions: parse the manifest file
+                    const manifestResponse = await fetch(manifestLocation[0]);
+                    if (!manifestResponse.ok) {
+                        throw new Error(`Failed to fetch manifest: ${manifestResponse.statusText}`);
                     }
-                }
 
-                if (currentFile.path) {
-                    files.push({
-                        path: currentFile.path,
-                        urls: currentFile.urls || [],
-                        fileType: getFileTypeFromPath(currentFile.path),
-                        encodingFormat: currentFile.encodingFormat,
-                    });
+                    const manifestText = await manifestResponse.text();
+                    const manifestLines = manifestText.split('\n');
+
+                    let currentFile: ManifestFile = { urls: [] };
+
+                    for (const line of manifestLines) {
+                        const trimmed = line.trim();
+
+                        if (trimmed.startsWith('path:')) {
+                            if (currentFile.path) {
+                                files.push({
+                                    path: currentFile.path,
+                                    urls: currentFile.urls || [],
+                                    fileType: getFileTypeFromPath(currentFile.path),
+                                    encodingFormat: currentFile.encodingFormat,
+                                });
+                            }
+                            const pathValue = trimmed.replace('path:', '').trim();
+                            currentFile = { path: pathValue, urls: [] };
+                        } else if (trimmed.startsWith('contentUrl:')) {
+                            if (!currentFile.urls) currentFile.urls = [];
+                        } else if (trimmed.startsWith('- https://') || trimmed.match(/^\s*-\s+https:\/\//)) {
+                            if (currentFile.urls) {
+                                const url = trimmed.replace(/^\s*-\s*/, '');
+                                currentFile.urls.push(url);
+                            }
+                        } else if (trimmed.startsWith('encodingFormat:')) {
+                            currentFile.encodingFormat = trimmed.replace('encodingFormat:', '').trim();
+                        }
+                    }
+
+                    if (currentFile.path) {
+                        files.push({
+                            path: currentFile.path,
+                            urls: currentFile.urls || [],
+                            fileType: getFileTypeFromPath(currentFile.path),
+                            encodingFormat: currentFile.encodingFormat,
+                        });
+                    }
+                } else {
+                    // Draft versions: use the assets listing API
+                    let nextUrl: string | null =
+                        `https://api.dandiarchive.org/api/dandisets/${identifier}/versions/${version}/assets/?page_size=1000`;
+
+                    while (nextUrl) {
+                        const assetsResponse: Response = await fetch(nextUrl);
+                        if (!assetsResponse.ok) {
+                            throw new Error(`Failed to fetch assets: ${assetsResponse.statusText}`);
+                        }
+                        const assetsData: {
+                            results: { path?: string; contentUrl?: string[]; encodingFormat?: string }[];
+                            next: string | null;
+                        } = await assetsResponse.json();
+
+                        for (const asset of assetsData.results) {
+                            if (asset.path) {
+                                files.push({
+                                    path: asset.path,
+                                    urls: asset.contentUrl || [],
+                                    fileType: getFileTypeFromPath(asset.path),
+                                    encodingFormat: asset.encodingFormat,
+                                });
+                            }
+                        }
+
+                        nextUrl = assetsData.next;
+                    }
                 }
 
                 const visualizableFiles = files.filter(
