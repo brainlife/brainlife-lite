@@ -59,6 +59,7 @@ function ProjectDataS3() {
     const [downloadProgress, setDownloadProgress] = useState<{
         type: 'single' | 'multiple';
         progress?: number;
+        total?: number;
         percentageComplete?: number;
     }>();
     const [breadcrumbItems, setBreadcrumbItems] = useState<IBreadcrumbItem[]>([]);
@@ -225,11 +226,13 @@ function ProjectDataS3() {
                 filePath: file.path,
                 onDownloadProgress: (progressEvent) => {
                     const current = progressEvent.loaded;
-                    const percentageComplete = Math.round(100 * (current / total));
+                    const progressTotal = total || progressEvent.total || undefined;
+                    const percentageComplete = progressTotal ? Math.round(100 * (current / progressTotal)) : undefined;
                     setDownloadProgress({
                         type: 'single',
-                        percentageComplete: percentageComplete,
                         progress: current,
+                        total: progressTotal,
+                        percentageComplete: percentageComplete,
                     });
                 },
             });
@@ -271,10 +274,13 @@ function ProjectDataS3() {
                 items,
                 onDownloadProgressCallback: (progressEvent) => {
                     const current = progressEvent.loaded;
+                    const progressTotal = progressEvent.total || undefined;
+                    const percentageComplete = progressTotal ? Math.round(100 * (current / progressTotal)) : undefined;
                     setDownloadProgress({
                         type: 'multiple',
-                        percentageComplete: undefined,
                         progress: current,
+                        total: progressTotal,
+                        percentageComplete: percentageComplete,
                     });
                 },
             });
@@ -349,32 +355,55 @@ function ProjectDataS3() {
                     if (reason === 'clickaway') return;
                     setOpenSnackbar(false);
                 }}
-                message="Downloading..."
                 anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
             >
                 <Card
-                    style={{
-                        backgroundColor: 'var(--mui-palette-info-main)',
-                        color: 'white',
+                    sx={{
+                        bgcolor: 'background.paper',
+                        color: 'text.primary',
+                        borderRadius: 2,
+                        border: '1px solid',
+                        borderColor: 'divider',
+                        boxShadow: 4,
                     }}
                 >
-                    <CardContent sx={{ padding: '0.5rem 1rem !important', minWidth: 288, maxWidth: 288 }}>
-                        <Typography variant="body2">Downloading file</Typography>
-                        {downloadProgress?.type === 'single' ? (
-                            <>
-                                <LinearProgress
-                                    sx={{ height: '6px', margin: '0.5rem 0' }}
-                                    color="primary"
-                                    variant="determinate"
-                                    value={downloadProgress.percentageComplete ?? 0}
-                                />
-                                <Typography variant="body2" sx={{ textAlign: 'start' }}>
-                                    {downloadProgress.percentageComplete ?? 0}%
+                    <CardContent sx={{ padding: '0.75rem 1rem !important', minWidth: 320, maxWidth: 320 }}>
+                        <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.5 }}>
+                            Downloading
+                        </Typography>
+                        <LinearProgress
+                            variant={
+                                typeof downloadProgress?.percentageComplete === 'number'
+                                    ? 'determinate'
+                                    : 'indeterminate'
+                            }
+                            value={
+                                typeof downloadProgress?.percentageComplete === 'number'
+                                    ? downloadProgress?.percentageComplete
+                                    : undefined
+                            }
+                            sx={{
+                                height: 8,
+                                borderRadius: 999,
+                                mb: 0.75,
+                                bgcolor: 'action.hover',
+                                '& .MuiLinearProgress-bar': {
+                                    borderRadius: 999,
+                                },
+                            }}
+                        />
+                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
+                            <Typography variant="caption" color="text.secondary">
+                                {downloadProgress?.total
+                                    ? `${prettyBytes(downloadProgress?.progress || 0)} / ${prettyBytes(downloadProgress.total)}`
+                                    : `${prettyBytes(downloadProgress?.progress || 0)} received`}
+                            </Typography>
+                            {typeof downloadProgress?.percentageComplete === 'number' && (
+                                <Typography variant="caption" sx={{ fontWeight: 700 }}>
+                                    {downloadProgress?.percentageComplete}%
                                 </Typography>
-                            </>
-                        ) : (
-                            <Typography variant="body2">{prettyBytes(downloadProgress?.progress || 0)}</Typography>
-                        )}
+                            )}
+                        </Box>
                     </CardContent>
                 </Card>
             </Snackbar>

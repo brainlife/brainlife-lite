@@ -35,7 +35,9 @@ export interface NeuroglancerOptions {
 }
 
 /**
- * Ensure NIfTI source URL has the correct suffix for Neuroglancer
+ * Ensure NIfTI source URL has the correct suffix for Neuroglancer.
+ * Only appends the suffix when the URL actually has a NIfTI file extension.
+ * For extensionless URLs (e.g. DANDI S3 blob URLs), Neuroglancer can auto-detect the format.
  */
 function ensureNiftiSuffix(src: string): string {
     if (src.endsWith('|nifti:') || src.endsWith('|gzip:|nifti:')) {
@@ -47,8 +49,9 @@ function ensureNiftiSuffix(src: string): string {
     if (src.endsWith('.nii')) {
         return src + '|nifti:';
     }
-    // Unknown extension? assume user knows—append nifti to force the reader.
-    return src + '|nifti:';
+    // Extensionless URL (e.g. DANDI S3 blob) — don't append suffix,
+    // Neuroglancer can auto-detect NIfTI format from the file headers.
+    return src;
 }
 
 /**
@@ -86,37 +89,53 @@ export function generateNiftiNeuroglancerUrl(src: string, options: NeuroglancerO
 
     const processedSrc = ensureNiftiSuffix(src);
     const name = extractLayerName(processedSrc);
-    const presetData = NEUROGLANCER_PRESETS[preset];
 
-    const shader = {
-        normalized: {
-            range: [presetData.range[0], presetData.range[1]],
-            window: [presetData.window[0], presetData.window[1]],
-        },
+    // For extensionless URLs (e.g. DANDI S3 blobs), use a minimal config
+    // that lets Neuroglancer auto-detect format and intensity range.
+    const hasNiftiExtension = /\.nii(\.gz)?$/i.test(src);
+
+    const dimensions: Record<string, [number, string]> = {
+        x: [1e-3, 'm'],
+        y: [1e-3, 'm'],
+        z: [1e-3, 'm'],
+    };
+    // Only add time dimension for files with explicit NIfTI extension
+    if (hasNiftiExtension) {
+        dimensions.t = [1, 's'];
+    }
+
+    const layer: Record<string, unknown> = {
+        type: 'image',
+        source: processedSrc,
+        name,
+        tab: 'source',
     };
 
-    const state = {
-        layout,
-        dimensions: {
-            x: [1e-3, 'm'],
-            y: [1e-3, 'm'],
-            z: [1e-3, 'm'],
-            t: [1, 's'],
-        },
-        position,
-        crossSectionScale,
-        projectionScale,
-        layers: [
-            {
-                type: 'image',
-                source: processedSrc,
-                name,
-                tab: 'source',
-                shaderControls: shader,
+    // Only add shaderControls for files with explicit NIfTI extension
+    if (hasNiftiExtension) {
+        const presetData = NEUROGLANCER_PRESETS[preset];
+        layer.shaderControls = {
+            normalized: {
+                range: [presetData.range[0], presetData.range[1]],
+                window: [presetData.window[0], presetData.window[1]],
             },
-        ],
+        };
+    }
+
+    const state: Record<string, unknown> = {
+        layout,
+        dimensions,
+        crossSectionScale,
+        projectionScale: hasNiftiExtension ? projectionScale : 256,
+        layers: [layer],
         selectedLayer: { visible: true, layer: name },
     };
+
+    // Only set position for files with explicit NIfTI extension;
+    // for extensionless URLs (DANDI blobs) omit it so Neuroglancer auto-centers.
+    if (hasNiftiExtension) {
+        state.position = position;
+    }
 
     const payload = encodeURIComponent(JSON.stringify(state));
     return `${host}/#!${payload}`;

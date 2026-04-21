@@ -2,14 +2,18 @@ import { useState, useEffect, useMemo, useCallback } from 'react';
 import {
     Box,
     Button,
-    Breadcrumbs,
+    Card,
+    CardContent,
     Checkbox,
     Dialog,
     DialogContent,
     DialogTitle,
     IconButton,
+    LinearProgress,
+    Snackbar,
     Typography,
-    Input,
+    TextField,
+    InputAdornment,
     Table,
     TableHead,
     TableBody,
@@ -20,18 +24,15 @@ import {
     Skeleton,
     Alert,
     AlertTitle,
-    Link,
 } from '@mui/material';
-import {
-    Folder,
-    InsertDriveFile,
-    ArrowUpward,
-    ArrowDownward,
-    Home,
-    Dataset,
-    Visibility,
-    Close,
-} from '@mui/icons-material';
+import { Close } from '@mui/icons-material';
+import { ArrowDown, Download, Eye, File, Filter, Folder, Search, Home } from 'lucide-react';
+import { useSnackbar } from 'notistack';
+import prettyBytes from 'pretty-bytes';
+import { isNiftiFile, isZarrFile as isZarrFileName } from '@/utils/neuroglancer.utils';
+import NeuroglancerViewer from '@/features/ProjectDataS3/components/NeuroglancerViewer';
+import { getFilenameFromContentDisposition, saveBlob } from '@/features/ProjectDataS3/helpers/s3.helpers';
+import axiosInstance from '@/axios.config';
 
 interface DandiPathResult {
     path: string;
@@ -59,8 +60,63 @@ interface DandiDatasetBrowserProps {
 
 const NEUROSIFT_BASE = 'https://neurosift.app';
 
+type ViewerType = 'neurosift' | 'neuroglancer';
+
+interface ViewerTab {
+    assetId: string;
+    name: string;
+    viewerType: ViewerType;
+    viewerUrl: string;
+}
+
+interface DisplayItem {
+    name: string;
+    fullPath: string;
+    size: number;
+    fileCount: number;
+    isFolder: boolean;
+    assetId: string | null;
+}
+
+interface DownloadEntry {
+    assetId: string;
+    name: string;
+    fullPath: string;
+    size: number;
+}
+
 function isNwbFile(name: string) {
     return name.toLowerCase().endsWith('.nwb');
+}
+
+function getFileExtension(name: string): string {
+    const lower = name.toLowerCase();
+    if (lower.endsWith('.nii.gz')) return 'nii.gz';
+    const parts = name.split('.');
+    return parts.length > 1 ? parts[parts.length - 1] : '';
+}
+
+function isVisualizableFile(name: string) {
+    return isNwbFile(name) || isNiftiFile(name) || isZarrFileName(name);
+}
+
+function isDownloadableFile(name: string) {
+    return !isZarrFileName(name);
+}
+
+function getViewerType(name: string): ViewerType | null {
+    if (isNwbFile(name)) return 'neurosift';
+    if (isNiftiFile(name) || isZarrFileName(name)) return 'neuroglancer';
+    return null;
+}
+
+function getViewerLabel(type: ViewerType): string {
+    switch (type) {
+        case 'neurosift':
+            return 'Neurosift';
+        case 'neuroglancer':
+            return 'Neuroglancer';
+    }
 }
 
 function neurosiftUrl(assetId: string) {
@@ -69,17 +125,26 @@ function neurosiftUrl(assetId: string) {
 }
 
 function DandiDatasetBrowser({ dandisetId, dandiVersion, datasetName }: DandiDatasetBrowserProps) {
+    const { enqueueSnackbar } = useSnackbar();
     const [currentPathPrefix, setCurrentPathPrefix] = useState('');
     const [results, setResults] = useState<DandiPathResult[]>([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [searchQuery, setSearchQuery] = useState('');
-    const [sortBy, setSortBy] = useState<'name' | 'size' | 'files'>('name');
+    const [typeFilter, setTypeFilter] = useState('');
+    const [sortBy, setSortBy] = useState<'name' | 'size' | 'modified'>('name');
     const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
     const [totalCount, setTotalCount] = useState(0);
-    const [selectedNwbAssets, setSelectedNwbAssets] = useState<Map<string, string>>(new Map()); // assetId -> name
-    const [viewerTabs, setViewerTabs] = useState<{ assetId: string; name: string }[]>([]);
+    const [selectedPaths, setSelectedPaths] = useState<Set<string>>(new Set());
+    const [viewerTabs, setViewerTabs] = useState<ViewerTab[]>([]);
     const [activeViewerAssetId, setActiveViewerAssetId] = useState<string | null>(null);
+    const [openSnackbar, setOpenSnackbar] = useState(false);
+    const [downloadProgress, setDownloadProgress] = useState<{
+        type: 'single' | 'multiple';
+        progress?: number;
+        total?: number;
+        percentageComplete?: number;
+    }>();
 
     const loadPaths = useCallback(
         async (pathPrefix: string) => {
@@ -113,11 +178,11 @@ function DandiDatasetBrowser({ dandisetId, dandiVersion, datasetName }: DandiDat
 
     useEffect(() => {
         loadPaths(currentPathPrefix);
-        setSelectedNwbAssets(new Map());
+        setSelectedPaths(new Set());
     }, [currentPathPrefix, loadPaths]);
 
     // Build display items from results
-    const displayItems = useMemo(() => {
+    const displayItems = useMemo<DisplayItem[]>(() => {
         return results.map((result) => {
             const fullPath = result.path;
             // Extract the display name: strip the current prefix, fall back to last path segment
@@ -139,6 +204,18 @@ function DandiDatasetBrowser({ dandisetId, dandiVersion, datasetName }: DandiDat
             };
         });
     }, [results, currentPathPrefix]);
+
+    const selectedItems = useMemo(
+        () => displayItems.filter((item) => selectedPaths.has(item.fullPath)),
+        [displayItems, selectedPaths]
+    );
+
+    const selectedDownloadableCount = useMemo(() => {
+        return selectedItems.filter((item) => {
+            if (item.isFolder) return true;
+            return !!item.assetId && isDownloadableFile(item.name);
+        }).length;
+    }, [selectedItems]);
 
     // Breadcrumbs
     const breadcrumbParts = useMemo(() => {
@@ -165,17 +242,17 @@ function DandiDatasetBrowser({ dandisetId, dandiVersion, datasetName }: DandiDat
         setCurrentPathPrefix(path);
     };
 
-    const navigateUp = () => {
-        if (!currentPathPrefix) return;
-        const parts = currentPathPrefix.slice(0, -1).split('/');
-        parts.pop();
-        const newPath = parts.length > 0 ? parts.join('/') + '/' : '';
-        setCurrentPathPrefix(newPath);
-    };
-
     // Sort and filter
     const sortedItems = useMemo(() => {
-        const filtered = displayItems.filter((item) => item.name.toLowerCase().includes(searchQuery.toLowerCase()));
+        let filtered = displayItems.filter((item) => item.name.toLowerCase().includes(searchQuery.toLowerCase()));
+
+        if (typeFilter) {
+            filtered = filtered.filter((item) => {
+                if (item.isFolder) return true;
+                const ext = getFileExtension(item.name);
+                return ext.toLowerCase().includes(typeFilter.toLowerCase());
+            });
+        }
 
         return [...filtered].sort((a, b) => {
             // Always put folders first
@@ -190,10 +267,6 @@ function DandiDatasetBrowser({ dandisetId, dandiVersion, datasetName }: DandiDat
                     aVal = a.size;
                     bVal = b.size;
                     break;
-                case 'files':
-                    aVal = a.fileCount;
-                    bVal = b.fileCount;
-                    break;
                 default:
                     aVal = a.name.toLowerCase();
                     bVal = b.name.toLowerCase();
@@ -203,26 +276,275 @@ function DandiDatasetBrowser({ dandisetId, dandiVersion, datasetName }: DandiDat
             if (aVal > bVal) return sortOrder === 'asc' ? 1 : -1;
             return 0;
         });
-    }, [displayItems, searchQuery, sortBy, sortOrder]);
+    }, [displayItems, searchQuery, typeFilter, sortBy, sortOrder]);
 
-    const toggleNwbSelection = (assetId: string, name: string) => {
-        setSelectedNwbAssets((prev) => {
-            const next = new Map(prev);
-            if (next.has(assetId)) next.delete(assetId);
-            else next.set(assetId, name);
+    const toggleItemSelection = (fullPath: string) => {
+        setSelectedPaths((prev) => {
+            const next = new Set(prev);
+            if (next.has(fullPath)) next.delete(fullPath);
+            else next.add(fullPath);
             return next;
         });
     };
 
-    const visualizeSelected = () => {
-        const tabs = Array.from(selectedNwbAssets.entries()).map(([assetId, name]) => ({ assetId, name }));
+    const visualizeSelected = async () => {
+        const entries = selectedItems
+            .filter((item) => !item.isFolder && item.assetId && isVisualizableFile(item.name))
+            .map((item) => [item.assetId as string, item.name] as const);
+        if (entries.length === 0) return;
+        const tabs: ViewerTab[] = [];
+        for (const [assetId, name] of entries) {
+            const tab = await buildViewerTab(assetId, name);
+            if (tab) tabs.push(tab);
+        }
         if (tabs.length === 0) return;
         setViewerTabs(tabs);
         setActiveViewerAssetId(tabs[0].assetId);
     };
 
-    const openViewer = (assetId: string, name: string) => {
-        setViewerTabs((prev) => (prev.some((t) => t.assetId === assetId) ? prev : [...prev, { assetId, name }]));
+    const downloadAsset = useCallback(
+        async (assetId: string, filename: string, totalSize?: number) => {
+            setDownloadProgress(undefined);
+            setOpenSnackbar(true);
+
+            try {
+                const response = await axiosInstance.get(
+                    `https://api.dandiarchive.org/api/assets/${assetId}/download/`,
+                    {
+                        responseType: 'blob',
+                        onDownloadProgress: (progressEvent) => {
+                            const current = progressEvent.loaded;
+                            const total = totalSize || progressEvent.total || undefined;
+                            const percentageComplete = total ? Math.round((100 * current) / total) : undefined;
+                            setDownloadProgress({
+                                type: 'single',
+                                progress: current,
+                                total,
+                                percentageComplete,
+                            });
+                        },
+                    }
+                );
+
+                const contentType = response.headers?.['content-type'] ?? response.headers?.['Content-Type'];
+                const cd = response.headers?.['content-disposition'] ?? response.headers?.['Content-Disposition'];
+                const outputFilename = getFilenameFromContentDisposition(cd) ?? filename;
+                const blob = new Blob([response.data], { type: contentType || 'application/octet-stream' });
+                saveBlob(blob, outputFilename);
+                enqueueSnackbar('Download complete', { variant: 'success' });
+            } catch {
+                enqueueSnackbar('Error downloading file', { variant: 'error' });
+                throw new Error('download failed');
+            } finally {
+                setOpenSnackbar(false);
+                setDownloadProgress(undefined);
+            }
+        },
+        [enqueueSnackbar]
+    );
+
+    const downloadEntriesIndividually = useCallback(
+        async (entries: Iterable<DownloadEntry>) => {
+            for (const entry of entries) {
+                // eslint-disable-next-line no-await-in-loop
+                await downloadAsset(entry.assetId, entry.name, entry.size);
+                // Small pacing helps browsers accept multiple download starts.
+                // eslint-disable-next-line no-await-in-loop
+                await new Promise((resolve) => setTimeout(resolve, 120));
+            }
+        },
+        [downloadAsset]
+    );
+
+    const fetchFolderAssets = useCallback(
+        async (folderPath: string): Promise<DownloadEntry[]> => {
+            const items: DownloadEntry[] = [];
+            const normalizedPrefix = folderPath.endsWith('/') ? folderPath : `${folderPath}/`;
+            let nextUrl = `https://api.dandiarchive.org/api/dandisets/${dandisetId}/versions/${dandiVersion}/assets/paths/?${new URLSearchParams(
+                {
+                    page_size: '1000',
+                    path_prefix: normalizedPrefix,
+                }
+            ).toString()}`;
+
+            while (nextUrl) {
+                const response = await fetch(nextUrl);
+                if (!response.ok) break;
+                const data: DandiPathsResponse = await response.json();
+
+                for (const result of data.results) {
+                    if (!result.asset?.asset_id) continue;
+                    const segments = result.path.split('/').filter(Boolean);
+                    const name = segments[segments.length - 1] || result.path;
+                    if (!isDownloadableFile(name)) continue;
+                    items.push({
+                        assetId: result.asset.asset_id,
+                        name,
+                        fullPath: result.path,
+                        size: result.aggregate_size,
+                    });
+                }
+
+                nextUrl = data.next || '';
+            }
+
+            return items;
+        },
+        [dandisetId, dandiVersion]
+    );
+
+    const downloadSelectedViaWarehouse = useCallback(async () => {
+        const items = selectedItems
+            .filter((item) => item.isFolder || isDownloadableFile(item.name))
+            .map((item) => ({
+                path: item.fullPath,
+                isFolder: item.isFolder,
+                assetId: item.isFolder ? undefined : item.assetId,
+                name: item.name,
+                size: item.size,
+            }));
+
+        if (items.length === 0) return false;
+
+        setDownloadProgress(undefined);
+        setOpenSnackbar(true);
+
+        const response = await axiosInstance.post(
+            `${import.meta.env.VITE_WAREHOUSE_API_URL}files/dandi/${dandisetId}/${dandiVersion}/download-multiple`,
+            { items },
+            {
+                responseType: 'blob',
+                onDownloadProgress: (progressEvent) => {
+                    const current = progressEvent.loaded;
+                    const total = progressEvent.total || undefined;
+                    const percentageComplete = total ? Math.round((100 * current) / total) : undefined;
+                    setDownloadProgress({
+                        type: 'multiple',
+                        progress: current,
+                        total,
+                        percentageComplete,
+                    });
+                },
+            }
+        );
+
+        const contentType = response.headers?.['content-type'] ?? response.headers?.['Content-Type'];
+        const cd = response.headers?.['content-disposition'] ?? response.headers?.['Content-Disposition'];
+        const filename = getFilenameFromContentDisposition(cd) ?? `selected_items_${Date.now()}.tar`;
+        const blob = new Blob([response.data], { type: contentType || 'application/x-tar' });
+        saveBlob(blob, filename);
+        setOpenSnackbar(false);
+        setDownloadProgress(undefined);
+        return true;
+    }, [dandisetId, dandiVersion, selectedItems]);
+
+    const handleDownloadItem = useCallback(
+        async (item: DisplayItem) => {
+            if (!item.assetId || item.isFolder || !isDownloadableFile(item.name)) return;
+            await downloadAsset(item.assetId, item.name, item.size);
+        },
+        [downloadAsset]
+    );
+
+    const downloadSelected = useCallback(async () => {
+        if (selectedItems.length === 0) return;
+
+        const fileEntries: DownloadEntry[] = [];
+        for (const item of selectedItems) {
+            if (!item.isFolder && item.assetId) {
+                if (!isDownloadableFile(item.name)) continue;
+                fileEntries.push({
+                    assetId: item.assetId,
+                    name: item.name,
+                    fullPath: item.fullPath,
+                    size: item.size,
+                });
+                continue;
+            }
+
+            if (item.isFolder) {
+                const folderFiles = await fetchFolderAssets(item.fullPath);
+                fileEntries.push(...folderFiles);
+            }
+        }
+
+        const uniqueByAsset = new Map(fileEntries.map((entry) => [entry.assetId, entry]));
+        if (uniqueByAsset.size === 0) return;
+
+        // Keep native browser behavior for a single file.
+        if (uniqueByAsset.size === 1) {
+            const onlyEntry = Array.from(uniqueByAsset.values())[0];
+            await downloadAsset(onlyEntry.assetId, onlyEntry.name, onlyEntry.size);
+            return;
+        }
+
+        try {
+            const started = await downloadSelectedViaWarehouse();
+            if (started) {
+                enqueueSnackbar('Download complete', { variant: 'success' });
+                return;
+            }
+            enqueueSnackbar('No downloadable files selected.', { variant: 'warning' });
+        } catch (err: unknown) {
+            const status =
+                typeof err === 'object' && err !== null && 'response' in err
+                    ? (err as { response?: { status?: number } }).response?.status
+                    : undefined;
+            if (status === 404) {
+                enqueueSnackbar('Bulk download is unavailable. Falling back to direct downloads.', {
+                    variant: 'warning',
+                });
+            }
+            enqueueSnackbar('Bulk download failed. Starting individual downloads.', { variant: 'warning' });
+            await downloadEntriesIndividually(uniqueByAsset.values());
+            enqueueSnackbar('Downloads started', { variant: 'success' });
+        }
+    }, [
+        downloadAsset,
+        downloadEntriesIndividually,
+        downloadSelectedViaWarehouse,
+        enqueueSnackbar,
+        fetchFolderAssets,
+        selectedItems,
+    ]);
+
+    const buildViewerTab = async (assetId: string, name: string): Promise<ViewerTab | null> => {
+        const viewerType = getViewerType(name);
+        if (!viewerType) return null;
+
+        let viewerUrl: string;
+        if (viewerType === 'neurosift') {
+            viewerUrl = neurosiftUrl(assetId);
+        } else {
+            // NIfTI & Zarr — fetch asset details for the direct S3 URL
+            // (the /download/ endpoint returns a 302 redirect that Neuroglancer can't follow)
+            try {
+                const response = await fetch(
+                    `https://api.dandiarchive.org/api/dandisets/${dandisetId}/versions/${dandiVersion}/assets/${assetId}/`
+                );
+                if (!response.ok) return null;
+                const details = await response.json();
+                const contentUrls: string[] = details.contentUrl || [];
+                const s3Url = contentUrls.find((u: string) => u.includes('dandiarchive.s3.amazonaws.com/'));
+                if (!s3Url) return null;
+                viewerUrl = s3Url;
+            } catch {
+                return null;
+            }
+        }
+
+        return { assetId, name, viewerType, viewerUrl };
+    };
+
+    const openViewer = async (assetId: string, name: string) => {
+        // If already open, just switch to it
+        if (viewerTabs.some((t) => t.assetId === assetId)) {
+            setActiveViewerAssetId(assetId);
+            return;
+        }
+        const tab = await buildViewerTab(assetId, name);
+        if (!tab) return;
+        setViewerTabs((prev) => [...prev, tab]);
         setActiveViewerAssetId(assetId);
     };
 
@@ -239,10 +561,10 @@ function DandiDatasetBrowser({ dandisetId, dandiVersion, datasetName }: DandiDat
     const closeViewer = () => {
         setViewerTabs([]);
         setActiveViewerAssetId(null);
-        setSelectedNwbAssets(new Map());
+        setSelectedPaths(new Set());
     };
 
-    const handleSort = (column: 'name' | 'size' | 'files') => {
+    const handleSort = (column: 'name' | 'size' | 'modified') => {
         if (sortBy === column) {
             setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
         } else {
@@ -259,14 +581,75 @@ function DandiDatasetBrowser({ dandisetId, dandiVersion, datasetName }: DandiDat
         return Math.round((bytes / Math.pow(1024, i)) * 100) / 100 + ' ' + sizes[i];
     };
 
+    const progressTitle = 'Downloading';
+    const hasDeterminateProgress = typeof downloadProgress?.percentageComplete === 'number';
+    const progressDetail = downloadProgress?.total
+        ? `${prettyBytes(downloadProgress?.progress || 0)} / ${prettyBytes(downloadProgress.total)}`
+        : `${prettyBytes(downloadProgress?.progress || 0)} received`;
+
     return (
-        <Box sx={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden', p: 2 }}>
+        <Box
+            sx={{
+                height: '100%',
+                display: 'flex',
+                flexDirection: 'column',
+                position: 'relative',
+                bgcolor: 'background.paper',
+                mt: 2,
+            }}
+        >
+            <Snackbar
+                open={openSnackbar}
+                onClose={(_, reason) => {
+                    if (reason === 'clickaway') return;
+                    setOpenSnackbar(false);
+                }}
+                anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+            >
+                <Card
+                    sx={{
+                        bgcolor: 'background.paper',
+                        color: 'text.primary',
+                        borderRadius: 2,
+                        border: '1px solid',
+                        borderColor: 'divider',
+                        boxShadow: 4,
+                    }}
+                >
+                    <CardContent sx={{ padding: '0.75rem 1rem !important', minWidth: 320, maxWidth: 320 }}>
+                        <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.5 }}>
+                            {progressTitle}
+                        </Typography>
+                        <LinearProgress
+                            variant={hasDeterminateProgress ? 'determinate' : 'indeterminate'}
+                            value={hasDeterminateProgress ? downloadProgress?.percentageComplete : undefined}
+                            sx={{
+                                height: 8,
+                                borderRadius: 999,
+                                mb: 0.75,
+                                bgcolor: 'action.hover',
+                                '& .MuiLinearProgress-bar': {
+                                    borderRadius: 999,
+                                },
+                            }}
+                        />
+                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
+                            <Typography variant="caption" color="text.secondary">
+                                {progressDetail}
+                            </Typography>
+                            {hasDeterminateProgress && (
+                                <Typography variant="caption" sx={{ fontWeight: 700 }}>
+                                    {downloadProgress?.percentageComplete}%
+                                </Typography>
+                            )}
+                        </Box>
+                    </CardContent>
+                </Card>
+            </Snackbar>
+
             {/* Header */}
             <Alert severity="info" sx={{ mb: 2 }}>
-                <AlertTitle>
-                    <Dataset sx={{ mr: 1, verticalAlign: 'middle' }} />
-                    DANDI Dataset Browser
-                </AlertTitle>
+                <AlertTitle>DANDI Dataset Browser</AlertTitle>
                 <Typography variant="body2">
                     Browsing dataset: <strong>{datasetName}</strong> (DANDI:{dandisetId}, version {dandiVersion})
                 </Typography>
@@ -275,229 +658,317 @@ function DandiDatasetBrowser({ dandisetId, dandiVersion, datasetName }: DandiDat
                 </Typography>
             </Alert>
 
-            {/* Navigation breadcrumbs */}
-            <Box sx={{ display: 'flex', alignItems: 'center', mb: 2, gap: 1 }}>
-                <Button
-                    size="small"
-                    onClick={navigateUp}
-                    disabled={!currentPathPrefix}
-                    startIcon={<ArrowUpward />}
-                    variant="outlined"
-                >
-                    Up
-                </Button>
-
-                <Breadcrumbs separator="/" sx={{ flexGrow: 1, minWidth: 0, overflow: 'hidden' }}>
-                    {breadcrumbParts.map((part, index) => (
-                        <Button
-                            key={index}
-                            size="small"
-                            variant={index === breadcrumbParts.length - 1 ? 'contained' : 'text'}
-                            onClick={() => navigateToPath(part.path)}
-                            startIcon={index === 0 ? <Home /> : <Folder />}
-                        >
-                            {part.name}
-                        </Button>
-                    ))}
-                </Breadcrumbs>
-            </Box>
-
-            {/* Search filter */}
-            <Box sx={{ mb: 2, display: 'flex', gap: 2, alignItems: 'center' }}>
-                <Input
-                    placeholder="Search files and folders..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    sx={{ flex: 1, minWidth: 0 }}
-                />
-                {selectedNwbAssets.size > 0 && (
-                    <Button
-                        variant="contained"
+            {/* Filter controls */}
+            <Paper sx={{ mb: 2, p: 2 }}>
+                <Box sx={{ display: 'flex', gap: 2 }}>
+                    <TextField
+                        label="Filter by name"
+                        placeholder="Search files and folders..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
                         size="small"
-                        startIcon={<Visibility />}
-                        onClick={visualizeSelected}
-                        sx={{ whiteSpace: 'nowrap' }}
+                        fullWidth
+                        slotProps={{
+                            input: {
+                                startAdornment: (
+                                    <InputAdornment position="start">
+                                        <Search size={16} />
+                                    </InputAdornment>
+                                ),
+                            },
+                        }}
+                    />
+                    <TextField
+                        label="Filter by extension"
+                        placeholder="e.g. nwb, nii, zarr..."
+                        value={typeFilter}
+                        onChange={(e) => setTypeFilter(e.target.value)}
+                        size="small"
+                        fullWidth
+                        slotProps={{
+                            input: {
+                                startAdornment: (
+                                    <InputAdornment position="start">
+                                        <Filter size={16} />
+                                    </InputAdornment>
+                                ),
+                            },
+                        }}
+                    />
+                </Box>
+            </Paper>
+
+            {/* Selection actions */}
+            {selectedPaths.size > 0 && (
+                <Box sx={{ mb: 1 }}>
+                    <Button
+                        onClick={() => setSelectedPaths(new Set())}
+                        disableElevation
+                        size="small"
+                        variant="contained"
+                        color="error"
+                        sx={{ mr: 1 }}
                     >
-                        Visualize {selectedNwbAssets.size} NWB file{selectedNwbAssets.size > 1 ? 's' : ''}
+                        Unselect all
                     </Button>
-                )}
+                    <Button
+                        disableElevation
+                        size="small"
+                        variant="contained"
+                        color="primary"
+                        startIcon={<Download size={16} />}
+                        onClick={downloadSelected}
+                        disabled={selectedDownloadableCount === 0}
+                    >
+                        Download {selectedDownloadableCount} item{selectedDownloadableCount !== 1 ? 's' : ''}
+                    </Button>
+                    <Button
+                        disableElevation
+                        size="small"
+                        variant="outlined"
+                        color="primary"
+                        sx={{ ml: 1 }}
+                        startIcon={<Eye size={16} />}
+                        onClick={visualizeSelected}
+                    >
+                        Visualize Selected
+                    </Button>
+                </Box>
+            )}
+
+            {selectedPaths.size > 0 && selectedDownloadableCount < selectedPaths.size && (
+                <Alert severity="warning" sx={{ mb: 1 }}>
+                    Some selected zarr assets cannot be downloaded from DANDI API. They can still be visualized.
+                </Alert>
+            )}
+
+            {/* Breadcrumbs */}
+            <Box sx={{ mb: 1, display: 'flex', alignItems: 'center', gap: 0.5, flexWrap: 'wrap' }}>
+                {breadcrumbParts.map((part, index) => (
+                    <Box key={index} sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                        {index > 0 && (
+                            <Typography variant="body2" color="text.secondary">
+                                /
+                            </Typography>
+                        )}
+                        <Typography
+                            variant="body2"
+                            sx={{
+                                cursor: 'pointer',
+                                color: index === breadcrumbParts.length - 1 ? 'text.primary' : 'primary.main',
+                                fontWeight: index === breadcrumbParts.length - 1 ? 600 : 400,
+                                '&:hover': { textDecoration: 'underline' },
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 0.5,
+                            }}
+                            onClick={() => navigateToPath(part.path)}
+                        >
+                            {index === 0 && <Home size={14} />}
+                            {part.name}
+                        </Typography>
+                    </Box>
+                ))}
             </Box>
 
-            {/* Files table */}
-            <TableContainer component={Paper} sx={{ flexGrow: 1, overflow: 'auto' }}>
-                <Table stickyHeader>
-                    <TableHead>
-                        <TableRow>
-                            <TableCell sx={{ width: '40px' }} padding="checkbox" />
-                            <TableCell sx={{ width: '40px' }}></TableCell>
-                            <TableCell>
-                                <Button
-                                    size="small"
-                                    onClick={() => handleSort('name')}
-                                    endIcon={
-                                        sortBy === 'name' ? (
-                                            sortOrder === 'asc' ? (
-                                                <ArrowUpward />
-                                            ) : (
-                                                <ArrowDownward />
-                                            )
-                                        ) : null
-                                    }
-                                >
+            {/* File table */}
+            <Box sx={{ overflow: 'auto', flexGrow: 1, minHeight: 0 }}>
+                <TableContainer sx={{ maxHeight: 'calc(100vh - 350px)', overflow: 'auto' }}>
+                    <Table size="small" stickyHeader>
+                        <TableHead>
+                            <TableRow>
+                                <TableCell sx={{ width: 40 }}></TableCell>
+                                <TableCell sx={{ width: '35%' }}>
                                     Name
-                                </Button>
-                            </TableCell>
-                            <TableCell align="right">
-                                <Button
-                                    size="small"
-                                    onClick={() => handleSort('size')}
-                                    endIcon={
-                                        sortBy === 'size' ? (
-                                            sortOrder === 'asc' ? (
-                                                <ArrowUpward />
-                                            ) : (
-                                                <ArrowDownward />
-                                            )
-                                        ) : null
-                                    }
-                                >
-                                    Size
-                                </Button>
-                            </TableCell>
-                            <TableCell align="right">
-                                <Button
-                                    size="small"
-                                    onClick={() => handleSort('files')}
-                                    endIcon={
-                                        sortBy === 'files' ? (
-                                            sortOrder === 'asc' ? (
-                                                <ArrowUpward />
-                                            ) : (
-                                                <ArrowDownward />
-                                            )
-                                        ) : null
-                                    }
-                                >
-                                    Files
-                                </Button>
-                            </TableCell>
-                        </TableRow>
-                    </TableHead>
-                    <TableBody>
-                        {loading ? (
-                            Array.from({ length: 10 }).map((_, index) => (
-                                <TableRow key={index}>
-                                    <TableCell padding="checkbox" />
-                                    <TableCell>
-                                        <Skeleton variant="circular" width={24} height={24} />
-                                    </TableCell>
-                                    <TableCell>
-                                        <Skeleton variant="text" width="60%" />
-                                    </TableCell>
-                                    <TableCell align="right">
-                                        <Skeleton variant="text" width="80px" />
-                                    </TableCell>
-                                    <TableCell align="right">
-                                        <Skeleton variant="text" width="60px" />
-                                    </TableCell>
-                                </TableRow>
-                            ))
-                        ) : error ? (
-                            <TableRow>
-                                <TableCell colSpan={5} align="center">
-                                    <Typography color="error">Error loading paths: {error}</Typography>
-                                </TableCell>
-                            </TableRow>
-                        ) : sortedItems.length === 0 ? (
-                            <TableRow>
-                                <TableCell colSpan={5} align="center">
-                                    <Typography color="text.secondary">
-                                        {searchQuery ? 'No matching items found' : 'No items in this directory'}
-                                    </Typography>
-                                </TableCell>
-                            </TableRow>
-                        ) : (
-                            sortedItems.map((item) => (
-                                <TableRow
-                                    key={item.fullPath}
-                                    hover
-                                    onClick={() => {
-                                        if (item.isFolder) {
-                                            navigateToFolder(item.name);
-                                        }
-                                    }}
-                                    sx={{
-                                        cursor: item.isFolder ? 'pointer' : 'default',
-                                    }}
-                                >
-                                    <TableCell padding="checkbox">
-                                        {!item.isFolder && item.assetId && isNwbFile(item.name) && (
-                                            <Checkbox
-                                                size="small"
-                                                checked={selectedNwbAssets.has(item.assetId)}
-                                                onClick={(e) => e.stopPropagation()}
-                                                onChange={() => toggleNwbSelection(item.assetId!, item.name)}
-                                            />
-                                        )}
-                                    </TableCell>
-                                    <TableCell>
-                                        {item.isFolder ? (
-                                            <Folder color="primary" />
-                                        ) : (
-                                            <InsertDriveFile color="action" />
-                                        )}
-                                    </TableCell>
-                                    <TableCell>
-                                        <Typography
-                                            sx={{
-                                                fontWeight: item.isFolder ? 600 : 400,
-                                                color: item.isFolder ? 'primary.main' : 'text.primary',
+                                    <IconButton sx={{ ml: '4px' }} size="small" onClick={() => handleSort('name')}>
+                                        <ArrowDown
+                                            size={18}
+                                            color={
+                                                sortBy !== 'name'
+                                                    ? 'var(--mui-palette-secondary-dark)'
+                                                    : 'var(--mui-palette-primary-main)'
+                                            }
+                                            style={{
+                                                transform: `rotate(${sortBy === 'name' && sortOrder === 'desc' ? 180 : 0}deg)`,
+                                                transition: 'transform 0.2s ease',
                                             }}
+                                        />
+                                    </IconButton>
+                                </TableCell>
+                                <TableCell sx={{ width: 100, textAlign: 'center' }}>Type</TableCell>
+                                <TableCell sx={{ width: 120, textAlign: 'right' }}>
+                                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
+                                        Size
+                                        <IconButton sx={{ ml: '4px' }} size="small" onClick={() => handleSort('size')}>
+                                            <ArrowDown
+                                                size={18}
+                                                color={
+                                                    sortBy !== 'size'
+                                                        ? 'var(--mui-palette-secondary-dark)'
+                                                        : 'var(--mui-palette-primary-main)'
+                                                }
+                                                style={{
+                                                    transform: `rotate(${sortBy === 'size' && sortOrder === 'desc' ? 180 : 0}deg)`,
+                                                    transition: 'transform 0.2s ease',
+                                                }}
+                                            />
+                                        </IconButton>
+                                    </Box>
+                                </TableCell>
+                                <TableCell
+                                    sx={{
+                                        width: 120,
+                                        textAlign: 'right',
+                                        cursor: 'pointer',
+                                        userSelect: 'none',
+                                    }}
+                                >
+                                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
+                                        Modified
+                                        <IconButton
+                                            sx={{ ml: '4px' }}
+                                            size="small"
+                                            onClick={() => handleSort('modified')}
                                         >
-                                            {item.name}
-                                        </Typography>
-                                        {item.assetId && (
-                                            <Link
-                                                href={`https://api.dandiarchive.org/api/assets/${item.assetId}/download/`}
-                                                download={item.name}
-                                                variant="caption"
-                                                onClick={(e) => e.stopPropagation()}
-                                            >
-                                                Download
-                                            </Link>
-                                        )}
-                                        {item.assetId && isNwbFile(item.name) && (
-                                            <>
-                                                {' '}
-                                                <Link
-                                                    component="button"
-                                                    variant="caption"
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        openViewer(item.assetId!, item.name);
-                                                    }}
-                                                    sx={{ ml: 1 }}
-                                                >
-                                                    <Visibility
-                                                        sx={{ fontSize: 14, mr: 0.5, verticalAlign: 'middle' }}
-                                                    />
-                                                    Visualize
-                                                </Link>
-                                            </>
-                                        )}
-                                    </TableCell>
-                                    <TableCell align="right">{formatFileSize(item.size)}</TableCell>
-                                    <TableCell align="right">
-                                        {item.isFolder ? `${item.fileCount} files` : '-'}
+                                            <ArrowDown
+                                                size={18}
+                                                color={
+                                                    sortBy !== 'modified'
+                                                        ? 'var(--mui-palette-secondary-dark)'
+                                                        : 'var(--mui-palette-primary-main)'
+                                                }
+                                                style={{
+                                                    transform: `rotate(${sortBy === 'modified' && sortOrder === 'desc' ? 180 : 0}deg)`,
+                                                    transition: 'transform 0.2s ease',
+                                                }}
+                                            />
+                                        </IconButton>
+                                    </Box>
+                                </TableCell>
+                                <TableCell sx={{ textAlign: 'right' }}>Actions</TableCell>
+                            </TableRow>
+                        </TableHead>
+                        <TableBody>
+                            {loading ? (
+                                Array.from({ length: 10 }).map((_, index) => (
+                                    <TableRow key={index}>
+                                        <TableCell />
+                                        <TableCell>
+                                            <Skeleton variant="text" width="60%" />
+                                        </TableCell>
+                                        <TableCell>
+                                            <Skeleton variant="text" width="40px" />
+                                        </TableCell>
+                                        <TableCell align="right">
+                                            <Skeleton variant="text" width="80px" />
+                                        </TableCell>
+                                        <TableCell align="right">
+                                            <Skeleton variant="text" width="60px" />
+                                        </TableCell>
+                                        <TableCell />
+                                    </TableRow>
+                                ))
+                            ) : error ? (
+                                <TableRow>
+                                    <TableCell colSpan={6} align="center">
+                                        <Typography color="error">Error loading paths: {error}</Typography>
                                     </TableCell>
                                 </TableRow>
-                            ))
-                        )}
-                    </TableBody>
-                </Table>
-            </TableContainer>
+                            ) : sortedItems.length === 0 ? (
+                                <TableRow>
+                                    <TableCell colSpan={6} align="center">
+                                        <Typography color="text.secondary">
+                                            {searchQuery || typeFilter
+                                                ? 'No matching items found'
+                                                : 'No items in this directory'}
+                                        </Typography>
+                                    </TableCell>
+                                </TableRow>
+                            ) : (
+                                sortedItems.map((item) => (
+                                    <TableRow key={item.fullPath} hover>
+                                        <TableCell>
+                                            <Checkbox
+                                                checked={selectedPaths.has(item.fullPath)}
+                                                onChange={() => toggleItemSelection(item.fullPath)}
+                                                size="small"
+                                            />
+                                        </TableCell>
+                                        <TableCell>
+                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                                {item.isFolder ? (
+                                                    <Folder
+                                                        size={16}
+                                                        style={{ fill: 'var(--mui-palette-primary-main)' }}
+                                                    />
+                                                ) : (
+                                                    <File
+                                                        size={16}
+                                                        style={{ color: 'var(--mui-palette-primary-main)' }}
+                                                    />
+                                                )}
+                                                <Typography
+                                                    variant="body2"
+                                                    sx={{
+                                                        cursor: item.isFolder ? 'pointer' : 'default',
+                                                        color: item.isFolder ? 'primary.main' : 'text.primary',
+                                                        '&:hover': item.isFolder ? { textDecoration: 'underline' } : {},
+                                                        textTransform: 'none',
+                                                    }}
+                                                    onClick={() => {
+                                                        if (item.isFolder) navigateToFolder(item.name);
+                                                    }}
+                                                >
+                                                    {item.name}
+                                                </Typography>
+                                            </Box>
+                                        </TableCell>
+                                        <TableCell sx={{ textAlign: 'center' }}>
+                                            {!item.isFolder && (
+                                                <Typography variant="body2" sx={{ textTransform: 'uppercase' }}>
+                                                    {getFileExtension(item.name)}
+                                                </Typography>
+                                            )}
+                                        </TableCell>
+                                        <TableCell sx={{ textAlign: 'right' }}>
+                                            <Typography variant="body2">{formatFileSize(item.size)}</Typography>
+                                        </TableCell>
+                                        <TableCell sx={{ textAlign: 'right' }}>
+                                            <Typography variant="body2">-</Typography>
+                                        </TableCell>
+                                        <TableCell sx={{ textAlign: 'right' }}>
+                                            <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'flex-end' }}>
+                                                {item.assetId && isVisualizableFile(item.name) && (
+                                                    <IconButton
+                                                        onClick={() => openViewer(item.assetId!, item.name)}
+                                                        size="small"
+                                                        title="Visualize"
+                                                    >
+                                                        <Eye size={16} />
+                                                    </IconButton>
+                                                )}
+                                                {item.assetId && isDownloadableFile(item.name) && (
+                                                    <IconButton
+                                                        onClick={() => {
+                                                            handleDownloadItem(item).catch(() => undefined);
+                                                        }}
+                                                        title="Download"
+                                                        size="small"
+                                                    >
+                                                        <Download size={16} />
+                                                    </IconButton>
+                                                )}
+                                            </Box>
+                                        </TableCell>
+                                    </TableRow>
+                                ))
+                            )}
+                        </TableBody>
+                    </Table>
+                </TableContainer>
+            </Box>
 
-            {/* Neurosift NWB Viewer Modal */}
+            {/* Asset Viewer Modal */}
             <Dialog
                 open={viewerTabs.length > 0}
                 onClose={(_event, reason) => {
@@ -529,9 +1000,9 @@ function DandiDatasetBrowser({ dandisetId, dandiVersion, datasetName }: DandiDat
                     }}
                 >
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
-                        <Visibility fontSize="small" />
+                        <Eye size={18} />
                         <Typography variant="subtitle1" noWrap>
-                            NWB Viewer
+                            Asset Viewer
                         </Typography>
                     </Box>
                     <IconButton size="small" onClick={closeViewer} aria-label="Close viewer">
@@ -562,21 +1033,28 @@ function DandiDatasetBrowser({ dandisetId, dandiVersion, datasetName }: DandiDat
                                         py: 1,
                                         cursor: 'pointer',
                                         bgcolor: isActive ? 'action.selected' : 'transparent',
-                                        '&:hover': { bgcolor: isActive ? 'action.selected' : 'action.hover' },
+                                        '&:hover': {
+                                            bgcolor: isActive ? 'action.selected' : 'action.hover',
+                                        },
                                         borderLeft: 3,
                                         borderColor: isActive ? 'primary.main' : 'transparent',
                                     }}
                                     onClick={() => setActiveViewerAssetId(tab.assetId)}
                                 >
-                                    <InsertDriveFile sx={{ fontSize: 16, flexShrink: 0, mr: 1 }} />
-                                    <Typography
-                                        variant="body2"
-                                        noWrap
-                                        sx={{ flex: 1, fontWeight: isActive ? 600 : 400 }}
-                                        title={tab.name}
-                                    >
-                                        {tab.name}
-                                    </Typography>
+                                    <File size={16} style={{ flexShrink: 0, marginRight: 8 }} />
+                                    <Box sx={{ flex: 1, minWidth: 0 }}>
+                                        <Typography
+                                            variant="body2"
+                                            noWrap
+                                            sx={{ fontWeight: isActive ? 600 : 400 }}
+                                            title={tab.name}
+                                        >
+                                            {tab.name}
+                                        </Typography>
+                                        <Typography variant="caption" color="text.secondary">
+                                            {getViewerLabel(tab.viewerType)}
+                                        </Typography>
+                                    </Box>
                                     <IconButton
                                         size="small"
                                         onClick={(e) => {
@@ -592,24 +1070,35 @@ function DandiDatasetBrowser({ dandisetId, dandiVersion, datasetName }: DandiDat
                             );
                         })}
                     </Box>
-                    {/* Right pane — iframes (all mounted, only active visible) */}
+                    {/* Right pane — viewers (all mounted, only active visible) */}
                     <Box sx={{ flex: 1, position: 'relative' }}>
                         {viewerTabs.map((tab) => (
-                            <iframe
+                            <Box
                                 key={tab.assetId}
-                                src={neurosiftUrl(tab.assetId)}
-                                title={`Neurosift — ${tab.name}`}
-                                style={{
+                                sx={{
                                     position: 'absolute',
                                     inset: 0,
                                     width: '100%',
                                     height: '100%',
-                                    border: 'none',
                                     visibility: tab.assetId === activeViewerAssetId ? 'visible' : 'hidden',
                                     zIndex: tab.assetId === activeViewerAssetId ? 1 : 0,
                                 }}
-                                sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
-                            />
+                            >
+                                {tab.viewerType === 'neurosift' ? (
+                                    <iframe
+                                        src={tab.viewerUrl}
+                                        title={`Neurosift — ${tab.name}`}
+                                        style={{
+                                            width: '100%',
+                                            height: '100%',
+                                            border: 'none',
+                                        }}
+                                        sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+                                    />
+                                ) : (
+                                    <NeuroglancerViewer fileUrl={tab.viewerUrl} fileName={tab.name} />
+                                )}
+                            </Box>
                         ))}
                     </Box>
                 </DialogContent>
