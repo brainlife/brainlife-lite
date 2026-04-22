@@ -15,7 +15,6 @@ import {
 } from '@mui/material';
 import { Close, ContentCopy, Download, NavigateBefore, NavigateNext, Search } from '@mui/icons-material';
 import Editor, { OnMount } from '@monaco-editor/react';
-import { JsonViewer } from '@textea/json-viewer';
 import { useSnackbar } from 'notistack';
 import prettyBytes from 'pretty-bytes';
 import ReactMarkdown from 'react-markdown';
@@ -61,6 +60,8 @@ interface LoadedPreview {
     contentType: string;
     byteLength: number;
 }
+
+type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
 
 function getFileExtension(fileName: string) {
     const basename = fileName.split('/').filter(Boolean).pop() || fileName;
@@ -224,6 +225,73 @@ async function loadPreviewFromUrl(sourceUrl: string): Promise<LoadedPreview> {
     };
 }
 
+function JsonTreeNode({ label, value, depth = 0 }: { label?: string; value: JsonValue; depth?: number }) {
+    const isArray = Array.isArray(value);
+    const isObject = typeof value === 'object' && value !== null;
+
+    if (!isObject) {
+        let rendered = String(value);
+        let color = 'text.primary';
+
+        if (typeof value === 'string') {
+            rendered = `"${value}"`;
+            color = 'success.dark';
+        } else if (typeof value === 'number') {
+            color = 'warning.dark';
+        } else if (typeof value === 'boolean') {
+            color = 'secondary.main';
+        } else if (value === null) {
+            rendered = 'null';
+            color = 'text.secondary';
+        }
+
+        return (
+            <Box sx={{ pl: depth ? 2 : 0 }}>
+                <Typography component="span" sx={{ color: 'primary.main', fontWeight: 600 }}>
+                    {label ? `${label}: ` : ''}
+                </Typography>
+                <Typography component="span" sx={{ color }}>
+                    {rendered}
+                </Typography>
+            </Box>
+        );
+    }
+
+    const entries = isArray
+        ? (value as JsonValue[]).map((item, index) => [String(index), item] as const)
+        : Object.entries(value as { [key: string]: JsonValue });
+
+    const summary = isArray ? `Array(${entries.length})` : `Object(${entries.length})`;
+
+    return (
+        <Box sx={{ pl: depth ? 2 : 0 }}>
+            <details open={depth < 2}>
+                <summary style={{ cursor: 'pointer' }}>
+                    <Typography component="span" sx={{ color: 'primary.main', fontWeight: 600 }}>
+                        {label ? `${label}: ` : ''}
+                    </Typography>
+                    <Typography component="span" sx={{ color: 'text.secondary' }}>
+                        {summary}
+                    </Typography>
+                </summary>
+                <Box sx={{ mt: 0.5 }}>
+                    {entries.map(([childKey, childValue]) => (
+                        <JsonTreeNode key={childKey} label={childKey} value={childValue} depth={depth + 1} />
+                    ))}
+                </Box>
+            </details>
+        </Box>
+    );
+}
+
+function JsonTreeView({ value }: { value: JsonValue }) {
+    return (
+        <Box sx={{ fontFamily: 'Monaco, Menlo, Consolas, monospace', fontSize: 13, lineHeight: 1.6 }}>
+            <JsonTreeNode value={value} />
+        </Box>
+    );
+}
+
 function TextPreviewDialog({ open, onClose, fileName, sourceUrl, onDownload }: TextPreviewDialogProps) {
     const { enqueueSnackbar } = useSnackbar();
     const [loading, setLoading] = useState(false);
@@ -328,10 +396,10 @@ function TextPreviewDialog({ open, onClose, fileName, sourceUrl, onDownload }: T
         }
     };
 
-    const parsedJson = useMemo<unknown>(() => {
+    const parsedJson = useMemo<JsonValue | null>(() => {
         if (previewKind !== 'json' || !content) return null;
         try {
-            return JSON.parse(content);
+            return JSON.parse(content) as JsonValue;
         } catch {
             return null;
         }
@@ -599,13 +667,7 @@ function TextPreviewDialog({ open, onClose, fileName, sourceUrl, onDownload }: T
                     ) : previewKind === 'json' ? (
                         showJsonTree && parsedJson !== null ? (
                             <Box sx={{ flex: 1, overflowY: 'auto', p: 2, bgcolor: 'background.default' }}>
-                                <JsonViewer
-                                    value={parsedJson}
-                                    defaultInspectDepth={3}
-                                    enableClipboard
-                                    displayDataTypes={false}
-                                    style={{ fontFamily: 'Monaco, Menlo, Consolas, monospace', fontSize: 13 }}
-                                />
+                                <JsonTreeView value={parsedJson} />
                             </Box>
                         ) : (
                             <Box
