@@ -17,9 +17,10 @@ import { ArrowDown, Download, Eye, File, Folder } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';
 import { forwardRef, useCallback, useMemo, useState } from 'react';
 import { S3Item } from '../ProjectDataS3';
-import { getFileExtension, VISUALIZABLE_EXTENSIONS, isNeuroimagingItem } from '../helpers/s3.helpers';
+import { getFileExtension, getS3Url, VISUALIZABLE_EXTENSIONS, isNeuroimagingItem } from '../helpers/s3.helpers';
 import S3PreviewModal from './S3PreviewModal';
 import { IProject } from '@/models/Project.model';
+import TextPreviewDialog, { isTextPreviewableFile } from '@/components/TextPreviewDialog';
 
 const isVisualizableItem = (item: S3Item, currentPath: string): boolean => {
     if (item.type === 'file') {
@@ -28,6 +29,11 @@ const isVisualizableItem = (item: S3Item, currentPath: string): boolean => {
     }
     // Check if it's a visualizable neuroimaging item (like Zarr slice)
     return isNeuroimagingItem(item.name, item.type, currentPath);
+};
+
+const isPreviewableItem = (item: S3Item, currentPath: string): boolean => {
+    if (isVisualizableItem(item, currentPath)) return true;
+    return item.type === 'file' && isTextPreviewableFile(item.name);
 };
 
 interface FilesTableS3Props {
@@ -75,6 +81,7 @@ const FilesTableS3 = forwardRef<HTMLDivElement, FilesTableS3Props>(
     ) => {
         const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false);
         const [previewFiles, setPreviewFiles] = useState<S3Item[]>([]);
+        const [textPreviewFile, setTextPreviewFile] = useState<S3Item | null>(null);
         const handleScroll = useCallback(
             (e: React.UIEvent<HTMLDivElement>) => {
                 const el = e.currentTarget;
@@ -294,14 +301,19 @@ const FilesTableS3 = forwardRef<HTMLDivElement, FilesTableS3Props>(
                                     </TableCell>
                                     <TableCell sx={{ textAlign: 'right' }}>
                                         <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'flex-end' }}>
-                                            {isVisualizableItem(item, currentPath || '') && (
+                                            {isPreviewableItem(item, currentPath || '') && (
                                                 <IconButton
                                                     onClick={() => {
-                                                        setPreviewFiles([item]);
-                                                        setIsPreviewModalOpen(true);
+                                                        if (isVisualizableItem(item, currentPath || '')) {
+                                                            setPreviewFiles([item]);
+                                                            setIsPreviewModalOpen(true);
+                                                            return;
+                                                        }
+
+                                                        setTextPreviewFile(item);
                                                     }}
                                                     size="small"
-                                                    title="Visualize"
+                                                    title={isTextPreviewableFile(item.name) ? 'Preview' : 'Visualize'}
                                                 >
                                                     <Eye size={16} />
                                                 </IconButton>
@@ -337,6 +349,22 @@ const FilesTableS3 = forwardRef<HTMLDivElement, FilesTableS3Props>(
                     bucketName={bucketName}
                     currentPath={currentPath}
                     project={project}
+                />
+                <TextPreviewDialog
+                    open={!!textPreviewFile}
+                    onClose={() => setTextPreviewFile(null)}
+                    fileName={textPreviewFile?.name ?? ''}
+                    sourceUrl={
+                        textPreviewFile ? getS3Url(project, bucketName, currentPath, textPreviewFile.name) : null
+                    }
+                    onDownload={
+                        textPreviewFile
+                            ? () => {
+                                  const url = getS3Url(project, bucketName, currentPath, textPreviewFile.name);
+                                  window.open(url, '_blank');
+                              }
+                            : undefined
+                    }
                 />
             </Box>
         );

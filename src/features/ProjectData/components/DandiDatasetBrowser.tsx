@@ -33,6 +33,7 @@ import { isNiftiFile, isZarrFile as isZarrFileName } from '@/utils/neuroglancer.
 import NeuroglancerViewer from '@/features/ProjectDataS3/components/NeuroglancerViewer';
 import { getFilenameFromContentDisposition, saveBlob } from '@/features/ProjectDataS3/helpers/s3.helpers';
 import axiosInstance from '@/axios.config';
+import TextPreviewDialog, { isTextPreviewableFile } from '@/components/TextPreviewDialog';
 
 interface DandiPathResult {
     path: string;
@@ -138,6 +139,7 @@ function DandiDatasetBrowser({ dandisetId, dandiVersion, datasetName }: DandiDat
     const [selectedPaths, setSelectedPaths] = useState<Set<string>>(new Set());
     const [viewerTabs, setViewerTabs] = useState<ViewerTab[]>([]);
     const [activeViewerAssetId, setActiveViewerAssetId] = useState<string | null>(null);
+    const [textPreviewItem, setTextPreviewItem] = useState<{ item: DisplayItem; sourceUrl: string } | null>(null);
     const [openSnackbar, setOpenSnackbar] = useState(false);
     const [downloadProgress, setDownloadProgress] = useState<{
         type: 'single' | 'multiple';
@@ -508,16 +510,8 @@ function DandiDatasetBrowser({ dandisetId, dandiVersion, datasetName }: DandiDat
         selectedItems,
     ]);
 
-    const buildViewerTab = async (assetId: string, name: string): Promise<ViewerTab | null> => {
-        const viewerType = getViewerType(name);
-        if (!viewerType) return null;
-
-        let viewerUrl: string;
-        if (viewerType === 'neurosift') {
-            viewerUrl = neurosiftUrl(assetId);
-        } else {
-            // NIfTI & Zarr — fetch asset details for the direct S3 URL
-            // (the /download/ endpoint returns a 302 redirect that Neuroglancer can't follow)
+    const getDandiAssetContentUrl = useCallback(
+        async (assetId: string) => {
             try {
                 const response = await fetch(
                     `https://api.dandiarchive.org/api/dandisets/${dandisetId}/versions/${dandiVersion}/assets/${assetId}/`
@@ -525,14 +519,28 @@ function DandiDatasetBrowser({ dandisetId, dandiVersion, datasetName }: DandiDat
                 if (!response.ok) return null;
                 const details = await response.json();
                 const contentUrls: string[] = details.contentUrl || [];
-                const s3Url = contentUrls.find((u: string) => u.includes('dandiarchive.s3.amazonaws.com/'));
-                if (!s3Url) return null;
-                viewerUrl = s3Url;
+                return (
+                    contentUrls.find((url: string) => url.includes('dandiarchive.s3.amazonaws.com/')) ||
+                    contentUrls[0] ||
+                    null
+                );
             } catch {
                 return null;
             }
+        },
+        [dandisetId, dandiVersion]
+    );
+
+    const buildViewerTab = async (assetId: string, name: string): Promise<ViewerTab | null> => {
+        const viewerType = getViewerType(name);
+        if (!viewerType) return null;
+
+        if (viewerType === 'neurosift') {
+            return { assetId, name, viewerType, viewerUrl: neurosiftUrl(assetId) };
         }
 
+        const viewerUrl = await getDandiAssetContentUrl(assetId);
+        if (!viewerUrl) return null;
         return { assetId, name, viewerType, viewerUrl };
     };
 
@@ -546,6 +554,18 @@ function DandiDatasetBrowser({ dandisetId, dandiVersion, datasetName }: DandiDat
         if (!tab) return;
         setViewerTabs((prev) => [...prev, tab]);
         setActiveViewerAssetId(assetId);
+    };
+
+    const openTextPreview = async (item: DisplayItem) => {
+        if (!item.assetId) return;
+
+        const sourceUrl = await getDandiAssetContentUrl(item.assetId);
+        if (!sourceUrl) {
+            enqueueSnackbar('Unable to load text preview.', { variant: 'error' });
+            return;
+        }
+
+        setTextPreviewItem({ item, sourceUrl });
     };
 
     const closeViewerTab = (assetId: string) => {
@@ -938,15 +958,30 @@ function DandiDatasetBrowser({ dandisetId, dandiVersion, datasetName }: DandiDat
                                         </TableCell>
                                         <TableCell sx={{ textAlign: 'right' }}>
                                             <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'flex-end' }}>
-                                                {item.assetId && isVisualizableFile(item.name) && (
-                                                    <IconButton
-                                                        onClick={() => openViewer(item.assetId!, item.name)}
-                                                        size="small"
-                                                        title="Visualize"
-                                                    >
-                                                        <Eye size={16} />
-                                                    </IconButton>
-                                                )}
+                                                {item.assetId &&
+                                                    (isVisualizableFile(item.name) ||
+                                                        isTextPreviewableFile(item.name)) && (
+                                                        <IconButton
+                                                            onClick={() => {
+                                                                if (isTextPreviewableFile(item.name)) {
+                                                                    openTextPreview(item).catch(() => undefined);
+                                                                    return;
+                                                                }
+
+                                                                openViewer(item.assetId!, item.name).catch(
+                                                                    () => undefined
+                                                                );
+                                                            }}
+                                                            size="small"
+                                                            title={
+                                                                isTextPreviewableFile(item.name)
+                                                                    ? 'Preview'
+                                                                    : 'Visualize'
+                                                            }
+                                                        >
+                                                            <Eye size={16} />
+                                                        </IconButton>
+                                                    )}
                                                 {item.assetId && isDownloadableFile(item.name) && (
                                                     <IconButton
                                                         onClick={() => {
@@ -1103,6 +1138,19 @@ function DandiDatasetBrowser({ dandisetId, dandiVersion, datasetName }: DandiDat
                     </Box>
                 </DialogContent>
             </Dialog>
+            <TextPreviewDialog
+                open={!!textPreviewItem}
+                onClose={() => setTextPreviewItem(null)}
+                fileName={textPreviewItem?.item.name ?? ''}
+                sourceUrl={textPreviewItem?.sourceUrl ?? null}
+                onDownload={
+                    textPreviewItem
+                        ? () => {
+                              handleDownloadItem(textPreviewItem.item).catch(() => undefined);
+                          }
+                        : undefined
+                }
+            />
         </Box>
     );
 }

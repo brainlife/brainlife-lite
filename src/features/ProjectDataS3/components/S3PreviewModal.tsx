@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect, memo } from 'react';
 import { Modal, Box, Typography, IconButton, Button, Grid, Paper, Skeleton, Alert } from '@mui/material';
 import { Close, ChevronLeft, ChevronRight, Download } from '@mui/icons-material';
+import * as UTIF from 'utif';
 import { S3Item } from '../ProjectDataS3';
 import {
     getFileExtension,
@@ -30,6 +31,57 @@ interface S3PreviewModalProps {
 const isImageFile = (fileName: string): boolean => {
     const ext = getFileExtension(fileName).toLowerCase();
     return IMAGE_EXTENSIONS.includes(ext);
+};
+
+const isTiffFile = (fileName: string): boolean => {
+    const ext = getFileExtension(fileName).toLowerCase();
+    return ext === 'tif' || ext === 'tiff';
+};
+
+const TIFF_PREVIEW_RANGE_STEPS = [2, 8, 32, 64].map((mb) => mb * 1024 * 1024);
+const TIFF_FALLBACK_FULL_LOAD_LIMIT_BYTES = 50 * 1024 * 1024;
+
+interface TiffIfd {
+    width?: number;
+    height?: number;
+    [key: string]: unknown;
+}
+
+const tryDecodeTiffToPngDataUrl = (buffer: ArrayBuffer): string | null => {
+    const ifds = UTIF.decode(buffer) as TiffIfd[];
+    if (!ifds.length) return null;
+
+    // Prefer smaller frames first (thumbnails/overviews) to get a quick preview.
+    const candidates = [...ifds].sort((a, b) => {
+        const aPixels = Number(a.width ?? Number.MAX_SAFE_INTEGER) * Number(a.height ?? Number.MAX_SAFE_INTEGER);
+        const bPixels = Number(b.width ?? Number.MAX_SAFE_INTEGER) * Number(b.height ?? Number.MAX_SAFE_INTEGER);
+        return aPixels - bPixels;
+    });
+
+    for (const ifd of candidates.slice(0, 16)) {
+        try {
+            UTIF.decodeImage(buffer, ifd as never);
+            const rgba = UTIF.toRGBA8(ifd as never) as Uint8Array;
+            const width = Number(ifd.width ?? 0);
+            const height = Number(ifd.height ?? 0);
+
+            if (!width || !height || rgba.length !== width * height * 4) continue;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return null;
+
+            const imageData = new ImageData(new Uint8ClampedArray(rgba), width, height);
+            ctx.putImageData(imageData, 0, 0);
+            return canvas.toDataURL('image/png');
+        } catch {
+            // Try the next IFD candidate.
+        }
+    }
+
+    return null;
 };
 
 const isNeuroimagingFile = (item: S3Item, currentPath: string): boolean => {
@@ -120,6 +172,7 @@ function S3PreviewModal({
     const [currentFileIndex, setCurrentFileIndex] = useState(initialFileIndex);
     const [iframeLoading, setIframeLoading] = useState(true);
     const [iframeError, setIframeError] = useState<string | null>(null);
+    const [tiffPreviewUrl, setTiffPreviewUrl] = useState<string | null>(null);
 
     // Reset when modal opens/closes or files change
     useEffect(() => {
@@ -131,6 +184,7 @@ function S3PreviewModal({
     }, [isOpen, initialFileIndex, files]);
 
     const currentFile = files[currentFileIndex];
+    const currentFileUrl = currentFile ? getS3Url(project, bucketName, currentPath, currentFile.name) : '';
 
     // Preload adjacent images for better performance
     useEffect(() => {
@@ -200,6 +254,95 @@ function S3PreviewModal({
         window.addEventListener('keydown', handleKeyPress);
         return () => window.removeEventListener('keydown', handleKeyPress);
     }, [isOpen, goToPrevious, goToNext, onClose]);
+
+    // TIFF images are not consistently supported by <img> across browsers.
+    // Use progressive byte-range reads to avoid downloading huge files just for preview.
+    useEffect(() => {
+        let cancelled = false;
+
+        if (!isOpen || !currentFile || !isImageFile(currentFile.name) || !isTiffFile(currentFile.name)) {
+            setTiffPreviewUrl(null);
+            return;
+        }
+
+        const loadTiffPreview = async () => {
+            try {
+                setIframeLoading(true);
+                setIframeError(null);
+                setTiffPreviewUrl(null);
+
+                if (!currentFileUrl) {
+                    throw new Error('Could not generate a URL for this TIFF file.');
+                }
+
+                const headResponse = await fetch(currentFileUrl, { method: 'HEAD' });
+                const headerSize = Number(headResponse.headers.get('content-length') ?? 0);
+                const fileSize = headerSize || currentFile.size || 0;
+                const supportsRanges = /bytes/i.test(headResponse.headers.get('accept-ranges') ?? '');
+
+                if (!supportsRanges && fileSize > TIFF_FALLBACK_FULL_LOAD_LIMIT_BYTES) {
+                    throw new Error('TIFF is very large and byte-range preview is unavailable. Please use Download.');
+                }
+
+                let previewDataUrl: string | null = null;
+
+                if (supportsRanges) {
+                    for (const rangeSize of TIFF_PREVIEW_RANGE_STEPS) {
+                        const endByte = fileSize ? Math.min(fileSize, rangeSize) - 1 : rangeSize - 1;
+                        if (endByte < 0) continue;
+
+                        const partialResponse = await fetch(currentFileUrl, {
+                            headers: { Range: `bytes=0-${endByte}` },
+                        });
+
+                        if (!partialResponse.ok) {
+                            throw new Error(`Failed to fetch TIFF preview bytes (${partialResponse.status}).`);
+                        }
+
+                        const partialBuffer = await partialResponse.arrayBuffer();
+                        previewDataUrl = tryDecodeTiffToPngDataUrl(partialBuffer);
+                        if (previewDataUrl) break;
+
+                        // No need to keep requesting if we've already fetched the full file size.
+                        if (fileSize && partialBuffer.byteLength >= fileSize) break;
+                    }
+                }
+
+                // Fallback for small files or storage endpoints without range support.
+                if (!previewDataUrl && fileSize > 0 && fileSize <= TIFF_FALLBACK_FULL_LOAD_LIMIT_BYTES) {
+                    const response = await fetch(currentFileUrl);
+                    if (!response.ok) {
+                        throw new Error(`Failed to fetch TIFF file (${response.status}).`);
+                    }
+                    const buffer = await response.arrayBuffer();
+                    previewDataUrl = tryDecodeTiffToPngDataUrl(buffer);
+                }
+
+                if (!previewDataUrl) {
+                    throw new Error('Could not decode a quick TIFF preview. Try downloading the file.');
+                }
+
+                if (!cancelled) {
+                    setTiffPreviewUrl(previewDataUrl);
+                    setIframeLoading(false);
+                    setIframeError(null);
+                }
+            } catch (err) {
+                if (!cancelled) {
+                    setIframeLoading(false);
+                    setIframeError(
+                        `Failed to decode TIFF preview: ${err instanceof Error ? err.message : 'unknown error'}`
+                    );
+                }
+            }
+        };
+
+        loadTiffPreview();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [isOpen, currentFile, currentFileUrl]);
 
     // Generate iframe content for different file types
     const generateIframeContent = (file: S3Item) => {
@@ -415,8 +558,98 @@ function S3PreviewModal({
                                     setIframeError(`Failed to load ${currentFile.name}: ${error}`);
                                 }}
                             />
+                        ) : isImageFile(currentFile.name) ? (
+                            // Use direct image rendering for common images and custom decode for TIFF
+                            <>
+                                {iframeLoading && (
+                                    <Box
+                                        sx={{
+                                            position: 'absolute',
+                                            top: 0,
+                                            left: 0,
+                                            right: 0,
+                                            bottom: 0,
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            bgcolor: 'background.default',
+                                            zIndex: 1,
+                                        }}
+                                    >
+                                        <Skeleton variant="rectangular" width="80%" height="60%" />
+                                    </Box>
+                                )}
+                                {iframeError && (
+                                    <Box
+                                        sx={{
+                                            position: 'absolute',
+                                            top: 0,
+                                            left: 0,
+                                            right: 0,
+                                            bottom: 0,
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            bgcolor: 'background.default',
+                                            zIndex: 1,
+                                        }}
+                                    >
+                                        <Alert severity="error">{iframeError}</Alert>
+                                    </Box>
+                                )}
+                                {isTiffFile(currentFile.name) ? (
+                                    tiffPreviewUrl && (
+                                        <Box
+                                            sx={{
+                                                width: '100%',
+                                                height: '100%',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                p: 2,
+                                                bgcolor: 'grey.100',
+                                            }}
+                                        >
+                                            <Box
+                                                component="img"
+                                                src={tiffPreviewUrl}
+                                                alt={currentFile.name}
+                                                sx={{
+                                                    maxWidth: '100%',
+                                                    maxHeight: '100%',
+                                                    objectFit: 'contain',
+                                                    borderRadius: 1,
+                                                    boxShadow: 2,
+                                                }}
+                                            />
+                                        </Box>
+                                    )
+                                ) : (
+                                    <Box
+                                        component="img"
+                                        src={currentFileUrl}
+                                        alt={currentFile.name}
+                                        sx={{
+                                            width: '100%',
+                                            height: '100%',
+                                            objectFit: 'contain',
+                                            p: 2,
+                                            bgcolor: 'grey.100',
+                                            display: iframeLoading ? 'none' : 'block',
+                                        }}
+                                        onLoad={() => {
+                                            setIframeLoading(false);
+                                            setIframeError(null);
+                                        }}
+                                        onError={() => {
+                                            setIframeLoading(false);
+                                            setIframeError('Failed to load image preview');
+                                        }}
+                                    />
+                                )}
+                            </>
                         ) : (
-                            // Use iframe for all other file types
+                            // Use iframe for non-image file types
                             <>
                                 {iframeLoading && (
                                     <Box
