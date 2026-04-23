@@ -17,7 +17,7 @@ function BaseMessage({ message }: { message: IMessage }) {
         MessageElement = <></>;
     }
 
-    return <Box sx={{ mb: 6 }}>{MessageElement}</Box>;
+    return <Box sx={{ mt: 6 }}>{MessageElement}</Box>;
 }
 
 export default BaseMessage;

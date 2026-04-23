@@ -9,7 +9,7 @@ function ChatContent({ loadingNextMessage, messages }: { loadingNextMessage: boo
                 <BaseMessage key={message.id} message={message} />
             ))}
             {loadingNextMessage && (
-                <Box sx={{ display: 'flex', alignItems: 'center', position: 'relative', marginBottom: '20rem' }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', position: 'relative', marginTop: '20rem' }}>
                     <CircularProgress
                         sx={{
                             position: 'absolute',
