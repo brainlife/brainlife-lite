@@ -78,6 +78,7 @@ function DANDIPageListItem(dandiset: IDandiset) {
             name: displayVersion?.name || `Dataset ${identifier}`,
             description: contact_person,
             originalId: identifier, // Keep the original DANDI identifier for reference
+            dandiVersion: displayVersion?.version || 'draft',
         },
     };
     const displayName = displayVersion?.name || `Dataset ${identifier}`;
@@ -189,7 +190,7 @@ function DANDIPageListItem(dandiset: IDandiset) {
                                 </MenuButton>
                                 <MenuList>
                                     <MenuItem icon={<ExternalLinkIcon />} onClick={handleVisualize}>
-                                        Visualize in Neuroglancer
+                                        Explore Dataset
                                     </MenuItem>
                                     <MenuItem icon={<FolderPlus size={16} />} onClick={handleCreateProject}>
                                         Create Project w/ Dataset

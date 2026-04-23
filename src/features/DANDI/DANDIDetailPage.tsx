@@ -28,7 +28,6 @@ import {
     ModalBody,
     ModalCloseButton,
     ModalFooter,
-    Checkbox,
     Table,
     Thead,
     Tbody,
@@ -57,6 +56,7 @@ import { ChevronDownIcon, ExternalLinkIcon, DownloadIcon } from '@chakra-ui/icon
 import { FolderPlus } from 'lucide-react';
 import { CreateProjectModal } from '@/components/CreateProjectModal';
 import { IProjectDataset } from '@/models/Project.model';
+import { IDandiVersionDetails } from '@/models/Dandi.model';
 import { useAuth } from '@/contexts/AuthContext';
 import dandiLogo from './img/dandi_logo.svg';
 
@@ -85,15 +85,11 @@ const getFileTypeFromPath = (path: string): string => {
 
 interface VisualizableAsset {
     path: string;
-    urls: string[];
     fileType: string;
-    encodingFormat?: string;
 }
 
 interface ManifestFile {
     path?: string;
-    urls: string[];
-    encodingFormat?: string;
 }
 
 function DANDIDetailPage() {
@@ -108,8 +104,8 @@ function DANDIDetailPage() {
 
     // State for visualization assets
     const [visualizableAssets, setVisualizableAssets] = useState<VisualizableAsset[]>([]);
-    const [selectedAssets, setSelectedAssets] = useState<Set<number>>(new Set());
     const [isLoadingAssets, setIsLoadingAssets] = useState(false);
+    const [selectedExploreVersion, setSelectedExploreVersion] = useState<string>('');
 
     // Search filters
     const [searchTerm, setSearchTerm] = useState('');
@@ -128,206 +124,166 @@ function DANDIDetailPage() {
     // Get unique file types for the filter dropdown
     const uniqueFileTypes = [...new Set(visualizableAssets.map((asset) => asset.fileType))].sort();
 
-    // Reset search when modal opens
-    const handleModalOpen = useCallback(() => {
-        setSearchTerm('');
-        setSelectedFileType('');
-        setSelectedAssets(new Set());
-        onVisualizationOpen();
-    }, [setSearchTerm, setSelectedFileType, setSelectedAssets, onVisualizationOpen]);
-
-    // Fetch version details for DOI if we have published version data
+    // Fetch version details — prefer published version, fall back to draft
     const publishedVersionData = data?.most_recent_published_version;
+    const activeVersion = publishedVersionData || data?.draft_version;
     const { data: versionDetails } = useQuery({
-        ...dandiQueries.versionDetails(identifier!, publishedVersionData?.version || ''),
-        enabled: !!identifier && !!publishedVersionData?.version,
+        ...dandiQueries.versionDetails(identifier!, activeVersion?.version || ''),
+        enabled: !!identifier && !!activeVersion?.version,
     });
 
-    // Action handlers
-    const handleVisualize = useCallback(async () => {
-        try {
-            if (!versionDetails) {
-                toast({
-                    title: 'Error',
-                    description: 'Version details not available for visualization',
-                    status: 'error',
-                    duration: 3000,
-                    isClosable: true,
-                });
-                return;
-            }
+    // Fetch all available versions for the version selector
+    const { data: allVersionsData } = useQuery({
+        ...dandiQueries.versions(identifier!),
+        enabled: !!identifier,
+    });
 
-            // Use the manifest location from version details
-            const manifestLocation = versionDetails.manifestLocation;
-
-            if (!manifestLocation) {
-                toast({
-                    title: 'No Manifest Found',
-                    description: 'No manifest data available for this version',
-                    status: 'warning',
-                    duration: 3000,
-                    isClosable: true,
-                });
-                return;
-            }
-
+    // Load assets for a specific version by fetching its manifest or asset listing
+    const loadAssetsForVersion = useCallback(
+        async (version: string) => {
             setIsLoadingAssets(true);
+            setVisualizableAssets([]);
 
-            // Fetch the manifest YAML file
-            const manifestResponse = await fetch(manifestLocation);
-            if (!manifestResponse.ok) {
-                throw new Error(`Failed to fetch manifest: ${manifestResponse.statusText}`);
-            }
+            try {
+                // Fetch version details to get the manifest location
+                const response = await fetch(
+                    `https://api.dandiarchive.org/api/dandisets/${identifier}/versions/${version}/`
+                );
+                if (!response.ok) {
+                    throw new Error(`Failed to fetch version details: ${response.statusText}`);
+                }
+                const details: IDandiVersionDetails = await response.json();
+                const manifestLocation = details.manifestLocation;
 
-            const manifestText = await manifestResponse.text();
+                const files: VisualizableAsset[] = [];
 
-            // Parse manifest and extract file information
-            const manifestLines = manifestText.split('\n');
-            const files: VisualizableAsset[] = [];
+                // Draft versions have manifestLocation pointing to the assets API endpoint, not a YAML file
+                const hasRealManifest =
+                    manifestLocation && manifestLocation.length > 0 && manifestLocation[0].endsWith('.yaml');
 
-            let currentFile: ManifestFile = { urls: [] };
+                if (hasRealManifest) {
+                    // Published versions: parse the manifest file
+                    const manifestResponse = await fetch(manifestLocation[0]);
+                    if (!manifestResponse.ok) {
+                        throw new Error(`Failed to fetch manifest: ${manifestResponse.statusText}`);
+                    }
 
-            //console.log('Parsing manifest with', manifestLines.length, 'lines');
+                    const manifestText = await manifestResponse.text();
+                    const manifestLines = manifestText.split('\n');
 
-            for (const line of manifestLines) {
-                const trimmed = line.trim();
+                    let currentFile: ManifestFile = {};
 
-                if (trimmed.startsWith('path:')) {
-                    // Save previous file if complete
+                    for (const line of manifestLines) {
+                        const trimmed = line.trim();
+
+                        if (trimmed.startsWith('path:')) {
+                            if (currentFile.path) {
+                                files.push({
+                                    path: currentFile.path,
+                                    fileType: getFileTypeFromPath(currentFile.path),
+                                });
+                            }
+                            const pathValue = trimmed.replace('path:', '').trim();
+                            currentFile = { path: pathValue };
+                        }
+                    }
+
                     if (currentFile.path) {
-                        //console.log('Adding file:', currentFile.path, 'with', currentFile.urls?.length || 0, 'urls');
                         files.push({
                             path: currentFile.path,
-                            urls: currentFile.urls || [],
                             fileType: getFileTypeFromPath(currentFile.path),
-                            encodingFormat: currentFile.encodingFormat,
                         });
                     }
-                    // Start new file
-                    const pathValue = trimmed.replace('path:', '').trim();
-                    //console.log('Found file path:', pathValue);
-                    currentFile = {
-                        path: pathValue,
-                        urls: [],
-                    };
-                } else if (trimmed.startsWith('contentUrl:')) {
-                    // Don't reset urls here, just ensure the array exists
-                    if (!currentFile.urls) {
-                        currentFile.urls = [];
+                } else {
+                    // Draft versions: use the assets listing API
+                    let nextUrl: string | null =
+                        `https://api.dandiarchive.org/api/dandisets/${identifier}/versions/${version}/assets/?page_size=1000`;
+
+                    while (nextUrl) {
+                        const assetsResponse: Response = await fetch(nextUrl);
+                        if (!assetsResponse.ok) {
+                            throw new Error(`Failed to fetch assets: ${assetsResponse.statusText}`);
+                        }
+                        const assetsData: {
+                            results: { path?: string }[];
+                            next: string | null;
+                        } = await assetsResponse.json();
+
+                        for (const asset of assetsData.results) {
+                            if (asset.path) {
+                                files.push({
+                                    path: asset.path,
+                                    fileType: getFileTypeFromPath(asset.path),
+                                });
+                            }
+                        }
+
+                        nextUrl = assetsData.next;
                     }
-                } else if (trimmed.startsWith('- https://') || trimmed.match(/^\s*-\s+https:\/\//)) {
-                    if (currentFile.urls) {
-                        // Handle both "- https://" and indented "  - https://" formats
-                        const url = trimmed.replace(/^\s*-\s*/, '');
-                        //console.log('Adding URL:', url, 'to file:', currentFile.path);
-                        currentFile.urls.push(url);
-                    }
-                } else if (trimmed.startsWith('encodingFormat:')) {
-                    currentFile.encodingFormat = trimmed.replace('encodingFormat:', '').trim();
-                    //console.log('Found encoding format:', currentFile.encodingFormat, 'for file:', currentFile.path);
                 }
-            }
 
-            // Don't forget the last file
-            if (currentFile.path) {
-                //console.log('Adding final file:', currentFile.path, 'with', currentFile.urls?.length || 0, 'urls');
-                files.push({
-                    path: currentFile.path,
-                    urls: currentFile.urls || [],
-                    fileType: getFileTypeFromPath(currentFile.path),
-                    encodingFormat: currentFile.encodingFormat,
-                });
-            }
+                const visualizableFiles = files.filter(
+                    (file) =>
+                        file.fileType === 'nii' ||
+                        file.fileType === 'nii.gz' ||
+                        file.fileType === 'zarr' ||
+                        file.fileType === 'nwb'
+                );
 
-            //console.log('Total files parsed:', files.length);
-            //console.log(
-            //    'File types found:',
-            //    files.map((f) => f.fileType)
-            //);
-            // Filter for visualizable file types
-            const visualizableFiles = files.filter(
-                (file) =>
-                    file.fileType === 'nii' ||
-                    file.fileType === 'nii.gz' ||
-                    file.fileType === 'zarr' ||
-                    file.fileType === 'nwb'
-            );
+                setVisualizableAssets(visualizableFiles);
 
-            //console.log('All files:', files);
-            //console.log('Visualizable files:', visualizableFiles);
-
-            if (visualizableFiles.length === 0) {
+                if (visualizableFiles.length === 0) {
+                    toast({
+                        title: 'No Visualizable Assets',
+                        description: 'No neuroimaging files (.nii, .nii.gz, .zarr, .nwb) found in this version',
+                        status: 'warning',
+                        duration: 5000,
+                        isClosable: true,
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading visualization assets:', error);
                 toast({
-                    title: 'No Visualizable Assets',
-                    description: 'No neuroimaging files (.nii, .nii.gz, .zarr, .nwb) found in this dataset',
-                    status: 'warning',
+                    title: 'Error Loading Assets',
+                    description: `Failed to load visualization assets for dataset ${identifier}`,
+                    status: 'error',
                     duration: 5000,
                     isClosable: true,
                 });
-                return;
+            } finally {
+                setIsLoadingAssets(false);
             }
+        },
+        [identifier, toast]
+    );
 
-            // Set the assets and open the modal
-            setVisualizableAssets(visualizableFiles);
-            handleModalOpen();
-        } catch (error) {
-            console.error('Error loading visualization assets:', error);
+    // Action handlers
+    const handleVisualize = useCallback(async () => {
+        const version = activeVersion?.version;
+        if (!version) {
             toast({
-                title: 'Error Loading Assets',
-                description: `Failed to load visualization assets for dataset ${identifier}`,
+                title: 'Error',
+                description: 'No version available for visualization',
                 status: 'error',
-                duration: 5000,
-                isClosable: true,
-            });
-        } finally {
-            setIsLoadingAssets(false);
-        }
-    }, [versionDetails, toast, identifier, setVisualizableAssets, setIsLoadingAssets, handleModalOpen]);
-
-    const handleVisualizeSelected = () => {
-        const selectedAssetsList = Array.from(selectedAssets).map((index) => visualizableAssets[index]);
-
-        if (selectedAssetsList.length === 0) {
-            toast({
-                title: 'No Assets Selected',
-                description: 'Please select at least one asset to visualize',
-                status: 'warning',
                 duration: 3000,
                 isClosable: true,
             });
             return;
         }
 
-        // TODO: Launch Neuroglancer with selected assets
-        //console.log('Launching Neuroglancer with assets:', selectedAssetsList);
-
-        toast({
-            title: 'Launching Neuroglancer',
-            description: `Opening ${selectedAssetsList.length} asset(s) in Neuroglancer...`,
-            status: 'info',
-            duration: 3000,
-            isClosable: true,
-        });
-
-        onVisualizationClose();
-    };
-
-    const toggleAssetSelection = (index: number) => {
-        const newSelection = new Set(selectedAssets);
-        if (newSelection.has(index)) {
-            newSelection.delete(index);
-        } else {
-            newSelection.add(index);
-        }
-        setSelectedAssets(newSelection);
-    };
+        setSelectedExploreVersion(version);
+        setSearchTerm('');
+        setSelectedFileType('');
+        onVisualizationOpen();
+        await loadAssetsForVersion(version);
+    }, [activeVersion, toast, loadAssetsForVersion, onVisualizationOpen]);
 
     // Auto-trigger visualization or download if coming from list page
     useEffect(() => {
         const shouldVisualize = searchParams.get('visualize') === 'true';
         const shouldDownload = searchParams.get('download') === 'true';
 
-        if (shouldVisualize && versionDetails && !isVisualizationOpen && !isLoadingAssets) {
+        if (shouldVisualize && activeVersion && !isVisualizationOpen && !isLoadingAssets) {
             // Remove the parameter from URL
             searchParams.delete('visualize');
             setSearchParams(searchParams, { replace: true });
@@ -346,7 +302,7 @@ function DANDIDetailPage() {
         }
     }, [
         searchParams,
-        versionDetails,
+        activeVersion,
         data,
         isVisualizationOpen,
         isDownloadOpen,
@@ -385,6 +341,7 @@ function DANDIDetailPage() {
             name: displayVersion?.name || `Dataset ${identifier}`,
             description: data?.contact_person || '',
             originalId: identifier!,
+            dandiVersion: displayVersion?.version || 'draft',
         },
     };
 
@@ -431,8 +388,6 @@ function DANDIDetailPage() {
             </Box>
         );
     }
-
-    const publishedVersion = publishedVersionData;
 
     return (
         <Box
@@ -483,9 +438,9 @@ function DANDIDetailPage() {
                                             {data.embargo_status === 'OPEN' ? 'Open Access' : data.embargo_status}
                                         </Badge>
 
-                                        {publishedVersion && (
+                                        {publishedVersionData && (
                                             <Badge colorScheme="blue" size="lg">
-                                                Published: v{publishedVersion.version}
+                                                Published: v{publishedVersionData.version}
                                             </Badge>
                                         )}
 
@@ -528,7 +483,7 @@ function DANDIDetailPage() {
                                             </MenuButton>
                                             <MenuList>
                                                 <MenuItem icon={<ExternalLinkIcon />} onClick={handleVisualize}>
-                                                    Visualize in Neuroglancer
+                                                    Explore Dataset
                                                 </MenuItem>
                                                 <MenuItem icon={<FolderPlus size={16} />} onClick={handleCreateProject}>
                                                     Create Project w/ Dataset
@@ -546,31 +501,31 @@ function DANDIDetailPage() {
 
                             <VStack align="start" spacing="6">
                                 {/* Published Version Details */}
-                                {publishedVersion && (
+                                {publishedVersionData && (
                                     <Box>
                                         <Text fontWeight="bold" mb="3" fontSize="lg">
-                                            Published Version (v{publishedVersion.version})
+                                            Published Version (v{publishedVersionData.version})
                                         </Text>
                                         <VStack align="start" spacing="2" pl="4">
-                                            {publishedVersion.name && (
+                                            {publishedVersionData.name && (
                                                 <Text fontSize="sm">
                                                     <Text as="span" fontWeight="semibold">
                                                         Name:
                                                     </Text>{' '}
-                                                    {publishedVersion.name}
+                                                    {publishedVersionData.name}
                                                 </Text>
                                             )}
                                             <Text fontSize="sm">
                                                 <Text as="span" fontWeight="semibold">
                                                     Assets:
                                                 </Text>{' '}
-                                                {publishedVersion.asset_count.toLocaleString()} files
+                                                {publishedVersionData.asset_count.toLocaleString()} files
                                             </Text>
                                             <Text fontSize="sm">
                                                 <Text as="span" fontWeight="semibold">
                                                     Size:
                                                 </Text>{' '}
-                                                {(publishedVersion.size / 1024 ** 3).toFixed(2)} GB
+                                                {(publishedVersionData.size / 1024 ** 3).toFixed(2)} GB
                                             </Text>
                                             <Text fontSize="sm">
                                                 <Text as="span" fontWeight="semibold">
@@ -579,17 +534,17 @@ function DANDIDetailPage() {
                                                 <Badge
                                                     ml="2"
                                                     colorScheme={
-                                                        publishedVersion.status === 'Published' ? 'green' : 'yellow'
+                                                        publishedVersionData.status === 'Published' ? 'green' : 'yellow'
                                                     }
                                                 >
-                                                    {publishedVersion.status}
+                                                    {publishedVersionData.status}
                                                 </Badge>
                                             </Text>
                                             <Text fontSize="sm">
                                                 <Text as="span" fontWeight="semibold">
                                                     Published:
                                                 </Text>{' '}
-                                                {new Date(publishedVersion.created).toLocaleDateString()}
+                                                {new Date(publishedVersionData.created).toLocaleDateString()}
                                             </Text>
                                         </VStack>
                                     </Box>
@@ -650,7 +605,7 @@ function DANDIDetailPage() {
                                     <VStack align="start" spacing="2" pl="4">
                                         <Text fontSize="sm">
                                             <ChakraLink
-                                                href={`https://gui.dandiarchive.org/#/dandiset/${data.identifier}/${publishedVersion?.version || 'draft'}/files?location=`}
+                                                href={`https://gui.dandiarchive.org/#/dandiset/${data.identifier}/${publishedVersionData?.version || 'draft'}/files?location=`}
                                                 color="blue.600"
                                                 isExternal
                                                 _hover={{ textDecoration: 'underline' }}
@@ -658,15 +613,15 @@ function DANDIDetailPage() {
                                                 Browse Files
                                             </ChakraLink>
                                         </Text>
-                                        {publishedVersion && (
+                                        {publishedVersionData && (
                                             <Text fontSize="sm">
                                                 <ChakraLink
-                                                    href={`https://dandiarchive.org/dandiset/${data.identifier}/${publishedVersion.version}`}
+                                                    href={`https://dandiarchive.org/dandiset/${data.identifier}/${publishedVersionData.version}`}
                                                     color="blue.600"
                                                     isExternal
                                                     _hover={{ textDecoration: 'underline' }}
                                                 >
-                                                    View Published Version v{publishedVersion.version}
+                                                    View Published Version v{publishedVersionData.version}
                                                 </ChakraLink>
                                             </Text>
                                         )}
@@ -961,7 +916,7 @@ for asset in dandiset.get_assets():
                                                     System Requirements
                                                 </Text>
                                                 <UnorderedList spacing={2} ml={4}>
-                                                    <ListItem>Python 3.8 or higher</ListItem>
+                                                    <ListItem>Python 3.10 or higher</ListItem>
                                                     <ListItem>Stable internet connection for downloads</ListItem>
                                                     <ListItem>Sufficient disk space for the dataset</ListItem>
                                                     {data?.most_recent_published_version && (
@@ -1026,46 +981,44 @@ for asset in dandiset.get_assets():
             {/* Visualization Assets Modal */}
             <Modal isOpen={isVisualizationOpen} onClose={onVisualizationClose} size="6xl">
                 <ModalOverlay />
-                <ModalContent>
-                    <ModalHeader>Select Assets to Visualize</ModalHeader>
+                <ModalContent maxW="90vw">
+                    <ModalHeader>Explore Assets</ModalHeader>
                     <ModalCloseButton />
                     <ModalBody>
                         <VStack spacing={4} align="start">
-                            <Text color="gray.600">
-                                Choose which neuroimaging files you'd like to visualize in Neuroglancer
-                                {searchTerm || selectedFileType
-                                    ? `(showing ${filteredAssets.length} of ${visualizableAssets.length} files)`
-                                    : `(${visualizableAssets.length} files available)`}
-                                :
-                            </Text>
-
-                            {visualizableAssets.length > 0 && (
-                                <HStack>
-                                    <Button
-                                        size="sm"
-                                        variant="outline"
-                                        onClick={() => {
-                                            // Get indices of filtered assets in the original array
-                                            const filteredIndices = new Set(
-                                                filteredAssets
-                                                    .map((filteredAsset) =>
-                                                        visualizableAssets.findIndex(
-                                                            (asset) => asset.path === filteredAsset.path
-                                                        )
-                                                    )
-                                                    .filter((index) => index !== -1)
-                                            );
-                                            setSelectedAssets((prev) => new Set([...prev, ...filteredIndices]));
+                            {/* Version selector */}
+                            <HStack spacing={4} width="100%" align="end">
+                                <Box>
+                                    <Text fontSize="sm" mb={1} fontWeight="medium">
+                                        Version:
+                                    </Text>
+                                    <Select
+                                        value={selectedExploreVersion}
+                                        onChange={(e) => {
+                                            const newVersion = e.target.value;
+                                            setSelectedExploreVersion(newVersion);
+                                            setSearchTerm('');
+                                            setSelectedFileType('');
+                                            loadAssetsForVersion(newVersion);
                                         }}
-                                        isDisabled={filteredAssets.length === 0}
+                                        size="sm"
+                                        width="250px"
                                     >
-                                        Select All Filtered ({filteredAssets.length})
-                                    </Button>
-                                    <Button size="sm" variant="outline" onClick={() => setSelectedAssets(new Set())}>
-                                        Clear All
-                                    </Button>
-                                </HStack>
-                            )}
+                                        {allVersionsData?.results?.map((v) => (
+                                            <option key={v.version} value={v.version}>
+                                                {v.version === 'draft' ? 'Draft' : `v${v.version} (${v.status})`}
+                                            </option>
+                                        ))}
+                                    </Select>
+                                </Box>
+                                <Text color="gray.600" fontSize="sm" pb={1}>
+                                    {isLoadingAssets
+                                        ? 'Loading...'
+                                        : searchTerm || selectedFileType
+                                          ? `Showing ${filteredAssets.length} of ${visualizableAssets.length} files`
+                                          : `${visualizableAssets.length} files available`}
+                                </Text>
+                            </HStack>
 
                             {/* Search filters */}
                             {visualizableAssets.length > 0 && (
@@ -1107,53 +1060,40 @@ for asset in dandiset.get_assets():
                                     <Text>Loading assets...</Text>
                                 </Box>
                             ) : (
-                                <TableContainer maxHeight="400px" overflowY="auto">
+                                <TableContainer maxHeight="400px" overflowY="auto" width="100%">
                                     <Table variant="simple">
                                         <Thead>
                                             <Tr>
-                                                <Th width="60px">Select</Th>
                                                 <Th>File Path</Th>
                                                 <Th width="100px">Type</Th>
                                             </Tr>
                                         </Thead>
                                         <Tbody>
-                                            {filteredAssets.map((asset) => {
-                                                // Find the original index in the unfiltered array
-                                                const originalIndex = visualizableAssets.findIndex(
-                                                    (a) => a.path === asset.path
-                                                );
-                                                return (
-                                                    <Tr key={originalIndex}>
-                                                        <Td>
-                                                            <Checkbox
-                                                                isChecked={selectedAssets.has(originalIndex)}
-                                                                onChange={() => toggleAssetSelection(originalIndex)}
-                                                            />
-                                                        </Td>
-                                                        <Td>
-                                                            <Text fontSize="sm" fontFamily="mono" wordBreak="break-all">
-                                                                {asset.path}
-                                                            </Text>
-                                                        </Td>
-                                                        <Td>
-                                                            <Badge
-                                                                colorScheme={
-                                                                    asset.fileType === 'nwb'
-                                                                        ? 'purple'
-                                                                        : asset.fileType === 'zarr'
-                                                                          ? 'green'
-                                                                          : asset.fileType === 'nii.gz' ||
-                                                                              asset.fileType === 'nii'
-                                                                            ? 'blue'
-                                                                            : 'gray'
-                                                                }
-                                                            >
-                                                                {asset.fileType}
-                                                            </Badge>
-                                                        </Td>
-                                                    </Tr>
-                                                );
-                                            })}
+                                            {filteredAssets.map((asset, index) => (
+                                                <Tr key={index}>
+                                                    <Td>
+                                                        <Text fontSize="sm" fontFamily="mono" wordBreak="break-all">
+                                                            {asset.path}
+                                                        </Text>
+                                                    </Td>
+                                                    <Td>
+                                                        <Badge
+                                                            colorScheme={
+                                                                asset.fileType === 'nwb'
+                                                                    ? 'purple'
+                                                                    : asset.fileType === 'zarr'
+                                                                      ? 'green'
+                                                                      : asset.fileType === 'nii.gz' ||
+                                                                          asset.fileType === 'nii'
+                                                                        ? 'blue'
+                                                                        : 'gray'
+                                                            }
+                                                        >
+                                                            {asset.fileType}
+                                                        </Badge>
+                                                    </Td>
+                                                </Tr>
+                                            ))}
                                         </Tbody>
                                     </Table>
                                 </TableContainer>
@@ -1177,16 +1117,7 @@ for asset in dandiset.get_assets():
                     </ModalBody>
 
                     <ModalFooter>
-                        <Button variant="ghost" mr={3} onClick={onVisualizationClose}>
-                            Cancel
-                        </Button>
-                        <Button
-                            colorScheme="blue"
-                            onClick={handleVisualizeSelected}
-                            isDisabled={selectedAssets.size === 0}
-                        >
-                            Visualize Selected ({selectedAssets.size})
-                        </Button>
+                        <Button onClick={onVisualizationClose}>Close</Button>
                     </ModalFooter>
                 </ModalContent>
             </Modal>

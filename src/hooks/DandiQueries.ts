@@ -1,5 +1,5 @@
 import axiosInstance from '@/axios.config';
-import { IDandiResponse, IDandiset, IDandiVersionDetails } from '@/models/Dandi.model';
+import { IDandiResponse, IDandiset, IDandiVersionDetails, IDandiVersionListResponse } from '@/models/Dandi.model';
 import { queryOptions } from '@tanstack/react-query';
 
 export const dandiQueries = {
@@ -104,5 +104,16 @@ export const dandiQueries = {
                 return response.data;
             },
             enabled: !!identifier && !!version,
+        }),
+    versions: (identifier: string) =>
+        queryOptions({
+            queryKey: [...dandiQueries.dandisets(), 'versions', identifier],
+            queryFn: async (): Promise<IDandiVersionListResponse> => {
+                const response = await axiosInstance.get<IDandiVersionListResponse>(
+                    `https://api.dandiarchive.org/api/dandisets/${identifier}/versions/?page_size=100`
+                );
+                return response.data;
+            },
+            enabled: !!identifier,
         }),
 };

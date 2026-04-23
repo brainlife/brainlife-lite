@@ -20,7 +20,6 @@ import BossDBDetailPage from './features/BossDB/BossDBDetailPage';
 import BossDBS3Browser from './features/BossDB/BossDBS3Browser';
 import DANDIPage from './features/DANDI/DANDIPage';
 import DANDIDetailPage from './features/DANDI/DANDIDetailPage';
-import DandiS3Browser from './features/DANDI/DandiS3Browser';
 import EMBERPage from './features/EMBER/EMBERPage';
 import EMBERDetailPage from './features/EMBER/EMBERDetailPage';
 import CollectionPage from './features/Collection/CollectionPage';
@@ -87,7 +86,6 @@ function AppRoutes() {
                     </ChakraProvider>
                 }
             />
-            <Route path="/dandi-s3-browser" element={<DandiS3Browser />} />
             <Route
                 path="/bossdb/:id"
                 element={

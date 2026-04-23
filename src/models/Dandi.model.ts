@@ -6,7 +6,7 @@ export interface IDandiVersion {
     status: string;
     created: string;
     modified: string;
-    manifestLocation?: string;
+    manifestLocation?: string[];
 }
 
 export interface IDandiVersionDetails {
@@ -20,7 +20,7 @@ export interface IDandiVersionDetails {
     access?: Record<string, unknown>[];
     license?: string[];
     keywords?: string[];
-    manifestLocation?: string;
+    manifestLocation?: string[];
 }
 
 export interface IDandiset {
@@ -40,4 +40,11 @@ export interface IDandiResponse {
     next: string | null;
     previous: string | null;
     results: IDandiset[];
+}
+
+export interface IDandiVersionListResponse {
+    count: number;
+    next: string | null;
+    previous: string | null;
+    results: IDandiVersion[];
 }
