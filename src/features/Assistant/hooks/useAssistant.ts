@@ -1,6 +1,6 @@
 import useWebSocket, { IWebSocketController } from '@/hooks/useWebSocket';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { EMessageType, IClientTool, IMessage, IToolCall, TContext } from '../contexts/AssistantContext.types';
+import { EMessageType, IClientTool, IMessage, IPanel, IToolCall, TContext } from '../contexts/AssistantContext.types';
 import { useAuth } from '@/contexts/AuthContext';
 import useGetOrCreateChatSession from './useGetOrCreateChatSession';
 import useFetchTicket from './useFetchTicket';
@@ -23,6 +23,11 @@ function useAssistant() {
     const { auth } = useAuth();
     const [ticket, setTicket] = useState<string | undefined>(undefined);
     const [messages, setMessages] = useState<IMessage[]>([]);
+    const [panels, setPanels] = useState<IPanel[]>([
+        // { id: 'welcome', type: 'TEXT', content: 'Welcome to the Brainlife Assistant! How can I help you today?' },
+        // { id: 'welcom2e', type: 'TEXT', content: 'Welcome to the Brainlife Assistant! How can I help you today?' },
+        // { id: 'welcome3', type: 'TEXT', content: 'Welcome to the Brainlife Assistant! How can I help you today?' },
+    ]);
 
     const [pendingToolCalls, setPendingToolCalls] = useState<(IMessage | IToolCall)[]>([]);
 
@@ -80,19 +85,71 @@ function useAssistant() {
             console.log('ONOPEN', e);
             if (!auth.payload.id || !sessionId) return;
 
-            const message: IMessage = {
+            const subscribeMessage: IMessage = {
                 type: EMessageType.SUBSCRIBE,
                 id: uuidv4(),
                 author: auth.payload.id,
                 content: auth.jwt,
                 sentAt: new Date(),
             };
-            ws.sendMessage(
-                JSON.stringify({
-                    sessionId: sessionId,
-                    message,
-                })
-            );
+            ws.sendMessage(JSON.stringify({ sessionId, message: subscribeMessage }));
+
+            const capabilitiesMessage: IMessage = {
+                type: EMessageType.CLIENT_CAPABILITIES,
+                id: uuidv4(),
+                author: auth.payload.id,
+                content: {
+                    platform: 'brainlife',
+                    tools: [
+                        {
+                            name: 'ui_add_panel',
+                            description:
+                                'Add or replace a panel in the browser UI. Use this to display content alongside the chat.',
+                            arguments: {
+                                id: {
+                                    type: 'string',
+                                    description:
+                                        'Unique panel identifier. Re-using an existing ID replaces that panel.',
+                                },
+                                type: {
+                                    type: 'string',
+                                    enum: ['PLOT', 'VISUALIZATION', 'TEXT'],
+                                    description: 'Panel content type.',
+                                },
+                                title: { type: 'string', description: '(optional) Panel header title.' },
+                                content: {
+                                    type: 'object',
+                                    description:
+                                        'Panel content. For PLOT: { type: "LINE"|"BAR", data: [{x, y}], title?, xLabel?, yLabel? }. For VISUALIZATION: { url: string }. For TEXT: markdown string.',
+                                },
+                            },
+                        },
+                        {
+                            name: 'ui_update_panel',
+                            description: 'Update the title or content of an existing panel.',
+                            arguments: {
+                                id: { type: 'string', description: 'ID of the panel to update.' },
+                                title: { type: 'string', description: '(optional) New title.' },
+                                content: { type: 'object', description: '(optional) New content.' },
+                            },
+                        },
+                        {
+                            name: 'ui_remove_panel',
+                            description: 'Remove a specific panel from the browser UI.',
+                            arguments: {
+                                id: { type: 'string', description: 'ID of the panel to remove.' },
+                            },
+                        },
+                        {
+                            name: 'ui_clear_panels',
+                            description: 'Remove all panels from the browser UI.',
+                            arguments: {},
+                        },
+                    ],
+                },
+                sentAt: new Date(),
+            };
+            ws.sendMessage(JSON.stringify({ sessionId, message: capabilitiesMessage }));
         },
         [auth.jwt, auth.payload.id, sessionId]
     );
@@ -115,7 +172,59 @@ function useAssistant() {
 
             case EMessageType.CLIENT_TOOL: {
                 const clientTool = message.content as IClientTool;
-                console.log('Received CLIENT_TOOL message', clientTool);
+
+                // Handle panel manipulation tools
+                if (clientTool.platform === 'brainlife') {
+                    const args = clientTool.arguments ?? {};
+                    let handled = true;
+
+                    switch (clientTool.tool) {
+                        case 'ui_add_panel': {
+                            const panel = args as IPanel;
+                            setPanels((prev) => [...prev.filter((p) => p.id !== panel.id), panel]);
+                            break;
+                        }
+                        case 'ui_update_panel': {
+                            setPanels((prev) =>
+                                prev.map((p) =>
+                                    p.id === args.id
+                                        ? {
+                                              ...p,
+                                              ...(args.title !== undefined && { title: args.title }),
+                                              ...(args.content !== undefined && { content: args.content }),
+                                          }
+                                        : p
+                                )
+                            );
+                            break;
+                        }
+                        case 'ui_remove_panel': {
+                            setPanels((prev) => prev.filter((p) => p.id !== args.id));
+                            break;
+                        }
+                        case 'ui_clear_panels': {
+                            setPanels([]);
+                            break;
+                        }
+                        default:
+                            handled = false;
+                    }
+
+                    if (handled) {
+                        if (clientTool.tool_call_id) {
+                            setPendingToolCalls((prev) => [
+                                ...prev,
+                                {
+                                    tool: clientTool.tool,
+                                    arguments: { success: 'true' },
+                                    tool_call_id: clientTool.tool_call_id,
+                                },
+                            ]);
+                        }
+                        break;
+                    }
+                }
+
                 const toolFn = PLATFORM_TOOLS[clientTool.platform]?.[clientTool.tool];
                 if (toolFn) {
                     const toolCall = toolFn();
@@ -199,7 +308,11 @@ function useAssistant() {
         setPendingToolCalls([]);
     }, [pendingToolCalls, sendMessage]);
 
-    return { isConnected, isLoading, sendMessage, messages, startNewChat };
+    const removePanel = useCallback((id: string) => {
+        setPanels((prev) => prev.filter((p) => p.id !== id));
+    }, []);
+
+    return { isConnected, isLoading, sendMessage, messages, panels, removePanel, startNewChat };
 }
 
 export default useAssistant;
