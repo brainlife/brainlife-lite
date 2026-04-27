@@ -12,6 +12,7 @@ import ProjectPublicationNewFormLicense from '@features/ProjectPublicationNew/co
 import ProjectPublicationNewFormName from '@features/ProjectPublicationNew/components/ProjectPublicationNewFormComponentName';
 import ProjectPublicationNewFormReadMe from '@features/ProjectPublicationNew/components/ProjectPublicationNewFormComponentReadMe';
 import ProjectPublicationNewFormTags from '@features/ProjectPublicationNew/components/ProjectPublicationNewFormComponentTags';
+import Pub2FieldsEditor from '@features/ProjectPublication/components/Pub2FieldsEditor';
 
 function ProjectPublicationNewFormComponents({
     handleChange,
@@ -111,6 +112,18 @@ function ProjectPublicationNewFormComponents({
                         onBlur={handleBlur}
                         isInvalid={!!touched.license && !!errors.license}
                         errorMessage={errors.license}
+                    />
+                </Box>
+
+                <Box mb="8" bgColor="currBgColor" borderRadius="md" p="4">
+                    <Pub2FieldsEditor
+                        publication={values}
+                        onPublicationChange={(nextPublication) => {
+                            setFieldValue('slug', nextPublication.slug || '');
+                            setFieldValue('bannerImage', nextPublication.bannerImage || '');
+                            setFieldValue('heroGradient', nextPublication.heroGradient || 'ocean');
+                            setFieldValue('groups', nextPublication.groups || []);
+                        }}
                     />
                 </Box>
             </Box>

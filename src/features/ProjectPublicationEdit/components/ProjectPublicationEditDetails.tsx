@@ -7,6 +7,7 @@ import ProjectPublicationEditDetailsLicense from '@features/ProjectPublicationEd
 import ProjectPublicationDetailsEditTags from '@features/ProjectPublicationEdit/components/ProjectPublicationEditDetailsTags';
 import ProjectPublicationEditDetailsTitle from '@features/ProjectPublicationEdit/components/ProjectPublicationEditDetailsTitle';
 import ProjectPublicationEditDetailsReadMe from '@features/ProjectPublicationEdit/components/ProjectPublicationEditDetailsReadMe';
+import ProjectPublicationEditDetailsPub2 from '@features/ProjectPublicationEdit/components/ProjectPublicationEditDetailsPub2';
 import FormField from '@/components/FormField';
 import { Link } from 'react-router-dom';
 
@@ -66,6 +67,17 @@ function ProjectPublicationEditDetails() {
 
             <FormField formLabel="License">
                 <ProjectPublicationEditDetailsLicense />
+            </FormField>
+
+            <FormField
+                formLabel="Pub2 Layout"
+                subText={
+                    <Text mb="2" color="muted" fontSize="sm">
+                        Pub2 / pubform2 fields: custom URL, hero banner, gradients, groups, and group assets.
+                    </Text>
+                }
+            >
+                <ProjectPublicationEditDetailsPub2 />
             </FormField>
         </Box>
     );

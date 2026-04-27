@@ -37,7 +37,7 @@ function ProjectPublicationNewFormModal({
                         position: 'top-right',
                         isClosable: true,
                     });
-                    navigate(`/projects/${projectId}/publications/${res._id}`);
+                    navigate(`/publications/${res._id}`);
                 },
                 onError: () => {
                     toast({

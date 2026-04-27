@@ -1,5 +1,5 @@
 import { ButtonOwnProps } from '@mui/material';
-import { Bot, BrainCog, Database, Folder, LayoutDashboard, LayoutGrid } from 'lucide-react';
+import { Bot, BookOpenText, BrainCog, Database, Folder, LayoutDashboard, LayoutGrid } from 'lucide-react';
 
 export interface ISidenavItem {
     name: string;
@@ -42,6 +42,14 @@ export const SIDENAV_GENERAL_ITEMS: ISidenavItem[] = [
         icon: <LayoutGrid />,
         description: 'explore available apps',
         matchPath: '/apps',
+        allowedRoles: undefined,
+    },
+    {
+        name: 'Publications',
+        path: '/publications',
+        icon: <BookOpenText />,
+        description: 'explore publications',
+        matchPath: ['/publications', '/publications/:publicationId', '/pubs', '/pubs/:publicationId'],
         allowedRoles: undefined,
     },
     {

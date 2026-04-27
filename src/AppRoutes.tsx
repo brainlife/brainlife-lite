@@ -9,10 +9,11 @@ import ProjectPublication from '@features/ProjectPublication/ProjectPublication'
 import ProjectPublicationEdit from '@features/ProjectPublicationEdit/ProjectPublicationEdit';
 import ProjectPublicationNew from '@features/ProjectPublicationNew/ProjectPublicationNew';
 import ProjectPublications from '@features/ProjectPublications/ProjectPublications';
+import PublicationsPage from '@features/Publications/PublicationsPage';
 import MyProjects from '@features/Projects/components/MyProjects';
 import PublicProjects from '@features/Projects/components/PublicProjects';
 import ProjectsPage from '@features/Projects/ProjectsPage';
-import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
+import { Navigate, Route, Routes, useParams, useSearchParams } from 'react-router-dom';
 import ProjectRouteGuard from './guards/ProjectRouteGuard';
 import AppsPage from './features/Apps/AppsPage';
 import BossDBPage from './features/BossDB/BossDBPage';
@@ -40,12 +41,35 @@ import Assistant from './features/Assistant/Assistant';
 import { AssistantProvider } from './features/Assistant/contexts/AssistantContext';
 import ProjectAgreementsGuard from './guards/ProjectAgreementsGuard';
 
+function PubsAliasRedirect() {
+    const { publicationId } = useParams<{ publicationId: string }>();
+    return <Navigate replace to={`/publications/${encodeURIComponent(publicationId || '')}`} />;
+}
+
 function AppRoutes() {
     const [searchParams] = useSearchParams();
     return (
         <Routes>
             <Route path="/" element={<Navigate replace to={`/dashboard?${searchParams.toString()}`} />} />
             <Route path="/apps" element={<AppsPage />} />
+            <Route
+                path="/publications"
+                element={
+                    <ChakraProvider theme={theme}>
+                        <PublicationsPage />
+                    </ChakraProvider>
+                }
+            />
+            <Route
+                path="/publications/:publicationId"
+                element={
+                    <ChakraProvider theme={theme}>
+                        <ProjectPublication />
+                    </ChakraProvider>
+                }
+            />
+            <Route path="/pubs" element={<Navigate replace to="/publications" />} />
+            <Route path="/pubs/:publicationId" element={<PubsAliasRedirect />} />
             <Route
                 path="/dandi"
                 element={

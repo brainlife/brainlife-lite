@@ -4,14 +4,28 @@ import { Link } from 'react-router-dom';
 import { IPublication } from '@models/Publication.model';
 import ProjectPublicationReleaseListItem from '@features/ProjectPublication/components/ProjectPublicationReleaseListItem';
 
-function ProjectPublicationsListItem({ _id, name, desc = '', releases = [], removed, tags = [] }: IPublication) {
+function ProjectPublicationsListItem({
+    _id,
+    slug,
+    doi,
+    name,
+    desc = '',
+    releases = [],
+    removed,
+    tags = [],
+}: IPublication) {
+    const publicationRouteParam = slug || doi || _id;
+    const publicationPath = publicationRouteParam
+        ? `/publications/${encodeURIComponent(publicationRouteParam)}`
+        : '/publications';
+
     return (
         <Card bgColor={removed ? '#fff0ee' : 'white'} variant="outline" borderRadius="sm" mb="4">
             <CardHeader>
                 <Box display="flex" justifyContent="space-between">
                     <Heading
                         as={Link}
-                        to={_id}
+                        to={publicationPath}
                         w="100%"
                         color={removed ? 'error' : 'primary'}
                         size="md"
