@@ -19,10 +19,16 @@ function AvatarProfileProjectUser({
 
     const handleClick = () => {
         if (!data?.email) return;
-        navigator.clipboard.writeText(data.email);
+        let contact = '';
+        if (data.fullname) {
+            contact = `${data.fullname} <${data.email}>`;
+        } else {
+            contact = data.email;
+        }
+        navigator.clipboard.writeText(contact);
         enqueueSnackbar({
             variant: 'success',
-            message: 'Copied',
+            message: 'E-mail copied',
         });
     };
 
