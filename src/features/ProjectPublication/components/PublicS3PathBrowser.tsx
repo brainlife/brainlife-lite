@@ -1,0 +1,218 @@
+import { Checkbox, Spinner } from '@chakra-ui/react';
+import { File, Folder, Search } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+
+interface PublicS3Object {
+    key: string;
+    size?: number;
+    lastModified?: string;
+    isFolder: boolean;
+}
+
+interface PublicS3PathBrowserProps {
+    bucketName: string;
+    rootPrefix: string;
+    selectedPaths: string[];
+    onChange: (paths: string[]) => void;
+}
+
+function normalizePrefix(prefix: string) {
+    const trimmed = prefix.trim().replace(/^\/+/, '');
+    if (!trimmed) return '';
+    return trimmed.endsWith('/') ? trimmed : `${trimmed}/`;
+}
+
+function formatDate(date?: string) {
+    if (!date) return '';
+    const parsed = new Date(date);
+    if (Number.isNaN(parsed.getTime())) return '';
+    return parsed.toLocaleDateString();
+}
+
+function buildBreadcrumbs(rootPrefix: string, currentPath: string) {
+    const root = normalizePrefix(rootPrefix);
+    const relative = currentPath.startsWith(root) ? currentPath.slice(root.length) : currentPath;
+    const parts = relative.split('/').filter(Boolean);
+    const breadcrumbs = [{ label: root.replace(/\/$/, '') || 'root', path: root }];
+    let running = root;
+    parts.forEach((part) => {
+        running += `${part}/`;
+        breadcrumbs.push({ label: part, path: running });
+    });
+    return breadcrumbs;
+}
+
+function PublicS3PathBrowser({ bucketName, rootPrefix, selectedPaths, onChange }: PublicS3PathBrowserProps) {
+    const normalizedRoot = useMemo(() => normalizePrefix(rootPrefix), [rootPrefix]);
+    const [currentPath, setCurrentPath] = useState(normalizedRoot);
+    const [items, setItems] = useState<PublicS3Object[]>([]);
+    const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const [search, setSearch] = useState('');
+
+    useEffect(() => {
+        setCurrentPath(normalizedRoot);
+    }, [normalizedRoot]);
+
+    const loadObjects = useCallback(async () => {
+        if (!bucketName) return;
+
+        setIsLoading(true);
+        setError(null);
+
+        try {
+            const url = `https://${bucketName}.s3.amazonaws.com/?list-type=2&prefix=${encodeURIComponent(currentPath)}&delimiter=/`;
+            const response = await fetch(url);
+            if (!response.ok) throw new Error(`Failed to load S3 objects (${response.status})`);
+
+            const xmlText = await response.text();
+            const xml = new DOMParser().parseFromString(xmlText, 'text/xml');
+            const xmlError = xml.querySelector('Error > Message')?.textContent;
+            if (xmlError) throw new Error(xmlError);
+
+            const nextItems: PublicS3Object[] = [];
+            xml.querySelectorAll('CommonPrefixes').forEach((element) => {
+                const prefix = element.querySelector('Prefix')?.textContent || '';
+                if (!prefix || prefix === currentPath) return;
+                const name = prefix.slice(currentPath.length).replace(/\/$/, '');
+                if (!name) return;
+                nextItems.push({ key: name, isFolder: true });
+            });
+
+            xml.querySelectorAll('Contents').forEach((element) => {
+                const key = element.querySelector('Key')?.textContent || '';
+                if (!key || key === currentPath || key.endsWith('/')) return;
+                const name = key.slice(currentPath.length);
+                if (!name || name.includes('/')) return;
+                nextItems.push({
+                    key: name,
+                    isFolder: false,
+                    size: Number(element.querySelector('Size')?.textContent || 0),
+                    lastModified: element.querySelector('LastModified')?.textContent || undefined,
+                });
+            });
+
+            setItems(
+                nextItems.sort((left, right) => {
+                    if (left.isFolder !== right.isFolder) return left.isFolder ? -1 : 1;
+                    return left.key.localeCompare(right.key);
+                })
+            );
+        } catch (caught) {
+            setError(caught instanceof Error ? caught.message : 'Failed to load S3 paths');
+            setItems([]);
+        } finally {
+            setIsLoading(false);
+        }
+    }, [bucketName, currentPath]);
+
+    useEffect(() => {
+        loadObjects();
+    }, [loadObjects]);
+
+    const filteredItems = useMemo(
+        () => items.filter((item) => item.key.toLowerCase().includes(search.toLowerCase())),
+        [items, search]
+    );
+
+    const breadcrumbs = useMemo(() => buildBreadcrumbs(normalizedRoot, currentPath), [currentPath, normalizedRoot]);
+
+    const togglePath = (path: string) => {
+        const next = new Set(selectedPaths);
+        if (next.has(path)) next.delete(path);
+        else next.add(path);
+        onChange(Array.from(next).sort((left, right) => left.localeCompare(right)));
+    };
+
+    const canNavigateUp = currentPath !== normalizedRoot;
+
+    const navigateUp = () => {
+        if (!canNavigateUp) return;
+        const trimmed = currentPath.replace(/\/$/, '');
+        const parts = trimmed.split('/').filter(Boolean);
+        parts.pop();
+        const nextPath = parts.length ? `${parts.join('/')}/` : '';
+        if (nextPath.length >= normalizedRoot.length && nextPath.startsWith(normalizedRoot)) {
+            setCurrentPath(nextPath);
+        } else {
+            setCurrentPath(normalizedRoot);
+        }
+    };
+
+    return (
+        <div className="pub2-path-browser">
+            <div className="pub2-path-browser-toolbar">
+                <button type="button" className="pub2-path-browser-nav" onClick={navigateUp} disabled={!canNavigateUp}>
+                    Up
+                </button>
+                <div className="pub2-path-browser-crumbs">
+                    {breadcrumbs.map((crumb, index) => (
+                        <button
+                            key={`${crumb.path}-${index}`}
+                            type="button"
+                            className="pub2-path-browser-crumb"
+                            onClick={() => setCurrentPath(crumb.path)}
+                        >
+                            {crumb.label}
+                        </button>
+                    ))}
+                </div>
+            </div>
+
+            <label className="pub2-path-browser-search">
+                <Search size={14} />
+                <input
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
+                    placeholder="Search files and folders"
+                />
+            </label>
+
+            <div className="pub2-path-browser-table">
+                <div className="pub2-path-browser-header">
+                    <span>Name</span>
+                    <span>Modified</span>
+                </div>
+                {isLoading ? (
+                    <div className="pub2-path-browser-loading">
+                        <Spinner size="sm" />
+                        <span>Loading objects...</span>
+                    </div>
+                ) : error ? (
+                    <div className="pub2-path-browser-empty">{error}</div>
+                ) : filteredItems.length === 0 ? (
+                    <div className="pub2-path-browser-empty">No files found in this prefix.</div>
+                ) : (
+                    filteredItems.map((item) => {
+                        const absolutePath = `${currentPath}${item.key}${item.isFolder ? '/' : ''}`;
+                        return (
+                            <div key={absolutePath} className="pub2-path-browser-row">
+                                <div className="pub2-path-browser-name">
+                                    <Checkbox
+                                        isChecked={selectedPaths.includes(absolutePath)}
+                                        onChange={() => togglePath(absolutePath)}
+                                        size="sm"
+                                    />
+                                    <button
+                                        type="button"
+                                        className={`pub2-path-browser-item${item.isFolder ? ' is-folder' : ''}`}
+                                        onClick={() => {
+                                            if (item.isFolder) setCurrentPath(absolutePath);
+                                            else togglePath(absolutePath);
+                                        }}
+                                    >
+                                        {item.isFolder ? <Folder size={14} /> : <File size={14} />}
+                                        <span>{item.key}</span>
+                                    </button>
+                                </div>
+                                <span className="pub2-path-browser-meta">{formatDate(item.lastModified)}</span>
+                            </div>
+                        );
+                    })
+                )}
+            </div>
+        </div>
+    );
+}
+
+export default PublicS3PathBrowser;

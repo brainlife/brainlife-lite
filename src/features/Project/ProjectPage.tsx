@@ -41,6 +41,14 @@ function ProjectPage() {
         return 0;
     }, [pathname]);
 
+    const isPublicationDetailPage = useMemo(
+        () => !!matchPath('/projects/:projectId/publications/:publicationId', pathname),
+        [pathname]
+    );
+
+    const pageMargin = isPublicationDetailPage ? 0 : AppRoutesStyles.margin;
+    const pagePaddingTop = isPublicationDetailPage ? '0' : '0.5rem';
+
     const isLeanProject = usesS3Storage(data) && data?.type === 'raw';
 
     const breadcrumbs = useMemo(() => {
@@ -123,7 +131,7 @@ function ProjectPage() {
 
     if (isError) {
         return (
-            <Box style={{ width: '100%', paddingTop: '1rem' }} margin={AppRoutesStyles.margin}>
+            <Box style={{ width: '100%', paddingTop: '1rem' }} margin={pageMargin}>
                 <Typography color="error">There was an error. Please refresh the page.</Typography>
             </Box>
         );
@@ -131,7 +139,7 @@ function ProjectPage() {
 
     if (projectIsLoading || projectPrivilegesIsLoading || participantsIsLoading) {
         return (
-            <Box margin={AppRoutesStyles.margin} style={{ paddingTop: '0.5rem' }}>
+            <Box margin={pageMargin} style={{ paddingTop: pagePaddingTop }}>
                 <Skeleton height="20px" />
                 <Skeleton height="40px" />
                 <Box style={{ display: 'flex' }}>
@@ -152,7 +160,55 @@ function ProjectPage() {
 
     if (isLeanProject) {
         return (
-            <Box style={{ paddingTop: '0.5rem' }} margin={AppRoutesStyles.margin}>
+            <Box style={{ paddingTop: pagePaddingTop }} margin={pageMargin}>
+                {!isPublicationDetailPage && (
+                    <>
+                        <Box>
+                            <Breadcrumbs breadcrumbs={breadcrumbs} />
+                            <Typography color="primary.main" variant="h6" className="line-clamp-1" fontWeight="bold">
+                                {data?.name}
+                            </Typography>
+                            <Typography
+                                color="text.secondary"
+                                variant="body2"
+                                className="line-clamp-1"
+                                fontWeight="bold"
+                                gutterBottom
+                            >
+                                {data?.desc}
+                            </Typography>
+                        </Box>
+                        <Box sx={{ borderBottom: '1px solid #ccc', display: 'flex' }}>
+                            <Tabs value={selectedTab} sx={{ minHeight: '20px' }} onChange={handleSelectTab}>
+                                {[
+                                    { label: '1. Overview', value: 0 },
+                                    { label: '2. Data', value: 1 },
+                                    { label: '3. Publications', value: 4 },
+                                ].map((tab) => (
+                                    <Tab
+                                        key={tab.value}
+                                        sx={{
+                                            fontSize: '0.8rem',
+                                            color: 'primary.main',
+                                            padding: '6px 8px',
+                                            minHeight: '0px',
+                                        }}
+                                        value={tab.value}
+                                        label={tab.label}
+                                    />
+                                ))}
+                            </Tabs>
+                        </Box>
+                    </>
+                )}
+                <Outlet />
+            </Box>
+        );
+    }
+
+    return (
+        <Box style={{ paddingTop: pagePaddingTop }} margin={pageMargin}>
+            {!isPublicationDetailPage && (
                 <Box>
                     <Breadcrumbs breadcrumbs={breadcrumbs} />
                     <Typography color="primary.main" variant="h6" className="line-clamp-1" fontWeight="bold">
@@ -167,113 +223,76 @@ function ProjectPage() {
                     >
                         {data?.desc}
                     </Typography>
+                    <Box sx={{ borderBottom: '1px solid #ccc', display: 'flex' }}>
+                        <Tabs value={selectedTab} sx={{ minHeight: '20px' }} onChange={handleSelectTab}>
+                            {[
+                                { label: '1. Overview', value: 0 },
+                                { label: '2. Data', value: 1 },
+                                { label: '3. Processing', value: 2 },
+                                { label: '4. Analysis', value: 3 },
+                                { label: '5. Publications', value: 4 },
+                            ].map((tab) => (
+                                <Tab
+                                    key={tab.value}
+                                    sx={{
+                                        fontSize: '0.8rem',
+                                        color: 'primary.main',
+                                        padding: '6px 8px',
+                                        minHeight: '0px',
+                                    }}
+                                    label={tab.label}
+                                />
+                            ))}
+                        </Tabs>
+                        {/* If processing and it least one rule/playground has been initialized, show this tab */}
+                        {selectedTab === 2 &&
+                            selectedProcessingTab >= 0 &&
+                            numDatasets > 0 &&
+                            (numRules > 0 || numPlaygrounds > 0) && (
+                                <Box style={{ marginLeft: 'auto' }}>
+                                    <Tabs
+                                        sx={{ minHeight: '20px' }}
+                                        onChange={handleSelectProcessingTab}
+                                        value={selectedProcessingTab}
+                                        variant="standard"
+                                    >
+                                        {[
+                                            <Typography sx={{ display: 'flex', alignItems: 'center' }} variant="body2">
+                                                <Shapes size={18} style={{ marginRight: '8px' }} />
+                                                Playgrounds
+                                            </Typography>,
+                                            <Typography sx={{ display: 'flex', alignItems: 'center' }} variant="body2">
+                                                <Bot size={18} style={{ marginRight: '8px' }} />
+                                                Automations
+                                            </Typography>,
+                                            <Typography variant="body2" sx={{ display: 'flex', alignItems: 'center' }}>
+                                                <Cog size={18} style={{ marginRight: '8px' }} />
+                                                Processes
+                                            </Typography>,
+                                        ].map((tab, index) => (
+                                            <Tab
+                                                key={index}
+                                                sx={{
+                                                    padding: '6px 8px',
+                                                    minHeight: '0px',
+                                                    borderTopLeftRadius: '4px',
+                                                    borderTopRightRadius: '4px',
+                                                    color:
+                                                        selectedProcessingTab === index
+                                                            ? 'white !important'
+                                                            : 'primary.main',
+                                                    backgroundColor:
+                                                        selectedProcessingTab === index ? 'primary.main' : 'white',
+                                                }}
+                                                label={tab}
+                                            />
+                                        ))}
+                                    </Tabs>
+                                </Box>
+                            )}
+                    </Box>
                 </Box>
-                <Box sx={{ borderBottom: '1px solid #ccc', display: 'flex' }}>
-                    <Tabs value={selectedTab} sx={{ minHeight: '20px' }} onChange={handleSelectTab}>
-                        {[
-                            { label: '1. Overview', value: 0 },
-                            { label: '2. Data', value: 1 },
-                            { label: '3. Publications', value: 4 },
-                        ].map((tab) => (
-                            <Tab
-                                key={tab.value}
-                                sx={{
-                                    fontSize: '0.8rem',
-                                    color: 'primary.main',
-                                    padding: '6px 8px',
-                                    minHeight: '0px',
-                                }}
-                                value={tab.value}
-                                label={tab.label}
-                            />
-                        ))}
-                    </Tabs>
-                </Box>
-                <Outlet />
-            </Box>
-        );
-    }
-
-    return (
-        <Box style={{ paddingTop: '0.5rem' }} margin={AppRoutesStyles.margin}>
-            <Box>
-                <Breadcrumbs breadcrumbs={breadcrumbs} />
-                <Typography color="primary.main" variant="h6" className="line-clamp-1" fontWeight="bold">
-                    {data?.name}
-                </Typography>
-                <Typography
-                    color="text.secondary"
-                    variant="body2"
-                    className="line-clamp-1"
-                    fontWeight="bold"
-                    gutterBottom
-                >
-                    {data?.desc}
-                </Typography>
-                <Box sx={{ borderBottom: '1px solid #ccc', display: 'flex' }}>
-                    <Tabs value={selectedTab} sx={{ minHeight: '20px' }} onChange={handleSelectTab}>
-                        {[
-                            { label: '1. Overview', value: 0 },
-                            { label: '2. Data', value: 1 },
-                            { label: '3. Processing', value: 2 },
-                            { label: '4. Analysis', value: 3 },
-                            { label: '5. Publications', value: 4 },
-                        ].map((tab) => (
-                            <Tab
-                                key={tab.value}
-                                sx={{ fontSize: '0.8rem', color: 'primary.main', padding: '6px 8px', minHeight: '0px' }}
-                                label={tab.label}
-                            />
-                        ))}
-                    </Tabs>
-                    {/* If processing and it least one rule/playground has been initialized, show this tab */}
-                    {selectedTab === 2 &&
-                        selectedProcessingTab >= 0 &&
-                        numDatasets > 0 &&
-                        (numRules > 0 || numPlaygrounds > 0) && (
-                            <Box style={{ marginLeft: 'auto' }}>
-                                <Tabs
-                                    sx={{ minHeight: '20px' }}
-                                    onChange={handleSelectProcessingTab}
-                                    value={selectedProcessingTab}
-                                    variant="standard"
-                                >
-                                    {[
-                                        <Typography sx={{ display: 'flex', alignItems: 'center' }} variant="body2">
-                                            <Shapes size={18} style={{ marginRight: '8px' }} />
-                                            Playgrounds
-                                        </Typography>,
-                                        <Typography sx={{ display: 'flex', alignItems: 'center' }} variant="body2">
-                                            <Bot size={18} style={{ marginRight: '8px' }} />
-                                            Automations
-                                        </Typography>,
-                                        <Typography variant="body2" sx={{ display: 'flex', alignItems: 'center' }}>
-                                            <Cog size={18} style={{ marginRight: '8px' }} />
-                                            Processes
-                                        </Typography>,
-                                    ].map((tab, index) => (
-                                        <Tab
-                                            key={index}
-                                            sx={{
-                                                padding: '6px 8px',
-                                                minHeight: '0px',
-                                                borderTopLeftRadius: '4px',
-                                                borderTopRightRadius: '4px',
-                                                color:
-                                                    selectedProcessingTab === index
-                                                        ? 'white !important'
-                                                        : 'primary.main',
-                                                backgroundColor:
-                                                    selectedProcessingTab === index ? 'primary.main' : 'white',
-                                            }}
-                                            label={tab}
-                                        />
-                                    ))}
-                                </Tabs>
-                            </Box>
-                        )}
-                </Box>
-            </Box>
+            )}
             <Outlet />
         </Box>
     );

@@ -1,5 +1,6 @@
 import { datasetQueries } from '@/hooks/datasetQueries';
 import { projectQueries } from '@/hooks/projectQueries';
+import { projectConfigQueries } from '@/hooks/projectConfigQueries';
 import { Box, Skeleton } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
@@ -17,15 +18,28 @@ function ProjectData() {
     const { data, isLoading } = useQuery(datasetQueries.project.id(projectId, undefined));
     const { data: project, isLoading: isProjectLoading } = useQuery(projectQueries.detail(projectId));
 
+    // Persisted DANDI/BossDB configs for this project (new server-side store).
+    // Only fired when a project is loaded; non-DANDI/BossDB projects simply get
+    // an empty result and fall through to the regular DataTable below.
+    const { data: persistedExternalDatasets, isLoading: isConfigsLoading } = useQuery(
+        projectConfigQueries.list(project?._id)
+    );
+
     // Check if this project has BossDB or DANDI datasets that should be displayed with S3 browser
     const s3DatasetInfo = useMemo(() => {
         if (!project) return null;
 
-        // Check for external datasets stored locally (since backend doesn't support them yet)
+        // Resolution order:
+        //   1. Server-persisted /projectconfig records (new canonical source).
+        //   2. Datasets embedded in the project document (legacy / future).
+        //   3. localStorage fallback (only for projects created before the
+        //      backend stored these configs — kept so existing users don't
+        //      lose state on the first load after upgrade).
         const storedDatasets = externalDatasetsManager.getProjectDatasets(project._id);
-
-        // Use stored datasets if available, otherwise fall back to project.datasets (future backend support)
-        const projectDatasets = storedDatasets || project.datasets;
+        const projectDatasets =
+            (persistedExternalDatasets && persistedExternalDatasets.length > 0 ? persistedExternalDatasets : null) ??
+            project.datasets ??
+            storedDatasets;
 
         if (projectDatasets && projectDatasets.length > 0) {
             // Find the first BossDB or DANDI dataset
@@ -59,9 +73,9 @@ function ProjectData() {
         }
 
         return null;
-    }, [project]);
+    }, [project, persistedExternalDatasets]);
 
-    if (isLoading || isProjectLoading) {
+    if (isLoading || isProjectLoading || isConfigsLoading) {
         return (
             <Skeleton
                 height="calc(100vh - 14rem)"

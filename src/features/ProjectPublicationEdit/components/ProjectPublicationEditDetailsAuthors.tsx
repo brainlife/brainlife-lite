@@ -49,11 +49,19 @@ function ProjectPublicationEditDetailsAuthors() {
         );
     };
 
+    // The publication API is called with deref_contacts=true, so authors may be
+    // returned as populated user objects ({ sub, fullname, email, ... }) instead
+    // of sub-ID strings. Normalize back to sub-ID strings so the autocomplete
+    // can match against the loaded user list.
+    const selectedAuthorIds = ((data?.authors as unknown as Array<string | { sub?: string | number }>) || [])
+        .map((a) => (typeof a === 'string' ? a : a?.sub?.toString() || ''))
+        .filter(Boolean);
+
     return (
         <Box>
             <AutocompleteSelectUsers
                 isLoading={isPending}
-                selectedOptions={data?.authors || []}
+                selectedOptions={selectedAuthorIds}
                 onChange={handleChange}
             />
         </Box>

@@ -29,6 +29,7 @@ import { useCreateProjectWithDatasets, CreateProjectWithDatasetsParams } from '@
 import { IProjectDataset, ICreateGroupRequest } from '@/models/Project.model';
 import { useAuth } from '@/contexts/AuthContext';
 import { externalDatasetsManager } from '@/utils/externalDatasets';
+import { persistProjectDatasets } from '@/hooks/projectConfigQueries';
 import { dandiQueries } from '@/hooks/DandiQueries';
 import prettyBytes from 'pretty-bytes';
 
@@ -105,10 +106,22 @@ export function CreateProjectModal({ isOpen, onClose, initialDatasets = [] }: Cr
         };
 
         createProjectMutation.mutate(params, {
-            onSuccess: (newProject) => {
-                // Store external datasets in local storage since the backend doesn't support them yet
-                if (finalDatasets && finalDatasets.length > 0) {
-                    externalDatasetsManager.setProjectDatasets(newProject._id, finalDatasets);
+            onSuccess: async (newProject) => {
+                // Persist DANDI/BossDB dataset configs server-side via the new
+                // /projectconfig endpoint. This replaces the previous
+                // localStorage-only persistence so configs follow the project
+                // (visible to every authorized member, including future invitees)
+                // rather than the browser that created them.
+                const externalDatasets = finalDatasets.filter((d) => d.type === 'dandi' || d.type === 'bossdb');
+                if (externalDatasets.length > 0) {
+                    try {
+                        await persistProjectDatasets(newProject._id, externalDatasets);
+                    } catch {
+                        // Mutation hook surfaces errors via toast; fall through
+                        // to the localStorage fallback so the user doesn't lose
+                        // their selection if the backend write happened to fail.
+                        externalDatasetsManager.setProjectDatasets(newProject._id, finalDatasets);
+                    }
                 }
 
                 onClose();

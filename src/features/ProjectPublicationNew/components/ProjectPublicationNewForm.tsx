@@ -25,6 +25,9 @@ const newPublicationValidationFunction = (values: IPublication) => {
             errors.fundings = 'Both funding source and ID is required';
         }
     }
+    if (values.slug && !/^[a-zA-Z0-9_-]+$/.test(values.slug)) {
+        errors.slug = 'Only letters, numbers, hyphens (-), and underscores (_) are allowed.';
+    }
     return errors;
 };
 
@@ -55,6 +58,10 @@ function ProjectPublicationNewForm({ userSub }: { userSub: string }) {
                     authors: userSub ? [userSub] : [],
                     contributors: [] as string[],
                     readme: '',
+                    slug: '',
+                    bannerImage: '',
+                    heroGradient: 'ocean',
+                    groups: [],
                 }}
                 validate={newPublicationValidationFunction}
                 onSubmit={handleSubmit}

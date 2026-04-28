@@ -20,6 +20,7 @@ function AutocompleteAsync<T>({
     components,
     size = 'md',
     placeholder = 'Select...',
+    defaultOptions = false,
 }: {
     getOptionsRequest: (userInput: string) => Promise<T[]>;
     selectedOptions: T[];
@@ -32,6 +33,7 @@ function AutocompleteAsync<T>({
     components?: Partial<SelectComponentsConfig<T, true, GroupBase<T>>>;
     placeholder?: string;
     size?: 'sm' | 'md' | 'lg';
+    defaultOptions?: boolean | T[];
 }) {
     const promiseOptions = (userInput: string) => getOptionsRequest(userInput);
 
@@ -62,6 +64,7 @@ function AutocompleteAsync<T>({
                 placeholder={placeholder}
                 onChange={onChange}
                 loadOptions={promiseOptions}
+                defaultOptions={defaultOptions}
                 formatOptionLabel={formatLabel}
                 components={components}
             />

@@ -15,11 +15,11 @@ function useUpdatePublicationById() {
         },
         mutationKey: ['publication'],
         onSuccess: (res) => {
-            const newQueryData = {
-                count: 1,
-                pubs: [res],
-            };
-            queryClient.setQueryData(['publication', res._id], newQueryData);
+            // useGetPublicationById caches a single publication object, not
+            // the { count, pubs } envelope, so keep cache shape consistent.
+            queryClient.setQueryData(['publication', res._id], res);
+            // Also refresh publication queries keyed by slug/doi/route param.
+            queryClient.invalidateQueries({ queryKey: ['publication'] });
         },
     });
 }
