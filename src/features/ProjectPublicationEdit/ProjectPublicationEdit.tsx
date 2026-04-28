@@ -1,95 +1,69 @@
-import BreadcrumbsChakra from '@/components/BreadcrumbsChakra';
-import { projectQueries } from '@/hooks/projectQueries';
-import {
-    Accordion,
-    AccordionButton,
-    AccordionIcon,
-    AccordionItem,
-    AccordionPanel,
-    Box,
-    Heading,
-    Skeleton,
-    Text,
-} from '@chakra-ui/react';
+import { Box, Button, Heading, Skeleton, Text } from '@chakra-ui/react';
 import ProjectPublicationEditDetails from '@features/ProjectPublicationEdit/components/ProjectPublicationEditDetails';
 import ProjectPublicationEditReleases from '@features/ProjectPublicationEdit/components/ProjectPublicationEditReleases';
 import useGetPublicationById from '@hooks/useGetPublicationById';
-import { useQuery } from '@tanstack/react-query';
-import { useParams } from 'react-router-dom';
+import { Link as RouterLink, useParams } from 'react-router-dom';
+
+import './ProjectPublicationEdit.pubform2.css';
 
 function ProjectPublicationEdit() {
-    const { publicationId, projectId } = useParams<{ projectId: string; publicationId: string }>();
-    const { data } = useQuery(projectQueries.detail(projectId));
+    const { publicationId } = useParams<{ publicationId: string }>();
     const { data: publication, isLoading, isError } = useGetPublicationById(publicationId);
 
     if (isError) {
         return <Text color="error">There was an error, please try again later</Text>;
     }
 
-    if (isLoading) {
+    if (isLoading || !publication) {
         return (
-            <Box>
+            <Box className="pubform2-page" mb="6rem">
                 <Skeleton mb="2" h="80px" />
-                <Skeleton mb="2" h="80px" />
+                <Skeleton mb="2" h="200px" />
+                <Skeleton mb="2" h="200px" />
             </Box>
         );
     }
 
-    return (
-        <Box mb="10rem">
-            <BreadcrumbsChakra
-                mb="4"
-                breadcrumbItems={[
-                    { name: 'Projects', path: '/projects' },
-                    { name: data?.name, path: `/projects/${projectId}/publications` },
-                    { name: publication?.name, path: `/projects/${projectId}/publications/${publication?._id}` },
-                    { name: 'Edit' },
-                ]}
-            />
-            <Box>
-                <Heading color="primary" size="md" mb="4">
-                    Edit Publication
-                </Heading>
-            </Box>
+    const pubName = publication.name || 'Untitled publication';
+    const pubLink = publicationId ? `/publications/${publicationId}` : undefined;
 
-            <Box mb="16">
-                <Accordion allowMultiple defaultIndex={[1]}>
-                    <AccordionItem>
-                        <AccordionButton py={4}>
-                            <Box flexGrow={1} textAlign="start">
-                                <Heading size="md" color="primary">
-                                    Details
-                                </Heading>
-                                <Text color="muted">
-                                    Edit name, description, license, funding sources, authors/contributors, readme, and
-                                    tags
-                                </Text>
-                            </Box>
-                            <AccordionIcon />
-                        </AccordionButton>
-                        <AccordionPanel>
-                            <ProjectPublicationEditDetails />
-                        </AccordionPanel>
-                    </AccordionItem>
-                    <AccordionItem>
-                        <AccordionButton py={4}>
-                            <Box flexGrow={1} textAlign="start">
-                                <Heading size="md" color="primary">
-                                    Releases
-                                </Heading>
-                                <Text color="muted">
-                                    List data objects that you would like to include in your publication, as well as any
-                                    group analysis notebooks.
-                                </Text>
-                            </Box>
-                            <AccordionIcon />
-                        </AccordionButton>
-                        <AccordionPanel>
-                            <ProjectPublicationEditReleases />
-                        </AccordionPanel>
-                    </AccordionItem>
-                </Accordion>
-            </Box>
+    return (
+        <Box className="pubform2-page" mb="6rem">
+            <header className="pubform2-page-header">
+                <div className="pubform2-page-header-text">
+                    <div className="pubform2-page-eyebrow">Edit publication</div>
+                    <Heading as="h1" size="lg" className="pubform2-page-title">
+                        {pubName}
+                    </Heading>
+                    <Text className="pubform2-page-subtitle">
+                        Update publication details, branding, groups, and releases. Most fields save individually when
+                        edited; the Visibility & Groups sections share a single save action.
+                    </Text>
+                </div>
+                {pubLink && (
+                    <div className="pubform2-page-actions">
+                        <Button as={RouterLink} to={pubLink} variant="outline" size="sm">
+                            Done editing
+                        </Button>
+                    </div>
+                )}
+            </header>
+
+            <div className="pubform2-sections">
+                <ProjectPublicationEditDetails />
+
+                <section className="form-section">
+                    <header className="form-section-title">
+                        <span className="form-section-title-text">Releases</span>
+                        <span className="form-section-description">
+                            Legacy release history kept for backward compatibility.
+                        </span>
+                    </header>
+                    <div className="form-section-body">
+                        <ProjectPublicationEditReleases />
+                    </div>
+                </section>
+            </div>
         </Box>
     );
 }

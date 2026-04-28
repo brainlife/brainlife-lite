@@ -2,11 +2,9 @@ import { Box, Tag, TagCloseButton, TagLabel, Text } from '@chakra-ui/react';
 import { ActionMeta, MultiValue } from 'chakra-react-select';
 import { useMemo } from 'react';
 import AutocompleteAsync from './AutocompleteAsyncChakra';
-import { IBrainlifeLiteProfile, queryUsers, userQueries } from '@/hooks/userQueries';
+import { IBrainlifeLiteProfile, userQueries } from '@/hooks/userQueries';
 import { IAutocompleteBaseOption } from './AutocompleteChakra.types';
 import { useQuery } from '@tanstack/react-query';
-
-let debounce: NodeJS.Timeout;
 
 function AutocompleteSelectUsers({
     selectedOptions,
@@ -34,28 +32,30 @@ function AutocompleteSelectUsers({
         isError: getAllUsersIsError,
     } = useQuery(userQueries.byIds.ids([], true));
 
+    // Match warehouse-next pubform2/contactlist behavior: pull all active
+    // profiles upfront and filter locally on fullname + email. The auth API
+    // doesn't reliably support a single regex across both fields, so we filter
+    // client-side for predictable results.
+    const allProfileOptions: IAutocompleteBaseOption<IBrainlifeLiteProfile>[] = useMemo(() => {
+        return (allUsers?.profiles || []).map((user) => ({
+            label: `${user.fullname || ''} <${user.email || ''}>`,
+            value: user,
+            isFixed: false,
+            isDisabled: false,
+        }));
+    }, [allUsers?.profiles]);
+
     const getOptions = async (userInput: string): Promise<IAutocompleteBaseOption<IBrainlifeLiteProfile>[]> => {
-        clearTimeout(debounce);
-        // even though this promise does not resolve when the timeout is cleared, it should be garbage collected as there is no reference to it
-        return new Promise((res, rej) => {
-            debounce = setTimeout(async () => {
-                try {
-                    const users = await queryUsers({
-                        find: JSON.stringify({ $or: [{ fullname: { $regex: userInput, $options: 'i' } }] }),
-                    });
-                    res(
-                        users.data.profiles.map((user) => ({
-                            label: user.fullname || '',
-                            value: user,
-                            isFixed: false,
-                            isDisabled: false,
-                        }))
-                    );
-                } catch (error) {
-                    rej(error);
-                }
-            }, 500);
-        });
+        const query = (userInput || '').trim().toLowerCase();
+        if (!query) return allProfileOptions.slice(0, 50);
+        return allProfileOptions
+            .filter((opt) => {
+                const fullname = (opt.value.fullname || '').toLowerCase();
+                const email = (opt.value.email || '').toLowerCase();
+                const username = (opt.value.username || '').toLowerCase();
+                return fullname.includes(query) || email.includes(query) || username.includes(query);
+            })
+            .slice(0, 100);
     };
 
     const mappedIdsToUsers: IAutocompleteBaseOption<IBrainlifeLiteProfile>[] = useMemo(() => {
@@ -90,6 +90,7 @@ function AutocompleteSelectUsers({
                 isLoading={isLoading || getAllUsersIsLoading}
                 selectedOptions={mappedIdsToUsers}
                 getOptionsRequest={getOptions}
+                defaultOptions
                 onChange={onChange}
                 formatLabel={(data) => `${data.value.fullname || ''} <${data.value.email || ''}>`}
                 components={{

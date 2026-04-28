@@ -1,9 +1,30 @@
+.pub2-editor {
+    gap: 12px;
+}
+
 .pub2-editor-section {
     background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.pub2-editor-section--hero {
+    background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+}
+
+.pub2-editor-section--groups {
+    background: linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+}
+
+.pub2-subsection-title {
+    font-size: 0.95rem;
+    letter-spacing: 0.01em;
 }
 
 .pub2-group-card {
     background: linear-gradient(180deg, #ffffff 0%, #fbfcfe 100%);
+    border: 1px solid #dde3ec;
+    border-radius: 8px;
 }
 
 .pub2-group-header {
@@ -61,6 +82,49 @@
     display: flex;
     align-items: center;
     gap: 8px;
+}
+
+.pub2-affiliation-help,
+.pub2-author-help {
+    margin-bottom: 8px;
+    color: #5d718a;
+    font-size: 0.82rem;
+}
+
+.pub2-affiliation-list {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.pub2-affiliation-row {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: center;
+    padding: 6px 8px;
+    border: 1px solid #e3eaf4;
+    border-radius: 8px;
+    background: #f9fbff;
+}
+
+.pub2-affiliation-index {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    background: #1f7ae0;
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.pub2-author-card {
+    border: 1px solid #dfe7f2;
+    border-radius: 8px;
+    background: #fcfdff;
 }
 
 .pub2-aff-toggle-row {
@@ -290,6 +354,10 @@
     .pub2-path-browser-toolbar {
         flex-direction: column;
         align-items: stretch;
+    }
+
+    .pub2-affiliation-row {
+        grid-template-columns: 30px minmax(0, 1fr);
     }
 
     .pub2-path-browser-header,

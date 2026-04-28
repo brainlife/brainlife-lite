@@ -3,6 +3,7 @@ import CopyButtonCitation from '@/components/CopyButton/CopyButtonCitation';
 import DisplayLicenseInfo from '@/components/DisplayLicenseInfo/DisplayLicenseInfo';
 import ExpandableTextChakra from '@/components/ExpandableTextChakra';
 import { projectQueries } from '@/hooks/projectQueries';
+import { resolveBannerImageUrl } from '@/utils/bannerImage';
 import awsLogo from '@/assets/aws.png';
 import brainlifeLogo from '@/assets/logo.svg';
 import {
@@ -134,9 +135,7 @@ function ProjectPublication() {
     const groups = useMemo(() => (publication?.groups || []).filter((group) => !group.removed), [publication?.groups]);
     const currentGroup = groups[activeGroupTab];
     const heroBannerUrl = useMemo(() => {
-        const banner = publication?.bannerImage?.trim();
-        if (!banner) return undefined;
-        return banner;
+        return resolveBannerImageUrl(publication?.bannerImage);
     }, [publication?.bannerImage]);
     const isPub2Style = !!(heroBannerUrl || publication?.heroGradient || publication?.slug || groups.length);
 
@@ -360,10 +359,17 @@ function ProjectPublication() {
             <Box className="project-publication-pub2">
                 {!!publication?.removed && <Box className="pub-removed-alert">This publication has been removed</Box>}
 
-                <Box
-                    className="org-hero"
-                    style={heroBannerUrl ? { backgroundImage: `url(${heroBannerUrl})` } : undefined}
-                >
+                <Box className="org-hero">
+                    {heroBannerUrl && (
+                        <img
+                            className="org-hero-bg"
+                            src={heroBannerUrl}
+                            alt=""
+                            referrerPolicy="no-referrer"
+                            loading="eager"
+                            decoding="async"
+                        />
+                    )}
                     <Box className="org-hero-overlay" style={overlayStyle} />
 
                     <Box className="hero-nav">
@@ -375,7 +381,7 @@ function ProjectPublication() {
                             {!!resolvedProjectId && (
                                 <Link
                                     className="header-edit-btn"
-                                    to={`/projects/${resolvedProjectId}/publications/${publication?._id || publicationId}/edit`}
+                                    to={`/publications/${publication?._id || publicationId}/edit`}
                                 >
                                     <Edit size={15} />
                                     <span>Edit</span>
@@ -1017,7 +1023,7 @@ function ProjectPublication() {
                         size="md"
                         leftIcon={<Edit />}
                         as={Link}
-                        to={`/projects/${resolvedProjectId}/publications/${publication?._id || publicationId}/edit`}
+                        to={`/publications/${publication?._id || publicationId}/edit`}
                     >
                         Edit Publication
                     </Button>

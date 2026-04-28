@@ -46,6 +46,11 @@ function PubsAliasRedirect() {
     return <Navigate replace to={`/publications/${encodeURIComponent(publicationId || '')}`} />;
 }
 
+function ProjectPublicationEditRedirect() {
+    const { publicationId } = useParams<{ publicationId: string }>();
+    return <Navigate replace to={`/publications/${encodeURIComponent(publicationId || '')}/edit`} />;
+}
+
 function AppRoutes() {
     const [searchParams] = useSearchParams();
     return (
@@ -66,6 +71,16 @@ function AppRoutes() {
                     <ChakraProvider theme={theme}>
                         <ProjectPublication />
                     </ChakraProvider>
+                }
+            />
+            <Route
+                path="/publications/:publicationId/edit"
+                element={
+                    <AuthRouteGuard>
+                        <ChakraProvider theme={theme}>
+                            <ProjectPublicationEdit />
+                        </ChakraProvider>
+                    </AuthRouteGuard>
                 }
             />
             <Route path="/pubs" element={<Navigate replace to="/publications" />} />
@@ -299,19 +314,7 @@ function AppRoutes() {
                     <Route
                         key="publication-edit"
                         path="publications/:publicationId/edit"
-                        element={
-                            <AuthRouteGuard>
-                                <ProjectRouteGuard
-                                    publicProjectAccess={['admin', 'member']}
-                                    listedProjectAccess={['admin', 'member']}
-                                    privateProjectAccess={['admin', 'member']}
-                                >
-                                    <ChakraProvider theme={theme}>
-                                        <ProjectPublicationEdit />
-                                    </ChakraProvider>
-                                </ProjectRouteGuard>
-                            </AuthRouteGuard>
-                        }
+                        element={<ProjectPublicationEditRedirect />}
                     />,
                     <Route
                         key="publication-new"

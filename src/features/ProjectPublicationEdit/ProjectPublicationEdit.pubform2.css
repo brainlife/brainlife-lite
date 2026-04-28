@@ -1,0 +1,348 @@
+/*
+ * Layout & spacing for the publication edit page.
+ *
+ * Inspired by warehouse-next/ui/src/components/pubform2.vue. Reorganised into
+ * clearly-grouped, professional-looking sections per the brainlife-lite
+ * redesign brief.
+ */
+
+.pubform2-page {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 24px 20px 64px;
+    color: #1d2d42;
+}
+
+/* --- page header ----------------------------------------------------- */
+
+.pubform2-page .pubform2-page-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 24px;
+    padding: 20px 22px;
+    border: 1px solid #e3e8ef;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #ffffff 0%, #f6f9ff 100%);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.pubform2-page .pubform2-page-header-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.pubform2-page .pubform2-page-eyebrow {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #4d6fa2;
+    margin-bottom: 6px;
+}
+
+.pubform2-page .pubform2-page-title {
+    color: #0f172a;
+    line-height: 1.2;
+    word-break: break-word;
+}
+
+.pubform2-page .pubform2-page-subtitle {
+    margin-top: 8px;
+    color: #5e6f86;
+    font-size: 0.92rem;
+    max-width: 70ch;
+}
+
+.pubform2-page .pubform2-page-actions {
+    flex-shrink: 0;
+    padding-top: 4px;
+}
+
+/* --- sections -------------------------------------------------------- */
+
+.pubform2-page .pubform2-sections {
+    display: grid;
+    gap: 20px;
+}
+
+.pubform2-page .form-section {
+    background: #ffffff;
+    border: 1px solid #e3e8ef;
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    overflow: hidden;
+    margin: 0;
+}
+
+.pubform2-page .form-section-title {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px 22px;
+    border-bottom: 1px solid #eef1f6;
+    background: #fafbfd;
+}
+
+.pubform2-page .form-section-title-text {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #1d2d42;
+    letter-spacing: 0.01em;
+}
+
+.pubform2-page .form-section-description {
+    color: #6b7a90;
+    font-size: 0.85rem;
+    font-weight: 400;
+    line-height: 1.45;
+    max-width: 80ch;
+}
+
+.pubform2-page .form-section-body {
+    padding: 8px 22px 18px;
+}
+
+/* --- form rows (label + control two-column) ------------------------- */
+
+.pubform2-page .form-group-row {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+    padding: 16px 0;
+    border-bottom: 1px solid #eef2f7;
+}
+
+.pubform2-page .form-group-row:last-child {
+    border-bottom: 0;
+}
+
+.pubform2-page .form-section-body > .form-group-row:first-child {
+    padding-top: 14px;
+}
+
+.pubform2-page .form-group-label-col {
+    padding-top: 6px;
+}
+
+.pubform2-page .form-group-control-col {
+    min-width: 0;
+}
+
+.pubform2-page .form-row-label {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #2f415a;
+    line-height: 1.35;
+}
+
+.pubform2-page .form-row-required {
+    color: #d6336c;
+    font-weight: 700;
+}
+
+.pubform2-page .form-row-description {
+    color: #6b7a90;
+    font-size: 0.82rem;
+    margin-top: 4px;
+    line-height: 1.4;
+}
+
+.pubform2-page .form-row-help {
+    color: #6b7a90;
+    font-size: 0.82rem;
+    margin-top: 6px;
+    line-height: 1.4;
+}
+
+/* --- gradient swatches (hero overlay) ------------------------------- */
+
+.pubform2-page .gradient-swatch-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+}
+
+.pubform2-page .gradient-swatch {
+    position: relative;
+    height: 56px;
+    border-radius: 8px;
+    border: 2px solid rgba(255, 255, 255, 0.72);
+    cursor: pointer;
+    overflow: hidden;
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: flex-end;
+    padding: 8px 10px;
+    transition:
+        transform 0.15s ease,
+        box-shadow 0.15s ease,
+        border-color 0.15s ease,
+        filter 0.15s ease;
+    filter: saturate(0.9) brightness(0.95);
+}
+
+.pubform2-page .gradient-swatch:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.15);
+    filter: saturate(1) brightness(1);
+}
+
+.pubform2-page .gradient-swatch:focus-visible {
+    outline: none;
+    box-shadow:
+        0 0 0 3px rgba(29, 45, 66, 0.2),
+        0 3px 10px rgba(15, 23, 42, 0.18);
+}
+
+.pubform2-page .gradient-swatch.is-active {
+    border-color: #ffffff;
+    box-shadow:
+        0 0 0 3px #0f172a,
+        0 0 0 6px #38bdf8;
+    transform: translateY(-1px) scale(1.01);
+    filter: saturate(1.2) brightness(1.05);
+}
+
+.pubform2-page .gradient-swatch.is-active::after {
+    content: 'Selected';
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    font-size: 0.65rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 999px;
+    color: #0f172a;
+    background: #ffffff;
+    text-shadow: none;
+}
+
+.pubform2-page .gradient-swatch-ocean {
+    background: linear-gradient(135deg, #0b3d91 0%, #1d6fb8 60%, #46a3d4 100%);
+}
+.pubform2-page .gradient-swatch-crimson {
+    background: linear-gradient(135deg, #5b0f1d 0%, #a3142b 60%, #e84855 100%);
+}
+.pubform2-page .gradient-swatch-twilight {
+    background: linear-gradient(135deg, #2c1346 0%, #5b2a86 60%, #9d6cd1 100%);
+}
+.pubform2-page .gradient-swatch-forest {
+    background: linear-gradient(135deg, #0e3b1f 0%, #1c7a3f 60%, #5fbd7a 100%);
+}
+.pubform2-page .gradient-swatch-slate {
+    background: linear-gradient(135deg, #1f2a36 0%, #3a4a5e 60%, #6f8094 100%);
+}
+
+/* --- banner preview ------------------------------------------------- */
+
+.pubform2-page .banner-preview {
+    margin-top: 10px;
+    height: 160px;
+    border-radius: 8px;
+    border: 1px solid #d9e2ef;
+    overflow: hidden;
+    position: relative;
+    background: #f3f5f8;
+}
+
+.pubform2-page .banner-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+}
+
+/* --- admin-only S3 fields callout ----------------------------------- */
+
+.pubform2-page .s3-admin-fields {
+    border: 1px dashed #f0c47a;
+    background: #fff8ed;
+    border-radius: 8px;
+    padding: 12px 14px;
+}
+
+.pubform2-page .s3-admin-fields-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #b15a00;
+    margin-bottom: 10px;
+}
+
+.pubform2-page .s3-admin-fields-label::before {
+    content: '⚠';
+    font-size: 0.85rem;
+}
+
+.pubform2-page .s3-admin-readonly {
+    background: #f7faff;
+    border: 1px dashed #c7d2e0;
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: #6b7a90;
+    font-size: 0.85rem;
+    line-height: 1.45;
+}
+
+/* --- pub2 inner section trim --------------------------------------- */
+
+/* Pub2FieldsEditor wraps each subsection in its own <Box>; the page-level
+ * FormSection already provides card chrome, so strip nested card visuals. */
+.pubform2-page .pub2-editor-section {
+    border: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+/* The internal "Hero & URL" / "Groups" subsection titles duplicate the
+ * outer FormSection title, so hide them. The Groups header HStack still
+ * shows the Add Group button because the title is just one of two
+ * children. */
+.pubform2-page .pub2-subsection-title {
+    display: none;
+}
+
+/* --- responsive ----------------------------------------------------- */
+
+@media (max-width: 900px) {
+    .pubform2-page {
+        padding: 16px 12px 48px;
+    }
+
+    .pubform2-page .pubform2-page-header {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 16px 18px;
+    }
+
+    .pubform2-page .form-section-title,
+    .pubform2-page .form-section-body {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .pubform2-page .form-group-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        padding: 14px 0;
+    }
+
+    .pubform2-page .form-group-label-col {
+        padding-top: 0;
+    }
+}

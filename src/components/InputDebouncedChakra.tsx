@@ -9,15 +9,19 @@ function InputDebouncedChakra({
     value,
     ...inputProps
 }: InputProps & { onDebouncedChange: (val: string) => void }) {
-    const [debouncedValue, setDebouncedValue] = useState(value);
-    const [lastEmittedValue, setLastEmittedValue] = useState(value);
+    // Always coerce to a string so the underlying <input> is controlled from the
+    // first render. Passing `undefined` here makes Chakra/React treat it as an
+    // uncontrolled input and then warn the moment the user types.
+    const initial = value !== undefined && value !== null ? value.toString() : '';
+    const [debouncedValue, setDebouncedValue] = useState<string>(initial);
+    const [lastEmittedValue, setLastEmittedValue] = useState<string>(initial);
 
     useEffect(() => {
         const timeout = setTimeout(() => {
             if (debouncedValue === lastEmittedValue) return;
 
-            onDebouncedChange(debouncedValue?.toString() || '');
-            setLastEmittedValue(debouncedValue?.toString() || '');
+            onDebouncedChange(debouncedValue);
+            setLastEmittedValue(debouncedValue);
         }, 200);
 
         return () => {
