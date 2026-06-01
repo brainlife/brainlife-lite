@@ -24,7 +24,7 @@ function Hub() {
                         gap: 4,
                     }}
                 >
-                    <Box
+                    {/* <Box
                         sx={{
                             // span the entire first row
                             // gridArea: 'row-start / column-start / row-end / column-end'
@@ -37,17 +37,6 @@ function Hub() {
                         <Typography variant="h5">Dashboard</Typography>
                         <Box sx={{ display: 'flex', gap: 2 }}>
                             <Divider orientation="vertical" flexItem />
-                            <ButtonThatAcceptsReactRouterDomLink
-                                component={RouterLink}
-                                to="/assistant"
-                                variant="contained"
-                                color="inherit"
-                                sx={{ backgroundColor: 'white', width: '140px' }}
-                                size="large"
-                            >
-                                <Bot size={16} style={{ marginRight: '4px' }} />
-                                <Typography sx={{ color: 'black', textTransform: 'none' }}>Assistant</Typography>
-                            </ButtonThatAcceptsReactRouterDomLink>
                             <Button
                                 variant="contained"
                                 color="inherit"
@@ -87,7 +76,7 @@ function Hub() {
                                 </Typography>
                             </Button>
                         </Box>
-                    </Box>
+                    </Box> */}
                     <Box
                         sx={{
                             gridArea: {
