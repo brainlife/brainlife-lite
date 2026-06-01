@@ -45,13 +45,8 @@ const initialAuth: IAuth = {
 };
 
 export const redirectToBrainlifeLogin = () => {
-    const redirectURL = encodeURIComponent(window.location.pathname);
-    if (window.location.host === 'localhost:3000') {
-        // hub is currently whitelisted for development in nginx as an app
-        window.location.href = `https://brainlife.io/auth/#!/signin?app=hub&callback=${encodeURIComponent(redirectURL)}`;
-    } else {
-        window.location.href = `https://brainlife.io/auth/#!/signin?app=lite&callback=${encodeURIComponent(redirectURL)}`;
-    }
+    const redirectURL = window.location.href;
+    window.location.href = `https://brainlife.io/auth/#!/signin?app=lite&callback=${encodeURIComponent(redirectURL)}`;
 };
 
 const jwtIsExpired = (jwtPayload: IAuth['payload']) => {
@@ -82,7 +77,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     // handle login redirect from brainlife.io auth
     const handleLoginRedirect = useCallback(() => {
-        const doExpirationCheck = import.meta.env.MODE === 'production';
+        const doExpirationCheck = true; //import.meta.env.MODE === 'production';
 
         const url = new URL(window.location.href);
         const jwtFromLocalStorage = localStorage.getItem('jwt');
