@@ -4,7 +4,7 @@ import AppRoutesStyles from '@/AppRoutes.styles';
 import { redirectToBrainlifeLogin } from '@/contexts/AuthContext';
 import axialScan from '@/assets/landing/axial.jpeg';
 import coronalScan from '@/assets/landing/coronal.jpg';
-import sagittalScan from '@/assets/landing/saggital.jpeg';
+import sagittalScan from '@/assets/landing/sagittal.jpeg';
 import tractography from '@/assets/landing/tractography.jpeg';
 import logo from '@/assets/logo.svg';
 import incfLogo from '@/assets/landing/Incf.png';
