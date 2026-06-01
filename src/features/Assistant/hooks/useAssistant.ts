@@ -23,11 +23,7 @@ function useAssistant() {
     const { auth } = useAuth();
     const [ticket, setTicket] = useState<string | undefined>(undefined);
     const [messages, setMessages] = useState<IMessage[]>([]);
-    const [panels, setPanels] = useState<IPanel[]>([
-        // { id: 'welcome', type: 'TEXT', content: 'Welcome to the Brainlife Assistant! How can I help you today?' },
-        // { id: 'welcom2e', type: 'TEXT', content: 'Welcome to the Brainlife Assistant! How can I help you today?' },
-        // { id: 'welcome3', type: 'TEXT', content: 'Welcome to the Brainlife Assistant! How can I help you today?' },
-    ]);
+    const [panels, setPanels] = useState<IPanel[]>([]);
 
     const [pendingToolCalls, setPendingToolCalls] = useState<(IMessage | IToolCall)[]>([]);
 
@@ -122,6 +118,11 @@ function useAssistant() {
                                     description:
                                         'Panel content. For PLOT: { type: "LINE"|"BAR", data: [{x, y}], title?, xLabel?, yLabel? }. For VISUALIZATION: { url: string }. For TEXT: markdown string.',
                                 },
+                                metadata: {
+                                    type: 'object',
+                                    description:
+                                        '(optional) Additional metadata for the panel. Used by the assistant to understand the panel context.',
+                                },
                             },
                         },
                         {
@@ -130,7 +131,11 @@ function useAssistant() {
                             arguments: {
                                 id: { type: 'string', description: 'ID of the panel to update.' },
                                 title: { type: 'string', description: '(optional) New title.' },
-                                content: { type: 'object', description: '(optional) New content.' },
+                                content: {
+                                    type: 'object',
+                                    description:
+                                        '(optional) Panel content. For PLOT: { type: "LINE"|"BAR", data: [{x, y}], title?, xLabel?, yLabel? }. For VISUALIZATION: { url: string }. For TEXT: markdown string.',
+                                },
                             },
                         },
                         {

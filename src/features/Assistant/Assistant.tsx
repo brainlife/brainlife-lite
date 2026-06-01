@@ -1,6 +1,6 @@
-import logo from '@/assets/logo.svg';
+import Skai from '@/assets/skai.svg?react';
 import { Box, CircularProgress, IconButton, TextField, Tooltip, Typography } from '@mui/material';
-import { Bot, CirclePlus, Send } from 'lucide-react';
+import { CirclePlus, Send } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import ChatContent from './components/ChatContent';
 import PanelArea from './components/PanelArea';
@@ -12,6 +12,13 @@ function Assistant() {
     const { enqueueSnackbar } = useSnackbar();
     const { sendMessage, startNewChat, messages, panels, removePanel, isLoading } = useAssistantContext();
     const [userMessage, setUserMessage] = useState('');
+    const [isDark, setIsDark] = useState(false);
+
+    useEffect(() => {
+        if (isLoading) return;
+        const t = setTimeout(() => setIsDark(true), 500);
+        return () => clearTimeout(t);
+    }, [isLoading]);
 
     // Resizable split between chat and panel area
     const containerRef = useRef<HTMLDivElement>(null);
@@ -97,13 +104,6 @@ function Assistant() {
                         gap: 2,
                     }}
                 >
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                        <img src={logo} alt="Brainlife Logo" style={{ width: '50px', height: '50px' }} />
-                        <Bot size={60} />
-                    </Box>
-                    <Typography variant="h5" gutterBottom>
-                        Get started with <b>SKAI</b>
-                    </Typography>
                     <CircularProgress size={50} color="primary" />
                 </Box>
             </Box>
@@ -117,7 +117,9 @@ function Assistant() {
                 display: 'flex',
                 flexDirection: 'row',
                 height: '100vh',
-                backgroundColor: 'grey.200',
+                backgroundColor: isDark ? '#11161f' : 'grey.200',
+                color: isDark ? 'common.white' : 'text.primary',
+                transition: 'background-color 300ms ease, color 300ms ease',
                 overflow: 'hidden',
                 userSelect: isDividerDragging.current ? 'none' : 'auto',
             }}
@@ -150,8 +152,12 @@ function Assistant() {
                                 }}
                             >
                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                                    <img src={logo} alt="Brainlife Logo" style={{ width: '50px', height: '50px' }} />
-                                    <Bot size={60} />
+                                    {/* <img
+                                        src={skai}
+                                        alt="SKAI Logo"
+                                        style={{ color: 'white', width: '8rem', height: '8rem' }}
+                                    /> */}
+                                    <Skai style={{ width: '8rem', height: '8rem' }} />
                                 </Box>
                                 <Typography variant="h5" gutterBottom>
                                     Get started with <b>SKAI</b>
@@ -171,7 +177,6 @@ function Assistant() {
                         <TextField
                             fullWidth
                             value={userMessage}
-                            color="secondary"
                             onChange={(e) => setUserMessage(e.target.value)}
                             onKeyDown={(e) => {
                                 if (e.key === 'Enter' && !e.shiftKey) {
@@ -180,9 +185,25 @@ function Assistant() {
                                 }
                             }}
                             sx={{
-                                backgroundColor: 'grey.50',
+                                backgroundColor: 'transparent',
+                                color: isDark ? 'common.white' : 'text.primary',
                                 borderRadius: '24px',
-                                '& .MuiOutlinedInput-root fieldset': { border: 'none' },
+                                transition: 'color 300ms ease',
+                                '& .MuiOutlinedInput-root': {
+                                    backgroundColor: 'transparent',
+                                    transition: 'color 300ms ease',
+                                },
+                                '& .MuiOutlinedInput-root fieldset': {
+                                    borderColor: isDark ? 'primary.main' : 'grey.400',
+                                    borderWidth: '1px',
+                                    transition: 'border-color 300ms ease',
+                                },
+                                '& .MuiOutlinedInput-root:hover fieldset': {
+                                    borderColor: isDark ? 'primary.light' : 'grey.500',
+                                },
+                                '& textarea': {
+                                    transition: 'color 300ms ease',
+                                },
                             }}
                             size="medium"
                             placeholder="Type your message here..."
@@ -192,20 +213,22 @@ function Assistant() {
                             slotProps={{
                                 input: {
                                     sx: {
+                                        color: 'common.white',
                                         borderRadius: '24px',
                                         padding: '8px 2rem',
                                         textarea: {
                                             '&::-webkit-scrollbar': { width: '6px', backgroundColor: 'transparent' },
                                             '&::-webkit-scrollbar-thumb': {
-                                                backgroundColor: '#d1d5db',
+                                                backgroundColor: isDark ? 'grey.700' : 'grey.300',
                                                 borderRadius: '3px',
+                                                transition: 'background-color 300ms ease',
                                             },
                                             '&::-webkit-scrollbar-thumb:hover': {
-                                                backgroundColor: '#9ca3af',
+                                                backgroundColor: isDark ? 'grey.600' : 'grey.400',
                                                 cursor: 'pointer',
                                             },
                                             '&::-webkit-scrollbar-thumb:active': {
-                                                backgroundColor: '#7f8590',
+                                                backgroundColor: isDark ? 'grey.500' : 'grey.500',
                                                 cursor: 'pointer',
                                             },
                                         },
@@ -213,14 +236,24 @@ function Assistant() {
                                     endAdornment: (
                                         <>
                                             <Tooltip title="Send message" placement="top">
-                                                <span>
-                                                    <IconButton type="submit" disabled={userMessage.trim() === ''}>
-                                                        <Send />
-                                                    </IconButton>
-                                                </span>
+                                                <IconButton
+                                                    sx={{
+                                                        color: isDark ? 'common.white' : 'text.primary',
+                                                        transition: 'color 300ms ease, background-color 300ms ease',
+                                                    }}
+                                                    type="submit"
+                                                >
+                                                    <Send />
+                                                </IconButton>
                                             </Tooltip>
                                             <Tooltip title="New chat" placement="top">
-                                                <IconButton onClick={handleNewChat}>
+                                                <IconButton
+                                                    sx={{
+                                                        color: isDark ? 'common.white' : 'text.primary',
+                                                        transition: 'color 300ms ease, background-color 300ms ease',
+                                                    }}
+                                                    onClick={handleNewChat}
+                                                >
                                                     <CirclePlus />
                                                 </IconButton>
                                             </Tooltip>

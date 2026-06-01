@@ -45,7 +45,9 @@ function SidenavListButton({
                             borderRadius: 0,
                         }}
                     >
-                        <Box>{icon}</Box>
+                        <Box display="flex" flexDirection="column" justifyContent="center" alignItems="center">
+                            {icon}
+                        </Box>
                     </ButtonThatAcceptsReactRouterDomLink>
                 </Box>
             </Tooltip>
@@ -77,7 +79,9 @@ function SidenavListButton({
                 borderRadius: 0,
             }}
         >
-            <Box sx={{ mr: 2 }}>{icon}</Box>
+            <Box display="flex" alignItems="center" sx={{ mr: 2 }}>
+                {icon}
+            </Box>
             <Box display="flex" flexDirection="column">
                 <Typography variant="body1" style={{ textTransform: 'none', color: 'inherit' }}>
                     {name}

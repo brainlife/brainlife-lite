@@ -32,7 +32,7 @@ function PanelContent({ panel }: { panel: IPanel }) {
     if (panel.type === 'VISUALIZATION') {
         return (
             <iframe
-                src={panel.content.url}
+                src={panel.content?.url}
                 width="100%"
                 height="100%"
                 title={panel.title || 'Visualization'}
@@ -45,7 +45,7 @@ function PanelContent({ panel }: { panel: IPanel }) {
     if (panel.type === 'TEXT') {
         return (
             <Box sx={{ p: 2 }}>
-                <AgentMarkdown markdown={panel.content} />
+                <AgentMarkdown markdown={panel.content as string} />
             </Box>
         );
     }

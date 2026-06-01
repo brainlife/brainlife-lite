@@ -1,5 +1,6 @@
 import { ButtonOwnProps } from '@mui/material';
-import { Bot, BrainCog, Database, Folder, LayoutDashboard, LayoutGrid } from 'lucide-react';
+import { BrainCog, Database, Folder, LayoutDashboard, LayoutGrid } from 'lucide-react';
+import { SkaiIcon } from '../SkaiIcon';
 
 export interface ISidenavItem {
     name: string;
@@ -23,7 +24,7 @@ export const SIDENAV_GENERAL_ITEMS: ISidenavItem[] = [
     {
         name: 'SKAI',
         path: '/assistant',
-        icon: <Bot />,
+        icon: <SkaiIcon />,
         description: 'view assistant',
         matchPath: '/assistant',
         allowedRoles: undefined,
