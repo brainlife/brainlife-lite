@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { closeSnackbar, SnackbarProvider } from 'notistack';
 import { BrowserRouter } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
+import { useAuth } from './contexts/AuthContext';
 import Sidenav from './components/Sidenav/Sidenav.tsx';
 import themeMui from './themeMui.ts';
 import { useState } from 'react';
@@ -25,6 +26,34 @@ function App() {
         return value === 'true';
     });
 
+    function AppContent() {
+        const { auth } = useAuth();
+
+        if (!auth.jwt) {
+            return <AppRoutes />;
+        }
+
+        return (
+            <>
+                <Sidenav
+                    expanded={expanded}
+                    setExpanded={() => {
+                        localStorage.setItem(LOCAL_STORAGE_KEY_PREFIX, String(!expanded));
+                        setExpanded(!expanded);
+                    }}
+                />
+                <Box
+                    sx={{
+                        marginLeft: expanded ? `${SIDEBAR_WIDTH}px` : `${SIDEBAR_WIDTH_SMALL}px`,
+                        transition: '300ms ease-in-out',
+                    }}
+                >
+                    <AppRoutes />
+                </Box>
+            </>
+        );
+    }
+
     return (
         <QueryClientProvider client={queryClient}>
             <BrowserRouter>
@@ -43,21 +72,7 @@ function App() {
                                 </IconButton>
                             )}
                         >
-                            <Sidenav
-                                expanded={expanded}
-                                setExpanded={() => {
-                                    localStorage.setItem(LOCAL_STORAGE_KEY_PREFIX, String(!expanded));
-                                    setExpanded(!expanded);
-                                }}
-                            />
-                            <Box
-                                sx={{
-                                    marginLeft: expanded ? `${SIDEBAR_WIDTH}px` : `${SIDEBAR_WIDTH_SMALL}px`,
-                                    transition: '300ms ease-in-out',
-                                }}
-                            >
-                                <AppRoutes />
-                            </Box>
+                            <AppContent />
                         </SnackbarProvider>
                     </ThemeProvider>
                 </AuthProvider>
