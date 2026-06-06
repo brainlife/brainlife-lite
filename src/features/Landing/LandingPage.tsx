@@ -75,7 +75,7 @@ export default function LandingPage() {
                                     width: 34,
                                     height: 34,
                                     flexShrink: 0,
-                                    filter: 'drop-shadow(0 0 12px rgba(223, 234, 237, 0.22))',
+                                    filter: 'drop-shadow(0 0 120px rgba(223, 234, 237, 0.22))',
                                 }}
                             />
                             <Typography
@@ -107,7 +107,7 @@ export default function LandingPage() {
                         sx={{
                             display: 'flex',
                             flexDirection: { xs: 'column', lg: 'row' },
-                            gap: { xs: 4, lg: 3 },
+                            gap: { xs: 3.5, lg: 2 },
                             alignItems: { xs: 'stretch', lg: 'center' },
                             minHeight: { xs: 'auto', lg: 620 },
                         }}
@@ -118,6 +118,7 @@ export default function LandingPage() {
                                 minWidth: 0,
                                 pt: { xs: 1, lg: 4 },
                                 pb: { xs: 1, lg: 6 },
+                                mt: { xs: -20, lg: -20 },
                             }}
                         >
                             <Typography
@@ -153,7 +154,7 @@ export default function LandingPage() {
                                     color: '#f8fafc',
                                 }}
                             >
-                                Smarter Insights. <br />
+                                Smarter Insights <br />
                                 Better{' '}
                                 <Box component="span" sx={{ color: '#F5F5F5' }}>
                                     Outcomes.
@@ -198,13 +199,35 @@ export default function LandingPage() {
                                     Explore Platform
                                 </Button>
                             </Stack>
+                            <Box sx={{ mt: 2, display: 'flex', gap: 4, alignItems: 'center', flexWrap: 'wrap' }}>
+                                <Stack direction="row" spacing={4} sx={{ mt: 0, alignItems: 'center' }}>
+                                    <Box>
+                                        <Typography sx={{ fontWeight: 800, fontSize: 16 }}>500+</Typography>
+                                        <Typography sx={{ fontSize: 12, color: 'rgba(226,232,240,0.7)' }}>
+                                            Research Labs
+                                        </Typography>
+                                    </Box>
+                                    <Box>
+                                        <Typography sx={{ fontWeight: 800, fontSize: 16 }}>120k+</Typography>
+                                        <Typography sx={{ fontSize: 12, color: 'rgba(226,232,240,0.7)' }}>
+                                            Datasets
+                                        </Typography>
+                                    </Box>
+                                    <Box>
+                                        <Typography sx={{ fontWeight: 800, fontSize: 16 }}>3M+</Typography>
+                                        <Typography sx={{ fontSize: 12, color: 'rgba(226,232,240,0.7)' }}>
+                                            Processing Jobs
+                                        </Typography>
+                                    </Box>
+                                </Stack>
+                            </Box>
                             <Box
                                 sx={{
                                     display: 'grid',
                                     gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, 1fr)' },
                                     gap: { xs: 0, md: 0 },
                                     mt: 3.2,
-                                    width: { xs: '100%', md: '36rem' },
+                                    // width: { xs: '100%', md: '36rem' },
                                     position: 'relative',
                                     zIndex: 2,
                                 }}
@@ -220,7 +243,7 @@ export default function LandingPage() {
                                                 flexDirection: 'column',
                                                 alignItems: 'flex-start',
                                                 gap: 1,
-                                                px: { xs: 1, md: 2.5 },
+                                                px: { xs: 1, md: 1 },
                                                 py: { xs: 1.5, md: 0 },
                                                 borderLeft:
                                                     index === 0
@@ -258,40 +281,69 @@ export default function LandingPage() {
 
                         <Box
                             sx={{
-                                flex: '1.08 1 0',
+                                flex: '1.2 1 0',
                                 minWidth: 0,
                                 position: 'relative',
-                                minHeight: { xs: 420, md: 620 },
+                                minHeight: { xs: 420, md: 700 },
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
                                 overflow: 'visible',
                             }}
                         >
+                            {/* Blue glow behind devices */}
                             <Box
                                 sx={{
                                     position: 'absolute',
-                                    right: { xs: 0, md: 0 },
-                                    top: { xs: 24, md: 40 },
-                                    width: { xs: '100%', md: '92%' },
-                                    height: { xs: 420, md: 560 },
-                                    borderRadius: { xs: 4, md: 4 },
-                                    overflow: 'hidden',
-                                    // boxShadow: '0 24px 80px rgba(0, 0, 0, 0.32)',
+                                    right: { xs: 0, md: '6%' },
+                                    top: { xs: 48, md: 80 },
+                                    width: { xs: '80%', md: '65%' },
+                                    height: { xs: 220, md: 520 },
+                                    borderRadius: '50%',
+                                    background: 'radial-gradient(circle, rgba(59,130,246,0.15), transparent 60%)',
+                                    filter: 'blur(32px)',
+                                    zIndex: 1,
+                                    transform: { xs: 'none', md: 'translateX(-8%)' },
                                 }}
                             />
 
+                            {/* Subtle brain outline */}
+                            <Box
+                                component="svg"
+                                viewBox="0 0 800 800"
+                                sx={{
+                                    position: 'absolute',
+                                    right: { xs: 0, md: '12%' },
+                                    top: { xs: 60, md: 60 },
+                                    width: { xs: '60%', md: '55%' },
+                                    height: { xs: 220, md: 520 },
+                                    zIndex: 1,
+                                    opacity: 0.06,
+                                    transform: { xs: 'none', md: 'translateX(-6%)' },
+                                }}
+                                xmlns="http://www.w3.org/2000/svg"
+                            >
+                                <path
+                                    d="M200 400 C180 300, 260 220, 360 220 C460 220, 540 300, 520 400 C500 500, 420 580, 320 580 C220 580, 220 500, 200 400 Z"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="6"
+                                />
+                            </Box>
+
+                            {/* Device mockup (image) */}
                             <Box
                                 sx={{
                                     position: 'absolute',
-                                    right: { xs: 0, md: 12 },
-                                    top: { xs: 24, md: 40 },
-                                    width: { xs: '100%', md: '92%' },
-                                    height: { xs: 420, md: 560 },
+                                    right: { xs: 0, md: 42 },
+                                    top: { xs: 24, md: 62 },
+                                    width: { xs: '100%', md: '98%' },
+                                    height: { xs: 420, md: 700 },
                                     overflow: 'hidden',
                                     zIndex: 3,
                                     borderRadius: { xs: 4, md: 4 },
-                                    // boxShadow: '0 24px 80px rgba(0, 0, 0, 0.32)',
+                                    transform: { xs: 'none', md: 'translateX(-8%) scale(1.18)' },
+                                    transformOrigin: 'center left',
                                 }}
                             >
                                 <Box
