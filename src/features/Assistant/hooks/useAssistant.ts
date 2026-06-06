@@ -108,8 +108,7 @@ function useAssistant() {
                             arguments: {
                                 id: {
                                     type: 'string',
-                                    description:
-                                        'Unique panel identifier. Reusing an existing ID replaces that panel.',
+                                    description: 'Unique panel identifier. Reusing an existing ID replaces that panel.',
                                 },
                                 type: {
                                     type: 'string',
