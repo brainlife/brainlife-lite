@@ -1,5 +1,6 @@
 import { redirectToBrainlifeLogin } from '@/contexts/AuthContext';
 import neuroplatformImage from '@/assets/landing/neuroplatform.png';
+import brainOutlineImage from '@/assets/landing/c0582597-800px-wm-removebg-preview.png';
 import logo from '@/assets/logo.svg';
 import { Box, Button, Container, Stack, Typography } from '@mui/material';
 import { BarChart3, Brain, ShieldCheck, Users } from 'lucide-react';
@@ -72,8 +73,8 @@ export default function LandingPage() {
                                 src={logo}
                                 alt="Brainlife"
                                 sx={{
-                                    width: 34,
-                                    height: 34,
+                                    width: 44,
+                                    height: 44,
                                     flexShrink: 0,
                                     filter: 'drop-shadow(0 0 120px rgba(223, 234, 237, 0.22))',
                                 }}
@@ -183,6 +184,30 @@ export default function LandingPage() {
                                         px: 3.2,
                                         py: 1.4,
                                         borderRadius: 2,
+                                        bgcolor: '#f8fafc',
+                                        color: 'primary.main',
+                                        fontSize: 15,
+                                        fontWeight: 700,
+                                        textTransform: 'none',
+                                        transition: 'all 0.2s ease',
+                                        '&:hover': {
+                                            bgcolor: '#edf2f7',
+                                        },
+                                    }}
+                                >
+                                    Launch Workspace
+                                </Button>
+
+                                <Button
+                                    size="large"
+                                    component="a"
+                                    href="https://brainlife.io/docs/"
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    sx={{
+                                        px: 3.2,
+                                        py: 1.4,
+                                        borderRadius: 2,
                                         bgcolor: 'transparent',
                                         color: '#f8fafc',
                                         fontSize: 15,
@@ -196,7 +221,7 @@ export default function LandingPage() {
                                         },
                                     }}
                                 >
-                                    Explore Platform
+                                    View Documentation
                                 </Button>
                             </Stack>
                             <Box sx={{ mt: 2, display: 'flex', gap: 4, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -227,7 +252,7 @@ export default function LandingPage() {
                                     gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, 1fr)' },
                                     gap: { xs: 0, md: 0 },
                                     mt: 3.2,
-                                    // width: { xs: '100%', md: '36rem' },
+                                    width: { xs: '100%', md: '95%' },
                                     position: 'relative',
                                     zIndex: 2,
                                 }}
@@ -245,6 +270,7 @@ export default function LandingPage() {
                                                 gap: 1,
                                                 px: { xs: 1, md: 1 },
                                                 py: { xs: 1.5, md: 0 },
+                                                width: { xs: '100%', md: '90%' },
                                                 borderLeft:
                                                     index === 0
                                                         ? 'none'
@@ -258,6 +284,7 @@ export default function LandingPage() {
                                                     color: '#5ca3ff',
                                                     display: 'grid',
                                                     placeItems: 'center',
+                                                    
                                                 }}
                                             >
                                                 <Icon size={18} />
@@ -295,54 +322,49 @@ export default function LandingPage() {
                             <Box
                                 sx={{
                                     position: 'absolute',
-                                    right: { xs: 0, md: '6%' },
-                                    top: { xs: 48, md: 80 },
-                                    width: { xs: '80%', md: '65%' },
-                                    height: { xs: 220, md: 520 },
+                                    right: { xs: 0, md: '10%' },
+                                    top: { xs: 48, md: 76 },
+                                    width: { xs: '82%', md: '72%' },
+                                    height: { xs: 240, md: 560 },
                                     borderRadius: '50%',
-                                    background: 'radial-gradient(circle, rgba(59,130,246,0.15), transparent 60%)',
-                                    filter: 'blur(32px)',
+                                    background:
+                                        'radial-gradient(circle at center, rgba(59,130,246,0.12), transparent 70%)',
+                                    filter: 'blur(36px)',
                                     zIndex: 1,
-                                    transform: { xs: 'none', md: 'translateX(-8%)' },
+                                    transform: { xs: 'none', md: 'translateX(-12%)' },
                                 }}
                             />
 
                             {/* Subtle brain outline */}
                             <Box
-                                component="svg"
-                                viewBox="0 0 800 800"
+                                component="img"
+                                src={brainOutlineImage}
+                                alt="Subtle brain outline"
                                 sx={{
                                     position: 'absolute',
-                                    right: { xs: 0, md: '12%' },
-                                    top: { xs: 60, md: 60 },
-                                    width: { xs: '60%', md: '55%' },
-                                    height: { xs: 220, md: 520 },
+                                    right: { xs: 0, md: '70%' },
+                                    top: { xs: 56, md: 52 },
+                                    width: { xs: '58%', md: '52%' },
+                                    height: '50%',
                                     zIndex: 1,
-                                    opacity: 0.06,
-                                    transform: { xs: 'none', md: 'translateX(-6%)' },
+                                    opacity: 0.08,
+                                    filter: 'blur(0.2px)',
+                                    transform: { xs: 'none', md: 'translateX(-8%)' },
                                 }}
-                                xmlns="http://www.w3.org/2000/svg"
-                            >
-                                <path
-                                    d="M200 400 C180 300, 260 220, 360 220 C460 220, 540 300, 520 400 C500 500, 420 580, 320 580 C220 580, 220 500, 200 400 Z"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="6"
-                                />
-                            </Box>
+                            ></Box>
 
                             {/* Device mockup (image) */}
                             <Box
                                 sx={{
                                     position: 'absolute',
-                                    right: { xs: 0, md: 42 },
-                                    top: { xs: 24, md: 62 },
-                                    width: { xs: '100%', md: '98%' },
-                                    height: { xs: 420, md: 700 },
+                                    right: { xs: 0, md: 25 },
+                                    top: { xs: 24, md: 44 },
+                                    width: { xs: '100%', md: '100%' },
+                                    height: { xs: 420, md: 550 },
                                     overflow: 'hidden',
                                     zIndex: 3,
-                                    borderRadius: { xs: 4, md: 4 },
-                                    transform: { xs: 'none', md: 'translateX(-8%) scale(1.18)' },
+                                    // borderRadius: { xs: 4, md: 4 },
+                                    transform: { xs: 'none', md: 'translateX(-14%) scale(1.24)' },
                                     transformOrigin: 'center left',
                                 }}
                             >
@@ -353,7 +375,6 @@ export default function LandingPage() {
                                     sx={{
                                         display: 'block',
                                         width: '100%',
-                                        // height: '100%',
                                         objectFit: 'cover',
                                         objectPosition: 'center top',
                                     }}
