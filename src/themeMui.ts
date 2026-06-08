@@ -1,9 +1,38 @@
 import { colors } from '@mui/material';
 import { grey } from '@mui/material/colors';
 import { createTheme } from '@mui/material/styles';
+import '@fontsource/work-sans';
+import '@fontsource/roboto';
 
 const Theme = createTheme({
     cssVariables: true,
+    typography: {
+        fontFamily: '"Work Sans", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+        h1: {
+            fontFamily: '"Work Sans", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+        },
+        h2: {
+            fontFamily: '"Work Sans", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+        },
+        h3: {
+            fontFamily: '"Work Sans", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+        },
+        h4: {
+            fontFamily: '"Work Sans", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+        },
+        h5: {
+            fontFamily: '"Work Sans", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+        },
+        h6: {
+            fontFamily: '"Work Sans", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+        },
+        body1: {
+            fontFamily: '"Work Sans", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+        },
+        body2: {
+            fontFamily: '"Work Sans", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+        },
+    },
     palette: {
         primary: {
             main: '#2d3748',

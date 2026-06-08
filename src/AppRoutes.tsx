@@ -56,7 +56,14 @@ function RootRoute() {
 function AppRoutes() {
     return (
         <Routes>
-            <Route path="/" element={<RootRoute />} />
+            <Route
+                path="/"
+                element={
+                    <ChakraProvider theme={theme}>
+                        <RootRoute />
+                    </ChakraProvider>
+                }
+            />
             <Route path="/apps" element={<AppsPage />} />
             <Route
                 path="/dandi"

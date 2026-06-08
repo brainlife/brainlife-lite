@@ -1,5 +1,6 @@
-import { Box } from '@mui/material';
+import { Box, Flex, Image, Text } from '@chakra-ui/react';
 import { useEffect, useRef } from 'react';
+import logo from '@/assets/logo.svg';
 
 type Node = {
     id: string;
@@ -9,21 +10,14 @@ type Node = {
 };
 
 const nodes: Node[] = [
-    { id: 'input', label: 'INPUT DATA', x: 250, y: 40 },
-
-    { id: 'preproc', label: 'Preprocessing', x: 250, y: 110 },
-
-    { id: 'seg', label: 'Segmentation', x: 250, y: 190 },
-
-    { id: 'tract', label: 'Tractography', x: 135, y: 285 },
-
-    { id: 'fmri', label: 'fMRI Analysis', x: 365, y: 285 },
-
-    { id: 'conn', label: 'Connectome', x: 250, y: 380 },
-
-    { id: 'viz', label: 'Visualization', x: 250, y: 475 },
-    
-     { id: 'parc', label: 'Parcellation', x: 250, y: 575 },
+    { id: 'input', label: 'INPUT DATA', x: 400, y: 60 },
+    { id: 'preproc', label: 'Preprocessing', x: 400, y: 170 },
+    { id: 'seg', label: 'Segmentation', x: 400, y: 290 },
+    { id: 'tract', label: 'Tractography', x: 210, y: 440 },
+    { id: 'fmri', label: 'fMRI Analysis', x: 590, y: 440 },
+    { id: 'conn', label: 'Connectome', x: 400, y: 590 },
+    { id: 'viz', label: 'Visualization', x: 400, y: 720 },
+    { id: 'outcome', label: 'Publishable Brain Insights', x: 400, y: 850 },
 ];
 
 const links: Array<[string, string]> = [
@@ -34,27 +28,15 @@ const links: Array<[string, string]> = [
     ['tract', 'conn'],
     ['fmri', 'conn'],
     ['conn', 'viz'],
-    ['viz', 'parc'],
+    ['viz', 'outcome'],
 ];
 
-const boxWidth = 180;
-const boxHeight = 52;
-
-const nodeAccent: Record<string, string> = {
-    preproc: '#94a3b8',
-    seg: '#64748b',
-    conn: '#475569',
-
-    tract: '#64748b',
-    viz: 'rgb(45,55,72)',
-
-    fmri: '#64748b',
-};
+const boxWidth = 320;
+const boxHeight = 90;
 
 function pathBetween(a: Node, b: Node) {
     const y1 = a.y + boxHeight / 2;
     const y2 = b.y - boxHeight / 2;
-
     const midY = y1 + (y2 - y1) / 2;
 
     return `
@@ -63,6 +45,15 @@ function pathBetween(a: Node, b: Node) {
         L ${b.x} ${midY}
         L ${b.x} ${y2}
     `;
+}
+
+function getLinkColor(fromId: string, toId: string) {
+    if (fromId === 'seg' && toId === 'tract') return '#38bdf8'; // Cyan
+    if (fromId === 'tract' && toId === 'conn') return '#38bdf8'; // Cyan
+    if (fromId === 'seg' && toId === 'fmri') return '#c084fc'; // Purple
+    if (fromId === 'fmri' && toId === 'conn') return '#c084fc'; // Purple
+    if (fromId === 'conn' && toId === 'viz') return '#818cf8'; // Indigo
+    return '#38bdf8'; // default cyan-blue
 }
 
 export default function PipelineDiagram() {
@@ -78,7 +69,6 @@ export default function PipelineDiagram() {
 
         pathRefs.current.forEach((path, index) => {
             const dot = dotRefs.current[index];
-
             if (!path || !dot) return;
 
             const len = path.getTotalLength();
@@ -87,18 +77,13 @@ export default function PipelineDiagram() {
             const animate = (start: number) => {
                 const loop = (now: number) => {
                     const t = ((now - start) % duration) / duration;
-
                     const point = path.getPointAtLength(t * len);
-
                     dot.setAttribute('cx', `${point.x}`);
                     dot.setAttribute('cy', `${point.y}`);
-
                     anims[index] = requestAnimationFrame(loop);
                 };
-
                 anims[index] = requestAnimationFrame(loop);
             };
-
             animate(performance.now());
         });
 
@@ -113,19 +98,15 @@ export default function PipelineDiagram() {
             const loop = (now: number) => {
                 const t = ((now - start) % duration) / duration;
                 const point = entryPath.getPointAtLength(t * len);
-
                 dot.setAttribute('cx', `${point.x}`);
                 dot.setAttribute('cy', `${point.y}`);
-
                 anims[index + 100] = requestAnimationFrame(loop);
             };
-
             anims[index + 100] = requestAnimationFrame(loop);
         });
 
         sourcePathRefs.current.forEach((path, index) => {
             const dot = sourceDotRefs.current[index];
-
             if (!path || !dot) return;
 
             const len = path.getTotalLength();
@@ -135,13 +116,10 @@ export default function PipelineDiagram() {
             const loop = (now: number) => {
                 const t = ((now - start) % duration) / duration;
                 const point = path.getPointAtLength(t * len);
-
                 dot.setAttribute('cx', `${point.x}`);
                 dot.setAttribute('cy', `${point.y}`);
-
                 anims[index + 200] = requestAnimationFrame(loop);
             };
-
             anims[index + 200] = requestAnimationFrame(loop);
         });
 
@@ -152,15 +130,13 @@ export default function PipelineDiagram() {
 
     return (
         <Box
-            sx={{
-                width: '100%',
-                maxWidth: 560,
-                mx: 'auto',
-                borderRadius: 4,
-                overflow: 'hidden',
-            }}
+            width="100%"
+            maxWidth="760px"
+            mx="auto"
+            borderRadius="16px"
+            overflow="hidden"
         >
-            <svg viewBox="0 0 500 660" width="100%" height="auto" preserveAspectRatio="xMidYMid meet">
+            <svg viewBox="0 0 800 930" width="100%" height="auto" preserveAspectRatio="xMidYMid meet">
                 <defs>
                     <filter id="sourceGlow" x="-50%" y="-50%" width="200%" height="200%">
                         <feGaussianBlur stdDeviation="2.5" result="blur" />
@@ -186,32 +162,31 @@ export default function PipelineDiagram() {
 
                 {/* visible source flow from MRI tiles into the input node */}
                 {[
-                    { x: 155, color: '#94a3b8' },
-                    { x: 210, color: '#94a3b8' },
-                    { x: 290, color: '#94a3b8' },
-                    { x: 345, color: '#94a3b8' },
+                    { x: 207, color: '#94a3b8' },
+                    { x: 400, color: '#94a3b8' },
+                    { x: 593, color: '#94a3b8' },
                 ].map((lane, index) => (
                     <g key={`source-lane-${index}`}>
                         <path
                             ref={(el) => {
                                 sourcePathRefs.current[index] = el;
                             }}
-                            d={`M ${lane.x} 4 C ${lane.x} 14, 250 14, 250 30`}
+                            d={`M ${lane.x} 4 C ${lane.x} 14, 400 14, 400 50`}
                             fill="none"
                             stroke={lane.color}
-                            strokeWidth="1.5"
+                            strokeWidth="2.5"
                             strokeLinecap="round"
-                            strokeDasharray="2 4"
-                            opacity="0.4"
+                            strokeDasharray="3 4"
+                            opacity="0.75"
                         />
-                        <circle cx={lane.x} cy={4} r="3" fill={lane.color} opacity="0.6" />
+                        <circle cx={lane.x} cy={4} r="3" fill={lane.color} opacity="0.8" />
                         <circle
                             ref={(el) => {
                                 sourceDotRefs.current[index] = el;
                             }}
-                            r="2.5"
-                            fill="#94a3b8"
-                            opacity="0.8"
+                            r="3.5"
+                            fill="#cbd5e1"
+                            opacity="1"
                         />
                     </g>
                 ))}
@@ -220,13 +195,13 @@ export default function PipelineDiagram() {
                     ref={(el) => {
                         entryPathRef.current = el;
                     }}
-                    d="M 250 4 C 250 14, 250 20, 250 30"
+                    d="M 400 4 C 400 14, 400 30, 400 50"
                     fill="none"
                     stroke="#94a3b8"
-                    strokeWidth="1.8"
+                    strokeWidth="2.8"
                     strokeLinecap="round"
-                    strokeDasharray="2 4"
-                    opacity="0.5"
+                    strokeDasharray="3 4"
+                    opacity="0.8"
                 />
 
                 {Array.from({ length: 3 }).map((_, index) => (
@@ -235,17 +210,16 @@ export default function PipelineDiagram() {
                         ref={(el) => {
                             entryDotRefs.current[index] = el;
                         }}
-                        r="3"
-                        fill="#64748b"
-                        opacity="0.8"
+                        r="3.5"
+                        fill="#cbd5e1"
+                        opacity="1"
                     />
                 ))}
 
                 {/* background network */}
                 {Array.from({ length: 60 }).map((_, i) => {
-                    const x = ((i * 77) % 500) + 10;
-                    const y = ((i * 91) % 660) + 10;
-
+                    const x = ((i * 109) % 800) + 10;
+                    const y = ((i * 127) % 800) + 10;
                     return <circle key={i} cx={x} cy={y} r={1.6} fill="#8BD3FF" opacity={0.28} />;
                 })}
 
@@ -253,10 +227,8 @@ export default function PipelineDiagram() {
                 {links.map(([fromId, toId], index) => {
                     const a = nodes.find((n) => n.id === fromId)!;
                     const b = nodes.find((n) => n.id === toId)!;
-
                     const d = pathBetween(a, b);
-
-                    let color = '#94a3b8';
+                    const color = getLinkColor(fromId, toId);
 
                     return (
                         <g key={index}>
@@ -267,18 +239,17 @@ export default function PipelineDiagram() {
                                 d={d}
                                 fill="none"
                                 stroke={color}
-                                strokeWidth="1.5"
+                                strokeWidth="3"
                                 strokeLinecap="round"
-                                opacity={0.3}
+                                opacity={0.85}
                             />
-
                             <circle
                                 ref={(el) => {
                                     dotRefs.current[index] = el;
                                 }}
-                                r="2.5"
+                                r="4"
                                 fill={color}
-                                opacity={0.6}
+                                opacity={1}
                             />
                         </g>
                     );
@@ -286,26 +257,93 @@ export default function PipelineDiagram() {
 
                 {/* nodes */}
                 {nodes.map((node) => {
+                    if (node.id === 'outcome') {
+                        return (
+                            <foreignObject
+                                key={node.id}
+                                x={node.x - boxWidth / 2}
+                                y={node.y - boxHeight / 2}
+                                width={boxWidth}
+                                height={boxHeight}
+                            >
+                                <Box
+                                    w="100%"
+                                    h="100%"
+                                    bg="rgba(59, 130, 246, 0.08)"
+                                    border="2px solid rgba(59, 130, 246, 0.4)"
+                                    backdropFilter="blur(8px)"
+                                    borderRadius="14px"
+                                    boxShadow="0 0 20px rgba(59, 130, 246, 0.2)"
+                                    display="flex"
+                                    alignItems="center"
+                                    px="16px"
+                                >
+                                    {/* left icon container */}
+                                    <Flex
+                                        alignItems="center"
+                                        justifyContent="center"
+                                        w="36px"
+                                        h="36px"
+                                        borderRadius="full"
+                                        bg="rgba(59, 130, 246, 0.15)"
+                                        border="1px solid rgba(59, 130, 246, 0.3)"
+                                        flexShrink={0}
+                                        mr="14px"
+                                    >
+                                        <Image
+                                            src={logo}
+                                            w="22px"
+                                            h="22px"
+                                            alt="Logo"
+                                        />
+                                    </Flex>
+
+                                    {/* Text content */}
+                                    <Box flex={1}>
+                                        <Text
+                                            color="#ffffff"
+                                            fontSize="15px"
+                                            fontWeight="700"
+                                            fontFamily="'Inter', sans-serif"
+                                            lineHeight="1.25"
+                                        >
+                                            Publishable Brain Insights
+                                        </Text>
+                                        <Text
+                                            color="#94a3b8"
+                                            fontSize="12px"
+                                            fontWeight="500"
+                                            fontFamily="'Inter', sans-serif"
+                                            mt="2px"
+                                        >
+                                            Share. Cite. Reproduce.
+                                        </Text>
+                                    </Box>
+                                </Box>
+                            </foreignObject>
+                        );
+                    }
+
                     if (node.id === 'input') {
                         return (
-                            <g key={node.id} transform={`translate(${node.x - 60}, ${node.y - 12})`}>
+                            <g key={node.id} transform={`translate(${node.x - 70}, ${node.y - 14})`}>
                                 <rect
-                                    width={120}
-                                    height={24}
-                                    rx={12}
+                                    width={140}
+                                    height={28}
+                                    rx={14}
                                     fill="rgba(45, 55, 72, 0.6)"
                                     stroke="rgba(255, 255, 255, 0.4)"
                                     strokeWidth="1.5"
                                     strokeDasharray="4 3"
                                 />
                                 <text
-                                    x={60}
-                                    y={16}
+                                    x={70}
+                                    y={18}
                                     textAnchor="middle"
-                                    fontSize="10"
+                                    fontSize="11"
                                     fontWeight="800"
                                     letterSpacing="0.15em"
-                                    fill="#334155"
+                                    fill="#e2e8f0"
                                     opacity="0.9"
                                     fontFamily="Inter, sans-serif"
                                 >
@@ -315,73 +353,122 @@ export default function PipelineDiagram() {
                         );
                     }
 
-                    const accent = nodeAccent[node.id];
-
                     return (
-                        <g key={node.id} transform={`translate(${node.x - boxWidth / 2}, ${node.y - boxHeight / 2})`}>
-                            {/* subtle glass card */}
-                            <rect
-                                width={boxWidth}
-                                height={boxHeight}
-                                rx={10}
-                                fill="rgba(255, 255, 255, 0.08)"
-                                stroke="rgba(255, 255, 255, 0.35)"
-                                strokeWidth="1.5"
-                            />
-
-                            {/* left icon container */}
-                            <g transform="translate(18, 26)">
-                                <circle r="12" fill="rgba(255,255,255,0.05)" />
-                                {node.id === 'preproc' && (
-                                    <path d="M-5,-5 L5,-5 L5,5 L-5,5 Z" fill="none" stroke="rgba(255,255,255,0.6)" strokeWidth="1.5" />
-                                )}
-                                {node.id === 'seg' && (
-                                    <path d="M0,-6 A6,6 0 1,1 0,6 A6,6 0 1,1 0,-6" fill="none" stroke="rgba(255,255,255,0.6)" strokeWidth="1.5" />
-                                )}
-                                {node.id === 'tract' && (
-                                    <path d="M-5,5 L0,-5 L5,5" fill="none" stroke="rgba(255,255,255,0.6)" strokeWidth="1.5" />
-                                )}
-                                {node.id === 'fmri' && (
-                                    <path d="M-6,0 L-2,0 L1,-5 L3,5 L5,0 L7,0" fill="none" stroke="rgba(255,255,255,0.6)" strokeWidth="1.5" />
-                                )}
-                                {node.id === 'conn' && (
-                                    <path d="M-4,-4 L4,4 M-4,4 L4,-4" fill="none" stroke="rgba(255,255,255,0.6)" strokeWidth="1.5" />
-                                )}
-                                {node.id === 'viz' && (
-                                    <path d="M-5,-3 L0,4 L5,-3" fill="none" stroke="rgba(255,255,255,0.6)" strokeWidth="1.5" />
-                                )}
-                                {node.id === 'parc' && (
-                                    <path d="M-4,-4 H4 V4 H-4 Z M-4,0 H4 M0,-4 V4" fill="none" stroke="rgba(255,255,255,0.6)" strokeWidth="1.5" />
-                                )}
-                            </g>
-
-                            {/* label */}
-                            <text
-                                x={boxWidth / 2}
-                                y={boxHeight / 2 + 5}
-                                textAnchor="middle"
-                                fill="#334155"
-                                fontSize="14"
-                                fontWeight="500"
-                                letterSpacing="0.02em"
-                                fontFamily="Inter, sans-serif"
+                        <foreignObject
+                            key={node.id}
+                            x={node.x - boxWidth / 2}
+                            y={node.y - boxHeight / 2}
+                            width={boxWidth}
+                            height={boxHeight}
+                        >
+                            <Box
+                                w="100%"
+                                h="100%"
+                                bg="rgba(255, 255, 255, 0.07)"
+                                border="1.5px solid rgba(255, 255, 255, 0.12)"
+                                backdropFilter="blur(8px)"
+                                borderRadius="14px"
+                                boxShadow="0 8px 32px rgba(0, 0, 0, 0.2)"
+                                display="flex"
+                                alignItems="center"
+                                px="16px"
                             >
-                                {node.label}
-                            </text>
+                                {/* left icon container */}
+                                <Flex
+                                    alignItems="center"
+                                    justifyContent="center"
+                                    w="32px"
+                                    h="32px"
+                                    borderRadius="full"
+                                    bg="rgba(255, 255, 255, 0.05)"
+                                    mr="14px"
+                                    flexShrink={0}
+                                >
+                                    <svg viewBox="-8 -8 16 16" width="20px" height="20px" style={{ display: 'block' }}>
+                                        {node.id === 'preproc' && (
+                                            <g transform="scale(1.2)">
+                                                <ellipse cx="0" cy="-3.5" rx="5.5" ry="2" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="1.2" />
+                                                <path d="M -5.5 -3.5 V 4.5 A 5.5 2 0 0 0 5.5 4.5 V -3.5" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="1.2" />
+                                                <path d="M -5.5 0.5 A 5.5 2 0 0 0 5.5 0.5" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="1.2" />
+                                            </g>
+                                        )}
+                                        {node.id === 'seg' && (
+                                            <g transform="scale(1.2)">
+                                                <path d="M 0,-6 A 4.5,4.5 0 0,0 -4.5,-1.5 A 3,3 0 0,0 -5.5,1.5 A 4,4 0 0,0 0,5" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="1.2" />
+                                                <path d="M 0,-6 A 4.5,4.5 0 0,1 4.5,-1.5 A 3,3 0 0,1 5.5,1.5 A 4,4 0 0,1 0,5" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="1.2" />
+                                                <path d="M 0,-6 V 5" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="1.2" />
+                                            </g>
+                                        )}
+                                        {node.id === 'tract' && (
+                                            <g transform="scale(1.2)">
+                                                <circle cx="-2" cy="-2.5" r="2.2" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="1.2" />
+                                                <path d="M -6.5,4.5 A 4.5,4.5 0 0,1 2.5,4.5" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="1.2" />
+                                                <circle cx="3" cy="-1" r="1.8" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="1.2" />
+                                                <path d="M 0.5,4.5 A 3,3 0 0,1 5.5,4.5" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="1.2" />
+                                            </g>
+                                        )}
+                                        {node.id === 'fmri' && (
+                                            <g transform="scale(1.2)">
+                                                <path d="M -6.5,0 H -4.5 L -2.5,-4 L -0.5,4.5 L 1.5,-4.5 L 3.5,4 L 5.5,0 H 6.5" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+                                            </g>
+                                        )}
+                                        {node.id === 'conn' && (
+                                            <g transform="scale(1.2)">
+                                                <circle cx="-3.5" cy="-3.5" r="1.5" fill="rgba(255,255,255,0.9)" />
+                                                <circle cx="3.5" cy="-3.5" r="1.5" fill="rgba(255,255,255,0.9)" />
+                                                <circle cx="0" cy="3.5" r="1.5" fill="rgba(255,255,255,0.9)" />
+                                                <line x1="-3.5" y1="-3.5" x2="0" y2="3.5" stroke="rgba(255,255,255,0.9)" strokeWidth="1.2" />
+                                                <line x1="3.5" y1="-3.5" x2="0" y2="3.5" stroke="rgba(255,255,255,0.9)" strokeWidth="1.2" />
+                                                <line x1="-3.5" y1="-3.5" x2="3.5" y2="-3.5" stroke="rgba(255,255,255,0.9)" strokeWidth="1.2" />
+                                            </g>
+                                        )}
+                                        {node.id === 'viz' && (
+                                            <g transform="scale(1.2)">
+                                                <path d="M -5.5,-5 V 5.5 H 5.5" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="1.2" strokeLinecap="round" />
+                                                <path d="M -3,2 L -0.5,-1.5 L 2.5,-4 L 5,-1" fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+                                                <circle cx="-3" cy="2" r="1" fill="rgba(255,255,255,0.9)" />
+                                                <circle cx="-0.5" cy="-1.5" r="1" fill="rgba(255,255,255,0.9)" />
+                                                <circle cx="2.5" cy="-4" r="1" fill="rgba(255,255,255,0.9)" />
+                                            </g>
+                                        )}
+                                    </svg>
+                                </Flex>
 
-                            {/* right checkmark */}
-                            <g transform={`translate(${boxWidth - 22}, 26)`}>
-                                <circle r="8" fill="#52c41a" opacity="0.9" />
-                                <path
-                                    d="M-3,0 L-1,2 L3,-2"
-                                    fill="none"
-                                    stroke="#fff"
-                                    strokeWidth="1.8"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                />
-                            </g>
-                        </g>
+                                {/* label */}
+                                <Text
+                                    color="#f8fafc"
+                                    fontSize="15px"
+                                    fontWeight="600"
+                                    fontFamily="'Inter', sans-serif"
+                                    letterSpacing="0.02em"
+                                    flex={1}
+                                >
+                                    {node.label}
+                                </Text>
+
+                                {/* right checkmark */}
+                                <Flex
+                                    alignItems="center"
+                                    justifyContent="center"
+                                    w="20px"
+                                    h="20px"
+                                    borderRadius="full"
+                                    bg="#52c41a"
+                                    flexShrink={0}
+                                >
+                                    <svg viewBox="-5 -5 10 10" width="12px" height="12px">
+                                        <path
+                                            d="M-3,0 L-1,2 L3,-2"
+                                            fill="none"
+                                            stroke="#fff"
+                                            strokeWidth="2.2"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                        />
+                                    </svg>
+                                </Flex>
+                            </Box>
+                        </foreignObject>
                     );
                 })}
             </svg>
