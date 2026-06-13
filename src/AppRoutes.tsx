@@ -39,12 +39,31 @@ import AuthRouteGuard from './guards/AuthRouteGuard';
 import Assistant from './features/Assistant/Assistant';
 import { AssistantProvider } from './features/Assistant/contexts/AssistantContext';
 import ProjectAgreementsGuard from './guards/ProjectAgreementsGuard';
+import { useAuth } from './contexts/AuthContext';
+import LandingPage from './features/Landing/LandingPage';
+
+function RootRoute() {
+    const { auth } = useAuth();
+    const [searchParams] = useSearchParams();
+
+    if (auth.jwt) {
+        return <Navigate replace to={`/dashboard?${searchParams.toString()}`} />;
+    }
+
+    return <LandingPage />;
+}
 
 function AppRoutes() {
-    const [searchParams] = useSearchParams();
     return (
         <Routes>
-            <Route path="/" element={<Navigate replace to={`/dashboard?${searchParams.toString()}`} />} />
+            <Route
+                path="/"
+                element={
+                    <ChakraProvider theme={theme}>
+                        <RootRoute />
+                    </ChakraProvider>
+                }
+            />
             <Route path="/apps" element={<AppsPage />} />
             <Route
                 path="/dandi"
