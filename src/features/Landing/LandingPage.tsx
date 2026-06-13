@@ -5,7 +5,7 @@ import tractography from '@/assets/landing/tractography.jpeg';
 import logo from '@/assets/logo.svg';
 import BrainOverlay from './BrainOverlay';
 import PipelineDiagram from './PipelineDiagram';
-import { ArrowRight, Lock, Shield, Users } from 'lucide-react';
+import { ArrowRight, Lock, Shield, Users, Globe } from 'lucide-react';
 import {
     Box,
     Button,
@@ -105,6 +105,8 @@ const UCSFLogo = () => (
     </Flex>
 );
 
+
+
 export default function LandingPage() {
     const theme = useTheme();
     return (
@@ -180,125 +182,115 @@ export default function LandingPage() {
                         alignItems="stretch"
                     >
                         <Box
-                            flex="1 1 0%"
+                            flex="1 1 0"
                             minWidth={0}
-                            pt={{ base: "8px", lg: "48px" }}
-                            pb={{ base: "16px", lg: "48px" }}
+                            pt={{ base: '8px', lg: '32px' }}
+                            pb={{ base: '16px', lg: '48px' }}
                         >
-                              <Box
-                                  display="inline-flex"
-                                  alignItems="center"
-                                  px="14px"
-                                  py="6px"
-                                  borderRadius="full"
-                                  bg="rgba(255, 255, 255, 0.05)"
-                                  border="1px solid rgba(255, 255, 255, 0.1)"
-                                  color="#cbd5e1"
-                                  fontSize="11px"
-                                  fontWeight="600"
-                                  letterSpacing="0.08em"
-                                  textTransform="uppercase"
-                                  fontFamily="'Inter', sans-serif"
-                              >
-                                  Open-Source, Reproducible Research Platform
-                              </Box>
+                            <Box
+                                display="inline-flex"
+                                alignItems="center"
+                                px="14.4px"
+                                py="6.4px"
+                                borderRadius="full"
+                                bg="rgba(45, 55, 72, 0.15)"
+                                border="1px solid rgba(223, 234, 237, 0.28)"
+                                color="#dfeaed"
+                                fontSize="11px"
+                                fontWeight="800"
+                                letterSpacing="0.08em"
+                                textTransform="uppercase"
+                                fontFamily="'Work Sans', sans-serif"
+                            >
+                                Open-Source, Reproducible Research Platform
+                            </Box>
 
-                              <Heading
-                                  as="h1"
-                                  mt="28px"
-                                  fontSize={{ base: '2.4rem', sm: '3.4rem', md: '4.2rem' }}
-                                  lineHeight="1.05"
-                                  fontWeight={800}
-                                  letterSpacing="-0.03em"
-                                  maxW="720px"
-                                  color="white"
-                                  fontFamily="'Inter', sans-serif"
-                              >
-                                  From raw MRI to <br />
-                                  <Text as="span" color="#60a5fa">
-                                      publishable
-                                  </Text> <br />
-                                  <Text as="span" color="#60a5fa">
-                                      brain insights
-                                  </Text>
-                              </Heading>
+                            <Heading
+                                as="h1"
+    
+                                mt= {{ base: '17.6px', md: '120px'}}
+                                fontSize={{ base: '2.6rem', sm: '3.8rem', md: '4.4rem' }}
+                                lineHeight={1.02}
+                                fontWeight={800}
+                                letterSpacing="-0.05em"
+                                maxW="680px"
+                                color="#f8fafc"
+                                fontFamily="'Work Sans', sans-serif"
+                            >
+                                Science you can trust
+                            </Heading>
 
-                              <Text
-                                  mt="24px"
-                                  maxW="540px"
-                                  fontSize={{ base: "16px", md: "18px" }}
-                                  lineHeight="1.6"
-                                  color="#94a3b8"
-                                  fontWeight={450}
-                                  fontFamily="'Inter', sans-serif"
-                              >
-                                  Build, execute, and share neuroimaging pipelines that transform MRI datasets into publishable connectomes with complete provenance tracking.
-                              </Text>
+                            <Text
+                                mt="18.4px"
+                                maxW="520px"
+                                fontSize={{ base: 16, md: 24 }}
+                                lineHeight={1.65}
+                                color="rgba(226, 232, 240, 0.72)"
+                                fontWeight={400}
+                                fontFamily="'Work Sans', sans-serif"
+                            >
+                                Datasets, models and AI workflows fully traceable
+                            </Text>
+{/* Brainlife is the all-in-one platform for advanced neuroimaging analysis, collaboration,
+and clinical research. */}
+                            <Stack direction="row" spacing="12.8px" mt="25.6px" flexWrap="wrap">
+                                <Button
+                                    onClick={redirectToBrainlifeLogin}
+                                    px="25.6px"
+                                    py="11.2px"
+                                    h="auto"
+                                    borderRadius="8px"
+                                    bg="transparent"
+                                    color="#f8fafc"
+                                    fontSize="15px"
+                                    fontWeight={600}
+                                    border="1px solid rgba(223, 234, 237, 0.34)"
+                                    textTransform="none"
+                                    transition="all 0.2s ease"
+                                    fontFamily="'Work Sans', sans-serif"
+                                    _hover={{
+                                        bg: 'rgba(255,255,255,0.04)',
+                                        borderColor: 'rgba(223, 234, 237, 0.55)',
+                                    }}
+                                >
+                                    Explore Platform
+                                </Button>
+                                <Button
+                                    as="a"
+                                    href="https://brainlife.io/docs/"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    px="25.6px"
+                                    py="11.2px"
+                                    h="auto"
+                                    borderRadius="8px"
+                                    bg="transparent"
+                                    color="rgba(248, 250, 252, 0.65)"
+                                    fontSize="15px"
+                                    fontWeight={600}
+                                    textTransform="none"
+                                    transition="all 0.2s ease"
+                                    fontFamily="'Work Sans', sans-serif"
+                                    _hover={{
+                                        color: '#f8fafc',
+                                        bg: 'rgba(255,255,255,0.04)',
+                                    }}
+                                >
+                                    Documentation
+                                </Button>
+                            </Stack>
 
-                              <Stack spacing="16px" mt="32px" color="#cbd5e1" fontFamily="'Inter', sans-serif">
-                                  <Flex alignItems="center" gap="12px">
-                                      <Icon as={Lock} w="18px" h="18px" color="#60a5fa" />
-                                      <Text fontSize="15px" fontWeight={500}>Open-source and transparent</Text>
-                                  </Flex>
-                                  <Flex alignItems="center" gap="12px">
-                                      <Icon as={Shield} w="18px" h="18px" color="#60a5fa" />
-                                      <Text fontSize="15px" fontWeight={500}>Reproducible and versioned</Text>
-                                  </Flex>
-                                  <Flex alignItems="center" gap="12px">
-                                      <Icon as={Users} w="18px" h="18px" color="#60a5fa" />
-                                      <Text fontSize="15px" fontWeight={500}>Built for research. Shared with the world.</Text>
-                                  </Flex>
-                              </Stack>
-
-                              <Stack direction={{ base: 'column', sm: 'row' }} spacing="16px" mt="36px" alignItems={{ base: 'stretch', sm: 'center' }}>
-                                  <Button
-                                      size="lg"
-                                      onClick={redirectToBrainlifeLogin}
-                                      rightIcon={<ArrowRight size={18} />}
-                                      px="32px"
-                                      py="26px"
-                                      borderRadius="8px"
-                                      bgGradient="linear(to-r, #3b82f6, #1d4ed8)"
-                                      color="white"
-                                      fontSize="16px"
-                                      fontWeight={600}
-                                      boxShadow="0 1px 2px rgba(0,0,0,0.05), 0 4px 12px rgba(37, 99, 235, 0.2)"
-                                      textTransform="none"
-                                      transition="all 0.2s ease"
-                                      fontFamily="'Inter', sans-serif"
-                                      _hover={{
-                                          bgGradient: "linear(to-r, #2563eb, #1e40af)",
-                                          transform: 'translateY(-1.5px)',
-                                          boxShadow: '0 4px 16px rgba(37, 99, 235, 0.4)',
-                                      }}
-                                  >
-                                      Sign In
-                                  </Button>
-                                  <Button
-                                      size="lg"
-                                      variant="ghost"
-                                      onClick={redirectToBrainlifeLogin}
-                                      px="24px"
-                                      py="26px"
-                                      color="#94a3b8"
-                                      fontSize="16px"
-                                      fontWeight={500}
-                                      textTransform="none"
-                                      transition="all 0.2s ease"
-                                      fontFamily="'Inter', sans-serif"
-                                      _hover={{
-                                          bg: 'rgba(255, 255, 255, 0.05)',
-                                          color: 'white',
-                                      }}
-                                  >
-                                      Documentation
-                                  </Button>
-                              </Stack>
-                              <Text fontSize="12px" color="#94a3b8" fontWeight={500} mt="12px" pl="4px" fontFamily="'Inter', sans-serif">
-                                  Free for academic research labs
-                              </Text>
-
-                          
+                            <Box
+                                display="grid"
+                                gridTemplateColumns={{ base: '1fr 1fr', md: 'repeat(4, 1fr)' }}
+                                gap={{ base: 0, md: 0 }}
+                                mt="25.6px"
+                                w={{ base: '100%', md: '36rem' }}
+                                position="relative"
+                                zIndex={2}
+                            >
+                              
+                            </Box>
                         </Box>
 
                         <Box

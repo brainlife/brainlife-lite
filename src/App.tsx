@@ -8,7 +8,7 @@ import { AuthProvider } from './contexts/AuthContext';
 import { useAuth } from './contexts/AuthContext';
 import Sidenav from './components/Sidenav/Sidenav.tsx';
 import themeMui from './themeMui.ts';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { XIcon } from 'lucide-react';
 import LoadingSnackbar from './components/LoadingSnackbar.tsx';
 
@@ -27,7 +27,14 @@ function App() {
     });
 
     function AppContent() {
-        const { auth } = useAuth();
+        const { auth, clearAuth } = useAuth();
+
+        useEffect(() => {
+            const jwt = localStorage.getItem('jwt');
+            if (auth.jwt && !jwt) {
+                clearAuth();
+            }
+        }, [auth.jwt, clearAuth]);
 
         if (!auth.jwt) {
             return <AppRoutes />;
