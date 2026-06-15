@@ -144,7 +144,7 @@ function AppRoutes() {
                 }
             />
             <Route
-                path="/assistant"
+                path="/skai"
                 element={
                     <AuthRouteGuard>
                         <AssistantProvider>

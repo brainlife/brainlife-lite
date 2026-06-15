@@ -23,10 +23,9 @@ export const SIDENAV_GENERAL_ITEMS: ISidenavItem[] = [
     },
     {
         name: 'SKAI',
-        path: '/assistant',
+        path: '/skai',
         icon: <SkaiIcon />,
-        description: 'view assistant',
-        matchPath: '/assistant',
+        matchPath: '/skai',
         allowedRoles: undefined,
     },
     {
