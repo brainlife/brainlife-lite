@@ -93,8 +93,8 @@ const theme = extendTheme({
     },
     semanticTokens: {
         fonts: {
-            heading: `'Work Sans', sans-serif`,
-            body: `'Roboto', sans-serif`,
+            heading: `'Inter', 'Work Sans', sans-serif`,
+            body: `'Inter', 'Roboto', sans-serif`,
         },
         colors: {
             error: {
