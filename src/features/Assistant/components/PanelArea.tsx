@@ -5,9 +5,10 @@ import Panel from './Panel';
 interface PanelAreaProps {
     panels: IPanel[];
     onClosePanel: (id: string) => void;
+    focusedPanel: { id: string; nonce: number } | null;
 }
 
-function PanelArea({ panels, onClosePanel }: PanelAreaProps) {
+function PanelArea({ panels, onClosePanel, focusedPanel }: PanelAreaProps) {
     return (
         <Box
             sx={{
@@ -20,7 +21,7 @@ function PanelArea({ panels, onClosePanel }: PanelAreaProps) {
             className="sleek-scrollbar"
         >
             {panels.map((panel) => (
-                <Panel key={panel.id} panel={panel} onClose={onClosePanel} />
+                <Panel key={panel.id} panel={panel} onClose={onClosePanel} focusedPanel={focusedPanel} />
             ))}
         </Box>
     );

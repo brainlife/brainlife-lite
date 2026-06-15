@@ -6,18 +6,49 @@ export interface IAssistantContext {
     messages: IMessage[];
     panels: IPanel[];
     isLoading: boolean;
+    focusedPanel: { id: string; nonce: number } | null;
     startNewChat: () => Promise<void>;
     sendMessage: (type: EMessageType, content: any) => void;
+    injectMessage: (message: IMessage) => void;
+    updateMessage: (id: string, patch: Partial<IMessage>) => void;
+    addPanel: (panel: IPanel) => void;
+    focusPanel: (id: string) => void;
     removePanel: (id: string) => void;
 }
 
 const AssistantContext = createContext<IAssistantContext | undefined>(undefined);
 
 export function AssistantProvider({ children }: { children: React.ReactNode }) {
-    const { isConnected, isLoading, sendMessage, messages, panels, removePanel, startNewChat } = useAssistant();
+    const {
+        isLoading,
+        sendMessage,
+        injectMessage,
+        updateMessage,
+        addPanel,
+        focusedPanel,
+        focusPanel,
+        messages,
+        panels,
+        removePanel,
+        startNewChat,
+    } = useAssistant();
 
     return (
-        <AssistantContext.Provider value={{ isLoading, messages, panels, sendMessage, removePanel, startNewChat }}>
+        <AssistantContext.Provider
+            value={{
+                isLoading,
+                messages,
+                panels,
+                focusedPanel,
+                sendMessage,
+                injectMessage,
+                updateMessage,
+                addPanel,
+                focusPanel,
+                removePanel,
+                startNewChat,
+            }}
+        >
             {children}
         </AssistantContext.Provider>
     );

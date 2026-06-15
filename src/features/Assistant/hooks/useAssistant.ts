@@ -23,9 +23,20 @@ function useAssistant() {
     const { auth } = useAuth();
     const [ticket, setTicket] = useState<string | undefined>(undefined);
     const [messages, setMessages] = useState<IMessage[]>([]);
-    const [panels, setPanels] = useState<IPanel[]>([]);
+    const [panels, setPanels] = useState<IPanel[]>([
+        // {
+        //     id: 'welcome',
+        //     type: 'VISUALIZATION',
+        //     content: {
+        //         url: `https://neuroglancer-demo.appspot.com/#!%7B%22dimensions%22:%7B%22x%22:%5B0.000010072%2C%22m%22%5D%2C%22y%22:%5B0.000010072%2C%22m%22%5D%2C%22z%22:%5B0.000010072%2C%22m%22%5D%7D%2C%22position%22:%5B2258.29296875%2C2033.53515625%2C2606.5%5D%2C%22crossSectionScale%22:1%2C%22projectionScale%22:8192%2C%22layers%22:%5B%7B%22type%22:%22image%22%2C%22source%22:%22https://dandiarchive.s3.amazonaws.com/zarr/1cd1a161-ca2c-4121-b97a-eeb98f00ce01%22%2C%22tab%22:%22source%22%2C%22name%22:%22d9923f19-e072-4b3e-a124-09a3016232fb%22%7D%5D%2C%22selectedLayer%22:%7B%22layer%22:%22d9923f19-e072-4b3e-a124-09a3016232fb%22%7D%2C%22layout%22:%22xy%22%7D`,
+        //     },
+        // },
+        // { id: 'welcom2e', type: 'TEXT', content: 'Welcome to the Brainlife Assistant! How can I help you today?' },
+        // { id: 'welcome3', type: 'TEXT', content: 'Welcome to the Brainlife Assistant! How can I help you today?' },
+    ]);
 
     const [pendingToolCalls, setPendingToolCalls] = useState<(IMessage | IToolCall)[]>([]);
+    const [focusedPanel, setFocusedPanel] = useState<{ id: string; nonce: number } | null>(null);
 
     const {
         mutateAsync: getOrCreateSession,
@@ -59,6 +70,8 @@ function useAssistant() {
 
     const startNewChat = useCallback(async () => {
         setMessages([]);
+        setPanels([]);
+        setFocusedPanel(null);
         setContext(undefined);
 
         if (sessionId) {
@@ -317,7 +330,36 @@ function useAssistant() {
         setPanels((prev) => prev.filter((p) => p.id !== id));
     }, []);
 
-    return { isConnected, isLoading, sendMessage, messages, panels, removePanel, startNewChat };
+    const addPanel = useCallback((panel: IPanel) => {
+        setPanels((prev) => [...prev.filter((p) => p.id !== panel.id), panel]);
+    }, []);
+
+    const focusPanel = useCallback((id: string) => {
+        setFocusedPanel((prev) => ({ id, nonce: (prev?.id === id ? prev.nonce : 0) + 1 }));
+    }, []);
+
+    const injectMessage = useCallback((message: IMessage) => {
+        setMessages((prev) => [...prev, message]);
+    }, []);
+
+    const updateMessage = useCallback((id: string, patch: Partial<IMessage>) => {
+        setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, ...patch } : m)));
+    }, []);
+
+    return {
+        isConnected,
+        isLoading,
+        sendMessage,
+        injectMessage,
+        updateMessage,
+        addPanel,
+        focusedPanel,
+        focusPanel,
+        messages,
+        panels,
+        removePanel,
+        startNewChat,
+    };
 }
 
 export default useAssistant;
