@@ -2,6 +2,7 @@ export enum EMessageType {
     TEXT = 'TEXT',
     PLOT = 'PLOT',
     VISUALIZATION = 'VISUALIZATION',
+    PLAN = 'PLAN',
     MESSAGE_DEFER = 'MESSAGE_DEFER',
     CONTEXT = 'CONTEXT',
     SUBSCRIBE = 'SUBSCRIBE',
@@ -9,6 +10,25 @@ export enum EMessageType {
     CLIENT_TOOL = 'CLIENT_TOOL',
     CLIENT_CAPABILITIES = 'CLIENT_CAPABILITIES',
     TOOL_CALL = 'TOOL_CALL',
+}
+
+export interface IMcpCall {
+    server: string;
+    tool: string;
+    args?: Record<string, any>;
+}
+
+export interface IPlanStep {
+    label: string;
+    calls: IMcpCall[];
+}
+
+export interface IPlanMessageContent {
+    steps: IPlanStep[];
+    doneCount: number;
+    currentStepCalls?: number;
+    status?: string;
+    complete?: boolean;
 }
 
 export interface IMessage {
