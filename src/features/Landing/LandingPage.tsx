@@ -1,29 +1,30 @@
+// src/features/Landing/LandingPage.tsx
 import { redirectToBrainlifeLogin } from '@/contexts/AuthContext';
 import axialScan from '@/assets/landing/axial.jpeg';
 import coronalScan from '@/assets/landing/coronal.jpg';
 import tractography from '@/assets/landing/tractography.jpeg';
+import microscopy from '@/assets/landing/microscopy.png';
+import psOct from '@/assets/landing/ps-oct.png';
 import logo from '@/assets/logo.svg';
 import BrainOverlay from './BrainOverlay';
 import PipelineDiagram from './PipelineDiagram';
-import { ArrowRight, Lock, Shield, Users, Globe } from 'lucide-react';
-import {
-    Box,
-    Button,
-    Container,
-    Flex,
-    Stack,
-    Text,
-    Heading,
-    Image,
-    useTheme,
-    Icon,
-} from '@chakra-ui/react';
+import EcosystemSection from './EcosystemSection';
+import ModalitiesSection from './ModalitiesSection';
+import ResearchSection from './ResearchSection';
+import LearnSection from './LearnSection';
+import ToolsSection from './ToolsSection';
+import { Globe, History, Users, ChevronDown } from 'lucide-react';
+import { Box, Button, Container, Flex, Stack, Text, Heading, Image, Link } from '@chakra-ui/react';
+import { motion, useScroll, useTransform } from 'framer-motion';
 
+const MotionBox = motion(Box);
 
 const mriTiles = [
-    { label: 'MRI', src: axialScan, filter: 'none' },
-    { label: 'DWI', src: tractography, filter: 'none' },
-    { label: 'fMRI', src: coronalScan, filter: 'none' },
+    { label: 'MRI', src: axialScan },
+    { label: 'DWI', src: tractography },
+    { label: 'fMRI', src: coronalScan },
+    { label: 'Microscopy', src: microscopy },
+    { label: 'PS-OCT', src: psOct },
 ];
 
 const NIHLogo = () => (
@@ -33,8 +34,20 @@ const NIHLogo = () => (
             <path d="M 14 12 H 26 M 20 6 V 18" stroke="currentColor" strokeWidth="1" opacity={0.5} />
         </svg>
         <Box textAlign="left" lineHeight="1.1">
-            <Text fontSize="12px" fontWeight="800" letterSpacing="0.05em" color="white" fontFamily="'Inter', sans-serif">NIH</Text>
-            <Text fontSize="8px" color="#94a3b8" fontWeight="500" fontFamily="'Inter', sans-serif">National Institutes<br />of Health</Text>
+            <Text
+                fontSize="12px"
+                fontWeight="800"
+                letterSpacing="0.05em"
+                color="white"
+                fontFamily="'Inter', sans-serif"
+            >
+                NIH
+            </Text>
+            <Text fontSize="8px" color="#94a3b8" fontWeight="500" fontFamily="'Inter', sans-serif">
+                National Institutes
+                <br />
+                of Health
+            </Text>
         </Box>
     </Flex>
 );
@@ -42,12 +55,28 @@ const NIHLogo = () => (
 const StanfordLogo = () => (
     <Flex alignItems="center" gap="8px" opacity={0.4} _hover={{ opacity: 0.8 }} transition="opacity 0.2s">
         <svg viewBox="0 0 24 28" width="20px" height="24px" fill="currentColor">
-            <path d="M 12 2 C 18 2 22 4 22 10 C 22 18 16 23 12 26 C 8 23 2 18 2 10 C 2 4 6 2 12 2 Z" fill="none" stroke="currentColor" strokeWidth="1.8" />
+            <path
+                d="M 12 2 C 18 2 22 4 22 10 C 22 18 16 23 12 26 C 8 23 2 18 2 10 C 2 4 6 2 12 2 Z"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+            />
             <path d="M 12 6 L 8 18 H 16 Z M 12 18 V 20" />
         </svg>
         <Box textAlign="left" lineHeight="1">
-            <Text fontSize="12px" fontWeight="700" letterSpacing="-0.02em" color="white" fontFamily="Georgia, serif">Stanford</Text>
-            <Text fontSize="9px" fontWeight="700" letterSpacing="0.12em" color="#94a3b8" textTransform="uppercase" fontFamily="'Inter', sans-serif">Medicine</Text>
+            <Text fontSize="12px" fontWeight="700" letterSpacing="-0.02em" color="white" fontFamily="Georgia, serif">
+                Stanford
+            </Text>
+            <Text
+                fontSize="9px"
+                fontWeight="700"
+                letterSpacing="0.12em"
+                color="#94a3b8"
+                textTransform="uppercase"
+                fontFamily="'Inter', sans-serif"
+            >
+                Medicine
+            </Text>
         </Box>
     </Flex>
 );
@@ -63,7 +92,20 @@ const MITLogo = () => (
             <rect x="7" y="20" width="11" height="4" />
         </svg>
         <Box textAlign="left" lineHeight="1.1">
-            <Text fontSize="8px" fontWeight="700" color="white" textTransform="uppercase" letterSpacing="0.02em" fontFamily="'Inter', sans-serif">Massachusetts<br />Institute of<br />Technology</Text>
+            <Text
+                fontSize="8px"
+                fontWeight="700"
+                color="white"
+                textTransform="uppercase"
+                letterSpacing="0.02em"
+                fontFamily="'Inter', sans-serif"
+            >
+                Massachusetts
+                <br />
+                Institute of
+                <br />
+                Technology
+            </Text>
         </Box>
     </Flex>
 );
@@ -71,12 +113,32 @@ const MITLogo = () => (
 const JohnsHopkinsLogo = () => (
     <Flex alignItems="center" gap="8px" opacity={0.4} _hover={{ opacity: 0.8 }} transition="opacity 0.2s">
         <svg viewBox="0 0 24 26" width="20px" height="22px" fill="none" stroke="currentColor" strokeWidth="1.5">
-            <path d="M 12 2 C 17 2 21 4 21 11 C 21 18 16 22 12 24 C 8 22 3 18 3 11 C 3 4 7 2 12 2 Z" strokeWidth="1.8" />
+            <path
+                d="M 12 2 C 17 2 21 4 21 11 C 21 18 16 22 12 24 C 8 22 3 18 3 11 C 3 4 7 2 12 2 Z"
+                strokeWidth="1.8"
+            />
             <path d="M 6 10 H 18 M 12 6 V 18 M 8 15 H 16" opacity={0.7} />
         </svg>
         <Box textAlign="left" lineHeight="1">
-            <Text fontSize="11px" fontWeight="700" letterSpacing="0.05em" color="white" fontFamily="'Times New Roman', serif">JOHNS HOPKINS</Text>
-            <Text fontSize="8px" fontWeight="600" letterSpacing="0.15em" color="#94a3b8" textTransform="uppercase" fontFamily="'Inter', sans-serif">University</Text>
+            <Text
+                fontSize="11px"
+                fontWeight="700"
+                letterSpacing="0.05em"
+                color="white"
+                fontFamily="'Times New Roman', serif"
+            >
+                JOHNS HOPKINS
+            </Text>
+            <Text
+                fontSize="8px"
+                fontWeight="600"
+                letterSpacing="0.15em"
+                color="#94a3b8"
+                textTransform="uppercase"
+                fontFamily="'Inter', sans-serif"
+            >
+                University
+            </Text>
         </Box>
     </Flex>
 );
@@ -84,8 +146,24 @@ const JohnsHopkinsLogo = () => (
 const MoffittLogo = () => (
     <Flex alignItems="center" gap="8px" opacity={0.4} _hover={{ opacity: 0.8 }} transition="opacity 0.2s">
         <Box textAlign="left" lineHeight="1">
-            <Text fontSize="12px" fontWeight="800" letterSpacing="0.05em" color="white" fontFamily="'Inter', sans-serif">MOFFITT</Text>
-            <Text fontSize="7px" fontWeight="700" letterSpacing="0.05em" color="#94a3b8" fontFamily="'Inter', sans-serif">CANCER CENTER</Text>
+            <Text
+                fontSize="12px"
+                fontWeight="800"
+                letterSpacing="0.05em"
+                color="white"
+                fontFamily="'Inter', sans-serif"
+            >
+                MOFFITT
+            </Text>
+            <Text
+                fontSize="7px"
+                fontWeight="700"
+                letterSpacing="0.05em"
+                color="#94a3b8"
+                fontFamily="'Inter', sans-serif"
+            >
+                CANCER CENTER
+            </Text>
         </Box>
         <svg viewBox="0 0 24 24" width="20px" height="20px" fill="none" stroke="currentColor" strokeWidth="1.8">
             <circle cx="12" cy="12" r="10" />
@@ -97,232 +175,295 @@ const MoffittLogo = () => (
 const UCSFLogo = () => (
     <Flex alignItems="center" gap="8px" opacity={0.4} _hover={{ opacity: 0.8 }} transition="opacity 0.2s">
         <Box textAlign="left" lineHeight="1">
-            <Text fontSize="13px" fontWeight="900" letterSpacing="-0.04em" color="white" fontFamily="'Inter', sans-serif">UCSF</Text>
+            <Text
+                fontSize="13px"
+                fontWeight="900"
+                letterSpacing="-0.04em"
+                color="white"
+                fontFamily="'Inter', sans-serif"
+            >
+                UCSF
+            </Text>
         </Box>
         <Box textAlign="left" lineHeight="1.1" borderLeft="1px solid rgba(255,255,255,0.2)" pl="8px">
-            <Text fontSize="8px" fontWeight="500" color="#94a3b8" fontFamily="'Inter', sans-serif">University of California<br />San Francisco</Text>
+            <Text fontSize="8px" fontWeight="500" color="#94a3b8" fontFamily="'Inter', sans-serif">
+                University of California
+                <br />
+                San Francisco
+            </Text>
         </Box>
     </Flex>
 );
 
-
-
 export default function LandingPage() {
-    const theme = useTheme();
+    const { scrollY } = useScroll();
+
+    // Brain moves upward at ~15% of scroll speed
+    const brainY = useTransform(scrollY, [0, 2000], [0, -300]);
+
+    // Light washes and radial glows move upward at ~10% of scroll speed
+    const glowY = useTransform(scrollY, [0, 2000], [0, -200]);
+
     return (
         <Box
-            minHeight="auto"
-            overflow={{ base: 'visible', md: 'hidden' }}
+            minHeight="100vh"
+            overflow="hidden"
             position="relative"
-            background={theme.colors.primary.main}
             color="white"
+            background="linear-gradient(to bottom, #1d2433 0%, #1d2433 20%, #131a26 40%, #121827 60%, #0b0e17 80%, #070a0f 100%)"
         >
+            {/* Top-Left Glow */}
+            <MotionBox
+                position="absolute"
+                inset={0}
+                pointerEvents="none"
+                zIndex={0}
+                style={{ y: glowY }}
+                background="radial-gradient(circle at 12% 12%, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 25%, transparent 55%)"
+            />
+
+            {/* Noise Texture Overlay */}
             <Box
                 position="absolute"
                 inset={0}
                 pointerEvents="none"
-                opacity={0.6}
-                background="radial-gradient(circle at 100% 50%, rgba(45, 55, 72, 0.15) 0%, transparent 50%), radial-gradient(circle at 0% 0%, rgba(255, 255, 255, 0.8) 0%, transparent 60%)"
+                zIndex={1}
+                opacity={0.015}
+                mixBlendMode="overlay"
+                backgroundImage='url("data:image/svg+xml,%3Csvg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"%3E%3Cfilter id=\"noiseFilter\"%3E%3CfeTurbulence type=\"fractalNoise\" baseFrequency=\"0.65\" numOctaves=\"3\" stitchTiles=\"stitch\"/%3E%3C/filter%3E%3Crect width=\"100%25\" height=\"100%25\" filter=\"url(%23noiseFilter)\"/%3E%3C/svg%3E")'
             />
 
-            <Container maxW="1536px" position="relative" py={{ base: "12px", md: "16px" }} pb={{ base: "48px", md: "16px" }}>
+            <Container maxW="1400px" position="relative" zIndex={10}>
                 <Flex
-                    direction="column"
-                    px={{ base: "16px", md: "32px", lg: "40px", xl: "48px" }}
-                    // gap={{ base: "20px", md: "24px" }}
+                    alignItems="center"
+                    justifyContent="space-between"
+                    gap="24px"
+                    py="20px"
+                    px={{ base: '16px', md: '24px' }}
+                    borderBottom="1px solid rgba(255, 255, 255, 0.05)"
                 >
-                    <Flex
-                        alignItems="center"
-                        justifyContent="space-between"
-                        gap="16px"
-                        py="8px"
-                    >
-                        <Flex alignItems="center" gap="11.2px" minWidth={0}>
-                            <Image
-                                src={logo}
-                                alt="Brainlife"
-                                w="34px"
-                                h="34px"
-                                objectFit="contain"
-                            />
-                            <Flex alignItems="center" gap="8px" minWidth={0}>
-                                <Text fontWeight={800} letterSpacing="-0.03em" fontSize="22px">
-                                    Brainlife
-                                </Text>
-                            </Flex>
-                        </Flex>
-
-                        <Button
-                            onClick={redirectToBrainlifeLogin}
-                            bg="white"
-                            color="primary.900"
-                            px="17.6px"
-                            py="6px"
-                            borderRadius="6px"
-                            fontWeight={600}
-                            fontSize="13px"
-                            letterSpacing="-0.01em"
-                            border="1px solid rgba(15, 23, 42, 0.08)"
-                            _hover={{
-                                bg: '#f8fafc',
-                                borderColor: 'rgba(15, 23, 42, 0.15)',
-                                boxShadow: '0 2px 8px rgba(15, 23, 42, 0.04)',
-                            }}
-                            boxShadow="0 1px 2px rgba(15, 23, 42, 0.04)"
-                            textTransform="none"
-                            ml="auto"
-                        >
-                            Sign in
-                        </Button>
+                    <Flex alignItems="center" gap="10px">
+                        <Image src={logo} alt="Brainlife" w="32px" h="32px" objectFit="contain" />
+                        <Text fontWeight={800} letterSpacing="-0.03em" fontSize="20px">
+                            Brainlife
+                        </Text>
                     </Flex>
 
-                    <Flex
-                        direction={{ base: 'column', lg: 'row' }}
-                        gap={{ base: "32px", lg: "28px" }}
-                        alignItems="stretch"
+                    <Button
+                        onClick={redirectToBrainlifeLogin}
+                        bg="white"
+                        color="#1e293b"
+                        px="20px"
+                        py="8px"
+                        borderRadius="6px"
+                        fontWeight={700}
+                        fontSize="13px"
+                        border="1px solid rgba(15, 23, 42, 0.08)"
+                        _hover={{
+                            bg: '#f1f5f9',
+                            boxShadow: '0 4px 12px rgba(255, 255, 255, 0.1)',
+                        }}
                     >
+                        Sign in
+                    </Button>
+                </Flex>
+            </Container>
+
+            {/* HERO */}
+            <Container
+                maxW="1400px"
+                position="relative"
+                zIndex={2}
+                pt={{ base: '48px', lg: '96px' }}
+                pb="0"
+                minH={{ lg: '700px' }}
+            >
+                <Flex
+                    direction={{ base: 'column', lg: 'row' }}
+                    gap={{ base: '48px', lg: '32px' }}
+                    alignItems="center"
+                    px={{ base: '16px', md: '24px' }}
+                    mt={{ lg: '-4rem' }}
+                    pb={{ lg: '4rem' }}
+                >
+                    {/* Left Column */}
+                    <Box flex="1 1 45%" minWidth={0} mt={{ md: '-32px', lg: '-270px' }}>
                         <Box
-                            flex="1 1 0"
-                            minWidth={0}
-                            pt={{ base: '8px', lg: '32px' }}
-                            pb={{ base: '16px', lg: '48px' }}
+                            display="inline-flex"
+                            alignItems="center"
+                            px="14px"
+                            py="6px"
+                            borderRadius="full"
+                            bg="rgba(255, 255, 255, 0.04)"
+                            border="1px solid rgba(255, 255, 255, 0.12)"
+                            color="rgba(255, 255, 255, 0.72)"
+                            fontSize="10px"
+                            fontWeight="800"
+                            letterSpacing="0.09em"
+                            textTransform="uppercase"
+                            fontFamily="'Work Sans', sans-serif"
+                            mb="32px"
                         >
-                            <Box
-                                display="inline-flex"
-                                alignItems="center"
-                                px="14.4px"
-                                py="6.4px"
-                                borderRadius="full"
-                                bg="rgba(45, 55, 72, 0.15)"
-                                border="1px solid rgba(223, 234, 237, 0.28)"
-                                color="#dfeaed"
-                                fontSize="11px"
-                                fontWeight="800"
-                                letterSpacing="0.08em"
-                                textTransform="uppercase"
-                                fontFamily="'Work Sans', sans-serif"
-                            >
-                                Open-Source, Reproducible Research Platform
-                            </Box>
-
-                            <Heading
-                                as="h1"
-    
-                                mt= {{ base: '17.6px', md: '120px'}}
-                                fontSize={{ base: '2.6rem', sm: '3.8rem', md: '4.4rem' }}
-                                lineHeight={1.02}
-                                fontWeight={800}
-                                letterSpacing="-0.05em"
-                                maxW="680px"
-                                color="#f8fafc"
-                                fontFamily="'Work Sans', sans-serif"
-                            >
-                                Science you can trust
-                            </Heading>
-
-                            <Text
-                                mt="18.4px"
-                                maxW="520px"
-                                fontSize={{ base: 16, md: 24 }}
-                                lineHeight={1.65}
-                                color="rgba(226, 232, 240, 0.72)"
-                                fontWeight={400}
-                                fontFamily="'Work Sans', sans-serif"
-                            >
-                                Datasets, models and AI workflows fully traceable
-                            </Text>
-{/* Brainlife is the all-in-one platform for advanced neuroimaging analysis, collaboration,
-and clinical research. */}
-                            <Stack direction="row" spacing="12.8px" mt="25.6px" flexWrap="wrap">
-                                <Button
-                                    onClick={redirectToBrainlifeLogin}
-                                    px="25.6px"
-                                    py="11.2px"
-                                    h="auto"
-                                    borderRadius="8px"
-                                    bg="transparent"
-                                    color="#f8fafc"
-                                    fontSize="15px"
-                                    fontWeight={600}
-                                    border="1px solid rgba(223, 234, 237, 0.34)"
-                                    textTransform="none"
-                                    transition="all 0.2s ease"
-                                    fontFamily="'Work Sans', sans-serif"
-                                    _hover={{
-                                        bg: 'rgba(255,255,255,0.04)',
-                                        borderColor: 'rgba(223, 234, 237, 0.55)',
-                                    }}
-                                >
-                                    Explore Platform
-                                </Button>
-                                <Button
-                                    as="a"
-                                    href="https://brainlife.io/docs/"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    px="25.6px"
-                                    py="11.2px"
-                                    h="auto"
-                                    borderRadius="8px"
-                                    bg="transparent"
-                                    color="rgba(248, 250, 252, 0.65)"
-                                    fontSize="15px"
-                                    fontWeight={600}
-                                    textTransform="none"
-                                    transition="all 0.2s ease"
-                                    fontFamily="'Work Sans', sans-serif"
-                                    _hover={{
-                                        color: '#f8fafc',
-                                        bg: 'rgba(255,255,255,0.04)',
-                                    }}
-                                >
-                                    Documentation
-                                </Button>
-                            </Stack>
-
-                            <Box
-                                display="grid"
-                                gridTemplateColumns={{ base: '1fr 1fr', md: 'repeat(4, 1fr)' }}
-                                gap={{ base: 0, md: 0 }}
-                                mt="25.6px"
-                                w={{ base: '100%', md: '36rem' }}
-                                position="relative"
-                                zIndex={2}
-                            >
-                              
-                            </Box>
+                            Open-Source, Reproducible Research Platform
                         </Box>
 
-                        <Box
-                            flex="1.2 1 0%"
-                            minWidth={0}
-                            position="relative"
-                            minH={{ base: 'auto', md: '820px' }}
-                            display="flex"
-                            flexDirection="column"
+                        <Heading
+                            as="h1"
+                            fontSize={{ base: '32px', sm: '48px', md: '56px', lg: '60px' }}
+                            lineHeight={1.05}
+                            fontWeight={800}
+                            letterSpacing="-0.04em"
+                            color="white"
+                            fontFamily="'Work Sans', sans-serif"
+                            mb="24px"
+                            maxW="360px"
                         >
-                            {/* Window Workspace Canvas */}
-                            <Box position="relative" flex={1} minH="778px" overflow="visible">
-                                <Box
-                                    position="absolute"
-                                    inset={0}
-                                    // background="radial-gradient(circle at 58% 40%, rgba(255,255,255,0.45), transparent 10%), radial-gradient(circle at 64% 54%, rgba(84,134,255,0.16), transparent 20%), radial-gradient(circle at 72% 68%, rgba(165,120,255,0.14), transparent 22%), radial-gradient(circle at 50% 72%, rgba(77,200,154,0.08), transparent 24%)"
-                                    pointerEvents="none"
-                                />
+                            Science you can trust
+                        </Heading>
 
-                                <Flex
-                                    direction="column"
-                                    alignItems="center"
-                                    position={{ base: 'relative', md: 'absolute' }}
-                                    left={{ md: '-95px' }}
-                                    top={{ md: '24px' }}
-                                    zIndex={5}
-                                    w={{ base: '100%', md: '506px' }}
-                                    gap="24px"
-                                >
-                                    {/* MRI Tiles */}
+                        <Text
+                            fontSize={{ base: '16px', md: '20px' }}
+                            lineHeight={1.5}
+                            color="rgba(248, 250, 252, 0.7)"
+                            fontWeight={400}
+                            fontFamily="'Work Sans', sans-serif"
+                            maxW="480px"
+                            mb="40px"
+                        >
+                            Datasets, models and AI workflows fully traceable
+                        </Text>
+
+                        <Stack direction="row" spacing="24px" align="center" mb="40px" flexWrap="wrap">
+                            <Button
+                                onClick={redirectToBrainlifeLogin}
+                                px="20px"
+                                py="8px"
+                                h="38px"
+                                borderRadius="6px"
+                                bg="white"
+                                color="#1e293b"
+                                fontSize="13px"
+                                fontWeight={600}
+                                transition="all 0.2s ease"
+                                fontFamily="'Work Sans', sans-serif"
+                                _hover={{
+                                    bg: '#f1f5f9',
+                                    boxShadow: '0 2px 8px rgba(255, 255, 255, 0.15)',
+                                }}
+                            >
+                                Explore Platform
+                            </Button>
+
+                            <Link
+                                href="https://brainlife.io/docs/"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                display="inline-flex"
+                                alignItems="center"
+                                gap="4px"
+                                fontSize="14px"
+                                fontWeight="600"
+                                color="rgba(255, 255, 255, 0.72)"
+                                _hover={{ color: 'white', textDecoration: 'none' }}
+                                transition="color 0.2s ease"
+                            >
+                                Documentation
+                                <ChevronDown size={14} style={{ transform: 'rotate(-90deg)' }} />
+                            </Link>
+                        </Stack>
+
+                        <Box pt="0">
+                            <Flex gap={{ base: '20px', md: '36px' }} wrap="wrap">
+                                <Flex align="flex-start" gap="8px">
+                                    <Globe
+                                        size={16}
+                                        color="rgba(255, 255, 255, 0.42)"
+                                        style={{ marginTop: '2px', flexShrink: 0 }}
+                                    />
+                                    <Text
+                                        fontSize="11px"
+                                        color="rgba(255, 255, 255, 0.52)"
+                                        lineHeight="1.35"
+                                        fontFamily="'Work Sans', sans-serif"
+                                    >
+                                        Open-source
+                                        <br />
+                                        and transparent
+                                    </Text>
+                                </Flex>
+                                <Flex align="flex-start" gap="8px">
+                                    <History
+                                        size={16}
+                                        color="rgba(255, 255, 255, 0.42)"
+                                        style={{ marginTop: '2px', flexShrink: 0 }}
+                                    />
+                                    <Text
+                                        fontSize="11px"
+                                        color="rgba(255, 255, 255, 0.52)"
+                                        lineHeight="1.35"
+                                        fontFamily="'Work Sans', sans-serif"
+                                    >
+                                        Reproducible
+                                        <br />
+                                        and versioned
+                                    </Text>
+                                </Flex>
+                                <Flex align="flex-start" gap="8px">
+                                    <Users
+                                        size={16}
+                                        color="rgba(255, 255, 255, 0.42)"
+                                        style={{ marginTop: '2px', flexShrink: 0 }}
+                                    />
+                                    <Text
+                                        fontSize="11px"
+                                        color="rgba(255, 255, 255, 0.52)"
+                                        lineHeight="1.35"
+                                        fontFamily="'Work Sans', sans-serif"
+                                    >
+                                        Built for research.
+                                        <br />
+                                        Shared with the world.
+                                    </Text>
+                                </Flex>
+                            </Flex>
+                        </Box>
+                    </Box>
+
+                    {/* Right Column */}
+                    <Box
+                        flex="1 1 55%"
+                        minWidth={0}
+                        position="relative"
+                        minH={{ base: 'auto', md: '820px' }}
+                        display="flex"
+                        flexDirection="column"
+                        w="100%"
+                    >
+                        <Box position="relative" flex={1} minH="778px" overflow="visible">
+                            <Flex
+                                direction="column"
+                                alignItems="center"
+                                position={{ base: 'relative', md: 'absolute' }}
+                                left={{ md: '-207px' }}
+                                top={{ md: '24px' }}
+                                zIndex={5}
+                                w={{ base: '100%', md: '620px' }}
+                                gap="24px"
+                            >
+                                {/* MRI tiles */}
+                                <Flex direction="column" alignItems="center" gap="8px" w="100%">
+                                    <Text
+                                        fontSize="10px"
+                                        fontWeight="700"
+                                        letterSpacing="0.1em"
+                                        color="rgba(255, 255, 255, 0.42)"
+                                        textTransform="uppercase"
+                                        fontFamily="'Work Sans', sans-serif"
+                                    >
+                                        Input Data
+                                    </Text>
                                     <Flex
-                                        gap={{ base: '10px', md: '11px' }}
+                                        gap="12px"
                                         justifyContent="center"
                                         flexWrap="wrap"
                                         px={{ base: '16px', md: '0px' }}
@@ -330,8 +471,8 @@ and clinical research. */}
                                         {mriTiles.map((tile) => (
                                             <Box
                                                 key={tile.label}
-                                                w={{ base: '78px', md: '111px' }}
-                                                h={{ base: '100px', md: '139px' }}
+                                                w={{ base: '88px', md: '111px' }}
+                                                h={{ base: '110px', md: '139px' }}
                                                 borderRadius="8px"
                                                 bg="#0f172a"
                                                 backgroundImage={`url(${tile.src})`}
@@ -370,71 +511,73 @@ and clinical research. */}
                                             </Box>
                                         ))}
                                     </Flex>
-
-                                    {/* Pipeline Diagram */}
-                                    <Box w="100%" px={{ base: '16px', md: '0px' }}>
-                                        <PipelineDiagram />
-                                    </Box>
                                 </Flex>
 
-                                <Box display={{ base: 'none', md: 'block' }}>
-                                    <BrainOverlay />
+                                <Box
+                                    w="100%"
+                                    px={{ base: '16px', md: '0px' }}
+                                    transform="scale(0.9)"
+                                    transformOrigin="top center"
+                                >
+                                    <PipelineDiagram />
                                 </Box>
+                            </Flex>
 
-                                
+                            <Box display={{ base: 'none', md: 'block' }}>
+                                <BrainOverlay yOffset={brainY} />
                             </Box>
                         </Box>
-                    </Flex>
-
-                    {/* Trusted Institutions Banner */}
-                    <Box
-                        // mt={{ base: "48px", lg: "64px" }}
-                        mb="16px"
-                        p={{ base: "20px 24px", md: "24px 32px" }}
-                        borderRadius="16px"
-                        // bg="rgba(15, 23, 42, 0.25)"
-                        border="1px solid rgba(255, 255, 255, 0.06)"
-                        backdropFilter="blur(8px)"
-                    >
-                        <Flex
-                            direction="column"
-                            gap="18px"
-                        >
-                            {/* Heading with border line */}
-                            <Flex alignItems="center" gap="16px">
-                                <Text
-                                    fontSize="10px"
-                                    fontWeight="700"
-                                    letterSpacing="0.1em"
-                                    color="rgba(255, 255, 255, 0.4)"
-                                    textTransform="uppercase"
-                                    fontFamily="'Inter', sans-serif"
-                                    flexShrink={0}
-                                >
-                                    Trusted by leading research institutions
-                                </Text>
-                                <Box flex={1} h="1px" bg="rgba(255, 255, 255, 0.08)" />
-                            </Flex>
-
-                            {/* Logos grid/flex */}
-                            <Flex
-                                wrap="wrap"
-                                justify="space-between"
-                                align="center"
-                                gap={{ base: "24px", md: "32px", lg: "16px" }}
-                                py="4px"
-                            >
-                                <NIHLogo />
-                                <StanfordLogo />
-                                <MITLogo />
-                                <JohnsHopkinsLogo />
-                                <MoffittLogo />
-                                <UCSFLogo />
-                            </Flex>
-                        </Flex>
                     </Box>
                 </Flex>
             </Container>
+
+            {/* other sections */}
+            <EcosystemSection />
+            <ModalitiesSection />
+            <ResearchSection />
+            <LearnSection />
+            <ToolsSection />
+
+            {/* institutional trust */}
+            <Box
+                py="48px"
+                bg="transparent"
+                borderTop="1px solid rgba(255, 255, 255, 0.05)"
+                position="relative"
+                zIndex={2}
+            >
+                <Container maxW="1200px" mx="auto" px="24px">
+                    <Flex direction="column" gap="24px" textAlign="center">
+                        <Text
+                            fontSize="10px"
+                            fontWeight="700"
+                            letterSpacing="0.1em"
+                            color="rgba(255, 255, 255, 0.35)"
+                            textTransform="uppercase"
+                            fontFamily="'Inter', sans-serif"
+                        >
+                            Trusted by leading research institutions worldwide
+                        </Text>
+
+                        <Flex wrap="wrap" justify="center" align="center" gap={{ base: '32px', md: '48px' }} py="12px">
+                            <NIHLogo />
+                            <StanfordLogo />
+                            <MITLogo />
+                            <JohnsHopkinsLogo />
+                            <MoffittLogo />
+                            <UCSFLogo />
+                            <Text
+                                fontSize="11px"
+                                fontWeight="700"
+                                color="rgba(255, 255, 255, 0.3)"
+                                fontFamily="'Inter', sans-serif"
+                            >
+                                &amp; many more
+                            </Text>
+                        </Flex>
+                    </Flex>
+                </Container>
+            </Box>
         </Box>
     );
 }

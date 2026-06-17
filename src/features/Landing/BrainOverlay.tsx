@@ -2,7 +2,7 @@
 
 import React, { useMemo } from 'react';
 import { Box, Image, keyframes } from '@chakra-ui/react';
-import { motion, useMotionValue, useTransform } from 'framer-motion';
+import { motion, useMotionValue, useTransform, MotionValue } from 'framer-motion';
 import brainImg2 from '@/assets/landing/brain2.png';
 
 const floatData = keyframes`
@@ -11,7 +11,13 @@ const floatData = keyframes`
   100% { transform: translate(0, 0); opacity: 0.4; }
 `;
 
-export default function BrainOverlay() {
+const MotionBox = motion(Box);
+
+interface BrainOverlayProps {
+    yOffset?: MotionValue<number>;
+}
+
+export default function BrainOverlay({ yOffset }: BrainOverlayProps) {
     const mvX = useMotionValue(0);
     const mvY = useMotionValue(0);
     const tx = useTransform(mvX, (v) => `${v * 0.02}px`);
@@ -39,11 +45,12 @@ export default function BrainOverlay() {
     );
 
     return (
-        <Box
+        <MotionBox
+            style={{ y: yOffset }}
             onMouseMove={handleMouse}
             position="absolute"
-            left={{ base: '75%', md: '63%' }}
-            top={{ base: '55%', md: '35%' }}
+            left={{ base: '75%', md: '19%' }}
+            top={{ base: '55%', md: '2%' }}
             transform="translate(-50%, -50%)"
             width={{ base: '320px', sm: '400px', md: '700px' }}
             zIndex={1}
@@ -73,17 +80,12 @@ export default function BrainOverlay() {
                         maskImage: 'radial-gradient(circle, rgba(0,0,0,1) 50%, rgba(0,0,0,0) 85%)',
                         WebkitMaskImage: 'radial-gradient(circle, rgba(0,0,0,1) 50%, rgba(0,0,0,0) 85%)',
                     }}
-                    filter="drop-shadow(0 20px 40px rgba(15, 23, 42, 0.12))"
-                    opacity={0.05}
+                    filter="drop-shadow(0 20px 40px rgba(15, 23, 42, 0.12)) blur(0.5px)"
+                    opacity={0.15}
                 />
             </motion.div>
 
-            <Box
-                position="absolute"
-                inset={0}
-                pointerEvents="none"
-                zIndex={1}
-            >
+            <Box position="absolute" inset={0} pointerEvents="none" zIndex={1}>
                 {/* subtle atmospheric glow, much reduced */}
                 <Box
                     position="absolute"
@@ -111,6 +113,6 @@ export default function BrainOverlay() {
                     />
                 ))}
             </Box>
-        </Box>
+        </MotionBox>
     );
 }
