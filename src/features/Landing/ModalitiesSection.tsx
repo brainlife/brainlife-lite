@@ -114,7 +114,7 @@ export default function ModalitiesSection() {
 
     return (
         <Box
-            py={{ base: '48px', md: '72px', lg: '96px' }}
+            py={{ base: '40px', md: '60px', lg: '80px' }}
             position="relative"
             overflow="hidden"
             bg="transparent"
@@ -139,7 +139,7 @@ export default function ModalitiesSection() {
                         color="white"
                         letterSpacing="-0.03em"
                         mb="12px"
-                        fontFamily="'Work Sans', sans-serif"
+                        fontFamily="'Lora', Georgia, serif"
                     >
                         Work across modalities and scales
                     </Text>
@@ -252,13 +252,14 @@ export default function ModalitiesSection() {
                                 variants={cardVariants}
                                 key={modality.id}
                                 direction="column"
-                                bg="rgba(0, 0, 0, 0.25)"
-                                border="1px solid rgba(255, 255, 255, 0.03)"
+                                bg="rgba(15, 23, 42, 0.35)"
+                                border="1px solid rgba(255, 255, 255, 0.05)"
+                                backdropFilter="blur(16px)"
                                 borderRadius="12px"
                                 p="12px"
                                 sx={{
                                     transition:
-                                        'background 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
+                                        'all 0.35s cubic-bezier(0.16, 1, 0.3, 1)',
                                 }}
                                 cursor="pointer"
                                 position="relative"
@@ -267,19 +268,19 @@ export default function ModalitiesSection() {
                                 onMouseLeave={() => setHoveredIndex(null)}
                                 _hover={{
                                     transform: 'translateY(-6px)',
-                                    bg: 'rgba(0, 0, 0, 0.12)',
+                                    bg: 'rgba(15, 23, 42, 0.55)',
                                     borderColor:
                                         index < 2
-                                            ? 'rgba(56, 189, 248, 0.35)'
+                                            ? 'rgba(56, 189, 248, 0.3)'
                                             : index < 4
-                                              ? 'rgba(129, 140, 248, 0.35)'
-                                              : 'rgba(192, 132, 252, 0.35)',
+                                              ? 'rgba(129, 140, 248, 0.3)'
+                                              : 'rgba(192, 132, 252, 0.3)',
                                     boxShadow:
                                         index < 2
-                                            ? '0 12px 30px rgba(56, 189, 248, 0.08)'
+                                            ? '0 12px 30px rgba(56, 189, 248, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.15)'
                                             : index < 4
-                                              ? '0 12px 30px rgba(129, 140, 248, 0.08)'
-                                              : '0 12px 30px rgba(192, 132, 252, 0.08)',
+                                              ? '0 12px 30px rgba(129, 140, 248, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.15)'
+                                              : '0 12px 30px rgba(192, 132, 252, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.15)',
                                 }}
                             >
                                 {/* Glow element */}

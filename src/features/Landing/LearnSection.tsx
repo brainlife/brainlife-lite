@@ -1,12 +1,9 @@
 // src/features/Landing/LearnSection.tsx
 import { Box, Flex, Grid, Image, Text, Link } from '@chakra-ui/react';
-import { Play, Clock, ArrowRight } from 'lucide-react';
+import { Play, ArrowRight } from 'lucide-react';
 import { motion } from 'framer-motion';
-import axialScan from '@/assets/landing/axial.jpeg';
-import coronalScan from '@/assets/landing/coronal.jpg';
-import tractography from '@/assets/landing/tractography.jpeg';
-import connectomicsImg from '@/assets/landing/connectomics.png';
 
+const MotionLink = motion(Link);
 const MotionFlex = motion(Flex);
 
 const learnParentVariants = {
@@ -32,53 +29,59 @@ interface VideoProps {
     duration: string;
     label: string;
     thumbnail: string;
+    href: string;
+    description: string;
 }
 
-const VideoCard = ({ title, duration, label, thumbnail }: VideoProps) => (
-    <MotionFlex
+const VideoCard = ({ title, duration, label, thumbnail, href, description }: VideoProps) => (
+    <MotionLink
         variants={learnCardVariants}
-        direction="column"
-        minW={{ base: '260px', sm: '290px' }}
-        w={{ base: '260px', sm: '290px' }}
+        href={href}
+        target={href !== '#' ? '_blank' : undefined}
+        rel={href !== '#' ? 'noopener noreferrer' : undefined}
+        display="flex"
+        flexDirection="column"
+        minW={{ base: '280px', sm: '320px', md: '288px', lg: '368px', xl: '434px' }}
+        w={{ base: '280px', sm: '320px', md: '288px', lg: '368px', xl: '434px' }}
         flexShrink={0}
-        cursor="pointer"
+        cursor={href === '#' ? 'default' : 'pointer'}
         role="group"
+        bg="rgba(15, 23, 42, 0.3)"
+        border="1px solid rgba(255, 255, 255, 0.05)"
+        backdropFilter="blur(16px)"
+        borderRadius="12px"
+        p="16px"
+        sx={{
+            transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important',
+        }}
+        _hover={{
+            textDecoration: 'none',
+            transform: 'translateY(-4px)',
+            bg: 'rgba(15, 23, 42, 0.45)',
+            borderColor: 'rgba(255, 255, 255, 0.15)',
+            boxShadow: '0 12px 30px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.12)',
+        }}
     >
         {/* Thumbnail Container */}
         <Box
-            position="relative"
-            borderRadius="12px"
+            borderRadius="8px"
             overflow="hidden"
-            aspectRatio={16 / 9}
-            mb="12px"
+            h="120px"
+            w="100%"
+            mb="16px"
+            position="relative"
             bg="#070a13"
-            border="1px solid rgba(255, 255, 255, 0.06)"
-            transition="all 0.3s ease"
-            _groupHover={{
-                transform: 'scale(1.02)',
-                borderColor: 'rgba(56, 189, 248, 0.3)',
-                boxShadow: '0 8px 24px rgba(0, 0, 0, 0.3)',
-            }}
         >
-            {/* Background Image */}
             <Image src={thumbnail} alt={title} w="100%" h="100%" objectFit="cover" />
-
-            {/* Dark overlay */}
-            <Box
-                position="absolute"
-                inset={0}
-                bg="rgba(11, 14, 23, 0.4)"
-                transition="background-color 0.3s ease"
-                _groupHover={{ bg: 'rgba(11, 14, 23, 0.55)' }}
-            />
+            <Box position="absolute" inset={0} bg="rgba(11, 14, 23, 0.2)" />
 
             {/* Play Button Overlay */}
             <Flex position="absolute" inset={0} alignItems="center" justifyContent="center">
                 <Flex
                     alignItems="center"
                     justifyContent="center"
-                    w="44px"
-                    h="44px"
+                    w="36px"
+                    h="36px"
                     borderRadius="full"
                     bg="rgba(255, 255, 255, 0.9)"
                     color="#0b0e17"
@@ -90,95 +93,140 @@ const VideoCard = ({ title, duration, label, thumbnail }: VideoProps) => (
                         boxShadow: '0 0 20px rgba(56, 189, 248, 0.5)',
                     }}
                 >
-                    <Play size={18} fill="currentColor" style={{ marginLeft: '2px' }} />
+                    <Play size={14} fill="currentColor" style={{ marginLeft: '1.5px' }} />
                 </Flex>
             </Flex>
-
-            {/* Duration Badge */}
-            <Flex
-                position="absolute"
-                bottom="8px"
-                right="8px"
-                px="6px"
-                py="2.5px"
-                borderRadius="4px"
-                bg="rgba(11, 14, 23, 0.85)"
-                border="1px solid rgba(255, 255, 255, 0.1)"
-                alignItems="center"
-                gap="4px"
-            >
-                <Clock size={10} color="rgba(255, 255, 255, 0.7)" />
-                <Text fontSize="10px" fontWeight="700" color="white" fontFamily="monospace">
-                    {duration}
-                </Text>
-            </Flex>
-
-            {/* Top Label */}
-            <Box
-                position="absolute"
-                top="8px"
-                left="8px"
-                px="6.5px"
-                py="2.5px"
-                borderRadius="4px"
-                bg="rgba(56, 189, 248, 0.15)"
-                border="1px solid rgba(56, 189, 248, 0.3)"
-                color="#38bdf8"
-                fontSize="9px"
-                fontWeight="800"
-                letterSpacing="0.05em"
-                textTransform="uppercase"
-            >
-                {label}
-            </Box>
         </Box>
+
+        {/* Metadata Row */}
+        <Flex gap="6px" align="center" mb="8px">
+            <Text fontSize="11px" fontWeight="700" color="#38bdf8" textTransform="uppercase" letterSpacing="0.04em">
+                {label}
+            </Text>
+            <Text fontSize="11px" color="rgba(255, 255, 255, 0.3)">
+                •
+            </Text>
+            <Text fontSize="11px" color="rgba(255, 255, 255, 0.4)" fontWeight="500">
+                {duration}
+            </Text>
+        </Flex>
 
         {/* Title */}
         <Text
-            fontSize="14px"
+            fontSize="15px"
             fontWeight="700"
             color="white"
-            lineHeight="1.35"
+            lineHeight="1.3"
+            mb="6px"
             fontFamily="'Work Sans', sans-serif"
             transition="color 0.2s ease"
             _groupHover={{ color: '#38bdf8' }}
         >
             {title}
         </Text>
-    </MotionFlex>
+
+        {/* Description */}
+        <Text
+            fontSize="12px"
+            color="rgba(248, 250, 252, 0.65)"
+            lineHeight="1.5"
+            mb="16px"
+            flex={1}
+            fontFamily="'Work Sans', sans-serif"
+        >
+            {description}
+        </Text>
+
+        {/* Action Row */}
+        <Flex gap="12px" borderTop="1px solid rgba(255, 255, 255, 0.06)" pt="12px" mt="auto">
+            <Text
+                display="inline-flex"
+                alignItems="center"
+                gap="4px"
+                fontSize="11px"
+                fontWeight="700"
+                color="white"
+                opacity={0.7}
+                _groupHover={{ opacity: 1 }}
+            >
+                <Play size={12} fill="currentColor" />
+                Watch Video
+            </Text>
+        </Flex>
+    </MotionLink>
 );
 
 export default function LearnSection() {
     const videos = [
         {
-            title: 'Getting started with Brainlife',
-            duration: '16:45',
-            label: 'Tutorial',
-            thumbnail: axialScan,
+            title: 'brainlife.io white matter segmentation visualization',
+            duration: '0:21',
+            label: 'Visualization',
+            thumbnail: 'https://img.youtube.com/vi/5Q59jVlWmgA/hqdefault.jpg',
+            href: 'https://www.youtube.com/watch?v=5Q59jVlWmgA',
+            description: 'High-resolution 3D fiber tractography mapping white matter pathways.',
         },
         {
-            title: 'fMRI preprocessing pipeline',
-            duration: '17:22',
-            label: 'Tutorial',
-            thumbnail: coronalScan,
+            title: 'visualizers',
+            duration: '1:12',
+            label: '3D Brain',
+            thumbnail: 'https://img.youtube.com/vi/H21eKZDJYxg/hqdefault.jpg',
+            href: 'https://www.youtube.com/watch?v=H21eKZDJYxg',
+            description: 'Explore interactive visualizers for structural and functional neuroimaging data.',
         },
         {
-            title: 'Tractography with MRTrix3',
-            duration: '20:15',
-            label: 'Tutorial',
-            thumbnail: tractography,
+            title: 'Network Neuroscience Visualizer',
+            duration: '0:43',
+            label: 'Network',
+            thumbnail: 'https://img.youtube.com/vi/A2V5GEtapkM/hqdefault.jpg',
+            href: 'https://www.youtube.com/watch?v=A2V5GEtapkM',
+            description: 'An interactive viewer for connectome graphs and network matrices.',
         },
         {
-            title: 'Visualize results in Neuroglancer',
-            duration: '14:15',
+            title: '2021 OHBM Sandra Hanekamp Poster 2506',
+            duration: '2:56',
+            label: 'Research',
+            thumbnail: 'https://img.youtube.com/vi/97k2sI9gGZ4/hqdefault.jpg',
+            href: 'https://www.youtube.com/watch?v=97k2sI9gGZ4',
+            description: 'OHBM poster presentation showing clinical neuroscience application.',
+        },
+        {
+            title: 'Step 3 Diffusion Preprocessing (mrtrix preproc)',
+            duration: '5:03',
+            label: 'Pipeline',
+            thumbnail: 'https://img.youtube.com/vi/72eChbz9ZfM/hqdefault.jpg',
+            href: 'https://www.youtube.com/watch?v=72eChbz9ZfM',
+            description: 'Step-by-step pipeline demonstration using MRtrix3 tools.',
+        },
+        {
+            title: 'Four ways to upload data to brainlife.io',
+            duration: '6:36',
+            label: 'Data Upload',
+            thumbnail: 'https://img.youtube.com/vi/usqJT9c5EW0/hqdefault.jpg',
+            href: 'https://www.youtube.com/watch?v=usqJT9c5EW0',
+            description: 'Learn how to import datasets using CLI, GUI, ezBIDS, or DataLad.',
+        },
+        {
+            title: 'What is brainlife.io?',
+            duration: '2:42',
+            label: 'Platform',
+            thumbnail: 'https://img.youtube.com/vi/JXKPRWwcPx8/hqdefault.jpg',
+            href: 'https://www.youtube.com/watch?v=JXKPRWwcPx8',
+            description: 'An overview of the cloud platform for reproducible neuroscience.',
+        },
+        {
+            title: 'Running Apps on brainlife',
+            duration: '3:44',
             label: 'Tutorial',
-            thumbnail: connectomicsImg,
+            thumbnail: 'https://img.youtube.com/vi/43yhZ1k6icQ/hqdefault.jpg',
+            href: 'https://www.youtube.com/watch?v=43yhZ1k6icQ',
+            description: 'Tutorial on selecting, configuring, and execution of computing pipelines.',
         },
     ];
 
     return (
         <Box
-            py={{ base: '48px', md: '72px', lg: '96px' }}
+            py={{ base: '40px', md: '60px', lg: '80px' }}
             position="relative"
             overflow="hidden"
             bg="transparent"
@@ -208,11 +256,11 @@ export default function LearnSection() {
                         <Text
                             fontSize="11px"
                             fontWeight="800"
-                            letterSpacing="0.12em"
+                            letterSpacing="0.15em"
                             color="rgba(255, 255, 255, 0.4)"
                             textTransform="uppercase"
                             mb="12px"
-                            fontFamily="'Work Sans', sans-serif"
+                            fontFamily="'Lora', Georgia, serif"
                         >
                             Education & Community
                         </Text>
@@ -223,7 +271,7 @@ export default function LearnSection() {
                             letterSpacing="-0.03em"
                             lineHeight="1.15"
                             mb="16px"
-                            fontFamily="'Work Sans', sans-serif"
+                            fontFamily="'Lora', Georgia, serif"
                         >
                             Learn with Brainlife
                         </Text>
@@ -283,6 +331,7 @@ export default function LearnSection() {
                             whileInView="visible"
                             viewport={{ once: true, amount: 0.15 }}
                             gap="20px"
+                            alignItems="stretch"
                         >
                             {videos.map((video, idx) => (
                                 <VideoCard key={idx} {...video} />

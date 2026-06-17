@@ -25,20 +25,23 @@ interface StudyProps {
     description: string;
     tags: string[];
     image: string;
+    link?: string;
 }
 
-const SupportingStudyCard = ({ title, journal, year, description, tags, image }: StudyProps) => (
+const SupportingStudyCard = ({ title, journal, year, description, tags, image, link = '#' }: StudyProps) => (
     <Box
-        bg="rgba(255, 255, 255, 0.02)"
+        bg="rgba(15, 23, 42, 0.3)"
         border="1px solid rgba(255, 255, 255, 0.05)"
+        backdropFilter="blur(16px)"
         borderRadius="12px"
         overflow="hidden"
         p="16px"
         transition="all 0.3s cubic-bezier(0.16, 1, 0.3, 1)"
         _hover={{
             transform: 'translateY(-4px)',
+            bg: 'rgba(15, 23, 42, 0.45)',
             borderColor: 'rgba(255, 255, 255, 0.15)',
-            boxShadow: '0 12px 30px rgba(0, 0, 0, 0.25)',
+            boxShadow: '0 12px 30px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.12)',
         }}
         display="flex"
         flexDirection="column"
@@ -123,7 +126,9 @@ const SupportingStudyCard = ({ title, journal, year, description, tags, image }:
                 Cite
             </Link>
             <Link
-                href="#"
+                href={link}
+                target={link !== '#' ? '_blank' : undefined}
+                rel={link !== '#' ? 'noopener noreferrer' : undefined}
                 display="inline-flex"
                 alignItems="center"
                 gap="4px"
@@ -149,6 +154,7 @@ export default function ResearchSection() {
             description: 'A curated multimodal connectomics dataset for the community.',
             tags: ['DWI', 'Dataset', '+8'],
             image: connectomicsImg,
+            link: 'https://brainlife.io/pub/CMC'
         },
         {
             title: 'Phase-sensitive OCT for retinal imaging',
@@ -157,6 +163,7 @@ export default function ResearchSection() {
             description: 'High-resolution imaging of the living human retina.',
             tags: ['PS-OCT', 'Imaging', '+6'],
             image: psOctImg,
+           
         },
         {
             title: 'Axonal architecture in the human brain',
@@ -170,7 +177,7 @@ export default function ResearchSection() {
 
     return (
         <Box
-            py={{ base: '48px', md: '72px', lg: '96px' }}
+            py={{ base: '40px', md: '60px', lg: '80px' }}
             position="relative"
             overflow="hidden"
             bg="transparent"
@@ -211,11 +218,11 @@ export default function ResearchSection() {
                             <Text
                                 fontSize="11px"
                                 fontWeight="800"
-                                letterSpacing="0.12em"
+                                letterSpacing="0.15em"
                                 color="rgba(255, 255, 255, 0.4)"
                                 textTransform="uppercase"
                                 mb="12px"
-                                fontFamily="'Work Sans', sans-serif"
+                                fontFamily="'Lora', Georgia, serif"
                             >
                                 Scientific Impact
                             </Text>
@@ -226,7 +233,7 @@ export default function ResearchSection() {
                                 letterSpacing="-0.03em"
                                 lineHeight="1.15"
                                 mb="16px"
-                                fontFamily="'Work Sans', sans-serif"
+                                fontFamily="'Lora', Georgia, serif"
                             >
                                 Research powered by Brainlife
                             </Text>
@@ -243,7 +250,7 @@ export default function ResearchSection() {
                         </Box>
 
                         <Link
-                            href="https://brainlife.io/publications/"
+                            href="https://brainlife.io/pubs/"
                             target="_blank"
                             rel="noopener noreferrer"
                             display="inline-flex"
@@ -262,17 +269,22 @@ export default function ResearchSection() {
 
                     {/* Right Panel: Editorial Featured Study */}
                     <Box
-                        bg="rgba(255, 255, 255, 0.02)"
+                        bg="rgba(15, 23, 42, 0.35)"
                         border="1px solid rgba(255, 255, 255, 0.05)"
+                        backdropFilter="blur(16px)"
                         borderRadius="16px"
                         overflow="hidden"
                         p={{ base: '20px', md: '32px' }}
                         display="flex"
                         flexDirection="column"
                         justifyContent="space-between"
-                        boxShadow="0 20px 50px rgba(0, 0, 0, 0.3)"
-                        transition="all 0.3s ease"
-                        _hover={{ borderColor: 'rgba(255,255,255,0.08)' }}
+                        boxShadow="0 20px 50px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.12)"
+                        transition="all 0.35s cubic-bezier(0.16, 1, 0.3, 1)"
+                        _hover={{
+                            borderColor: 'rgba(255, 255, 255, 0.15)',
+                            bg: 'rgba(15, 23, 42, 0.55)',
+                            boxShadow: '0 30px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2)',
+                        }}
                     >
                         <Grid
                             templateColumns={{ base: '1fr', md: '1.2fr 1fr' }}
@@ -324,7 +336,7 @@ export default function ResearchSection() {
                                     color="white"
                                     lineHeight="1.25"
                                     mb="8px"
-                                    fontFamily="'Work Sans', sans-serif"
+                                    fontFamily="'Lora', Georgia, serif"
                                     letterSpacing="-0.02em"
                                 >
                                     Heterogeneity of white matter connectivity
@@ -374,7 +386,9 @@ export default function ResearchSection() {
                                 <Flex gap="16px">
                                     <Button
                                         as="a"
-                                        href="#"
+                                        href="https://brainlife.io/pub/heterogeneity-white-matter"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
                                         px="18px"
                                         py="10px"
                                         h="auto"

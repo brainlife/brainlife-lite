@@ -1,5 +1,6 @@
 // src/features/Landing/ToolsSection.tsx
 import { Box, Flex, Grid, Text, Link } from '@chakra-ui/react';
+import { Link as RouterLink } from 'react-router-dom';
 import { FileJson, GitCompare, Sparkles, Eye, FolderSearch, LayoutGrid, ArrowRight, LucideIcon } from 'lucide-react';
 import { motion } from 'framer-motion';
 
@@ -32,54 +33,63 @@ interface ToolProps {
     isPrimary?: boolean;
 }
 
-const ToolCard = ({ title, description, icon: IconComponent, href = '#', isPrimary = false }: ToolProps) => (
-    <MotionLink
-        variants={toolCardVariants}
-        href={href}
-        bg={isPrimary ? 'rgba(56, 189, 248, 0.04)' : 'rgba(255, 255, 255, 0.02)'}
-        border="1px solid"
-        borderColor={isPrimary ? 'rgba(56, 189, 248, 0.2)' : 'rgba(255, 255, 255, 0.05)'}
-        borderRadius="12px"
-        p="20px"
-        sx={{
-            transition: 'background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease',
-        }}
-        display="flex"
-        flexDirection="column"
-        cursor="pointer"
-        _hover={{
-            textDecoration: 'none',
-            bg: isPrimary ? 'rgba(56, 189, 248, 0.08)' : 'rgba(255, 255, 255, 0.04)',
-            borderColor: isPrimary ? 'rgba(56, 189, 248, 0.4)' : 'rgba(255, 255, 255, 0.15)',
-            transform: 'translateY(-2px)',
-            boxShadow: '0 8px 20px rgba(0, 0, 0, 0.2)',
-        }}
-    >
-        {/* Icon */}
-        <Flex
-            alignItems="center"
-            justifyContent="center"
-            w="36px"
-            h="36px"
-            borderRadius="8px"
-            bg={isPrimary ? 'rgba(56, 189, 248, 0.1)' : 'rgba(255, 255, 255, 0.04)'}
-            mb="12px"
-            color={isPrimary ? '#38bdf8' : 'white'}
+const ToolCard = ({ title, description, icon: IconComponent, href = '#', isPrimary = false }: ToolProps) => {
+    const isInternal = href.startsWith('/');
+    const shouldOpenNewTab = href !== '#';
+    return (
+        <MotionLink
+            variants={toolCardVariants}
+            {...(isInternal ? { as: RouterLink, to: href } : { href })}
+            target={shouldOpenNewTab ? '_blank' : undefined}
+            rel={shouldOpenNewTab ? 'noopener noreferrer' : undefined}
+            bg={isPrimary ? 'rgba(56, 189, 248, 0.06)' : 'rgba(15, 23, 42, 0.3)'}
+            border="1px solid"
+            borderColor={isPrimary ? 'rgba(56, 189, 248, 0.25)' : 'rgba(255, 255, 255, 0.05)'}
+            backdropFilter="blur(16px)"
+            borderRadius="12px"
+            p="20px"
+            sx={{
+                transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
+            }}
+            display="flex"
+            flexDirection="column"
+            cursor="pointer"
+            _hover={{
+                textDecoration: 'none',
+                bg: isPrimary ? 'rgba(56, 189, 248, 0.1)' : 'rgba(15, 23, 42, 0.5)',
+                borderColor: isPrimary ? 'rgba(56, 189, 248, 0.45)' : 'rgba(255, 255, 255, 0.18)',
+                transform: 'translateY(-3px)',
+                boxShadow: isPrimary 
+                    ? '0 12px 30px rgba(56, 189, 248, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.15)'
+                    : '0 12px 30px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.12)',
+            }}
         >
-            <IconComponent size={20} />
-        </Flex>
+            {/* Icon */}
+            <Flex
+                alignItems="center"
+                justifyContent="center"
+                w="36px"
+                h="36px"
+                borderRadius="8px"
+                bg={isPrimary ? 'rgba(56, 189, 248, 0.1)' : 'rgba(255, 255, 255, 0.04)'}
+                mb="12px"
+                color={isPrimary ? '#38bdf8' : 'white'}
+            >
+                <IconComponent size={20} />
+            </Flex>
 
-        {/* Title */}
-        <Text fontSize="15px" fontWeight="700" color="white" mb="4px" fontFamily="'Work Sans', sans-serif">
-            {title}
-        </Text>
+            {/* Title */}
+            <Text fontSize="15px" fontWeight="700" color="white" mb="4px" fontFamily="'Work Sans', sans-serif">
+                {title}
+            </Text>
 
-        {/* Description */}
-        <Text fontSize="12px" color="rgba(248, 250, 252, 0.6)" lineHeight="1.4" fontFamily="'Work Sans', sans-serif">
-            {description}
-        </Text>
-    </MotionLink>
-);
+            {/* Description */}
+            <Text fontSize="12px" color="rgba(248, 250, 252, 0.6)" lineHeight="1.4" fontFamily="'Work Sans', sans-serif">
+                {description}
+            </Text>
+        </MotionLink>
+    );
+};
 
 export default function ToolsSection() {
     const tools = [
@@ -87,38 +97,44 @@ export default function ToolsSection() {
             title: 'EzBIDS',
             description: 'Convert raw neuroimaging scanner files easily to BIDS format.',
             icon: FileJson,
+            href: 'https://brainlife.io/ezbids/'
         },
         {
             title: 'Dicompare',
             description: 'Compare algorithm runs and parameter outputs in detail.',
             icon: GitCompare,
+            href: 'https://dicompare.neurodesk.org/'
         },
         {
             title: 'SKAI',
             description: 'Leverage artificial intelligence workflows for brain modeling.',
             icon: Sparkles,
+            href: '/assistant'
         },
         {
             title: 'Neuroglancer',
             description: 'Interactive high-dimensional visualization and volume slice viewing.',
             icon: Eye,
+            href: '#'
         },
         {
             title: 'BIDS Viewer',
             description: 'Inspect BIDS datasets and validate schemas instantly.',
             icon: FolderSearch,
+            href: '#'
         },
         {
             title: 'All tools',
             description: 'Browse the full catalog of utilities built by Brainlife.',
             icon: LayoutGrid,
             isPrimary: true,
+            href: '/apps'
         },
     ];
 
     return (
         <Box
-            py={{ base: '48px', md: '72px', lg: '96px' }}
+            py={{ base: '40px', md: '60px', lg: '80px' }}
             position="relative"
             overflow="hidden"
             bg="transparent"
@@ -148,11 +164,11 @@ export default function ToolsSection() {
                         <Text
                             fontSize="11px"
                             fontWeight="800"
-                            letterSpacing="0.12em"
+                            letterSpacing="0.15em"
                             color="rgba(255, 255, 255, 0.4)"
                             textTransform="uppercase"
                             mb="12px"
-                            fontFamily="'Work Sans', sans-serif"
+                            fontFamily="'Lora', Georgia, serif"
                         >
                             Utility Suite
                         </Text>
@@ -163,7 +179,7 @@ export default function ToolsSection() {
                             letterSpacing="-0.03em"
                             lineHeight="1.15"
                             mb="16px"
-                            fontFamily="'Work Sans', sans-serif"
+                            fontFamily="'Lora', Georgia, serif"
                         >
                             Tools & products
                         </Text>
@@ -178,7 +194,10 @@ export default function ToolsSection() {
                         </Text>
 
                         <Link
-                            href="#"
+                            as={RouterLink}
+                            to="/apps"
+                            target="_blank"
+                            rel="noopener noreferrer"
                             display="inline-flex"
                             alignItems="center"
                             gap="6px"

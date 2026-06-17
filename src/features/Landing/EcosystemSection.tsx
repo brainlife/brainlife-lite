@@ -75,15 +75,16 @@ const EcosystemNode = ({ icon: IconComponent, title, description }: NodeProps) =
             w="48px"
             h="48px"
             borderRadius="full"
-            bg="rgba(15, 23, 42, 0.4)"
+            bg="rgba(15, 23, 42, 0.5)"
             border="1px solid rgba(255, 255, 255, 0.08)"
-            boxShadow="0 4px 12px rgba(0, 0, 0, 0.15)"
+            backdropFilter="blur(8px)"
+            boxShadow="0 4px 12px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.15)"
             flexShrink={0}
-            transition="all 0.3s ease"
+            transition="all 0.3s cubic-bezier(0.16, 1, 0.3, 1)"
             _hover={{
-                bg: 'rgba(255, 255, 255, 0.08)',
+                bg: 'rgba(255, 255, 255, 0.1)',
                 borderColor: 'rgba(255, 255, 255, 0.25)',
-                boxShadow: '0 0 16px rgba(56, 189, 248, 0.4)',
+                boxShadow: '0 0 20px rgba(56, 189, 248, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.25)',
             }}
         >
             <IconComponent size={20} color="#f8fafc" />
@@ -155,7 +156,7 @@ export default function EcosystemSection() {
 
     return (
         <Box
-            py={{ base: '48px', md: '72px', lg: '96px' }}
+            py={{ base: '40px', md: '60px', lg: '80px' }}
             position="relative"
             overflow="hidden"
             bg="transparent"
@@ -191,11 +192,11 @@ export default function EcosystemSection() {
                 <Text
                     fontSize="11px"
                     fontWeight="800"
-                    letterSpacing="0.12em"
+                    letterSpacing="0.15em"
                     color="rgba(255, 255, 255, 0.4)"
                     textTransform="uppercase"
                     mb="12px"
-                    fontFamily="'Work Sans', sans-serif"
+                    fontFamily="'Lora', Georgia, serif"
                 >
                     The Brainlife Ecosystem
                 </Text>
@@ -205,7 +206,7 @@ export default function EcosystemSection() {
                     color="white"
                     letterSpacing="-0.03em"
                     mb="12px"
-                    fontFamily="'Work Sans', sans-serif"
+                    fontFamily="'Lora', Georgia, serif"
                 >
                     Everything you need for reproducible neuroscience research.
                 </Text>

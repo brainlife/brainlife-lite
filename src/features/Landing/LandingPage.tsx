@@ -28,7 +28,7 @@ const mriTiles = [
 ];
 
 const NIHLogo = () => (
-    <Flex alignItems="center" gap="8px" opacity={0.4} _hover={{ opacity: 0.8 }} transition="opacity 0.2s">
+    <Flex alignItems="center" gap="8px" filter="grayscale(100%)" opacity={0.3} _hover={{ opacity: 0.85 }} transition="all 0.25s ease">
         <svg viewBox="0 0 40 24" width="34px" height="20px" fill="none" stroke="currentColor" strokeWidth="1.5">
             <path d="M 4 12 L 20 2 L 36 12 L 20 22 Z" stroke="currentColor" strokeWidth="1.8" />
             <path d="M 14 12 H 26 M 20 6 V 18" stroke="currentColor" strokeWidth="1" opacity={0.5} />
@@ -53,7 +53,7 @@ const NIHLogo = () => (
 );
 
 const StanfordLogo = () => (
-    <Flex alignItems="center" gap="8px" opacity={0.4} _hover={{ opacity: 0.8 }} transition="opacity 0.2s">
+    <Flex alignItems="center" gap="8px" filter="grayscale(100%)" opacity={0.3} _hover={{ opacity: 0.85 }} transition="all 0.25s ease">
         <svg viewBox="0 0 24 28" width="20px" height="24px" fill="currentColor">
             <path
                 d="M 12 2 C 18 2 22 4 22 10 C 22 18 16 23 12 26 C 8 23 2 18 2 10 C 2 4 6 2 12 2 Z"
@@ -82,7 +82,7 @@ const StanfordLogo = () => (
 );
 
 const MITLogo = () => (
-    <Flex alignItems="center" gap="8px" opacity={0.4} _hover={{ opacity: 0.8 }} transition="opacity 0.2s">
+    <Flex alignItems="center" gap="8px" filter="grayscale(100%)" opacity={0.3} _hover={{ opacity: 0.85 }} transition="all 0.25s ease">
         <svg viewBox="0 0 32 24" width="28px" height="21px" fill="currentColor">
             <rect x="0" y="4" width="4" height="20" />
             <rect x="7" y="4" width="4" height="12" />
@@ -111,7 +111,7 @@ const MITLogo = () => (
 );
 
 const JohnsHopkinsLogo = () => (
-    <Flex alignItems="center" gap="8px" opacity={0.4} _hover={{ opacity: 0.8 }} transition="opacity 0.2s">
+    <Flex alignItems="center" gap="8px" filter="grayscale(100%)" opacity={0.3} _hover={{ opacity: 0.85 }} transition="all 0.25s ease">
         <svg viewBox="0 0 24 26" width="20px" height="22px" fill="none" stroke="currentColor" strokeWidth="1.5">
             <path
                 d="M 12 2 C 17 2 21 4 21 11 C 21 18 16 22 12 24 C 8 22 3 18 3 11 C 3 4 7 2 12 2 Z"
@@ -144,7 +144,7 @@ const JohnsHopkinsLogo = () => (
 );
 
 const MoffittLogo = () => (
-    <Flex alignItems="center" gap="8px" opacity={0.4} _hover={{ opacity: 0.8 }} transition="opacity 0.2s">
+    <Flex alignItems="center" gap="8px" filter="grayscale(100%)" opacity={0.3} _hover={{ opacity: 0.85 }} transition="all 0.25s ease">
         <Box textAlign="left" lineHeight="1">
             <Text
                 fontSize="12px"
@@ -173,7 +173,7 @@ const MoffittLogo = () => (
 );
 
 const UCSFLogo = () => (
-    <Flex alignItems="center" gap="8px" opacity={0.4} _hover={{ opacity: 0.8 }} transition="opacity 0.2s">
+    <Flex alignItems="center" gap="8px" filter="grayscale(100%)" opacity={0.3} _hover={{ opacity: 0.85 }} transition="all 0.25s ease">
         <Box textAlign="left" lineHeight="1">
             <Text
                 fontSize="13px"
@@ -195,8 +195,20 @@ const UCSFLogo = () => (
     </Flex>
 );
 
+import { useRef } from 'react';
+
 export default function LandingPage() {
     const { scrollY } = useScroll();
+    const containerRef = useRef<HTMLDivElement>(null);
+
+    const handleMouseMove = (e: React.MouseEvent) => {
+        if (!containerRef.current) return;
+        const rect = containerRef.current.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        containerRef.current.style.setProperty('--mouse-x', `${x}px`);
+        containerRef.current.style.setProperty('--mouse-y', `${y}px`);
+    };
 
     // Brain moves upward at ~15% of scroll speed
     const brainY = useTransform(scrollY, [0, 2000], [0, -300]);
@@ -206,12 +218,22 @@ export default function LandingPage() {
 
     return (
         <Box
+            ref={containerRef}
+            onMouseMove={handleMouseMove}
             minHeight="100vh"
             overflow="hidden"
             position="relative"
             color="white"
             background="linear-gradient(to bottom, #1d2433 0%, #1d2433 20%, #131a26 40%, #121827 60%, #0b0e17 80%, #070a0f 100%)"
         >
+            {/* Global mouse-following spotlight glow */}
+            <Box
+                position="absolute"
+                inset={0}
+                pointerEvents="none"
+                zIndex={1}
+                background="radial-gradient(1000px circle at var(--mouse-x, 0px) var(--mouse-y, 0px), rgba(56, 189, 248, 0.05) 0%, rgba(139, 92, 246, 0.03) 40%, transparent 70%)"
+            />
             {/* Top-Left Glow */}
             <MotionBox
                 position="absolute"
@@ -275,7 +297,7 @@ export default function LandingPage() {
                 position="relative"
                 zIndex={2}
                 pt={{ base: '48px', lg: '96px' }}
-                pb="0"
+                pb={{ base: '40px', md: '60px', lg: '80px' }}
                 minH={{ lg: '700px' }}
             >
                 <Flex
@@ -284,7 +306,6 @@ export default function LandingPage() {
                     alignItems="center"
                     px={{ base: '16px', md: '24px' }}
                     mt={{ lg: '-4rem' }}
-                    pb={{ lg: '4rem' }}
                 >
                     {/* Left Column */}
                     <Box flex="1 1 45%" minWidth={0} mt={{ md: '-32px', lg: '-270px' }}>
@@ -314,7 +335,7 @@ export default function LandingPage() {
                             fontWeight={800}
                             letterSpacing="-0.04em"
                             color="white"
-                            fontFamily="'Work Sans', sans-serif"
+                            fontFamily="'Lora', Georgia, serif"
                             mb="24px"
                             maxW="360px"
                         >
@@ -484,8 +505,8 @@ export default function LandingPage() {
                                                 justifyContent="flex-end"
                                                 alignItems="center"
                                                 pb="9.6px"
-                                                border="1px solid rgba(255,255,255,0.1)"
-                                                boxShadow="0 20px 40px rgba(0,0,0,0.25)"
+                                                border="1px solid rgba(255,255,255,0.08)"
+                                                boxShadow="0 20px 40px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.12)"
                                                 position="relative"
                                                 overflow="hidden"
                                                 transition="transform 0.2s ease, border-color 0.2s ease"
@@ -540,7 +561,7 @@ export default function LandingPage() {
 
             {/* institutional trust */}
             <Box
-                py="48px"
+                py={{ base: '40px', md: '60px', lg: '80px' }}
                 bg="transparent"
                 borderTop="1px solid rgba(255, 255, 255, 0.05)"
                 position="relative"
@@ -549,12 +570,12 @@ export default function LandingPage() {
                 <Container maxW="1200px" mx="auto" px="24px">
                     <Flex direction="column" gap="24px" textAlign="center">
                         <Text
-                            fontSize="10px"
+                            fontSize="11px"
                             fontWeight="700"
-                            letterSpacing="0.1em"
-                            color="rgba(255, 255, 255, 0.35)"
+                            letterSpacing="0.12em"
+                            color="rgba(255, 255, 255, 0.4)"
                             textTransform="uppercase"
-                            fontFamily="'Inter', sans-serif"
+                            fontFamily="'Lora', Georgia, serif"
                         >
                             Trusted by leading research institutions worldwide
                         </Text>
