@@ -1,6 +1,6 @@
 // src/features/Landing/LearnSection.tsx
 import { Box, Flex, Grid, Image, Text, Link } from '@chakra-ui/react';
-import { Play, ArrowRight } from 'lucide-react';
+import { Play, ArrowRight, UserPlus, Upload, Cpu, Eye, Share2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const MotionLink = motion(Link);
@@ -224,6 +224,39 @@ export default function LearnSection() {
         },
     ];
 
+    const steps = [
+        {
+            num: 1,
+            title: 'Get started',
+            description: 'Create your account and first project',
+            icon: UserPlus,
+        },
+        {
+            num: 2,
+            title: 'Upload data',
+            description: 'Bring your data to Brainlife',
+            icon: Upload,
+        },
+        {
+            num: 3,
+            title: 'Run pipelines',
+            description: 'Process and analyze with Apps',
+            icon: Cpu,
+        },
+        {
+            num: 4,
+            title: 'Visualize results',
+            description: 'Explore with interactive tools',
+            icon: Eye,
+        },
+        {
+            num: 5,
+            title: 'Publish & share',
+            description: 'Share, cite, and make an impact',
+            icon: Share2,
+        },
+    ];
+
     return (
         <Box
             py={{ base: '40px', md: '60px', lg: '80px' }}
@@ -302,7 +335,7 @@ export default function LearnSection() {
                         </Link>
                     </Flex>
 
-                    {/* Right Column: Horizontal Scrolling List */}
+                    {/* Right Column: Horizontal Scrolling List containing Learning Path + Featured Videos */}
                     <Box
                         overflowX="auto"
                         pb="16px"
@@ -330,12 +363,149 @@ export default function LearnSection() {
                             initial="hidden"
                             whileInView="visible"
                             viewport={{ once: true, amount: 0.15 }}
-                            gap="20px"
+                            gap="32px"
                             alignItems="stretch"
                         >
-                            {videos.map((video, idx) => (
-                                <VideoCard key={idx} {...video} />
-                            ))}
+                            {/* Learning Path Container */}
+                            <Flex direction="column" minW={{ base: '280px', sm: '600px', md: '720px' }} flexShrink={0}>
+                                <Text
+                                    fontSize="11px"
+                                    fontWeight="800"
+                                    letterSpacing="0.08em"
+                                    color="rgba(255, 255, 255, 0.4)"
+                                    mb="16px"
+                                    textTransform="uppercase"
+                                    fontFamily="'Work Sans', sans-serif"
+                                >
+                                    Your Learning Path
+                                </Text>
+                                <Box
+                                    bg="rgba(15, 23, 42, 0.3)"
+                                    border="1px solid rgba(255, 255, 255, 0.05)"
+                                    backdropFilter="blur(16px)"
+                                    borderRadius="12px"
+                                    p="24px"
+                                    flex={1}
+                                    display="flex"
+                                    alignItems="center"
+                                >
+                                    <Flex align="center" justify="space-between" w="100%">
+                                        {steps.map((step, idx) => {
+                                            const IconComponent = step.icon;
+                                            return (
+                                                <Flex key={step.num} align="center" flex={1}>
+                                                    {/* Step Item */}
+                                                    <Flex direction="column" align="center" textAlign="center" flex={1}>
+                                                        {/* Circle Icon Container */}
+                                                        <Box
+                                                            position="relative"
+                                                            w="54px"
+                                                            h="54px"
+                                                            borderRadius="full"
+                                                            border="2px dashed rgba(56, 189, 248, 0.4)"
+                                                            display="flex"
+                                                            alignItems="center"
+                                                            justifyContent="center"
+                                                            mb="12px"
+                                                            color="#38bdf8"
+                                                            bg="rgba(56, 189, 248, 0.05)"
+                                                            _hover={{
+                                                                borderStyle: 'solid',
+                                                                borderColor: '#38bdf8',
+                                                                boxShadow: '0 0 15px rgba(56, 189, 248, 0.3)',
+                                                                transform: 'scale(1.05)',
+                                                            }}
+                                                            transition="all 0.3s ease"
+                                                        >
+                                                            <IconComponent size={20} />
+                                                            {/* Step Number Badge */}
+                                                            <Flex
+                                                                position="absolute"
+                                                                bottom="-6px"
+                                                                bg="#0f172a"
+                                                                border="1px solid rgba(255, 255, 255, 0.2)"
+                                                                borderRadius="full"
+                                                                w="16px"
+                                                                h="16px"
+                                                                alignItems="center"
+                                                                justifyContent="center"
+                                                            >
+                                                                <Text fontSize="9px" fontWeight="800" color="white">
+                                                                    {step.num}
+                                                                </Text>
+                                                            </Flex>
+                                                        </Box>
+
+                                                        {/* Step Titles */}
+                                                        <Text
+                                                            fontSize="13px"
+                                                            fontWeight="700"
+                                                            color="white"
+                                                            mb="4px"
+                                                            fontFamily="'Work Sans', sans-serif"
+                                                        >
+                                                            {step.title}
+                                                        </Text>
+                                                        <Text
+                                                            fontSize="10px"
+                                                            color="rgba(248, 250, 252, 0.5)"
+                                                            lineHeight="1.3"
+                                                            fontFamily="'Work Sans', sans-serif"
+                                                        >
+                                                            {step.description}
+                                                        </Text>
+                                                    </Flex>
+
+                                                    {/* Arrow Connector (if not the last step) */}
+                                                    {idx < steps.length - 1 && (
+                                                        <Box mx="8px" color="rgba(255, 255, 255, 0.15)">
+                                                            <ArrowRight size={14} />
+                                                        </Box>
+                                                    )}
+                                                </Flex>
+                                            );
+                                        })}
+                                    </Flex>
+                                </Box>
+                            </Flex>
+
+                            {/* Featured Tutorials Section */}
+                            <Flex direction="column" flexShrink={0}>
+                                <Text
+                                    fontSize="11px"
+                                    fontWeight="800"
+                                    letterSpacing="0.08em"
+                                    color="rgba(255, 255, 255, 0.4)"
+                                    mb="16px"
+                                    textTransform="uppercase"
+                                    fontFamily="'Work Sans', sans-serif"
+                                >
+                                    Featured Tutorials
+                                </Text>
+                                <Flex gap="20px" alignItems="stretch" flex={1}>
+                                    {videos.map((video, idx) => (
+                                        <VideoCard key={idx} {...video} />
+                                    ))}
+                                </Flex>
+                                {/* Link at the bottom of Featured Tutorials column */}
+                                <Link
+                                    href="https://www.youtube.com/@brainlifeio/videos"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    display="inline-flex"
+                                    alignItems="center"
+                                    gap="6px"
+                                    fontSize="13px"
+                                    fontWeight="700"
+                                    color="#38bdf8"
+                                    _hover={{ color: '#60a5fa', textDecoration: 'none' }}
+                                    mt="12px"
+                                    w="fit-content"
+                                >
+                                    View all tutorials
+                                    <ArrowRight size={14} />
+                                </Link>
+                            </Flex>
                         </MotionFlex>
                     </Box>
                 </Grid>

@@ -1,5 +1,5 @@
 // src/features/Landing/ResearchSection.tsx
-import { Box, Flex, Grid, Image, Text, Button, Link } from '@chakra-ui/react';
+import { Box, Flex, Grid, Image, Text, Button, Link, useToast } from '@chakra-ui/react';
 import { ArrowRight, FileText, Database, Eye } from 'lucide-react';
 import { motion } from 'framer-motion';
 import tractography from '@/assets/landing/tractography.jpeg';
@@ -26,152 +26,180 @@ interface StudyProps {
     tags: string[];
     image: string;
     link?: string;
+    citation: string;
 }
 
-const SupportingStudyCard = ({ title, journal, year, description, tags, image, link = '#' }: StudyProps) => (
-    <Box
-        bg="rgba(15, 23, 42, 0.3)"
-        border="1px solid rgba(255, 255, 255, 0.05)"
-        backdropFilter="blur(16px)"
-        borderRadius="12px"
-        overflow="hidden"
-        p="16px"
-        transition="all 0.3s cubic-bezier(0.16, 1, 0.3, 1)"
-        _hover={{
-            transform: 'translateY(-4px)',
-            bg: 'rgba(15, 23, 42, 0.45)',
-            borderColor: 'rgba(255, 255, 255, 0.15)',
-            boxShadow: '0 12px 30px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.12)',
-        }}
-        display="flex"
-        flexDirection="column"
-        h="100%"
-    >
-        {/* Thumbnail */}
-        <Box borderRadius="8px" overflow="hidden" h="120px" w="100%" mb="16px" position="relative" bg="#070a13">
-            <Image src={image} alt={title} w="100%" h="100%" objectFit="cover" />
-            <Box position="absolute" inset={0} bg="rgba(11, 14, 23, 0.2)" />
-        </Box>
+const SupportingStudyCard = ({ title, journal, year, description, tags, image, link = '#', citation }: StudyProps) => {
+    const toast = useToast();
 
-        {/* Journal Info */}
-        <Flex gap="6px" align="center" mb="8px">
-            <Text fontSize="11px" fontWeight="700" color="#38bdf8" textTransform="uppercase" letterSpacing="0.04em">
-                {journal}
-            </Text>
-            <Text fontSize="11px" color="rgba(255, 255, 255, 0.3)">
-                •
-            </Text>
-            <Text fontSize="11px" color="rgba(255, 255, 255, 0.4)" fontWeight="500">
-                {year}
-            </Text>
-        </Flex>
+    const handleCite = (e: React.MouseEvent) => {
+        e.preventDefault();
+        if (citation) {
+            navigator.clipboard.writeText(citation);
+            toast({
+                title: 'Citation Copied',
+                description: 'The publication citation has been copied to your clipboard.',
+                status: 'success',
+                duration: 3000,
+                isClosable: true,
+                position: 'bottom-right',
+            });
+        }
+    };
 
-        {/* Title */}
-        <Text
-            fontSize="15px"
-            fontWeight="700"
-            color="white"
-            lineHeight="1.3"
-            mb="6px"
-            fontFamily="'Work Sans', sans-serif"
+    return (
+        <Box
+            minW={{ base: '280px', sm: '320px', md: '288px', lg: '368px', xl: '434px' }}
+            w={{ base: '280px', sm: '320px', md: '288px', lg: '368px', xl: '434px' }}
+            flexShrink={0}
+            bg="rgba(15, 23, 42, 0.3)"
+            border="1px solid rgba(255, 255, 255, 0.05)"
+            backdropFilter="blur(16px)"
+            borderRadius="12px"
+            overflow="hidden"
+            p="16px"
+            transition="all 0.3s cubic-bezier(0.16, 1, 0.3, 1)"
+            _hover={{
+                transform: 'translateY(-4px)',
+                bg: 'rgba(15, 23, 42, 0.45)',
+                borderColor: 'rgba(255, 255, 255, 0.15)',
+                boxShadow: '0 12px 30px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.12)',
+            }}
+            display="flex"
+            flexDirection="column"
+            h="auto"
         >
-            {title}
-        </Text>
+            {/* Thumbnail */}
+            <Box borderRadius="8px" overflow="hidden" h="120px" w="100%" mb="16px" position="relative" bg="#070a13">
+                <Image src={image} alt={title} w="100%" h="100%" objectFit="cover" />
+                <Box position="absolute" inset={0} bg="rgba(11, 14, 23, 0.2)" />
+            </Box>
 
-        {/* Description */}
-        <Text
-            fontSize="12px"
-            color="rgba(248, 250, 252, 0.65)"
-            lineHeight="1.5"
-            mb="16px"
-            flex={1}
-            fontFamily="'Work Sans', sans-serif"
-        >
-            {description}
-        </Text>
+            {/* Journal Info */}
+            <Flex gap="6px" align="center" mb="8px">
+                <Text fontSize="11px" fontWeight="700" color="#38bdf8" textTransform="uppercase" letterSpacing="0.04em">
+                    {journal}
+                </Text>
+                <Text fontSize="11px" color="rgba(255, 255, 255, 0.3)">
+                    •
+                </Text>
+                <Text fontSize="11px" color="rgba(255, 255, 255, 0.4)" fontWeight="500">
+                    {year}
+                </Text>
+            </Flex>
 
-        {/* Tags Row */}
-        <Flex gap="6px" wrap="wrap" mb="16px">
-            {tags.map((t, i) => (
-                <Box
-                    key={i}
-                    px="8px"
-                    py="3px"
-                    borderRadius="4px"
-                    bg="rgba(255, 255, 255, 0.04)"
-                    border="1px solid rgba(255, 255, 255, 0.08)"
-                    fontSize="10px"
-                    fontWeight="600"
-                    color="rgba(255, 255, 255, 0.6)"
-                >
-                    {t}
-                </Box>
-            ))}
-        </Flex>
-
-        {/* Action Row */}
-        <Flex gap="12px" borderTop="1px solid rgba(255, 255, 255, 0.06)" pt="12px">
-            <Link
-                href="#"
-                display="inline-flex"
-                alignItems="center"
-                gap="4px"
-                fontSize="11px"
+            {/* Title */}
+            <Text
+                fontSize="15px"
                 fontWeight="700"
                 color="white"
-                opacity={0.7}
-                _hover={{ opacity: 1, textDecoration: 'none' }}
+                lineHeight="1.3"
+                mb="6px"
+                fontFamily="'Work Sans', sans-serif"
             >
-                <FileText size={12} />
-                Cite
-            </Link>
-            <Link
-                href={link}
-                target={link !== '#' ? '_blank' : undefined}
-                rel={link !== '#' ? 'noopener noreferrer' : undefined}
-                display="inline-flex"
-                alignItems="center"
-                gap="4px"
-                fontSize="11px"
-                fontWeight="700"
-                color="#38bdf8"
-                opacity={0.8}
-                _hover={{ opacity: 1, textDecoration: 'none' }}
+                {title}
+            </Text>
+
+            {/* Description */}
+            <Text
+                fontSize="12px"
+                color="rgba(248, 250, 252, 0.65)"
+                lineHeight="1.5"
+                mb="16px"
+                flex={1}
+                fontFamily="'Work Sans', sans-serif"
             >
-                <Eye size={12} />
-                View
-            </Link>
-        </Flex>
-    </Box>
-);
+                {description}
+            </Text>
+
+            {/* Tags Row */}
+            <Flex gap="6px" wrap="wrap" mb="16px">
+                {tags.map((t, i) => (
+                    <Box
+                        key={i}
+                        px="8px"
+                        py="3px"
+                        borderRadius="4px"
+                        bg="rgba(255, 255, 255, 0.04)"
+                        border="1px solid rgba(255, 255, 255, 0.08)"
+                        fontSize="10px"
+                        fontWeight="600"
+                        color="rgba(255, 255, 255, 0.6)"
+                    >
+                        {t}
+                    </Box>
+                ))}
+            </Flex>
+
+            {/* Action Row */}
+            <Flex gap="12px" borderTop="1px solid rgba(255, 255, 255, 0.06)" pt="12px">
+                <Link
+                    href="#"
+                    onClick={handleCite}
+                    display="inline-flex"
+                    alignItems="center"
+                    gap="4px"
+                    fontSize="11px"
+                    fontWeight="700"
+                    color="white"
+                    opacity={0.7}
+                    _hover={{ opacity: 1, textDecoration: 'none' }}
+                >
+                    <FileText size={12} />
+                    Cite
+                </Link>
+                <Link
+                    href={link}
+                    target={link !== '#' ? '_blank' : undefined}
+                    rel={link !== '#' ? 'noopener noreferrer' : undefined}
+                    display="inline-flex"
+                    alignItems="center"
+                    gap="4px"
+                    fontSize="11px"
+                    fontWeight="700"
+                    color="#38bdf8"
+                    opacity={0.8}
+                    _hover={{ opacity: 1, textDecoration: 'none' }}
+                >
+                    <Eye size={12} />
+                    View
+                </Link>
+            </Flex>
+        </Box>
+    );
+};
 
 export default function ResearchSection() {
     const supportingStudies = [
         {
-            title: 'The BrainLife CMC',
+            title: 'Center for Mesoscale Connectomics (dMRI)',
             journal: 'Scientific Data',
-            year: '2022',
-            description: 'A curated multimodal connectomics dataset for the community.',
-            tags: ['DWI', 'Dataset', '+8'],
+            year: '2023',
+            description: 'Ultra-high field 10.5T diffusion MRI dataset mapping macroscopic white matter pathways.',
+            tags: ['dMRI', 'Tractography', 'Macaque'],
             image: connectomicsImg,
-            link: 'https://brainlife.io/pub/CMC'
+            link: 'https://brainlife.io/pub/CMC#tab-dmri',
+            citation: 'Warrington, S., Selim, M. K., Tendler, B. C., Moeller, S., Farooq, H., Wu, W., Pisharady, P. K., Adriany, G., Auerbach, E. J., Bratch, A., Manea, A. M. G., Grafft, T., Jungst, S., Harel, N., Waks, M., Pestilli, F., Yacoub, E., Lenglet, C., Ugurbil, K., Heilbronner, S. R., Miller, K. L., Jbabdi, S., & Sotiropoulos, S. N. (2026). Center for Mesoscale Connectomics. https://doi.org/10.25663/brainlife.pub.64'
         },
         {
-            title: 'Phase-sensitive OCT for retinal imaging',
-            journal: 'NeuroImage',
-            year: '2021',
-            description: 'High-resolution imaging of the living human retina.',
-            tags: ['PS-OCT', 'Imaging', '+6'],
+            title: 'Polarization-Sensitive OCT Mapping (PS-OCT)',
+            journal: 'Frontiers in Neuroanatomy',
+            year: '2023',
+            description: 'Label-free, high-resolution polarization-sensitive optical coherence tomography for mapping myeloarchitecture.',
+            tags: ['PS-OCT', 'Label-Free', 'Brainstem'],
             image: psOctImg,
-           
+            link: 'https://brainlife.io/pub/CMC#tab-ps-oct',
+            citation: 'Warrington, S., Selim, M. K., Tendler, B. C., Moeller, S., Farooq, H., Wu, W., Pisharady, P. K., Adriany, G., Auerbach, E. J., Bratch, A., Manea, A. M. G., Grafft, T., Jungst, S., Harel, N., Waks, M., Pestilli, F., Yacoub, E., Lenglet, C., Ugurbil, K., Heilbronner, S. R., Miller, K. L., Jbabdi, S., & Sotiropoulos, S. N. (2026). Center for Mesoscale Connectomics (PS-OCT). https://doi.org/10.25663/brainlife.pub.64'
         },
         {
-            title: 'Axonal architecture in the human brain',
-            journal: 'Nature Communications',
-            year: '2021',
-            description: 'Mapping axonal organization across the human cortex.',
-            tags: ['Connectomics', 'Pipeline', '+9'],
+            title: 'Axonal Projections & Microscopy (Axonal)',
+            journal: 'Cerebral Cortex',
+            year: '2023',
+            description: 'Dense/sparse axonal tracing and light sheet microscopy mapping projections of individual axons.',
+            tags: ['Microscopy', 'Axonal Tracing', 'Histology'],
             image: axonalArchImg,
+            link: 'https://brainlife.io/pub/CMC#tab-axonal',
+            citation: 'Warrington, S., Selim, M. K., Tendler, B. C., Moeller, S., Farooq, H., Wu, W., Pisharady, P. K., Adriany, G., Auerbach, E. J., Bratch, A., Manea, A. M. G., Grafft, T., Jungst, S., Harel, N., Waks, M., Pestilli, F., Yacoub, E., Lenglet, C., Ugurbil, K., Heilbronner, S. R., Miller, K. L., Jbabdi, S., & Sotiropoulos, S. N. (2026). Center for Mesoscale Connectomics (Axonal). https://doi.org/10.25663/brainlife.pub.64'
         },
     ];
 
@@ -208,12 +236,12 @@ export default function ResearchSection() {
                 variants={sectionRevealVariants}
             >
                 <Grid
-                    templateColumns={{ base: '1fr', lg: '350px 1fr' }}
-                    gap={{ base: '40px', lg: '64px' }}
-                    alignItems="stretch"
+                    templateColumns={{ base: '1fr', lg: '300px 1fr' }}
+                    gap={{ base: '32px', lg: '48px' }}
+                    alignItems="center"
                 >
                     {/* Left Panel: Intro */}
-                    <Flex direction="column" justify="space-between" maxW="380px">
+                    <Flex direction="column" justify="center">
                         <Box>
                             <Text
                                 fontSize="11px"
@@ -227,7 +255,7 @@ export default function ResearchSection() {
                                 Scientific Impact
                             </Text>
                             <Text
-                                fontSize={{ base: '28px', md: '36px' }}
+                                fontSize={{ base: '26px', md: '36px' }}
                                 fontWeight="800"
                                 color="white"
                                 letterSpacing="-0.03em"
@@ -238,9 +266,9 @@ export default function ResearchSection() {
                                 Research powered by Brainlife
                             </Text>
                             <Text
-                                fontSize="15px"
+                                fontSize="14px"
                                 color="rgba(248, 250, 252, 0.65)"
-                                lineHeight="1.6"
+                                lineHeight="1.5"
                                 mb="24px"
                                 fontFamily="'Work Sans', sans-serif"
                             >
@@ -260,192 +288,207 @@ export default function ResearchSection() {
                             fontWeight="700"
                             color="#38bdf8"
                             _hover={{ color: '#60a5fa', textDecoration: 'none' }}
-                            mt={{ base: '0px', lg: 'auto' }}
                         >
                             View all publications
                             <ArrowRight size={14} />
                         </Link>
                     </Flex>
 
-                    {/* Right Panel: Editorial Featured Study */}
+                    {/* Right Column: Horizontal Scrolling List containing Featured Study + Supporting Studies */}
                     <Box
-                        bg="rgba(15, 23, 42, 0.35)"
-                        border="1px solid rgba(255, 255, 255, 0.05)"
-                        backdropFilter="blur(16px)"
-                        borderRadius="16px"
-                        overflow="hidden"
-                        p={{ base: '20px', md: '32px' }}
-                        display="flex"
-                        flexDirection="column"
-                        justifyContent="space-between"
-                        boxShadow="0 20px 50px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.12)"
-                        transition="all 0.35s cubic-bezier(0.16, 1, 0.3, 1)"
-                        _hover={{
-                            borderColor: 'rgba(255, 255, 255, 0.15)',
-                            bg: 'rgba(15, 23, 42, 0.55)',
-                            boxShadow: '0 30px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2)',
+                        overflowX="auto"
+                        pb="16px"
+                        mx="-24px"
+                        px="24px"
+                        css={{
+                            '&::-webkit-scrollbar': {
+                                height: '6px',
+                            },
+                            '&::-webkit-scrollbar-track': {
+                                background: 'rgba(255, 255, 255, 0.02)',
+                                borderRadius: '3px',
+                            },
+                            '&::-webkit-scrollbar-thumb': {
+                                background: 'rgba(255, 255, 255, 0.1)',
+                                borderRadius: '3px',
+                            },
+                            '&::-webkit-scrollbar-thumb:hover': {
+                                background: 'rgba(255, 255, 255, 0.2)',
+                            },
                         }}
                     >
-                        <Grid
-                            templateColumns={{ base: '1fr', md: '1.2fr 1fr' }}
-                            gap={{ base: '24px', md: '32px' }}
-                            alignItems="center"
-                        >
-                            {/* Visual Image */}
+                        <Flex gap="20px" alignItems="stretch">
+                            {/* Featured Study Card */}
                             <Box
-                                borderRadius="12px"
+                                minW={{ base: '280px', sm: '580px', md: '560px', lg: '720px', xl: '850px' }}
+                                w={{ base: '280px', sm: '580px', md: '560px', lg: '720px', xl: '850px' }}
+                                flexShrink={0}
+                                bg="rgba(15, 23, 42, 0.35)"
+                                border="1px solid rgba(255, 255, 255, 0.05)"
+                                backdropFilter="blur(16px)"
+                                borderRadius="16px"
                                 overflow="hidden"
-                                border="1px solid rgba(255, 255, 255, 0.1)"
-                                shadow="lg"
-                                bg="#070a13"
+                                p={{ base: '20px', md: '32px' }}
+                                display="flex"
+                                flexDirection="column"
+                                justifyContent="space-between"
+                                boxShadow="0 20px 50px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.12)"
+                                transition="all 0.35s cubic-bezier(0.16, 1, 0.3, 1)"
+                                _hover={{
+                                    borderColor: 'rgba(255, 255, 255, 0.15)',
+                                    bg: 'rgba(15, 23, 42, 0.55)',
+                                    boxShadow: '0 30px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2)',
+                                }}
                             >
-                                <Image
-                                    src={tractography}
-                                    alt="Heterogeneity of White Matter Connectivity"
-                                    w="100%"
-                                    h="auto"
-                                    maxH="280px"
-                                    objectFit="cover"
-                                />
-                            </Box>
-
-                            {/* Featured Metadata & Text */}
-                            <Flex direction="column">
-                                <Box
-                                    display="inline-flex"
+                                <Grid
+                                    templateColumns={{ base: '1fr', md: '1.2fr 1fr' }}
+                                    gap={{ base: '24px', md: '32px' }}
                                     alignItems="center"
-                                    px="10px"
-                                    py="4px"
-                                    borderRadius="full"
-                                    bg="rgba(56, 189, 248, 0.1)"
-                                    border="1px solid rgba(56, 189, 248, 0.2)"
-                                    color="#38bdf8"
-                                    fontSize="10px"
-                                    fontWeight="800"
-                                    letterSpacing="0.08em"
-                                    textTransform="uppercase"
-                                    mb="16px"
-                                    w="fit-content"
                                 >
-                                    Featured Study
-                                </Box>
+                                    {/* Visual Image */}
+                                    <Box
+                                        borderRadius="12px"
+                                        overflow="hidden"
+                                        border="1px solid rgba(255, 255, 255, 0.1)"
+                                        shadow="lg"
+                                        bg="#070a13"
+                                    >
+                                        <Image
+                                            src={tractography}
+                                            alt="Heterogeneity of White Matter Connectivity"
+                                            w="100%"
+                                            h="auto"
+                                            maxH="280px"
+                                            objectFit="cover"
+                                        />
+                                    </Box>
 
-                                <Text
-                                    fontSize={{ base: '20px', md: '24px' }}
-                                    fontWeight="800"
-                                    color="white"
-                                    lineHeight="1.25"
-                                    mb="8px"
-                                    fontFamily="'Lora', Georgia, serif"
-                                    letterSpacing="-0.02em"
-                                >
-                                    Heterogeneity of white matter connectivity
-                                </Text>
-
-                                <Flex gap="6px" align="center" mb="12px">
-                                    <Text fontSize="12px" fontWeight="700" color="#c084fc">
-                                        Nature Methods
-                                    </Text>
-                                    <Text fontSize="12px" color="rgba(255, 255, 255, 0.3)">
-                                        •
-                                    </Text>
-                                    <Text fontSize="12px" color="rgba(255, 255, 255, 0.4)">
-                                        2023
-                                    </Text>
-                                </Flex>
-
-                                <Text
-                                    fontSize="13px"
-                                    color="rgba(248, 250, 252, 0.7)"
-                                    lineHeight="1.6"
-                                    mb="20px"
-                                    fontFamily="'Work Sans', sans-serif"
-                                >
-                                    Reveals macroscale organization and microstructural heterogeneity of human white
-                                    matter networks.
-                                </Text>
-
-                                <Flex gap="8px" wrap="wrap" mb="24px">
-                                    {['Connectomics', 'Pipeline', '+12'].map((tag, i) => (
+                                    {/* Featured Metadata & Text */}
+                                    <Flex direction="column">
                                         <Box
-                                            key={i}
+                                            display="inline-flex"
+                                            alignItems="center"
                                             px="10px"
                                             py="4px"
-                                            borderRadius="6px"
-                                            bg="rgba(255, 255, 255, 0.04)"
-                                            border="1px solid rgba(255, 255, 255, 0.08)"
-                                            fontSize="11px"
-                                            fontWeight="600"
-                                            color="rgba(255, 255, 255, 0.75)"
+                                            borderRadius="full"
+                                            bg="rgba(56, 189, 248, 0.1)"
+                                            border="1px solid rgba(56, 189, 248, 0.2)"
+                                            color="#38bdf8"
+                                            fontSize="10px"
+                                            fontWeight="800"
+                                            letterSpacing="0.08em"
+                                            textTransform="uppercase"
+                                            mb="16px"
+                                            w="fit-content"
                                         >
-                                            {tag}
+                                            Featured Study
                                         </Box>
-                                    ))}
-                                </Flex>
 
-                                <Flex gap="16px">
-                                    <Button
-                                        as="a"
-                                        href="https://brainlife.io/pub/heterogeneity-white-matter"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        px="18px"
-                                        py="10px"
-                                        h="auto"
-                                        borderRadius="8px"
-                                        bg="white"
-                                        color="#0b0e17"
-                                        fontSize="13px"
-                                        fontWeight={700}
-                                        _hover={{ bg: '#f1f5f9' }}
-                                        leftIcon={<FileText size={14} />}
-                                    >
-                                        Read Publication
-                                    </Button>
-                                    <Button
-                                        as="a"
-                                        href="#"
-                                        px="18px"
-                                        py="10px"
-                                        h="auto"
-                                        borderRadius="8px"
-                                        bg="transparent"
-                                        border="1px solid rgba(255, 255, 255, 0.12)"
-                                        color="white"
-                                        fontSize="13px"
-                                        fontWeight={700}
-                                        _hover={{
-                                            bg: 'rgba(255, 255, 255, 0.04)',
-                                            borderColor: 'rgba(255, 255, 255, 0.25)',
-                                        }}
-                                        leftIcon={<Database size={14} />}
-                                    >
-                                        Explore Dataset
-                                    </Button>
-                                </Flex>
-                            </Flex>
-                        </Grid>
+                                        <Text
+                                            fontSize={{ base: '20px', md: '24px' }}
+                                            fontWeight="800"
+                                            color="white"
+                                            lineHeight="1.25"
+                                            mb="8px"
+                                            fontFamily="'Lora', Georgia, serif"
+                                            letterSpacing="-0.02em"
+                                        >
+                                            Heterogeneity of white-matter organization in the human brain
+                                        </Text>
+
+                                        <Flex gap="6px" align="center" mb="12px">
+                                            <Text fontSize="12px" fontWeight="700" color="#c084fc">
+                                                bioRxiv
+                                            </Text>
+                                            <Text fontSize="12px" color="rgba(255, 255, 255, 0.3)">
+                                                •
+                                            </Text>
+                                            <Text fontSize="12px" color="rgba(255, 255, 255, 0.4)">
+                                                2026
+                                            </Text>
+                                        </Flex>
+
+                                        <Text
+                                            fontSize="13px"
+                                            color="rgba(248, 250, 252, 0.7)"
+                                            lineHeight="1.6"
+                                            mb="20px"
+                                            fontFamily="'Work Sans', sans-serif"
+                                        >
+                                            Revealing the regional diversity and three-dimensional organization of individual axons within human white matter.
+                                        </Text>
+
+                                        <Flex gap="8px" wrap="wrap" mb="24px">
+                                            {['Axons', 'Microstructure', 'Histology'].map((tag, i) => (
+                                                <Box
+                                                    key={i}
+                                                    px="10px"
+                                                    py="4px"
+                                                    borderRadius="6px"
+                                                    bg="rgba(255, 255, 255, 0.04)"
+                                                    border="1px solid rgba(255, 255, 255, 0.08)"
+                                                    fontSize="11px"
+                                                    fontWeight="600"
+                                                    color="rgba(255, 255, 255, 0.75)"
+                                                >
+                                                    {tag}
+                                                </Box>
+                                            ))}
+                                        </Flex>
+
+                                        <Flex gap="16px">
+                                            <Button
+                                                as="a"
+                                                href="https://brainlife.io/pub/heterogeneity-white-matter"
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                px="18px"
+                                                py="10px"
+                                                h="auto"
+                                                borderRadius="8px"
+                                                bg="white"
+                                                color="#0b0e17"
+                                                fontSize="13px"
+                                                fontWeight={700}
+                                                _hover={{ bg: '#f1f5f9' }}
+                                                leftIcon={<FileText size={14} />}
+                                            >
+                                                Read Publication
+                                            </Button>
+                                            <Button
+                                                as="a"
+                                                href="https://brainlife.io/pub/heterogeneity-white-matter"
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                px="18px"
+                                                py="10px"
+                                                h="auto"
+                                                borderRadius="8px"
+                                                bg="transparent"
+                                                border="1px solid rgba(255, 255, 255, 0.12)"
+                                                color="white"
+                                                fontSize="13px"
+                                                fontWeight={700}
+                                                _hover={{
+                                                    bg: 'rgba(255, 255, 255, 0.04)',
+                                                    borderColor: 'rgba(255, 255, 255, 0.25)',
+                                                }}
+                                                leftIcon={<Database size={14} />}
+                                            >
+                                                Explore Dataset
+                                            </Button>
+                                        </Flex>
+                                    </Flex>
+                                </Grid>
+                            </Box>
+
+                            {/* Supporting Studies Cards */}
+                            {supportingStudies.map((study, idx) => (
+                                <SupportingStudyCard key={idx} {...study} />
+                            ))}
+                        </Flex>
                     </Box>
                 </Grid>
-
-                {/* Supporting Studies Grid */}
-                <Box
-                    mt={{ base: '32px', lg: '48px' }}
-                    pt={{ base: '32px', lg: '48px' }}
-                    borderTop="1px solid rgba(255, 255, 255, 0.06)"
-                >
-                    <Grid
-                        templateColumns={{
-                            base: '1fr',
-                            md: 'repeat(3, 1fr)',
-                        }}
-                        gap="24px"
-                    >
-                        {supportingStudies.map((study, idx) => (
-                            <SupportingStudyCard key={idx} {...study} />
-                        ))}
-                    </Grid>
-                </Box>
             </MotionBox>
         </Box>
     );

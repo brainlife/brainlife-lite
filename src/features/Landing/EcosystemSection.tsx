@@ -67,6 +67,7 @@ const EcosystemNode = ({ icon: IconComponent, title, description }: NodeProps) =
         transition="transform 0.3s ease"
         _hover={{ transform: 'translateY(-2px)' }}
         textAlign="left"
+        role="group"
     >
         {/* Icon Circle */}
         <Flex
@@ -75,16 +76,16 @@ const EcosystemNode = ({ icon: IconComponent, title, description }: NodeProps) =
             w="48px"
             h="48px"
             borderRadius="full"
-            bg="rgba(15, 23, 42, 0.5)"
-            border="1px solid rgba(255, 255, 255, 0.08)"
+            bg="rgba(15, 23, 42, 0.65)"
+            border="1px solid rgba(56, 189, 248, 0.25)"
             backdropFilter="blur(8px)"
-            boxShadow="0 4px 12px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.15)"
+            boxShadow="0 4px 12px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.1)"
             flexShrink={0}
             transition="all 0.3s cubic-bezier(0.16, 1, 0.3, 1)"
-            _hover={{
-                bg: 'rgba(255, 255, 255, 0.1)',
-                borderColor: 'rgba(255, 255, 255, 0.25)',
-                boxShadow: '0 0 20px rgba(56, 189, 248, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.25)',
+            _groupHover={{
+                bg: 'rgba(15, 23, 42, 0.85)',
+                borderColor: 'rgba(56, 189, 248, 0.8)',
+                boxShadow: '0 0 25px rgba(56, 189, 248, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.2)',
             }}
         >
             <IconComponent size={20} color="#f8fafc" />
@@ -100,6 +101,8 @@ const EcosystemNode = ({ icon: IconComponent, title, description }: NodeProps) =
                 fontFamily="'Work Sans', sans-serif"
                 letterSpacing="-0.01em"
                 lineHeight="1.2"
+                transition="color 0.2s ease"
+                _groupHover={{ color: '#38bdf8' }}
             >
                 {title}
             </Text>
@@ -107,9 +110,11 @@ const EcosystemNode = ({ icon: IconComponent, title, description }: NodeProps) =
             {/* Description */}
             <Text
                 fontSize="12.5px"
-                color="rgba(248, 250, 252, 0.6)"
+                color="rgba(248, 250, 252, 0.65)"
                 lineHeight="1.45"
                 fontFamily="'Work Sans', sans-serif"
+                transition="color 0.2s ease"
+                _groupHover={{ color: 'rgba(248, 250, 252, 0.85)' }}
             >
                 {description}
             </Text>
@@ -236,11 +241,20 @@ export default function EcosystemSection() {
                             <ellipse
                                 cx="500"
                                 cy="250"
-                                rx="180"
-                                ry="75"
+                                rx="140"
+                                ry="60"
                                 fill="none"
-                                stroke="rgba(255, 255, 255, 0.06)"
-                                strokeWidth="0.8"
+                                stroke="rgba(56, 189, 248, 0.35)"
+                                strokeWidth="1.2"
+                            />
+                            <ellipse
+                                cx="500"
+                                cy="250"
+                                rx="190"
+                                ry="80"
+                                fill="none"
+                                stroke="rgba(56, 189, 248, 0.28)"
+                                strokeWidth="1.2"
                             />
                             <ellipse
                                 cx="500"
@@ -248,94 +262,85 @@ export default function EcosystemSection() {
                                 rx="240"
                                 ry="100"
                                 fill="none"
-                                stroke="rgba(255, 255, 255, 0.05)"
-                                strokeWidth="0.8"
+                                stroke="rgba(56, 189, 248, 0.24)"
+                                strokeWidth="1.2"
                             />
                             <ellipse
                                 cx="500"
                                 cy="250"
-                                rx="300"
-                                ry="125"
+                                rx="290"
+                                ry="120"
                                 fill="none"
-                                stroke="rgba(255, 255, 255, 0.05)"
-                                strokeWidth="0.8"
+                                stroke="rgba(129, 140, 248, 0.2)"
+                                strokeWidth="1.2"
                             />
                             <ellipse
                                 cx="500"
                                 cy="250"
-                                rx="365"
-                                ry="150"
+                                rx="345"
+                                ry="140"
                                 fill="none"
-                                stroke="rgba(255, 255, 255, 0.04)"
-                                strokeWidth="0.8"
-                            />
-                            <ellipse
-                                cx="500"
-                                cy="250"
-                                rx="430"
-                                ry="175"
-                                fill="none"
-                                stroke="rgba(255, 255, 255, 0.04)"
-                                strokeWidth="0.8"
+                                stroke="rgba(129, 140, 248, 0.18)"
+                                strokeWidth="1.2"
                                 strokeDasharray="3 3"
                             />
                             <ellipse
                                 cx="500"
                                 cy="250"
-                                rx="500"
-                                ry="205"
+                                rx="400"
+                                ry="165"
                                 fill="none"
-                                stroke="rgba(255, 255, 255, 0.03)"
-                                strokeWidth="1"
+                                stroke="rgba(192, 132, 252, 0.16)"
+                                strokeWidth="1.5"
                                 strokeDasharray="6 6"
                             />
 
                             {/* Glowing points along orbits */}
                             <circle
-                                cx="330"
-                                cy="205"
-                                r="1.5"
-                                fill="#38bdf8"
-                                opacity="0.8"
-                                filter="drop-shadow(0 0 3px #38bdf8)"
-                            />
-                            <circle
-                                cx="670"
-                                cy="205"
-                                r="1.5"
-                                fill="#38bdf8"
-                                opacity="0.8"
-                                filter="drop-shadow(0 0 3px #38bdf8)"
-                            />
-                            <circle cx="430" cy="145" r="1.2" fill="white" opacity="0.6" />
-                            <circle cx="570" cy="145" r="1.2" fill="white" opacity="0.6" />
-                            <circle
-                                cx="280"
-                                cy="280"
-                                r="1.5"
-                                fill="#818cf8"
-                                opacity="0.7"
-                                filter="drop-shadow(0 0 3px #818cf8)"
-                            />
-                            <circle
-                                cx="720"
-                                cy="280"
-                                r="1.5"
-                                fill="#818cf8"
-                                opacity="0.7"
-                                filter="drop-shadow(0 0 3px #818cf8)"
-                            />
-                            <circle cx="390" cy="335" r="1.2" fill="white" opacity="0.6" />
-                            <circle cx="610" cy="335" r="1.2" fill="white" opacity="0.6" />
-                            <circle
-                                cx="500"
-                                cy="455"
-                                r="2"
+                                cx="364"
+                                cy="214"
+                                r="2.5"
                                 fill="#38bdf8"
                                 opacity="0.9"
                                 filter="drop-shadow(0 0 4px #38bdf8)"
                             />
-                            <circle cx="500" cy="45" r="1.5" fill="white" opacity="0.5" />
+                            <circle
+                                cx="664"
+                                cy="214"
+                                r="2.5"
+                                fill="#38bdf8"
+                                opacity="0.9"
+                                filter="drop-shadow(0 0 4px #38bdf8)"
+                            />
+                            <circle cx="444" cy="166" r="2" fill="white" opacity="0.8" filter="drop-shadow(0 0 3px white)" />
+                            <circle cx="556" cy="166" r="2" fill="white" opacity="0.8" filter="drop-shadow(0 0 3px white)" />
+                            <circle
+                                cx="324"
+                                cy="274"
+                                r="2.5"
+                                fill="#818cf8"
+                                opacity="0.9"
+                                filter="drop-shadow(0 0 4px #818cf8)"
+                            />
+                            <circle
+                                cx="676"
+                                cy="274"
+                                r="2.5"
+                                fill="#818cf8"
+                                opacity="0.9"
+                                filter="drop-shadow(0 0 4px #818cf8)"
+                            />
+                            <circle cx="412" cy="318" r="2" fill="white" opacity="0.8" filter="drop-shadow(0 0 3px white)" />
+                            <circle cx="588" cy="318" r="2" fill="white" opacity="0.8" filter="drop-shadow(0 0 3px white)" />
+                            <circle
+                                cx="500"
+                                cy="414"
+                                r="3"
+                                fill="#38bdf8"
+                                opacity="1"
+                                filter="drop-shadow(0 0 6px #38bdf8)"
+                            />
+                            <circle cx="500" cy="86" r="2.5" fill="white" opacity="0.8" filter="drop-shadow(0 0 4px white)" />
                         </svg>
                     </MotionBox>
 
@@ -350,12 +355,50 @@ export default function EcosystemSection() {
                                 w="88px"
                                 h="88px"
                             >
+                                {/* Horizontal lens flare ray */}
+                                <Box
+                                    position="absolute"
+                                    w="320px"
+                                    h="1.5px"
+                                    background="linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.8) 50%, transparent)"
+                                    filter="blur(0.8px)"
+                                    pointerEvents="none"
+                                />
+                                {/* Vertical lens flare ray */}
+                                <Box
+                                    position="absolute"
+                                    w="1.5px"
+                                    h="320px"
+                                    background="linear-gradient(180deg, transparent, rgba(56, 189, 248, 0.8) 50%, transparent)"
+                                    filter="blur(0.8px)"
+                                    pointerEvents="none"
+                                />
+                                {/* Bright white core glow */}
+                                <Box
+                                    position="absolute"
+                                    w="90px"
+                                    h="90px"
+                                    borderRadius="full"
+                                    bg="rgba(56, 189, 248, 0.35)"
+                                    filter="blur(10px)"
+                                    pointerEvents="none"
+                                />
+                                <Box
+                                    position="absolute"
+                                    w="40px"
+                                    h="40px"
+                                    borderRadius="full"
+                                    bg="white"
+                                    filter="blur(4px)"
+                                    opacity="0.85"
+                                    pointerEvents="none"
+                                />
                                 {/* Outer glow circle */}
                                 <Box
                                     position="absolute"
                                     inset="-12px"
                                     borderRadius="full"
-                                    bg="rgba(56, 189, 248, 0.15)"
+                                    bg="rgba(56, 189, 248, 0.2)"
                                     filter="blur(14px)"
                                     animation="pulse 3s infinite alternate"
                                 />
@@ -367,8 +410,8 @@ export default function EcosystemSection() {
                                     h="80px"
                                     borderRadius="full"
                                     bg="#0f172a"
-                                    border="2.5px solid rgba(56, 189, 248, 0.6)"
-                                    boxShadow="0 0 32px rgba(56, 189, 248, 0.4)"
+                                    border="3px solid rgba(56, 189, 248, 0.9)"
+                                    boxShadow="0 0 45px rgba(56, 189, 248, 0.8), inset 0 0 15px rgba(56, 189, 248, 0.4)"
                                 >
                                     <img
                                         src={logo}

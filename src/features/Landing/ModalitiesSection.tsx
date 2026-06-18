@@ -1,5 +1,5 @@
 // src/features/Landing/ModalitiesSection.tsx
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Box, Flex, Grid, Image, Text } from '@chakra-ui/react';
 import { motion } from 'framer-motion';
 import axialScan from '@/assets/landing/axial.jpeg';
@@ -78,37 +78,37 @@ export default function ModalitiesSection() {
             id: 'mri',
             label: 'MRI',
             image: axialScan,
-            description: 'Structural & functional MRI for the whole brain.',
+            description: 'Structural & functional MRI scans resolving whole-brain anatomy.',
         },
         {
             id: 'dwi',
             label: 'DWI',
             image: tractography,
-            description: 'Map white matter pathways in detail.',
+            description: 'Diffusion-weighted imaging for mapping detailed white matter tracts.',
         },
         {
             id: 'fmri',
             label: 'fMRI',
             image: coronalScan,
-            description: 'Study brain function and networks.',
+            description: 'Functional MRI capturing real-time neural dynamics and networks.',
         },
         {
             id: 'connectomics',
             label: 'Connectomics',
             image: connectomicsImg,
-            description: 'Reconstruct neural circuits and graphs.',
+            description: 'Mesoscale & macroscale connectivity mapping brain circuit graphs.',
         },
         {
             id: 'microscopy',
             label: 'Microscopy',
             image: microscopyImg,
-            description: 'High-resolution imaging at cellular resolution.',
+            description: 'Ultra-high resolution light sheet microscopy of individual cells.',
         },
         {
             id: 'psoct',
             label: 'PS-OCT',
             image: psOctImg,
-            description: 'Phase-sensitive imaging of retinal microstructure.',
+            description: 'Label-free mapping of myelinated fibers and orientations in brain tissue.',
         },
     ];
 
