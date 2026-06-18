@@ -1,12 +1,16 @@
 import { useAuth } from '@/contexts/AuthContext';
-import { Navigate } from 'react-router-dom';
+import { Alert, AlertTitle } from '@mui/material';
 import { PropsWithChildren } from 'react';
 
 function AuthRouteGuard({ children }: PropsWithChildren) {
     const { auth } = useAuth();
 
     if (!auth.jwt) {
-        return <Navigate replace to="/" />;
+        return (
+            <Alert severity="warning">
+                <AlertTitle>You must be logged in to access this page. Please login to continue.</AlertTitle>
+            </Alert>
+        );
     }
 
     return <>{children}</>;
