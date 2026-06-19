@@ -87,3 +87,11 @@ export interface IChatSession {
     history: IMessage[];
     context: TContext;
 }
+
+export interface IChatSessionSummary {
+    id: string;
+    name: string;
+    user: string;
+    createdAt?: string;
+    updatedAt?: string;
+}

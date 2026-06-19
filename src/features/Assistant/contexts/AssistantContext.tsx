@@ -1,13 +1,18 @@
 import { createContext, useContext } from 'react';
 import useAssistant from '../hooks/useAssistant';
-import { EMessageType, IMessage, IPanel } from './AssistantContext.types';
+import { EMessageType, IChatSessionSummary, IMessage, IPanel } from './AssistantContext.types';
 
 export interface IAssistantContext {
     messages: IMessage[];
     panels: IPanel[];
     isLoading: boolean;
+    sessions: IChatSessionSummary[];
+    sessionsLoading: boolean;
+    currentSessionId: string | undefined;
     focusedPanel: { id: string; nonce: number } | null;
     startNewChat: () => Promise<void>;
+    loadSession: (id: string) => Promise<void>;
+    deleteSession: (id: string) => Promise<void>;
     sendMessage: (type: EMessageType, content: any) => void;
     injectMessage: (message: IMessage) => void;
     updateMessage: (id: string, patch: Partial<IMessage>) => void;
@@ -21,6 +26,9 @@ const AssistantContext = createContext<IAssistantContext | undefined>(undefined)
 export function AssistantProvider({ children }: { children: React.ReactNode }) {
     const {
         isLoading,
+        sessions,
+        sessionsLoading,
+        currentSessionId,
         sendMessage,
         injectMessage,
         updateMessage,
@@ -31,12 +39,17 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
         panels,
         removePanel,
         startNewChat,
+        loadSession,
+        deleteSession,
     } = useAssistant();
 
     return (
         <AssistantContext.Provider
             value={{
                 isLoading,
+                sessions,
+                sessionsLoading,
+                currentSessionId,
                 messages,
                 panels,
                 focusedPanel,
@@ -47,6 +60,8 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
                 focusPanel,
                 removePanel,
                 startNewChat,
+                loadSession,
+                deleteSession,
             }}
         >
             {children}

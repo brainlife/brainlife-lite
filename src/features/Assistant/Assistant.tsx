@@ -1,10 +1,11 @@
 import Skai from '@/assets/skai.svg?react';
 import { Box, CircularProgress, IconButton, TextField, Tooltip, Typography } from '@mui/material';
-import { CirclePlus, Send } from 'lucide-react';
+import { CirclePlus, History, Send } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import ChatContent from './components/ChatContent';
 import PanelArea from './components/PanelArea';
+import SessionModal from './components/SessionModal';
 import { useAssistantContext } from './contexts/AssistantContext';
 import { EMessageType, IPanel, IPlanStep } from './contexts/AssistantContext.types';
 import { useSnackbar } from 'notistack';
@@ -241,6 +242,8 @@ function Assistant() {
     const {
         sendMessage,
         startNewChat,
+        loadSession,
+        deleteSession,
         messages,
         panels,
         removePanel,
@@ -249,9 +252,13 @@ function Assistant() {
         updateMessage,
         addPanel,
         focusedPanel,
+        sessions,
+        sessionsLoading,
+        currentSessionId,
     } = useAssistantContext();
     const [userMessage, setUserMessage] = useState('');
     const [isDark, setIsDark] = useState(false);
+    const [modalOpen, setModalOpen] = useState(false);
 
     useEffect(() => {
         if (isLoading) return;
@@ -483,7 +490,7 @@ function Assistant() {
     // }, [isLoading, injectMessage, updateMessage, addPanel]);
     const hasPanels = panels.length > 0;
 
-    if (isLoading) {
+    if (isLoading && messages.length === 0) {
         return (
             <Box
                 sx={{
@@ -509,204 +516,239 @@ function Assistant() {
     }
 
     return (
-        <Box
-            ref={containerRef}
-            sx={{
-                display: 'flex',
-                flexDirection: 'row',
-                height: '100vh',
-                backgroundColor: isDark ? '#11161f' : 'grey.200',
-                color: isDark ? 'common.white' : 'text.primary',
-                transition: 'background-color 300ms ease, color 300ms ease',
-                overflow: 'hidden',
-                userSelect: isDividerDragging.current ? 'none' : 'auto',
-            }}
-        >
-            {/* Chat panel */}
+        <>
             <Box
+                ref={containerRef}
                 sx={{
                     display: 'flex',
-                    flexDirection: 'column',
-                    width: hasPanels ? `${chatWidthPct}%` : '100%',
-                    minWidth: 0,
-                    flexShrink: 0,
-                    transition: isDividerDragging.current ? 'none' : 'width 350ms ease',
+                    flexDirection: 'row',
+                    height: '100vh',
+                    backgroundColor: isDark ? '#11161f' : 'grey.200',
+                    color: isDark ? 'common.white' : 'text.primary',
+                    transition: 'background-color 300ms ease, color 300ms ease',
+                    overflow: 'hidden',
+                    userSelect: isDividerDragging.current ? 'none' : 'auto',
                 }}
             >
-                {/* Messages scroll area */}
-                <Box sx={{ flexGrow: 1, overflow: 'hidden', p: '2rem', boxSizing: 'border-box' }}>
-                    <Box sx={{ overflow: 'auto', height: '100%' }} className="sleek-scrollbar">
-                        {messages.length === 0 && (
-                            <Box
+                {/* Chat panel */}
+                <Box
+                    sx={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        width: hasPanels ? `${chatWidthPct}%` : undefined,
+                        flex: hasPanels ? undefined : 1,
+                        minWidth: 0,
+                        flexShrink: 0,
+                        transition: isDividerDragging.current ? 'none' : 'width 350ms ease',
+                    }}
+                >
+                    {/* Chat header */}
+                    <Box
+                        sx={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'flex-end',
+                            px: 1,
+                            pt: 1,
+                            gap: 0.5,
+                            flexShrink: 0,
+                        }}
+                    >
+                        <Tooltip title="Conversations" placement="bottom">
+                            <IconButton
+                                size="small"
+                                onClick={() => setModalOpen(true)}
                                 sx={{
-                                    display: 'flex',
-                                    width: '100%',
-                                    height: '100%',
-                                    justifyContent: 'center',
-                                    textAlign: 'center',
-                                    flexDirection: 'column',
-                                    alignItems: 'center',
-                                    gap: 2,
+                                    color: isDark ? 'rgba(255,255,255,0.5)' : 'text.secondary',
+                                    '&:hover': { color: isDark ? 'rgba(255,255,255,0.9)' : 'text.primary' },
                                 }}
                             >
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                                    {/* <img
-                                        src={skai}
-                                        alt="SKAI Logo"
-                                        style={{ color: 'white', width: '8rem', height: '8rem' }}
-                                    /> */}
-                                    <Skai style={{ width: '8rem', height: '8rem' }} />
+                                <History size={18} />
+                            </IconButton>
+                        </Tooltip>
+                    </Box>
+
+                    {/* Messages scroll area */}
+                    <Box sx={{ flexGrow: 1, overflow: 'hidden', p: '2rem', pt: '1rem', boxSizing: 'border-box' }}>
+                        <Box sx={{ overflow: 'auto', height: '100%' }} className="sleek-scrollbar">
+                            {messages.length === 0 && (
+                                <Box
+                                    sx={{
+                                        display: 'flex',
+                                        width: '100%',
+                                        height: '100%',
+                                        justifyContent: 'center',
+                                        textAlign: 'center',
+                                        flexDirection: 'column',
+                                        alignItems: 'center',
+                                        gap: 2,
+                                    }}
+                                >
+                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                                        <Skai style={{ width: '8rem', height: '8rem' }} />
+                                    </Box>
+                                    <Typography variant="h5" gutterBottom>
+                                        Get started with <b>SKAI</b>
+                                    </Typography>
                                 </Box>
-                                <Typography variant="h5" gutterBottom>
-                                    Get started with <b>SKAI</b>
-                                </Typography>
-                            </Box>
-                        )}
-                        {messages.length > 0 && (
-                            <ChatContent loadingNextMessage={loadingNextMessage} messages={messages} />
-                        )}
-                        <div ref={bottomRef} />
+                            )}
+                            {messages.length > 0 && (
+                                <ChatContent loadingNextMessage={loadingNextMessage} messages={messages} />
+                            )}
+                            <div ref={bottomRef} />
+                        </Box>
+                    </Box>
+
+                    {/* Input */}
+                    <Box sx={{ display: 'flex', flexDirection: 'column', px: '2rem', mb: 4 }}>
+                        <form onSubmit={handleSubmit}>
+                            <TextField
+                                fullWidth
+                                value={userMessage}
+                                onChange={(e) => setUserMessage(e.target.value)}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter' && !e.shiftKey) {
+                                        e.preventDefault();
+                                        handleSubmit(e);
+                                    }
+                                }}
+                                sx={{
+                                    backgroundColor: 'transparent',
+                                    color: isDark ? 'common.white' : 'text.primary',
+                                    borderRadius: '24px',
+                                    transition: 'color 300ms ease',
+                                    '& .MuiOutlinedInput-root': {
+                                        backgroundColor: 'transparent',
+                                        transition: 'color 300ms ease',
+                                    },
+                                    '& .MuiOutlinedInput-root fieldset': {
+                                        borderColor: isDark ? 'primary.main' : 'grey.400',
+                                        borderWidth: '1px',
+                                        transition: 'border-color 300ms ease',
+                                    },
+                                    '& .MuiOutlinedInput-root:hover fieldset': {
+                                        borderColor: isDark ? 'primary.light' : 'grey.500',
+                                    },
+                                    '& textarea': {
+                                        transition: 'color 300ms ease',
+                                    },
+                                }}
+                                size="medium"
+                                placeholder="Type your message here..."
+                                className="sleek-scrollbar"
+                                multiline
+                                maxRows={4}
+                                slotProps={{
+                                    input: {
+                                        sx: {
+                                            color: 'common.white',
+                                            borderRadius: '24px',
+                                            padding: '8px 2rem',
+                                            textarea: {
+                                                '&::-webkit-scrollbar': {
+                                                    width: '6px',
+                                                    backgroundColor: 'transparent',
+                                                },
+                                                '&::-webkit-scrollbar-thumb': {
+                                                    backgroundColor: isDark ? 'grey.700' : 'grey.300',
+                                                    borderRadius: '3px',
+                                                    transition: 'background-color 300ms ease',
+                                                },
+                                                '&::-webkit-scrollbar-thumb:hover': {
+                                                    backgroundColor: isDark ? 'grey.600' : 'grey.400',
+                                                    cursor: 'pointer',
+                                                },
+                                                '&::-webkit-scrollbar-thumb:active': {
+                                                    backgroundColor: isDark ? 'grey.500' : 'grey.500',
+                                                    cursor: 'pointer',
+                                                },
+                                            },
+                                        },
+                                        endAdornment: (
+                                            <>
+                                                <Tooltip title="Send message" placement="top">
+                                                    <IconButton
+                                                        sx={{
+                                                            color: isDark ? 'common.white' : 'text.primary',
+                                                            transition: 'color 300ms ease, background-color 300ms ease',
+                                                        }}
+                                                        type="submit"
+                                                    >
+                                                        <Send />
+                                                    </IconButton>
+                                                </Tooltip>
+                                                <Tooltip title="New chat" placement="top">
+                                                    <IconButton
+                                                        sx={{
+                                                            color: isDark ? 'common.white' : 'text.primary',
+                                                            transition: 'color 300ms ease, background-color 300ms ease',
+                                                        }}
+                                                        onClick={handleNewChat}
+                                                    >
+                                                        <CirclePlus />
+                                                    </IconButton>
+                                                </Tooltip>
+                                            </>
+                                        ),
+                                    },
+                                }}
+                            />
+                        </form>
                     </Box>
                 </Box>
 
-                {/* Input */}
-                <Box sx={{ display: 'flex', flexDirection: 'column', px: '2rem', mb: 4 }}>
-                    <form onSubmit={handleSubmit}>
-                        <TextField
-                            fullWidth
-                            value={userMessage}
-                            onChange={(e) => setUserMessage(e.target.value)}
-                            onKeyDown={(e) => {
-                                if (e.key === 'Enter' && !e.shiftKey) {
-                                    e.preventDefault();
-                                    handleSubmit(e);
-                                }
-                            }}
-                            sx={{
-                                backgroundColor: 'transparent',
-                                color: isDark ? 'common.white' : 'text.primary',
-                                borderRadius: '24px',
-                                transition: 'color 300ms ease',
-                                '& .MuiOutlinedInput-root': {
-                                    backgroundColor: 'transparent',
-                                    transition: 'color 300ms ease',
-                                },
-                                '& .MuiOutlinedInput-root fieldset': {
-                                    borderColor: isDark ? 'primary.main' : 'grey.400',
-                                    borderWidth: '1px',
-                                    transition: 'border-color 300ms ease',
-                                },
-                                '& .MuiOutlinedInput-root:hover fieldset': {
-                                    borderColor: isDark ? 'primary.light' : 'grey.500',
-                                },
-                                '& textarea': {
-                                    transition: 'color 300ms ease',
-                                },
-                            }}
-                            size="medium"
-                            placeholder="Type your message here..."
-                            className="sleek-scrollbar"
-                            multiline
-                            maxRows={4}
-                            slotProps={{
-                                input: {
-                                    sx: {
-                                        color: 'common.white',
-                                        borderRadius: '24px',
-                                        padding: '8px 2rem',
-                                        textarea: {
-                                            '&::-webkit-scrollbar': { width: '6px', backgroundColor: 'transparent' },
-                                            '&::-webkit-scrollbar-thumb': {
-                                                backgroundColor: isDark ? 'grey.700' : 'grey.300',
-                                                borderRadius: '3px',
-                                                transition: 'background-color 300ms ease',
-                                            },
-                                            '&::-webkit-scrollbar-thumb:hover': {
-                                                backgroundColor: isDark ? 'grey.600' : 'grey.400',
-                                                cursor: 'pointer',
-                                            },
-                                            '&::-webkit-scrollbar-thumb:active': {
-                                                backgroundColor: isDark ? 'grey.500' : 'grey.500',
-                                                cursor: 'pointer',
-                                            },
-                                        },
-                                    },
-                                    endAdornment: (
-                                        <>
-                                            <Tooltip title="Send message" placement="top">
-                                                <IconButton
-                                                    sx={{
-                                                        color: isDark ? 'common.white' : 'text.primary',
-                                                        transition: 'color 300ms ease, background-color 300ms ease',
-                                                    }}
-                                                    type="submit"
-                                                >
-                                                    <Send />
-                                                </IconButton>
-                                            </Tooltip>
-                                            <Tooltip title="New chat" placement="top">
-                                                <IconButton
-                                                    sx={{
-                                                        color: isDark ? 'common.white' : 'text.primary',
-                                                        transition: 'color 300ms ease, background-color 300ms ease',
-                                                    }}
-                                                    onClick={handleNewChat}
-                                                >
-                                                    <CirclePlus />
-                                                </IconButton>
-                                            </Tooltip>
-                                        </>
-                                    ),
-                                },
-                            }}
-                        />
-                    </form>
+                {/* Resizable divider — only visible when panels exist */}
+                <Box
+                    onMouseDown={handleDividerMouseDown}
+                    sx={{
+                        width: hasPanels ? 6 : 0,
+                        flexShrink: 0,
+                        cursor: 'col-resize',
+                        backgroundColor: 'primary.dark',
+                        position: 'relative',
+                        overflow: 'hidden',
+                        transition: isDividerDragging.current ? 'none' : 'width 350ms ease, background-color 0.15s',
+                        '&:hover, &:active': { backgroundColor: 'primary.main' },
+                        zIndex: 1,
+                    }}
+                />
+
+                {/* Panel area */}
+                <Box
+                    sx={{
+                        width: hasPanels ? `${100 - chatWidthPct}%` : '0%',
+                        minWidth: 0,
+                        flexShrink: 0,
+                        overflow: 'hidden',
+                        borderLeft: hasPanels ? '1px solid' : 'none',
+                        transition: isDividerDragging.current ? 'none' : 'width 350ms ease',
+                        '--mui-palette-background-paper': '#1a2030',
+                        '--mui-palette-grey-100': '#222a3a',
+                        '--mui-palette-grey-200': '#2d3748',
+                        '--mui-palette-grey-300': '#3a4660',
+                        '--mui-palette-grey-900': '#e2e8f0',
+                        '--mui-palette-text-primary': '#e2e8f0',
+                        '--mui-palette-text-secondary': '#a0aec0',
+                        '--mui-palette-action-hover': 'rgba(255, 255, 255, 0.06)',
+                        backgroundColor: '#0c1117',
+                        borderColor: 'rgba(255, 255, 255, 0.08)',
+                        color: '#e2e8f0',
+                    }}
+                >
+                    {hasPanels && <PanelArea panels={panels} onClosePanel={removePanel} focusedPanel={focusedPanel} />}
                 </Box>
             </Box>
 
-            {/* Resizable divider — only visible when panels exist */}
-            <Box
-                onMouseDown={handleDividerMouseDown}
-                sx={{
-                    width: hasPanels ? 6 : 0,
-                    flexShrink: 0,
-                    cursor: 'col-resize',
-                    backgroundColor: 'primary.dark',
-                    position: 'relative',
-                    overflow: 'hidden',
-                    transition: isDividerDragging.current ? 'none' : 'width 350ms ease, background-color 0.15s',
-                    '&:hover, &:active': { backgroundColor: 'primary.main' },
-                    zIndex: 1,
-                }}
+            <SessionModal
+                open={modalOpen}
+                onClose={() => setModalOpen(false)}
+                sessions={sessions}
+                sessionsLoading={sessionsLoading}
+                currentSessionId={currentSessionId}
+                onLoadSession={loadSession}
+                onDeleteSession={deleteSession}
             />
-
-            {/* Panel area */}
-            <Box
-                sx={{
-                    width: hasPanels ? `${100 - chatWidthPct}%` : '0%',
-                    minWidth: 0,
-                    flexShrink: 0,
-                    overflow: 'hidden',
-                    borderLeft: hasPanels ? '1px solid' : 'none',
-                    transition: isDividerDragging.current ? 'none' : 'width 350ms ease',
-                    // Scope a dark palette to the side panel area by re-binding
-                    // the MUI CSS variables used by panel/table styles.
-                    '--mui-palette-background-paper': '#1a2030',
-                    '--mui-palette-grey-100': '#222a3a',
-                    '--mui-palette-grey-200': '#2d3748',
-                    '--mui-palette-grey-300': '#3a4660',
-                    '--mui-palette-grey-900': '#e2e8f0',
-                    '--mui-palette-text-primary': '#e2e8f0',
-                    '--mui-palette-text-secondary': '#a0aec0',
-                    '--mui-palette-action-hover': 'rgba(255, 255, 255, 0.06)',
-                    backgroundColor: '#0c1117',
-                    borderColor: 'rgba(255, 255, 255, 0.08)',
-                    color: '#e2e8f0',
-                }}
-            >
-                {hasPanels && <PanelArea panels={panels} onClosePanel={removePanel} focusedPanel={focusedPanel} />}
-            </Box>
-        </Box>
+        </>
     );
 }
 

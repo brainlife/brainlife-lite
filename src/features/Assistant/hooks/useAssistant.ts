@@ -5,6 +5,9 @@ import { useAuth } from '@/contexts/AuthContext';
 import useGetOrCreateChatSession from './useGetOrCreateChatSession';
 import useFetchTicket from './useFetchTicket';
 import useDeleteChat from './useDeleteChat';
+import useGetChatSession from './useGetChatSession';
+import useListChatSessions, { SESSIONS_QUERY_KEY } from './useListChatSessions';
+import { useQueryClient } from '@tanstack/react-query';
 import { v4 as uuidv4 } from 'uuid';
 
 const PLATFORM_TOOLS: Record<string, Record<string, () => IMessage | IToolCall | null>> = {
@@ -23,20 +26,12 @@ function useAssistant() {
     const { auth } = useAuth();
     const [ticket, setTicket] = useState<string | undefined>(undefined);
     const [messages, setMessages] = useState<IMessage[]>([]);
-    const [panels, setPanels] = useState<IPanel[]>([
-        // {
-        //     id: 'welcome',
-        //     type: 'VISUALIZATION',
-        //     content: {
-        //         url: `https://neuroglancer-demo.appspot.com/#!%7B%22dimensions%22:%7B%22x%22:%5B0.000010072%2C%22m%22%5D%2C%22y%22:%5B0.000010072%2C%22m%22%5D%2C%22z%22:%5B0.000010072%2C%22m%22%5D%7D%2C%22position%22:%5B2258.29296875%2C2033.53515625%2C2606.5%5D%2C%22crossSectionScale%22:1%2C%22projectionScale%22:8192%2C%22layers%22:%5B%7B%22type%22:%22image%22%2C%22source%22:%22https://dandiarchive.s3.amazonaws.com/zarr/1cd1a161-ca2c-4121-b97a-eeb98f00ce01%22%2C%22tab%22:%22source%22%2C%22name%22:%22d9923f19-e072-4b3e-a124-09a3016232fb%22%7D%5D%2C%22selectedLayer%22:%7B%22layer%22:%22d9923f19-e072-4b3e-a124-09a3016232fb%22%7D%2C%22layout%22:%22xy%22%7D`,
-        //     },
-        // },
-        // { id: 'welcom2e', type: 'TEXT', content: 'Welcome to the Brainlife Assistant! How can I help you today?' },
-        // { id: 'welcome3', type: 'TEXT', content: 'Welcome to the Brainlife Assistant! How can I help you today?' },
-    ]);
+    const [panels, setPanels] = useState<IPanel[]>([]);
 
     const [pendingToolCalls, setPendingToolCalls] = useState<(IMessage | IToolCall)[]>([]);
     const [focusedPanel, setFocusedPanel] = useState<{ id: string; nonce: number } | null>(null);
+
+    const queryClient = useQueryClient();
 
     const {
         mutateAsync: getOrCreateSession,
@@ -45,12 +40,16 @@ function useAssistant() {
     } = useGetOrCreateChatSession();
     const { mutateAsync: fetchTicket, isPending: fetchTicketIsPending } = useFetchTicket();
     const { mutateAsync: deleteChatSession, isPending: deleteChatSessionIsPending } = useDeleteChat();
+    const { mutateAsync: getChatSession, isPending: getChatSessionIsPending } = useGetChatSession();
+    const { data: sessions = [], isLoading: sessionsLoading, refetch: refetchSessions } = useListChatSessions();
 
     useEffect(() => {
-        // nasty bug – if I don't do this, then getOrCreateSessionIsPending will be stuck on true even though it completes
+        // nasty bug – if I don't do this, then getOrCreateSessionIsPending will be stuck on true even though it completes
         // due to React StrictMode. Not sure why...
         resetGetOrCreateSession();
     }, [resetGetOrCreateSession]);
+
+    const pendingMessages = useRef<IMessage[]>([]);
 
     const openSession = useCallback(async () => {
         try {
@@ -62,32 +61,63 @@ function useAssistant() {
             setTicket(ticket);
             setSessionId(session.id);
             setContext(session.context);
-            setMessages(session.history);
+            // intentionally not setting messages here — callers manage their own message state
         } catch (error) {
             console.error(error);
         }
-    }, [getOrCreateSession, fetchTicket, setTicket, setMessages]);
+    }, [getOrCreateSession, fetchTicket]);
 
     const startNewChat = useCallback(async () => {
+        pendingMessages.current = [];
         setMessages([]);
         setPanels([]);
         setFocusedPanel(null);
         setContext(undefined);
+        setSessionId(undefined);
+        setTicket(undefined);
+        // session is created lazily when the user sends the first message
+        await refetchSessions();
+    }, [refetchSessions]);
 
-        if (sessionId) {
-            await deleteChatSession(sessionId);
+    const loadSession = useCallback(
+        async (id: string) => {
+            if (id === sessionId) return;
+
+            pendingMessages.current = [];
+            setMessages([]);
+            setPanels([]);
+            setFocusedPanel(null);
+            setContext(undefined);
             setSessionId(undefined);
-        }
+            setTicket(undefined);
 
-        await openSession();
-    }, [setMessages, sessionId, openSession, deleteChatSession]);
+            try {
+                const session = await getChatSession(id);
+                if (!session) return;
+                const newTicket = await fetchTicket();
+                if (!newTicket) return;
 
-    const initialized = useRef(false);
-    useEffect(() => {
-        if (initialized.current || !auth.payload.id) return;
-        initialized.current = true;
-        startNewChat();
-    }, [startNewChat, auth.payload.id]);
+                setTicket(newTicket);
+                setSessionId(session.id);
+                setContext(session.context);
+                setMessages(session.history);
+            } catch (error) {
+                console.error(error);
+            }
+        },
+        [sessionId, getChatSession, fetchTicket]
+    );
+
+    const deleteSession = useCallback(
+        async (id: string) => {
+            await deleteChatSession(id);
+            queryClient.invalidateQueries({ queryKey: SESSIONS_QUERY_KEY });
+            if (id === sessionId) {
+                await startNewChat();
+            }
+        },
+        [deleteChatSession, queryClient, sessionId, startNewChat]
+    );
 
     const handleOnOpen = useCallback(
         (e: Event, ws: IWebSocketController) => {
@@ -117,8 +147,7 @@ function useAssistant() {
                             arguments: {
                                 id: {
                                     type: 'string',
-                                    description:
-                                        'Unique panel identifier. Reusing an existing ID replaces that panel.',
+                                    description: 'Unique panel identifier. Reusing an existing ID replaces that panel.',
                                 },
                                 type: {
                                     type: 'string',
@@ -168,6 +197,12 @@ function useAssistant() {
                 sentAt: new Date(),
             };
             ws.sendMessage(JSON.stringify({ sessionId, message: capabilitiesMessage }));
+
+            const queued = pendingMessages.current;
+            pendingMessages.current = [];
+            for (const message of queued) {
+                ws.sendMessage(JSON.stringify({ sessionId, message }));
+            }
         },
         [auth.jwt, auth.payload.id, sessionId]
     );
@@ -277,7 +312,8 @@ function useAssistant() {
         return `${import.meta.env.VITE_ASSISTANT_WS_URL}/ws?ticket=${ticket}`;
     }, [ticket]);
 
-    const isLoading = getOrCreateSessionIsPending || fetchTicketIsPending || deleteChatSessionIsPending;
+    const isLoading =
+        getOrCreateSessionIsPending || fetchTicketIsPending || deleteChatSessionIsPending || getChatSessionIsPending;
     const enabled = !!sessionId && !!auth.payload.sub && !!auth.jwt;
 
     const { isConnected, sendMessage: sendWebsocketMessage } = useWebSocket<{ message: IMessage }>({
@@ -289,10 +325,9 @@ function useAssistant() {
         onError: handleOnError,
     });
 
-    // sendMessage is a wrapper around sendWebsocketMessage that adds the message to the messages state and sends the message to the websocket
     const sendMessage = useCallback(
         (type: EMessageType, content: any) => {
-            if (!isConnected || !auth.payload.id || !sessionId) return;
+            if (!auth.payload.id) return;
 
             const message: IMessage = {
                 type,
@@ -303,19 +338,23 @@ function useAssistant() {
             };
 
             if (type === EMessageType.TEXT) {
-                setMessages((prev) => {
-                    return [...prev, message];
-                });
+                setMessages((prev) => [...prev, message]);
             }
 
-            sendWebsocketMessage(
-                JSON.stringify({
-                    sessionId,
-                    message,
-                })
-            );
+            if (!sessionId) {
+                pendingMessages.current.push(message);
+                openSession();
+                return;
+            }
+
+            if (!isConnected) {
+                pendingMessages.current.push(message);
+                return;
+            }
+
+            sendWebsocketMessage(JSON.stringify({ sessionId, message }));
         },
-        [auth.payload.id, isConnected, sendWebsocketMessage, sessionId, setMessages]
+        [auth.payload.id, isConnected, openSession, sendWebsocketMessage, sessionId]
     );
 
     useEffect(() => {
@@ -349,6 +388,9 @@ function useAssistant() {
     return {
         isConnected,
         isLoading,
+        sessions,
+        sessionsLoading,
+        currentSessionId: sessionId,
         sendMessage,
         injectMessage,
         updateMessage,
@@ -359,6 +401,8 @@ function useAssistant() {
         panels,
         removePanel,
         startNewChat,
+        loadSession,
+        deleteSession,
     };
 }
 
