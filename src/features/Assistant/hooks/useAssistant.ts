@@ -1,6 +1,16 @@
 import useWebSocket, { IWebSocketController } from '@/hooks/useWebSocket';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { EMessageType, IClientTool, IMessage, IPanel, IToolCall, TContext } from '../contexts/AssistantContext.types';
+import {
+    EMessageType,
+    EReactPhase,
+    IClientTool,
+    IMessage,
+    IPanel,
+    IReasoningMessageContent,
+    IReasoningStep,
+    IToolCall,
+    TContext,
+} from '../contexts/AssistantContext.types';
 import { useAuth } from '@/contexts/AuthContext';
 import useGetOrCreateChatSession from './useGetOrCreateChatSession';
 import useFetchTicket from './useFetchTicket';
@@ -9,6 +19,46 @@ import useGetChatSession from './useGetChatSession';
 import useListChatSessions, { SESSIONS_QUERY_KEY } from './useListChatSessions';
 import { useQueryClient } from '@tanstack/react-query';
 import { v4 as uuidv4 } from 'uuid';
+
+function aggregateReasoningHistory(history: IMessage[]): IMessage[] {
+    const result: IMessage[] = [];
+    let active: IMessage | null = null;
+
+    for (const msg of history) {
+        if (msg.type === EMessageType.REASONING_STEP) {
+            const raw = msg.content as IReasoningStep;
+            const step: IReasoningStep = { ...raw, id: msg.id };
+
+            if (active) {
+                const content = active.content as IReasoningMessageContent;
+                content.steps.push(step);
+                if (step.phase === EReactPhase.FINAL_ANSWER) {
+                    content.complete = true;
+                    active = null;
+                }
+            } else {
+                const content: IReasoningMessageContent = {
+                    steps: [step],
+                    complete: step.phase === EReactPhase.FINAL_ANSWER,
+                };
+                const aggregate: IMessage = {
+                    id: msg.id,
+                    type: EMessageType.REASONING,
+                    author: msg.author,
+                    sentAt: msg.sentAt,
+                    content,
+                };
+                result.push(aggregate);
+                active = content.complete ? null : aggregate;
+            }
+        } else {
+            active = null;
+            result.push(msg);
+        }
+    }
+
+    return result;
+}
 
 const PLATFORM_TOOLS: Record<string, Record<string, () => IMessage | IToolCall | null>> = {
     brainlife: {
@@ -100,7 +150,7 @@ function useAssistant() {
                 setTicket(newTicket);
                 setSessionId(session.id);
                 setContext(session.context);
-                setMessages(session.history);
+                setMessages(aggregateReasoningHistory(session.history));
             } catch (error) {
                 console.error(error);
             }
@@ -285,6 +335,43 @@ function useAssistant() {
                         setPendingToolCalls((prev) => [...prev, toolCall]);
                     }
                 }
+                break;
+            }
+            case EMessageType.REASONING_STEP: {
+                const raw = message.content as IReasoningStep;
+                const step: IReasoningStep = { ...raw, id: message.id };
+                setMessages((prev) => {
+                    const last = prev[prev.length - 1];
+                    if (last && last.type === EMessageType.REASONING) {
+                        const lastContent = last.content as IReasoningMessageContent;
+                        if (!lastContent.complete) {
+                            const existingIdx = lastContent.steps.findIndex((s) => s.id === step.id);
+                            const nextSteps =
+                                existingIdx >= 0
+                                    ? lastContent.steps.map((s, i) => (i === existingIdx ? step : s))
+                                    : [...lastContent.steps, step];
+                            const updated: IMessage = {
+                                ...last,
+                                content: {
+                                    steps: nextSteps,
+                                    complete: step.phase === EReactPhase.FINAL_ANSWER,
+                                } as IReasoningMessageContent,
+                            };
+                            return [...prev.slice(0, -1), updated];
+                        }
+                    }
+                    const aggregate: IMessage = {
+                        id: message.id,
+                        type: EMessageType.REASONING,
+                        author: message.author,
+                        sentAt: message.sentAt,
+                        content: {
+                            steps: [step],
+                            complete: step.phase === EReactPhase.FINAL_ANSWER,
+                        } as IReasoningMessageContent,
+                    };
+                    return [...prev, aggregate];
+                });
                 break;
             }
             case EMessageType.TEXT:

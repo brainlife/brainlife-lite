@@ -3,6 +3,8 @@ export enum EMessageType {
     PLOT = 'PLOT',
     VISUALIZATION = 'VISUALIZATION',
     PLAN = 'PLAN',
+    REASONING = 'REASONING',
+    REASONING_STEP = 'REASONING_STEP',
     MESSAGE_DEFER = 'MESSAGE_DEFER',
     CONTEXT = 'CONTEXT',
     SUBSCRIBE = 'SUBSCRIBE',
@@ -10,6 +12,33 @@ export enum EMessageType {
     CLIENT_TOOL = 'CLIENT_TOOL',
     CLIENT_CAPABILITIES = 'CLIENT_CAPABILITIES',
     TOOL_CALL = 'TOOL_CALL',
+}
+
+export enum EReactPhase {
+    PLANNING = 'planning',
+    THOUGHT = 'thought',
+    TOOL_CONSIDERATION = 'tool_consideration',
+    ACTION = 'action',
+    OBSERVATION = 'observation',
+    FINAL_ANSWER = 'final_answer',
+}
+
+export interface IReasoningStep {
+    id?: string;
+    phase: EReactPhase;
+    content: string;
+    tool_name: string | null;
+    tool_arguments: Record<string, unknown> | null;
+    tool_result: Record<string, unknown> | null;
+    considered_tools: { name: string; reason: string }[] | null;
+    iteration: number;
+    start_time: number;
+    elapsed_time: number;
+}
+
+export interface IReasoningMessageContent {
+    steps: IReasoningStep[];
+    complete: boolean;
 }
 
 export interface IMcpCall {
@@ -46,7 +75,7 @@ export interface IClientTool {
     arguments?: Record<string, any>;
 }
 
-export type TPanelType = 'PLOT' | 'VISUALIZATION' | 'TEXT';
+export type TPanelType = 'PLOT' | 'VISUALIZATION' | 'TEXT' | 'REASONING';
 
 export interface IPanel {
     id: string;

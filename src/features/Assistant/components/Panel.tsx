@@ -3,7 +3,8 @@ import AgentMarkdown from '@/components/Markdown/AgentMarkdown';
 import { Box, Card, CardContent, Collapse, IconButton, Tooltip, Typography } from '@mui/material';
 import { ChevronDown, GripHorizontal, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { IPanel, TPlotMessageContent } from '../contexts/AssistantContext.types';
+import { IPanel, IReasoningMessageContent, TPlotMessageContent } from '../contexts/AssistantContext.types';
+import ReasoningPanel from './ReasoningPanel';
 
 function PanelContent({ panel }: { panel: IPanel }) {
     if (panel.type === 'PLOT') {
@@ -51,6 +52,10 @@ function PanelContent({ panel }: { panel: IPanel }) {
                 <AgentMarkdown markdown={panel.content as string} />
             </Box>
         );
+    }
+
+    if (panel.type === 'REASONING') {
+        return <ReasoningPanel content={panel.content as IReasoningMessageContent} />;
     }
 
     return null;
@@ -140,6 +145,7 @@ function Panel({ panel, onClose, focusedPanel }: PanelProps) {
             elevation={2}
             sx={{
                 mb: 2,
+                mt: 4,
                 overflow: 'hidden',
                 borderRadius: 2,
                 display: 'flex',
@@ -204,7 +210,7 @@ function Panel({ panel, onClose, focusedPanel }: PanelProps) {
                     sx={{
                         p: 0,
                         pb: '0px !important',
-                        ...(panel.type === 'TEXT' ? { height: 'auto' } : { height }),
+                        ...(panel.type === 'TEXT' || panel.type === 'REASONING' ? { height: 'auto' } : { height }),
                         overflow: 'auto',
                         flexShrink: 0,
                     }}
@@ -212,8 +218,8 @@ function Panel({ panel, onClose, focusedPanel }: PanelProps) {
                     <PanelContent panel={panel} />
                 </CardContent>
 
-                {/* Resize handle (hidden for content-sized TEXT panels) */}
-                {panel.type !== 'TEXT' && (
+                {/* Resize handle (hidden for content-sized TEXT/REASONING panels) */}
+                {panel.type !== 'TEXT' && panel.type !== 'REASONING' && (
                     <Box
                         onMouseDown={handleResizeMouseDown}
                         sx={{
