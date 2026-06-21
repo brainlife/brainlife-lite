@@ -10,6 +10,7 @@ import BrainOverlay from './BrainOverlay';
 import PipelineDiagram from './PipelineDiagram';
 import EcosystemSection from './EcosystemSection';
 import ModalitiesSection from './ModalitiesSection';
+import SkaiSection from './SkaiSection';
 import ResearchSection from './ResearchSection';
 import LearnSection from './LearnSection';
 import ToolsSection from './ToolsSection';
@@ -555,6 +556,7 @@ export default function LandingPage() {
             {/* other sections */}
             <EcosystemSection />
             <ModalitiesSection />
+            <SkaiSection />
             <ResearchSection />
             <LearnSection />
             <ToolsSection />
