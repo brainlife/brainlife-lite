@@ -47,6 +47,8 @@ export interface IDataType {
     )[];
     readme?: string;
     _datatype_tags?: string[];
+    /** Schema tags plus tags used on app inputs/outputs (client-side catalog). */
+    _tags?: string[];
     meta?: {
         id: string;
         type: string;
@@ -175,5 +177,5 @@ export interface IApp {
         files?: { [key: string]: string | number | boolean } | null;
         archive?: boolean;
     }[];
-    deprecated_by?: string;
+    deprecated_by?: string | IApp;
 }

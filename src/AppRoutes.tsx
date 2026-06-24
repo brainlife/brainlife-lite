@@ -15,6 +15,8 @@ import ProjectsPage from '@features/Projects/ProjectsPage';
 import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
 import ProjectRouteGuard from './guards/ProjectRouteGuard';
 import AppsPage from './features/Apps/AppsPage';
+import AppPage from './features/Apps/AppPage';
+import AppSettings from './features/Apps/AppSettings';
 import BossDBPage from './features/BossDB/BossDBPage';
 import BossDBDetailPage from './features/BossDB/BossDBDetailPage';
 import BossDBS3Browser from './features/BossDB/BossDBS3Browser';
@@ -46,7 +48,8 @@ function AppRoutes() {
         <Routes>
             <Route path="/" element={<Navigate replace to={`/dashboard?${searchParams.toString()}`} />} />
             <Route path="/apps" element={<AppsPage />} />
-            <Route path="/apps" element={<AppsPage />} />
+            <Route path="/apps/:appId" element={<AppPage />} />
+            <Route path="/apps/:appId/settings" element={<AppSettings />} />
             <Route
                 path="/dandi"
                 element={

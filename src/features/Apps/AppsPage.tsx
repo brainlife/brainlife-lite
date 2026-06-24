@@ -1,8 +1,11 @@
 import AppRoutesStyles from '@/AppRoutes.styles';
 import { Box, Typography } from '@mui/material';
+import { useNavigate } from 'react-router-dom';
 import AppsTable from './components/AppsTable';
 
 function AppsPage() {
+    const navigate = useNavigate();
+
     return (
         <Box style={{ paddingTop: '0.5rem' }} margin={AppRoutesStyles.margin}>
             <Box>
@@ -14,7 +17,7 @@ function AppsPage() {
                 </Typography>
 
                 <Box sx={{ marginTop: '1rem' }}>
-                    <AppsTable />
+                    <AppsTable onRowClick={(app) => navigate(`/apps/${app._id}`)} />
                 </Box>
             </Box>
         </Box>

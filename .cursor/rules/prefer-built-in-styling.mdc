@@ -1,0 +1,48 @@
+---
+description: Prefer MUI and existing components over custom CSS and one-off UI
+alwaysApply: true
+---
+
+# Prefer built-in styling and existing components
+
+Do not recreate the wheel. Minimize custom CSS — use as little as possible.
+
+## Components
+
+- Reuse project components (`AvatarProfile`, `AppPageSection`, `Datatype`, etc.) before building new ones.
+- Use MUI components (`Box`, `Stack`, `Typography`, `Chip`, `Alert`, `Grid`) instead of custom markup + CSS.
+- Extract a shared component only when the same UI appears in **two or more** places with real reuse.
+
+## Styling
+
+- Prefer MUI **`sx`**, **`variant`**, **`color`**, and theme tokens over new CSS files or modules.
+- Avoid new `.css` / `.module.css` files unless MUI cannot express the style (e.g. third-party library overrides).
+- Do not add global or one-off class names when `sx` or MUI `styled()` is enough.
+- Use Lucide icons via MUI `Icon` or inline — do not add icon-specific CSS.
+
+## Layout & spacing
+
+- Use MUI `Stack`, `Grid`, `Box` with theme spacing (`p: 2`, `gap: 1`) — not manual margins in CSS.
+- Match patterns in neighboring files (same section, same feature folder).
+
+## Examples
+
+```tsx
+// ❌ BAD — custom CSS module for a bordered card
+<div className={styles.card}>...</div>
+
+// ✅ GOOD — MUI + existing section wrapper
+<AppPageSection title="Configuration">
+  <Stack spacing={2}>...</Stack>
+</AppPageSection>
+```
+
+```tsx
+// ❌ BAD — new presentational component duplicating AvatarProfile
+function MyUserChip({ user }) { ... }
+
+// ✅ GOOD — extend or pass props to existing component
+<AvatarProfile user={user} variant="dense" showUsername />
+```
+
+When porting legacy UI, ship the **minimum** surface first (labels, status, data). Do not copy every layout/detail from the old app unless asked.

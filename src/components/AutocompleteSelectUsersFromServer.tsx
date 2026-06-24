@@ -7,16 +7,21 @@ function AutocompleteSelectUsersFromServer({
     onSelectUser,
     isLoading = false,
     disabled = false,
+    size = 'small',
 }: {
     isLoading?: boolean;
     disabled?: boolean;
+    size?: 'small' | 'medium';
     onSelectUser: (user: IBrainlifeLiteProfile) => void;
 }) {
     const [value, setValue] = useState<string | null>(null);
     const { data: allUsers, isLoading: getUsersIsLoading } = useQuery(userQueries.byIds.ids([], true));
+    const inputFontSize = size === 'medium' ? '0.875rem' : '10px';
 
     return (
         <Autocomplete
+            disabled={disabled}
+            size={size}
             onChange={(_, newValue) => {
                 if (!newValue) return;
                 onSelectUser(newValue as IBrainlifeLiteProfile);
@@ -34,11 +39,11 @@ function AutocompleteSelectUsersFromServer({
             getOptionLabel={(x) => x.fullname || ''}
             options={allUsers?.profiles ?? []}
             renderOption={(params, option) => (
-                <li {...params} style={{ fontSize: '10px' }} key={option._id}>
+                <li {...params} style={{ fontSize: inputFontSize }} key={option._id}>
                     {option.fullname} {`<${option.email}>`}
                 </li>
             )}
-            noOptionsText={<div style={{ fontSize: '10px' }}>no users found</div>}
+            noOptionsText={<div style={{ fontSize: inputFontSize }}>no users found</div>}
             renderInput={(params) => (
                 <TextField
                     {...params}
@@ -46,11 +51,11 @@ function AutocompleteSelectUsersFromServer({
                         input: {
                             ...params.InputProps,
                             style: {
-                                fontSize: '10px',
+                                fontSize: inputFontSize,
                             },
                             endAdornment:
                                 getUsersIsLoading || isLoading ? (
-                                    <CircularProgress color="primary" size={16} />
+                                    <CircularProgress color="primary" size={size === 'medium' ? 20 : 16} />
                                 ) : (
                                     params.InputProps.endAdornment || null
                                 ),
@@ -58,7 +63,7 @@ function AutocompleteSelectUsersFromServer({
                     }}
                     value={value}
                     onChange={(e) => setValue(e.target.value)}
-                    size="small"
+                    size={size}
                     sx={{
                         bgcolor: 'white',
                         borderRadius: '8px',

@@ -6,7 +6,7 @@
     "typescriptreact.preferGoToSourceDefinition": true,
     "breadcrumbs.enabled": true,
     "editor.codeActionsOnSave": {
-        "source.fixAll": "explicit"
+        "source.fixAll.eslint": "never"
     },
     "[typescriptreact]": {
         "editor.formatOnSave": true,
