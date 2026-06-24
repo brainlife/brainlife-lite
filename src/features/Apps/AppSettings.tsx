@@ -117,9 +117,6 @@ function AppSettings() {
                 <Typography color="error" variant="body2">
                     You do not have permission to edit this app.
                 </Typography>
-                <Button component={RouterLink} to={`/apps/${app._id}`} size="small" sx={{ mt: 1 }}>
-                    Back to App
-                </Button>
             </Box>
         );
     }

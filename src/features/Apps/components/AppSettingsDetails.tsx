@@ -19,7 +19,7 @@ import AppProjectsEditor from './AppProjectsEditor';
 import AppSettingsFieldRow from './AppSettingsFieldRow';
 import AppSettingsSection from './AppSettingsSection';
 
-const textFieldSx = { maxWidth: 560 };
+const textFieldSx = { maxWidth: '100%' };
 
 function AppSettingsDetails({ editForm }: { editForm: AppEditFormApi }) {
     const { draft, updateAppField, addMaintainer, removeMaintainer, setProjects, setDeprecatedByApp } = editForm;
@@ -43,7 +43,6 @@ function AppSettingsDetails({ editForm }: { editForm: AppEditFormApi }) {
                         onChange={(event) => updateAppField('name', event.target.value)}
                         placeholder="Name of application"
                         required
-                        sx={textFieldSx}
                     />
                 </AppSettingsFieldRow>
 
@@ -59,7 +58,6 @@ function AppSettingsDetails({ editForm }: { editForm: AppEditFormApi }) {
                         value={app.desc_override || ''}
                         onChange={(event) => updateAppField('desc_override', event.target.value)}
                         placeholder="Leave empty to use the GitHub repo description"
-                        sx={textFieldSx}
                     />
                 </AppSettingsFieldRow>
 
@@ -72,7 +70,7 @@ function AppSettingsDetails({ editForm }: { editForm: AppEditFormApi }) {
                 </AppSettingsFieldRow>
 
                 <AppSettingsFieldRow label="Avatar">
-                    <Stack spacing={1.5} sx={textFieldSx}>
+                    <Stack spacing={1.5}>
                         <TextField
                             fullWidth
                             size="medium"
@@ -91,17 +89,18 @@ function AppSettingsDetails({ editForm }: { editForm: AppEditFormApi }) {
                     </Stack>
                 </AppSettingsFieldRow>
 
-                <AppSettingsFieldRow label="Projects">
-                    <Box sx={textFieldSx}>
-                        <AppProjectsEditor
-                            projectIds={(app.projects || [])
-                                .map((project) =>
-                                    typeof project === 'string' ? project : (project as { _id?: string })._id || ''
-                                )
-                                .filter(Boolean)}
-                            onChange={setProjects}
-                        />
-                    </Box>
+                <AppSettingsFieldRow
+                    label="Projects"
+                    helperText="If a private project is selected, only members of the project can access this app."
+                >
+                    <AppProjectsEditor
+                        projectIds={(app.projects || [])
+                            .map((project) =>
+                                typeof project === 'string' ? project : (project as { _id?: string })._id || ''
+                            )
+                            .filter(Boolean)}
+                        onChange={setProjects}
+                    />
                 </AppSettingsFieldRow>
 
                 <AppSettingsFieldRow label="Source Code" required>

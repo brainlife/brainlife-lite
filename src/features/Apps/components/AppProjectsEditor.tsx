@@ -35,11 +35,7 @@ function AppProjectsEditor({
             getOptionLabel={(option) => option.name}
             onChange={(_, newValue) => onChange(newValue.map((project) => project._id))}
             renderInput={(params) => (
-                <TextField
-                    {...params}
-                    placeholder="Leave empty to make available for all users"
-                    helperText="If a private project is selected, only members of the project can access this app."
-                />
+                <TextField {...params} placeholder="Leave empty to make available for all users" />
             )}
         />
     );

@@ -143,10 +143,7 @@ export function getDatatypeFromMap(
 
 export { getDatatypeTagOptions } from '@/features/Apps/datatypeTagHelpers';
 
-export function isRawDatatype(
-    datatype: IDataType | string | undefined,
-    datatypesMap: Map<string, IDataType>
-): boolean {
+export function isRawDatatype(datatype: IDataType | string | undefined, datatypesMap: Map<string, IDataType>): boolean {
     const dtype = getDatatypeFromMap(datatype, datatypesMap);
     return dtype?.name === 'raw';
 }
@@ -159,9 +156,7 @@ export function buildInputFilesFromDatatype(datatype: IDataType | undefined): IA
     }));
 }
 
-export type ValidateEditDraftResult =
-    | { ok: true; payload: IApp }
-    | { ok: false; error: string };
+export type ValidateEditDraftResult = { ok: true; payload: IApp } | { ok: false; error: string };
 
 export function validateAndSerializeEditDraft(
     draft: IAppEditDraft,
@@ -316,7 +311,7 @@ export function validateAndSerializeEditDraft(
         };
     });
 
-  const deprecatedBy =
+    const deprecatedBy =
         typeof app.deprecated_by === 'object' && app.deprecated_by !== null
             ? getId(app.deprecated_by as IApp)
             : app.deprecated_by;

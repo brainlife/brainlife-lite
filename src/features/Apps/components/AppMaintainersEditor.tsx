@@ -13,7 +13,7 @@ function AppMaintainersEditor({
     onRemoveMaintainer: (userSub: string) => void;
 }) {
     return (
-        <Box sx={{ maxWidth: 560 }}>
+        <Box>
             {adminIds.length > 0 && (
                 <Box
                     sx={{

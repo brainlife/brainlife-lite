@@ -2,8 +2,6 @@ import { SETTINGS_FORM_MAX_WIDTH } from '@/features/Apps/components/AppSettingsF
 import { AppSettingsSection } from '@/features/Apps/components/AppSettingsNav';
 import { Box, Divider, Skeleton, Stack } from '@mui/material';
 
-const DETAILS_MAX_WIDTH = 720;
-
 const NAV_ITEM_HEIGHT = 52;
 
 function FieldRowSkeleton({ isLast = false }: { isLast?: boolean }) {
@@ -52,7 +50,7 @@ function DetailsContentSkeleton() {
     return (
         <>
             <Divider />
-            <Box sx={{ maxWidth: DETAILS_MAX_WIDTH, pb: 5 }}>
+            <Box sx={{ pb: 5 }}>
                 <FieldRowSkeleton />
                 <FieldRowSkeleton />
                 <FieldRowSkeleton />
@@ -75,8 +73,6 @@ function CardSectionContentSkeleton() {
 }
 
 function AppSettingsLoadingSkeleton({ section }: { section: AppSettingsSection }) {
-    const contentMaxWidth = section === 'details' ? DETAILS_MAX_WIDTH : SETTINGS_FORM_MAX_WIDTH;
-
     return (
         <>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
@@ -134,7 +130,7 @@ function AppSettingsLoadingSkeleton({ section }: { section: AppSettingsSection }
                             <Skeleton variant="text" width="min(100%, 420px)" height={20} />
                         </Box>
 
-                        <Box sx={{ width: '100%', maxWidth: contentMaxWidth }}>
+                        <Box sx={{ width: '100%', maxWidth: SETTINGS_FORM_MAX_WIDTH }}>
                             {section === 'details' ? <DetailsContentSkeleton /> : <CardSectionContentSkeleton />}
                         </Box>
                     </Stack>
