@@ -4,9 +4,6 @@ export type IDatatypesMap = Map<string, { datatype: IDataType; datatypeTags: str
 
 type IAppInput = IApp['inputs'][number];
 type IAppOutput = IApp['outputs'][number];
-interface IAppDraft extends Omit<IApp, 'deprecated_by'> {
-    deprecated_by?: string;
-}
 
 export interface IAppEditInputFile {
     id: string;
@@ -30,7 +27,7 @@ export interface IAppEditConfigParam extends IAppConfig {
 }
 
 export interface IAppEditDraft {
-    app: IAppDraft;
+    app: IApp;
     configParams: IAppEditConfigParam[];
     inputs: IAppEditInput[];
     outputs: IAppEditOutput[];

@@ -41,6 +41,8 @@ function AppDeprecatedBySearch({
         return searchResults;
     }, [searchResults, selectedApp]);
 
+    const noOptionsText = searchQuery.trim() ? 'No options' : 'Type to search for an app';
+
     return (
         <Box>
             <Autocomplete
@@ -52,6 +54,7 @@ function AppDeprecatedBySearch({
                 isOptionEqualToValue={(option, selected) => option._id === selected._id}
                 getOptionLabel={(option) => option.name}
                 onChange={(_, newValue) => onChange(newValue?._id)}
+                noOptionsText={noOptionsText}
                 renderOption={(props, option) => {
                     const { key, ...optionProps } = props;
                     return (

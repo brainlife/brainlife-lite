@@ -9,6 +9,7 @@ import {
 } from '@/features/Apps/AppSettings.types';
 import { IApp, IAppConfig, IDataType } from '@/models/App.model';
 import { getId } from '@/utils/common';
+import { v4 as uuidv4 } from 'uuid';
 
 let nextPid = 1;
 function createPid() {
@@ -33,11 +34,12 @@ export function convertAppToEditDraft(app: IApp): IAppEditDraft {
                 file_id: param.file_id || '',
             });
         } else {
-            configParams.push({
-                ...entry,
-                pid: createPid(),
-                id: configKey,
-            });
+            // extra defense just in case the app config passes a boolean as a string into the default value
+            const newConfigParam = { ...entry, pid: createPid(), id: configKey };
+            if (param.type === 'boolean') {
+                newConfigParam.default = typeof param.default === 'boolean' ? param.default : false;
+            }
+            configParams.push(newConfigParam);
         }
     }
 
@@ -62,13 +64,8 @@ export function convertAppToEditDraft(app: IApp): IAppEditDraft {
 
     sortConfigParamsByOrder(configParams);
 
-    const deprecatedBy =
-        typeof app.deprecated_by === 'object' && app.deprecated_by !== null
-            ? getId(app.deprecated_by as IApp)
-            : app.deprecated_by;
-
     return {
-        app: { ...app, deprecated_by: deprecatedBy || undefined },
+        app: { ...app, deprecated_by: getId(app.deprecated_by) },
         configParams,
         inputs,
         outputs,
@@ -255,6 +252,23 @@ export function validateEditDraft(
             return { ok: false, error: `Duplicate ID '${param.id}' found in list of config parameters` };
         }
 
+        if (param.type === 'number') {
+            const min = param.min;
+            const max = param.max;
+            if (
+                typeof min === 'number' &&
+                Number.isFinite(min) &&
+                typeof max === 'number' &&
+                Number.isFinite(max) &&
+                min > max
+            ) {
+                return {
+                    ok: false,
+                    error: `Configuration parameter '${param.id}': min cannot be greater than max`,
+                };
+            }
+        }
+
         configKeys.add(param.id);
         paramIds.add(param.id);
     }
@@ -310,7 +324,7 @@ export function serializeEditDraft(draft: IAppEditDraft): IApp {
         config,
         inputs: serializedInputs,
         outputs: serializedOutputs,
-        deprecated_by: app.deprecated_by || undefined,
+        deprecated_by: getId(app.deprecated_by),
     };
 }
 
@@ -363,5 +377,25 @@ export function createDefaultOutput(): IAppEditOutput {
         datatype_tags: [],
         datatype_tags_pass: null,
         archive: true,
+    };
+}
+
+export function createNewAppEditDraft(): IAppEditDraft {
+    nextPid = 1;
+    return {
+        app: {
+            _id: uuidv4(),
+            name: '',
+            desc: '',
+            github: '',
+            admins: [],
+            inputs: [],
+            outputs: [],
+            projects: [],
+            _canedit: true,
+        },
+        configParams: [],
+        inputs: [],
+        outputs: [],
     };
 }

@@ -14,7 +14,7 @@ function AppExamples({ app }: { app: IApp }) {
     const [selected, setSelected] = useState(0);
     const [showFull, setShowFull] = useState(false);
 
-    const isWarehouseAdmin = auth.payload.scopes?.warehouse?.includes('admin') ?? false;
+    const isAdmin = auth.payload.scopes?.warehouse?.includes('admin') ?? false;
 
     useEffect(() => {
         setSelected(0);
@@ -69,7 +69,7 @@ function AppExamples({ app }: { app: IApp }) {
                         />
                     ))}
                 </Tabs>
-                {isWarehouseAdmin && (
+                {isAdmin && (
                     <ToggleButton
                         size="small"
                         value="full"

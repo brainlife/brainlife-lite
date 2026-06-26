@@ -1,7 +1,13 @@
 import { IAppEditConfigParam } from '@/features/Apps/AppSettings.types';
-import { Divider, Stack, TextField } from '@mui/material';
+import { Stack, TextField } from '@mui/material';
 import { AppSettingsCheckboxField, AppSettingsFormField } from './AppSettingsFormField';
-import { advancedOptionDescription, optionalInputDescription } from './AppSettingsConfigParamCard';
+import {
+    advancedOptionDescription,
+    applyConfigParamDisableResets,
+    configParamHasDefault,
+    optionalInputDescription,
+    readOnlyDescription,
+} from './AppSettingsConfigParamCard';
 
 function AppSettingsConfigParamString({
     param,
@@ -11,7 +17,8 @@ function AppSettingsConfigParamString({
     onUpdate: (updates: Partial<IAppEditConfigParam>) => void;
 }) {
     const defaultValue = param.default;
-    const hasDefault = defaultValue !== '' && defaultValue !== null && defaultValue !== undefined;
+    const hasDefault = configParamHasDefault(param);
+    const canUseAdvanced = hasDefault || !!param.optional;
 
     return (
         <>
@@ -29,19 +36,22 @@ function AppSettingsConfigParamString({
                 <TextField
                     size="small"
                     fullWidth
+                    multiline={!!param.multiline}
+                    minRows={param.multiline ? 3 : undefined}
                     value={defaultValue ?? ''}
-                    onChange={(event) => onUpdate({ default: event.target.value })}
+                    onChange={(event) =>
+                        onUpdate(applyConfigParamDisableResets(param, { default: event.target.value }))
+                    }
                     placeholder="(no default)"
                 />
             </AppSettingsFormField>
 
-            <Divider sx={{ mt: 1.5, mb: 1.5 }} />
             <Stack sx={{ mb: 0.5 }}>
                 <AppSettingsCheckboxField
                     label="Optional Input"
                     description={optionalInputDescription}
                     checked={!!param.optional}
-                    onChange={(checked) => onUpdate({ optional: checked })}
+                    onChange={(checked) => onUpdate(applyConfigParamDisableResets(param, { optional: checked }))}
                 />
                 <AppSettingsCheckboxField
                     label="Multi-line"
@@ -49,14 +59,20 @@ function AppSettingsConfigParamString({
                     checked={!!param.multiline}
                     onChange={(checked) => onUpdate({ multiline: checked })}
                 />
-                {(param.optional || hasDefault) && (
-                    <AppSettingsCheckboxField
-                        label="Advanced Option"
-                        description={advancedOptionDescription}
-                        checked={!!param.advanced}
-                        onChange={(checked) => onUpdate({ advanced: checked })}
-                    />
-                )}
+                <AppSettingsCheckboxField
+                    label="Advanced Option"
+                    description={advancedOptionDescription}
+                    checked={!!param.advanced}
+                    disabled={!canUseAdvanced}
+                    onChange={(checked) => onUpdate({ advanced: checked })}
+                />
+                <AppSettingsCheckboxField
+                    label="Read Only"
+                    description={readOnlyDescription}
+                    checked={!!param.readonly}
+                    disabled={!hasDefault}
+                    onChange={(checked) => onUpdate({ readonly: checked })}
+                />
             </Stack>
         </>
     );

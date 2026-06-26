@@ -12,6 +12,44 @@ export const optionalInputDescription =
 export const advancedOptionDescription = 'Show this option under the advanced configuration section';
 export const readOnlyDescription = 'Value will be fixed to the default value and cannot be modified by the user';
 
+export const configParamDividerSx = { mt: 1.5, mb: 1.5 };
+
+export function configParamHasDefault(param: IAppEditConfigParam): boolean {
+    const { type, default: defaultValue } = param;
+
+    if (type === 'number') {
+        return typeof defaultValue === 'number' && Number.isFinite(defaultValue);
+    }
+
+    if (type === 'boolean') {
+        return typeof defaultValue === 'boolean';
+    }
+
+    return defaultValue !== '' && defaultValue !== null && defaultValue !== undefined;
+}
+
+export function applyConfigParamDisableResets(
+    param: IAppEditConfigParam,
+    updates: Partial<IAppEditConfigParam>
+): Partial<IAppEditConfigParam> {
+    const nextParam = { ...param, ...updates };
+    const update = { ...updates };
+    const hasDefault = configParamHasDefault(nextParam);
+
+    if (!hasDefault && nextParam.type !== 'boolean') {
+        update.readonly = false;
+    }
+
+    if (nextParam.type === 'string' || nextParam.type === 'number' || nextParam.type === 'enum') {
+        const canUseAdvanced = hasDefault || !!nextParam.optional;
+        if (!canUseAdvanced) {
+            update.advanced = false;
+        }
+    }
+
+    return update;
+}
+
 function getConfigTypeChip(type: IAppEditConfigParam['type']) {
     switch (type) {
         case 'string':
@@ -59,7 +97,12 @@ function AppSettingsConfigParamCard({
         >
             <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, mb: 1 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0, flex: 1 }}>
-                    <Typography variant="subtitle2" fontWeight={600} color="primary" sx={{ wordBreak: 'break-all' }}>
+                    <Typography
+                        variant="subtitle2"
+                        fontWeight={600}
+                        color={param.id ? 'primary.main' : 'warning.dark'}
+                        sx={{ wordBreak: 'break-all' }}
+                    >
                         {param.id || '(unnamed key)'}
                     </Typography>
                     {typeChip && (
@@ -112,11 +155,13 @@ function AppSettingsConfigParamCard({
                     size="small"
                     fullWidth
                     multiline
-                    minRows={1}
+                    minRows={2}
                     value={param.desc || ''}
                     onChange={(event) => onUpdate({ desc: event.target.value })}
                 />
             </AppSettingsFormField>
+
+            <Divider sx={configParamDividerSx} />
 
             {param.type === 'string' && <AppSettingsConfigParamString param={param} onUpdate={onUpdate} />}
             {param.type === 'number' && <AppSettingsConfigParamNumber param={param} onUpdate={onUpdate} />}

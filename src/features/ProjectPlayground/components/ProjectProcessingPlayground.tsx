@@ -6,10 +6,10 @@ import {
     useSetPlayground,
     useSetProjectDatasets,
 } from '@/components/Flowchart/store/Flowchart.store.setters';
+import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { datasetQueries } from '@/hooks/datasetQueries';
 import { instanceTasksCompositeQueries } from '@/hooks/instanceTasksCompositeQueries';
 import { projectQueries } from '@/hooks/projectQueries';
-import useGetAllDatatypes from '@/hooks/useGetAllDatatypes';
 import { IProjectPipeline } from '@/models/Pipeline.model';
 import { Box, Button, Card, CardContent, Skeleton, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
@@ -43,7 +43,7 @@ function ProjectProcessingPlayground() {
         isLoading,
         isError,
     } = useQuery(instanceTasksCompositeQueries.instance.allTasks(playground?.instanceId));
-    const { data: datatypes, isLoading: getAllDatatypesIsLoading } = useGetAllDatatypes();
+    const { data: datatypes, isLoading: getAllDatatypesIsLoading } = useQuery(datatypeQueries.list());
 
     const setTaskInstanceObjs = useSetInstancesTasksObj();
     const createGraphFromState = useCreateGraphFromState();

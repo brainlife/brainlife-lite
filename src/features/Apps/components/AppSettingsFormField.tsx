@@ -9,7 +9,17 @@ export type AppSettingsFieldProps = {
     helperText?: string;
     dense?: boolean;
     showDivider?: boolean;
+    disabled?: boolean;
     children: ReactNode;
+};
+
+export const disabledInputSx = {
+    '& .MuiOutlinedInput-root.Mui-disabled': {
+        bgcolor: 'action.disabledBackground',
+    },
+    '& .MuiOutlinedInput-root.Mui-disabled .MuiOutlinedInput-notchedOutline': {
+        borderColor: 'action.disabled',
+    },
 };
 
 export function AppSettingsFormField({
@@ -17,6 +27,7 @@ export function AppSettingsFormField({
     required = false,
     helperText,
     dense = false,
+    disabled = false,
     children,
 }: AppSettingsFieldProps) {
     return (
@@ -24,7 +35,7 @@ export function AppSettingsFormField({
             <Typography
                 variant={dense ? 'caption' : 'body2'}
                 fontWeight={600}
-                color="text.secondary"
+                color={disabled ? 'text.disabled' : 'text.secondary'}
                 sx={{ textTransform: 'uppercase', letterSpacing: 0.4 }}
             >
                 {label}
@@ -83,11 +94,13 @@ export function AppSettingsCheckboxField({
     description,
     checked,
     onChange,
+    disabled = false,
 }: {
     label: string;
     description?: string;
     checked: boolean;
     onChange: (checked: boolean) => void;
+    disabled?: boolean;
 }) {
     const checkboxId = useId();
 
@@ -98,10 +111,21 @@ export function AppSettingsCheckboxField({
                     id={checkboxId}
                     size="small"
                     checked={checked}
+                    disabled={disabled}
                     onChange={(event) => onChange(event.target.checked)}
                 />
             </Box>
-            <Box component="label" htmlFor={checkboxId} sx={{ flex: 1, minWidth: 0, cursor: 'pointer', pt: 0.25 }}>
+            <Box
+                component="label"
+                htmlFor={checkboxId}
+                sx={{
+                    flex: 1,
+                    minWidth: 0,
+                    cursor: disabled ? 'default' : 'pointer',
+                    pt: 0.25,
+                    opacity: disabled ? 0.5 : 1,
+                }}
+            >
                 <Typography variant="body2" lineHeight={1.4}>
                     {label}
                 </Typography>

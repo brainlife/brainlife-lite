@@ -1,5 +1,6 @@
 import AvatarProfileProjectUser from '@/components/AvatarProfile/AvatarProfileProjectUser';
 import TaskStatusIcon from '@/components/TaskStatusIcon';
+import useAppRecentJobs from '@/features/Apps/hooks/useAppRecentJobs';
 import { ETaskStatus, ITask } from '@/models/Instance.model';
 import { Box, Divider, Link, List, ListItem, Skeleton, Stack, Typography } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
@@ -15,7 +16,9 @@ function formatStatusLabel(status: ETaskStatus | undefined) {
     return status.replace(/_/g, ' ');
 }
 
-function AppRecentJobsTable({ tasks, isLoading }: { tasks: ITask[] | undefined; isLoading: boolean }) {
+function AppRecentJobsTable({ github }: { github: string | undefined }) {
+    const { tasks, isLoading } = useAppRecentJobs(github);
+
     if (isLoading) {
         return <Skeleton variant="rectangular" height={200} />;
     }

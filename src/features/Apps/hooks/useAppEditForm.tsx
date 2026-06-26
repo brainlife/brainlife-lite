@@ -4,6 +4,7 @@ import {
     createDefaultConfigParam,
     createDefaultInput,
     createDefaultOutput,
+    createNewAppEditDraft,
     sortConfigParamsByOrder,
 } from '@/features/Apps/AppSettings.helpers';
 import { IAppEditConfigParam, IAppEditDraft, IAppEditInput, IAppEditOutput } from '@/features/Apps/AppSettings.types';
@@ -35,16 +36,25 @@ export type AppEditFormApi = {
     swapOutputs: (firstPid: number, secondPid: number) => void;
 };
 
-function useAppEditForm(app: IApp | undefined): AppEditFormApi | null {
-    const [draft, setDraft] = useState<IAppEditDraft | null>(null);
+type UseAppEditFormOptions = {
+    isNew?: boolean;
+};
+
+function useAppEditForm(app: IApp | undefined, options?: UseAppEditFormOptions): AppEditFormApi | null {
+    const isNew = options?.isNew ?? false;
+    const [draft, setDraft] = useState<IAppEditDraft | null>(() => (isNew ? createNewAppEditDraft() : null));
 
     useEffect(() => {
+        if (isNew) {
+            setDraft(createNewAppEditDraft());
+            return;
+        }
         if (!app) {
             setDraft(null);
             return;
         }
         setDraft(convertAppToEditDraft(app));
-    }, [app?._id]);
+    }, [app?._id, isNew]);
 
     const updateDraft = useCallback((updater: (current: IAppEditDraft) => IAppEditDraft) => {
         setDraft((current) => (current ? updater(current) : current));

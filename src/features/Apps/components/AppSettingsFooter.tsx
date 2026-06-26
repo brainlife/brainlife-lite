@@ -4,10 +4,12 @@ function AppSettingsFooter({
     onCancel,
     onSubmit,
     isSubmitting,
+    submitLabel = 'Submit',
 }: {
     onCancel: () => void;
     onSubmit: () => void;
     isSubmitting: boolean;
+    submitLabel?: string;
 }) {
     return (
         <Box
@@ -37,7 +39,7 @@ function AppSettingsFooter({
                         Submitting...
                     </Box>
                 ) : (
-                    'Submit'
+                    submitLabel
                 )}
             </Button>
         </Box>

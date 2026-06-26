@@ -1,9 +1,15 @@
 import { IAppEditConfigParam } from '@/features/Apps/AppSettings.types';
-import { Box, Button, Divider, IconButton, MenuItem, Stack, TextField, Typography } from '@mui/material';
+import { Box, Button, IconButton, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { Plus, Trash2 } from 'lucide-react';
 import { ReactNode } from 'react';
-import { AppSettingsCheckboxField, AppSettingsFormField } from './AppSettingsFormField';
-import { advancedOptionDescription, optionalInputDescription, readOnlyDescription } from './AppSettingsConfigParamCard';
+import { AppSettingsCheckboxField, AppSettingsFormField, disabledInputSx } from './AppSettingsFormField';
+import {
+    advancedOptionDescription,
+    applyConfigParamDisableResets,
+    configParamHasDefault,
+    optionalInputDescription,
+    readOnlyDescription,
+} from './AppSettingsConfigParamCard';
 
 function EnumOptionField({ label, children }: { label: string; children: ReactNode }) {
     return (
@@ -26,6 +32,22 @@ function EnumOptionField({ label, children }: { label: string; children: ReactNo
     );
 }
 
+function formatEnumOptionDisplay(option: { label: string; value: string }) {
+    const label = option.label?.trim();
+    const value = option.value?.trim();
+
+    if (label && value && label !== value) {
+        return `${label} (${value})`;
+    }
+    if (label) {
+        return label;
+    }
+    if (value) {
+        return value;
+    }
+    return '(unnamed)';
+}
+
 function AppSettingsConfigParamEnum({
     param,
     onUpdate,
@@ -33,8 +55,8 @@ function AppSettingsConfigParamEnum({
     param: IAppEditConfigParam;
     onUpdate: (updates: Partial<IAppEditConfigParam>) => void;
 }) {
-    const defaultValue = param.default;
-    const hasDefault = defaultValue !== '' && defaultValue !== null && defaultValue !== undefined;
+    const hasDefault = configParamHasDefault(param);
+    const canUseAdvanced = hasDefault || !!param.optional;
     const options = param.options || [];
 
     const updateOption = (optionIndex: number, updates: Partial<(typeof options)[number]>) => {
@@ -47,10 +69,10 @@ function AppSettingsConfigParamEnum({
         const removedValue = options[optionIndex]?.value;
         const nextOptions = options.filter((_, index) => index !== optionIndex);
         const updates: Partial<IAppEditConfigParam> = { options: nextOptions };
-        if (param.default === removedValue) {
+        if (param.default === removedValue || nextOptions.length === 0) {
             updates.default = '';
         }
-        onUpdate(updates);
+        onUpdate(applyConfigParamDisableResets(param, updates));
     };
 
     return (
@@ -147,45 +169,62 @@ function AppSettingsConfigParamEnum({
                 Add option
             </Button>
 
-            {options.length > 0 && (
-                <AppSettingsFormField label="Default value" dense>
-                    <TextField
-                        size="small"
-                        fullWidth
-                        select
-                        value={(param.default as string) || ''}
-                        onChange={(event) => onUpdate({ default: event.target.value })}
-                    >
-                        <MenuItem value="">(no default)</MenuItem>
-                        {options.map((option) => (
-                            <MenuItem key={option.value || option.label} value={option.value}>
-                                {option.label || option.value || '(unnamed)'}
-                            </MenuItem>
-                        ))}
-                    </TextField>
-                </AppSettingsFormField>
-            )}
+            <AppSettingsFormField label="Default value" dense disabled={options.length === 0}>
+                <TextField
+                    size="small"
+                    fullWidth
+                    select
+                    disabled={options.length === 0}
+                    sx={options.length === 0 ? disabledInputSx : undefined}
+                    value={(param.default as string) || ''}
+                    onChange={(event) =>
+                        onUpdate(
+                            applyConfigParamDisableResets(param, {
+                                default: event.target.value === '' ? '' : event.target.value,
+                            })
+                        )
+                    }
+                    slotProps={{
+                        select: {
+                            displayEmpty: true,
+                            renderValue: (selected) => {
+                                if (selected === '') {
+                                    return '(no default)';
+                                }
+                                const option = options.find((entry) => entry.value === selected);
+                                return option ? formatEnumOptionDisplay(option) : String(selected);
+                            },
+                        },
+                    }}
+                >
+                    <MenuItem value="">(no default)</MenuItem>
+                    {options.map((option, optionIndex) => (
+                        <MenuItem key={optionIndex} value={option.value}>
+                            {formatEnumOptionDisplay(option)}
+                        </MenuItem>
+                    ))}
+                </TextField>
+            </AppSettingsFormField>
 
-            <Divider sx={{ mt: 1.5, mb: 1.5 }} />
             <Stack sx={{ mb: 0.5 }}>
                 <AppSettingsCheckboxField
                     label="Optional Input"
                     description={optionalInputDescription}
                     checked={!!param.optional}
-                    onChange={(checked) => onUpdate({ optional: checked })}
+                    onChange={(checked) => onUpdate(applyConfigParamDisableResets(param, { optional: checked }))}
                 />
-                {(param.optional || hasDefault) && (
-                    <AppSettingsCheckboxField
-                        label="Advanced Option"
-                        description={advancedOptionDescription}
-                        checked={!!param.advanced}
-                        onChange={(checked) => onUpdate({ advanced: checked })}
-                    />
-                )}
+                <AppSettingsCheckboxField
+                    label="Advanced Option"
+                    description={advancedOptionDescription}
+                    checked={!!param.advanced}
+                    disabled={!canUseAdvanced}
+                    onChange={(checked) => onUpdate({ advanced: checked })}
+                />
                 <AppSettingsCheckboxField
                     label="Read Only"
                     description={readOnlyDescription}
                     checked={!!param.readonly}
+                    disabled={!hasDefault}
                     onChange={(checked) => onUpdate({ readonly: checked })}
                 />
             </Stack>

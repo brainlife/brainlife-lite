@@ -10,13 +10,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useSnackbar } from 'notistack';
 import { useCallback, useMemo } from 'react';
 import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import AppSettingsConfigurations from './components/AppSettingsConfigurations';
-import AppSettingsDetails from './components/AppSettingsDetails';
-import AppSettingsFooter from './components/AppSettingsFooter';
-import AppSettingsInputs from './components/AppSettingsInputs';
+import AppSettingsContent from './components/AppSettingsContent';
 import AppSettingsLoadingSkeleton from './components/AppSettingsLoadingSkeleton';
-import AppSettingsNav, { AppSettingsSection } from './components/AppSettingsNav';
-import AppSettingsOutputs from './components/AppSettingsOutputs';
+import { AppSettingsSection } from './components/AppSettingsNav';
 
 const appSettingsPaddingSx = { pt: 2, px: { xs: 1, md: 2, lg: 5, xl: 8 }, pb: 6 };
 
@@ -31,10 +27,6 @@ function AppSettings() {
     const { data: datatypesMap } = useQuery(datatypeQueries.datatypeMap());
     const editForm = useAppEditForm(app ?? undefined);
     const { mutate: updateApp, isPending: isSubmitting } = useUpdateAppById();
-
-    const numInputs = editForm?.draft?.inputs?.length ?? 0;
-    const numOutputs = editForm?.draft?.outputs?.length ?? 0;
-    const numConfigurations = editForm?.draft?.configParams?.length ?? 0;
 
     const activeSection = useMemo(() => {
         const section = searchParams.get('section');
@@ -141,31 +133,14 @@ function AppSettings() {
                 {app.name}
             </Typography>
 
-            <Box
-                sx={{
-                    display: 'flex',
-                    gap: { xs: 3, md: 8 },
-                    alignItems: 'flex-start',
-                    flexDirection: { xs: 'column', md: 'row' },
-                }}
-            >
-                <AppSettingsNav
-                    activeSection={activeSection}
-                    numInputs={numInputs}
-                    numOutputs={numOutputs}
-                    numConfigurations={numConfigurations}
-                    onSectionChange={handleSectionChange}
-                />
-
-                <Box sx={{ flex: 1, minWidth: 0 }}>
-                    {activeSection === 'details' && <AppSettingsDetails editForm={editForm} />}
-                    {activeSection === 'configurations' && <AppSettingsConfigurations editForm={editForm} />}
-                    {activeSection === 'inputs' && <AppSettingsInputs editForm={editForm} />}
-                    {activeSection === 'outputs' && <AppSettingsOutputs editForm={editForm} />}
-
-                    <AppSettingsFooter onCancel={handleCancel} onSubmit={handleSubmit} isSubmitting={isSubmitting} />
-                </Box>
-            </Box>
+            <AppSettingsContent
+                editForm={editForm}
+                activeSection={activeSection}
+                onSectionChange={handleSectionChange}
+                onCancel={handleCancel}
+                onSubmit={handleSubmit}
+                isSubmitting={isSubmitting}
+            />
         </Box>
     );
 }

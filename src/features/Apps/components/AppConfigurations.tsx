@@ -3,6 +3,7 @@ import { IApp, IAppConfig } from '@/models/App.model';
 import {
     Box,
     Chip,
+    Divider,
     Stack,
     Table,
     TableBody,
@@ -14,18 +15,6 @@ import {
 } from '@mui/material';
 import { useMemo } from 'react';
 
-const formatDefaultValue = (value: IAppConfig['default']) => {
-    if (value === '') return 'empty';
-    if (value === undefined) return 'undefined';
-    if (value === null) return 'null';
-    return value.toString();
-};
-
-const getValueClassName = (value: IAppConfig['default']) => {
-    if (value === '' || value === undefined || value === null) return 'empty';
-    return typeof value;
-};
-
 const getEnumLabel = (appConfig: IAppConfig) => {
     const defaultValue = appConfig.default;
     if (defaultValue === undefined || defaultValue === null) return null;
@@ -34,18 +23,10 @@ const getEnumLabel = (appConfig: IAppConfig) => {
 };
 
 function AppConfigItem({ configKey, appConfig }: { configKey: string; appConfig: IAppConfig }) {
-    const defaultClassName = getValueClassName(appConfig.default);
     const enumLabel = appConfig.type === 'enum' ? getEnumLabel(appConfig) : null;
 
     return (
-        <Box
-            sx={{
-                py: 2,
-                borderBottom: '1px solid',
-                borderColor: 'divider',
-                '&:last-child': { borderBottom: 0 },
-            }}
-        >
+        <Box sx={{ py: 3 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', mb: 0.5 }}>
                 <Typography variant="subtitle2" color="primary.main" sx={{ fontWeight: 700 }}>
                     {configKey}
@@ -77,21 +58,7 @@ function AppConfigItem({ configKey, appConfig }: { configKey: string; appConfig:
                 </Typography>
             )}
 
-            <Typography variant="caption">
-                Default:{' '}
-                <Typography
-                    component="span"
-                    className={defaultClassName}
-                    sx={{ fontFamily: 'inherit', fontSize: 'inherit' }}
-                >
-                    {formatDefaultValue(appConfig.default)}
-                </Typography>
-                {enumLabel && (
-                    <Typography component="span" color="text.secondary" sx={{ ml: 0.5, fontFamily: 'inherit' }}>
-                        ({enumLabel})
-                    </Typography>
-                )}
-            </Typography>
+            <Typography variant="caption">Default: {enumLabel ?? appConfig.default ?? 'No default'}</Typography>
 
             {(appConfig.placeholder || appConfig.min !== undefined || appConfig.max !== undefined) && (
                 <Stack direction="row" spacing={2} sx={{ mt: 0.5, flexWrap: 'wrap' }}>
@@ -117,10 +84,10 @@ function AppConfigItem({ configKey, appConfig }: { configKey: string; appConfig:
                                 <TableHead>
                                     <TableRow>
                                         <TableCell sx={{ py: 0.5, fontSize: 'inherit', fontFamily: 'inherit' }}>
-                                            Value
+                                            Label
                                         </TableCell>
                                         <TableCell sx={{ py: 0.5, fontSize: 'inherit', fontFamily: 'inherit' }}>
-                                            Label
+                                            Value
                                         </TableCell>
                                         <TableCell sx={{ py: 0.5, fontSize: 'inherit', fontFamily: 'inherit' }}>
                                             Description
@@ -131,11 +98,11 @@ function AppConfigItem({ configKey, appConfig }: { configKey: string; appConfig:
                                     {appConfig.options.map((option) => (
                                         <TableRow key={option.value}>
                                             <TableCell sx={{ py: 0.5, fontSize: 'inherit', fontFamily: 'inherit' }}>
-                                                {option.value}
-                                                {option.value === appConfig.default?.toString() && ' (default)'}
+                                                {option.label}
                                             </TableCell>
                                             <TableCell sx={{ py: 0.5, fontSize: 'inherit', fontFamily: 'inherit' }}>
-                                                {option.label}
+                                                {option.value}
+                                                {option.value === appConfig.default?.toString() && ' (default)'}
                                             </TableCell>
                                             <TableCell sx={{ py: 0.5, fontSize: 'inherit', fontFamily: 'inherit' }}>
                                                 {option.desc || '—'}
@@ -176,8 +143,11 @@ function Appconfigurations({ app }: { app: IApp }) {
 
     return (
         <Box>
-            {standardConfigs.map(([key, value]) => (
-                <AppConfigItem key={key} configKey={key} appConfig={value} />
+            {standardConfigs.map(([key, value], index) => (
+                <Box key={key}>
+                    {index > 0 && <Divider />}
+                    <AppConfigItem configKey={key} appConfig={value} />
+                </Box>
             ))}
             {advancedConfigs.length > 0 && (
                 <Box sx={{ mt: standardConfigs.length > 0 ? 3 : 0 }}>
@@ -188,8 +158,11 @@ function Appconfigurations({ app }: { app: IApp }) {
                     >
                         Advanced
                     </Typography>
-                    {advancedConfigs.map(([key, value]) => (
-                        <AppConfigItem key={key} configKey={key} appConfig={value} />
+                    {advancedConfigs.map(([key, value], index) => (
+                        <Box key={key}>
+                            {index > 0 && <Divider />}
+                            <AppConfigItem configKey={key} appConfig={value} />
+                        </Box>
                     ))}
                 </Box>
             )}

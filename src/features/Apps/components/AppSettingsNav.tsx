@@ -7,23 +7,17 @@ export type AppSettingsSection = 'details' | 'configurations' | 'inputs' | 'outp
 const APP_CHILD_SECTIONS: AppSettingsSection[] = ['inputs', 'outputs'];
 const NAV_ICON_SIZE = 20;
 
-const navItemSx = (isActive: boolean, indent = false) => ({
+const navItemSx = {
     py: 2.5,
-    px: indent ? 4 : 2,
+    px: 2,
     borderRadius: 1,
-    color: isActive ? 'primary.main' : 'text.secondary',
-    fontWeight: isActive ? 700 : 400,
-    bgcolor: isActive ? 'action.selected' : 'transparent',
     '&.Mui-selected': {
         bgcolor: 'action.selected',
         color: 'primary.main',
         fontWeight: 700,
         '&:hover': { bgcolor: 'action.selected' },
     },
-    '&:hover': {
-        bgcolor: isActive ? 'action.selected' : 'action.hover',
-    },
-});
+};
 
 function NavItem({
     label,
@@ -39,7 +33,20 @@ function NavItem({
     indent?: boolean;
 }) {
     return (
-        <ListItemButton selected={isActive} onClick={onClick} sx={navItemSx(isActive, indent)}>
+        <ListItemButton
+            selected={isActive}
+            onClick={onClick}
+            sx={{
+                ...navItemSx,
+                ...(indent && { px: 4 }),
+                color: isActive ? 'primary.main' : 'text.secondary',
+                fontWeight: isActive ? 700 : 400,
+                bgcolor: isActive ? 'action.selected' : 'transparent',
+                '&:hover': {
+                    bgcolor: isActive ? 'action.selected' : 'action.hover',
+                },
+            }}
+        >
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, minWidth: 0 }}>
                 {icon && (
                     <Box
@@ -116,7 +123,16 @@ function AppSettingsNav({
                     onClick={() => onSectionChange('configurations')}
                 />
                 <Divider />
-                <ListItemButton onClick={() => setAppGroupExpanded((expanded) => !expanded)} sx={navItemSx(false)}>
+                <ListItemButton
+                    onClick={() => setAppGroupExpanded((expanded) => !expanded)}
+                    sx={{
+                        ...navItemSx,
+                        color: 'text.secondary',
+                        fontWeight: 400,
+                        bgcolor: 'transparent',
+                        '&:hover': { bgcolor: 'action.hover' },
+                    }}
+                >
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
                         {appGroupExpanded ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
                         <Box component="span" sx={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>

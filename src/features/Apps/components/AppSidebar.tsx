@@ -3,14 +3,11 @@ import AvatarProfileProjectUser from '@/components/AvatarProfile/AvatarProfilePr
 import { IApp } from '@/models/App.model';
 import { Box, Chip, Stack, Typography } from '@mui/material';
 import { Activity, Server, Tag, Users } from 'lucide-react';
-import useAppRecentJobs from '../hooks/useAppRecentJobs';
 import AppComputingResources from './AppComputingResources';
 import AppPageSection from './AppPageSection';
 import AppRecentJobsTable from './AppRecentJobsTable';
 
 function AppSidebar({ app }: { app: IApp }) {
-    const { tasks, isLoading: recentJobsIsLoading } = useAppRecentJobs(app.github);
-
     const maintainers = app.admins ?? [];
     const contributors = app.contributors ?? [];
 
@@ -76,7 +73,7 @@ function AppSidebar({ app }: { app: IApp }) {
             </AppPageSection>
 
             <AppPageSection title="Recent Jobs" icon={<Activity size={20} />}>
-                <AppRecentJobsTable tasks={tasks} isLoading={recentJobsIsLoading} />
+                <AppRecentJobsTable github={app.github} />
             </AppPageSection>
         </Stack>
     );

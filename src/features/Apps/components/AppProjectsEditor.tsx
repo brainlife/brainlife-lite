@@ -25,6 +25,8 @@ function AppProjectsEditor({
         return allProjects.filter((project) => idSet.has(project._id));
     }, [allProjects, projectIds]);
 
+    console.log({ allProjects, selectedProjects });
+
     return (
         <Autocomplete<IProject, true>
             multiple
@@ -32,6 +34,7 @@ function AppProjectsEditor({
             options={allProjects}
             value={selectedProjects}
             isOptionEqualToValue={(option, value) => option._id === value._id}
+            getOptionKey={(option) => option._id}
             getOptionLabel={(option) => option.name}
             onChange={(_, newValue) => onChange(newValue.map((project) => project._id))}
             renderInput={(params) => (

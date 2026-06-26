@@ -17,7 +17,7 @@ function getResourceLoad(resource: IResource) {
     return { maxtask, running };
 }
 
-function ResourceStatusBar({
+function ComputingResourceCard({
     resource,
     preferredResourceId,
 }: {
@@ -28,11 +28,12 @@ function ResourceStatusBar({
     const isBusy = maxtask > 0 && running >= maxtask;
     const isPreferred = preferredResourceId === resource._id;
     const score = resource.score ?? 0;
+    const loadLabel = maxtask > 0 ? `${running} / ${maxtask} running` : `${running} running`;
 
-    let content: { bgcolor: string; color: string; icon?: ReactNode; label?: string; title?: string };
+    let statusBar: { bgcolor: string; color: string; icon?: ReactNode; label?: string; title?: string };
 
     if (resource.status !== 'ok') {
-        content = {
+        statusBar = {
             bgcolor: 'error.main',
             color: 'error.contrastText',
             icon: <AlertCircle size={14} />,
@@ -40,7 +41,7 @@ function ResourceStatusBar({
             title: resource.status_msg,
         };
     } else if (isBusy) {
-        content = {
+        statusBar = {
             bgcolor: 'warning.main',
             color: 'warning.contrastText',
             icon: <Hourglass size={14} />,
@@ -48,7 +49,7 @@ function ResourceStatusBar({
             title: 'This resource is currently at capacity.',
         };
     } else if (isPreferred) {
-        content = {
+        statusBar = {
             bgcolor: 'success.main',
             color: 'success.contrastText',
             icon: <ThumbsUp size={14} />,
@@ -56,57 +57,18 @@ function ResourceStatusBar({
             title: 'This resource will be used to execute this App.',
         };
     } else if (score === 0) {
-        content = {
+        statusBar = {
             bgcolor: 'grey.700',
             color: 'common.white',
             title: 'This resource has a score of 0 and will not be used.',
         };
     } else {
-        content = {
+        statusBar = {
             bgcolor: 'grey.200',
             color: 'text.secondary',
             title: 'This resource is available as an alternative.',
         };
     }
-
-    return (
-        <Box
-            title={content.title}
-            sx={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 0.5,
-                px: 1,
-                py: 0.5,
-                bgcolor: content.bgcolor,
-                color: content.color,
-                borderTopLeftRadius: 8,
-                borderTopRightRadius: 8,
-                fontSize: '12px',
-            }}
-        >
-            {content.icon}
-            {content.label && (
-                <Typography component="span" variant="caption" sx={{ fontWeight: 700, color: 'inherit' }}>
-                    {content.label}
-                </Typography>
-            )}
-            <Typography component="span" variant="caption" sx={{ ml: 'auto', color: 'inherit' }}>
-                Score {score}
-            </Typography>
-        </Box>
-    );
-}
-
-function ComputingResourceCard({
-    resource,
-    preferredResourceId,
-}: {
-    resource: IResource;
-    preferredResourceId: string | undefined;
-}) {
-    const { maxtask, running } = getResourceLoad(resource);
-    const loadLabel = maxtask > 0 ? `${running} / ${maxtask} running` : `${running} running`;
 
     return (
         <Box
@@ -117,7 +79,31 @@ function ComputingResourceCard({
                 overflow: 'hidden',
             }}
         >
-            <ResourceStatusBar resource={resource} preferredResourceId={preferredResourceId} />
+            <Box
+                title={statusBar.title}
+                sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 0.5,
+                    px: 1,
+                    py: 0.5,
+                    bgcolor: statusBar.bgcolor,
+                    color: statusBar.color,
+                    borderTopLeftRadius: 8,
+                    borderTopRightRadius: 8,
+                    fontSize: '12px',
+                }}
+            >
+                {statusBar.icon}
+                {statusBar.label && (
+                    <Typography component="span" variant="caption" sx={{ fontWeight: 700, color: 'inherit' }}>
+                        {statusBar.label}
+                    </Typography>
+                )}
+                <Typography component="span" variant="caption" sx={{ ml: 'auto', color: 'inherit' }}>
+                    Score {score}
+                </Typography>
+            </Box>
             <Box
                 sx={{
                     px: 1.5,

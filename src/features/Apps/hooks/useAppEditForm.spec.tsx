@@ -89,6 +89,24 @@ describe('useAppEditForm', () => {
             expect(result.current).toBeNull();
         });
 
+        it('initializes a new app draft when isNew is true', async () => {
+            const hook = renderHook(() => useAppEditForm(undefined, { isNew: true }));
+
+            await waitFor(() => {
+                expect(hook.result.current).not.toBeNull();
+            });
+
+            expect(getApi(hook).draft.app).toMatchObject({
+                _id: '',
+                name: '',
+                github: '',
+                admins: [],
+            });
+            expect(getApi(hook).draft.inputs).toEqual([]);
+            expect(getApi(hook).draft.outputs).toEqual([]);
+            expect(getApi(hook).draft.configParams).toEqual([]);
+        });
+
         it('initializes draft from app via convertAppToEditDraft', async () => {
             const app = buildSampleApp();
             const hook = await renderReadyForm(app);

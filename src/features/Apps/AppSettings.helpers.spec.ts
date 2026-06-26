@@ -88,6 +88,19 @@ describe('convertAppToEditDraft', () => {
         expect(draft.outputs[0].files).toBe(JSON.stringify({ 'out.nii.gz': 'path/to/file' }, null, 4));
     });
 
+    it('normalizes boolean config params to always have a boolean default', () => {
+        const app = buildSampleApp();
+        app.config = {
+            flag: {
+                type: 'boolean',
+                _order: 1,
+            },
+        };
+        const draft = convertAppToEditDraft(app);
+
+        expect(draft.configParams[0].default).toBe(false);
+    });
+
     it('sorts config params by _order and assigns missing orders', () => {
         const app = buildSampleApp();
         app.config = {
@@ -115,7 +128,7 @@ describe('convertAppToEditDraft', () => {
     it('normalizes populated deprecated_by to an app id', () => {
         const draft = convertAppToEditDraft({
             ...buildSampleApp(),
-            deprecated_by: { _id: 'replacement-app', name: 'Replacement' } as IApp,
+            deprecated_by: 'replacement-app',
         });
 
         expect(draft.app.deprecated_by).toBe('replacement-app');
@@ -227,6 +240,17 @@ describe('validateEditDraft', () => {
         expect(validateEditDraft(draft, datatypesMap)).toEqual({
             ok: false,
             error: 'Passthrough was specified for output: output1 but the app has no such input: missing-input',
+        });
+    });
+
+    it('rejects number config params where min is greater than max', () => {
+        const draft = buildValidDraft();
+        draft.configParams = draft.configParams.map((param) =>
+            param.id === 'threads' ? { ...param, min: 10, max: 5 } : param
+        );
+        expect(validateEditDraft(draft, datatypesMap)).toEqual({
+            ok: false,
+            error: "Configuration parameter 'threads': min cannot be greater than max",
         });
     });
 });

@@ -5,11 +5,11 @@ import {
     useSetProjectDatasets,
     useSetRules,
 } from '@/components/Flowchart/store/Flowchart.store.setters';
+import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { datasetQueries } from '@/hooks/datasetQueries';
 import { instanceTasksCompositeQueries } from '@/hooks/instanceTasksCompositeQueries';
 import { projectQueries } from '@/hooks/projectQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';
-import useGetAllDatatypes from '@/hooks/useGetAllDatatypes';
 import { Box, Button, Card, CardContent, Skeleton, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Bot, Plus } from 'lucide-react';
@@ -31,7 +31,7 @@ function ProjectProcessingPipeline() {
         isLoading,
         isError,
     } = useQuery(instanceTasksCompositeQueries.groupLegacy.filters(project?.group_id, 'pipeline'));
-    const { data: datatypes, isLoading: getDatatypesIsLoading } = useGetAllDatatypes();
+    const { data: datatypes, isLoading: getDatatypesIsLoading } = useQuery(datatypeQueries.list());
 
     const [addRuleModalIsOpen, setAddRuleModalIsOpen] = useState(false);
 

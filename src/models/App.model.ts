@@ -175,5 +175,5 @@ export interface IApp {
         files?: { [key: string]: string | number | boolean } | null;
         archive?: boolean;
     }[];
-    deprecated_by?: string | IApp;
+    deprecated_by?: string;
 }

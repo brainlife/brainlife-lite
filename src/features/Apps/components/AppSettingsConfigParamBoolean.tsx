@@ -1,5 +1,5 @@
 import { IAppEditConfigParam } from '@/features/Apps/AppSettings.types';
-import { Divider, MenuItem, Stack, TextField } from '@mui/material';
+import { MenuItem, Stack, TextField } from '@mui/material';
 import { AppSettingsCheckboxField, AppSettingsFormField } from './AppSettingsFormField';
 import { advancedOptionDescription, readOnlyDescription } from './AppSettingsConfigParamCard';
 
@@ -25,19 +25,18 @@ function AppSettingsConfigParamBoolean({
                 </TextField>
             </AppSettingsFormField>
 
-            <Divider sx={{ mt: 1.5, mb: 1.5 }} />
             <Stack sx={{ mb: 0.5 }}>
-                <AppSettingsCheckboxField
-                    label="Advanced Option"
-                    description={advancedOptionDescription}
-                    checked={!!param.advanced}
-                    onChange={(checked) => onUpdate({ advanced: checked })}
-                />
                 <AppSettingsCheckboxField
                     label="Read Only"
                     description={readOnlyDescription}
                     checked={!!param.readonly}
                     onChange={(checked) => onUpdate({ readonly: checked })}
+                />
+                <AppSettingsCheckboxField
+                    label="Advanced Option"
+                    description={advancedOptionDescription}
+                    checked={!!param.advanced}
+                    onChange={(checked) => onUpdate({ advanced: checked })}
                 />
             </Stack>
         </>
