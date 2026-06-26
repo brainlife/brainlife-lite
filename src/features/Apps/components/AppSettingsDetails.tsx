@@ -1,5 +1,6 @@
 import SelectGithubBranch from '@/components/SelectGithubBranch';
 import { AppEditFormApi } from '@/features/Apps/hooks/useAppEditForm';
+import { getId } from '@/utils/common';
 import {
     Alert,
     Avatar,
@@ -16,13 +17,13 @@ import {
 import AppDeprecatedBySearch from './AppDeprecatedBySearch';
 import AppMaintainersEditor from './AppMaintainersEditor';
 import AppProjectsEditor from './AppProjectsEditor';
-import AppSettingsFieldRow from './AppSettingsFieldRow';
+import { AppSettingsField } from './AppSettingsFormField';
 import AppSettingsSection from './AppSettingsSection';
 
 const textFieldSx = { maxWidth: '100%' };
 
 function AppSettingsDetails({ editForm }: { editForm: AppEditFormApi }) {
-    const { draft, updateAppField, addMaintainer, removeMaintainer, setProjects, setDeprecatedByApp } = editForm;
+    const { draft, updateAppField, addMaintainer, removeMaintainer, setProjects } = editForm;
     const { app } = draft;
     const showMainBranchWarning = app.github_branch === 'master' || app.github_branch === 'main';
 
@@ -35,7 +36,7 @@ function AppSettingsDetails({ editForm }: { editForm: AppEditFormApi }) {
             <Divider />
 
             <Box sx={{ maxWidth: 720, pb: 5 }}>
-                <AppSettingsFieldRow label="Name" required isFirst>
+                <AppSettingsField label="Name" required>
                     <TextField
                         fullWidth
                         size="medium"
@@ -44,9 +45,9 @@ function AppSettingsDetails({ editForm }: { editForm: AppEditFormApi }) {
                         placeholder="Name of application"
                         required
                     />
-                </AppSettingsFieldRow>
+                </AppSettingsField>
 
-                <AppSettingsFieldRow
+                <AppSettingsField
                     label="Description Override"
                     helperText="Normally pulled from the GitHub repo description. Enter here to override."
                 >
@@ -59,17 +60,17 @@ function AppSettingsDetails({ editForm }: { editForm: AppEditFormApi }) {
                         onChange={(event) => updateAppField('desc_override', event.target.value)}
                         placeholder="Leave empty to use the GitHub repo description"
                     />
-                </AppSettingsFieldRow>
+                </AppSettingsField>
 
-                <AppSettingsFieldRow label="Maintainers" helperText="Users maintaining this app on brainlife.">
+                <AppSettingsField label="Maintainers" helperText="Users maintaining this app on brainlife.">
                     <AppMaintainersEditor
                         adminIds={app.admins || []}
                         onAddMaintainer={addMaintainer}
                         onRemoveMaintainer={removeMaintainer}
                     />
-                </AppSettingsFieldRow>
+                </AppSettingsField>
 
-                <AppSettingsFieldRow label="Avatar">
+                <AppSettingsField label="Avatar">
                     <Stack spacing={1.5}>
                         <TextField
                             fullWidth
@@ -87,9 +88,9 @@ function AppSettingsDetails({ editForm }: { editForm: AppEditFormApi }) {
                             />
                         )}
                     </Stack>
-                </AppSettingsFieldRow>
+                </AppSettingsField>
 
-                <AppSettingsFieldRow
+                <AppSettingsField
                     label="Projects"
                     helperText="If a private project is selected, only members of the project can access this app."
                 >
@@ -101,9 +102,9 @@ function AppSettingsDetails({ editForm }: { editForm: AppEditFormApi }) {
                             .filter(Boolean)}
                         onChange={setProjects}
                     />
-                </AppSettingsFieldRow>
+                </AppSettingsField>
 
-                <AppSettingsFieldRow label="Source Code" required>
+                <AppSettingsField label="Source Code" required>
                     <Stack spacing={2} sx={textFieldSx}>
                         <TextField
                             fullWidth
@@ -142,24 +143,23 @@ function AppSettingsDetails({ editForm }: { editForm: AppEditFormApi }) {
                             </Alert>
                         )}
                     </Stack>
-                </AppSettingsFieldRow>
+                </AppSettingsField>
 
-                <AppSettingsFieldRow label="Deprecated By" showDivider={!app._id} isLast={!app._id}>
+                <AppSettingsField label="Deprecated By" showDivider={!app._id}>
                     <Box sx={textFieldSx}>
                         <AppDeprecatedBySearch
                             currentAppId={app._id}
-                            value={app.deprecated_by}
-                            onChange={setDeprecatedByApp}
+                            value={getId(app.deprecated_by)}
+                            onChange={(appId) => updateAppField('deprecated_by', appId)}
                         />
                     </Box>
-                </AppSettingsFieldRow>
+                </AppSettingsField>
 
                 {app._id && (
-                    <AppSettingsFieldRow
+                    <AppSettingsField
                         label="Removed"
                         helperText="This app won't be listed as available, but users can still find it through a direct URL or DOI."
                         showDivider={false}
-                        isLast
                     >
                         <FormControlLabel
                             control={
@@ -171,7 +171,7 @@ function AppSettingsDetails({ editForm }: { editForm: AppEditFormApi }) {
                             label="Mark as removed"
                             sx={{ ml: 0 }}
                         />
-                    </AppSettingsFieldRow>
+                    </AppSettingsField>
                 )}
             </Box>
         </AppSettingsSection>

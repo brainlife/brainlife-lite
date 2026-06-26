@@ -3,10 +3,6 @@ import { Box, Button, Stack } from '@mui/material';
 import AppSettingsConfigParamCard from './AppSettingsConfigParamCard';
 import AppSettingsSection from './AppSettingsSection';
 
-function capitalize(value: string) {
-    return value.charAt(0).toUpperCase() + value.slice(1);
-}
-
 function AppSettingsConfigurations({ editForm }: { editForm: AppEditFormApi }) {
     const { draft, addConfigParam, updateConfigParam, removeConfigParam, moveConfigParamUp, moveConfigParamDown } =
         editForm;
@@ -32,8 +28,14 @@ function AppSettingsConfigurations({ editForm }: { editForm: AppEditFormApi }) {
 
                 <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mt: 1 }}>
                     {(['string', 'number', 'boolean', 'enum'] as const).map((type) => (
-                        <Button key={type} size="small" variant="outlined" onClick={() => addConfigParam(type)}>
-                            Add {capitalize(type)}
+                        <Button
+                            key={type}
+                            size="small"
+                            variant="outlined"
+                            onClick={() => addConfigParam(type)}
+                            sx={{ textTransform: 'capitalize' }}
+                        >
+                            Add {type}
                         </Button>
                     ))}
                 </Stack>

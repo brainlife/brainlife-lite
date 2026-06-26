@@ -1,7 +1,6 @@
 import { ENodeType, INodeAppData } from '@/components/Flowchart/Flowchart.types';
 import { useGetFlowchartNodes } from '@/components/Flowchart/store/Flowchart.store.getters';
 import useCreatePipelineRule from '@/hooks/useCreatePipelineRule';
-import { getAppByIdHelper } from '@/hooks/useGetAppById';
 import { IApp } from '@/models/App.model';
 import { IProjectPipelinePlayground, IRule } from '@/models/Pipeline.model';
 import {
@@ -23,7 +22,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Node } from 'reactflow';
 import { buildRule } from './ExportToPipelineModal.helpers';
-import { appQueries } from '@/hooks/appQueries';
+import { appQueries, getAppByIdHelper } from '@/hooks/appQueries';
 
 function ExportToPipelineModal({
     isOpen,

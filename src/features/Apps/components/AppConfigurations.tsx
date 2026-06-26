@@ -111,39 +111,41 @@ function AppConfigItem({ configKey, appConfig }: { configKey: string; appConfig:
             {appConfig.type === 'enum' && !!appConfig.options?.length && (
                 <Box sx={{ mt: 0.5 }}>
                     <Typography variant="caption">Options:</Typography>
-                    <TableContainer sx={{ pl: 4 }}>
-                        <Table size="small" sx={{ fontFamily: 'monospace', fontSize: '11px' }}>
-                            <TableHead>
-                                <TableRow>
-                                    <TableCell sx={{ py: 0.5, fontSize: 'inherit', fontFamily: 'inherit' }}>
-                                        Value
-                                    </TableCell>
-                                    <TableCell sx={{ py: 0.5, fontSize: 'inherit', fontFamily: 'inherit' }}>
-                                        Label
-                                    </TableCell>
-                                    <TableCell sx={{ py: 0.5, fontSize: 'inherit', fontFamily: 'inherit' }}>
-                                        Description
-                                    </TableCell>
-                                </TableRow>
-                            </TableHead>
-                            <TableBody>
-                                {appConfig.options.map((option) => (
-                                    <TableRow key={option.value}>
+                    <Box sx={{ pl: 4 }}>
+                        <TableContainer>
+                            <Table size="small" sx={{ fontFamily: 'monospace', fontSize: '11px' }}>
+                                <TableHead>
+                                    <TableRow>
                                         <TableCell sx={{ py: 0.5, fontSize: 'inherit', fontFamily: 'inherit' }}>
-                                            {option.value}
-                                            {option.value === appConfig.default?.toString() && ' (default)'}
+                                            Value
                                         </TableCell>
                                         <TableCell sx={{ py: 0.5, fontSize: 'inherit', fontFamily: 'inherit' }}>
-                                            {option.label}
+                                            Label
                                         </TableCell>
                                         <TableCell sx={{ py: 0.5, fontSize: 'inherit', fontFamily: 'inherit' }}>
-                                            {option.desc || '—'}
+                                            Description
                                         </TableCell>
                                     </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
-                    </TableContainer>
+                                </TableHead>
+                                <TableBody>
+                                    {appConfig.options.map((option) => (
+                                        <TableRow key={option.value}>
+                                            <TableCell sx={{ py: 0.5, fontSize: 'inherit', fontFamily: 'inherit' }}>
+                                                {option.value}
+                                                {option.value === appConfig.default?.toString() && ' (default)'}
+                                            </TableCell>
+                                            <TableCell sx={{ py: 0.5, fontSize: 'inherit', fontFamily: 'inherit' }}>
+                                                {option.label}
+                                            </TableCell>
+                                            <TableCell sx={{ py: 0.5, fontSize: 'inherit', fontFamily: 'inherit' }}>
+                                                {option.desc || '—'}
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        </TableContainer>
+                    </Box>
                 </Box>
             )}
         </Box>

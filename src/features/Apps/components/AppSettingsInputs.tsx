@@ -1,12 +1,13 @@
-import useGetDatatypesMap from '@/hooks/useGetDatatypesMap';
 import { AppEditFormApi } from '@/features/Apps/hooks/useAppEditForm';
+import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { Box, Button } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import AppSettingsInputCard from './AppSettingsInputCard';
 import { SETTINGS_FORM_MAX_WIDTH } from './AppSettingsFormField';
 import AppSettingsSection from './AppSettingsSection';
 
 function AppSettingsInputs({ editForm }: { editForm: AppEditFormApi }) {
-    const { data: datatypesMap } = useGetDatatypesMap();
+    const { data: datatypesMap } = useQuery(datatypeQueries.datatypeMap());
     const {
         draft,
         addInput,
@@ -28,24 +29,24 @@ function AppSettingsInputs({ editForm }: { editForm: AppEditFormApi }) {
         >
             <Box sx={{ width: '100%', maxWidth: SETTINGS_FORM_MAX_WIDTH }}>
                 {draft.inputs.map((input, index) => (
-                <AppSettingsInputCard
-                    key={input.pid}
-                    input={input}
-                    index={index}
-                    totalCount={draft.inputs.length}
-                    datatypesMap={map}
-                    onUpdate={(updates) => updateInput(input.pid, updates)}
-                    onRemove={() => removeInput(input.pid)}
-                    onSwap={(direction) => {
-                        const swapIndex = direction === 'up' ? index - 1 : index + 1;
-                        const other = draft.inputs[swapIndex];
-                        if (other) swapInputs(input.pid, other.pid);
-                    }}
-                    onDatatypeChange={(datatype) => setInputDatatype(input.pid, datatype, map)}
-                    onAddFile={() => addInputFile(input.pid)}
-                    onRemoveFile={(fileIndex) => removeInputFile(input.pid, fileIndex)}
-                    onUpdateFile={(fileIndex, updates) => updateInputFile(input.pid, fileIndex, updates)}
-                />
+                    <AppSettingsInputCard
+                        key={input.pid}
+                        input={input}
+                        index={index}
+                        totalCount={draft.inputs.length}
+                        datatypesMap={map}
+                        onUpdate={(updates) => updateInput(input.pid, updates)}
+                        onRemove={() => removeInput(input.pid)}
+                        onSwap={(direction) => {
+                            const swapIndex = direction === 'up' ? index - 1 : index + 1;
+                            const other = draft.inputs[swapIndex];
+                            if (other) swapInputs(input.pid, other.pid);
+                        }}
+                        onDatatypeChange={(datatype) => setInputDatatype(input.pid, datatype)}
+                        onAddFile={() => addInputFile(input.pid)}
+                        onRemoveFile={(fileIndex) => removeInputFile(input.pid, fileIndex)}
+                        onUpdateFile={(fileIndex, updates) => updateInputFile(input.pid, fileIndex, updates)}
+                    />
                 ))}
                 <Button size="small" variant="outlined" onClick={addInput}>
                     Add Input

@@ -1,31 +1,35 @@
 import axiosInstance from '@/axios.config';
 import { IProv } from '@/hooks/useGetDatasetProvenance';
-import { taskQueries } from '@/hooks/taskQueries';
 import { IApp, IBrainlifeLiteApp } from '@/models/App.model';
-import { ETaskStatus } from '@/models/Instance.model';
 import { getId } from '@/utils/common';
 import { queryOptions } from '@tanstack/react-query';
 
-export const fetchAppGithubReadme = async (github: string | undefined, githubBranch: string | undefined) => {
-    if (!github) return null;
-    const branch = githubBranch || 'master';
-    const res = await fetch(`https://raw.githubusercontent.com/${github}/${branch}/README.md`);
-    if (res.status !== 200) return null;
-    return res.text();
-};
+export interface IAppGithubBranch {
+    commit?: {
+        sha?: string;
+        url?: string;
+    };
+    name?: string;
+    protected?: boolean;
+}
+
+export interface IAppGithubBranchesAndTags {
+    branches: IAppGithubBranch[];
+    tags: { name: string }[];
+}
 
 export interface IAppExampleProv extends IProv {
     _prob?: number;
 }
 
-export const getAppByIdHelper = async (appId: string | undefined, populate = 'inputs.datatype outputs.datatype') => {
+export const getAppByIdHelper = async (appId: string | undefined) => {
     if (!appId) return null;
     const res = await axiosInstance.get<{ count: number; apps: IApp[] }>(
         `${import.meta.env.VITE_WAREHOUSE_API_URL}app?`,
         {
             params: {
                 find: JSON.stringify({ _id: appId }),
-                populate,
+                populate: 'inputs.datatype outputs.datatype',
                 limit: 1,
             },
         }
@@ -33,11 +37,24 @@ export const getAppByIdHelper = async (appId: string | undefined, populate = 'in
     return res?.data?.apps?.[0] ?? null;
 };
 
-export const getAppByIdForEditHelper = async (appId: string | undefined) =>
-    getAppByIdHelper(appId, 'inputs.datatype outputs.datatype deprecated_by');
-
 export const appQueries = {
     all: () => ['apps'],
+    inputOutputSummaries: () =>
+        queryOptions({
+            queryKey: [...appQueries.all(), 'input-output-summaries'],
+            queryFn: async () => {
+                const res = await axiosInstance.get<{
+                    count: number;
+                    apps: Pick<IApp, 'inputs' | 'outputs' | '_id' | '_canedit'>[];
+                }>(`${import.meta.env.VITE_WAREHOUSE_API_URL}app`, {
+                    params: {
+                        select: 'inputs outputs',
+                        limit: 500,
+                    },
+                });
+                return res.data.apps;
+            },
+        }),
     list: () =>
         queryOptions({
             queryKey: [...appQueries.all()],
@@ -62,30 +79,17 @@ export const appQueries = {
             enabled: !!appId,
         });
     },
-    editDetail: (appId: string | undefined) =>
-        queryOptions({
-            queryKey: [...appQueries.details(), appId, 'edit'],
-            queryFn: async () => getAppByIdForEditHelper(appId),
-            enabled: !!appId,
-        }),
     readme: (app: IApp | undefined) =>
         queryOptions({
             queryKey: [...appQueries.details(), getId(app), 'readme', app?.github, app?.github_branch],
-            queryFn: async () => fetchAppGithubReadme(app?.github, app?.github_branch),
+            queryFn: async () => {
+                const branch = app?.github_branch || 'master';
+                const res = await fetch(`https://raw.githubusercontent.com/${app?.github}/${branch}/README.md`);
+                if (res.status !== 200) return null;
+                return res.text();
+            },
             enabled: !!app?.github,
         }),
-    recentTasks: (appId: string | undefined) =>
-        taskQueries.filter(
-            {
-                find: {
-                    'config._app': appId,
-                    status: { $ne: ETaskStatus.REMOVED },
-                },
-                sort: '-request_date',
-                limit: 10,
-            },
-            !!appId
-        ),
     examples: (appId: string | undefined) =>
         queryOptions({
             queryKey: [...appQueries.details(), appId, 'examples'],
@@ -96,5 +100,36 @@ export const appQueries = {
                 return res.data ?? [];
             },
             enabled: !!appId,
+        }),
+    githubBranchesAndTags: (repoName: string | undefined) =>
+        queryOptions({
+            queryKey: [...appQueries.all(), 'github-branches-and-tags', repoName],
+            queryFn: async () => {
+                const response = await axiosInstance.get<IAppGithubBranchesAndTags>(
+                    `${import.meta.env.VITE_WAREHOUSE_API_URL}app/info/${repoName}`
+                );
+                return response.data ?? null;
+            },
+            enabled: !!repoName,
+        }),
+    searchByName: (query: string, ignoreAppId: string | undefined) =>
+        queryOptions({
+            queryKey: [...appQueries.all(), 'search', query, ignoreAppId],
+            queryFn: async () => {
+                const res = await axiosInstance.get<{ count: number; apps: IApp[] }>(
+                    `${import.meta.env.VITE_WAREHOUSE_API_URL}app?`,
+                    {
+                        params: {
+                            find: JSON.stringify({
+                                name: { $regex: query, $options: 'i' },
+                                ...(ignoreAppId ? { _id: { $ne: ignoreAppId } } : {}),
+                            }),
+                            limit: 50,
+                        },
+                    }
+                );
+                return res.data.apps ?? [];
+            },
+            enabled: query.trim().length >= 1,
         }),
 };

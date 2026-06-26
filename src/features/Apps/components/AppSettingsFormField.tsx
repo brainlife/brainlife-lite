@@ -1,35 +1,28 @@
-import { Box, Checkbox, Stack, TextField, Typography } from '@mui/material';
-import { ComponentProps, ReactNode, useId } from 'react';
+import { Box, Checkbox, Divider, Stack, Typography } from '@mui/material';
+import { ReactNode, useId } from 'react';
 
 export const SETTINGS_FORM_MAX_WIDTH = 900;
 
-export const settingsCardSx = {
-    p: 3,
-    mb: 4,
-    bgcolor: 'background.paper',
-    boxShadow: 2,
-    borderColor: 'divider',
-};
-
-export function SettingsTextField(props: ComponentProps<typeof TextField>) {
-    return <TextField size="small" margin="dense" fullWidth {...props} />;
-}
-
-export function SettingsFormField({
-    label,
-    required = false,
-    helperText,
-    children,
-}: {
+export type AppSettingsFieldProps = {
     label: string;
     required?: boolean;
     helperText?: string;
+    dense?: boolean;
+    showDivider?: boolean;
     children: ReactNode;
-}) {
+};
+
+export function AppSettingsFormField({
+    label,
+    required = false,
+    helperText,
+    dense = false,
+    children,
+}: AppSettingsFieldProps) {
     return (
-        <Stack spacing={0.5} sx={{ mb: 2 }}>
+        <Stack spacing={0.5} sx={{ mb: dense ? 1 : 2 }}>
             <Typography
-                variant="body2"
+                variant={dense ? 'caption' : 'body2'}
                 fontWeight={600}
                 color="text.secondary"
                 sx={{ textTransform: 'uppercase', letterSpacing: 0.4 }}
@@ -51,7 +44,41 @@ export function SettingsFormField({
     );
 }
 
-export function SettingsCheckboxField({
+export function AppSettingsField({
+    label,
+    required = false,
+    helperText,
+    showDivider = true,
+    children,
+}: AppSettingsFieldProps) {
+    return (
+        <Box>
+            <Stack spacing={1.25} sx={{ pt: 2.5, pb: 2.5 }}>
+                <Typography
+                    variant="h6"
+                    fontWeight={600}
+                    sx={{ fontSize: '1.125rem', lineHeight: 1.3, color: 'text.primary' }}
+                >
+                    {label}
+                    {required && (
+                        <Box component="span" sx={{ color: 'error.main', ml: 0.25 }}>
+                            *
+                        </Box>
+                    )}
+                </Typography>
+                {helperText && (
+                    <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.5, maxWidth: 560 }}>
+                        {helperText}
+                    </Typography>
+                )}
+                <Box>{children}</Box>
+            </Stack>
+            {showDivider && <Divider />}
+        </Box>
+    );
+}
+
+export function AppSettingsCheckboxField({
     label,
     description,
     checked,
@@ -90,8 +117,4 @@ export function SettingsCheckboxField({
             </Box>
         </Box>
     );
-}
-
-export function SettingsCheckboxGroup({ children }: { children: ReactNode }) {
-    return <Stack sx={{ mb: 0.5 }}>{children}</Stack>;
 }

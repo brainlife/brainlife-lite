@@ -1,8 +1,8 @@
 import AppRoutesStyles from '@/AppRoutes.styles';
 import Breadcrumbs from '@/components/Breadcrumbs';
-import { validateAndSerializeEditDraft } from '@/features/Apps/appEditHelpers';
+import { serializeEditDraft, validateEditDraft } from '@/features/Apps/AppSettings.helpers';
 import useAppEditForm from '@/features/Apps/hooks/useAppEditForm';
-import useGetDatatypesMap from '@/hooks/useGetDatatypesMap';
+import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { appQueries } from '@/hooks/appQueries';
 import useUpdateAppById from '@/hooks/useUpdateAppById';
 import { Box, Button, Typography } from '@mui/material';
@@ -27,10 +27,14 @@ function AppSettings() {
     const navigate = useNavigate();
     const { enqueueSnackbar } = useSnackbar();
     const [searchParams, setSearchParams] = useSearchParams();
-    const { data: app, isLoading, isError } = useQuery(appQueries.editDetail(appId));
-    const { data: datatypesMap } = useGetDatatypesMap();
+    const { data: app, isLoading, isError } = useQuery(appQueries.detail(appId));
+    const { data: datatypesMap } = useQuery(datatypeQueries.datatypeMap());
     const editForm = useAppEditForm(app ?? undefined);
     const { mutate: updateApp, isPending: isSubmitting } = useUpdateAppById();
+
+    const numInputs = editForm?.draft?.inputs?.length ?? 0;
+    const numOutputs = editForm?.draft?.outputs?.length ?? 0;
+    const numConfigurations = editForm?.draft?.configParams?.length ?? 0;
 
     const activeSection = useMemo(() => {
         const section = searchParams.get('section');
@@ -65,16 +69,18 @@ function AppSettings() {
     const handleSubmit = useCallback(() => {
         if (!editForm) return;
         const map = datatypesMap || new Map();
-        const result = validateAndSerializeEditDraft(editForm.draft, map);
-        if (!result.ok) {
-            enqueueSnackbar({ variant: 'error', message: result.error });
+        const validation = validateEditDraft(editForm.draft, map);
+        if (!validation.ok) {
+            enqueueSnackbar({ variant: 'error', message: validation.error });
             return;
         }
 
-        updateApp(result.payload, {
+        const payload = serializeEditDraft(editForm.draft);
+
+        updateApp(payload, {
             onSuccess: () => {
                 enqueueSnackbar({ variant: 'success', message: 'App updated successfully' });
-                navigate(`/apps/${result.payload._id}`);
+                navigate(`/apps/${payload._id}`);
             },
             onError: () => {
                 enqueueSnackbar({ variant: 'error', message: 'There was an error updating this app' });
@@ -143,7 +149,13 @@ function AppSettings() {
                     flexDirection: { xs: 'column', md: 'row' },
                 }}
             >
-                <AppSettingsNav activeSection={activeSection} onSectionChange={handleSectionChange} />
+                <AppSettingsNav
+                    activeSection={activeSection}
+                    numInputs={numInputs}
+                    numOutputs={numOutputs}
+                    numConfigurations={numConfigurations}
+                    onSectionChange={handleSectionChange}
+                />
 
                 <Box sx={{ flex: 1, minWidth: 0 }}>
                     {activeSection === 'details' && <AppSettingsDetails editForm={editForm} />}

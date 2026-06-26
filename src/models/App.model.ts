@@ -47,8 +47,6 @@ export interface IDataType {
     )[];
     readme?: string;
     _datatype_tags?: string[];
-    /** Schema tags plus tags used on app inputs/outputs (client-side catalog). */
-    _tags?: string[];
     meta?: {
         id: string;
         type: string;

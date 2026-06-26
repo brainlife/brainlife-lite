@@ -1,6 +1,6 @@
 import { datasetQueries } from '@/hooks/datasetQueries';
+import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { instanceTasksCompositeQueries } from '@/hooks/instanceTasksCompositeQueries';
-import useGetDatatypesMap from '@/hooks/useGetDatatypesMap';
 import { IDataType } from '@/models/App.model';
 import { EBrainlifeServiceName, ETaskStatus, ITask } from '@/models/Instance.model';
 import { isSecondaryTaskServiceName } from '@/utils/Task.helpers';
@@ -33,7 +33,7 @@ function useGetPlaygroundData(instanceId: string | undefined) {
     const { data: datasets, isLoading: getDatasetIsLoading } = useQuery(
         datasetQueries.project.id(projectId, undefined)
     );
-    const { data: datatypesMap, isLoading: getDatatypesMapIsLoading } = useGetDatatypesMap();
+    const { data: datatypesMap, isLoading: getDatatypesMapIsLoading } = useQuery(datatypeQueries.datatypeMap());
 
     const data = useMemo(() => {
         if (
@@ -132,7 +132,7 @@ function useGetPlaygroundData(instanceId: string | undefined) {
                     dtaTaskId: dtaTask?._id,
                     secondaryTaskId: undefined,
                     taskId: primaryTask?._id,
-                    datatype: datatypesMap.get(output.datatype),
+                    datatype: datatypesMap.get(output.datatype)?.datatype,
                 });
             });
         });

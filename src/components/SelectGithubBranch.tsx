@@ -1,5 +1,6 @@
-import useGetAppGithubBranchesAndTagsByRepoName from '@/hooks/useGetAppGithubBranchesAndTagsByRepoName';
+import { appQueries } from '@/hooks/appQueries';
 import { CircularProgress, FormControl, ListSubheader, MenuItem, Select, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 
 function SelectGithubBranch({
     onSelectGithubBranch,
@@ -10,7 +11,8 @@ function SelectGithubBranch({
     selectedGithubBranch: string;
     appRepo: string;
 }) {
-    const { data: branchesAndTags, isLoading, isError } = useGetAppGithubBranchesAndTagsByRepoName(appRepo);
+    const { data: branchesAndTags, isLoading, isError } = useQuery(appQueries.githubBranchesAndTags(appRepo));
+    console.log({ branchesAndTags });
 
     return (
         <FormControl size="small" sx={{ my: 2, width: '100%' }}>

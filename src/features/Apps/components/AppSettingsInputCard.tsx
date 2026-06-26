@@ -1,20 +1,11 @@
 import Datatype from '@/components/Datatype';
-import {
-    getDatatypeFromMap,
-    getDatatypeTagOptions,
-    IAppEditInput,
-    isRawDatatype,
-} from '@/features/Apps/appEditHelpers';
+import { getDatatypeMapEntry, isRawDatatype } from '@/features/Apps/AppSettings.helpers';
+import { IAppEditInput } from '@/features/Apps/AppSettings.types';
+import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
 import { IDataType } from '@/models/App.model';
-import { Alert, Box, Button, Divider, IconButton, MenuItem, Paper, Stack, Typography } from '@mui/material';
+import { Alert, Box, Button, Divider, IconButton, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
-import {
-    settingsCardSx,
-    SettingsCheckboxField,
-    SettingsCheckboxGroup,
-    SettingsFormField,
-    SettingsTextField,
-} from './AppSettingsFormField';
+import { AppSettingsCheckboxField, AppSettingsFormField } from './AppSettingsFormField';
 import DatatypeTagEditor from './DatatypeTagEditor';
 import SelectDatatype from './SelectDatatype';
 
@@ -34,7 +25,7 @@ function AppSettingsInputCard({
     input: IAppEditInput;
     index: number;
     totalCount: number;
-    datatypesMap: Map<string, IDataType>;
+    datatypesMap: IDatatypesMap | undefined;
     onUpdate: (updates: Partial<IAppEditInput>) => void;
     onRemove: () => void;
     onSwap: (direction: 'up' | 'down') => void;
@@ -43,11 +34,15 @@ function AppSettingsInputCard({
     onRemoveFile: (fileIndex: number) => void;
     onUpdateFile: (fileIndex: number, updates: Partial<IAppEditInput['files'][number]>) => void;
 }) {
-    const datatype = getDatatypeFromMap(input.datatype, datatypesMap);
-    const tagOptions = getDatatypeTagOptions(datatype);
+    const entry = getDatatypeMapEntry(input.datatype, datatypesMap);
+    const datatype = entry?.datatype;
+    const datatypeTagOptions = [...(entry?.datatypeTags ?? [])].sort((a, b) => a.localeCompare(b));
 
     return (
-        <Paper variant="outlined" sx={settingsCardSx}>
+        <Paper
+            variant="outlined"
+            sx={{ p: 3, mb: 4, bgcolor: 'background.paper', boxShadow: 2, borderColor: 'divider' }}
+        >
             <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, mb: 1 }}>
                 <Box sx={{ display: 'flex', alignItems: 'start', gap: 2, minWidth: 0, flex: 1 }}>
                     <Typography
@@ -77,7 +72,12 @@ function AppSettingsInputCard({
                                 <Typography
                                     variant="caption"
                                     color="text.secondary"
-                                    sx={{ display: 'block', lineHeight: 1.45, marginLeft: '3px', wordBreak: 'break-word' }}
+                                    sx={{
+                                        display: 'block',
+                                        lineHeight: 1.45,
+                                        marginLeft: '3px',
+                                        wordBreak: 'break-word',
+                                    }}
                                 >
                                     {datatype.desc}
                                 </Typography>
@@ -110,27 +110,31 @@ function AppSettingsInputCard({
                 </Alert>
             )}
 
-            <SettingsFormField
+            <AppSettingsFormField
                 label="ID"
                 required
                 helperText="Identifier for the app input (not the key used in config.json)"
             >
-                <SettingsTextField
+                <TextField
+                    size="small"
+                    fullWidth
                     required
                     value={input.id || ''}
                     onChange={(event) => onUpdate({ id: event.target.value })}
                 />
-            </SettingsFormField>
+            </AppSettingsFormField>
 
-            <SettingsFormField label="Description">
-                <SettingsTextField
+            <AppSettingsFormField label="Description">
+                <TextField
+                    size="small"
+                    fullWidth
                     multiline
                     minRows={2}
                     value={input.desc || ''}
                     onChange={(event) => onUpdate({ desc: event.target.value })}
                     placeholder="Describe how this input dataset is used in this App."
                 />
-            </SettingsFormField>
+            </AppSettingsFormField>
 
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mb: 2 }}>
                 <Typography
@@ -159,7 +163,7 @@ function AppSettingsInputCard({
                         <Box sx={{ flex: 1, minWidth: 0 }}>
                             <DatatypeTagEditor
                                 value={input.datatype_tags || []}
-                                options={tagOptions}
+                                options={datatypeTagOptions}
                                 onChange={(tags) => onUpdate({ datatype_tags: tags })}
                             />
                         </Box>
@@ -195,17 +199,21 @@ function AppSettingsInputCard({
                                 sx={{ gap: { sm: 1 } }}
                             >
                                 <Box sx={{ flex: 1, minWidth: 0 }}>
-                                    <SettingsTextField
+                                    <TextField
+                                        size="small"
                                         margin="none"
+                                        fullWidth
                                         value={file.id}
                                         onChange={(event) => onUpdateFile(fileIndex, { id: event.target.value })}
                                         placeholder="config.json key"
                                     />
                                 </Box>
                                 <Box sx={{ flex: 1, minWidth: 0 }}>
-                                    <SettingsTextField
-                                        select
+                                    <TextField
+                                        size="small"
                                         margin="none"
+                                        fullWidth
+                                        select
                                         value={file.file_id}
                                         onChange={(event) => onUpdateFile(fileIndex, { file_id: event.target.value })}
                                     >
@@ -215,7 +223,7 @@ function AppSettingsInputCard({
                                                 {!dtypeFile.required ? ' - optional' : ''}
                                             </MenuItem>
                                         ))}
-                                    </SettingsTextField>
+                                    </TextField>
                                 </Box>
                                 <Box
                                     sx={{ display: 'flex', flexShrink: 0, alignSelf: { xs: 'flex-end', sm: 'center' } }}
@@ -243,38 +251,40 @@ function AppSettingsInputCard({
                         Add optional file mapping
                     </Button>
 
-                    <SettingsFormField
+                    <AppSettingsFormField
                         label="Object Subsetting (experimental)"
                         helperText={
                             'If your app only use part of this input data object, you can reduce the scratch disk usage and shorten the data transfer time by specifying file paths that you need for your app. Enter each file paths required by your App in separate lines. You can use "*" to match wildcards. All path should be relative to the root of datatype hierarchy.'
                         }
                     >
-                        <SettingsTextField
+                        <TextField
+                            size="small"
+                            fullWidth
                             multiline
                             minRows={2}
                             value={input.includes || ''}
                             onChange={(event) => onUpdate({ includes: event.target.value })}
                             placeholder="Leave blank to transfer the entire data object"
                         />
-                    </SettingsFormField>
+                    </AppSettingsFormField>
                 </>
             )}
 
             <Divider sx={{ mt: 1.5, mb: 1.5 }} />
-            <SettingsCheckboxGroup>
-                <SettingsCheckboxField
+            <Stack sx={{ mb: 0.5 }}>
+                <AppSettingsCheckboxField
                     label="Optional"
                     description="User can submit this App without this input specified"
                     checked={!!input.optional}
                     onChange={(checked) => onUpdate({ optional: checked })}
                 />
-                <SettingsCheckboxField
+                <AppSettingsCheckboxField
                     label="Multi"
                     description="Allow user to select multiple datasets in an array"
                     checked={!!input.multi}
                     onChange={(checked) => onUpdate({ multi: checked })}
                 />
-            </SettingsCheckboxGroup>
+            </Stack>
         </Paper>
     );
 }

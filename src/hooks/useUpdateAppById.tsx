@@ -14,7 +14,6 @@ function useUpdateAppById() {
         },
         onSuccess: (updatedApp) => {
             queryClient.setQueryData(appQueries.detail(updatedApp._id).queryKey, updatedApp);
-            queryClient.invalidateQueries({ queryKey: appQueries.editDetail(updatedApp._id).queryKey });
             queryClient.invalidateQueries({ queryKey: appQueries.list().queryKey });
         },
     });

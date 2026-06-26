@@ -1,0 +1,65 @@
+import axiosInstance from '@/axios.config';
+import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
+import { normalizeDatatypeTagList } from '@/utils/Datatype.helpers';
+import { appQueries } from '@/hooks/appQueries';
+import { IDataType } from '@/models/App.model';
+import { getId } from '@/utils/common';
+import { queryOptions } from '@tanstack/react-query';
+
+export const datatypeQueries = {
+    all: () => ['datatypes'],
+    list: (limit = 1000) =>
+        queryOptions({
+            queryKey: [...datatypeQueries.all(), 'list', limit],
+            queryFn: async () => {
+                const res = await axiosInstance.get<{
+                    count: number;
+                    datatypes: (Omit<IDataType, 'datatype_tags'> & { datatype_tags?: string[] })[];
+                }>(`${import.meta.env.VITE_WAREHOUSE_API_URL}datatype`, {
+                    params: {
+                        find: {},
+                        select: '-readme -admins -bids -samples',
+                        limit,
+                    },
+                });
+                return res.data.datatypes;
+            },
+        }),
+    datatypeMap: () =>
+        queryOptions({
+            queryKey: [...datatypeQueries.all(), 'map'],
+            queryFn: async ({ client }): Promise<IDatatypesMap> => {
+                const [datatypes, apps] = await Promise.all([
+                    client.fetchQuery(datatypeQueries.list(1000)),
+                    client.fetchQuery(appQueries.inputOutputSummaries()),
+                ]);
+                const datatypesMap: IDatatypesMap = new Map();
+                for (const datatype of datatypes) {
+                    if (!datatype?._id) continue;
+                    datatypesMap.set(datatype._id, {
+                        datatype,
+                        datatypeTags: normalizeDatatypeTagList(datatype.datatype_tags),
+                    });
+                }
+                for (const app of apps) {
+                    for (const io of [...(app.inputs ?? []), ...(app.outputs ?? [])]) {
+                        const datatypeId = getId(io.datatype);
+                        if (!datatypeId || !io.datatype_tags?.length) continue;
+
+                        const entry = datatypesMap.get(datatypeId);
+                        if (!entry) continue;
+
+                        const tagSet = new Set(entry.datatypeTags);
+                        for (const tag of io.datatype_tags) {
+                            tagSet.add(tag);
+                        }
+                        datatypesMap.set(datatypeId, {
+                            datatype: entry.datatype,
+                            datatypeTags: [...tagSet],
+                        });
+                    }
+                }
+                return datatypesMap;
+            },
+        }),
+};

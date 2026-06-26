@@ -1,6 +1,5 @@
 import AvatarProfileProjectUser from '@/components/AvatarProfile/AvatarProfileProjectUser';
 import TaskStatusIcon from '@/components/TaskStatusIcon';
-import { IAppRecentJobProject } from '@/features/Apps/hooks/useAppRecentJobs';
 import { ETaskStatus, ITask } from '@/models/Instance.model';
 import { Box, Divider, Link, List, ListItem, Skeleton, Stack, Typography } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
@@ -16,15 +15,7 @@ function formatStatusLabel(status: ETaskStatus | undefined) {
     return status.replace(/_/g, ' ');
 }
 
-function AppRecentJobsTable({
-    tasks,
-    getProjectForTask,
-    isLoading,
-}: {
-    tasks: ITask[] | undefined;
-    getProjectForTask: (task: ITask) => IAppRecentJobProject | undefined;
-    isLoading: boolean;
-}) {
+function AppRecentJobsTable({ tasks, isLoading }: { tasks: ITask[] | undefined; isLoading: boolean }) {
     if (isLoading) {
         return <Skeleton variant="rectangular" height={200} />;
     }
@@ -40,7 +31,7 @@ function AppRecentJobsTable({
     return (
         <List disablePadding>
             {tasks.map((task, index) => {
-                const project = getProjectForTask(task);
+                const configProject = task.config?.project;
 
                 return (
                     <Box key={task._id}>
@@ -68,13 +59,13 @@ function AppRecentJobsTable({
 
                                 <Typography variant="body2" color="text.secondary">
                                     Project:{' '}
-                                    {project ? (
+                                    {configProject?._id && configProject.name ? (
                                         <Link
                                             component={RouterLink}
-                                            to={`/projects/${project._id}/overview`}
+                                            to={`/projects/${configProject._id}/overview`}
                                             variant="body2"
                                         >
-                                            {project.name}
+                                            {configProject.name}
                                         </Link>
                                     ) : (
                                         '—'

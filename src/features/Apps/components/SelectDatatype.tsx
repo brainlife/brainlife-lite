@@ -1,8 +1,9 @@
 import Datatype from '@/components/Datatype';
-import useGetDatatypesMap from '@/hooks/useGetDatatypesMap';
+import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { IDataType } from '@/models/App.model';
 import { getId } from '@/utils/common';
 import { Autocomplete, Box, TextField } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
 function SelectDatatype({
@@ -14,17 +15,19 @@ function SelectDatatype({
     onChange: (datatype: IDataType | null) => void;
     size?: 'small' | 'medium';
 }) {
-    const { data: datatypesMap, isLoading } = useGetDatatypesMap();
+    const { data: datatypesMap, isLoading } = useQuery(datatypeQueries.datatypeMap());
 
     const options = useMemo(() => {
         if (!datatypesMap) return [];
-        return Array.from(datatypesMap.values()).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+        return Array.from(datatypesMap.values())
+            .map((entry) => entry.datatype)
+            .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
     }, [datatypesMap]);
 
     const selectedValue = useMemo(() => {
         if (!value) return null;
         if (typeof value === 'object') return value;
-        return datatypesMap?.get(value) ?? null;
+        return datatypesMap?.get(value)?.datatype ?? null;
     }, [datatypesMap, value]);
 
     return (

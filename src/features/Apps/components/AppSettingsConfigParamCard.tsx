@@ -1,8 +1,16 @@
-import { IAppEditConfigParam } from '@/features/Apps/appEditHelpers';
-import { Box, Button, Chip, Divider, IconButton, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
-import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
-import { ReactNode } from 'react';
-import { SettingsCheckboxField, SettingsCheckboxGroup } from './AppSettingsFormField';
+import { IAppEditConfigParam } from '@/features/Apps/AppSettings.types';
+import { Box, Chip, Divider, IconButton, Paper, TextField, Typography } from '@mui/material';
+import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
+import AppSettingsConfigParamBoolean from './AppSettingsConfigParamBoolean';
+import AppSettingsConfigParamEnum from './AppSettingsConfigParamEnum';
+import { AppSettingsFormField } from './AppSettingsFormField';
+import AppSettingsConfigParamNumber from './AppSettingsConfigParamNumber';
+import AppSettingsConfigParamString from './AppSettingsConfigParamString';
+
+export const optionalInputDescription =
+    'Check this if the user should be able to submit your app without this input data';
+export const advancedOptionDescription = 'Show this option under the advanced configuration section';
+export const readOnlyDescription = 'Value will be fixed to the default value and cannot be modified by the user';
 
 function getConfigTypeChip(type: IAppEditConfigParam['type']) {
     switch (type) {
@@ -18,91 +26,6 @@ function getConfigTypeChip(type: IAppEditConfigParam['type']) {
             return null;
     }
 }
-
-function ConfigTypeChip({ type }: { type: IAppEditConfigParam['type'] }) {
-    const chip = getConfigTypeChip(type);
-    if (!chip) return null;
-    const isEnum = type === 'enum';
-    return (
-        <Chip
-            size="small"
-            label={chip.label}
-            color={chip.color}
-            variant={chip.variant}
-            sx={{
-                fontSize: '11px',
-                height: 22,
-                flexShrink: 0,
-                fontWeight: isEnum ? 700 : 500,
-                letterSpacing: isEnum ? 0.6 : 0,
-            }}
-        />
-    );
-}
-
-function ConfigField({
-    label,
-    required = false,
-    children,
-}: {
-    label: string;
-    required?: boolean;
-    children: ReactNode;
-}) {
-    return (
-        <Stack spacing={0.5} sx={{ mb: 1 }}>
-            <Typography
-                variant="caption"
-                fontWeight={600}
-                color="text.secondary"
-                sx={{ textTransform: 'uppercase', letterSpacing: 0.4 }}
-            >
-                {label}
-                {required && (
-                    <Box component="span" sx={{ color: 'error.main', ml: 0.25 }}>
-                        *
-                    </Box>
-                )}
-            </Typography>
-            {children}
-        </Stack>
-    );
-}
-
-function EnumOptionField({
-    label,
-    children,
-    showMobileLabel = true,
-}: {
-    label: string;
-    children: ReactNode;
-    showMobileLabel?: boolean;
-}) {
-    return (
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-            {showMobileLabel && (
-                <Typography
-                    variant="caption"
-                    fontWeight={600}
-                    color="text.secondary"
-                    sx={{
-                        display: { xs: 'block', md: 'none' },
-                        mb: 0.5,
-                        textTransform: 'uppercase',
-                        letterSpacing: 0.4,
-                    }}
-                >
-                    {label}
-                </Typography>
-            )}
-            {children}
-        </Box>
-    );
-}
-
-const optionalInputDescription = 'Check this if user should be able to submit your app without this input data';
-const advancedOptionDescription = 'Show this option under advanced configuration section.';
-const readOnlyDescription = 'Value will be fixed to the default value and user can not change it';
 
 function AppSettingsConfigParamCard({
     param,
@@ -121,129 +44,7 @@ function AppSettingsConfigParamCard({
     onMoveUp: () => void;
     onMoveDown: () => void;
 }) {
-    const defaultValue = param.default;
-    const hasDefault = defaultValue !== '' && defaultValue !== null && defaultValue !== undefined;
-    const options = param.options || [];
-
-    const updateOption = (optionIndex: number, updates: Partial<(typeof options)[number]>) => {
-        const nextOptions = [...options];
-        nextOptions[optionIndex] = { ...nextOptions[optionIndex], ...updates };
-        onUpdate({ options: nextOptions });
-    };
-
-    const removeOption = (optionIndex: number) => {
-        const removedValue = options[optionIndex]?.value;
-        const nextOptions = options.filter((_, index) => index !== optionIndex);
-        const updates: Partial<IAppEditConfigParam> = { options: nextOptions };
-        if (param.default === removedValue) {
-            updates.default = '';
-        }
-        onUpdate(updates);
-    };
-
-    const checkboxSection = (() => {
-        if (param.type === 'string') {
-            return (
-                <SettingsCheckboxGroup>
-                    <SettingsCheckboxField
-                        label="Optional Input"
-                        description={optionalInputDescription}
-                        checked={!!param.optional}
-                        onChange={(checked) => onUpdate({ optional: checked })}
-                    />
-                    <SettingsCheckboxField
-                        label="Multi-line"
-                        description="Allow user to enter text in multiple line"
-                        checked={!!param.multiline}
-                        onChange={(checked) => onUpdate({ multiline: checked })}
-                    />
-                    {(param.optional || hasDefault) && (
-                        <SettingsCheckboxField
-                            label="Advanced Option"
-                            description={advancedOptionDescription}
-                            checked={!!param.advanced}
-                            onChange={(checked) => onUpdate({ advanced: checked })}
-                        />
-                    )}
-                </SettingsCheckboxGroup>
-            );
-        }
-
-        if (param.type === 'number') {
-            return (
-                <SettingsCheckboxGroup>
-                    <SettingsCheckboxField
-                        label="Optional Input"
-                        description={optionalInputDescription}
-                        checked={!!param.optional}
-                        onChange={(checked) => onUpdate({ optional: checked })}
-                    />
-                    {(param.optional || hasDefault) && (
-                        <SettingsCheckboxField
-                            label="Advanced Option"
-                            description={advancedOptionDescription}
-                            checked={!!param.advanced}
-                            onChange={(checked) => onUpdate({ advanced: checked })}
-                        />
-                    )}
-                    <SettingsCheckboxField
-                        label="Read Only"
-                        description={readOnlyDescription}
-                        checked={!!param.readonly}
-                        onChange={(checked) => onUpdate({ readonly: checked })}
-                    />
-                </SettingsCheckboxGroup>
-            );
-        }
-
-        if (param.type === 'boolean') {
-            return (
-                <SettingsCheckboxGroup>
-                    <SettingsCheckboxField
-                        label="Advanced Option"
-                        description={advancedOptionDescription}
-                        checked={!!param.advanced}
-                        onChange={(checked) => onUpdate({ advanced: checked })}
-                    />
-                    <SettingsCheckboxField
-                        label="Read Only"
-                        description={readOnlyDescription}
-                        checked={!!param.readonly}
-                        onChange={(checked) => onUpdate({ readonly: checked })}
-                    />
-                </SettingsCheckboxGroup>
-            );
-        }
-
-        if (param.type === 'enum') {
-            return (
-                <SettingsCheckboxGroup>
-                    <SettingsCheckboxField
-                        label="Optional Input"
-                        description={optionalInputDescription}
-                        checked={!!param.optional}
-                        onChange={(checked) => onUpdate({ optional: checked })}
-                    />
-                    {(param.optional || hasDefault) && (
-                        <SettingsCheckboxField
-                            label="Advanced Option"
-                            description={advancedOptionDescription}
-                            checked={!!param.advanced}
-                            onChange={(checked) => onUpdate({ advanced: checked })}
-                        />
-                    )}
-                    <SettingsCheckboxField
-                        label="Read Only"
-                        description={readOnlyDescription}
-                        checked={!!param.readonly}
-                        onChange={(checked) => onUpdate({ readonly: checked })}
-                    />
-                </SettingsCheckboxGroup>
-            );
-        }
-
-        return null;
-    })();
+    const typeChip = getConfigTypeChip(param.type);
 
     return (
         <Paper
@@ -261,7 +62,21 @@ function AppSettingsConfigParamCard({
                     <Typography variant="subtitle2" fontWeight={600} color="primary" sx={{ wordBreak: 'break-all' }}>
                         {param.id || '(unnamed key)'}
                     </Typography>
-                    <ConfigTypeChip type={param.type} />
+                    {typeChip && (
+                        <Chip
+                            size="small"
+                            label={typeChip.label}
+                            color={typeChip.color}
+                            variant={typeChip.variant}
+                            sx={{
+                                fontSize: '11px',
+                                height: 22,
+                                flexShrink: 0,
+                                fontWeight: param.type === 'enum' ? 700 : 500,
+                                letterSpacing: param.type === 'enum' ? 0.6 : 0,
+                            }}
+                        />
+                    )}
                 </Box>
                 <Box sx={{ display: 'flex', gap: 0.25, flexShrink: 0 }}>
                     {index > 0 && (
@@ -282,269 +97,31 @@ function AppSettingsConfigParamCard({
 
             <Divider sx={{ mb: 1.5 }} />
 
-            <ConfigField label="config.json key" required>
+            <AppSettingsFormField label="config.json key" required dense>
                 <TextField
                     size="small"
-                    margin="dense"
                     fullWidth
                     required
                     value={param.id}
                     onChange={(event) => onUpdate({ id: event.target.value })}
                 />
-            </ConfigField>
+            </AppSettingsFormField>
 
-            <ConfigField label="Description">
+            <AppSettingsFormField label="Description" dense>
                 <TextField
                     size="small"
-                    margin="dense"
                     fullWidth
                     multiline
                     minRows={1}
                     value={param.desc || ''}
                     onChange={(event) => onUpdate({ desc: event.target.value })}
                 />
-            </ConfigField>
+            </AppSettingsFormField>
 
-            {(param.type === 'string' || param.type === 'number') && (
-                <>
-                    {param.type === 'string' && (
-                        <ConfigField label="Placeholder">
-                            <TextField
-                                size="small"
-                                margin="dense"
-                                fullWidth
-                                value={param.placeholder || ''}
-                                onChange={(event) => onUpdate({ placeholder: event.target.value })}
-                                placeholder="optional text to show inside the form element if no value is specified"
-                            />
-                        </ConfigField>
-                    )}
-
-                    {param.type === 'string' && (
-                        <ConfigField label="Default Value">
-                            <TextField
-                                size="small"
-                                margin="dense"
-                                fullWidth
-                                value={defaultValue ?? ''}
-                                onChange={(event) => onUpdate({ default: event.target.value })}
-                                placeholder="(no default)"
-                            />
-                        </ConfigField>
-                    )}
-
-                    {!param.readonly && param.type === 'number' && (
-                        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{ mb: 0.5 }}>
-                            <Box sx={{ flex: 1 }}>
-                                <ConfigField label="Min">
-                                    <TextField
-                                        size="small"
-                                        margin="dense"
-                                        fullWidth
-                                        type="number"
-                                        value={param.min ?? ''}
-                                        onChange={(event) =>
-                                            onUpdate({
-                                                min: event.target.value === '' ? undefined : Number(event.target.value),
-                                            })
-                                        }
-                                    />
-                                </ConfigField>
-                            </Box>
-                            <Box sx={{ flex: 1 }}>
-                                <ConfigField label="Max">
-                                    <TextField
-                                        size="small"
-                                        margin="dense"
-                                        fullWidth
-                                        type="number"
-                                        value={param.max ?? ''}
-                                        onChange={(event) =>
-                                            onUpdate({
-                                                max: event.target.value === '' ? undefined : Number(event.target.value),
-                                            })
-                                        }
-                                    />
-                                </ConfigField>
-                            </Box>
-                        </Stack>
-                    )}
-
-                    {param.type === 'number' && (
-                        <ConfigField label="Default Value">
-                            <TextField
-                                size="small"
-                                margin="dense"
-                                fullWidth
-                                type="number"
-                                value={defaultValue ?? ''}
-                                onChange={(event) =>
-                                    onUpdate({
-                                        default: event.target.value === '' ? null : Number(event.target.value),
-                                    })
-                                }
-                                placeholder="(no default)"
-                            />
-                        </ConfigField>
-                    )}
-                </>
-            )}
-
-            {param.type === 'boolean' && (
-                <ConfigField label="Default Value">
-                    <TextField
-                        size="small"
-                        margin="dense"
-                        fullWidth
-                        select
-                        value={param.default === true ? 'true' : 'false'}
-                        onChange={(event) => onUpdate({ default: event.target.value === 'true' })}
-                    >
-                        <MenuItem value="true">true</MenuItem>
-                        <MenuItem value="false">false</MenuItem>
-                    </TextField>
-                </ConfigField>
-            )}
-
-            {param.type === 'enum' && (
-                <>
-                    <Typography
-                        variant="caption"
-                        fontWeight={600}
-                        color="text.secondary"
-                        sx={{ display: 'block', mb: 1, textTransform: 'uppercase', letterSpacing: 0.4 }}
-                    >
-                        Options
-                    </Typography>
-
-                    {options.length > 0 && (
-                        <Stack
-                            direction="row"
-                            spacing={1}
-                            sx={{ display: { xs: 'none', md: 'flex' }, mb: 0.75, pr: 4.5 }}
-                        >
-                            <Typography
-                                variant="caption"
-                                fontWeight={600}
-                                color="text.secondary"
-                                sx={{ flex: 1, textTransform: 'uppercase', letterSpacing: 0.4 }}
-                            >
-                                Label
-                            </Typography>
-                            <Typography
-                                variant="caption"
-                                fontWeight={600}
-                                color="text.secondary"
-                                sx={{ flex: 1, textTransform: 'uppercase', letterSpacing: 0.4 }}
-                            >
-                                Description
-                            </Typography>
-                            <Typography
-                                variant="caption"
-                                fontWeight={600}
-                                color="text.secondary"
-                                sx={{ flex: 1, textTransform: 'uppercase', letterSpacing: 0.4 }}
-                            >
-                                Value
-                            </Typography>
-                        </Stack>
-                    )}
-
-                    <Stack spacing={0.75}>
-                        {options.map((option, optionIndex) => (
-                            <Stack
-                                key={optionIndex}
-                                direction={{ xs: 'column', md: 'row' }}
-                                spacing={{ xs: 1, md: 0 }}
-                                alignItems={{ xs: 'stretch', md: 'center' }}
-                                sx={{ gap: { md: 1 } }}
-                            >
-                                <EnumOptionField label="Label">
-                                    <TextField
-                                        size="small"
-                                        margin="none"
-                                        fullWidth
-                                        value={option.label}
-                                        onChange={(event) => updateOption(optionIndex, { label: event.target.value })}
-                                    />
-                                </EnumOptionField>
-                                <EnumOptionField label="Description">
-                                    <TextField
-                                        size="small"
-                                        margin="none"
-                                        fullWidth
-                                        value={option.desc}
-                                        onChange={(event) => updateOption(optionIndex, { desc: event.target.value })}
-                                    />
-                                </EnumOptionField>
-                                <EnumOptionField label="Value">
-                                    <TextField
-                                        size="small"
-                                        margin="none"
-                                        fullWidth
-                                        value={option.value}
-                                        onChange={(event) => updateOption(optionIndex, { value: event.target.value })}
-                                    />
-                                </EnumOptionField>
-                                <Box
-                                    sx={{
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        flexShrink: 0,
-                                        alignSelf: { xs: 'flex-end', md: 'center' },
-                                    }}
-                                >
-                                    <IconButton
-                                        size="small"
-                                        color="error"
-                                        onClick={() => removeOption(optionIndex)}
-                                        aria-label="remove option"
-                                    >
-                                        <Trash2 size={15} />
-                                    </IconButton>
-                                </Box>
-                            </Stack>
-                        ))}
-                    </Stack>
-
-                    <Button
-                        size="small"
-                        variant="outlined"
-                        startIcon={<Plus size={14} />}
-                        onClick={() => onUpdate({ options: [...options, { desc: '', label: '', value: '' }] })}
-                        sx={{ mt: 1.5, mb: 1.5 }}
-                    >
-                        Add option
-                    </Button>
-
-                    {options.length > 0 && (
-                        <ConfigField label="Default value">
-                            <TextField
-                                size="small"
-                                margin="dense"
-                                fullWidth
-                                select
-                                value={(param.default as string) || ''}
-                                onChange={(event) => onUpdate({ default: event.target.value })}
-                            >
-                                <MenuItem value="">(no default)</MenuItem>
-                                {options.map((option) => (
-                                    <MenuItem key={option.value || option.label} value={option.value}>
-                                        {option.label || option.value || '(unnamed)'}
-                                    </MenuItem>
-                                ))}
-                            </TextField>
-                        </ConfigField>
-                    )}
-                </>
-            )}
-
-            {checkboxSection && (
-                <>
-                    <Divider sx={{ mt: 1.5, mb: 1.5 }} />
-                    {checkboxSection}
-                </>
-            )}
+            {param.type === 'string' && <AppSettingsConfigParamString param={param} onUpdate={onUpdate} />}
+            {param.type === 'number' && <AppSettingsConfigParamNumber param={param} onUpdate={onUpdate} />}
+            {param.type === 'boolean' && <AppSettingsConfigParamBoolean param={param} onUpdate={onUpdate} />}
+            {param.type === 'enum' && <AppSettingsConfigParamEnum param={param} onUpdate={onUpdate} />}
         </Paper>
     );
 }

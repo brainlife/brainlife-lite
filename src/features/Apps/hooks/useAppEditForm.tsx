@@ -1,24 +1,18 @@
 import {
+    buildInputFilesFromDatatype,
     convertAppToEditDraft,
     createDefaultConfigParam,
     createDefaultInput,
     createDefaultOutput,
-    getMaxConfigParamOrder,
-    IAppEditConfigParam,
-    IAppEditDraft,
-    IAppEditInput,
-    IAppEditOutput,
     sortConfigParamsByOrder,
-    buildInputFilesFromDatatype,
-} from '@/features/Apps/appEditHelpers';
+} from '@/features/Apps/AppSettings.helpers';
+import { IAppEditConfigParam, IAppEditDraft, IAppEditInput, IAppEditOutput } from '@/features/Apps/AppSettings.types';
 import { IApp, IDataType } from '@/models/App.model';
-import { getId } from '@/utils/common';
 import { useCallback, useEffect, useState } from 'react';
 
 export type AppEditFormApi = {
     draft: IAppEditDraft;
     updateAppField: <K extends keyof IApp>(field: K, value: IApp[K]) => void;
-    setDeprecatedByApp: (app: IApp | null) => void;
     addMaintainer: (userSub: string) => void;
     removeMaintainer: (userSub: string) => void;
     setProjects: (projectIds: string[]) => void;
@@ -31,7 +25,7 @@ export type AppEditFormApi = {
     updateInput: (pid: number, updates: Partial<IAppEditInput>) => void;
     removeInput: (pid: number) => void;
     swapInputs: (firstPid: number, secondPid: number) => void;
-    setInputDatatype: (pid: number, datatype: IDataType | null, datatypesMap: Map<string, IDataType>) => void;
+    setInputDatatype: (pid: number, datatype: IDataType | null) => void;
     addInputFile: (inputPid: number, fileId?: string) => void;
     removeInputFile: (inputPid: number, fileIndex: number) => void;
     updateInputFile: (inputPid: number, fileIndex: number, updates: Partial<IAppEditInput['files'][number]>) => void;
@@ -61,16 +55,6 @@ function useAppEditForm(app: IApp | undefined): AppEditFormApi | null {
             updateDraft((current) => ({
                 ...current,
                 app: { ...current.app, [field]: value },
-            }));
-        },
-        [updateDraft]
-    );
-
-    const setDeprecatedByApp = useCallback(
-        (deprecatedApp: IApp | null) => {
-            updateDraft((current) => ({
-                ...current,
-                app: { ...current.app, deprecated_by: deprecatedApp || undefined },
             }));
         },
         [updateDraft]
@@ -111,7 +95,8 @@ function useAppEditForm(app: IApp | undefined): AppEditFormApi | null {
         (type: IAppEditConfigParam['type']) => {
             updateDraft((current) => {
                 const configParams = [...current.configParams];
-                configParams.push(createDefaultConfigParam(type, getMaxConfigParamOrder(configParams)));
+                const maxOrder = configParams.reduce((max, param) => Math.max(max, param._order || 0), 1);
+                configParams.push(createDefaultConfigParam(type, maxOrder));
                 sortConfigParamsByOrder(configParams);
                 return { ...current, configParams };
             });
@@ -217,23 +202,15 @@ function useAppEditForm(app: IApp | undefined): AppEditFormApi | null {
     );
 
     const setInputDatatype = useCallback(
-        (pid: number, datatype: IDataType | null, datatypesMap: Map<string, IDataType>) => {
+        (pid: number, datatype: IDataType | null) => {
             updateDraft((current) => ({
                 ...current,
                 inputs: current.inputs.map((input) => {
                     if (input.pid !== pid) return input;
-                    const resolved = datatype || undefined;
-                    const dtype =
-                        resolved && typeof resolved === 'object'
-                            ? resolved
-                            : resolved
-                              ? datatypesMap.get(getId(resolved) || '')
-                              : undefined;
-                    const files = dtype ? buildInputFilesFromDatatype(dtype) : [];
                     return {
                         ...input,
-                        datatype: resolved,
-                        files,
+                        datatype: datatype ?? undefined,
+                        files: datatype ? buildInputFilesFromDatatype(datatype) : [],
                         datatype_tags: [],
                     };
                 }),
@@ -335,7 +312,6 @@ function useAppEditForm(app: IApp | undefined): AppEditFormApi | null {
     return {
         draft,
         updateAppField,
-        setDeprecatedByApp,
         addMaintainer,
         removeMaintainer,
         setProjects,

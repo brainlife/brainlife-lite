@@ -1,19 +1,20 @@
 import Datatype from '@/components/Datatype';
-import useGetDatatypesMap from '@/hooks/useGetDatatypesMap';
+import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { IDataType } from '@/models/App.model';
 import { ICollection } from '@/models/Collection.model';
 import { Box, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import { CellContext } from '@tanstack/react-table';
 
 export function CollectionsTableDatatypes({ getValue }: CellContext<ICollection, { [datatypeId: string]: number }>) {
-    const { data: datatypesMap } = useGetDatatypesMap();
+    const { data: datatypesMap } = useQuery(datatypeQueries.datatypeMap());
     const datatypeIdsList = getValue();
     return (
         <Box>
             {Object.entries(datatypeIdsList).map(([datatypeId]) => {
                 let datatype: IDataType | string = datatypeId;
-                if (datatypesMap && datatypesMap?.has(datatypeId)) {
-                    datatype = datatypesMap?.get(datatypeId) as IDataType;
+                if (datatypesMap && datatypesMap.has(datatypeId)) {
+                    datatype = datatypesMap.get(datatypeId)?.datatype ?? datatypeId;
                 }
 
                 if (typeof datatype === 'string') return <Typography variant="body2">{datatype}</Typography>;

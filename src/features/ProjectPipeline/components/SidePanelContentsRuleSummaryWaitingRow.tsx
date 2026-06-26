@@ -1,14 +1,15 @@
 import Datatype from '@/components/Datatype';
-import useGetDatatypesMap from '@/hooks/useGetDatatypesMap';
+import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { IApp } from '@/models/App.model';
 import { IRule } from '@/models/Pipeline.model';
 import { getId } from '@/utils/common';
 import { Box, TableCell, TableRow, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { IRuleLogGroupWithId } from './SidePanelContentsRuleSummary';
 
 function SidePanelContentsRuleSummaryWaitingRow({ group, rule }: { group: IRuleLogGroupWithId; rule: IRule }) {
-    const { data: datatypeMap } = useGetDatatypesMap();
+    const { data: datatypeMap } = useQuery(datatypeQueries.datatypeMap());
     const missingInputs = useMemo(() => {
         return (group.missingDataForInputIds || [])
             .map((inputId) => {
@@ -35,7 +36,7 @@ function SidePanelContentsRuleSummaryWaitingRow({ group, rule }: { group: IRuleL
             <TableCell sx={{ padding: '0px 10px' }} width="100%">
                 <Box>
                     {missingInputs.map((input, inputIndex) => {
-                        const datatype = datatypeMap?.get(getId(input.datatype) || '');
+                        const datatype = datatypeMap?.get(getId(input.datatype) || '')?.datatype;
                         return (
                             <Box key={inputIndex} display="flex" alignItems="center">
                                 <Typography variant="caption" sx={{ mr: 0.5, fontSize: '12px' }}>

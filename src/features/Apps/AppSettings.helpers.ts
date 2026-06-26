@@ -1,36 +1,14 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
+import {
+    IDatatypesMap,
+    IAppEditConfigParam,
+    IAppEditDraft,
+    IAppEditInput,
+    IAppEditInputFile,
+    IAppEditOutput,
+} from '@/features/Apps/AppSettings.types';
 import { IApp, IAppConfig, IDataType } from '@/models/App.model';
 import { getId } from '@/utils/common';
-
-type IAppInput = IApp['inputs'][number];
-type IAppOutput = IApp['outputs'][number];
-
-export interface IAppEditInputFile {
-    id: string;
-    file_id: string;
-}
-
-export interface IAppEditInput extends IAppInput {
-    pid: number;
-    files: IAppEditInputFile[];
-    desc?: string;
-}
-
-export interface IAppEditOutput extends IAppOutput {
-    pid: number;
-    _files?: string;
-}
-
-export interface IAppEditConfigParam extends IAppConfig {
-    pid: number;
-    id: string;
-}
-
-export interface IAppEditDraft {
-    app: IApp;
-    configParams: IAppEditConfigParam[];
-    inputs: IAppEditInput[];
-    outputs: IAppEditOutput[];
-}
 
 let nextPid = 1;
 function createPid() {
@@ -39,7 +17,7 @@ function createPid() {
 
 export function convertAppToEditDraft(app: IApp): IAppEditDraft {
     nextPid = 1;
-    const inputFilesByInputId: Record<string, IAppEditInputFile[]> = {};
+    const inputIdToInputFiles: Record<string, IAppEditInputFile[]> = {};
     const configParams: IAppEditConfigParam[] = [];
 
     for (const [configKey, param] of Object.entries(app.config || {})) {
@@ -47,10 +25,10 @@ export function convertAppToEditDraft(app: IApp): IAppEditDraft {
         if (param.type === 'input') {
             const inputId = param.input_id;
             if (!inputId) continue;
-            if (!inputFilesByInputId[inputId]) {
-                inputFilesByInputId[inputId] = [];
+            if (!inputIdToInputFiles[inputId]) {
+                inputIdToInputFiles[inputId] = [];
             }
-            inputFilesByInputId[inputId].push({
+            inputIdToInputFiles[inputId].push({
                 id: configKey,
                 file_id: param.file_id || '',
             });
@@ -66,27 +44,31 @@ export function convertAppToEditDraft(app: IApp): IAppEditDraft {
     const inputs: IAppEditInput[] = (app.inputs || []).map((input) => ({
         ...input,
         pid: createPid(),
-        files: inputFilesByInputId[input.id || ''] || [],
+        files: inputIdToInputFiles[input.id || ''] || [],
         datatype_tags: input.datatype_tags || [],
     }));
 
     const outputs: IAppEditOutput[] = (app.outputs || []).map((output) => {
+        const { files: apiFiles, ...outputRest } = output;
         const editOutput: IAppEditOutput = {
-            ...output,
+            ...outputRest,
             pid: createPid(),
             datatype_tags: output.datatype_tags || [],
             archive: output.archive !== false,
+            files: apiFiles ? JSON.stringify(apiFiles, null, 4) : undefined,
         };
-        if (output.files) {
-            editOutput._files = JSON.stringify(output.files, null, 4);
-        }
         return editOutput;
     });
 
     sortConfigParamsByOrder(configParams);
 
+    const deprecatedBy =
+        typeof app.deprecated_by === 'object' && app.deprecated_by !== null
+            ? getId(app.deprecated_by as IApp)
+            : app.deprecated_by;
+
     return {
-        app: { ...app },
+        app: { ...app, deprecated_by: deprecatedBy || undefined },
         configParams,
         inputs,
         outputs,
@@ -108,43 +90,22 @@ export function sortConfigParamsByOrder(configParams: IAppEditConfigParam[]) {
     configParams.sort((a, b) => (a._order || 0) - (b._order || 0));
 }
 
-export function getMaxConfigParamOrder(configParams: IAppEditConfigParam[]) {
-    let maxOrder = 1;
-    for (const param of configParams) {
-        if ((param._order || 0) > maxOrder) {
-            maxOrder = param._order || 0;
-        }
-    }
-    return maxOrder;
-}
-
-export function defaultOutputFileMap(datatype: IDataType | undefined): string {
-    if (!datatype?.files) return '';
-    const def: Record<string, string> = {};
-    datatype.files.forEach((file) => {
-        def[file.id || ''] = file.filename || file.dirname || '';
-    });
-    return JSON.stringify(def, null, 4);
-}
-
-export function getDatatypeFromMap(
+export function getDatatypeMapEntry(
     datatype: IDataType | string | undefined,
-    datatypesMap: Map<string, IDataType>
-): IDataType | undefined {
-    if (!datatype) return undefined;
+    datatypesMap: IDatatypesMap | undefined
+): ReturnType<IDatatypesMap['get']> {
+    if (!datatype || !datatypesMap) return undefined;
     const datatypeId = getId(datatype);
-    if (datatypeId) {
-        const fromMap = datatypesMap.get(datatypeId);
-        if (fromMap) return fromMap;
-    }
-    if (typeof datatype === 'object') return datatype;
-    return undefined;
+    if (!datatypeId) return undefined;
+    const fromMap = datatypesMap.get(datatypeId);
+    return fromMap;
 }
 
-export { getDatatypeTagOptions } from '@/features/Apps/datatypeTagHelpers';
-
-export function isRawDatatype(datatype: IDataType | string | undefined, datatypesMap: Map<string, IDataType>): boolean {
-    const dtype = getDatatypeFromMap(datatype, datatypesMap);
+export function isRawDatatype(
+    datatype: IDataType | string | undefined,
+    datatypesMap: IDatatypesMap | undefined
+): boolean {
+    const dtype = getDatatypeMapEntry(datatype, datatypesMap)?.datatype;
     return dtype?.name === 'raw';
 }
 
@@ -156,13 +117,15 @@ export function buildInputFilesFromDatatype(datatype: IDataType | undefined): IA
     }));
 }
 
-export type ValidateEditDraftResult = { ok: true; payload: IApp } | { ok: false; error: string };
-
-export function validateAndSerializeEditDraft(
+export function validateEditDraft(
     draft: IAppEditDraft,
-    datatypesMap: Map<string, IDataType>
-): ValidateEditDraftResult {
+    datatypesMap: IDatatypesMap | undefined
+): { ok: boolean; error?: string } {
     const { app, configParams, inputs, outputs } = draft;
+
+    if (!app.name?.trim()) {
+        return { ok: false, error: 'please specify app name' };
+    }
 
     if (!app.github?.trim()) {
         return { ok: false, error: 'please specify github repo' };
@@ -173,16 +136,20 @@ export function validateAndSerializeEditDraft(
         return { ok: false, error: "please enter github repo in 'orgname/reponame' format" };
     }
 
-    const config: Record<string, IAppConfig> = {};
-    const inputTable: Record<string, boolean> = {};
-    const outputTable: Record<string, boolean> = {};
-    const paramTable: Record<string, boolean> = {};
+    if (!(app.admins || []).some((adminId) => adminId.trim())) {
+        return { ok: false, error: 'please specify at least one maintainer' };
+    }
+
+    const configKeys = new Set<string>();
+    const inputIds = new Set<string>();
+    const outputIds = new Set<string>();
+    const paramIds = new Set<string>();
 
     for (const input of inputs) {
         if (!input.id) {
-            return { ok: false, error: 'Not all input ids are non-null' };
+            return { ok: false, error: 'Not all input ids are defined' };
         }
-        if (inputTable[input.id]) {
+        if (inputIds.has(input.id)) {
             return { ok: false, error: `Duplicate ID '${input.id}' found in list of inputs` };
         }
         if (!input.datatype) {
@@ -195,15 +162,13 @@ export function validateAndSerializeEditDraft(
             };
         }
 
-        const datatype = getDatatypeFromMap(input.datatype, datatypesMap);
+        const datatype = getDatatypeMapEntry(input.datatype, datatypesMap)?.datatype;
         if (datatype?.name === 'raw' && (input.datatype_tags || []).length === 0) {
             return {
                 ok: false,
                 error: `All raw input datatypes should have at least 1 datatype tag (when checking input '${input.id}').`,
             };
         }
-
-        inputTable[input.id] = true;
 
         if (!input.files || input.files.length === 0) {
             return { ok: false, error: `No file mapping given for input '${input.id}'` };
@@ -214,29 +179,23 @@ export function validateAndSerializeEditDraft(
                 return { ok: false, error: `Not all file ids for input '${input.id}' are non-null` };
             }
             if (file.id.includes('.')) {
-                return { ok: false, error: 'config.json (for input file) must not contains .(dot)' };
+                return { ok: false, error: 'config.json (for input file) key must not contain a "." (period)' };
             }
-            if (config[file.id]) {
+            if (configKeys.has(file.id)) {
                 return {
                     ok: false,
-                    error: `Duplicate config.json key '${file.id}' found when checking file mapping`,
+                    error: `Duplicate config.json key '${file.id}' found in file mappings across inputs. All inputs must have unique config.json keys.`,
                 };
             }
-            config[file.id] = {
-                type: 'input',
-                file_id: file.file_id,
-                input_id: input.id,
-            };
+            configKeys.add(file.id);
         }
+        inputIds.add(input.id);
     }
 
-    const serializedOutputs: IApp['outputs'] = [];
-
     for (const output of outputs) {
-        let parsedFiles: IApp['outputs'][number]['files'] = null;
-        if (output._files) {
+        if (output.files) {
             try {
-                parsedFiles = JSON.parse(output._files);
+                JSON.parse(output.files);
             } catch {
                 return { ok: false, error: `Failed to parse JSON given for output:${output.id}` };
             }
@@ -245,7 +204,7 @@ export function validateAndSerializeEditDraft(
         if (!output.id) {
             return { ok: false, error: 'Output directory name is empty' };
         }
-        if (outputTable[output.id]) {
+        if (outputIds.has(output.id)) {
             return { ok: false, error: `Duplicate ID '${output.id}' found in list of outputs` };
         }
         if (!output.datatype) {
@@ -258,7 +217,7 @@ export function validateAndSerializeEditDraft(
             };
         }
 
-        const datatype = getDatatypeFromMap(output.datatype, datatypesMap);
+        const datatype = getDatatypeMapEntry(output.datatype, datatypesMap)?.datatype;
         if (datatype?.name === 'raw' && (output.datatype_tags || []).length === 0) {
             return {
                 ok: false,
@@ -266,66 +225,93 @@ export function validateAndSerializeEditDraft(
             };
         }
 
-        outputTable[output.id] = true;
-
-        if (output.datatype_tags_pass && !inputTable[output.datatype_tags_pass]) {
-            return { ok: false, error: `Datatype Tags Passthrough id is invalid for output:${output.id}` };
+        if (output.datatype_tags_pass && !inputIds.has(output.datatype_tags_pass)) {
+            return {
+                ok: false,
+                error: `Passthrough was specified for output: ${output.id} but the app has no such input: ${output.datatype_tags_pass}`,
+            };
         }
 
-        const { pid: _pid, _files: __files, ...outputRest } = output;
-        serializedOutputs.push({
-            ...outputRest,
-            datatype: getId(output.datatype) || output.datatype,
-            files: parsedFiles,
-            datatype_tags_pass: output.datatype_tags_pass ?? null,
-        });
+        outputIds.add(output.id);
     }
 
     for (const param of configParams) {
         if (!param.id) {
-            return { ok: false, error: 'Not all configuration parameter ids are non-null' };
+            return { ok: false, error: 'Not all configuration parameter ids are defined' };
         }
         if (param.id.includes('.')) {
-            return { ok: false, error: 'config.json key (for configuration parameter) must not contains .(dot)' };
-        }
-        if (config[param.id]) {
             return {
                 ok: false,
-                error: `Duplicate ID '${param.id}' used for config.json key or input file mapping ID`,
+                error: 'config.json key (for configuration parameter) must not contains a "." (period)',
             };
         }
-        if (paramTable[param.id]) {
+        if (configKeys.has(param.id)) {
+            return {
+                ok: false,
+                error: `Duplicate ID '${param.id}' found. (Hint: was this ID used as a config.json key, or input file mapping ID already?)`,
+            };
+        }
+        if (paramIds.has(param.id)) {
             return { ok: false, error: `Duplicate ID '${param.id}' found in list of config parameters` };
         }
 
-        paramTable[param.id] = true;
-        const { pid: _pid, ...paramData } = param;
+        configKeys.add(param.id);
+        paramIds.add(param.id);
+    }
+
+    return { ok: true };
+}
+
+export function serializeEditDraft(draft: IAppEditDraft): IApp {
+    const { app, configParams, inputs, outputs } = draft;
+    const config: Record<string, IAppConfig> = {};
+
+    for (const input of inputs) {
+        for (const file of input.files) {
+            config[file.id] = {
+                type: 'input',
+                file_id: file.file_id,
+                input_id: input.id,
+            };
+        }
+    }
+
+    for (const param of configParams) {
+        const { pid: _paramPid, ...paramData } = param;
         config[param.id] = { ...paramData };
     }
 
     const serializedInputs = inputs.map((input) => {
-        const { pid: _pid, files: _files, ...rest } = input;
+        const { pid: _inputPid, files: _inputFiles, ...rest } = input;
         return {
             ...rest,
             datatype: getId(input.datatype) || input.datatype,
         };
     });
 
-    const deprecatedBy =
-        typeof app.deprecated_by === 'object' && app.deprecated_by !== null
-            ? getId(app.deprecated_by as IApp)
-            : app.deprecated_by;
+    const serializedOutputs: IApp['outputs'] = outputs.map((output) => {
+        let parsedFiles: IApp['outputs'][number]['files'] = null;
+        if (output.files) {
+            parsedFiles = JSON.parse(output.files);
+        }
 
-    const payload: IApp = {
+        const { pid: _outputPid, files: _outputFilesJson, ...outputRest } = output;
+        return {
+            ...outputRest,
+            datatype: getId(output.datatype) || output.datatype,
+            files: parsedFiles,
+            datatype_tags_pass: output.datatype_tags_pass ?? null,
+        };
+    });
+
+    return {
         ...app,
-        github,
+        github: app.github!.trim(),
         config,
         inputs: serializedInputs,
         outputs: serializedOutputs,
-        deprecated_by: deprecatedBy || undefined,
+        deprecated_by: app.deprecated_by || undefined,
     };
-
-    return { ok: true, payload };
 }
 
 export function createDefaultConfigParam(type: IAppEditConfigParam['type'], maxOrder: number): IAppEditConfigParam {
@@ -377,6 +363,5 @@ export function createDefaultOutput(): IAppEditOutput {
         datatype_tags: [],
         datatype_tags_pass: null,
         archive: true,
-        files: null,
     };
 }

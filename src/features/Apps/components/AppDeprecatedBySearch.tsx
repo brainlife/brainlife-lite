@@ -1,26 +1,10 @@
-import axiosInstance from '@/axios.config';
+import { appQueries } from '@/hooks/appQueries';
 import AvatarApp from '@/components/AvatarApp';
-import { IApp } from '@/models/App.model';
 import { Autocomplete, Box, TextField, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 
-async function searchAppsByName(query: string, ignoreAppId: string | undefined) {
-    if (!query.trim()) return [];
-    const res = await axiosInstance.get<{ count: number; apps: IApp[] }>(
-        `${import.meta.env.VITE_WAREHOUSE_API_URL}app?`,
-        {
-            params: {
-                find: JSON.stringify({
-                    name: { $regex: query, $options: 'i' },
-                    ...(ignoreAppId ? { _id: { $ne: ignoreAppId } } : {}),
-                }),
-                limit: 20,
-            },
-        }
-    );
-    return res.data.apps ?? [];
-}
+const SEARCH_DEBOUNCE_MS = 500;
 
 function AppDeprecatedBySearch({
     currentAppId,
@@ -28,21 +12,27 @@ function AppDeprecatedBySearch({
     onChange,
 }: {
     currentAppId: string;
-    value: IApp | string | undefined;
-    onChange: (app: IApp | null) => void;
+    value: string | undefined;
+    onChange: (appId: string | undefined) => void;
 }) {
     const [searchQuery, setSearchQuery] = useState('');
-    const { data: searchResults = [], isLoading } = useQuery({
-        queryKey: ['app-search', searchQuery, currentAppId],
-        queryFn: () => searchAppsByName(searchQuery, currentAppId),
-        enabled: searchQuery.trim().length >= 2,
-    });
+    const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('');
+
+    useEffect(() => {
+        const timeout = setTimeout(() => setDebouncedSearchQuery(searchQuery), SEARCH_DEBOUNCE_MS);
+        return () => clearTimeout(timeout);
+    }, [searchQuery]);
+
+    const { data: fetchedApp } = useQuery(appQueries.detail(value));
+    const { data: searchResults = [], isFetching } = useQuery(
+        appQueries.searchByName(debouncedSearchQuery, currentAppId)
+    );
+    const isSearchPending = searchQuery.trim() !== debouncedSearchQuery.trim();
 
     const selectedApp = useMemo(() => {
         if (!value) return null;
-        if (typeof value === 'object') return value;
-        return searchResults.find((app) => app._id === value) ?? null;
-    }, [searchResults, value]);
+        return fetchedApp ?? searchResults.find((app) => app._id === value) ?? null;
+    }, [fetchedApp, searchResults, value]);
 
     const options = useMemo(() => {
         if (selectedApp && !searchResults.some((app) => app._id === selectedApp._id)) {
@@ -54,14 +44,14 @@ function AppDeprecatedBySearch({
     return (
         <Box>
             <Autocomplete
-                loading={isLoading}
+                loading={isFetching || isSearchPending}
                 options={options}
                 value={selectedApp}
                 inputValue={searchQuery}
                 onInputChange={(_, newInputValue) => setSearchQuery(newInputValue)}
                 isOptionEqualToValue={(option, selected) => option._id === selected._id}
                 getOptionLabel={(option) => option.name}
-                onChange={(_, newValue) => onChange(newValue)}
+                onChange={(_, newValue) => onChange(newValue?._id)}
                 renderOption={(props, option) => {
                     const { key, ...optionProps } = props;
                     return (

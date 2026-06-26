@@ -9,7 +9,7 @@ import AppPageSection from './AppPageSection';
 import AppRecentJobsTable from './AppRecentJobsTable';
 
 function AppSidebar({ app }: { app: IApp }) {
-    const { tasks, getProjectForTask, isLoading: recentJobsIsLoading } = useAppRecentJobs(app._id);
+    const { tasks, isLoading: recentJobsIsLoading } = useAppRecentJobs(app.github);
 
     const maintainers = app.admins ?? [];
     const contributors = app.contributors ?? [];
@@ -76,11 +76,7 @@ function AppSidebar({ app }: { app: IApp }) {
             </AppPageSection>
 
             <AppPageSection title="Recent Jobs" icon={<Activity size={20} />}>
-                <AppRecentJobsTable
-                    tasks={tasks}
-                    getProjectForTask={getProjectForTask}
-                    isLoading={recentJobsIsLoading}
-                />
+                <AppRecentJobsTable tasks={tasks} isLoading={recentJobsIsLoading} />
             </AppPageSection>
         </Stack>
     );

@@ -5,7 +5,6 @@ import { ReactNode, useEffect, useState } from 'react';
 export type AppSettingsSection = 'details' | 'configurations' | 'inputs' | 'outputs';
 
 const APP_CHILD_SECTIONS: AppSettingsSection[] = ['inputs', 'outputs'];
-
 const NAV_ICON_SIZE = 20;
 
 const navItemSx = (isActive: boolean, indent = false) => ({
@@ -25,10 +24,6 @@ const navItemSx = (isActive: boolean, indent = false) => ({
         bgcolor: isActive ? 'action.selected' : 'action.hover',
     },
 });
-
-function isAppChildSection(section: AppSettingsSection) {
-    return APP_CHILD_SECTIONS.includes(section);
-}
 
 function NavItem({
     label,
@@ -78,14 +73,20 @@ function NavItem({
 function AppSettingsNav({
     activeSection,
     onSectionChange,
+    numInputs,
+    numOutputs,
+    numConfigurations,
 }: {
     activeSection: AppSettingsSection;
     onSectionChange: (section: AppSettingsSection) => void;
+    numInputs: number;
+    numOutputs: number;
+    numConfigurations: number;
 }) {
-    const [appGroupExpanded, setAppGroupExpanded] = useState(isAppChildSection(activeSection));
+    const [appGroupExpanded, setAppGroupExpanded] = useState(APP_CHILD_SECTIONS.includes(activeSection));
 
     useEffect(() => {
-        if (isAppChildSection(activeSection)) {
+        if (APP_CHILD_SECTIONS.includes(activeSection)) {
             setAppGroupExpanded(true);
         }
     }, [activeSection]);
@@ -109,7 +110,7 @@ function AppSettingsNav({
                 />
                 <Divider />
                 <NavItem
-                    label="Configurations"
+                    label={`Configurations (${numConfigurations})`}
                     icon={<Settings2 size={NAV_ICON_SIZE} />}
                     isActive={activeSection === 'configurations'}
                     onClick={() => onSectionChange('configurations')}
@@ -128,14 +129,14 @@ function AppSettingsNav({
                 </ListItemButton>
                 <Collapse in={appGroupExpanded} timeout="auto" unmountOnExit>
                     <NavItem
-                        label="Inputs"
+                        label={`Inputs (${numInputs})`}
                         icon={<ArrowDownToLine size={18} />}
                         isActive={activeSection === 'inputs'}
                         onClick={() => onSectionChange('inputs')}
                         indent
                     />
                     <NavItem
-                        label="Outputs"
+                        label={`Outputs (${numOutputs})`}
                         icon={<ArrowUpFromLine size={18} />}
                         isActive={activeSection === 'outputs'}
                         onClick={() => onSectionChange('outputs')}

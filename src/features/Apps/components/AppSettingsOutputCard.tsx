@@ -1,20 +1,11 @@
 import Datatype from '@/components/Datatype';
-import {
-    defaultOutputFileMap,
-    getDatatypeFromMap,
-    getDatatypeTagOptions,
-    IAppEditOutput,
-} from '@/features/Apps/appEditHelpers';
+import { getDatatypeMapEntry } from '@/features/Apps/AppSettings.helpers';
+import { IAppEditOutput } from '@/features/Apps/AppSettings.types';
+import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
 import { IDataType } from '@/models/App.model';
-import { Box, Divider, IconButton, MenuItem, Paper, Stack, Typography } from '@mui/material';
+import { Box, Divider, IconButton, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
-import {
-    SettingsCheckboxField,
-    SettingsCheckboxGroup,
-    SettingsFormField,
-    settingsCardSx,
-    SettingsTextField,
-} from './AppSettingsFormField';
+import { AppSettingsCheckboxField, AppSettingsFormField } from './AppSettingsFormField';
 import DatatypeTagEditor from './DatatypeTagEditor';
 import SelectDatatype from './SelectDatatype';
 
@@ -33,17 +24,21 @@ function AppSettingsOutputCard({
     index: number;
     totalCount: number;
     inputIds: string[];
-    datatypesMap: Map<string, IDataType>;
+    datatypesMap: IDatatypesMap | undefined;
     onUpdate: (updates: Partial<IAppEditOutput>) => void;
     onRemove: () => void;
     onSwap: (direction: 'up' | 'down') => void;
     onDatatypeChange: (datatype: IDataType | null) => void;
 }) {
-    const datatype = getDatatypeFromMap(output.datatype, datatypesMap);
-    const tagOptions = getDatatypeTagOptions(datatype);
+    const entry = getDatatypeMapEntry(output.datatype, datatypesMap);
+    const datatype = entry?.datatype;
+    const tagOptions = [...(entry?.datatypeTags ?? [])].sort((a, b) => a.localeCompare(b));
 
     return (
-        <Paper variant="outlined" sx={settingsCardSx}>
+        <Paper
+            variant="outlined"
+            sx={{ p: 3, mb: 4, bgcolor: 'background.paper', boxShadow: 2, borderColor: 'divider' }}
+        >
             <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, mb: 1 }}>
                 <Box sx={{ display: 'flex', alignItems: 'start', gap: 2, minWidth: 0, flex: 1 }}>
                     <Typography
@@ -72,7 +67,12 @@ function AppSettingsOutputCard({
                                 <Typography
                                     variant="caption"
                                     color="text.secondary"
-                                    sx={{ display: 'block', lineHeight: 1.45, marginLeft: '3px', wordBreak: 'break-word' }}
+                                    sx={{
+                                        display: 'block',
+                                        lineHeight: 1.45,
+                                        marginLeft: '3px',
+                                        wordBreak: 'break-word',
+                                    }}
                                 >
                                     {datatype.desc}
                                 </Typography>
@@ -99,23 +99,27 @@ function AppSettingsOutputCard({
 
             <Divider sx={{ mb: 1.5 }} />
 
-            <SettingsFormField label="Output Directory" required>
-                <SettingsTextField
+            <AppSettingsFormField label="Output Directory" required>
+                <TextField
+                    size="small"
+                    fullWidth
                     required
                     value={output.id || ''}
                     onChange={(event) => onUpdate({ id: event.target.value })}
                 />
-            </SettingsFormField>
+            </AppSettingsFormField>
 
-            <SettingsFormField label="Description">
-                <SettingsTextField
+            <AppSettingsFormField label="Description">
+                <TextField
+                    size="small"
+                    fullWidth
                     multiline
                     minRows={2}
                     value={output.desc || ''}
                     onChange={(event) => onUpdate({ desc: event.target.value })}
                     placeholder="Describe what this output is, and what the user can do with it"
                 />
-            </SettingsFormField>
+            </AppSettingsFormField>
 
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mb: 2 }}>
                 <Typography
@@ -153,11 +157,13 @@ function AppSettingsOutputCard({
             </Box>
 
             {datatype && (
-                <SettingsFormField
+                <AppSettingsFormField
                     label="Datatype Tags/Metadata Passthrough"
                     helperText="Take all datatype tags and metadata associated with the specified app input, and apply it to this output"
                 >
-                    <SettingsTextField
+                    <TextField
+                        size="small"
+                        fullWidth
                         select
                         value={output.datatype_tags_pass || ''}
                         onChange={(event) =>
@@ -178,30 +184,19 @@ function AppSettingsOutputCard({
                                 {inputId}
                             </MenuItem>
                         ))}
-                    </SettingsTextField>
-                </SettingsFormField>
-            )}
-
-            {output.output_on_root && (
-                <SettingsFormField label="Datatype File Mapping">
-                    <SettingsTextField
-                        multiline
-                        minRows={2}
-                        value={output._files || defaultOutputFileMap(datatype)}
-                        onChange={(event) => onUpdate({ _files: event.target.value })}
-                    />
-                </SettingsFormField>
+                    </TextField>
+                </AppSettingsFormField>
             )}
 
             <Divider sx={{ mt: 1.5, mb: 1.5 }} />
-            <SettingsCheckboxGroup>
-                <SettingsCheckboxField
+            <Stack sx={{ mb: 0.5 }}>
+                <AppSettingsCheckboxField
                     label="Archive this output by default"
                     description="Uncheck this if this output is rarely used to reduce the size of archive."
                     checked={output.archive !== false}
                     onChange={(checked) => onUpdate({ archive: checked })}
                 />
-            </SettingsCheckboxGroup>
+            </Stack>
         </Paper>
     );
 }

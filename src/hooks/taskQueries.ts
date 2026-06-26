@@ -68,4 +68,15 @@ export const taskQueries = {
             },
             enabled: !!taskId,
         }),
+    recentByService: (service: string | undefined) =>
+        queryOptions({
+            queryKey: [...taskQueries.all(), 'recent', service],
+            queryFn: async () => {
+                const res = await axiosInstance.get<ITask[]>(`${import.meta.env.VITE_AMARETTI_API_URL}task/recent`, {
+                    params: { service },
+                });
+                return res.data ?? [];
+            },
+            enabled: !!service,
+        }),
 };
