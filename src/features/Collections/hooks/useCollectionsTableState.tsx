@@ -1,4 +1,12 @@
+import { datatypeQueries } from '@/hooks/datatypeQueries';
+import useGetDataladCollections from '@/hooks/useGetDataladCollections';
 import { ICollection } from '@/models/Collection.model';
+import { useQuery } from '@tanstack/react-query';
+import { useMemo, useState } from 'react';
+import CollectionsTableCell from '../components/CollectionsTableCell';
+import CollectionsTableHeader from '../components/CollectionsTableHeader';
+import { CollectionsTableDatatypes } from '../components/CollectionsTableDatatypes';
+import { CollectionsTableStats } from '../components/CollectionsTableStats';
 import {
     ColumnFiltersState,
     createColumnHelper,
@@ -12,13 +20,6 @@ import {
     SortingState,
     useReactTable,
 } from '@tanstack/react-table';
-import { useMemo, useState } from 'react';
-import CollectionsTableCell from '../components/CollectionsTableCell';
-import useGetDataladCollections from '@/hooks/useGetDataladCollections';
-import useGetDatatypesMap from '@/hooks/useGetDatatypesMap';
-import CollectionsTableHeader from '../components/CollectionsTableHeader';
-import { CollectionsTableDatatypes } from '../components/CollectionsTableDatatypes';
-import { CollectionsTableStats } from '../components/CollectionsTableStats';
 
 const columnHelper = createColumnHelper<ICollection>();
 
@@ -30,7 +31,7 @@ function useCollectionsTableState() {
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
     const [sorting, setSorting] = useState<SortingState>([]);
     const { data: collections, isLoading: getCollectionsIsLoading } = useGetDataladCollections();
-    const { isLoading } = useGetDatatypesMap(); // this is used in other places, so we preload it here
+    const { isLoading } = useQuery(datatypeQueries.datatypeMap()); // this is used in other places, so we preload it here
 
     const uniqueifiedCollections = useMemo(() => {
         if (!collections || getCollectionsIsLoading || isLoading) return [];

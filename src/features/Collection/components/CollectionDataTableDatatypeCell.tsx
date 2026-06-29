@@ -1,12 +1,13 @@
 import Datatype from '@/components/Datatype';
-import useGetDatatypesMap from '@/hooks/useGetDatatypesMap';
+import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { ICollectionDataset } from '@/models/Dataset.model';
+import { useQuery } from '@tanstack/react-query';
 import { CellContext } from '@tanstack/react-table';
 
 function CollectionDataTableDatatypeCell({ column, row, getValue }: CellContext<ICollectionDataset, unknown>) {
     const value = getValue<string>();
-    const { data, isLoading } = useGetDatatypesMap();
-    const datatype = data?.get(value);
+    const { data, isLoading } = useQuery(datatypeQueries.datatypeMap());
+    const datatype = data?.get(value)?.datatype;
 
     if (!value || isLoading || !data || !datatype) return null;
 

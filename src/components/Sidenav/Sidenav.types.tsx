@@ -41,7 +41,7 @@ export const SIDENAV_GENERAL_ITEMS: ISidenavItem[] = [
         path: '/apps',
         icon: <LayoutGrid />,
         description: 'explore available apps',
-        matchPath: '/apps',
+        matchPath: ['/apps', '/apps/:appId/*'],
         allowedRoles: undefined,
     },
     {

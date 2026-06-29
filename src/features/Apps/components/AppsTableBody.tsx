@@ -1,9 +1,34 @@
-import { IBrainlifeLiteApp } from '@/models/App.model';
+import { IApp, IBrainlifeLiteApp } from '@/models/App.model';
 import { Box, IconButton, TableBody, TableCell, TableRow, Typography } from '@mui/material';
-import { flexRender, Table } from '@tanstack/react-table';
+import { flexRender, Row, Table } from '@tanstack/react-table';
 import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react';
+import { MouseEvent } from 'react';
 
-function AppsTableBody({ table }: { table: Table<IBrainlifeLiteApp> }) {
+function AppsTableBody({
+    table,
+    onSelectItem,
+    onRowClick,
+}: {
+    table: Table<IBrainlifeLiteApp>;
+    onSelectItem?: (row: IApp | undefined) => void;
+    onRowClick?: (row: IApp) => void;
+}) {
+    const handleRowClick = (row: Row<IBrainlifeLiteApp>, event: MouseEvent) => {
+        if (row.getIsGrouped()) return;
+        if (!row.getCanSelect()) return;
+
+        if (onRowClick) {
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+            const { appType, ...app } = row.original;
+            onRowClick(app);
+            return;
+        }
+
+        if (onSelectItem) {
+            row.getToggleSelectedHandler()(event);
+        }
+    };
+
     return (
         <TableBody>
             {table.getRowModel().rows.map((row) => (
@@ -27,7 +52,7 @@ function AppsTableBody({ table }: { table: Table<IBrainlifeLiteApp> }) {
                             backgroundColor: row.getCanSelect() ? 'secondary.main' : '',
                         },
                     }}
-                    onClick={row.getToggleSelectedHandler()}
+                    onClick={(event) => handleRowClick(row, event)}
                 >
                     {row.getVisibleCells().map((cell) => (
                         <TableCell
@@ -43,7 +68,10 @@ function AppsTableBody({ table }: { table: Table<IBrainlifeLiteApp> }) {
                                     <>
                                         {row.getIsExpanded() ? (
                                             <IconButton
-                                                onClick={row.getToggleExpandedHandler()}
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    row.getToggleExpandedHandler()();
+                                                }}
                                                 aria-label="collapse"
                                                 size="small"
                                                 sx={{ mr: 2 }}
@@ -52,7 +80,10 @@ function AppsTableBody({ table }: { table: Table<IBrainlifeLiteApp> }) {
                                             </IconButton>
                                         ) : (
                                             <IconButton
-                                                onClick={row.getToggleExpandedHandler()}
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    row.getToggleExpandedHandler()();
+                                                }}
                                                 aria-label="expand"
                                                 size="small"
                                                 sx={{ mr: 2 }}

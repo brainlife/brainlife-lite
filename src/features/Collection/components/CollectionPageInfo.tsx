@@ -1,20 +1,21 @@
 import DatatypeChakra from '@/components/DatatypeChakra';
 import DisplayLicenseInfo from '@/components/DisplayLicenseInfo/DisplayLicenseInfo';
 import DisplayReadMe from '@/components/Markdown/DisplayReadme';
+import { datatypeQueries } from '@/hooks/datatypeQueries';
 import useGetDataladCollectionById from '@/hooks/useGetDataladCollectionById';
-import useGetDatatypesMap from '@/hooks/useGetDatatypesMap';
 import { Badge, Box, Card, Heading, Icon, Link, Skeleton, Stat, StatLabel, StatNumber, Text } from '@chakra-ui/react';
+import { useQuery } from '@tanstack/react-query';
 import { PersonStanding, Monitor } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 
 function CollectionPageInfo() {
     const { collectionId } = useParams<{ collectionId: string }>();
     const { data: currentVersion } = useGetDataladCollectionById(collectionId);
-    const { data: datatypesMap, isLoading } = useGetDatatypesMap();
+    const { data: datatypesMap, isLoading } = useQuery(datatypeQueries.datatypeMap());
 
     const datatypes = Object.entries(currentVersion?.stats?.datatypes || {}).map(([key, value]) => {
         return {
-            datatype: datatypesMap?.get(key),
+            datatype: datatypesMap?.get(key)?.datatype,
             count: value,
         };
     });

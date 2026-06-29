@@ -27,7 +27,7 @@ import { DataTableSelectCell, DataTableSelectHeader } from '../components/DataTa
 import { DataTableAnnotationsCell } from '../components/DataTableAnnotationsCell';
 import { filterDateFunction } from '@/components/Table/table.utils';
 import DataTableDatypeCell from '../components/DataTableDatatypeCell';
-import useGetDatatypesMap from '@/hooks/useGetDatatypesMap';
+import { datatypeQueries } from '@/hooks/datatypeQueries';
 import DataTableStatusCell from '../components/DataTableStatusCell';
 
 const columnHelper = createColumnHelper<IDataset>();
@@ -45,7 +45,7 @@ function useDataTableState({
         pageIndex: 0,
         pageSize: 20,
     });
-    const { isLoading: isLoadingDatatypesMap } = useGetDatatypesMap();
+    const { isLoading: isLoadingDatatypesMap } = useQuery(datatypeQueries.datatypeMap());
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
     const [grouping, setGrouping] = useState<GroupingState>([]);
     const [sorting, setSorting] = useState<SortingState>([]);

@@ -3,6 +3,17 @@ import { ITask } from '@/models/Instance.model';
 import { IResource } from '@/models/Resource.model';
 import { queryOptions } from '@tanstack/react-query';
 
+export interface IResourceBestResponse {
+    nomatch?: boolean;
+    resource?: IResource;
+    considered: IResource[];
+}
+
+const sortConsideredResources = (data: IResourceBestResponse): IResourceBestResponse => ({
+    ...data,
+    considered: [...(data.considered ?? [])].sort((a, b) => (b.score ?? 0) - (a.score ?? 0)),
+});
+
 type IResourceTask = Pick<
     ITask,
     | 'create_date'
@@ -83,7 +94,7 @@ export const resourceQueries = {
             queryOptions({
                 queryKey: [...resourceQueries.group.root(), groupId, githubRepo],
                 queryFn: async () => {
-                    const res = await axiosInstance.get<{ nomatch: boolean; considered: IResource[] }>(
+                    const res = await axiosInstance.get<IResourceBestResponse>(
                         `${import.meta.env.VITE_AMARETTI_API_URL}resource/best`,
                         {
                             params: {
@@ -92,11 +103,29 @@ export const resourceQueries = {
                             },
                         }
                     );
-                    res.data.considered.sort((a, b) => ((a.score || 0) > (b.score || 0) ? -1 : 1));
-                    return res.data;
+                    return sortConsideredResources(res.data);
                 },
                 enabled: !!groupId && !!githubRepo,
             }),
+    },
+    bestForService: (service: string | undefined, userGids: number[] | undefined) => {
+        const gids = [1, ...(userGids ?? [])];
+        return queryOptions({
+            queryKey: [...resourceQueries.all(), 'best', service, ...gids],
+            queryFn: async () => {
+                const res = await axiosInstance.get<IResourceBestResponse>(
+                    `${import.meta.env.VITE_AMARETTI_API_URL}resource/best`,
+                    {
+                        params: {
+                            gids,
+                            service,
+                        },
+                    }
+                );
+                return sortConsideredResources(res.data);
+            },
+            enabled: !!service,
+        });
     },
     tasks: {
         root: () => [...resourceQueries.all(), 'tasks'],

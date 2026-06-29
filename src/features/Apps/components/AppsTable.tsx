@@ -22,10 +22,12 @@ import InputDebounced from '@/components/InputDebounced';
 
 function AppsTable({
     onSelectItem,
+    onRowClick,
     disabledIds,
     tableContainerProps = {},
 }: {
     onSelectItem?: (row: IApp | undefined) => void;
+    onRowClick?: (row: IApp) => void;
     disabledIds?: Set<string>;
     tableContainerProps?: PaperProps;
 }) {
@@ -174,7 +176,7 @@ function AppsTable({
             <TableContainer component={Paper} elevation={0} {...tableContainerProps}>
                 <Table size="small" stickyHeader>
                     <AppsTableHead table={table} />
-                    <AppsTableBody table={table} />
+                    <AppsTableBody table={table} onSelectItem={onSelectItem} onRowClick={onRowClick} />
                 </Table>
             </TableContainer>
             <Box

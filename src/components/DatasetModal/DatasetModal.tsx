@@ -13,7 +13,7 @@ import JSONEditor from '../JSONEditor';
 import VisualizeDatatypeButton from '../VisualizeDatatypeButton';
 import DatasetModalAlerts from './DatasetModalAlerts';
 import DatasetModalDetails from './DatasetModalDetails';
-import DatasetModalProvenance from './DatasetModalProvenance';
+import DatasetProvenanceGraph from '../DatasetProvenanceGraph/DatasetProvenanceGraph';
 
 interface IDatasetModal {
     open: boolean;
@@ -332,7 +332,7 @@ function DatasetModal({ open, onClose, datasetId }: IDatasetModal) {
                             onChangeDescription={handleChangeDescription}
                         />
                     )}
-                    {selectedTab === 1 && <DatasetModalProvenance dataset={data ?? undefined} />}
+                    {selectedTab === 1 && <DatasetProvenanceGraph dataset={data ?? undefined} />}
                     {selectedTab === 2 && (
                         <Box
                             sx={{

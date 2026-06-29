@@ -126,4 +126,25 @@ export const projectQueries = {
                 enabled: ids.length > 0,
             }),
     },
+    byGroupIds: {
+        root: () => [...projectQueries.all(), 'byGroupIds'],
+        ids: (groupIds: number[]) =>
+            queryOptions({
+                queryKey: [...projectQueries.byGroupIds.root(), ...groupIds],
+                queryFn: async () => {
+                    const res = await axiosInstance.get<{ count: number; projects: IProject[] }>(
+                        `${import.meta.env.VITE_WAREHOUSE_API_URL}project`,
+                        {
+                            params: {
+                                find: JSON.stringify({ group_id: { $in: groupIds }, removed: false }),
+                                select: 'name group_id _id',
+                                limit: 0,
+                            },
+                        }
+                    );
+                    return res.data.projects ?? [];
+                },
+                enabled: groupIds.length > 0,
+            }),
+    },
 };

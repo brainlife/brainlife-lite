@@ -1,5 +1,9 @@
-import useGetAppGithubBranchesAndTagsByRepoName from '@/hooks/useGetAppGithubBranchesAndTagsByRepoName';
+import { appQueries } from '@/hooks/appQueries';
 import { CircularProgress, FormControl, ListSubheader, MenuItem, Select, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+
+const REPO_DEBOUNCE_MS = 500;
 
 function SelectGithubBranch({
     onSelectGithubBranch,
@@ -10,14 +14,39 @@ function SelectGithubBranch({
     selectedGithubBranch: string;
     appRepo: string;
 }) {
-    const { data: branchesAndTags, isLoading, isError } = useGetAppGithubBranchesAndTagsByRepoName(appRepo);
+    const [debouncedAppRepo, setDebouncedAppRepo] = useState(appRepo);
+
+    useEffect(() => {
+        const timeout = setTimeout(() => setDebouncedAppRepo(appRepo), REPO_DEBOUNCE_MS);
+        return () => clearTimeout(timeout);
+    }, [appRepo]);
+
+    const trimmedAppRepo = appRepo.trim();
+    const trimmedDebouncedAppRepo = debouncedAppRepo.trim();
+    const hasRepo = !!trimmedAppRepo;
+    const debouncedHasRepo = !!trimmedDebouncedAppRepo;
+    const isDebouncePending = trimmedAppRepo !== trimmedDebouncedAppRepo;
+
+    const {
+        data: branchesAndTags,
+        isLoading,
+        isError,
+    } = useQuery(appQueries.githubBranchesAndTags(debouncedHasRepo ? trimmedDebouncedAppRepo : undefined));
+
+    const showLoading = hasRepo && (isDebouncePending || isLoading);
 
     return (
-        <FormControl size="small" sx={{ my: 2, width: '100%' }}>
+        <FormControl size="small" sx={{ my: 2, width: '100%' }} disabled={!hasRepo}>
             <Typography variant="subtitle2" color="primary" sx={{ mb: 1 }}>
                 Select Github Branch
             </Typography>
-            {isLoading ? (
+            {!hasRepo ? (
+                <Select value="" disabled size="small" displayEmpty>
+                    <MenuItem value="" disabled>
+                        Enter a GitHub repository first
+                    </MenuItem>
+                </Select>
+            ) : showLoading ? (
                 <CircularProgress size={20} color="primary" />
             ) : isError ? (
                 <Typography variant="body2" color="error">

@@ -1,6 +1,6 @@
 import DatatypeChakra from '@/components/DatatypeChakra';
 import UserProjectsSelectorChakra from '@/components/UserProjectsSelectorChakra';
-import useGetDatatypesMap from '@/hooks/useGetDatatypesMap';
+import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { IDataType } from '@/models/App.model';
 import { IProject } from '@/models/Project.model';
 import {
@@ -25,14 +25,14 @@ import {
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { datasetQueries } from '@/hooks/datasetQueries';
 import useGetDataladCollectionById from '@/hooks/useGetDataladCollectionById';
 import useCopyCollectionToProject from '@/hooks/useCopyCollectionToProject';
 import CollectionsPageCopyButtonNew from './CollectionsPageCopyButtonNew';
 
 function CollectionsPageCopyButton() {
-    const { data: datatypesMap, isLoading } = useGetDatatypesMap();
+    const { data: datatypesMap, isLoading } = useQuery(datatypeQueries.datatypeMap());
     const { collectionId } = useParams<{ collectionId: string }>();
     const { data: currentVersion } = useGetDataladCollectionById(collectionId);
     const [selectedDatatypes, setSelectedDatatypes] = useState<IDataType[]>([]);
@@ -45,7 +45,7 @@ function CollectionsPageCopyButton() {
 
     const datatypes = Object.entries(currentVersion?.stats?.datatypes || {}).map(([key, value]) => {
         return {
-            datatype: datatypesMap?.get(key),
+            datatype: datatypesMap?.get(key)?.datatype,
             count: value,
         };
     });
