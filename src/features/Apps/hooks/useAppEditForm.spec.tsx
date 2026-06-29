@@ -96,8 +96,10 @@ describe('useAppEditForm', () => {
                 expect(hook.result.current).not.toBeNull();
             });
 
+            expect(getApi(hook).draft.app._id).toMatch(
+                /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+            );
             expect(getApi(hook).draft.app).toMatchObject({
-                _id: '',
                 name: '',
                 github: '',
                 admins: [],
