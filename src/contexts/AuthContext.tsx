@@ -47,7 +47,7 @@ const initialAuth: IAuth = {
 
 export const redirectToBrainlifeLogin = () => {
     const redirectURL = window.location.href;
-    window.location.href = `https://brainlife.io/auth/#!/signin?app=lite&callback=${encodeURIComponent(redirectURL)}`;
+    window.location.href = `https://brainlife.io/auth/#!/signin?app=connects&callback=${encodeURIComponent(redirectURL)}`;
 };
 
 const jwtIsExpired = (jwtPayload: IAuth['payload']) => {
@@ -107,7 +107,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
     }, [validateAndSetJWT]);
 
-    // Initialize auth on mount
     useEffect(() => {
         handleLoginRedirect();
     }, [handleLoginRedirect]);

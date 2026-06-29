@@ -13,6 +13,7 @@ import { useQuery } from '@tanstack/react-query';
 
 function SidenavFooter({ expanded }: { expanded: boolean }) {
     const { auth } = useAuth();
+    console.log(auth);
     const { data, isLoading, isError } = useQuery(userQueries.detail(auth.payload?.sub?.toString()));
     const [isOpen, setIsOpen] = useState(false);
     const handleLogout = () => {
@@ -37,7 +38,7 @@ function SidenavFooter({ expanded }: { expanded: boolean }) {
             <Box style={{ width: '100%' }}>
                 <SidenavListButton
                     expanded={expanded}
-                    name="Error getting user"
+                    name="Error. Click to login"
                     sx={{ color: 'error.light', textWrap: 'nowrap' }}
                     icon={<X />}
                     onClick={handleLogin}
