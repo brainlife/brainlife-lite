@@ -13,14 +13,14 @@ import {
 } from '@chakra-ui/react';
 import ProjectPublicationEditDetails from '@features/ProjectPublicationEdit/components/ProjectPublicationEditDetails';
 import ProjectPublicationEditReleases from '@features/ProjectPublicationEdit/components/ProjectPublicationEditReleases';
-import useGetPublicationById from '@hooks/useGetPublicationById';
+import { publicationQueries } from '@/hooks/publicationQueries';
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
 
 function ProjectPublicationEdit() {
     const { publicationId, projectId } = useParams<{ projectId: string; publicationId: string }>();
     const { data } = useQuery(projectQueries.detail(projectId));
-    const { data: publication, isLoading, isError } = useGetPublicationById(publicationId);
+    const { data: publication, isLoading, isError } = useQuery(publicationQueries.detail(publicationId));
 
     if (isError) {
         return <Text color="error">There was an error, please try again later</Text>;

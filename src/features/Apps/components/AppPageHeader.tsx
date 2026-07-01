@@ -35,6 +35,7 @@ function AppPageHeader({ app }: { app: IApp }) {
             </Box>
             <Box sx={{ minWidth: 0, flex: 1 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1, mb: 1 }}>
+                    {app.removed && <Chip size="small" label="Removed" color="warning" sx={{ borderRadius: '4px' }} />}
                     {app.deprecated_by && (
                         <Chip size="small" label="Deprecated" color="error" sx={{ borderRadius: '4px' }} />
                     )}

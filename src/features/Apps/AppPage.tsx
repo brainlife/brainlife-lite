@@ -2,7 +2,7 @@ import AppRoutesStyles from '@/AppRoutes.styles';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import Markdown from '@/components/Markdown/Markdown';
 import { appQueries } from '@/hooks/appQueries';
-import { Box, Button, Divider, Grid, Link, Skeleton, Stack, Typography } from '@mui/material';
+import { Alert, Box, Button, Divider, Grid, Link, Skeleton, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { FileText, GitBranch, Layers, Pencil, Settings2 } from 'lucide-react';
 import { Link as RouterLink, useParams } from 'react-router-dom';
@@ -34,7 +34,7 @@ function AppPage() {
         );
     }
 
-    if (isLoading || !app) {
+    if (isLoading) {
         return (
             <Box margin={AppRoutesStyles.margin} sx={appPagePaddingSx}>
                 <Skeleton height={24} width={200} sx={{ mb: 1 }} />
@@ -48,6 +48,20 @@ function AppPage() {
                         <Skeleton variant="rectangular" height={400} sx={{ borderRadius: 1 }} />
                     </Grid>
                 </Grid>
+            </Box>
+        );
+    }
+
+    if (!app) {
+        return (
+            <Box margin={AppRoutesStyles.margin} sx={appPagePaddingSx}>
+                <Alert severity="info">
+                    This app could not be found, or you may not have access to it. Private apps are only visible to
+                    members of the associated project.
+                </Alert>
+                <Button component={RouterLink} to="/apps" size="small" sx={{ mt: 1 }}>
+                    Back to Apps
+                </Button>
             </Box>
         );
     }
@@ -80,6 +94,23 @@ function AppPage() {
                     </Button>
                 )}
             </Box>
+
+            {app.removed && (
+                <Alert severity="warning" sx={{ mb: 3 }}>
+                    This app has been removed and is no longer listed in the apps catalog. It remains available through
+                    direct link.
+                    {app.deprecated_by && (
+                        <>
+                            {' '}
+                            See the{' '}
+                            <Link component={RouterLink} to={`/apps/${app.deprecated_by}`}>
+                                replacement app
+                            </Link>{' '}
+                            instead.
+                        </>
+                    )}
+                </Alert>
+            )}
 
             <Box sx={{ mb: 3.5 }}>
                 <AppPageHeader app={app} />

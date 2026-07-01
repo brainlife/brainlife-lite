@@ -3,14 +3,15 @@ import { MultiValue } from 'chakra-react-select';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { IAutocompleteBaseOption } from '@components/Autocomplete/Autocomplete';
-import useGetPublicationById from '@hooks/useGetPublicationById';
+import { publicationQueries } from '@/hooks/publicationQueries';
+import { useQuery } from '@tanstack/react-query';
 import useUpdatePublicationById from '@hooks/useUpdatePublicationById';
 import ProjectPublicationSelectTags from '@components/ProjectPublicationSelectTags';
 
 function ProjectPublicationDetailsEditTags() {
     const toast = useToast();
     const { publicationId } = useParams<{ publicationId: string }>();
-    const { data: publication } = useGetPublicationById(publicationId);
+    const { data: publication } = useQuery(publicationQueries.detail(publicationId));
     const { mutate, isPending } = useUpdatePublicationById();
     const [selectedTags, setSelectedTags] = useState<string[]>([]);
 

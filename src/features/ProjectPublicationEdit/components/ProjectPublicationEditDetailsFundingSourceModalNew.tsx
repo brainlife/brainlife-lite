@@ -17,7 +17,8 @@ import { useState } from 'react';
 import { FUNDING_SOURCES } from './ProjectPublicationEditDetailsFundingSources';
 import { useParams } from 'react-router-dom';
 import useUpdatePublicationById from '@hooks/useUpdatePublicationById';
-import useGetPublicationById from '@hooks/useGetPublicationById';
+import { publicationQueries } from '@/hooks/publicationQueries';
+import { useQuery } from '@tanstack/react-query';
 
 function ProjectPublicationEditDetailsFundingSourceModalNew({
     isOpen,
@@ -28,7 +29,7 @@ function ProjectPublicationEditDetailsFundingSourceModalNew({
 }) {
     const toast = useToast();
     const { publicationId } = useParams<{ projectId: string; publicationId: string }>();
-    const { data } = useGetPublicationById(publicationId);
+    const { data } = useQuery(publicationQueries.detail(publicationId));
     const { mutate, isPending } = useUpdatePublicationById();
     const [funder, setFunder] = useState('');
     const [id, setId] = useState('');

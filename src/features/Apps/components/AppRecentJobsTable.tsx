@@ -80,7 +80,7 @@ function AppRecentJobsTable({ github }: { github: string | undefined }) {
                                         User:
                                     </Typography>
                                     {task.user_id ? (
-                                        <AvatarProfileProjectUser userId={task.user_id} showUsername variant="dense" />
+                                        <AvatarProfileProjectUser userId={task.user_id} displayName="default" variant="dense" />
                                     ) : (
                                         <Typography variant="body2" color="text.secondary">
                                             —

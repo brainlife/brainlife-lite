@@ -1,13 +1,14 @@
 import { AddIcon } from '@chakra-ui/icons';
 import { Box, Button, Heading, Text } from '@chakra-ui/react';
+import { publicationQueries } from '@/hooks/publicationQueries';
 import ProjectPublicationsListItem from '@features/ProjectPublications/components/ProjectPublicationsListItem';
 import ProjectPublicationsSkeleton from '@features/ProjectPublications/components/ProjectPublicationsSkeleton';
-import useGetPublicationsByProjectId from '@hooks/useGetPublicationsByProjectId';
+import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 
 function ProjectPublications() {
     const { projectId } = useParams<{ projectId: string }>();
-    const { data, isLoading, isError } = useGetPublicationsByProjectId(projectId);
+    const { data, isLoading, isError } = useQuery(publicationQueries.byProjectId(projectId));
 
     if (isLoading) {
         return (

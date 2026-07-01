@@ -25,8 +25,6 @@ function AppProjectsEditor({
         return allProjects.filter((project) => idSet.has(project._id));
     }, [allProjects, projectIds]);
 
-    console.log({ allProjects, selectedProjects });
-
     return (
         <Autocomplete<IProject, true>
             multiple

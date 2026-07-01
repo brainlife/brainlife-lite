@@ -12,7 +12,6 @@ import { useQuery } from '@tanstack/react-query';
 
 function SidenavFooter({ sidenavExpanded }: { sidenavExpanded: boolean }) {
     const { auth } = useAuth();
-    console.log(auth);
     const { data, isLoading, isError } = useQuery(userQueries.detail(auth.payload?.sub?.toString()));
     const [isOpen, setIsOpen] = useState(false);
     const handleLogout = () => {

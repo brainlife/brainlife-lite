@@ -1,7 +1,8 @@
 import { Box, useToast } from '@chakra-ui/react';
 import { IAutocompleteBaseOption } from '@components/Autocomplete/Autocomplete';
 import AutocompleteSelectUsers from '@/components/AutocompleteChakra/AutocompleteSelectUsersChakra';
-import useGetPublicationById from '@hooks/useGetPublicationById';
+import { publicationQueries } from '@/hooks/publicationQueries';
+import { useQuery } from '@tanstack/react-query';
 import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
 import useUpdatePublicationById from '@hooks/useUpdatePublicationById';
 import { MultiValue } from 'chakra-react-select';
@@ -10,7 +11,7 @@ import { useParams } from 'react-router-dom';
 function ProjectPublicationEditDetailsAuthors() {
     const toast = useToast();
     const { publicationId } = useParams<{ publicationId: string }>();
-    const { data } = useGetPublicationById(publicationId);
+    const { data } = useQuery(publicationQueries.detail(publicationId));
     const { mutate, isPending } = useUpdatePublicationById();
 
     const handleChange = (newValue: MultiValue<IAutocompleteBaseOption<IBrainlifeLiteProfile>>) => {

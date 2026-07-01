@@ -1,16 +1,14 @@
 import { userQueries } from '@/hooks/userQueries';
 import { useQuery } from '@tanstack/react-query';
-import AvatarProfile from './AvatarProfile';
+import AvatarProfile, { AvatarProfileDisplayName } from './AvatarProfile';
 
-function AvatarProfileProjectUser({
-    showUsername = true,
-    userId,
-    variant = 'default',
-}: {
-    showUsername?: boolean;
+function AvatarProfileProjectUser(props: {
+    displayName?: AvatarProfileDisplayName;
     userId: string;
     variant?: 'default' | 'dense';
 }) {
+    const { userId, variant = 'default' } = props;
+    const displayName = 'displayName' in props ? props.displayName : 'default';
     const { data, isLoading, isError } = useQuery(userQueries.detail(userId));
 
     return (
@@ -29,7 +27,7 @@ function AvatarProfileProjectUser({
                       }
                     : undefined
             }
-            showUsername={showUsername}
+            displayName={displayName}
             variant={variant}
         />
     );
