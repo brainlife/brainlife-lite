@@ -248,7 +248,7 @@ function CardProjects() {
                                 </Typography>
                                 <Box sx={{ display: 'flex', flexWrap: 'wrap' }}>
                                     {selectedProject?.admins.map((admin) => (
-                                        <AvatarProfileProjectUser key={admin} userId={admin} showUsername={true} />
+                                        <AvatarProfileProjectUser key={admin} userId={admin} displayName="default" />
                                     ))}
                                 </Box>
                             </Box>

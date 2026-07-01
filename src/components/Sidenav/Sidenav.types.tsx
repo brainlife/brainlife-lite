@@ -87,8 +87,9 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
             },
             {
                 name: 'Research',
+                path: '/research',
                 icon: <FlaskConical size={NAV_ICON_SIZE} />,
-                disabled: true,
+                matchPath: '/research',
             },
             {
                 name: 'Public Datasets',

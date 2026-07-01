@@ -3,14 +3,15 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import BLEditableText from '@components/BLEditable/BLEditableText';
 import Markdown from '@components/Markdown/Markdown';
-import useGetPublicationById from '@hooks/useGetPublicationById';
+import { publicationQueries } from '@/hooks/publicationQueries';
+import { useQuery } from '@tanstack/react-query';
 import useUpdatePublicationById from '@hooks/useUpdatePublicationById';
 import DisplayReadMe from '@/components/Markdown/DisplayReadme';
 
 function ProjectPublicationEditDetailsReadMe() {
     const toast = useToast();
     const { publicationId } = useParams<{ publicationId: string }>();
-    const { data } = useGetPublicationById(publicationId);
+    const { data } = useQuery(publicationQueries.detail(publicationId));
     const { mutate, isPending } = useUpdatePublicationById();
 
     const [publicationReadMe, setPublicationReadMe] = useState('');

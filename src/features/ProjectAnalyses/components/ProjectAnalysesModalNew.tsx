@@ -1,3 +1,4 @@
+import { publicationQueries } from '@/hooks/publicationQueries';
 import { projectQueries } from '@/hooks/projectQueries';
 import {
     Button,
@@ -15,7 +16,6 @@ import {
 import ProjectAnalysesModalNewNotebookListItem from '@features/ProjectAnalyses/components/ProjectAnalysesModalNewNotebookListItem';
 import useCreateTaskById from '@hooks/useCreateAnalysisTaskById';
 import useGetOrCreateAnalysisInstance from '@hooks/useGetAnalysisInstance';
-import useGetPublicationsContainingNotebooks from '@hooks/useGetPublicationsContainingNotebooks';
 import { IGAArchive, IPublication, IPublicationRelease } from '@models/Publication.model';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
@@ -52,7 +52,7 @@ function ProjectAnalysesModalNew({ isOpen, onClose }: { isOpen: boolean; onClose
     const { projectId } = useParams<{ projectId: string }>();
     const { data: project } = useQuery(projectQueries.detail(projectId));
     const { data: instance } = useGetOrCreateAnalysisInstance(project?.group_id);
-    const { data } = useGetPublicationsContainingNotebooks();
+    const { data } = useQuery(publicationQueries.containingNotebooks());
     const [selectedNotebook, setSelectedNotebook] = useState<IGAArchive>();
 
     const publicationNotebookReleaseList = useMemo(() => {

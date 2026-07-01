@@ -1,6 +1,7 @@
+import { publicationQueries } from '@/hooks/publicationQueries';
+import { IPublication } from '@models/Publication.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { IPublication } from '@models/Publication.model';
 import axiosInstance from '@/axios.config';
 
 function useUpdatePublicationById() {
@@ -15,11 +16,7 @@ function useUpdatePublicationById() {
         },
         mutationKey: ['publication'],
         onSuccess: (res) => {
-            const newQueryData = {
-                count: 1,
-                pubs: [res],
-            };
-            queryClient.setQueryData(['publication', res._id], newQueryData);
+            queryClient.setQueryData(publicationQueries.detail(res._id).queryKey, res);
         },
     });
 }

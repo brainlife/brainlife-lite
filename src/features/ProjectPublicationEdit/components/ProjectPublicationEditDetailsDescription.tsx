@@ -1,7 +1,8 @@
 import { useToast, Box, Heading, Text } from '@chakra-ui/react';
 import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import useGetPublicationById from '@hooks/useGetPublicationById';
+import { publicationQueries } from '@/hooks/publicationQueries';
+import { useQuery } from '@tanstack/react-query';
 import useUpdatePublicationById from '@hooks/useUpdatePublicationById';
 import BLEditableText from '@components/BLEditable/BLEditableText';
 
@@ -28,7 +29,7 @@ const publicationDescriptionValidationFunc = (newVal: string) => {
 function ProjectPublicationEditDetailsDescription() {
     const toast = useToast();
     const { publicationId } = useParams<{ publicationId: string }>();
-    const { data } = useGetPublicationById(publicationId);
+    const { data } = useQuery(publicationQueries.detail(publicationId));
     const { mutate, isPending } = useUpdatePublicationById();
     const [publicationDescription, setPublicationDescription] = useState('');
 

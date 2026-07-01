@@ -1,8 +1,9 @@
-import { ActionMeta, MultiValue } from 'chakra-react-select';
-import { useMemo } from 'react';
-import useGetPublications from '@hooks/useGetPublications';
+import { publicationQueries } from '@/hooks/publicationQueries';
 import AutocompleteCreatable from '@/components/AutocompleteChakra/AutocompleteCreatableChakra';
 import { IAutocompleteBaseOption } from '@components/Autocomplete/Autocomplete';
+import { useQuery } from '@tanstack/react-query';
+import { ActionMeta, MultiValue } from 'chakra-react-select';
+import { useMemo } from 'react';
 
 function ProjectPublicationSelectTags({
     isLoading,
@@ -16,7 +17,7 @@ function ProjectPublicationSelectTags({
         actionMeta: ActionMeta<IAutocompleteBaseOption<string>>
     ) => void;
 }) {
-    const { data, isLoading: getAllPublicationIsLoading } = useGetPublications();
+    const { data, isLoading: getAllPublicationIsLoading } = useQuery(publicationQueries.list());
     const allTags = useMemo(() => {
         const tagsSet = new Set<string>();
         (data?.pubs || []).forEach((pub) => {

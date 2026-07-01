@@ -20,7 +20,7 @@ import {
 import Citation from '@components/Citation';
 import Markdown from '@components/Markdown/Markdown';
 import ProjectPublicationRelease from '@features/ProjectPublication/components/ProjectPublicationRelease';
-import useGetPublicationById from '@hooks/useGetPublicationById';
+import { publicationQueries } from '@/hooks/publicationQueries';
 import { useQuery } from '@tanstack/react-query';
 import { Edit } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -35,7 +35,7 @@ function ProjectPublication() {
         data: publication,
         isLoading: getPublicationIsLoading,
         isError: getPublicationIsError,
-    } = useGetPublicationById(publicationId);
+    } = useQuery(publicationQueries.detail(publicationId));
     const {
         data: project,
         isLoading: getProjectIsLoading,

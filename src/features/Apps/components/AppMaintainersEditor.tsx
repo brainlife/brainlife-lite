@@ -43,7 +43,7 @@ function AppMaintainersEditor({
                                 borderColor: 'divider',
                             }}
                         >
-                            <AvatarProfileProjectUser userId={userId} showUsername />
+                            <AvatarProfileProjectUser userId={userId} displayName="default" />
                             <IconButton
                                 size="small"
                                 onClick={() => onRemoveMaintainer(userId)}

@@ -149,7 +149,7 @@ function ProjectOverviewSideContent({
                                 </Typography>
                             )}
                             {(data?.admins || []).map((adminId) => (
-                                <AvatarProfileProjectUser key={adminId} userId={adminId} showUsername={true} />
+                                <AvatarProfileProjectUser key={adminId} userId={adminId} displayName="default" />
                             ))}
                         </Box>
                     </Box>
@@ -162,7 +162,7 @@ function ProjectOverviewSideContent({
                                 </Typography>
                             )}
                             {(data?.members || []).map((memberId) => (
-                                <AvatarProfileProjectUser key={memberId} userId={memberId} showUsername={true} />
+                                <AvatarProfileProjectUser key={memberId} userId={memberId} displayName="default" />
                             ))}
                         </Box>
                     </Box>
@@ -175,7 +175,7 @@ function ProjectOverviewSideContent({
                                 </Typography>
                             )}
                             {(data?.guests || []).map((guestId) => (
-                                <AvatarProfileProjectUser key={guestId} userId={guestId} showUsername={true} />
+                                <AvatarProfileProjectUser key={guestId} userId={guestId} displayName="default" />
                             ))}
                         </Box>
                     </Box>

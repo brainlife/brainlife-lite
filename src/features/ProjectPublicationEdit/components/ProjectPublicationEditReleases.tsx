@@ -1,6 +1,7 @@
 import { AddIcon } from '@chakra-ui/icons';
 import { Accordion, Box, Button, useToast } from '@chakra-ui/react';
-import useGetPublicationById from '@hooks/useGetPublicationById';
+import { publicationQueries } from '@/hooks/publicationQueries';
+import { useQuery } from '@tanstack/react-query';
 import useUpdatePublicationById from '@hooks/useUpdatePublicationById';
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
@@ -9,7 +10,7 @@ import ProjectPublicationEditRelease from './ProjectPublicationEditRelease';
 function ProjectPublicationEditReleases() {
     const toast = useToast();
     const { publicationId } = useParams<{ publicationId: string }>();
-    const { data } = useGetPublicationById(publicationId);
+    const { data } = useQuery(publicationQueries.detail(publicationId));
     const { mutate, isPending } = useUpdatePublicationById();
     const [indices, setIndices] = useState<number[]>([]);
 

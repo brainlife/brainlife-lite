@@ -40,7 +40,7 @@ function AppSidebar({ app }: { app: IApp }) {
                         ) : (
                             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
                                 {maintainers.map((userId) => (
-                                    <AvatarProfileProjectUser key={userId} userId={userId} showUsername />
+                                    <AvatarProfileProjectUser key={userId} userId={userId} displayName="default" />
                                 ))}
                             </Box>
                         )}
@@ -63,7 +63,7 @@ function AppSidebar({ app }: { app: IApp }) {
                                             fullname: contributor.name,
                                             email: contributor.email ?? '',
                                         }}
-                                        showUsername
+                                        displayName="default"
                                     />
                                 ))}
                             </Box>

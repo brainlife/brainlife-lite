@@ -13,6 +13,17 @@ export interface IAvatarProfileUser {
     institution?: string;
 }
 
+export type AvatarProfileDisplayName = 'default' | 'username' | 'fullname';
+
+function resolveAvatarProfileDisplayName(
+    user: IAvatarProfileUser,
+    displayName: AvatarProfileDisplayName | undefined
+): string | undefined {
+    if (displayName === undefined) return undefined;
+    if (displayName === 'fullname') return user.fullname || user.username;
+    return user.username || user.fullname;
+}
+
 const tooltipSlotProps = {
     arrow: {
         sx: {
@@ -29,23 +40,24 @@ const tooltipSlotProps = {
 
 function AvatarProfile({
     user,
-    showUsername = true,
+    displayName,
     variant = 'default',
     isLoading = false,
     isError = false,
 }: {
     user?: IAvatarProfileUser;
-    showUsername?: boolean;
+    displayName?: AvatarProfileDisplayName;
     variant?: 'default' | 'dense';
     isLoading?: boolean;
     isError?: boolean;
 }) {
     const { enqueueSnackbar } = useSnackbar();
+    const showName = displayName !== undefined;
 
     if (isLoading) {
         if (variant === 'dense') {
             return (
-                <Skeleton variant="rounded" width={showUsername ? 88 : 28} height={24} sx={{ borderRadius: '16px' }} />
+                <Skeleton variant="rounded" width={showName ? 88 : 28} height={24} sx={{ borderRadius: '16px' }} />
             );
         }
 
@@ -102,7 +114,7 @@ function AvatarProfile({
     );
 
     if (variant === 'dense') {
-        const displayName = user.username || user.fullname;
+        const resolvedDisplayName = resolveAvatarProfileDisplayName(user, displayName);
 
         return (
             <Tooltip arrow placement="bottom" slotProps={tooltipSlotProps} title={tooltipTitle}>
@@ -110,7 +122,7 @@ function AvatarProfile({
                     size="small"
                     variant="outlined"
                     avatar={<Avatar src={user.avatar} alt="" sx={{ width: 14, height: 14 }} />}
-                    label={showUsername ? displayName : undefined}
+                    label={resolvedDisplayName}
                     onClick={handleClick}
                     clickable={!!user.email}
                     sx={{
@@ -123,6 +135,8 @@ function AvatarProfile({
         );
     }
 
+    const resolvedDisplayName = resolveAvatarProfileDisplayName(user, displayName);
+
     return (
         <Box className={styles['profile-container']}>
             <Box className={styles['inner-profile-container']}>
@@ -132,7 +146,7 @@ function AvatarProfile({
                     </IconButton>
                 </Tooltip>
 
-                {showUsername && (
+                {resolvedDisplayName && (
                     <Typography
                         variant="caption"
                         sx={{
@@ -144,7 +158,7 @@ function AvatarProfile({
                             whiteSpace: 'nowrap',
                         }}
                     >
-                        {user.username || user.fullname}
+                        {resolvedDisplayName}
                     </Typography>
                 )}
             </Box>

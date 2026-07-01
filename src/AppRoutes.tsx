@@ -41,6 +41,8 @@ import ProjectAgreementsGuard from './guards/ProjectAgreementsGuard';
 import ProjectRouteGuard from './guards/ProjectRouteGuard';
 import theme from './theme';
 import PublicDatasets from './features/PublicDatasets/PublicDatasets';
+import PublicationPage from './features/Publication/PublicationPage';
+import ResearchPage from './features/Research/ResearchPage';
 
 function AppRoutes() {
     const [searchParams] = useSearchParams();
@@ -50,6 +52,7 @@ function AppRoutes() {
             <Route path="/apps" element={<AppsPage />} />
             <Route path="/apps/:appId" element={<AppPage />} />
             <Route path="/apps/:appId/settings" element={<AppSettings />} />
+            <Route path="/research" element={<ResearchPage />} />
             <Route path="/public-datasets" element={<PublicDatasets />} />
             <Route path="/public-datasets/library" element={<CollectionsPage />} />
             <Route
@@ -323,6 +326,7 @@ function AppRoutes() {
                     </ChakraProvider>
                 }
             />
+            <Route path="/publications/:publicationId" element={<PublicationPage />} />
             <Route
                 path="/notfound"
                 element={
