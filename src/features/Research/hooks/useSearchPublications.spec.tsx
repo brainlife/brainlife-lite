@@ -17,6 +17,42 @@ import {
     extractResearchProjectIds,
 } from './useSearchPublications.helpers';
 
+const axiosGetMock = vi.hoisted(() => vi.fn());
+
+vi.mock('@/axios.config', () => ({
+    default: {
+        get: axiosGetMock,
+        interceptors: {
+            request: { use: vi.fn() },
+            response: { use: vi.fn() },
+        },
+    },
+}));
+
+function buildAxiosGetResponse(url: string) {
+    if (url.includes('pub')) {
+        return { data: { count: 0, pubs: [] as IPublication[] } };
+    }
+    if (url.includes('profile')) {
+        return { data: { count: 0, profiles: [] as IBrainlifeLiteProfile[] } };
+    }
+    if (url.includes('project')) {
+        return { data: { count: 0, projects: [] as IProject[] } };
+    }
+    if (url.includes('datatype')) {
+        return { data: { count: 0, datatypes: [] as IDataType[] } };
+    }
+    if (url.includes('app')) {
+        return { data: { count: 0, apps: [] as IApp[] } };
+    }
+
+    return { data: {} };
+}
+
+beforeEach(() => {
+    axiosGetMock.mockImplementation((url: string) => Promise.resolve(buildAxiosGetResponse(url)));
+});
+
 const t1Datatype: IDataType = { _id: 'datatype-t1', name: 'T1' };
 const fmriDatatype: IDataType = { _id: 'datatype-fmri', name: 'fMRI' };
 
@@ -301,6 +337,13 @@ describe('useSearchPublications', () => {
     });
 
     it('reflects loading state from the publications query', async () => {
+        axiosGetMock.mockImplementation((url: string) => {
+            if (url.includes('pub')) {
+                return new Promise(() => {});
+            }
+            return Promise.resolve(buildAxiosGetResponse(url));
+        });
+
         const queryClient = new QueryClient({
             defaultOptions: {
                 queries: {
