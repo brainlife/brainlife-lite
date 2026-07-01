@@ -52,7 +52,9 @@ function NewAppModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
         });
     }, [createApp, datatypesMap, editForm, enqueueSnackbar, navigate, onClose]);
 
-    if (isLoading || !editForm) return <AppSettingsLoadingSkeleton section="details" />;
+    if (isLoading || !editForm) {
+        return isOpen ? <AppSettingsLoadingSkeleton section="details" /> : null;
+    }
 
     return (
         <Dialog open={isOpen} onClose={onClose} fullScreen slots={{ transition: Transition }}>

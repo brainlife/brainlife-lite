@@ -56,8 +56,8 @@ function InitialPrompt() {
                         description: (
                             <>
                                 <Typography variant="body2">
-                                    You can import public datasets from the datasets page. You can choose dataset
-                                    published on OpenNeuro, FCP/INDI and other datasources made available by{' '}
+                                    You can import public datasets from the dataset library. Choose datasets published
+                                    via FCP/INDI and other sources made available by{' '}
                                     <MuiLink href="https://datalad.org/" target="_blank">
                                         Datalad
                                     </MuiLink>
@@ -71,9 +71,9 @@ function InitialPrompt() {
                                 disableElevation
                                 size="small"
                                 component={Link}
-                                to="/collections"
+                                to="/public-datasets/library"
                             >
-                                Go to public collections
+                                Go to dataset library
                             </ButtonThatAcceptsReactRouterDomLink>
                         ),
                     },

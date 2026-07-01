@@ -19,7 +19,7 @@ function CollectionsTableBody({ table }: { table: Table<ICollection> }) {
                         },
                     }}
                     onClick={() => {
-                        navigate(`/collections/${row.original._id}`);
+                        navigate(`/public-datasets/library/${row.original._id}`);
                     }}
                 >
                     {row.getVisibleCells().map((cell) => (

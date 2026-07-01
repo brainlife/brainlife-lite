@@ -25,7 +25,7 @@ import {
     Skeleton,
 } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
-import { useCreateProjectWithDatasets, CreateProjectWithDatasetsParams } from '@/hooks/useProject';
+import { useCreateProjectWithDatasets, CreateProjectWithDatasetsParams } from '@/hooks/useCreateProjectWithDatasets';
 import { IProjectDataset, ICreateGroupRequest } from '@/models/Project.model';
 import { useAuth } from '@/contexts/AuthContext';
 import { externalDatasetsManager } from '@/utils/externalDatasets';

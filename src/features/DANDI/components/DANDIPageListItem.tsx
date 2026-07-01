@@ -38,7 +38,7 @@ function DANDIPageListItem(dandiset: IDandiset) {
         // Navigate to detail page and trigger visualization
         // The detail page will handle the visualization logic
         // The "?visualize=true" query parameter indicates to start visualization
-        navigate(`/dandi/${identifier}?visualize=true`);
+        navigate(`/public-datasets/dandi/${identifier}?visualize=true`);
     };
 
     const handleCreateProject = (e: React.MouseEvent) => {
@@ -64,7 +64,7 @@ function DANDIPageListItem(dandiset: IDandiset) {
         // Navigate to detail page and trigger download modal
         // The detail page will handle the download modal logic
         // The "?download=true" query parameter indicates to open the download modal
-        navigate(`/dandi/${identifier}?download=true`);
+        navigate(`/public-datasets/dandi/${identifier}?download=true`);
     };
 
     const displayVersion = most_recent_published_version || draft_version;
@@ -112,7 +112,7 @@ function DANDIPageListItem(dandiset: IDandiset) {
                         cursor: 'pointer',
                     }}
                     onClick={() => {
-                        navigate(`/dandi/${identifier}`);
+                        navigate(`/public-datasets/dandi/${identifier}`);
                     }}
                 >
                     <Box

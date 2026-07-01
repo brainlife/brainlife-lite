@@ -1,5 +1,6 @@
-import { IBossDBResponse, IBossDBCollection } from '@/models/BossDB.model';
+import { IBossDBCollection, IBossDBResponse } from '@/models/BossDB.model';
 import { queryOptions } from '@tanstack/react-query';
+import axios from 'axios';
 
 export const bossDBQueries = {
     all: () => ['bossDB'],
@@ -7,17 +8,9 @@ export const bossDBQueries = {
     list: (params?: object) =>
         queryOptions({
             queryKey: [...bossDBQueries.collections(), 'list', params],
-            queryFn: async (): Promise<IBossDBCollection[]> => {
-                const response = await fetch('/api/bossdb/mongo-data.json');
-
-                if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
-                }
-
-                const data: IBossDBResponse = await response.json();
-
-                // Convert the object to an array of collections
-                return Object.values(data);
+            queryFn: async () => {
+                const response = await axios.get<IBossDBResponse>('/api/bossdb/mongo-data.json');
+                return Object.values(response.data);
             },
             refetchOnWindowFocus: false,
             refetchOnMount: false,
@@ -26,27 +19,13 @@ export const bossDBQueries = {
         queryOptions({
             queryKey: [...bossDBQueries.collections(), 'detail', collectionId],
             queryFn: async (): Promise<IBossDBCollection | IBossDBCollection[]> => {
+                const response = await axios.get<IBossDBResponse>('/api/bossdb/mongo-data.json');
+
                 if (!collectionId) {
-                    // If no collection ID provided, return all collections
-                    const response = await fetch('/api/bossdb/mongo-data.json');
-
-                    if (!response.ok) {
-                        throw new Error(`HTTP error! status: ${response.status}`);
-                    }
-
-                    const data: IBossDBResponse = await response.json();
-                    return Object.values(data);
+                    return Object.values(response.data);
                 }
 
-                // Get specific collection
-                const response = await fetch('/api/bossdb/mongo-data.json');
-
-                if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
-                }
-
-                const data: IBossDBResponse = await response.json();
-                const collection = data[collectionId];
+                const collection = response.data[collectionId];
                 if (!collection) {
                     throw new Error(`Collection ${collectionId} not found`);
                 }
@@ -62,13 +41,8 @@ export const bossDBQueries = {
                     ? `https://api.bossdb.io/v1/meta/${collection}/?key=${key}`
                     : `https://api.bossdb.io/v1/collection/${collection}`;
 
-                const response = await fetch(url);
-
-                if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
-                }
-
-                return await response.json();
+                const response = await axios.get(url);
+                return response.data;
             },
             enabled: !!collection,
         }),
@@ -76,13 +50,8 @@ export const bossDBQueries = {
         queryOptions({
             queryKey: [...bossDBQueries.collections(), 'api-list'],
             queryFn: async () => {
-                const response = await fetch('https://api.bossdb.io/v1/collection/');
-
-                if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
-                }
-
-                return await response.json();
+                const response = await axios.get('https://api.bossdb.io/v1/collection/');
+                return response.data;
             },
             refetchOnWindowFocus: false,
             refetchOnMount: false,

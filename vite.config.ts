@@ -14,16 +14,16 @@ export default defineConfig(({ mode }) => {
             host: true,
             strictPort: true,
             proxy: {
-                '/api/bossdb/metadata': {
+                '/api/bossdb': {
                     target: 'https://bossdb-metadata-snapshot.s3.amazonaws.com',
                     changeOrigin: true,
                     secure: true,
-                    rewrite: () => '/mongo-data.json',
+                    rewrite: (path) => path.replace(/^\/api\/bossdb/, ''),
                     configure: (proxy) => {
                         proxy.on('proxyRes', (proxyRes) => {
                             proxyRes.headers['access-control-allow-origin'] = '*';
-                            proxyRes.headers['access-control-allow-methods'] = 'GET,HEAD,PUT,PATCH,POST,DELETE';
-                            proxyRes.headers['access-control-allow-headers'] = 'Content-Type, Authorization';
+                            proxyRes.headers['access-control-allow-methods'] = 'GET, OPTIONS';
+                            proxyRes.headers['access-control-allow-headers'] = 'Range,Accept,Origin,Referer,User-Agent';
                         });
                     },
                 },

@@ -1,42 +1,65 @@
-import { Box } from '@mui/material';
-import { useLocation } from 'react-router-dom';
-import { isSelected } from './Sidenav.helpers';
-import { SIDENAV_GENERAL_ITEMS } from './Sidenav.types';
-import SidenavListButton from './SidenavListButton';
+import { Box, Divider, Typography } from '@mui/material';
 import { useMemo } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
+import { SIDENAV_SECTIONS } from './Sidenav.types';
+import SidenavNavItem from './SidenavNavItem';
 
-function SidenavGeneral({ expanded }: { expanded: boolean }) {
+function SidenavGeneral({ sidenavExpanded }: { sidenavExpanded: boolean }) {
     const { pathname } = useLocation();
     const { auth } = useAuth();
 
-    const SIDENAV_GENERAL_ITEMS_FILTERED = useMemo(() => {
+    const sidenavSections = useMemo(() => {
         const isAuthenticated = !!auth.jwt;
 
-        if (!isAuthenticated) {
-            return SIDENAV_GENERAL_ITEMS.filter((item) => !['/assistant', '/dashboard'].includes(item.path ?? ''));
-        }
-
-        return SIDENAV_GENERAL_ITEMS;
+        return SIDENAV_SECTIONS.map((section) => ({
+            ...section,
+            items: section.items
+                .filter((item) => !item.requiresAuth || isAuthenticated)
+                .map((item) => ({
+                    ...item,
+                    children: item.children?.filter((child) => !child.requiresAuth || isAuthenticated),
+                })),
+        })).filter((section) => section.items.length > 0);
     }, [auth.jwt]);
 
     return (
-        <Box>
-            {SIDENAV_GENERAL_ITEMS_FILTERED.map((item) => {
-                const selected = isSelected(item.matchPath, pathname);
-                return (
-                    <SidenavListButton
-                        key={item.path}
-                        expanded={expanded}
-                        name={item.name}
-                        description={item.description}
-                        icon={item.icon}
-                        path={item.path}
-                        selected={selected}
-                        {...item.buttonProps}
-                    />
-                );
-            })}
+        <Box sx={{ pb: 1 }}>
+            {sidenavSections.map((section, sectionIndex) => (
+                <Box key={section.title} sx={{ mb: sectionIndex < sidenavSections.length - 1 ? 0.5 : 0 }}>
+                    {sidenavExpanded ? (
+                        <Typography
+                            variant="caption"
+                            sx={{
+                                display: 'block',
+                                px: 0.5,
+                                pt: sectionIndex === 0 ? 0.5 : 1.25,
+                                pb: 0.5,
+                                color: 'text.secondary',
+                                fontWeight: 600,
+                                letterSpacing: '0.06em',
+                                textTransform: 'uppercase',
+                                fontSize: '10px',
+                            }}
+                        >
+                            {section.title}
+                        </Typography>
+                    ) : (
+                        sectionIndex > 0 && <Divider sx={{ bgcolor: 'grey.800', width: 28, mx: 'auto', my: 0.75 }} />
+                    )}
+
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
+                        {section.items.map((item) => (
+                            <SidenavNavItem
+                                key={item.name}
+                                item={item}
+                                sidenavExpanded={sidenavExpanded}
+                                pathname={pathname}
+                            />
+                        ))}
+                    </Box>
+                </Box>
+            ))}
         </Box>
     );
 }

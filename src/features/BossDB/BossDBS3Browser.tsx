@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
     Box,
     Button,
@@ -47,6 +47,24 @@ type ListResult = {
 const BUCKET = 'bossdb-open-data';
 const BASE = `https://${BUCKET}.s3.amazonaws.com`;
 
+const getTagText = (parent: Element | Document, tagName: string) =>
+    parent.getElementsByTagName(tagName)[0]?.textContent ?? '';
+
+function encodeS3Key(key: string) {
+    return key.split('/').map(encodeURIComponent).join('/');
+}
+
+function makeBreadcrumbs(prefix: string) {
+    const parts = prefix.split('/').filter(Boolean);
+    const crumbs: { label: string; prefix: string }[] = [];
+    let acc = '';
+    for (const p of parts) {
+        acc += p + '/';
+        crumbs.push({ label: p, prefix: acc });
+    }
+    return crumbs;
+}
+
 /**
  * Fetch one "page" of ListObjectsV2 results.
  */
@@ -75,26 +93,23 @@ async function listObjectsV2(params: {
     // Minimal XML parsing using DOMParser (no extra deps)
     const doc = new DOMParser().parseFromString(xml, 'application/xml');
 
-    // Handle errors returned as XML
-    const err = doc.querySelector('Error > Code');
-    if (err) {
-        const msg = doc.querySelector('Error > Message')?.textContent ?? 'Unknown S3 error';
-        throw new Error(`S3 error: ${err.textContent} — ${msg}`);
+    const errorCode = getTagText(doc, 'Code');
+    if (errorCode && !doc.getElementsByTagName('ListBucketResult').length) {
+        const msg = getTagText(doc, 'Message') || 'Unknown S3 error';
+        throw new Error(`S3 error: ${errorCode} — ${msg}`);
     }
 
-    const getText = (el: Element | null) => el?.textContent ?? '';
-
-    const isTruncated = getText(doc.querySelector('IsTruncated')) === 'true';
-    const nextToken = getText(doc.querySelector('NextContinuationToken')) || undefined;
+    const isTruncated = getTagText(doc, 'IsTruncated') === 'true';
+    const nextToken = getTagText(doc, 'NextContinuationToken') || undefined;
 
     const contents: S3Object[] = Array.from(doc.getElementsByTagName('Contents')).map((c) => ({
-        Key: getText(c.querySelector('Key')),
-        Size: Number(getText(c.querySelector('Size')) || '0'),
-        LastModified: getText(c.querySelector('LastModified')),
+        Key: getTagText(c, 'Key'),
+        Size: Number(getTagText(c, 'Size') || '0'),
+        LastModified: getTagText(c, 'LastModified'),
     }));
 
     const commonPrefixes: CommonPrefix[] = Array.from(doc.getElementsByTagName('CommonPrefixes')).map((cp) => ({
-        Prefix: getText(cp.querySelector('Prefix')),
+        Prefix: getTagText(cp, 'Prefix'),
     }));
 
     return {
@@ -103,24 +118,6 @@ async function listObjectsV2(params: {
         IsTruncated: isTruncated,
         NextContinuationToken: nextToken,
     };
-}
-
-/**
- * Utility to format bytes nicely.
- */
-
-/**
- * Breadcrumb builder from a prefix like "iarpa_microns/minnie/minnie65/"
- */
-function makeBreadcrumbs(prefix: string) {
-    const parts = prefix.split('/').filter(Boolean);
-    const crumbs: { label: string; prefix: string }[] = [];
-    let acc = '';
-    for (const p of parts) {
-        acc += p + '/';
-        crumbs.push({ label: p, prefix: acc });
-    }
-    return crumbs;
 }
 
 export default function BossDBS3Browser() {
@@ -145,12 +142,19 @@ export default function BossDBS3Browser() {
         setSortByModified(sortByModified === 'desc' ? 'asc' : sortByModified === 'asc' ? undefined : 'desc');
     };
 
-    async function load(token?: string) {
+    async function load(token?: string, append = false) {
         setLoading(true);
         setError(null);
         try {
             const page = await listObjectsV2({ prefix, continuationToken: token, delimiter: '/' });
-            setResult(page);
+            setResult((previous) => {
+                if (!append || !previous) return page;
+                return {
+                    ...page,
+                    CommonPrefixes: [...previous.CommonPrefixes, ...page.CommonPrefixes],
+                    Contents: [...previous.Contents, ...page.Contents],
+                };
+            });
             setContinuationToken(page.NextContinuationToken);
         } catch (e: unknown) {
             setError(e instanceof Error ? e.message : String(e));
@@ -359,7 +363,7 @@ export default function BossDBS3Browser() {
                                 })
                                 .map((obj) => {
                                     const name = obj.Key.slice(prefix.length);
-                                    const href = `${BASE}/${encodeURIComponent(obj.Key)}`;
+                                    const href = `${BASE}/${encodeS3Key(obj.Key)}`;
                                     const fileExtension = name.split('.').pop()?.toUpperCase() || '';
                                     return (
                                         <TableRow key={obj.Key} hover>
@@ -416,7 +420,7 @@ export default function BossDBS3Browser() {
                             {result.IsTruncated && (
                                 <TableRow>
                                     <TableCell colSpan={5} sx={{ textAlign: 'center', py: 2 }}>
-                                        <Button variant="outlined" onClick={() => load(continuationToken)}>
+                                        <Button variant="outlined" onClick={() => load(continuationToken, true)}>
                                             Load more…
                                         </Button>
                                     </TableCell>

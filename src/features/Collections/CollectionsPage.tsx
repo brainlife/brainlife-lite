@@ -4,12 +4,11 @@ import AppRoutesStyles from '@/AppRoutes.styles';
 
 function CollectionsPage() {
     return (
-        <Box style={{ paddingTop: '0.5rem' }} margin={AppRoutesStyles.margin}>
+        <Box style={{ paddingTop: '2rem' }} margin={AppRoutesStyles.margin}>
             <Box>
-                <Typography variant="h6">Public Dataset Collections Page</Typography>
+                <Typography variant="h6">Dataset Library</Typography>
                 <Typography variant="body2" color="text.secondary">
-                    Public dataset collections are collections of datasets form sources such as OpenNeuro that are
-                    publicly available for processing.
+                    Public dataset collections from external sources that are available for processing.
                 </Typography>
 
                 <Box sx={{ marginTop: '1rem' }}>

@@ -36,16 +36,16 @@ function CollectionPage() {
 
     const handleChangeVersion = (event: ChangeEvent<HTMLSelectElement>) => {
         if (pathname.includes('info')) {
-            navigate(`/collections/${event.target.value}/info`);
+            navigate(`/public-datasets/library/${event.target.value}/info`);
         } else {
-            navigate(`/collections/${event.target.value}/data`);
+            navigate(`/public-datasets/library/${event.target.value}/data`);
         }
     };
 
     const currentIndex = useMemo(() => {
-        if (matchPath('/collectinos/:collectionId', pathname)) return 0;
-        if (matchPath('/collections/:collectionId/info', pathname)) return 0;
-        if (matchPath('/collections/:collectionId/data', pathname)) return 1;
+        if (matchPath('/public-datasets/library/:collectionId', pathname)) return 0;
+        if (matchPath('/public-datasets/library/:collectionId/info', pathname)) return 0;
+        if (matchPath('/public-datasets/library/:collectionId/data', pathname)) return 1;
         return -1;
     }, [pathname]);
 
@@ -74,7 +74,7 @@ function CollectionPage() {
                 <BreadcrumbsChakra
                     mb="2"
                     breadcrumbItems={[
-                        { name: 'Collections', path: '/collections' },
+                        { name: 'Library', path: '/public-datasets/library' },
                         { name: currentVersion?.dataset_description?.Name || '' },
                     ]}
                 />
@@ -106,10 +106,10 @@ function CollectionPage() {
 
                 <Tabs variant="enclosed" mt="4" mb="4" index={currentIndex}>
                     <TabList>
-                        <Tab as={Link} to={`/collections/${collectionId}/info`} minW="120px" fontSize="lg">
+                        <Tab as={Link} to={`/public-datasets/library/${collectionId}/info`} minW="120px" fontSize="lg">
                             General
                         </Tab>
-                        <Tab as={Link} to={`/collections/${collectionId}/data`} minW="120px" fontSize="lg">
+                        <Tab as={Link} to={`/public-datasets/library/${collectionId}/data`} minW="120px" fontSize="lg">
                             Data
                         </Tab>
                     </TabList>

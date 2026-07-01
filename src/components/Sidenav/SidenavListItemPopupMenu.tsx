@@ -1,16 +1,3 @@
-// import {
-//     Box,
-//     Button,
-//     ButtonProps,
-//     Heading,
-//     Menu,
-//     MenuButton,
-//     MenuItem,
-//     MenuList,
-//     Portal,
-//     Text,
-// } from '@chakra-ui/react';
-
 import { Box, ButtonProps, Menu, MenuItem } from '@mui/material';
 import SidenavListButton from './SidenavListButton';
 import { useState, MouseEvent } from 'react';
@@ -19,7 +6,7 @@ function SidenavListItemPopupMenu({
     icon,
     name,
     children = [],
-    expanded,
+    sidenavExpanded,
     buttonProps,
 }: {
     name: string;
@@ -30,7 +17,7 @@ function SidenavListItemPopupMenu({
         onClick: () => void;
     }[];
     description?: string;
-    expanded?: boolean;
+    sidenavExpanded?: boolean;
     buttonProps?: ButtonProps;
 }) {
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -46,7 +33,13 @@ function SidenavListItemPopupMenu({
 
     return (
         <Box>
-            <SidenavListButton {...buttonProps} expanded={expanded} name={name} icon={icon} onClick={handleClick} />
+            <SidenavListButton
+                {...buttonProps}
+                sidenavExpanded={sidenavExpanded}
+                name={name}
+                icon={icon}
+                onClick={handleClick}
+            />
             <Menu
                 anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
                 slotProps={{

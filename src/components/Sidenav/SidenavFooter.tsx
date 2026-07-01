@@ -1,4 +1,3 @@
-import { SIDEBAR_WIDTH } from '@/App';
 import aws from '@/assets/aws.png';
 import logo from '@/assets/logo.svg';
 import { redirectToBrainlifeLogin, useAuth } from '@/contexts/AuthContext';
@@ -11,7 +10,7 @@ import SidenavListButton from './SidenavListButton';
 import SidenavListItemPopupMenu from './SidenavListItemPopupMenu';
 import { useQuery } from '@tanstack/react-query';
 
-function SidenavFooter({ expanded }: { expanded: boolean }) {
+function SidenavFooter({ sidenavExpanded }: { sidenavExpanded: boolean }) {
     const { auth } = useAuth();
     console.log(auth);
     const { data, isLoading, isError } = useQuery(userQueries.detail(auth.payload?.sub?.toString()));
@@ -37,7 +36,7 @@ function SidenavFooter({ expanded }: { expanded: boolean }) {
         return (
             <Box style={{ width: '100%' }}>
                 <SidenavListButton
-                    expanded={expanded}
+                    sidenavExpanded={sidenavExpanded}
                     name="Error. Click to login"
                     sx={{ color: 'error.light', textWrap: 'nowrap' }}
                     icon={<X />}
@@ -48,26 +47,20 @@ function SidenavFooter({ expanded }: { expanded: boolean }) {
     }
 
     return (
-        <Box sx={{ color: 'grey.200' }} style={{ width: '100%' }}>
+        <Box sx={{ color: 'primary.contrastText', width: '100%' }}>
             <NewProjectModal isOpen={isOpen} onClose={() => setIsOpen(false)} />
             <SidenavListButton
-                sx={{ py: 1.5 }}
-                expanded={expanded}
+                sidenavExpanded={sidenavExpanded}
                 name="New project"
-                icon={
-                    <Box sx={{ width: '25px', height: '25px' }}>
-                        <Plus size={28} />
-                    </Box>
-                }
+                icon={<Plus size={18} />}
                 onClick={() => {
                     setIsOpen(true);
                 }}
             />
             {auth.payload.sub ? (
                 <SidenavListItemPopupMenu
-                    buttonProps={{ sx: { py: 1.5 } }}
                     name={data?.fullname || ''}
-                    expanded={expanded}
+                    sidenavExpanded={sidenavExpanded}
                     children={[
                         {
                             onClick: handleLogout,
@@ -75,14 +68,19 @@ function SidenavFooter({ expanded }: { expanded: boolean }) {
                             icon: <LogOut />,
                         },
                     ]}
-                    icon={<Avatar sx={{ width: '25px', height: '25px' }} src={data?.sub?.toString()} />}
+                    icon={<Avatar sx={{ width: 20, height: 20 }} src={data?.sub?.toString()} />}
                 />
             ) : (
-                <SidenavListButton expanded={expanded} name="Login" icon={<LogIn />} onClick={handleLogin} />
+                <SidenavListButton
+                    sidenavExpanded={sidenavExpanded}
+                    name="Login"
+                    icon={<LogIn size={18} />}
+                    onClick={handleLogin}
+                />
             )}
-            {expanded && (
-                <Box px={2} py={1} sx={{ width: `${SIDEBAR_WIDTH}px` }}>
-                    <Typography variant="body2" sx={{ fontSize: '12px' }} mb={1}>
+            {sidenavExpanded && (
+                <Box py={1} sx={{ width: '100%', px: 0.5 }}>
+                    <Typography variant="body2" sx={{ fontSize: '12px', color: 'text.secondary' }} mb={1}>
                         Powered by
                     </Typography>
                     <Box sx={{ display: 'flex', gap: 1 }}>

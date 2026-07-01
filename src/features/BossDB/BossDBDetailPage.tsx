@@ -30,7 +30,7 @@ function BossDBDetailPage() {
                 <Box margin={AppRoutesStyles.margin} w="100%">
                     <BreadcrumbsChakra
                         mt="4"
-                        breadcrumbItems={[{ name: 'BossDB', path: '/bossdb' }, { name: 'Collection Details' }]}
+                        breadcrumbItems={[{ name: 'BossDB', path: '/public-datasets/bossdb' }, { name: 'Collection Details' }]}
                     />
                     <Text color="error">
                         There was an error loading the BossDB collection details. Please go back and try again.
@@ -54,7 +54,7 @@ function BossDBDetailPage() {
                 <Box w="100%">
                     <BreadcrumbsChakra
                         mt="4"
-                        breadcrumbItems={[{ name: 'BossDB', path: '/bossdb' }, { name: 'Loading...' }]}
+                        breadcrumbItems={[{ name: 'BossDB', path: '/public-datasets/bossdb' }, { name: 'Loading...' }]}
                     />
                     <Box w="100%" mt="6">
                         <VStack spacing="4" align="start">
@@ -81,7 +81,7 @@ function BossDBDetailPage() {
             <Box w="100%">
                 <BreadcrumbsChakra
                     mt="4"
-                    breadcrumbItems={[{ name: 'BossDB', path: '/bossdb' }, { name: data.name }]}
+                    breadcrumbItems={[{ name: 'BossDB', path: '/public-datasets/bossdb' }, { name: data.name }]}
                 />
 
                 <Box mt="6">
