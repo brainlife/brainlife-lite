@@ -1,79 +1,169 @@
+import bossdbLogo from '@/assets/bossdb.png';
+import dandiLogo from '@/assets/dandi.png';
+import emberLogo from '@/assets/ember.png';
 import { ButtonOwnProps } from '@mui/material';
-import { BrainCog, Database, Folder, LayoutDashboard, LayoutGrid } from 'lucide-react';
+import {
+    AppWindow,
+    Database,
+    FlaskConical,
+    Folder,
+    FolderOpen,
+    HardDrive,
+    LayoutDashboard,
+    LayoutGrid,
+    Server,
+    Shapes,
+} from 'lucide-react';
 import { SkaiIcon } from '../SkaiIcon';
 
-export interface ISidenavItem {
+export const SIDEBAR_WIDTH = 250;
+export const SIDEBAR_WIDTH_SMALL = 60;
+export const SIDENAV_SIDE_PADDING = 1.25;
+
+const NAV_ICON_SIZE = 18;
+
+export interface ISidenavNavLink {
     name: string;
     path?: string;
     icon?: JSX.Element;
-    description?: string;
-    matchPath: string | string[];
-    allowedRoles?: string[];
+    matchPath?: string | string[];
+    disabled?: boolean;
+    requiresAuth?: boolean;
     buttonProps?: ButtonOwnProps;
 }
 
-export const SIDENAV_GENERAL_ITEMS: ISidenavItem[] = [
+export interface ISidenavItem extends ISidenavNavLink {
+    children?: ISidenavNavLink[];
+}
+
+export interface ISidenavSection {
+    title: string;
+    items: ISidenavItem[];
+}
+
+export const SIDENAV_SECTIONS: ISidenavSection[] = [
     {
-        name: 'Dashboard',
-        path: '/dashboard',
-        icon: <LayoutDashboard />,
-        description: 'view dashboard',
-        matchPath: '/dashboard',
-        allowedRoles: undefined,
+        title: 'Me',
+        items: [
+            {
+                name: 'Dashboard',
+                path: '/dashboard',
+                icon: <LayoutDashboard size={NAV_ICON_SIZE} />,
+                matchPath: '/dashboard',
+                requiresAuth: true,
+            },
+            {
+                name: 'My Projects',
+                path: '/projects/myprojects',
+                icon: <Folder size={NAV_ICON_SIZE} />,
+                matchPath: ['/projects/myprojects', '/projects/:projectId/*'],
+            },
+            {
+                name: 'My Resources',
+                icon: <Server size={NAV_ICON_SIZE} />,
+                disabled: true,
+            },
+            {
+                name: 'My Apps',
+                icon: <AppWindow size={NAV_ICON_SIZE} />,
+                disabled: true,
+            },
+            {
+                name: 'My Datatypes',
+                icon: <Shapes size={NAV_ICON_SIZE} />,
+                disabled: true,
+            },
+        ],
     },
     {
-        name: 'SKAI',
-        path: '/skai',
-        icon: <SkaiIcon />,
-        matchPath: '/skai',
-        allowedRoles: undefined,
-    },
-    {
-        name: 'Projects',
-        path: '/projects',
-        icon: <Folder />,
-        description: 'view projects',
-        matchPath: ['/projects', '/projects/myprojects', '/projects/public', '/projects/:projectId/*'],
-        allowedRoles: undefined,
-    },
-    {
-        name: 'Apps',
-        path: '/apps',
-        icon: <LayoutGrid />,
-        description: 'explore available apps',
-        matchPath: ['/apps', '/apps/:appId/*'],
-        allowedRoles: undefined,
-    },
-    {
-        name: 'OpenNeuro',
-        path: '/collections',
-        icon: <BrainCog />,
-        description: 'explore existing collections',
-        matchPath: ['/collections', '/collections/:collectionId/*'],
-        allowedRoles: undefined,
-    },
-    {
-        name: 'DANDI',
-        path: '/dandi',
-        icon: <Database />,
-        description: 'explore DANDI datasets',
-        matchPath: ['/dandi', '/dandi/:dandisetId/*'],
-        allowedRoles: undefined,
-    },
-    {
-        name: 'EMBER',
-        path: '/ember',
-        icon: <Database />,
-        description: 'explore EMBER datasets',
-        matchPath: ['/ember', '/ember/:identifier/*'],
-        allowedRoles: undefined,
-    },
-    {
-        name: 'BossDB',
-        path: '/bossdb',
-        icon: <Database />,
-        description: 'explore BossDB datasets',
-        matchPath: ['/bossdb', '/bossdb/:collectionId/*'],
-        allowedRoles: undefined,
+        title: 'Explore',
+        items: [
+            {
+                name: 'SKAI',
+                path: '/skai',
+                icon: <SkaiIcon size={NAV_ICON_SIZE} />,
+                matchPath: '/skai',
+                requiresAuth: true,
+            },
+            {
+                name: 'Research',
+                icon: <FlaskConical size={NAV_ICON_SIZE} />,
+                disabled: true,
+            },
+            {
+                name: 'Public Datasets',
+                path: '/public-datasets',
+                icon: <Database size={NAV_ICON_SIZE} />,
+                matchPath: [
+                    '/public-datasets',
+                    '/public-datasets/library',
+                    '/public-datasets/library/:collectionId/*',
+                    '/public-datasets/dandi',
+                    '/public-datasets/dandi/:identifier/*',
+                    '/public-datasets/ember',
+                    '/public-datasets/ember/:id/*',
+                    '/public-datasets/bossdb',
+                    '/public-datasets/bossdb/:id/*',
+                    '/public-datasets/bossdb/s3-browser',
+                ],
+                children: [
+                    {
+                        name: 'Dataset Library',
+                        path: '/public-datasets/library',
+                        matchPath: ['/public-datasets/library', '/public-datasets/library/:collectionId/*'],
+                    },
+                    {
+                        name: 'DANDI',
+                        path: '/public-datasets/dandi',
+                        matchPath: ['/public-datasets/dandi', '/public-datasets/dandi/:identifier/*'],
+                        icon: (
+                            <img style={{ height: NAV_ICON_SIZE, borderRadius: '50%' }} src={dandiLogo} alt="DANDI" />
+                        ),
+                    },
+                    {
+                        name: 'EMBER',
+                        path: '/public-datasets/ember',
+                        matchPath: ['/public-datasets/ember', '/public-datasets/ember/:id/*'],
+                        icon: (
+                            <img style={{ height: NAV_ICON_SIZE, borderRadius: '50%' }} src={emberLogo} alt="EMBER" />
+                        ),
+                    },
+                    {
+                        name: 'BossDB',
+                        path: '/public-datasets/bossdb',
+                        matchPath: [
+                            '/public-datasets/bossdb',
+                            '/public-datasets/bossdb/:id/*',
+                            '/public-datasets/bossdb/s3-browser',
+                        ],
+                        icon: (
+                            <img style={{ height: NAV_ICON_SIZE, borderRadius: '50%' }} src={bossdbLogo} alt="BossDB" />
+                        ),
+                    },
+                ],
+            },
+            {
+                name: 'Apps',
+                path: '/apps',
+                icon: <LayoutGrid size={NAV_ICON_SIZE} />,
+                matchPath: ['/apps', '/apps/:appId/*'],
+            },
+            {
+                name: 'Datatypes',
+                icon: <Shapes size={NAV_ICON_SIZE} />,
+                disabled: true,
+            },
+            {
+                name: 'Projects',
+                path: '/projects/public',
+                icon: <FolderOpen size={NAV_ICON_SIZE} />,
+                matchPath: ['/projects/public'],
+            },
+            {
+                name: 'Resources',
+                icon: <HardDrive size={NAV_ICON_SIZE} />,
+                disabled: true,
+            },
+        ],
     },
 ];

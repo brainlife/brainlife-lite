@@ -42,7 +42,7 @@ function EMBERPageListItem(dataset: IEmberDataset) {
                         cursor: 'pointer',
                     }}
                     onClick={() => {
-                        navigate(`/ember/${identifier}`);
+                        navigate(`/public-datasets/ember/${identifier}`);
                     }}
                 >
                     <Box

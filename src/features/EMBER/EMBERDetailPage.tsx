@@ -19,7 +19,7 @@ import { useParams } from 'react-router-dom';
 import emberLogo from './img/ember-logo-BRFrWvat.png';
 
 function EMBERDetailPage() {
-    const { identifier } = useParams<{ identifier: string }>();
+    const { id: identifier } = useParams<{ id: string }>();
     const { data: rawData, isLoading, isError } = useQuery(emberQueries.detail(identifier!));
 
     // Ensure we have a single dataset, not the response object
@@ -31,7 +31,7 @@ function EMBERDetailPage() {
                 <Box margin={AppRoutesStyles.margin} w="100%">
                     <BreadcrumbsChakra
                         mt="4"
-                        breadcrumbItems={[{ name: 'EMBER Archive', path: '/ember' }, { name: 'Dataset Details' }]}
+                        breadcrumbItems={[{ name: 'EMBER Archive', path: '/public-datasets/ember' }, { name: 'Dataset Details' }]}
                     />
                     <Text color="error">
                         There was an error loading the EMBER dataset details. Please go back and try again.
@@ -55,7 +55,7 @@ function EMBERDetailPage() {
                 <Box w="100%">
                     <BreadcrumbsChakra
                         mt="4"
-                        breadcrumbItems={[{ name: 'EMBER Archive', path: '/ember' }, { name: 'Loading...' }]}
+                        breadcrumbItems={[{ name: 'EMBER Archive', path: '/public-datasets/ember' }, { name: 'Loading...' }]}
                     />
                     <Box w="100%" mt="6">
                         <VStack spacing="4" align="start">
@@ -86,7 +86,7 @@ function EMBERDetailPage() {
                 <BreadcrumbsChakra
                     mt="4"
                     breadcrumbItems={[
-                        { name: 'EMBER Archive', path: '/ember' },
+                        { name: 'EMBER Archive', path: '/public-datasets/ember' },
                         { name: `Dataset ${data.identifier}` },
                     ]}
                 />

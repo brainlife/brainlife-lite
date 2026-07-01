@@ -7,19 +7,17 @@ import { BrowserRouter } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import Sidenav from './components/Sidenav/Sidenav.tsx';
 import themeMui from './themeMui.ts';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { XIcon } from 'lucide-react';
 import LoadingSnackbar from './components/LoadingSnackbar.tsx';
+import { SIDEBAR_WIDTH, SIDEBAR_WIDTH_SMALL } from '@/components/Sidenav/Sidenav.types';
 
 const queryClient = new QueryClient();
 
-export const SIDEBAR_WIDTH = 250;
-export const SIDEBAR_WIDTH_SMALL = 60;
-
 function App() {
-    const LOCAL_STORAGE_KEY_PREFIX = 'sidebar-expanded-state';
+    const LOCAL_STORAGE_KEY_PREFIX = 'sidenav-expanded-state';
 
-    const [expanded, setExpanded] = useState(() => {
+    const [sidenavExpanded, setSidenavExpanded] = useState(() => {
         const value = localStorage.getItem(LOCAL_STORAGE_KEY_PREFIX);
         if (!value) return true;
         return value === 'true';
@@ -44,15 +42,15 @@ function App() {
                             )}
                         >
                             <Sidenav
-                                expanded={expanded}
-                                setExpanded={() => {
-                                    localStorage.setItem(LOCAL_STORAGE_KEY_PREFIX, String(!expanded));
-                                    setExpanded(!expanded);
+                                sidenavExpanded={sidenavExpanded}
+                                setSidenavExpanded={() => {
+                                    localStorage.setItem(LOCAL_STORAGE_KEY_PREFIX, String(!sidenavExpanded));
+                                    setSidenavExpanded(!sidenavExpanded);
                                 }}
                             />
                             <Box
                                 sx={{
-                                    marginLeft: expanded ? `${SIDEBAR_WIDTH}px` : `${SIDEBAR_WIDTH_SMALL}px`,
+                                    marginLeft: sidenavExpanded ? `${SIDEBAR_WIDTH}px` : `${SIDEBAR_WIDTH_SMALL}px`,
                                     transition: '300ms ease-in-out',
                                 }}
                             >

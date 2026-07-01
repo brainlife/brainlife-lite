@@ -128,7 +128,7 @@ function BossDBPageListItem(props: BossDBPageListItemProps) {
                     <Box flexGrow={1} display="flex" justifyContent="center" flexDirection="column">
                         <ChakraLink
                             as={ReactRouterLink}
-                            to={`/bossdb/${id}`}
+                            to={`/public-datasets/bossdb/${id}`}
                             fontWeight="bold"
                             fontSize="lg"
                             color="blue.600"

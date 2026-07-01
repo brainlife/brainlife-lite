@@ -351,7 +351,7 @@ function DANDIDetailPage() {
                 <Box margin={AppRoutesStyles.margin} w="100%">
                     <BreadcrumbsChakra
                         mt="4"
-                        breadcrumbItems={[{ name: 'DANDI Archive', path: '/dandi' }, { name: 'Dataset Details' }]}
+                        breadcrumbItems={[{ name: 'DANDI Archive', path: '/public-datasets/dandi' }, { name: 'Dataset Details' }]}
                     />
                     <Text color="error">
                         There was an error loading the DANDI dataset details. Please go back and try again.
@@ -375,7 +375,7 @@ function DANDIDetailPage() {
                 <Box w="100%">
                     <BreadcrumbsChakra
                         mt="4"
-                        breadcrumbItems={[{ name: 'DANDI Archive', path: '/dandi' }, { name: 'Loading...' }]}
+                        breadcrumbItems={[{ name: 'DANDI Archive', path: '/public-datasets/dandi' }, { name: 'Loading...' }]}
                     />
                     <Box w="100%" mt="6">
                         <VStack spacing="4" align="start">
@@ -403,7 +403,7 @@ function DANDIDetailPage() {
                 <BreadcrumbsChakra
                     mt="4"
                     breadcrumbItems={[
-                        { name: 'DANDI Archive', path: '/dandi' },
+                        { name: 'DANDI Archive', path: '/public-datasets/dandi' },
                         { name: `Dataset ${data.identifier}` },
                     ]}
                 />

@@ -1,9 +1,10 @@
+import AppRoutesStyles from '@/AppRoutes.styles';
 import InputDebounced from '@/components/InputDebounced';
 import { useAuth } from '@/contexts/AuthContext';
 import { projectQueries } from '@/hooks/projectQueries';
+import ProjectsLoadingSkeleton from '@features/Projects/components/ProjectsLoadingSkeleton';
 import ProjectsPageListItem from '@features/Projects/components/ProjectsPageListItem';
 import { IProject } from '@models/Project.model';
-import { Skeleton } from '@mui/material';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import { useQuery } from '@tanstack/react-query';
@@ -29,40 +30,42 @@ function PublicProjects() {
 
     if (isError) {
         return (
-            <Typography color="error">
-                There was an error, please refresh the page. If the issue persists, please contact the brainlife team.
-            </Typography>
+            <Box sx={{ paddingTop: '2rem' }} margin={AppRoutesStyles.margin}>
+                <Typography color="error">
+                    There was an error, please refresh the page. If the issue persists, please contact the brainlife
+                    team.
+                </Typography>
+            </Box>
         );
     }
 
-    if (isLoading || !data || !filteredProjects) {
+    if (isLoading) {
         return (
-            <Box sx={{ width: '100%' }}>
-                <Skeleton height={80} width="100%" sx={{ transform: 'none', transformOrigin: '0 0', mt: 2 }} />
-                <Skeleton height={80} width="100%" sx={{ transform: 'none', transformOrigin: '0 0', mt: 2 }} />
-                <Skeleton height={80} width="100%" sx={{ transform: 'none', transformOrigin: '0 0', mt: 2 }} />
-                <Skeleton height={80} width="100%" sx={{ transform: 'none', transformOrigin: '0 0', mt: 2 }} />
+            <Box sx={{ boxSizing: 'border-box', margin: AppRoutesStyles.margin }}>
+                <ProjectsLoadingSkeleton />
             </Box>
         );
     }
 
     if (data && data.length === 0) {
         return (
-            <Typography display="inline" color="warning">
-                Did not find any public projects
-            </Typography>
+            <Box sx={{ paddingTop: '2rem' }} margin={AppRoutesStyles.margin}>
+                <Typography display="inline" color="warning">
+                    Did not find any public projects
+                </Typography>
+            </Box>
         );
     }
 
     return (
-        <Box>
+        <Box style={{ paddingTop: '0.5rem', marginBottom: '2rem' }} margin={AppRoutesStyles.margin}>
             <InputDebounced
                 fullWidth
                 sx={{ mt: 2, mb: 1 }}
                 debounceMs={200}
                 value={searchTerm}
                 onDebouncedChange={setSearchTerm}
-                placeholder="Search my projects"
+                placeholder="Search public projects"
             />
             {filteredProjects.length === 0 && <Typography color="warning">No projects found</Typography>}
             {filteredProjects.map((project) => (

@@ -11,23 +11,24 @@ import ProjectPublicationNew from '@features/ProjectPublicationNew/ProjectPublic
 import ProjectPublications from '@features/ProjectPublications/ProjectPublications';
 import MyProjects from '@features/Projects/components/MyProjects';
 import PublicProjects from '@features/Projects/components/PublicProjects';
-import ProjectsPage from '@features/Projects/ProjectsPage';
 import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
-import ProjectRouteGuard from './guards/ProjectRouteGuard';
-import AppsPage from './features/Apps/AppsPage';
 import AppPage from './features/Apps/AppPage';
 import AppSettings from './features/Apps/AppSettings';
-import BossDBPage from './features/BossDB/BossDBPage';
+import AppsPage from './features/Apps/AppsPage';
+import Assistant from './features/Assistant/Assistant';
+import { AssistantProvider } from './features/Assistant/contexts/AssistantContext';
 import BossDBDetailPage from './features/BossDB/BossDBDetailPage';
+import BossDBPage from './features/BossDB/BossDBPage';
 import BossDBS3Browser from './features/BossDB/BossDBS3Browser';
-import DANDIPage from './features/DANDI/DANDIPage';
-import DANDIDetailPage from './features/DANDI/DANDIDetailPage';
-import EMBERPage from './features/EMBER/EMBERPage';
-import EMBERDetailPage from './features/EMBER/EMBERDetailPage';
 import CollectionPage from './features/Collection/CollectionPage';
 import CollectionPageData from './features/Collection/components/CollectionPageData';
 import CollectionPageInfo from './features/Collection/components/CollectionPageInfo';
 import CollectionsPage from './features/Collections/CollectionsPage';
+import DANDIDetailPage from './features/DANDI/DANDIDetailPage';
+import DANDIPage from './features/DANDI/DANDIPage';
+import EMBERDetailPage from './features/EMBER/EMBERDetailPage';
+import EMBERPage from './features/EMBER/EMBERPage';
+import Hub from './features/Hub/Hub';
 import ProjectData from './features/ProjectData/ProjectData';
 import ProjectDataS3 from './features/ProjectDataS3/ProjectDataS3';
 import ProjectPlayground from './features/ProjectPlayground/ProjectPlayground';
@@ -35,12 +36,11 @@ import ProjectPlaygrounds from './features/ProjectPlaygrounds/ProjectPlaygrounds
 import ProjectProcesses from './features/ProjectProcesses/ProjectProcesses';
 import InitialPrompt from './features/ProjectProcessing/components/InitialPrompt';
 import ProjectProcessing from './features/ProjectProcessing/ProjectProcessing';
-import theme from './theme';
-import Hub from './features/Hub/Hub';
 import AuthRouteGuard from './guards/AuthRouteGuard';
-import Assistant from './features/Assistant/Assistant';
-import { AssistantProvider } from './features/Assistant/contexts/AssistantContext';
 import ProjectAgreementsGuard from './guards/ProjectAgreementsGuard';
+import ProjectRouteGuard from './guards/ProjectRouteGuard';
+import theme from './theme';
+import PublicDatasets from './features/PublicDatasets/PublicDatasets';
 
 function AppRoutes() {
     const [searchParams] = useSearchParams();
@@ -50,8 +50,22 @@ function AppRoutes() {
             <Route path="/apps" element={<AppsPage />} />
             <Route path="/apps/:appId" element={<AppPage />} />
             <Route path="/apps/:appId/settings" element={<AppSettings />} />
+            <Route path="/public-datasets" element={<PublicDatasets />} />
+            <Route path="/public-datasets/library" element={<CollectionsPage />} />
             <Route
-                path="/dandi"
+                path="/public-datasets/library/:collectionId"
+                element={
+                    <ChakraProvider theme={theme}>
+                        <CollectionPage />
+                    </ChakraProvider>
+                }
+            >
+                <Route path="info" element={<CollectionPageInfo />} />
+                <Route path="data" element={<CollectionPageData />} />
+                <Route index element={<Navigate replace to="info" />} />
+            </Route>
+            <Route
+                path="/public-datasets/dandi"
                 element={
                     <ChakraProvider theme={theme}>
                         <DANDIPage />
@@ -59,7 +73,7 @@ function AppRoutes() {
                 }
             />
             <Route
-                path="/dandi/:identifier"
+                path="/public-datasets/dandi/:identifier"
                 element={
                     <ChakraProvider theme={theme}>
                         <DANDIDetailPage />
@@ -67,7 +81,7 @@ function AppRoutes() {
                 }
             />
             <Route
-                path="/ember"
+                path="/public-datasets/ember"
                 element={
                     <ChakraProvider theme={theme}>
                         <EMBERPage />
@@ -75,15 +89,16 @@ function AppRoutes() {
                 }
             />
             <Route
-                path="/ember/:identifier"
+                path="/public-datasets/ember/:id"
                 element={
                     <ChakraProvider theme={theme}>
                         <EMBERDetailPage />
                     </ChakraProvider>
                 }
             />
+            <Route path="/public-datasets/bossdb/s3-browser" element={<BossDBS3Browser />} />
             <Route
-                path="/bossdb"
+                path="/public-datasets/bossdb"
                 element={
                     <ChakraProvider theme={theme}>
                         <BossDBPage />
@@ -91,34 +106,12 @@ function AppRoutes() {
                 }
             />
             <Route
-                path="/bossdb/:id"
+                path="/public-datasets/bossdb/:id"
                 element={
                     <ChakraProvider theme={theme}>
                         <BossDBDetailPage />
                     </ChakraProvider>
                 }
-            />
-            <Route
-                path="/bossdb-s3-browser"
-                element={
-                    <ChakraProvider theme={theme}>
-                        <BossDBS3Browser />
-                    </ChakraProvider>
-                }
-            />
-            <Route path="/collections" element={<CollectionsPage />} />
-            <Route
-                path="/collections/:collectionId"
-                element={
-                    <ChakraProvider theme={theme}>
-                        <CollectionPage />
-                    </ChakraProvider>
-                }
-                children={[
-                    <Route key="info" path="/collections/:collectionId/info" element={<CollectionPageInfo />} />,
-                    <Route key="data" path="/collections/:collectionId/data" element={<CollectionPageData />} />,
-                    <Route key="collections-index" index element={<Navigate replace to="info" />} />,
-                ]}
             />
             <Route
                 path="/dashboard"
@@ -138,14 +131,14 @@ function AppRoutes() {
                     </AuthRouteGuard>
                 }
             />
+            <Route path="/projects/public" element={<PublicProjects />} />
             <Route
-                path="/projects"
-                element={<ProjectsPage />}
-                children={[
-                    <Route key="my-projects" path="/projects/myprojects" element={<MyProjects />} />,
-                    <Route key="public-projects" path="/projects/public" element={<PublicProjects />} />,
-                    <Route key="projects-index" index element={<Navigate replace to="/projects/myprojects" />} />,
-                ]}
+                path="/projects/myprojects"
+                element={
+                    <AuthRouteGuard>
+                        <MyProjects />
+                    </AuthRouteGuard>
+                }
             />
             <Route
                 path="/projects/:projectId"
