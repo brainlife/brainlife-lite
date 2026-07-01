@@ -60,8 +60,10 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
             },
             {
                 name: 'My Resources',
+                path: '/resources/myresources',
                 icon: <Server size={NAV_ICON_SIZE} />,
-                disabled: true,
+                matchPath: '/resources/myresources',
+                requiresAuth: true,
             },
             {
                 name: 'My Apps',
@@ -162,8 +164,9 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
             },
             {
                 name: 'Resources',
+                path: '/resources',
                 icon: <HardDrive size={NAV_ICON_SIZE} />,
-                disabled: true,
+                matchPath: '/resources',
             },
         ],
     },

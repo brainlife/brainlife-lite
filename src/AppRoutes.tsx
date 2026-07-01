@@ -43,6 +43,8 @@ import theme from './theme';
 import PublicDatasets from './features/PublicDatasets/PublicDatasets';
 import PublicationPage from './features/Publication/PublicationPage';
 import ResearchPage from './features/Research/ResearchPage';
+import ResourcesPage from './features/Resources/ResourcesPage';
+import MyResourcesPage from './features/Resources/MyResourcesPage';
 
 function AppRoutes() {
     const [searchParams] = useSearchParams();
@@ -53,6 +55,15 @@ function AppRoutes() {
             <Route path="/apps/:appId" element={<AppPage />} />
             <Route path="/apps/:appId/settings" element={<AppSettings />} />
             <Route path="/research" element={<ResearchPage />} />
+            <Route path="/resources" element={<ResourcesPage />} />
+            <Route
+                path="/resources/myresources"
+                element={
+                    <AuthRouteGuard>
+                        <MyResourcesPage />
+                    </AuthRouteGuard>
+                }
+            />
             <Route path="/public-datasets" element={<PublicDatasets />} />
             <Route path="/public-datasets/library" element={<CollectionsPage />} />
             <Route
