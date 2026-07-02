@@ -3,27 +3,14 @@ import InputDebounced from '@/components/InputDebounced';
 import { useAuth } from '@/contexts/AuthContext';
 import { resourceQueries } from '@/hooks/resourceQueries';
 import { IResource } from '@/models/Resource.model';
-import { Alert, Box, InputAdornment, Link, Stack, Typography } from '@mui/material';
+import { Alert, Box, Button, InputAdornment, Link, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { ExternalLink, Search, Shield, Users } from 'lucide-react';
-import { ReactNode, useMemo, useState } from 'react';
+import { ExternalLink, Plus, Search, Shield, Users } from 'lucide-react';
+import { useSnackbar } from 'notistack';
+import { ReactNode, useCallback, useMemo, useState } from 'react';
 import PublicResourceListItem from './components/PublicResourceListItem';
 import ResourcesPageSkeleton from './components/ResourcesPageSkeleton';
-import { getMyResources, getSharedResources } from './ResourcesPage.helpers';
-
-const stickySectionHeaderSx = {
-    position: 'sticky',
-    top: 0,
-    zIndex: 1,
-    display: 'flex',
-    alignItems: 'center',
-    gap: 1,
-    py: 1.5,
-    mb: 2,
-    bgcolor: 'background.default',
-    borderBottom: 1,
-    borderColor: 'divider',
-} as const;
+import { getMyResources, getSharedResources, RESOURCE_REGISTRATION_DOCS_URL } from './ResourcesPage.helpers';
 
 type ResourceSectionProps = {
     title: string;
@@ -49,7 +36,21 @@ function ResourceSection({
 
     return (
         <Box component="section" sx={{ mb: 4 }}>
-            <Box sx={stickySectionHeaderSx}>
+            <Box
+                sx={{
+                    position: 'sticky',
+                    top: 0,
+                    zIndex: 1,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 1,
+                    py: 1.5,
+                    mb: 2,
+                    bgcolor: 'background.default',
+                    borderBottom: 1,
+                    borderColor: 'divider',
+                }}
+            >
                 <Box sx={{ color: 'text.secondary', display: 'flex', alignItems: 'center' }}>{icon}</Box>
                 <Typography
                     variant="subtitle2"
@@ -91,9 +92,18 @@ function filterResourcesBySearch(resources: IResource[], searchTerm: string): IR
 
 function MyResourcesPage() {
     const { auth } = useAuth();
+    const { enqueueSnackbar } = useSnackbar();
     const [nameSearch, setNameSearch] = useState('');
     const { data, isLoading, isError } = useQuery(resourceQueries.list());
     const userId = auth.payload.sub?.toString() ?? undefined;
+
+    const handleNewResourceClick = useCallback(() => {
+        if (!auth.payload.sub) {
+            enqueueSnackbar({ variant: 'error', message: 'You must log in to register a resource' });
+            return;
+        }
+        window.open(RESOURCE_REGISTRATION_DOCS_URL, '_blank', 'noopener,noreferrer');
+    }, [auth.payload.sub, enqueueSnackbar]);
 
     const myResources = useMemo(() => getMyResources(data?.resources, userId), [data?.resources, userId]);
     const sharedResources = useMemo(() => getSharedResources(data?.resources, userId), [data?.resources, userId]);
@@ -111,29 +121,51 @@ function MyResourcesPage() {
 
     return (
         <Box margin={AppRoutesStyles.margin} sx={{ pt: 2, pb: 6 }}>
-            <Stack spacing={1} sx={{ mb: 4, maxWidth: 720 }}>
-                <Typography variant="h5" color="primary.main" fontWeight={700}>
-                    My Resources
-                </Typography>
-                <Typography variant="body1" color="text.secondary" sx={{ lineHeight: 1.7 }}>
-                    Private computing resources you own, administer, or have been granted access to. These are available
-                    to your projects and are not shared with all Brainlife members.
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                    To register a new resource, see{' '}
-                    <Link
-                        href="https://brainlife.io/docs/resources/register/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        underline="hover"
-                        sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, fontWeight: 500 }}
+            <Box sx={{ mb: 4 }}>
+                <Box
+                    sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: 2,
+                        mb: 1,
+                    }}
+                >
+                    <Typography variant="h5" color="primary.main" fontWeight={700}>
+                        My Resources
+                    </Typography>
+                    <Button
+                        onClick={handleNewResourceClick}
+                        variant="contained"
+                        disableElevation
+                        size="small"
+                        startIcon={<Plus size={16} />}
+                        sx={{ flexShrink: 0 }}
                     >
-                        Registering Resources
-                        <ExternalLink size={14} />
-                    </Link>
-                    .
-                </Typography>
-            </Stack>
+                        New Resource
+                    </Button>
+                </Box>
+                <Stack spacing={1}>
+                    <Typography variant="body1" color="text.secondary" sx={{ lineHeight: 1.7 }}>
+                        Private computing resources you own, administer, or have been granted access to. These are
+                        available to your projects and are not shared with all Brainlife members.
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                        To register a new resource, see{' '}
+                        <Link
+                            href={RESOURCE_REGISTRATION_DOCS_URL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            underline="hover"
+                            sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, fontWeight: 500 }}
+                        >
+                            Registering Resources
+                            <ExternalLink size={14} />
+                        </Link>
+                        .
+                    </Typography>
+                </Stack>
+            </Box>
 
             {isError && (
                 <Alert severity="error" sx={{ mb: 3 }}>

@@ -7,7 +7,7 @@ import { ExternalLink, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import PublicResourceListItem from './components/PublicResourceListItem';
 import ResourcesPageSkeleton from './components/ResourcesPageSkeleton';
-import { getPublicResources } from './ResourcesPage.helpers';
+import { getPublicResources, RESOURCE_REGISTRATION_DOCS_URL } from './ResourcesPage.helpers';
 
 function ResourcesPage() {
     const [nameSearch, setNameSearch] = useState('');
@@ -28,29 +28,41 @@ function ResourcesPage() {
 
     return (
         <Box margin={AppRoutesStyles.margin} sx={{ pt: 2, pb: 6 }}>
-            <Stack spacing={1} sx={{ mb: 4, maxWidth: 720 }}>
-                <Typography variant="h5" color="primary.main" fontWeight={700}>
-                    Public Resources
-                </Typography>
-                <Typography variant="body1" color="text.secondary" sx={{ lineHeight: 1.7 }}>
-                    Computing resources available to all Brainlife members. Apps run on these clusters and servers when
-                    you submit processing jobs.
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                    To register your own resources, see{' '}
-                    <Link
-                        href="https://brainlife.io/docs/resources/register/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        underline="hover"
-                        sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, fontWeight: 500 }}
-                    >
-                        Registering Resources
-                        <ExternalLink size={14} />
-                    </Link>
-                    .
-                </Typography>
-            </Stack>
+            <Box sx={{ mb: 4 }}>
+                <Box
+                    sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: 2,
+                        mb: 1,
+                    }}
+                >
+                    <Typography variant="h5" color="primary.main" fontWeight={700}>
+                        Public Resources
+                    </Typography>
+                </Box>
+                <Stack spacing={1}>
+                    <Typography variant="body1" color="text.secondary" sx={{ lineHeight: 1.7 }}>
+                        Computing resources available to all Brainlife members. Apps run on these clusters and servers
+                        when you submit processing jobs.
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                        To register your own resources, see{' '}
+                        <Link
+                            href={RESOURCE_REGISTRATION_DOCS_URL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            underline="hover"
+                            sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, fontWeight: 500 }}
+                        >
+                            Registering Resources
+                            <ExternalLink size={14} />
+                        </Link>
+                        .
+                    </Typography>
+                </Stack>
+            </Box>
 
             {isError && (
                 <Alert severity="error" sx={{ mb: 3 }}>

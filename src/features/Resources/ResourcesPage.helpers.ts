@@ -1,5 +1,7 @@
 import { IResource } from '@/models/Resource.model';
 
+export const RESOURCE_REGISTRATION_DOCS_URL = 'https://brainlife.io/docs/resources/register/';
+
 function sortResourcesByActiveThenName(resources: IResource[]): IResource[] {
     return [...resources].sort((left, right) => {
         if (left.active !== right.active) {

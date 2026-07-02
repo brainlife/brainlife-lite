@@ -36,7 +36,15 @@ describe('getMyResources', () => {
             { _id: '1', name: 'Mine', gids: [42], user_id: 'user-1', avatar: '', active: true },
             { _id: '2', name: 'Public', gids: [1], user_id: 'user-1', avatar: '', active: true },
             { _id: '3', name: 'Shared', gids: [42], user_id: 'user-2', avatar: '', active: true },
-            { _id: '4', name: 'Administered', gids: [42], user_id: 'user-2', admins: ['user-1'], avatar: '', active: true },
+            {
+                _id: '4',
+                name: 'Administered',
+                gids: [42],
+                user_id: 'user-2',
+                admins: ['user-1'],
+                avatar: '',
+                active: true,
+            },
             { _id: '5', name: 'Org', gids: [42], user_id: 'user-1', organization: 'org-1', avatar: '', active: true },
         ];
 
@@ -58,7 +66,15 @@ describe('getSharedResources', () => {
             { _id: '1', name: 'Mine', gids: [42], user_id: 'user-1', avatar: '', active: true },
             { _id: '2', name: 'Public', gids: [1], user_id: 'user-2', avatar: '', active: true },
             { _id: '3', name: 'Shared', gids: [42], user_id: 'user-2', avatar: '', active: true },
-            { _id: '4', name: 'Administered', gids: [42], user_id: 'user-2', admins: ['user-1'], avatar: '', active: true },
+            {
+                _id: '4',
+                name: 'Administered',
+                gids: [42],
+                user_id: 'user-2',
+                admins: ['user-1'],
+                avatar: '',
+                active: true,
+            },
             { _id: '5', name: 'Org', gids: [42], user_id: 'user-2', organization: 'org-1', avatar: '', active: true },
         ];
 
