@@ -22,7 +22,7 @@ export interface IResource {
     gids?: number[];
     lastok_date?: string;
     stats?: {
-        recent_job_counts?: [];
+        recent_job_counts?: [number, number][];
         total?: {
             failed?: number;
             finished?: number;
@@ -34,6 +34,7 @@ export interface IResource {
     status_update?: string;
     update_date?: string;
     user_id?: string;
+    admins?: string[];
     __v?: number;
     _canedit?: boolean;
     citation?: string;
