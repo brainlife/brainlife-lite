@@ -9,8 +9,7 @@ import ProjectPublication from '@features/ProjectPublication/ProjectPublication'
 import ProjectPublicationEdit from '@features/ProjectPublicationEdit/ProjectPublicationEdit';
 import ProjectPublicationNew from '@features/ProjectPublicationNew/ProjectPublicationNew';
 import ProjectPublications from '@features/ProjectPublications/ProjectPublications';
-import MyProjects from '@features/Projects/components/MyProjects';
-import PublicProjects from '@features/Projects/components/PublicProjects';
+import ProjectsPage from '@/features/Projects/ProjectsPage';
 import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
 import AppPage from './features/Apps/AppPage';
 import AppSettings from './features/Apps/AppSettings';
@@ -43,8 +42,8 @@ import theme from './theme';
 import PublicDatasets from './features/PublicDatasets/PublicDatasets';
 import PublicationPage from './features/Publication/PublicationPage';
 import ResearchPage from './features/Research/ResearchPage';
+import DatatypesPage from './features/Datatypes/DatatypesPage';
 import ResourcesPage from './features/Resources/ResourcesPage';
-import MyResourcesPage from './features/Resources/MyResourcesPage';
 
 function AppRoutes() {
     const [searchParams] = useSearchParams();
@@ -55,15 +54,8 @@ function AppRoutes() {
             <Route path="/apps/:appId" element={<AppPage />} />
             <Route path="/apps/:appId/settings" element={<AppSettings />} />
             <Route path="/research" element={<ResearchPage />} />
+            <Route path="/datatypes" element={<DatatypesPage />} />
             <Route path="/resources" element={<ResourcesPage />} />
-            <Route
-                path="/resources/myresources"
-                element={
-                    <AuthRouteGuard>
-                        <MyResourcesPage />
-                    </AuthRouteGuard>
-                }
-            />
             <Route path="/public-datasets" element={<PublicDatasets />} />
             <Route path="/public-datasets/library" element={<CollectionsPage />} />
             <Route
@@ -145,15 +137,7 @@ function AppRoutes() {
                     </AuthRouteGuard>
                 }
             />
-            <Route path="/projects/public" element={<PublicProjects />} />
-            <Route
-                path="/projects/myprojects"
-                element={
-                    <AuthRouteGuard>
-                        <MyProjects />
-                    </AuthRouteGuard>
-                }
-            />
+            <Route path="/projects" element={<ProjectsPage />} />
             <Route
                 path="/projects/:projectId"
                 element={

@@ -6,6 +6,8 @@ import { IDataType } from '@/models/App.model';
 import { getId } from '@/utils/common';
 import { queryOptions } from '@tanstack/react-query';
 
+const datatypeListSelect = '-readme -admins -bids -samples';
+
 export const datatypeQueries = {
     all: () => ['datatypes'],
     list: (limit = 1000) =>
@@ -18,13 +20,34 @@ export const datatypeQueries = {
                 }>(`${import.meta.env.VITE_WAREHOUSE_API_URL}datatype`, {
                     params: {
                         find: {},
-                        select: '-readme -admins -bids -samples',
+                        select: datatypeListSelect,
                         limit,
                     },
                 });
                 return res.data.datatypes;
             },
         }),
+    mine: (userSub: string | undefined) => {
+        const sub = userSub ?? '';
+
+        return queryOptions({
+            queryKey: [...datatypeQueries.all(), 'list', 'mine', sub],
+            queryFn: async () => {
+                const res = await axiosInstance.get<{
+                    count: number;
+                    datatypes: (Omit<IDataType, 'datatype_tags'> & { datatype_tags?: string[] })[];
+                }>(`${import.meta.env.VITE_WAREHOUSE_API_URL}datatype`, {
+                    params: {
+                        find: JSON.stringify({ admins: sub }),
+                        select: datatypeListSelect,
+                        limit: 1000,
+                    },
+                });
+                return res.data.datatypes;
+            },
+            enabled: !!sub,
+        });
+    },
     datatypeMap: () =>
         queryOptions({
             queryKey: [...datatypeQueries.all(), 'map'],
