@@ -1,55 +1,26 @@
-import AppRoutesStyles from '@/AppRoutes.styles';
-import Breadcrumbs from '@/components/Breadcrumbs';
-import { useAuth } from '@/contexts/AuthContext';
-import Box from '@mui/material/Box';
-import Tab, { TabProps } from '@mui/material/Tab';
-import Tabs from '@mui/material/Tabs';
-import { useMemo } from 'react';
-import { Link, Outlet, matchPath, useLocation } from 'react-router-dom';
+import AuthRouteGuard from '@/guards/AuthRouteGuard';
+import { Navigate, useSearchParams } from 'react-router-dom';
+import MyProjects from './components/MyProjects';
 import PublicProjects from './components/PublicProjects';
-
-function TabThatAcceptsReactRouterDomLink(props: TabProps<'link', { component: typeof Link; to: string | undefined }>) {
-    return <Tab {...props} />;
-}
+import { ProjectListScope } from '@/components/Sidenav/Sidenav.types';
 
 function ProjectsPage() {
-    const { auth } = useAuth();
-    const { pathname } = useLocation();
-    const currentIndex = useMemo(() => {
-        if (matchPath('/projects/myprojects', pathname)) return 0;
-        if (matchPath('/projects/public', pathname)) return 1;
-        return 1;
-    }, [pathname]);
+    const [searchParams] = useSearchParams();
+    const scope = searchParams.get('scope') as ProjectListScope | undefined;
 
-    if (!auth.payload.sub) {
+    if (scope !== 'mine' && scope !== 'public') {
+        return <Navigate replace to="/projects?scope=public" />;
+    }
+
+    if (scope === 'mine') {
         return (
-            <Box margin={AppRoutesStyles.margin} sx={{ display: 'flex', flexDirection: 'column' }}>
-                <Breadcrumbs breadcrumbs={[{ name: 'Projects' }]} sx={{ my: 1 }} />
-                <PublicProjects />
-            </Box>
+            <AuthRouteGuard>
+                <MyProjects />
+            </AuthRouteGuard>
         );
     }
 
-    return (
-        <Box margin={AppRoutesStyles.margin}>
-            <Breadcrumbs breadcrumbs={[{ name: 'Projects' }]} sx={{ my: 1 }} />
-            <Tabs value={currentIndex}>
-                <TabThatAcceptsReactRouterDomLink
-                    value={0}
-                    component={Link}
-                    to="/projects/myprojects"
-                    label="My Projects"
-                ></TabThatAcceptsReactRouterDomLink>
-                <TabThatAcceptsReactRouterDomLink
-                    value={1}
-                    component={Link}
-                    to="/projects/public"
-                    label="Browse Public Projects"
-                ></TabThatAcceptsReactRouterDomLink>
-            </Tabs>
-            <Outlet />
-        </Box>
-    );
+    return <PublicProjects />;
 }
 
 export default ProjectsPage;

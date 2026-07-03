@@ -3,117 +3,30 @@ import Breadcrumbs from '@/components/Breadcrumbs';
 import InputDebounced from '@/components/InputDebounced';
 import { useAuth } from '@/contexts/AuthContext';
 import { projectQueries } from '@/hooks/projectQueries';
-import { IProject } from '@models/Project.model';
 import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
-import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { useQuery } from '@tanstack/react-query';
 import { Shield, UserRound, Users } from 'lucide-react';
-import { ReactNode, useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Link as ReactRouterLink } from 'react-router-dom';
+import { useMyProjectsFilter } from '../hooks/useProjectsFilter';
+import ProjectSection from './ProjectSection';
 import ProjectsLoadingSkeleton from './ProjectsLoadingSkeleton';
-import ProjectsPageListItem from './ProjectsPageListItem';
-
-let debounce: NodeJS.Timeout;
-
-const stickySectionHeaderSx = {
-    position: 'sticky',
-    top: 0,
-    zIndex: 1,
-    display: 'flex',
-    alignItems: 'center',
-    gap: 1,
-    py: 1.5,
-    mb: 2,
-    bgcolor: 'background.default',
-    borderBottom: 1,
-    borderColor: 'divider',
-} as const;
-
-type ProjectSectionProps = {
-    title: string;
-    icon: ReactNode;
-    projects: IProject[];
-    filteredProjects: IProject[];
-    searchTerm: string;
-    emptyMessage: string;
-};
-
-function ProjectSection({ title, icon, projects, filteredProjects, searchTerm, emptyMessage }: ProjectSectionProps) {
-    const visibleCount = searchTerm === '' ? projects.length : filteredProjects.length;
-    const isEmpty = visibleCount === 0;
-
-    return (
-        <Box component="section" sx={{ mb: 4 }}>
-            <Box sx={stickySectionHeaderSx}>
-                <Box sx={{ color: 'text.secondary', display: 'flex', alignItems: 'center' }}>{icon}</Box>
-                <Typography
-                    variant="subtitle2"
-                    color="text.secondary"
-                    sx={{ flexGrow: 1, letterSpacing: 0.6, textTransform: 'uppercase' }}
-                >
-                    {title} ({visibleCount})
-                </Typography>
-            </Box>
-            {isEmpty && (
-                <Typography color="warning" variant="body2" sx={{ py: 1 }}>
-                    {searchTerm === '' ? emptyMessage : 'No projects found.'}
-                </Typography>
-            )}
-            <Stack spacing={1} sx={{ margin: '0 4px' }}>
-                {filteredProjects.map((project) => (
-                    <ProjectsPageListItem key={project._id} {...project} />
-                ))}
-            </Stack>
-        </Box>
-    );
-}
 
 function MyProjects() {
     const { auth } = useAuth();
     const { data, isLoading, isError } = useQuery(projectQueries.list.userProjects(auth.payload.sub?.toString()));
 
-    const ownedProjects = useMemo(() => {
-        return [...(data?.owns || [])];
-    }, [data]);
-    const memberOfProjects = useMemo(() => {
-        return [...(data?.memberOf || [])];
-    }, [data]);
-    const guestOfProjects = useMemo(() => {
-        return [...(data?.guestOf || [])];
-    }, [data]);
+    const ownedProjects = useMemo(() => [...(data?.owns || [])], [data]);
+    const memberOfProjects = useMemo(() => [...(data?.memberOf || [])], [data]);
+    const guestOfProjects = useMemo(() => [...(data?.guestOf || [])], [data]);
 
-    const [searchTerm, setSearchTerm] = useState('');
-    const [filteredProjects, setFilteredProjects] = useState({
+    const { searchTerm, setSearchTerm, filteredProjects } = useMyProjectsFilter({
         owned: ownedProjects,
         memberOf: memberOfProjects,
         guestOf: guestOfProjects,
     });
-
-    useEffect(() => {
-        if (searchTerm === '') {
-            setFilteredProjects({ owned: ownedProjects, memberOf: memberOfProjects, guestOf: guestOfProjects });
-        } else {
-            debounce = setTimeout(() => {
-                setFilteredProjects({
-                    owned: ownedProjects.filter((project) =>
-                        project.name.toLowerCase().includes(searchTerm.toLowerCase())
-                    ),
-                    memberOf: memberOfProjects.filter((project) =>
-                        project.name.toLowerCase().includes(searchTerm.toLowerCase())
-                    ),
-                    guestOf: guestOfProjects.filter((project) =>
-                        project.name.toLowerCase().includes(searchTerm.toLowerCase())
-                    ),
-                });
-            }, 300);
-        }
-
-        return () => {
-            clearTimeout(debounce);
-        };
-    }, [guestOfProjects, memberOfProjects, ownedProjects, searchTerm]);
 
     if (isLoading) {
         return (
@@ -134,7 +47,7 @@ function MyProjects() {
         );
     }
 
-    if ((data?.owns || []).length === 0 && (data?.memberOf || []).length === 0 && (data?.guestOf || []).length === 0) {
+    if (ownedProjects.length === 0 && memberOfProjects.length === 0 && guestOfProjects.length === 0) {
         return (
             <Box margin={AppRoutesStyles.margin} sx={{ pt: 2 }}>
                 <Breadcrumbs breadcrumbs={[{ name: 'Projects' }]} sx={{ mb: 2 }} />

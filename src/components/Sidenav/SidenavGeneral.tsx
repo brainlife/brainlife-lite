@@ -1,13 +1,17 @@
 import { Box, Divider, Typography } from '@mui/material';
 import { useMemo } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { SIDENAV_SECTIONS } from './Sidenav.types';
 import SidenavNavItem from './SidenavNavItem';
 
+import useSidenavProjectNavContext from './useSidenavProjectNavContext';
+
 function SidenavGeneral({ sidenavExpanded }: { sidenavExpanded: boolean }) {
     const { pathname } = useLocation();
+    const [searchParams] = useSearchParams();
     const { auth } = useAuth();
+    const projectNavContext = useSidenavProjectNavContext(pathname);
 
     const sidenavSections = useMemo(() => {
         const isAuthenticated = !!auth.jwt;
@@ -55,6 +59,8 @@ function SidenavGeneral({ sidenavExpanded }: { sidenavExpanded: boolean }) {
                                 item={item}
                                 sidenavExpanded={sidenavExpanded}
                                 pathname={pathname}
+                                searchParams={searchParams}
+                                projectNavContext={projectNavContext}
                             />
                         ))}
                     </Box>

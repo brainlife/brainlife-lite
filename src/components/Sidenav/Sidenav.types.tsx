@@ -22,11 +22,14 @@ export const SIDENAV_SIDE_PADDING = 1.25;
 
 const NAV_ICON_SIZE = 18;
 
+export type ProjectListScope = 'mine' | 'public';
+
 export interface ISidenavNavLink {
     name: string;
     path?: string;
     icon?: JSX.Element;
     matchPath?: string | string[];
+    matchScope?: ProjectListScope;
     disabled?: boolean;
     requiresAuth?: boolean;
     buttonProps?: ButtonOwnProps;
@@ -54,16 +57,17 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
             },
             {
                 name: 'My Projects',
-                path: '/projects/myprojects',
+                path: '/projects?scope=mine',
                 icon: <Folder size={NAV_ICON_SIZE} />,
-                matchPath: ['/projects/myprojects', '/projects/:projectId/*'],
+                matchPath: '/projects',
+                matchScope: 'mine',
             },
             {
                 name: 'My Resources',
-                path: '/resources/myresources',
+                path: '/resources?scope=mine',
                 icon: <Server size={NAV_ICON_SIZE} />,
-                matchPath: '/resources/myresources',
-                requiresAuth: true,
+                matchPath: '/resources',
+                matchScope: 'mine',
             },
             {
                 name: 'My Apps',
@@ -72,8 +76,10 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
             },
             {
                 name: 'My Datatypes',
+                path: '/datatypes?scope=mine',
                 icon: <Shapes size={NAV_ICON_SIZE} />,
-                disabled: true,
+                matchPath: '/datatypes',
+                matchScope: 'mine',
             },
         ],
     },
@@ -153,20 +159,24 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
             },
             {
                 name: 'Datatypes',
+                path: '/datatypes?scope=public',
                 icon: <Shapes size={NAV_ICON_SIZE} />,
-                disabled: true,
+                matchPath: '/datatypes',
+                matchScope: 'public',
             },
             {
                 name: 'Projects',
-                path: '/projects/public',
+                path: '/projects?scope=public',
                 icon: <FolderOpen size={NAV_ICON_SIZE} />,
-                matchPath: ['/projects/public'],
+                matchPath: '/projects',
+                matchScope: 'public',
             },
             {
                 name: 'Resources',
-                path: '/resources',
+                path: '/resources?scope=public',
                 icon: <HardDrive size={NAV_ICON_SIZE} />,
                 matchPath: '/resources',
+                matchScope: 'public',
             },
         ],
     },

@@ -40,7 +40,7 @@ function InitialPrompt() {
                             <ButtonThatAcceptsReactRouterDomLink
                                 variant="contained"
                                 fullWidth
-                                to={`/projects/public`}
+                                to="/projects?scope=public"
                                 component={Link}
                                 disableElevation
                                 size="small"

@@ -2,98 +2,19 @@ import AppRoutesStyles from '@/AppRoutes.styles';
 import InputDebounced from '@/components/InputDebounced';
 import { useAuth } from '@/contexts/AuthContext';
 import { resourceQueries } from '@/hooks/resourceQueries';
-import { IResource } from '@/models/Resource.model';
 import { Alert, Box, Button, InputAdornment, Link, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { ExternalLink, Plus, Search, Shield, Users } from 'lucide-react';
 import { useSnackbar } from 'notistack';
-import { ReactNode, useCallback, useMemo, useState } from 'react';
-import PublicResourceListItem from './components/PublicResourceListItem';
-import ResourcesPageSkeleton from './components/ResourcesPageSkeleton';
-import { getMyResources, getSharedResources, RESOURCE_REGISTRATION_DOCS_URL } from './ResourcesPage.helpers';
+import { useCallback, useMemo } from 'react';
+import { getMyResources, getSharedResources, RESOURCE_REGISTRATION_DOCS_URL } from '../ResourcesPage.helpers';
+import { useMyResourcesFilter } from '../hooks/useResourcesFilter';
+import ResourceSection from './ResourceSection';
+import ResourcesPageSkeleton from './ResourcesPageSkeleton';
 
-type ResourceSectionProps = {
-    title: string;
-    icon: ReactNode;
-    resources: IResource[];
-    filteredResources: IResource[];
-    searchTerm: string;
-    emptyMessage: string;
-    description?: string;
-};
-
-function ResourceSection({
-    title,
-    icon,
-    resources,
-    filteredResources,
-    searchTerm,
-    emptyMessage,
-    description,
-}: ResourceSectionProps) {
-    const visibleCount = searchTerm === '' ? resources.length : filteredResources.length;
-    const isEmpty = visibleCount === 0;
-
-    return (
-        <Box component="section" sx={{ mb: 4 }}>
-            <Box
-                sx={{
-                    position: 'sticky',
-                    top: 0,
-                    zIndex: 1,
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 1,
-                    py: 1.5,
-                    mb: 2,
-                    bgcolor: 'background.default',
-                    borderBottom: 1,
-                    borderColor: 'divider',
-                }}
-            >
-                <Box sx={{ color: 'text.secondary', display: 'flex', alignItems: 'center' }}>{icon}</Box>
-                <Typography
-                    variant="subtitle2"
-                    color="text.secondary"
-                    sx={{ flexGrow: 1, letterSpacing: 0.6, textTransform: 'uppercase' }}
-                >
-                    {title} ({visibleCount})
-                </Typography>
-                {description && (
-                    <Typography variant="body2" color="text.secondary" sx={{ fontSize: '12px' }}>
-                        {description}
-                    </Typography>
-                )}
-            </Box>
-            {isEmpty && (
-                <Typography color="warning" variant="body2" sx={{ py: 1 }}>
-                    {searchTerm === '' ? emptyMessage : 'No resources found.'}
-                </Typography>
-            )}
-            <Stack spacing={2}>
-                {filteredResources.map((resource) => (
-                    <PublicResourceListItem key={resource._id} resource={resource} />
-                ))}
-            </Stack>
-        </Box>
-    );
-}
-
-function filterResourcesBySearch(resources: IResource[], searchTerm: string): IResource[] {
-    const normalizedSearch = searchTerm.trim().toLowerCase();
-    if (!normalizedSearch) return resources;
-
-    return resources.filter((resource) => {
-        const name = resource.name?.toLowerCase() ?? '';
-        const description = resource.config?.desc?.toLowerCase() ?? '';
-        return name.includes(normalizedSearch) || description.includes(normalizedSearch);
-    });
-}
-
-function MyResourcesPage() {
+function MyResources() {
     const { auth } = useAuth();
     const { enqueueSnackbar } = useSnackbar();
-    const [nameSearch, setNameSearch] = useState('');
     const { data, isLoading, isError } = useQuery(resourceQueries.list());
     const userId = auth.payload.sub?.toString() ?? undefined;
 
@@ -108,14 +29,10 @@ function MyResourcesPage() {
     const myResources = useMemo(() => getMyResources(data?.resources, userId), [data?.resources, userId]);
     const sharedResources = useMemo(() => getSharedResources(data?.resources, userId), [data?.resources, userId]);
 
-    const filteredMyResources = useMemo(
-        () => filterResourcesBySearch(myResources, nameSearch),
-        [myResources, nameSearch]
-    );
-    const filteredSharedResources = useMemo(
-        () => filterResourcesBySearch(sharedResources, nameSearch),
-        [nameSearch, sharedResources]
-    );
+    const { searchTerm, setSearchTerm, filteredResources } = useMyResourcesFilter({
+        mine: myResources,
+        shared: sharedResources,
+    });
 
     const hasNoResources = myResources.length === 0 && sharedResources.length === 0;
 
@@ -178,8 +95,8 @@ function MyResourcesPage() {
                     <InputDebounced
                         fullWidth
                         debounceMs={250}
-                        value={nameSearch}
-                        onDebouncedChange={setNameSearch}
+                        value={searchTerm}
+                        onDebouncedChange={setSearchTerm}
                         placeholder="Search by name or description..."
                         slotProps={{
                             input: {
@@ -204,16 +121,16 @@ function MyResourcesPage() {
                                 title="My Resources"
                                 icon={<Shield size={18} />}
                                 resources={myResources}
-                                filteredResources={filteredMyResources}
-                                searchTerm={nameSearch}
+                                filteredResources={filteredResources.mine}
+                                searchTerm={searchTerm}
                                 emptyMessage="You have not registered any private resources yet."
                             />
                             <ResourceSection
                                 title="Shared Resources"
                                 icon={<Users size={18} />}
                                 resources={sharedResources}
-                                filteredResources={filteredSharedResources}
-                                searchTerm={nameSearch}
+                                filteredResources={filteredResources.shared}
+                                searchTerm={searchTerm}
                                 emptyMessage="You do not have access to any shared resources yet."
                                 description="The following resources are enabled on projects that you are member of."
                             />
@@ -225,4 +142,4 @@ function MyResourcesPage() {
     );
 }
 
-export default MyResourcesPage;
+export default MyResources;
