@@ -3,7 +3,7 @@ import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { ReactNode } from 'react';
-import PublicResourceListItem from './PublicResourceListItem';
+import ResourcesPageListItem from './ResourcesPageListItem';
 
 const stickySectionHeaderSx = {
     position: 'sticky',
@@ -19,7 +19,7 @@ const stickySectionHeaderSx = {
     borderColor: 'divider',
 } as const;
 
-type ResourceSectionProps = {
+type ResourceListViewProps = {
     title?: string;
     icon?: ReactNode;
     resources: IResource[];
@@ -29,7 +29,7 @@ type ResourceSectionProps = {
     description?: string;
 };
 
-function ResourceSection({
+function ResourcesPageListView({
     title,
     icon,
     resources,
@@ -37,7 +37,7 @@ function ResourceSection({
     searchTerm,
     emptyMessage,
     description,
-}: ResourceSectionProps) {
+}: ResourceListViewProps) {
     const visibleCount = searchTerm === '' ? resources.length : filteredResources.length;
     const isEmpty = visibleCount === 0;
     const hasHeader = Boolean(title);
@@ -49,7 +49,7 @@ function ResourceSection({
                     {icon && <Box sx={{ color: 'text.secondary', display: 'flex', alignItems: 'center' }}>{icon}</Box>}
                     <Typography
                         variant="subtitle2"
-                        color="text.secondary"
+                        color="section.resources"
                         sx={{ flexGrow: 1, letterSpacing: 0.6, textTransform: 'uppercase' }}
                     >
                         {title} ({visibleCount})
@@ -62,17 +62,17 @@ function ResourceSection({
                 </Box>
             )}
             {isEmpty && (
-                <Typography color="warning" variant="body2" sx={{ py: 1 }}>
+                <Typography color="section.resources" variant="body2" sx={{ py: 1 }}>
                     {searchTerm === '' ? emptyMessage : 'No resources found.'}
                 </Typography>
             )}
             <Stack spacing={2}>
                 {filteredResources.map((resource) => (
-                    <PublicResourceListItem key={resource._id} resource={resource} />
+                    <ResourcesPageListItem key={resource._id} resource={resource} />
                 ))}
             </Stack>
         </Box>
     );
 }
 
-export default ResourceSection;
+export default ResourcesPageListView;

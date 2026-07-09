@@ -21,10 +21,9 @@ function TaskStatus({ task }: { task: ITask }) {
             severity={muiPaletteColor as AlertProps['severity']}
             slots={{
                 icon: () => (
-                    <TaskStatusIcon
-                        status={task.status}
-                        iconContainerBoxProps={{ sx: { padding: '7px 0', marginRight: '12px' } }}
-                    />
+                    <Box sx={{ padding: '8px 0', marginRight: '12px' }}>
+                        <TaskStatusIcon status={task.status} />
+                    </Box>
                 ),
             }}
             slotProps={{

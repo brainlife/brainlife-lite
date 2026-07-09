@@ -5,7 +5,7 @@ import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
 import { IDataType } from '@/models/App.model';
 import { Alert, Box, Button, Divider, IconButton, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
-import { AppSettingsCheckboxField, AppSettingsFormField } from './AppSettingsFormField';
+import { EditFormCheckboxField, EditFormCompactField } from '@/components/EditForm/EditFormField';
 import DatatypeTagEditor from './DatatypeTagEditor';
 import SelectDatatype from './SelectDatatype';
 
@@ -110,7 +110,7 @@ function AppSettingsInputCard({
                 </Alert>
             )}
 
-            <AppSettingsFormField
+            <EditFormCompactField
                 label="ID"
                 required
                 helperText="Identifier for the app input (not the key used in config.json)"
@@ -122,9 +122,9 @@ function AppSettingsInputCard({
                     value={input.id || ''}
                     onChange={(event) => onUpdate({ id: event.target.value })}
                 />
-            </AppSettingsFormField>
+            </EditFormCompactField>
 
-            <AppSettingsFormField label="Description">
+            <EditFormCompactField label="Description">
                 <TextField
                     size="small"
                     fullWidth
@@ -134,7 +134,7 @@ function AppSettingsInputCard({
                     onChange={(event) => onUpdate({ desc: event.target.value })}
                     placeholder="Describe how this input dataset is used in this App."
                 />
-            </AppSettingsFormField>
+            </EditFormCompactField>
 
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mb: 2 }}>
                 <Typography
@@ -251,7 +251,7 @@ function AppSettingsInputCard({
                         Add optional file mapping
                     </Button>
 
-                    <AppSettingsFormField
+                    <EditFormCompactField
                         label="Object Subsetting (experimental)"
                         helperText={
                             'If your app only use part of this input data object, you can reduce the scratch disk usage and shorten the data transfer time by specifying file paths that you need for your app. Enter each file paths required by your App in separate lines. You can use "*" to match wildcards. All path should be relative to the root of datatype hierarchy.'
@@ -266,19 +266,19 @@ function AppSettingsInputCard({
                             onChange={(event) => onUpdate({ includes: event.target.value })}
                             placeholder="Leave blank to transfer the entire data object"
                         />
-                    </AppSettingsFormField>
+                    </EditFormCompactField>
                 </>
             )}
 
             <Divider sx={{ mt: 1.5, mb: 1.5 }} />
             <Stack sx={{ mb: 0.5 }}>
-                <AppSettingsCheckboxField
+                <EditFormCheckboxField
                     label="Optional"
                     description="User can submit this App without this input specified"
                     checked={!!input.optional}
                     onChange={(checked) => onUpdate({ optional: checked })}
                 />
-                <AppSettingsCheckboxField
+                <EditFormCheckboxField
                     label="Multi"
                     description="Allow user to select multiple datasets in an array"
                     checked={!!input.multi}

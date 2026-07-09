@@ -26,18 +26,20 @@ export function useResourcesFilter(resources: IResource[]) {
 
 type MyResourcesSections = {
     mine: IResource[];
+    administrated: IResource[];
     shared: IResource[];
 };
 
-export function useMyResourcesFilter({ mine, shared }: MyResourcesSections) {
+export function useMyResourcesFilter({ mine, administrated, shared }: MyResourcesSections) {
     const [searchTerm, setSearchTerm] = useState('');
 
     const filteredResources = useMemo(
         () => ({
             mine: filterResourcesBySearch(mine, searchTerm),
+            administrated: filterResourcesBySearch(administrated, searchTerm),
             shared: filterResourcesBySearch(shared, searchTerm),
         }),
-        [mine, searchTerm, shared]
+        [mine, administrated, searchTerm, shared]
     );
 
     return {

@@ -1,5 +1,5 @@
-import { SETTINGS_FORM_MAX_WIDTH } from '@/features/Apps/components/AppSettingsFormField';
-import { AppSettingsSection } from '@/features/Apps/components/AppSettingsNav';
+import { EDIT_FORM_MAX_WIDTH } from '@/components/EditForm/EditFormField';
+import { AppSettingsNavSection } from '@/features/Apps/components/AppSettingsNav';
 import { Box, Divider, Skeleton, Stack } from '@mui/material';
 
 const NAV_ITEM_HEIGHT = 52;
@@ -72,7 +72,7 @@ function CardSectionContentSkeleton() {
     );
 }
 
-function AppSettingsLoadingSkeleton({ section }: { section: AppSettingsSection }) {
+function AppSettingsLoadingSkeleton({ section }: { section: AppSettingsNavSection }) {
     return (
         <>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
@@ -130,7 +130,7 @@ function AppSettingsLoadingSkeleton({ section }: { section: AppSettingsSection }
                             <Skeleton variant="text" width="min(100%, 420px)" height={20} />
                         </Box>
 
-                        <Box sx={{ width: '100%', maxWidth: SETTINGS_FORM_MAX_WIDTH }}>
+                        <Box sx={{ width: '100%', maxWidth: EDIT_FORM_MAX_WIDTH }}>
                             {section === 'details' ? <DetailsContentSkeleton /> : <CardSectionContentSkeleton />}
                         </Box>
                     </Stack>

@@ -5,26 +5,36 @@ import { useAuth } from '@/contexts/AuthContext';
 import { SIDENAV_SECTIONS } from './Sidenav.types';
 import SidenavNavItem from './SidenavNavItem';
 
-import useSidenavProjectNavContext from './useSidenavProjectNavContext';
+import useSidenavProjectNavContext from './hooks/useSidenavProjectNavContext';
+import useSidenavResourceNavContext from './hooks/useSidenavResourceNavContext';
+import useSidenavAppNavContext from './hooks/useSidenavAppNavContext';
 
-function SidenavGeneral({ sidenavExpanded }: { sidenavExpanded: boolean }) {
+function SidenavMain({ sidenavExpanded }: { sidenavExpanded: boolean }) {
     const { pathname } = useLocation();
     const [searchParams] = useSearchParams();
     const { auth } = useAuth();
     const projectNavContext = useSidenavProjectNavContext(pathname);
+    const resourceNavContext = useSidenavResourceNavContext(pathname);
+    const appNavContext = useSidenavAppNavContext(pathname);
+    const navContext = useMemo(
+        () => ({ project: projectNavContext, resource: resourceNavContext, app: appNavContext }),
+        [appNavContext, projectNavContext, resourceNavContext]
+    );
 
     const sidenavSections = useMemo(() => {
         const isAuthenticated = !!auth.jwt;
 
-        return SIDENAV_SECTIONS.map((section) => ({
-            ...section,
-            items: section.items
-                .filter((item) => !item.requiresAuth || isAuthenticated)
-                .map((item) => ({
-                    ...item,
-                    children: item.children?.filter((child) => !child.requiresAuth || isAuthenticated),
-                })),
-        })).filter((section) => section.items.length > 0);
+        return SIDENAV_SECTIONS.filter((section) => !section.requiresAuth || isAuthenticated)
+            .map((section) => ({
+                ...section,
+                items: section.items
+                    .filter((item) => !item.requiresAuth || isAuthenticated)
+                    .map((item) => ({
+                        ...item,
+                        children: item.children?.filter((child) => !child.requiresAuth || isAuthenticated),
+                    })),
+            }))
+            .filter((section) => section.items.length > 0);
     }, [auth.jwt]);
 
     return (
@@ -60,7 +70,7 @@ function SidenavGeneral({ sidenavExpanded }: { sidenavExpanded: boolean }) {
                                 sidenavExpanded={sidenavExpanded}
                                 pathname={pathname}
                                 searchParams={searchParams}
-                                projectNavContext={projectNavContext}
+                                navContext={navContext}
                             />
                         ))}
                     </Box>
@@ -70,4 +80,4 @@ function SidenavGeneral({ sidenavExpanded }: { sidenavExpanded: boolean }) {
     );
 }
 
-export default SidenavGeneral;
+export default SidenavMain;

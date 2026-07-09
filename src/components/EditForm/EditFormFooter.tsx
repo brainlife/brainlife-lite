@@ -1,6 +1,6 @@
 import { Box, Button, CircularProgress } from '@mui/material';
 
-function AppSettingsFooter({
+function EditFormFooter({
     onCancel,
     onSubmit,
     isSubmitting,
@@ -46,4 +46,4 @@ function AppSettingsFooter({
     );
 }
 
-export default AppSettingsFooter;
+export default EditFormFooter;

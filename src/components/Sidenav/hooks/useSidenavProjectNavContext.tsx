@@ -2,18 +2,13 @@ import useProjectPrivileges from '@/hooks/useProjectPrivileges';
 import { useMemo } from 'react';
 import { matchPath } from 'react-router-dom';
 
-function useSidenavProjectNavContext(pathname: string) {
+function useSidenavProjectNavContext(pathname: string): {
+    isOnProjectDetailPage: boolean;
+    isProjectMember: boolean | null;
+} {
     const projectId = useMemo(() => {
-        const projectMatch =
-            matchPath({ path: '/projects/:projectId/*', end: false }, pathname) ??
-            matchPath({ path: '/projects/:projectId', end: true }, pathname);
-        const matchedProjectId = projectMatch?.params.projectId;
-
-        if (!matchedProjectId) {
-            return undefined;
-        }
-
-        return matchedProjectId;
+        const projectMatch = matchPath({ path: '/projects/:projectId/*', end: true }, pathname);
+        return projectMatch?.params.projectId;
     }, [pathname]);
     const { isAdmin, isMember, isGuest, isLoading } = useProjectPrivileges(projectId);
 

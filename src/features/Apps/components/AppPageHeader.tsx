@@ -39,7 +39,7 @@ function AppPageHeader({ app }: { app: IApp }) {
                     {app.deprecated_by && (
                         <Chip size="small" label="Deprecated" color="error" sx={{ borderRadius: '4px' }} />
                     )}
-                    <Typography variant="h5" color="primary" fontWeight="bold">
+                    <Typography variant="h5" color="primary" fontWeight="bold" sx={{ color: 'section.apps' }}>
                         {app.name}
                     </Typography>
                 </Box>

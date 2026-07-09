@@ -33,6 +33,10 @@ export interface ISidenavNavLink {
     disabled?: boolean;
     requiresAuth?: boolean;
     buttonProps?: ButtonOwnProps;
+    action?: {
+        path: string;
+        ariaLabel: string;
+    };
 }
 
 export interface ISidenavItem extends ISidenavNavLink {
@@ -41,12 +45,14 @@ export interface ISidenavItem extends ISidenavNavLink {
 
 export interface ISidenavSection {
     title: string;
+    requiresAuth?: boolean;
     items: ISidenavItem[];
 }
 
 export const SIDENAV_SECTIONS: ISidenavSection[] = [
     {
         title: 'Me',
+        requiresAuth: true,
         items: [
             {
                 name: 'Dashboard',
@@ -68,10 +74,17 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
                 icon: <Server size={NAV_ICON_SIZE} />,
                 matchPath: '/resources',
                 matchScope: 'mine',
+                action: {
+                    path: '/resources?scope=mine&new=true',
+                    ariaLabel: 'New resource',
+                },
             },
             {
                 name: 'My Apps',
+                path: '/apps?scope=mine',
                 icon: <AppWindow size={NAV_ICON_SIZE} />,
+                matchPath: '/apps',
+                matchScope: 'mine',
                 disabled: true,
             },
             {
@@ -153,9 +166,10 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
             },
             {
                 name: 'Apps',
-                path: '/apps',
+                path: '/apps?scope=public',
                 icon: <LayoutGrid size={NAV_ICON_SIZE} />,
-                matchPath: ['/apps', '/apps/:appId/*'],
+                matchPath: '/apps',
+                matchScope: 'public',
             },
             {
                 name: 'Datatypes',
@@ -172,9 +186,10 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
                 matchScope: 'public',
             },
             {
-                name: 'Resources',
+                name: 'Public Resources',
                 path: '/resources?scope=public',
                 icon: <HardDrive size={NAV_ICON_SIZE} />,
+                requiresAuth: true,
                 matchPath: '/resources',
                 matchScope: 'public',
             },

@@ -2,6 +2,8 @@ import axiosInstance from '@/axios.config';
 import { IProject } from '@/models/Project.model';
 import { queryOptions } from '@tanstack/react-query';
 
+export type IProjectLite = Pick<IProject, 'name' | 'group_id' | '_id' | 'access'>;
+
 export const getProjectByIdHelper = async (projectId: string | undefined) => {
     if (!projectId) return null;
     const res = await axiosInstance.get<{ count: number; projects: IProject[] }>(
@@ -132,16 +134,16 @@ export const projectQueries = {
             queryOptions({
                 queryKey: [...projectQueries.byGroupIds.root(), ...groupIds],
                 queryFn: async () => {
-                    const res = await axiosInstance.get<{ count: number; projects: IProject[] }>(
-                        `${import.meta.env.VITE_WAREHOUSE_API_URL}project`,
-                        {
-                            params: {
-                                find: JSON.stringify({ group_id: { $in: groupIds }, removed: false }),
-                                select: 'name group_id _id',
-                                limit: 0,
-                            },
-                        }
-                    );
+                    const res = await axiosInstance.get<{
+                        count: number;
+                        projects: IProjectLite[];
+                    }>(`${import.meta.env.VITE_WAREHOUSE_API_URL}project`, {
+                        params: {
+                            find: JSON.stringify({ group_id: { $in: groupIds }, removed: false }),
+                            select: 'name group_id _id access',
+                            limit: 0,
+                        },
+                    });
                     return res.data.projects ?? [];
                 },
                 enabled: groupIds.length > 0,

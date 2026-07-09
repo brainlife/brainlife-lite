@@ -1,6 +1,6 @@
 import { IAppEditConfigParam } from '@/features/Apps/AppSettings.types';
 import { MenuItem, Stack, TextField } from '@mui/material';
-import { AppSettingsCheckboxField, AppSettingsFormField } from './AppSettingsFormField';
+import { EditFormCheckboxField, EditFormCompactField } from '@/components/EditForm/EditFormField';
 import { advancedOptionDescription, readOnlyDescription } from './AppSettingsConfigParamCard';
 
 function AppSettingsConfigParamBoolean({
@@ -12,7 +12,7 @@ function AppSettingsConfigParamBoolean({
 }) {
     return (
         <>
-            <AppSettingsFormField label="Default Value" dense>
+            <EditFormCompactField label="Default Value" dense>
                 <TextField
                     size="small"
                     fullWidth
@@ -23,16 +23,16 @@ function AppSettingsConfigParamBoolean({
                     <MenuItem value="true">true</MenuItem>
                     <MenuItem value="false">false</MenuItem>
                 </TextField>
-            </AppSettingsFormField>
+            </EditFormCompactField>
 
             <Stack sx={{ mb: 0.5 }}>
-                <AppSettingsCheckboxField
+                <EditFormCheckboxField
                     label="Read Only"
                     description={readOnlyDescription}
                     checked={!!param.readonly}
                     onChange={(checked) => onUpdate({ readonly: checked })}
                 />
-                <AppSettingsCheckboxField
+                <EditFormCheckboxField
                     label="Advanced Option"
                     description={advancedOptionDescription}
                     checked={!!param.advanced}

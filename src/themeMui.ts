@@ -4,6 +4,28 @@ import { createTheme } from '@mui/material/styles';
 import '@fontsource/work-sans';
 import '@fontsource/roboto';
 
+declare module '@mui/material/styles' {
+    interface Palette {
+        section: {
+            projects: string;
+            apps: string;
+            resources: string;
+            datatypes: string;
+        };
+    }
+
+    interface PaletteOptions {
+        section?: {
+            projects?: string;
+            apps?: string;
+            resources?: string;
+            datatypes?: string;
+        };
+    }
+}
+
+const PRIMARY_MAIN = '#2d3748';
+
 const Theme = createTheme({
     cssVariables: true,
     typography: {
@@ -35,7 +57,7 @@ const Theme = createTheme({
     },
     palette: {
         primary: {
-            main: '#2d3748',
+            main: PRIMARY_MAIN,
             contrastText: '#fff',
         },
         secondary: {
@@ -52,6 +74,12 @@ const Theme = createTheme({
             secondary: '#718096',
         },
         ...colors,
+        section: {
+            projects: PRIMARY_MAIN,
+            apps: '#4675ad',
+            resources: '#5c8a6c',
+            datatypes: '#5c4f6e',
+        },
     },
     components: {
         MuiSkeleton: {

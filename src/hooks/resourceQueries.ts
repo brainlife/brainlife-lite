@@ -42,7 +42,7 @@ export const resourceQueries = {
                             find: JSON.stringify({
                                 status: { $ne: 'removed' },
                             }),
-                            select: 'resource_id config.desc config.maxtask name citation status status_msg lastok_date active gids stats avatar organization user_id',
+                            select: 'resource_id config.desc config.maxtask name citation status status_msg lastok_date active gids stats avatar organization user_id admins',
                         },
                     }
                 );
@@ -61,7 +61,6 @@ export const resourceQueries = {
                             params: {
                                 find: JSON.stringify({ _id: { $eq: resourceId } }),
                                 limit: 1,
-                                select: 'name config.desc citation',
                             },
                         }
                     );

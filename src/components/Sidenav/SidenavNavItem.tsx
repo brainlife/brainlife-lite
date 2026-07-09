@@ -2,8 +2,7 @@ import { Box, Menu, MenuItem } from '@mui/material';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ISidenavItem } from './Sidenav.types';
-import { isSelected } from './Sidenav.helpers';
-import useSidenavProjectNavContext from './useSidenavProjectNavContext';
+import { isSelected, SidenavNavContext } from './Sidenav.helpers';
 import SidenavListButton from './SidenavListButton';
 import SidenavListButtonExpanded from './SidenavListButtonExpanded';
 import SidenavListButtonMini from './SidenavListButtonMini';
@@ -13,19 +12,18 @@ function SidenavNavItem({
     sidenavExpanded,
     pathname,
     searchParams,
-    projectNavContext,
+    navContext,
 }: {
     item: ISidenavItem;
     sidenavExpanded: boolean;
     pathname: string;
     searchParams: URLSearchParams;
-    projectNavContext: ReturnType<typeof useSidenavProjectNavContext>;
+    navContext: SidenavNavContext;
 }) {
     const hasChildren = !!item.children?.length;
     const activeChild =
-        hasChildren &&
-        (item.children?.some((child) => isSelected(child, pathname, searchParams, projectNavContext)) ?? false);
-    const parentSelected = isSelected(item, pathname, searchParams, projectNavContext);
+        hasChildren && (item.children?.some((child) => isSelected(child, pathname, searchParams, navContext)) ?? false);
+    const parentSelected = isSelected(item, pathname, searchParams, navContext);
 
     const [manualOpen, setManualOpen] = useState<boolean | null>(null);
     const childrenExpanded = manualOpen ?? !!activeChild;
@@ -39,7 +37,8 @@ function SidenavNavItem({
                 name={item.name}
                 icon={item.icon}
                 path={item.path}
-                selected={isSelected(item, pathname, searchParams, projectNavContext)}
+                action={sidenavExpanded ? item.action : undefined}
+                selected={isSelected(item, pathname, searchParams, navContext)}
                 disabled={item.disabled}
                 {...item.buttonProps}
             />
@@ -71,7 +70,7 @@ function SidenavNavItem({
                             component={child.path && !child.disabled ? Link : 'li'}
                             to={child.path}
                             disabled={child.disabled}
-                            selected={isSelected(child, pathname, searchParams, projectNavContext)}
+                            selected={isSelected(child, pathname, searchParams, navContext)}
                             onClick={() => setMenuAnchor(null)}
                             sx={{ typography: 'body2', gap: 1 }}
                         >
@@ -113,7 +112,7 @@ function SidenavNavItem({
                             name={child.name}
                             icon={child.icon}
                             path={child.path}
-                            selected={isSelected(child, pathname, searchParams, projectNavContext)}
+                            selected={isSelected(child, pathname, searchParams, navContext)}
                             disabled={child.disabled}
                             {...child.buttonProps}
                         />

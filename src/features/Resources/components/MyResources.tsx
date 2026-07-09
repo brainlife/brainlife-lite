@@ -4,37 +4,78 @@ import { useAuth } from '@/contexts/AuthContext';
 import { resourceQueries } from '@/hooks/resourceQueries';
 import { Alert, Box, Button, InputAdornment, Link, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { ExternalLink, Plus, Search, Shield, Users } from 'lucide-react';
+import { ExternalLink, Plus, Search, Shield, ShieldCheck, Users } from 'lucide-react';
 import { useSnackbar } from 'notistack';
-import { useCallback, useMemo } from 'react';
-import { getMyResources, getSharedResources, RESOURCE_REGISTRATION_DOCS_URL } from '../ResourcesPage.helpers';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import {
+    getAdministratedResources,
+    getMyResources,
+    getSharedResources,
+    RESOURCE_REGISTRATION_DOCS_URL,
+} from '../ResourcesPage.helpers';
 import { useMyResourcesFilter } from '../hooks/useResourcesFilter';
-import ResourceSection from './ResourceSection';
+import NewResourceModal from './NewResourceModal';
+import ResourcesPageListView from './ResourcesPageListView';
 import ResourcesPageSkeleton from './ResourcesPageSkeleton';
 
 function MyResources() {
     const { auth } = useAuth();
     const { enqueueSnackbar } = useSnackbar();
+    const [searchParams, setSearchParams] = useSearchParams();
     const { data, isLoading, isError } = useQuery(resourceQueries.list());
     const userId = auth.payload.sub?.toString() ?? undefined;
+    const [isNewResourceModalOpen, setIsNewResourceModalOpen] = useState(false);
 
     const handleNewResourceClick = useCallback(() => {
         if (!auth.payload.sub) {
             enqueueSnackbar({ variant: 'error', message: 'You must log in to register a resource' });
             return;
         }
-        window.open(RESOURCE_REGISTRATION_DOCS_URL, '_blank', 'noopener,noreferrer');
+        setIsNewResourceModalOpen(true);
     }, [auth.payload.sub, enqueueSnackbar]);
 
+    // handle new=true search param when users click the "New Resource" plus button in the sidenav
+    useEffect(() => {
+        if (searchParams.get('new') !== 'true') return;
+
+        if (!auth.payload.sub) {
+            enqueueSnackbar({ variant: 'error', message: 'You must log in to register a resource' });
+        } else {
+            setIsNewResourceModalOpen(true);
+        }
+
+        setSearchParams(
+            (prev) => {
+                const next = new URLSearchParams(prev);
+                next.delete('new');
+                return next;
+            },
+            { replace: true }
+        );
+    }, [auth.payload.sub, enqueueSnackbar, searchParams, setSearchParams]);
+
     const myResources = useMemo(() => getMyResources(data?.resources, userId), [data?.resources, userId]);
+    const administratedResources = useMemo(
+        () => getAdministratedResources(data?.resources, userId),
+        [data?.resources, userId]
+    );
     const sharedResources = useMemo(() => getSharedResources(data?.resources, userId), [data?.resources, userId]);
+
+    console.log({
+        myResources,
+        administratedResources,
+        sharedResources,
+    });
 
     const { searchTerm, setSearchTerm, filteredResources } = useMyResourcesFilter({
         mine: myResources,
+        administrated: administratedResources,
         shared: sharedResources,
     });
 
-    const hasNoResources = myResources.length === 0 && sharedResources.length === 0;
+    const hasNoResources =
+        myResources.length === 0 && administratedResources.length === 0 && sharedResources.length === 0;
 
     return (
         <Box margin={AppRoutesStyles.margin} sx={{ pt: 2, pb: 6 }}>
@@ -48,14 +89,13 @@ function MyResources() {
                         mb: 1,
                     }}
                 >
-                    <Typography variant="h5" color="primary.main" fontWeight={700}>
+                    <Typography variant="h5" color="section.resources" fontWeight={700}>
                         My Resources
                     </Typography>
                     <Button
                         onClick={handleNewResourceClick}
                         variant="contained"
                         disableElevation
-                        size="small"
                         startIcon={<Plus size={16} />}
                         sx={{ flexShrink: 0 }}
                     >
@@ -63,11 +103,11 @@ function MyResources() {
                     </Button>
                 </Box>
                 <Stack spacing={1}>
-                    <Typography variant="body1" color="text.secondary" sx={{ lineHeight: 1.7 }}>
+                    <Typography variant="body1" color="section.resources" sx={{ lineHeight: 1.7 }}>
                         Private computing resources you own, administer, or have been granted access to. These are
                         available to your projects and are not shared with all Brainlife members.
                     </Typography>
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" color="section.resources">
                         To register a new resource, see{' '}
                         <Link
                             href={RESOURCE_REGISTRATION_DOCS_URL}
@@ -117,7 +157,7 @@ function MyResources() {
 
                     {!isLoading && !hasNoResources && (
                         <>
-                            <ResourceSection
+                            <ResourcesPageListView
                                 title="My Resources"
                                 icon={<Shield size={18} />}
                                 resources={myResources}
@@ -125,7 +165,16 @@ function MyResources() {
                                 searchTerm={searchTerm}
                                 emptyMessage="You have not registered any private resources yet."
                             />
-                            <ResourceSection
+                            <ResourcesPageListView
+                                title="Resources I Administrate"
+                                icon={<ShieldCheck size={18} />}
+                                resources={administratedResources}
+                                filteredResources={filteredResources.administrated}
+                                searchTerm={searchTerm}
+                                emptyMessage="You do not administer any resources that you do not own."
+                                description="Resources you do not own but have administrator access to."
+                            />
+                            <ResourcesPageListView
                                 title="Shared Resources"
                                 icon={<Users size={18} />}
                                 resources={sharedResources}
@@ -138,6 +187,8 @@ function MyResources() {
                     )}
                 </Stack>
             )}
+
+            <NewResourceModal isOpen={isNewResourceModalOpen} onClose={() => setIsNewResourceModalOpen(false)} />
         </Box>
     );
 }

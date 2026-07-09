@@ -7,7 +7,7 @@ import {
     optionalInputDescription,
     readOnlyDescription,
 } from './AppSettingsConfigParamCard';
-import { AppSettingsCheckboxField, AppSettingsFormField, disabledInputSx } from './AppSettingsFormField';
+import { EditFormCheckboxField, EditFormCompactField, editFormDisabledInputSx } from '@/components/EditForm/EditFormField';
 
 function AppSettingsConfigParamNumber({
     param,
@@ -77,7 +77,7 @@ function AppSettingsConfigParamNumber({
 
     return (
         <>
-            <AppSettingsFormField label="Placeholder" dense>
+            <EditFormCompactField label="Placeholder" dense>
                 <TextField
                     size="small"
                     fullWidth
@@ -85,40 +85,40 @@ function AppSettingsConfigParamNumber({
                     onChange={(event) => onUpdate({ placeholder: event.target.value })}
                     placeholder="optional text to show inside the form element if no value is specified"
                 />
-            </AppSettingsFormField>
+            </EditFormCompactField>
 
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{ mb: 0.5 }}>
                 <Box sx={{ flex: 1 }}>
-                    <AppSettingsFormField label="Min" dense disabled={isMinMaxDisabled}>
+                    <EditFormCompactField label="Min" dense disabled={isMinMaxDisabled}>
                         <TextField
                             size="small"
                             fullWidth
                             type="number"
                             disabled={isMinMaxDisabled}
-                            sx={isMinMaxDisabled ? disabledInputSx : undefined}
+                            sx={isMinMaxDisabled ? editFormDisabledInputSx : undefined}
                             value={param.min ?? ''}
                             onChange={(event) => handleMinChange(event.target.value)}
                             slotProps={{ htmlInput: minInputProps }}
                         />
-                    </AppSettingsFormField>
+                    </EditFormCompactField>
                 </Box>
                 <Box sx={{ flex: 1 }}>
-                    <AppSettingsFormField label="Max" dense disabled={isMinMaxDisabled}>
+                    <EditFormCompactField label="Max" dense disabled={isMinMaxDisabled}>
                         <TextField
                             size="small"
                             fullWidth
                             type="number"
                             disabled={isMinMaxDisabled}
-                            sx={isMinMaxDisabled ? disabledInputSx : undefined}
+                            sx={isMinMaxDisabled ? editFormDisabledInputSx : undefined}
                             value={param.max ?? ''}
                             onChange={(event) => handleMaxChange(event.target.value)}
                             slotProps={{ htmlInput: maxInputProps }}
                         />
-                    </AppSettingsFormField>
+                    </EditFormCompactField>
                 </Box>
             </Stack>
 
-            <AppSettingsFormField label="Default Value" dense>
+            <EditFormCompactField label="Default Value" dense>
                 <TextField
                     size="small"
                     fullWidth
@@ -127,23 +127,23 @@ function AppSettingsConfigParamNumber({
                     onChange={(event) => handleDefaultChange(event.target.value)}
                     placeholder="(no default)"
                 />
-            </AppSettingsFormField>
+            </EditFormCompactField>
 
             <Stack sx={{ mb: 0.5 }}>
-                <AppSettingsCheckboxField
+                <EditFormCheckboxField
                     label="Optional Input"
                     description={optionalInputDescription}
                     checked={!!param.optional}
                     onChange={(checked) => onUpdate(applyConfigParamDisableResets(param, { optional: checked }))}
                 />
-                <AppSettingsCheckboxField
+                <EditFormCheckboxField
                     label="Advanced Option"
                     description={advancedOptionDescription}
                     checked={!!param.advanced}
                     disabled={!canUseAdvanced}
                     onChange={(checked) => onUpdate({ advanced: checked })}
                 />
-                <AppSettingsCheckboxField
+                <EditFormCheckboxField
                     label="Read Only"
                     description={readOnlyDescription}
                     checked={!!param.readonly}

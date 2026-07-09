@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isSelected } from './Sidenav.helpers';
+import { defaultSidenavNavContext, isSelected } from './Sidenav.helpers';
 import { ISidenavNavLink } from './Sidenav.types';
 
 const myProjectsItem: Pick<ISidenavNavLink, 'matchPath' | 'matchScope'> = {
@@ -12,8 +12,8 @@ const publicProjectsItem: Pick<ISidenavNavLink, 'matchPath' | 'matchScope'> = {
     matchScope: 'public',
 };
 
-const myDatatypesItem: Pick<ISidenavNavLink, 'matchPath' | 'matchScope'> = {
-    matchPath: '/datatypes',
+const myResourcesItem: Pick<ISidenavNavLink, 'matchPath' | 'matchScope'> = {
+    matchPath: '/resources',
     matchScope: 'mine',
 };
 
@@ -22,57 +22,261 @@ const publicResourcesItem: Pick<ISidenavNavLink, 'matchPath' | 'matchScope'> = {
     matchScope: 'public',
 };
 
+const myAppsItem: Pick<ISidenavNavLink, 'matchPath' | 'matchScope'> = {
+    matchPath: '/apps',
+    matchScope: 'mine',
+};
+
+const publicAppsItem: Pick<ISidenavNavLink, 'matchPath' | 'matchScope'> = {
+    matchPath: '/apps',
+    matchScope: 'public',
+};
+
+const myDatatypesItem: Pick<ISidenavNavLink, 'matchPath' | 'matchScope'> = {
+    matchPath: '/datatypes',
+    matchScope: 'mine',
+};
+
 const dashboardItem: Pick<ISidenavNavLink, 'matchPath' | 'matchScope'> = {
     matchPath: '/dashboard',
 };
 
+const listContext = defaultSidenavNavContext;
+
 describe('isSelected', () => {
-    it('highlights only projects list items on a project detail page', () => {
-        const projectDetailContext = { isOnProjectDetailPage: true, isProjectMember: true };
-        const pathname = '/projects/project-1/overview';
-        const searchParams = new URLSearchParams();
+    describe('project detail page', () => {
+        it('highlights my projects for members', () => {
+            const navContext = {
+                ...listContext,
+                project: { isOnProjectDetailPage: true, isProjectMember: true },
+            };
 
-        expect(isSelected(myProjectsItem, pathname, searchParams, projectDetailContext)).toBe(true);
-        expect(isSelected(publicProjectsItem, pathname, searchParams, projectDetailContext)).toBe(false);
-        expect(isSelected(myDatatypesItem, pathname, searchParams, projectDetailContext)).toBe(false);
-        expect(isSelected(publicResourcesItem, pathname, searchParams, projectDetailContext)).toBe(false);
+            expect(isSelected(myProjectsItem, '/projects/project-1/overview', new URLSearchParams(), navContext)).toBe(
+                true
+            );
+            expect(
+                isSelected(publicProjectsItem, '/projects/project-1/overview', new URLSearchParams(), navContext)
+            ).toBe(false);
+            expect(isSelected(myDatatypesItem, '/projects/project-1/overview', new URLSearchParams(), navContext)).toBe(
+                false
+            );
+        });
+
+        it('highlights public projects for non-members', () => {
+            const navContext = {
+                ...listContext,
+                project: { isOnProjectDetailPage: true, isProjectMember: false },
+            };
+
+            expect(
+                isSelected(publicProjectsItem, '/projects/project-1/overview', new URLSearchParams(), navContext)
+            ).toBe(true);
+            expect(isSelected(myProjectsItem, '/projects/project-1/overview', new URLSearchParams(), navContext)).toBe(
+                false
+            );
+        });
+
+        it('ignores scope query param', () => {
+            const navContext = {
+                ...listContext,
+                project: { isOnProjectDetailPage: true, isProjectMember: true },
+            };
+
+            expect(
+                isSelected(
+                    myProjectsItem,
+                    '/projects/project-1/overview',
+                    new URLSearchParams('scope=public'),
+                    navContext
+                )
+            ).toBe(true);
+            expect(
+                isSelected(
+                    publicProjectsItem,
+                    '/projects/project-1/overview',
+                    new URLSearchParams('scope=public'),
+                    navContext
+                )
+            ).toBe(false);
+        });
+
+        it('does not highlight while project context is loading', () => {
+            const navContext = {
+                ...listContext,
+                project: { isOnProjectDetailPage: true, isProjectMember: null },
+            };
+
+            expect(isSelected(myProjectsItem, '/projects/project-1/overview', new URLSearchParams(), navContext)).toBe(
+                false
+            );
+            expect(
+                isSelected(publicProjectsItem, '/projects/project-1/overview', new URLSearchParams(), navContext)
+            ).toBe(false);
+        });
     });
 
-    it('highlights public projects for non-members on a project detail page', () => {
-        const projectDetailContext = { isOnProjectDetailPage: true, isProjectMember: false };
-        const pathname = '/projects/project-1/overview';
-        const searchParams = new URLSearchParams();
+    describe('resource detail page', () => {
+        it('highlights public resources on a public resource detail page', () => {
+            const navContext = {
+                ...listContext,
+                resource: { isOnResourceDetailPage: true, isResourceMember: false },
+            };
 
-        expect(isSelected(publicProjectsItem, pathname, searchParams, projectDetailContext)).toBe(true);
-        expect(isSelected(myProjectsItem, pathname, searchParams, projectDetailContext)).toBe(false);
-        expect(isSelected(publicResourcesItem, pathname, searchParams, projectDetailContext)).toBe(false);
+            expect(isSelected(publicResourcesItem, '/resources/resource-1', new URLSearchParams(), navContext)).toBe(
+                true
+            );
+            expect(isSelected(myResourcesItem, '/resources/resource-1', new URLSearchParams(), navContext)).toBe(false);
+        });
+
+        it('highlights my resources on a private resource detail page', () => {
+            const navContext = {
+                ...listContext,
+                resource: { isOnResourceDetailPage: true, isResourceMember: true },
+            };
+
+            expect(isSelected(myResourcesItem, '/resources/resource-1', new URLSearchParams(), navContext)).toBe(true);
+            expect(isSelected(publicResourcesItem, '/resources/resource-1', new URLSearchParams(), navContext)).toBe(
+                false
+            );
+        });
+
+        it('highlights my resources on a resource settings page', () => {
+            const navContext = {
+                ...listContext,
+                resource: { isOnResourceDetailPage: true, isResourceMember: true },
+            };
+
+            expect(
+                isSelected(myResourcesItem, '/resources/resource-1/settings', new URLSearchParams(), navContext)
+            ).toBe(true);
+            expect(
+                isSelected(publicResourcesItem, '/resources/resource-1/settings', new URLSearchParams(), navContext)
+            ).toBe(false);
+        });
+
+        it('ignores scope query param', () => {
+            const navContext = {
+                ...listContext,
+                resource: { isOnResourceDetailPage: true, isResourceMember: true },
+            };
+
+            expect(
+                isSelected(myResourcesItem, '/resources/resource-1', new URLSearchParams('scope=public'), navContext)
+            ).toBe(true);
+            expect(
+                isSelected(
+                    publicResourcesItem,
+                    '/resources/resource-1',
+                    new URLSearchParams('scope=public'),
+                    navContext
+                )
+            ).toBe(false);
+        });
+
+        it('does not highlight while resource context is loading', () => {
+            const navContext = {
+                ...listContext,
+                resource: { isOnResourceDetailPage: true, isResourceMember: null },
+            };
+
+            expect(isSelected(publicResourcesItem, '/resources/resource-1', new URLSearchParams(), navContext)).toBe(
+                false
+            );
+            expect(isSelected(myResourcesItem, '/resources/resource-1', new URLSearchParams(), navContext)).toBe(false);
+        });
     });
 
-    it('matches scoped list pages by pathname and scope', () => {
-        const listContext = { isOnProjectDetailPage: false, isProjectMember: null };
+    describe('app detail page', () => {
+        it('highlights public apps on a public app detail page', () => {
+            const navContext = {
+                ...listContext,
+                app: { isOnAppDetailPage: true, isAppMember: false },
+            };
 
-        expect(
-            isSelected(
-                publicResourcesItem,
-                '/resources',
-                new URLSearchParams('scope=public'),
-                listContext
-            )
-        ).toBe(true);
-        expect(
-            isSelected(
-                publicResourcesItem,
-                '/datatypes',
-                new URLSearchParams('scope=public'),
-                listContext
-            )
-        ).toBe(false);
+            expect(isSelected(publicAppsItem, '/apps/app-1', new URLSearchParams(), navContext)).toBe(true);
+            expect(isSelected(myAppsItem, '/apps/app-1', new URLSearchParams(), navContext)).toBe(false);
+        });
+
+        it('highlights my apps on a project-restricted app detail page', () => {
+            const navContext = {
+                ...listContext,
+                app: { isOnAppDetailPage: true, isAppMember: true },
+            };
+
+            expect(isSelected(myAppsItem, '/apps/app-1', new URLSearchParams(), navContext)).toBe(true);
+            expect(isSelected(publicAppsItem, '/apps/app-1', new URLSearchParams(), navContext)).toBe(false);
+        });
+
+        it('highlights my apps on an app settings page', () => {
+            const navContext = {
+                ...listContext,
+                app: { isOnAppDetailPage: true, isAppMember: true },
+            };
+
+            expect(isSelected(myAppsItem, '/apps/app-1/settings', new URLSearchParams(), navContext)).toBe(true);
+            expect(isSelected(publicAppsItem, '/apps/app-1/settings', new URLSearchParams(), navContext)).toBe(false);
+        });
+
+        it('ignores scope query param', () => {
+            const navContext = {
+                ...listContext,
+                app: { isOnAppDetailPage: true, isAppMember: true },
+            };
+
+            expect(isSelected(myAppsItem, '/apps/app-1', new URLSearchParams('scope=public'), navContext)).toBe(true);
+            expect(isSelected(publicAppsItem, '/apps/app-1', new URLSearchParams('scope=public'), navContext)).toBe(
+                false
+            );
+        });
+
+        it('does not highlight while app context is loading', () => {
+            const navContext = {
+                ...listContext,
+                app: { isOnAppDetailPage: true, isAppMember: null },
+            };
+
+            expect(isSelected(publicAppsItem, '/apps/app-1', new URLSearchParams(), navContext)).toBe(false);
+            expect(isSelected(myAppsItem, '/apps/app-1', new URLSearchParams(), navContext)).toBe(false);
+        });
     });
 
-    it('matches plain path items without scope', () => {
-        const listContext = { isOnProjectDetailPage: false, isProjectMember: null };
+    describe('scoped list pages', () => {
+        it('matches by pathname and scope query param', () => {
+            expect(isSelected(myProjectsItem, '/projects', new URLSearchParams('scope=mine'), listContext)).toBe(true);
+            expect(isSelected(publicProjectsItem, '/projects', new URLSearchParams('scope=public'), listContext)).toBe(
+                true
+            );
+            expect(isSelected(myResourcesItem, '/resources', new URLSearchParams('scope=mine'), listContext)).toBe(
+                true
+            );
+            expect(
+                isSelected(publicResourcesItem, '/resources', new URLSearchParams('scope=public'), listContext)
+            ).toBe(true);
+            expect(isSelected(myAppsItem, '/apps', new URLSearchParams('scope=mine'), listContext)).toBe(true);
+            expect(isSelected(publicAppsItem, '/apps', new URLSearchParams('scope=public'), listContext)).toBe(true);
+        });
 
-        expect(isSelected(dashboardItem, '/dashboard', new URLSearchParams(), listContext)).toBe(true);
-        expect(isSelected(dashboardItem, '/resources', new URLSearchParams(), listContext)).toBe(false);
+        it('does not match when scope query param differs', () => {
+            expect(isSelected(myProjectsItem, '/projects', new URLSearchParams('scope=public'), listContext)).toBe(
+                false
+            );
+            expect(isSelected(publicResourcesItem, '/resources', new URLSearchParams('scope=mine'), listContext)).toBe(
+                false
+            );
+            expect(isSelected(myAppsItem, '/apps', new URLSearchParams('scope=public'), listContext)).toBe(false);
+        });
+
+        it('does not match when pathname differs', () => {
+            expect(
+                isSelected(publicResourcesItem, '/datatypes', new URLSearchParams('scope=public'), listContext)
+            ).toBe(false);
+        });
+    });
+
+    describe('plain path items', () => {
+        it('matches by pathname when item has no scope', () => {
+            expect(isSelected(dashboardItem, '/dashboard', new URLSearchParams(), listContext)).toBe(true);
+            expect(isSelected(dashboardItem, '/resources', new URLSearchParams(), listContext)).toBe(false);
+        });
     });
 });

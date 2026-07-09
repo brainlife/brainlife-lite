@@ -63,17 +63,20 @@ describe('useResourcesFilter', () => {
 
 describe('useMyResourcesFilter', () => {
     const mineResources = [buildResource({ _id: 'mine-1', name: 'Mine Alpha' })];
+    const administratedResources = [buildResource({ _id: 'admin-1', name: 'Admin Gamma' })];
     const sharedResources = [buildResource({ _id: 'shared-1', name: 'Shared Beta' })];
 
     it('returns all sections when no search term is set', () => {
         const { result } = renderHook(() =>
             useMyResourcesFilter({
                 mine: mineResources,
+                administrated: administratedResources,
                 shared: sharedResources,
             })
         );
 
         expect(result.current.filteredResources.mine.map((resource) => resource._id)).toEqual(['mine-1']);
+        expect(result.current.filteredResources.administrated.map((resource) => resource._id)).toEqual(['admin-1']);
         expect(result.current.filteredResources.shared.map((resource) => resource._id)).toEqual(['shared-1']);
     });
 
@@ -81,6 +84,7 @@ describe('useMyResourcesFilter', () => {
         const { result } = renderHook(() =>
             useMyResourcesFilter({
                 mine: mineResources,
+                administrated: administratedResources,
                 shared: sharedResources,
             })
         );
@@ -90,6 +94,7 @@ describe('useMyResourcesFilter', () => {
         });
 
         expect(result.current.filteredResources.mine).toEqual([]);
+        expect(result.current.filteredResources.administrated).toEqual([]);
         expect(result.current.filteredResources.shared.map((resource) => resource._id)).toEqual(['shared-1']);
     });
 });

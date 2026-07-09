@@ -3,8 +3,8 @@ import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { Box, Button } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import AppSettingsInputCard from './AppSettingsInputCard';
-import { SETTINGS_FORM_MAX_WIDTH } from './AppSettingsFormField';
-import AppSettingsSection from './AppSettingsSection';
+import { EDIT_FORM_MAX_WIDTH } from '@/components/EditForm/EditFormField';
+import EditFormSection from '@/components/EditForm/EditFormSection';
 
 function AppSettingsInputs({ editForm }: { editForm: AppEditFormApi }) {
     const { data: datatypesMap } = useQuery(datatypeQueries.datatypeMap());
@@ -23,11 +23,11 @@ function AppSettingsInputs({ editForm }: { editForm: AppEditFormApi }) {
     const map = datatypesMap || new Map();
 
     return (
-        <AppSettingsSection
+        <EditFormSection
             title={`Inputs (${draft.inputs.length})`}
             description="Input datasets, datatypes, file mappings, and optional filters."
         >
-            <Box sx={{ width: '100%', maxWidth: SETTINGS_FORM_MAX_WIDTH }}>
+            <Box sx={{ width: '100%', maxWidth: EDIT_FORM_MAX_WIDTH }}>
                 {draft.inputs.map((input, index) => (
                     <AppSettingsInputCard
                         key={input.pid}
@@ -52,7 +52,7 @@ function AppSettingsInputs({ editForm }: { editForm: AppEditFormApi }) {
                     Add Input
                 </Button>
             </Box>
-        </AppSettingsSection>
+        </EditFormSection>
     );
 }
 

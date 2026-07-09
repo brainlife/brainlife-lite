@@ -10,7 +10,7 @@ import AppConfigurations from './components/AppConfigurations';
 import AppExamples from './components/AppExamples';
 import AppIODiagram from './components/AppIODiagram';
 import AppPageHeader from './components/AppPageHeader';
-import AppPageSection from './components/AppPageSection';
+import PageSection from '@/components/PageSection';
 import AppSidebar from './components/AppSidebar';
 import AppStatsBar from './components/AppStatsBar';
 
@@ -79,14 +79,13 @@ function AppPage() {
                     mb: 3,
                 }}
             >
-                <Breadcrumbs breadcrumbs={[{ name: 'Apps', path: '/apps' }, { name: app.name }]} />
+                <Breadcrumbs breadcrumbs={[{ name: 'Apps', path: '/apps' }, { name: app.name }]} accent="apps" />
                 {app._canedit && (
                     <Button
                         component={RouterLink}
                         to={`/apps/${app._id}/settings`}
                         variant="contained"
                         disableElevation
-                        size="small"
                         startIcon={<Pencil size={16} />}
                         sx={{ flexShrink: 0 }}
                     >
@@ -121,15 +120,15 @@ function AppPage() {
             <Grid container spacing={{ xs: 2, lg: 8 }} alignItems="flex-start">
                 <Grid size={{ xs: 12, md: 8 }} sx={{ minWidth: 0 }}>
                     <Stack spacing={4}>
-                        <AppPageSection title="Inputs & Outputs" icon={<GitBranch size={20} />}>
+                        <PageSection title="Inputs & Outputs" icon={<GitBranch size={20} />} accent="apps">
                             <AppIODiagram app={app} />
-                        </AppPageSection>
+                        </PageSection>
 
-                        <AppPageSection title="Example Workflows" icon={<Layers size={20} />}>
+                        <PageSection title="Example Workflows" icon={<Layers size={20} />} accent="apps">
                             <AppExamples app={app} />
-                        </AppPageSection>
+                        </PageSection>
 
-                        <AppPageSection title="Readme" icon={<FileText size={20} />}>
+                        <PageSection title="Readme" icon={<FileText size={20} />} accent="apps">
                             {isReadmeLoading ? (
                                 <Skeleton variant="rectangular" height={200} sx={{ borderRadius: 1 }} />
                             ) : readme ? (
@@ -147,11 +146,11 @@ function AppPage() {
                                     )}
                                 </Typography>
                             )}
-                        </AppPageSection>
+                        </PageSection>
 
-                        <AppPageSection title="Configuration" icon={<Settings2 size={20} />}>
+                        <PageSection title="Configuration" icon={<Settings2 size={20} />} accent="apps">
                             <AppConfigurations app={app} />
-                        </AppPageSection>
+                        </PageSection>
                     </Stack>
                 </Grid>
 

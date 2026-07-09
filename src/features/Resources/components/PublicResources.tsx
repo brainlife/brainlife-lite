@@ -7,7 +7,7 @@ import { ExternalLink, Search } from 'lucide-react';
 import { useMemo } from 'react';
 import { getPublicResources, RESOURCE_REGISTRATION_DOCS_URL } from '../ResourcesPage.helpers';
 import useResourcesFilter from '../hooks/useResourcesFilter';
-import PublicResourceListItem from './PublicResourceListItem';
+import ResourcesPageListView from './ResourcesPageListView';
 import ResourcesPageSkeleton from './ResourcesPageSkeleton';
 
 function PublicResources() {
@@ -27,7 +27,7 @@ function PublicResources() {
                         mb: 1,
                     }}
                 >
-                    <Typography variant="h5" color="primary.main" fontWeight={700}>
+                    <Typography variant="h5" sx={{ color: 'section.resources' }} fontWeight={700}>
                         Public Resources
                     </Typography>
                 </Box>
@@ -80,20 +80,13 @@ function PublicResources() {
 
                     {isLoading && <ResourcesPageSkeleton />}
 
-                    {!isLoading && filteredResources.length === 0 && (
-                        <Alert severity="info">
-                            {publicResources.length === 0
-                                ? 'No public resources are available yet.'
-                                : 'No resources match your search.'}
-                        </Alert>
-                    )}
-
-                    {!isLoading && filteredResources.length > 0 && (
-                        <Stack spacing={2}>
-                            {filteredResources.map((resource) => (
-                                <PublicResourceListItem key={resource._id} resource={resource} />
-                            ))}
-                        </Stack>
+                    {!isLoading && (
+                        <ResourcesPageListView
+                            resources={publicResources}
+                            filteredResources={filteredResources}
+                            searchTerm={searchTerm}
+                            emptyMessage="No public resources are available yet."
+                        />
                     )}
                 </Stack>
             )}

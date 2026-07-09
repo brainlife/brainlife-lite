@@ -1,9 +1,9 @@
-import { SIDEBAR_WIDTH, SIDEBAR_WIDTH_SMALL, SIDENAV_SIDE_PADDING } from './Sidenav.types';
+import { SIDEBAR_WIDTH, SIDEBAR_WIDTH_SMALL, SIDENAV_SIDE_PADDING } from '@/components/Sidenav/Sidenav.types';
+import SidenavFooter from '@/components/Sidenav/SidenavFooter';
+import SidenavMain from '@/components/Sidenav/SidenavMain';
 import { Box, Divider, IconButton, Typography } from '@mui/material';
 import { MenuIcon } from 'lucide-react';
-import './Sidenav.styles.css';
-import SidenavGeneral from './SidenavGeneral';
-import SidenavFooter from './SidenavFooter';
+import '@/components/Sidenav/Sidenav.styles.css';
 
 function Sidenav({
     sidenavExpanded,
@@ -70,7 +70,7 @@ function Sidenav({
             <Divider sx={{ bgcolor: 'grey.800', mb: 0.5 }} />
 
             <Box style={{ overflowY: 'auto', overflowX: 'hidden' }} className="sidenav-scrollbar">
-                <SidenavGeneral sidenavExpanded={sidenavExpanded} />
+                <SidenavMain sidenavExpanded={sidenavExpanded} />
             </Box>
 
             <Box

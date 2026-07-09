@@ -3,8 +3,8 @@ import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { Box, Button } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import AppSettingsOutputCard from './AppSettingsOutputCard';
-import { SETTINGS_FORM_MAX_WIDTH } from './AppSettingsFormField';
-import AppSettingsSection from './AppSettingsSection';
+import { EDIT_FORM_MAX_WIDTH } from '@/components/EditForm/EditFormField';
+import EditFormSection from '@/components/EditForm/EditFormSection';
 
 function AppSettingsOutputs({ editForm }: { editForm: AppEditFormApi }) {
     const { data: datatypesMap } = useQuery(datatypeQueries.datatypeMap());
@@ -13,11 +13,11 @@ function AppSettingsOutputs({ editForm }: { editForm: AppEditFormApi }) {
     const inputIds = draft.inputs.map((input) => input.id || '').filter(Boolean);
 
     return (
-        <AppSettingsSection
+        <EditFormSection
             title={`Outputs (${draft.outputs.length})`}
             description="Output directories, datatypes, tags, and archive settings."
         >
-            <Box sx={{ width: '100%', maxWidth: SETTINGS_FORM_MAX_WIDTH }}>
+            <Box sx={{ width: '100%', maxWidth: EDIT_FORM_MAX_WIDTH }}>
                 {draft.outputs.map((output, index) => (
                     <AppSettingsOutputCard
                         key={output.pid}
@@ -45,7 +45,7 @@ function AppSettingsOutputs({ editForm }: { editForm: AppEditFormApi }) {
                     Add Output
                 </Button>
             </Box>
-        </AppSettingsSection>
+        </EditFormSection>
     );
 }
 
