@@ -588,7 +588,7 @@ function Assistant() {
                                         <Skai style={{ width: '8rem', height: '8rem' }} />
                                     </Box>
                                     <Typography variant="h5" gutterBottom>
-                                        Get started with <b>SKAI</b>
+                                        Explore <em>skai</em>
                                     </Typography>
                                 </Box>
                             )}
