@@ -76,6 +76,10 @@
         padding: 0;
     }
 
+    pre {
+        white-space: pre-wrap;
+    }
+
     code {
         background-color: var(--mui-palette-grey-200);
         color: var(--mui-palette-grey-900);
@@ -149,13 +153,5 @@
 
     tbody tr:last-child td {
         border-bottom: none;
-    }
-
-    tbody tr:nth-of-type(even) {
-        background-color: var(--mui-palette-grey-100);
-    }
-
-    tbody tr:hover {
-        background-color: var(--mui-palette-action-hover);
     }
 }
