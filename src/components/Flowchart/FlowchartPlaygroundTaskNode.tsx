@@ -110,7 +110,7 @@ function FlowchartPlaygroundTaskNode(props: NodeProps<IPlaygroundTaskNodeData>) 
                 height={HEIGHT}
                 className="playground-task-node-container"
             >
-                <TaskStatusIcon status={data.task.status} iconSize={150} />
+                <TaskStatusIcon status={data.task.status} iconSize={90} />
             </Box>
             <Handle style={{ zIndex: 999 }} type="source" id={`${id}:output`} position={Position.Right} />
         </>

@@ -2,7 +2,7 @@ import { IAppEditConfigParam } from '@/features/Apps/AppSettings.types';
 import { Box, Button, IconButton, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { Plus, Trash2 } from 'lucide-react';
 import { ReactNode } from 'react';
-import { AppSettingsCheckboxField, AppSettingsFormField, disabledInputSx } from './AppSettingsFormField';
+import { EditFormCheckboxField, EditFormCompactField, editFormDisabledInputSx } from '@/components/EditForm/EditFormField';
 import {
     advancedOptionDescription,
     applyConfigParamDisableResets,
@@ -169,13 +169,13 @@ function AppSettingsConfigParamEnum({
                 Add option
             </Button>
 
-            <AppSettingsFormField label="Default value" dense disabled={options.length === 0}>
+            <EditFormCompactField label="Default value" dense disabled={options.length === 0}>
                 <TextField
                     size="small"
                     fullWidth
                     select
                     disabled={options.length === 0}
-                    sx={options.length === 0 ? disabledInputSx : undefined}
+                    sx={options.length === 0 ? editFormDisabledInputSx : undefined}
                     value={(param.default as string) || ''}
                     onChange={(event) =>
                         onUpdate(
@@ -204,23 +204,23 @@ function AppSettingsConfigParamEnum({
                         </MenuItem>
                     ))}
                 </TextField>
-            </AppSettingsFormField>
+            </EditFormCompactField>
 
             <Stack sx={{ mb: 0.5 }}>
-                <AppSettingsCheckboxField
+                <EditFormCheckboxField
                     label="Optional Input"
                     description={optionalInputDescription}
                     checked={!!param.optional}
                     onChange={(checked) => onUpdate(applyConfigParamDisableResets(param, { optional: checked }))}
                 />
-                <AppSettingsCheckboxField
+                <EditFormCheckboxField
                     label="Advanced Option"
                     description={advancedOptionDescription}
                     checked={!!param.advanced}
                     disabled={!canUseAdvanced}
                     onChange={(checked) => onUpdate({ advanced: checked })}
                 />
-                <AppSettingsCheckboxField
+                <EditFormCheckboxField
                     label="Read Only"
                     description={readOnlyDescription}
                     checked={!!param.readonly}

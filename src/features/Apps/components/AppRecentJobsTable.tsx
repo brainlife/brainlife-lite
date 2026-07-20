@@ -1,20 +1,6 @@
-import AvatarProfileProjectUser from '@/components/AvatarProfile/AvatarProfileProjectUser';
-import TaskStatusIcon from '@/components/TaskStatusIcon';
+import RecentJobListItem from '@/components/RecentJobListItem';
 import useAppRecentJobs from '@/features/Apps/hooks/useAppRecentJobs';
-import { ETaskStatus, ITask } from '@/models/Instance.model';
-import { Box, Divider, Link, List, ListItem, Skeleton, Stack, Typography } from '@mui/material';
-import { Link as RouterLink } from 'react-router-dom';
-
-function formatSubmittedDate(task: ITask) {
-    const dateStr = task.request_date || task.create_date;
-    if (!dateStr) return '—';
-    return new Date(dateStr).toLocaleString();
-}
-
-function formatStatusLabel(status: ETaskStatus | undefined) {
-    if (!status) return 'Unknown';
-    return status.replace(/_/g, ' ');
-}
+import { Box, Divider, List, Skeleton, Typography } from '@mui/material';
 
 function AppRecentJobsTable({ github }: { github: string | undefined }) {
     const { tasks, isLoading } = useAppRecentJobs(github);
@@ -39,81 +25,17 @@ function AppRecentJobsTable({ github }: { github: string | undefined }) {
                 return (
                     <Box key={task._id}>
                         {index > 0 && <Divider />}
-                        <ListItem disableGutters sx={{ display: 'block', py: 1.5 }}>
-                            <Stack spacing={0.5}>
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                    <TaskStatusIcon
-                                        status={task.status}
-                                        iconContainerBoxProps={{
-                                            sx: { display: 'inline-flex', flexShrink: 0 },
-                                        }}
-                                    />
-                                    <Typography variant="body2" sx={{ textTransform: 'capitalize', fontWeight: 500 }}>
-                                        {formatStatusLabel(task.status)}
-                                    </Typography>
-                                    <Typography
-                                        variant="caption"
-                                        color="text.secondary"
-                                        sx={{ ml: 'auto', whiteSpace: 'nowrap' }}
-                                    >
-                                        {formatSubmittedDate(task)}
-                                    </Typography>
-                                </Box>
-
-                                <Typography variant="body2" color="text.secondary">
-                                    Project:{' '}
-                                    {configProject?._id && configProject.name ? (
-                                        <Link
-                                            component={RouterLink}
-                                            to={`/projects/${configProject._id}/overview`}
-                                            variant="body2"
-                                        >
-                                            {configProject.name}
-                                        </Link>
-                                    ) : (
-                                        '—'
-                                    )}
-                                </Typography>
-
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                                    <Typography variant="body2" color="text.secondary">
-                                        User:
-                                    </Typography>
-                                    {task.user_id ? (
-                                        <AvatarProfileProjectUser userId={task.user_id} displayName="default" variant="dense" />
-                                    ) : (
-                                        <Typography variant="body2" color="text.secondary">
-                                            —
-                                        </Typography>
-                                    )}
-                                </Box>
-
-                                {task.status_msg ? (
-                                    <Typography
-                                        variant="caption"
-                                        color="text.secondary"
-                                        title={task.status_msg}
-                                        sx={{
-                                            fontFamily: 'monospace',
-                                            display: '-webkit-box',
-                                            WebkitLineClamp: 2,
-                                            WebkitBoxOrient: 'vertical',
-                                            overflow: 'hidden',
-                                        }}
-                                    >
-                                        {task.status_msg}
-                                    </Typography>
-                                ) : (
-                                    <Typography
-                                        variant="caption"
-                                        color="text.disabled"
-                                        sx={{ fontFamily: 'monospace' }}
-                                    >
-                                        No status message
-                                    </Typography>
-                                )}
-                            </Stack>
-                        </ListItem>
+                        <RecentJobListItem
+                            status={task.status}
+                            statusMsg={task.status_msg}
+                            userId={task.user_id}
+                            submittedAt={task.request_date || task.create_date}
+                            project={
+                                configProject?._id && configProject.name
+                                    ? { id: configProject._id, name: configProject.name }
+                                    : null
+                            }
+                        />
                     </Box>
                 );
             })}

@@ -1,7 +1,7 @@
-import { Box, Stack, Typography } from '@mui/material';
+import { Box, Divider, Stack, Typography } from '@mui/material';
 import { ReactNode } from 'react';
 
-function AppSettingsSection({
+function EditFormSection({
     title,
     description,
     spacing = 2,
@@ -22,9 +22,12 @@ function AppSettingsSection({
                     {description}
                 </Typography>
             </Box>
+            <Box sx={{ py: 2 }}>
+                <Divider />
+            </Box>
             {children}
         </Stack>
     );
 }
 
-export default AppSettingsSection;
+export default EditFormSection;

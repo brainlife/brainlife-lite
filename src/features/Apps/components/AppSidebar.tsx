@@ -4,7 +4,7 @@ import { IApp } from '@/models/App.model';
 import { Box, Chip, Stack, Typography } from '@mui/material';
 import { Activity, Server, Tag, Users } from 'lucide-react';
 import AppComputingResources from './AppComputingResources';
-import AppPageSection from './AppPageSection';
+import PageSection from '@/components/PageSection';
 import AppRecentJobsTable from './AppRecentJobsTable';
 
 function AppSidebar({ app }: { app: IApp }) {
@@ -14,20 +14,20 @@ function AppSidebar({ app }: { app: IApp }) {
     return (
         <Stack spacing={4}>
             {(app.tags ?? []).length > 0 && (
-                <AppPageSection title="Tags" icon={<Tag size={20} />}>
+                <PageSection title="Tags" icon={<Tag size={20} />} accent="apps">
                     <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
                         {(app.tags ?? []).map((tag) => (
                             <Chip key={tag} size="small" label={tag} variant="outlined" sx={{ borderRadius: '4px' }} />
                         ))}
                     </Box>
-                </AppPageSection>
+                </PageSection>
             )}
 
-            <AppPageSection title="Computing Resources" icon={<Server size={20} />}>
+            <PageSection title="Computing Resources" icon={<Server size={20} />} accent="apps">
                 <AppComputingResources app={app} />
-            </AppPageSection>
+            </PageSection>
 
-            <AppPageSection title="Maintainers & Contributors" icon={<Users size={20} />}>
+            <PageSection title="Maintainers & Contributors" icon={<Users size={20} />} accent="apps">
                 <Stack spacing={2.5}>
                     <Box>
                         <Typography variant="subtitle2" color="primary" fontWeight="bold" gutterBottom>
@@ -70,11 +70,11 @@ function AppSidebar({ app }: { app: IApp }) {
                         )}
                     </Box>
                 </Stack>
-            </AppPageSection>
+            </PageSection>
 
-            <AppPageSection title="Recent Jobs" icon={<Activity size={20} />}>
+            <PageSection title="Recent Jobs" icon={<Activity size={20} />} accent="apps">
                 <AppRecentJobsTable github={app.github} />
-            </AppPageSection>
+            </PageSection>
         </Stack>
     );
 }

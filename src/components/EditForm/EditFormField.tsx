@@ -1,9 +1,9 @@
 import { Box, Checkbox, Divider, Stack, Typography } from '@mui/material';
 import { ReactNode, useId } from 'react';
 
-export const SETTINGS_FORM_MAX_WIDTH = 900;
+export const EDIT_FORM_MAX_WIDTH = 900;
 
-export type AppSettingsFieldProps = {
+export type EditFormFieldProps = {
     label: string;
     required?: boolean;
     helperText?: string;
@@ -13,7 +13,7 @@ export type AppSettingsFieldProps = {
     children: ReactNode;
 };
 
-export const disabledInputSx = {
+export const editFormDisabledInputSx = {
     '& .MuiOutlinedInput-root.Mui-disabled': {
         bgcolor: 'action.disabledBackground',
     },
@@ -22,14 +22,14 @@ export const disabledInputSx = {
     },
 };
 
-export function AppSettingsFormField({
+export function EditFormCompactField({
     label,
     required = false,
     helperText,
     dense = false,
     disabled = false,
     children,
-}: AppSettingsFieldProps) {
+}: EditFormFieldProps) {
     return (
         <Stack spacing={0.5} sx={{ mb: dense ? 1 : 2 }}>
             <Typography
@@ -55,13 +55,13 @@ export function AppSettingsFormField({
     );
 }
 
-export function AppSettingsField({
+export function EditFormField({
     label,
     required = false,
     helperText,
     showDivider = true,
     children,
-}: AppSettingsFieldProps) {
+}: EditFormFieldProps) {
     return (
         <Box>
             <Stack spacing={1.25} sx={{ pt: 2.5, pb: 2.5 }}>
@@ -78,7 +78,7 @@ export function AppSettingsField({
                     )}
                 </Typography>
                 {helperText && (
-                    <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.5, maxWidth: 560 }}>
+                    <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.5 }}>
                         {helperText}
                     </Typography>
                 )}
@@ -89,7 +89,7 @@ export function AppSettingsField({
     );
 }
 
-export function AppSettingsCheckboxField({
+export function EditFormCheckboxField({
     label,
     description,
     checked,
@@ -109,7 +109,6 @@ export function AppSettingsCheckboxField({
             <Box sx={{ flexShrink: 0, display: 'flex', alignItems: 'flex-start' }}>
                 <Checkbox
                     id={checkboxId}
-                    size="small"
                     checked={checked}
                     disabled={disabled}
                     onChange={(event) => onChange(event.target.checked)}

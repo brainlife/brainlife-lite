@@ -1,0 +1,173 @@
+import InputDebounced from '@/components/InputDebounced';
+import PageSection from '@/components/PageSection';
+import { IResource } from '@/models/Resource.model';
+import {
+    Avatar,
+    Box,
+    Chip,
+    InputAdornment,
+    Link,
+    List,
+    ListItem,
+    ListItemButton,
+    ListItemIcon,
+    ListItemText,
+    Typography,
+} from '@mui/material';
+import { ChevronRight, Github, Search, Server } from 'lucide-react';
+import { useMemo, useState } from 'react';
+
+type ResourceService = NonNullable<NonNullable<IResource['config']>['services']>[number];
+
+function ResourceAppListItem({ service }: { service: ResourceService }) {
+    const serviceName = service.name ?? '';
+    const githubUrl = serviceName ? `https://github.com/${serviceName}` : undefined;
+
+    return (
+        <ListItem
+            disablePadding
+            sx={{
+                border: '1px solid',
+                borderColor: 'divider',
+                borderRadius: 1,
+                overflow: 'hidden',
+                '&:hover': { borderColor: 'section.resources' },
+            }}
+        >
+            <ListItemButton
+                component={githubUrl ? Link : 'div'}
+                href={githubUrl}
+                target={githubUrl ? '_blank' : undefined}
+                rel={githubUrl ? 'noopener noreferrer' : undefined}
+                disabled={!githubUrl}
+                sx={{ py: 1, px: 1.5 }}
+            >
+                <ListItemIcon sx={{ minWidth: 44, display: { xs: 'none', xl: 'block' } }}>
+                    <Avatar
+                        variant="rounded"
+                        sx={{ width: 24, height: 24, bgcolor: 'secondary.light', color: 'section.resources' }}
+                    >
+                        <Github size={14} />
+                    </Avatar>
+                </ListItemIcon>
+                <ListItemText
+                    primary={serviceName}
+                    slotProps={{
+                        primary: { variant: 'body2', fontWeight: 600, color: 'section.resources', noWrap: true },
+                    }}
+                />
+                {service.score !== undefined && (
+                    <Chip
+                        size="small"
+                        label={
+                            <>
+                                <Box component="span" sx={{ display: { xs: 'none', xl: 'inline' } }}>
+                                    Priority {service.score}
+                                </Box>
+                                <Box component="span" sx={{ display: { xs: 'inline', xl: 'none' } }}>
+                                    {service.score}
+                                </Box>
+                            </>
+                        }
+                        variant="outlined"
+                        sx={{ borderRadius: '4px', mr: 0.5 }}
+                    />
+                )}
+                <ChevronRight size={16} style={{ opacity: 0.45, flexShrink: 0 }} />
+            </ListItemButton>
+        </ListItem>
+    );
+}
+
+function ResourceSectionApps({ resource }: { resource: IResource }) {
+    const [searchTerm, setSearchTerm] = useState('');
+    const services = useMemo(() => {
+        const servicesByName = new Map<string, ResourceService>();
+
+        (resource.config?.services ?? []).forEach((service, index) => {
+            const normalizedName = service.name?.trim().toLowerCase();
+            const key = normalizedName || `__unnamed_${index}`;
+            const existing = servicesByName.get(key);
+
+            if (!existing) {
+                servicesByName.set(key, service);
+                return;
+            }
+
+            const existingScore = existing.score ?? Number.NEGATIVE_INFINITY;
+            const candidateScore = service.score ?? Number.NEGATIVE_INFINITY;
+            if (candidateScore > existingScore) {
+                servicesByName.set(key, service);
+            }
+        });
+
+        return [...servicesByName.values()];
+    }, [resource.config?.services]);
+
+    const normalizedSearch = searchTerm.trim().toLowerCase();
+
+    const filteredServices = useMemo(() => {
+        if (!normalizedSearch) return services;
+
+        return services.filter((service) => {
+            const serviceName = service.name?.toLowerCase() ?? '';
+            const score = service.score !== undefined ? `${service.score}` : '';
+
+            return serviceName.includes(normalizedSearch) || score.includes(normalizedSearch);
+        });
+    }, [normalizedSearch, services]);
+
+    if (services.length === 0) {
+        return (
+            <PageSection title="Apps" icon={<Server size={20} />} accent="resources">
+                <Typography variant="body2" color="text.secondary">
+                    No apps are enabled on this resource.
+                </Typography>
+            </PageSection>
+        );
+    }
+
+    return (
+        <PageSection title={`Apps (${services.length})`} icon={<Server size={20} />} accent="resources">
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                Apps enabled to run on this resource.
+            </Typography>
+            <InputDebounced
+                fullWidth
+                debounceMs={250}
+                value={searchTerm}
+                onDebouncedChange={setSearchTerm}
+                placeholder="Search apps..."
+                sx={{ mb: 0.5 }}
+                slotProps={{
+                    input: {
+                        startAdornment: (
+                            <InputAdornment position="start">
+                                <Search size={18} />
+                            </InputAdornment>
+                        ),
+                    },
+                }}
+            />
+            <Typography variant="caption" color="text.secondary" sx={{ mb: 1, display: 'block' }}>
+                Showing {filteredServices.length} of {services.length}
+            </Typography>
+
+            {normalizedSearch && filteredServices.length === 0 ? (
+                <Typography variant="body2" color="text.secondary">
+                    No matching apps.
+                </Typography>
+            ) : (
+                <List disablePadding sx={{ maxHeight: 600, overflow: 'auto' }} className="sleek-scrollbar">
+                    {filteredServices.map((service) => (
+                        <Box key={service.name ?? ''} sx={{ pb: 1, pr: 1 }}>
+                            <ResourceAppListItem service={service} />
+                        </Box>
+                    ))}
+                </List>
+            )}
+        </PageSection>
+    );
+}
+
+export default ResourceSectionApps;

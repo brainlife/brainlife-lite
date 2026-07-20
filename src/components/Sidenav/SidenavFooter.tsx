@@ -1,6 +1,7 @@
 import aws from '@/assets/aws.png';
 import logo from '@/assets/logo.svg';
-import { redirectToBrainlifeLogin, useAuth } from '@/contexts/AuthContext';
+import { redirectToBrainlifeLogin } from '@/contexts/AuthContext.helpers';
+import { useAuth } from '@/contexts/AuthContext';
 import { userQueries } from '@/hooks/userQueries';
 import { Avatar, Box, Skeleton, Typography } from '@mui/material';
 import { LogIn, LogOut, Plus, X } from 'lucide-react';

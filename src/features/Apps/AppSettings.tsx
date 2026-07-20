@@ -1,5 +1,8 @@
 import AppRoutesStyles from '@/AppRoutes.styles';
 import Breadcrumbs from '@/components/Breadcrumbs';
+import EditFormContainer from '@/components/EditForm/EditFormContainer';
+import { editFormPagePaddingSx } from '@/components/EditForm/editFormPage.styles';
+import useEditFormSection from '@/components/EditForm/useEditFormSection';
 import { serializeEditDraft, validateEditDraft } from '@/features/Apps/AppSettings.helpers';
 import useAppEditForm from '@/features/Apps/hooks/useAppEditForm';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
@@ -8,51 +11,26 @@ import useUpdateAppById from '@/hooks/useUpdateAppById';
 import { Box, Button, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useSnackbar } from 'notistack';
-import { useCallback, useMemo } from 'react';
-import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import AppSettingsContent from './components/AppSettingsContent';
+import { useCallback } from 'react';
+import { Link as RouterLink, useNavigate, useParams } from 'react-router-dom';
+import AppSettingsConfigurations from './components/AppSettingsConfigurations';
+import AppSettingsDetails from './components/AppSettingsDetails';
+import AppSettingsInputs from './components/AppSettingsInputs';
 import AppSettingsLoadingSkeleton from './components/AppSettingsLoadingSkeleton';
-import { AppSettingsSection } from './components/AppSettingsNav';
+import AppSettingsNav, { AppSettingsNavSection } from './components/AppSettingsNav';
+import AppSettingsOutputs from './components/AppSettingsOutputs';
 
-const appSettingsPaddingSx = { pt: 2, px: { xs: 1, md: 2, lg: 5, xl: 8 }, pb: 6 };
-
-const VALID_SECTIONS: AppSettingsSection[] = ['details', 'configurations', 'inputs', 'outputs'];
+const VALID_SECTIONS: AppSettingsNavSection[] = ['details', 'configurations', 'inputs', 'outputs'];
 
 function AppSettings() {
     const { appId } = useParams<{ appId: string }>();
     const navigate = useNavigate();
     const { enqueueSnackbar } = useSnackbar();
-    const [searchParams, setSearchParams] = useSearchParams();
     const { data: app, isLoading, isError } = useQuery(appQueries.detail(appId));
     const { data: datatypesMap } = useQuery(datatypeQueries.datatypeMap());
     const editForm = useAppEditForm(app ?? undefined);
     const { mutate: updateApp, isPending: isSubmitting } = useUpdateAppById();
-
-    const activeSection = useMemo(() => {
-        const section = searchParams.get('section');
-        if (section && VALID_SECTIONS.includes(section as AppSettingsSection)) {
-            return section as AppSettingsSection;
-        }
-        return 'details';
-    }, [searchParams]);
-
-    const handleSectionChange = useCallback(
-        (section: AppSettingsSection) => {
-            setSearchParams(
-                (prev) => {
-                    const next = new URLSearchParams(prev);
-                    if (section === 'details') {
-                        next.delete('section');
-                    } else {
-                        next.set('section', section);
-                    }
-                    return next;
-                },
-                { replace: true }
-            );
-        },
-        [setSearchParams]
-    );
+    const { activeSection, handleSectionChange } = useEditFormSection(VALID_SECTIONS, 'details');
 
     const handleCancel = useCallback(() => {
         navigate(-1);
@@ -82,7 +60,7 @@ function AppSettings() {
 
     if (isError) {
         return (
-            <Box margin={AppRoutesStyles.margin} sx={appSettingsPaddingSx}>
+            <Box margin={AppRoutesStyles.margin} sx={editFormPagePaddingSx}>
                 <Typography color="error" variant="body2">
                     There was an error loading this app.
                 </Typography>
@@ -95,7 +73,7 @@ function AppSettings() {
 
     if (isLoading || !app || !editForm) {
         return (
-            <Box margin={AppRoutesStyles.margin} sx={appSettingsPaddingSx}>
+            <Box margin={AppRoutesStyles.margin} sx={editFormPagePaddingSx}>
                 <AppSettingsLoadingSkeleton section={activeSection} />
             </Box>
         );
@@ -103,7 +81,7 @@ function AppSettings() {
 
     if (!app._canedit) {
         return (
-            <Box margin={AppRoutesStyles.margin} sx={appSettingsPaddingSx}>
+            <Box margin={AppRoutesStyles.margin} sx={editFormPagePaddingSx}>
                 <Breadcrumbs
                     breadcrumbs={[
                         { name: 'Apps', path: '/apps' },
@@ -120,7 +98,7 @@ function AppSettings() {
     }
 
     return (
-        <Box margin={AppRoutesStyles.margin} sx={appSettingsPaddingSx}>
+        <Box margin={AppRoutesStyles.margin} sx={editFormPagePaddingSx}>
             <Breadcrumbs
                 breadcrumbs={[
                     { name: 'Apps', path: '/apps' },
@@ -133,14 +111,25 @@ function AppSettings() {
                 {app.name}
             </Typography>
 
-            <AppSettingsContent
-                editForm={editForm}
-                activeSection={activeSection}
-                onSectionChange={handleSectionChange}
+            <EditFormContainer
+                nav={
+                    <AppSettingsNav
+                        activeSection={activeSection}
+                        numInputs={editForm.draft.inputs.length}
+                        numOutputs={editForm.draft.outputs.length}
+                        numConfigurations={editForm.draft.configParams.length}
+                        onSectionChange={handleSectionChange}
+                    />
+                }
                 onCancel={handleCancel}
                 onSubmit={handleSubmit}
                 isSubmitting={isSubmitting}
-            />
+            >
+                {activeSection === 'details' && <AppSettingsDetails editForm={editForm} />}
+                {activeSection === 'configurations' && <AppSettingsConfigurations editForm={editForm} />}
+                {activeSection === 'inputs' && <AppSettingsInputs editForm={editForm} />}
+                {activeSection === 'outputs' && <AppSettingsOutputs editForm={editForm} />}
+            </EditFormContainer>
         </Box>
     );
 }

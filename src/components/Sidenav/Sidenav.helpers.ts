@@ -1,6 +1,27 @@
 import { matchPath } from 'react-router-dom';
 import { ISidenavNavLink } from './Sidenav.types';
 
+export type SidenavNavContext = {
+    project: {
+        isOnProjectDetailPage: boolean;
+        isProjectMember: boolean | null;
+    };
+    resource: {
+        isOnResourceDetailPage: boolean;
+        isResourceMember: boolean | null;
+    };
+    app: {
+        isOnAppDetailPage: boolean;
+        isAppMember: boolean | null;
+    };
+};
+
+export const defaultSidenavNavContext: SidenavNavContext = {
+    project: { isOnProjectDetailPage: false, isProjectMember: null },
+    resource: { isOnResourceDetailPage: false, isResourceMember: null },
+    app: { isOnAppDetailPage: false, isAppMember: null },
+};
+
 function pathMatches(item: Pick<ISidenavNavLink, 'matchPath'>, pathname: string): boolean {
     if (!item.matchPath) {
         return false;
@@ -17,18 +38,34 @@ export function isSelected(
     item: Pick<ISidenavNavLink, 'matchPath' | 'matchScope'>,
     pathname: string,
     searchParams: URLSearchParams,
-    projectNavContext: { isOnProjectDetailPage: boolean; isProjectMember: boolean | null }
+    navContext: SidenavNavContext
 ) {
+    const { project: projectNavContext, resource: resourceNavContext, app: appNavContext } = navContext;
+
+    // SPECIAL CASES: highlight correct (My vs Public) side nav item when on detail page
     if (projectNavContext.isOnProjectDetailPage && item.matchScope && item.matchPath === '/projects') {
         if (projectNavContext.isProjectMember === null) {
             return false;
         }
 
-        if (item.matchScope === 'mine') {
-            return projectNavContext.isProjectMember;
+        if (item.matchScope === 'mine') return projectNavContext.isProjectMember;
+        return !projectNavContext.isProjectMember;
+    }
+    if (resourceNavContext.isOnResourceDetailPage && item.matchScope && item.matchPath === '/resources') {
+        if (resourceNavContext.isResourceMember === null) {
+            return false;
         }
 
-        return !projectNavContext.isProjectMember;
+        if (item.matchScope === 'mine') return resourceNavContext.isResourceMember;
+        return !resourceNavContext.isResourceMember;
+    }
+    if (appNavContext.isOnAppDetailPage && item.matchScope && item.matchPath === '/apps') {
+        if (appNavContext.isAppMember === null) {
+            return false;
+        }
+
+        if (item.matchScope === 'mine') return appNavContext.isAppMember;
+        return !appNavContext.isAppMember;
     }
 
     if (item.matchScope && item.matchPath) {

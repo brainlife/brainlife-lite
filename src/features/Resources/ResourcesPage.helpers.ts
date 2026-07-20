@@ -10,35 +10,56 @@ function sortResourcesByActiveThenName(resources: IResource[]): IResource[] {
         return (left.name ?? '').localeCompare(right.name ?? '', undefined, { sensitivity: 'base' });
     });
 }
+export function isPublicResource(resource: IResource): boolean {
+    return resource.gids?.includes(1) ?? false;
+}
+
+export function isPrivateResource(resource: IResource): boolean {
+    return (resource.gids?.length ?? 0) === 0;
+}
+
+export function isResourceOwner(resource: IResource, userId: string | undefined): boolean {
+    if (!userId) return false;
+    return resource.user_id === `${userId}`;
+}
+
+export function isResourceAdmin(resource: IResource, userId: string | undefined): boolean {
+    if (!userId) return false;
+    return resource.admins?.includes(`${userId}`) ?? false;
+}
 
 export function getPublicResources(resources: IResource[] | undefined): IResource[] {
-    return sortResourcesByActiveThenName(
-        (resources ?? []).filter((resource) => !resource.organization && resource.gids?.includes(1))
-    );
-}
-
-function isPrivateResource(resource: IResource): boolean {
-    return !resource.organization && !resource.gids?.includes(1);
-}
-
-function isMyResource(resource: IResource, userId: string): boolean {
-    const userIdString = `${userId}`;
-    return resource.user_id === userIdString || (resource.admins?.includes(userIdString) ?? false);
+    return sortResourcesByActiveThenName((resources ?? []).filter(isPublicResource));
 }
 
 export function getMyResources(resources: IResource[] | undefined, userId: string | undefined): IResource[] {
     if (!userId) return [];
 
     return sortResourcesByActiveThenName(
-        (resources ?? []).filter((resource) => isPrivateResource(resource) && isMyResource(resource, userId))
+        (resources ?? []).filter((resource) => !isPublicResource(resource) && isResourceOwner(resource, userId))
     );
 }
 
+export function getAdministratedResources(resources: IResource[] | undefined, userId: string | undefined): IResource[] {
+    if (!userId) return [];
+
+    return sortResourcesByActiveThenName(
+        (resources ?? []).filter(
+            (resource) =>
+                !isPublicResource(resource) && !isResourceOwner(resource, userId) && isResourceAdmin(resource, userId)
+        )
+    );
+}
+
+// Note: The backend already filters out resources so we only see resources that we have some access to (based on the logged in user's sub)
 export function getSharedResources(resources: IResource[] | undefined, userId: string | undefined): IResource[] {
     if (!userId) return [];
 
     return sortResourcesByActiveThenName(
-        (resources ?? []).filter((resource) => isPrivateResource(resource) && !isMyResource(resource, userId))
+        (resources ?? []).filter(
+            (resource) =>
+                !isPublicResource(resource) && !isResourceOwner(resource, userId) && !isResourceAdmin(resource, userId)
+        )
     );
 }
 

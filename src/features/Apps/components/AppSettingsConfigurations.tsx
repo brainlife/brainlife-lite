@@ -1,17 +1,14 @@
 import { AppEditFormApi } from '@/features/Apps/hooks/useAppEditForm';
 import { Box, Button, Stack } from '@mui/material';
 import AppSettingsConfigParamCard from './AppSettingsConfigParamCard';
-import AppSettingsSection from './AppSettingsSection';
+import EditFormSection from '@/components/EditForm/EditFormSection';
 
 function AppSettingsConfigurations({ editForm }: { editForm: AppEditFormApi }) {
     const { draft, addConfigParam, updateConfigParam, removeConfigParam, moveConfigParamUp, moveConfigParamDown } =
         editForm;
 
     return (
-        <AppSettingsSection
-            title="Configurations"
-            description="Configuration parameters shown when users run this app."
-        >
+        <EditFormSection title="Configurations" description="Configuration parameters shown when users run this app.">
             <Box sx={{ width: '100%', maxWidth: 900 }}>
                 {draft.configParams.map((param, index) => (
                     <AppSettingsConfigParamCard
@@ -40,7 +37,7 @@ function AppSettingsConfigurations({ editForm }: { editForm: AppEditFormApi }) {
                     ))}
                 </Stack>
             </Box>
-        </AppSettingsSection>
+        </EditFormSection>
     );
 }
 
