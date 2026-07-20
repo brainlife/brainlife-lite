@@ -1,5 +1,6 @@
 export enum EMessageType {
     TEXT = 'TEXT',
+    PROVENANCE = 'PROVENANCE',
     PLOT = 'PLOT',
     VISUALIZATION = 'VISUALIZATION',
     PLAN = 'PLAN',
@@ -60,12 +61,34 @@ export interface IPlanMessageContent {
     complete?: boolean;
 }
 
+export interface IProvenanceSource {
+    id: string;
+    tool_name: string;
+    tool_call_id: string;
+    server: string;
+    arguments: Record<string, unknown>;
+    excerpt: string;
+    success: boolean;
+}
+
+export interface IProvenanceSegment {
+    text: string;
+    evidence_ids: string[];
+}
+
+export interface IProvenanceContent {
+    segments: IProvenanceSegment[];
+    sources: IProvenanceSource[];
+    cited_ids: string[];
+}
+
 export interface IMessage {
     id: string;
     type: EMessageType;
     author: string | 'AGENT';
     content: any;
     sentAt: Date;
+    provenance?: IProvenanceContent;
 }
 
 export interface IClientTool {
@@ -115,6 +138,8 @@ export interface IChatSession {
     user: string;
     history: IMessage[];
     context: TContext;
+    createdAt?: string;
+    updatedAt?: string;
 }
 
 export interface IChatSessionSummary {

@@ -11,6 +11,7 @@ import {
     IToolCall,
     TContext,
 } from '../contexts/AssistantContext.types';
+import { normalizeMessage } from '../normalize';
 import { useAuth } from '@/contexts/AuthContext';
 import useGetOrCreateChatSession from './useGetOrCreateChatSession';
 import useFetchTicket from './useFetchTicket';
@@ -258,7 +259,7 @@ function useAssistant() {
     );
 
     const handleOnMessage = useCallback((e: { message: IMessage }) => {
-        const message = e.message;
+        const message = normalizeMessage(e.message);
 
         switch (message.type) {
             case EMessageType.MESSAGE_DEFER:

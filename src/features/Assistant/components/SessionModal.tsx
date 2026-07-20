@@ -20,13 +20,13 @@ import ChatContent from './ChatContent';
 
 function formatDate(dateStr?: string): string {
     if (!dateStr) return '';
-    const date = new Date(dateStr);
-    const now = new Date();
-    const diffDays = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
-    if (diffDays === 0) return 'Today';
-    if (diffDays === 1) return 'Yesterday';
-    if (diffDays < 7) return `${diffDays}d ago`;
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    return new Date(dateStr).toLocaleString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+    });
 }
 
 interface SessionModalProps {
@@ -152,7 +152,13 @@ function SessionModal({
                             </Box>
                         )}
                         <List dense disablePadding>
-                            {sessions.map((session) => (
+                            {[...sessions]
+                                .sort(
+                                    (a, b) =>
+                                        new Date(b.updatedAt ?? b.createdAt ?? 0).getTime() -
+                                        new Date(a.updatedAt ?? a.createdAt ?? 0).getTime(),
+                                )
+                                .map((session) => (
                                 <ListItemButton
                                     key={session.id}
                                     selected={session.id === selectedId}
