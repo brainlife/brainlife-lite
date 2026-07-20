@@ -315,16 +315,14 @@ function useAssistant() {
                     }
 
                     if (handled) {
-                        if (clientTool.tool_call_id) {
-                            setPendingToolCalls((prev) => [
-                                ...prev,
-                                {
-                                    tool: clientTool.tool,
-                                    arguments: { success: 'true' },
-                                    tool_call_id: clientTool.tool_call_id,
-                                },
-                            ]);
-                        }
+                        setPendingToolCalls((prev) => [
+                            ...prev,
+                            {
+                                tool: 'noop',
+                                arguments: { success: 'true' },
+                                tool_call_id: clientTool.tool_call_id,
+                            },
+                        ]);
                         break;
                     }
                 }
