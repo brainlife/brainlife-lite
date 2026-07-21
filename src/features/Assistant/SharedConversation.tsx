@@ -73,7 +73,7 @@ function SharedConversation() {
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: '2rem', pt: '1.5rem', flexShrink: 0 }}>
                     <Skai style={{ width: '2.5rem', height: '2.5rem' }} />
                     <Box>
-                        <Typography variant="h6">{session?.name || 'Shared conversation'}</Typography>
+                        <Typography variant="h6">{session?.name || 'Shared Conversation'}</Typography>
                         <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.4)' }}>
                             {sharedByName ? `Shared by ${sharedByName} • Read only` : 'Read only'}
                         </Typography>
