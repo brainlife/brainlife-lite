@@ -117,11 +117,17 @@
         margin: 1.5rem 0;
     }
 
+    .tableScroll {
+        overflow-x: auto;
+        margin: 0.75rem 0;
+        padding: 0.5rem 0.25rem;
+    }
+
     table {
         border-collapse: separate;
         border-spacing: 0;
-        width: 100%;
-        margin: 0.75rem 0;
+        min-width: 100%;
+        width: max-content;
         font-size: 0.875rem;
         border: 1px solid var(--mui-palette-grey-300);
         border-radius: 6px;

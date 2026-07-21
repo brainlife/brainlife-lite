@@ -220,7 +220,13 @@ function AgentMarkdown({ markdown = '', onLinkClick, provenance }: AgentMarkdown
         ? [remarkGfm, [remarkProvenance, buildRanges(markdown, provenance.segments)]]
         : [remarkGfm];
 
-    const components: Components = {};
+    const components: Components = {
+        table: ({ children, ...rest }) => (
+            <div className={`${styles.tableScroll} sleek-scrollbar`}>
+                <table {...rest}>{children}</table>
+            </div>
+        ),
+    };
 
     if (sourceById) {
         components.span = ProvSpan;
