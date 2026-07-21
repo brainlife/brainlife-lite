@@ -1,5 +1,6 @@
 import useWebSocket, { IWebSocketController } from '@/hooks/useWebSocket';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import {
     EMessageType,
     EReactPhase,
@@ -18,6 +19,7 @@ import useFetchTicket from './useFetchTicket';
 import useDeleteChat from './useDeleteChat';
 import useGetChatSession from './useGetChatSession';
 import useListChatSessions, { SESSIONS_QUERY_KEY } from './useListChatSessions';
+import useShareChatSession from './useShareChatSession';
 import { useQueryClient } from '@tanstack/react-query';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -91,6 +93,8 @@ const PLATFORM_TOOLS: Record<string, Record<string, () => IMessage | IToolCall |
 function useAssistant() {
     const [context, setContext] = useState<TContext | undefined>();
     const [sessionId, setSessionId] = useState<string | undefined>();
+    const { sessionId: urlSessionId } = useParams();
+    const navigate = useNavigate();
     const { auth } = useAuth();
     const [ticket, setTicket] = useState<string | undefined>(undefined);
     const [messages, setMessages] = useState<IMessage[]>([]);
@@ -109,6 +113,7 @@ function useAssistant() {
     const { mutateAsync: fetchTicket, isPending: fetchTicketIsPending } = useFetchTicket();
     const { mutateAsync: deleteChatSession, isPending: deleteChatSessionIsPending } = useDeleteChat();
     const { mutateAsync: getChatSession, isPending: getChatSessionIsPending } = useGetChatSession();
+    const { mutateAsync: shareChatSession } = useShareChatSession();
     const { data: sessions = [], isLoading: sessionsLoading, refetch: refetchSessions } = useListChatSessions();
 
     useEffect(() => {
@@ -143,9 +148,10 @@ function useAssistant() {
         setContext(undefined);
         setSessionId(undefined);
         setTicket(undefined);
+        navigate('/skai', { replace: true });
         // session is created lazily when the user sends the first message
         await refetchSessions();
-    }, [refetchSessions]);
+    }, [navigate, refetchSessions]);
 
     const loadSession = useCallback(
         async (id: string) => {
@@ -175,6 +181,31 @@ function useAssistant() {
         },
         [sessionId, getChatSession, fetchTicket]
     );
+
+    // URL → session: load the session named in the URL (initial visit, back/forward)
+    const sessionIdRef = useRef(sessionId);
+    sessionIdRef.current = sessionId;
+    const loadSessionRef = useRef(loadSession);
+    loadSessionRef.current = loadSession;
+    useEffect(() => {
+        // ponytail: deps limited to urlSessionId — depending on loadSession/sessionId would
+        // re-fire mid-load and reload the previous session
+        if (urlSessionId && urlSessionId !== sessionIdRef.current) {
+            loadSessionRef.current(urlSessionId);
+        }
+    }, [urlSessionId]);
+
+    // session → URL: reflect created/loaded sessions as /skai/<session id>
+    useEffect(() => {
+        if (sessionId && sessionId !== urlSessionId) {
+            navigate(`/skai/${sessionId}`, { replace: true });
+        }
+    }, [sessionId, urlSessionId, navigate]);
+
+    const shareSession = useCallback(async () => {
+        if (!sessionId) return null;
+        return await shareChatSession(sessionId);
+    }, [sessionId, shareChatSession]);
 
     const deleteSession = useCallback(
         async (id: string) => {
@@ -509,6 +540,7 @@ function useAssistant() {
         startNewChat,
         loadSession,
         deleteSession,
+        shareSession,
     };
 }
 

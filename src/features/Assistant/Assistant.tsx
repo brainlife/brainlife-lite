@@ -1,8 +1,7 @@
 import Skai from '@/assets/skai.svg?react';
 import { Box, CircularProgress, IconButton, TextField, Tooltip, Typography } from '@mui/material';
-import { CirclePlus, History, Send } from 'lucide-react';
+import { CirclePlus, History, Send, Share2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { v4 as uuidv4 } from 'uuid';
 import ChatContent from './components/ChatContent';
 import PanelArea from './components/PanelArea';
 import SessionModal from './components/SessionModal';
@@ -255,6 +254,7 @@ function Assistant() {
         sessions,
         sessionsLoading,
         currentSessionId,
+        shareSession,
     } = useAssistantContext();
     const [userMessage, setUserMessage] = useState('');
     const [isDark, setIsDark] = useState(false);
@@ -309,6 +309,23 @@ function Assistant() {
         if (userMessage.trim() === '') return;
         sendMessage(EMessageType.TEXT, userMessage);
         setUserMessage('');
+    };
+
+    const handleShare = async () => {
+        try {
+            const token = await shareSession();
+            if (!token) throw new Error('No share token in response');
+            const url = `${window.location.origin}/skai/shared/${token}`;
+            if (window.isSecureContext) {
+                await navigator.clipboard.writeText(url);
+                enqueueSnackbar('Share link copied to clipboard', { variant: 'success' });
+            } else {
+                enqueueSnackbar(`Share link: ${url}`, { variant: 'info' });
+            }
+        } catch (error) {
+            console.error(error);
+            enqueueSnackbar('Could not create share link', { variant: 'error' });
+        }
     };
 
     const handleNewChat = async () => {
@@ -554,6 +571,21 @@ function Assistant() {
                             flexShrink: 0,
                         }}
                     >
+                        <Tooltip title="Share conversation" placement="bottom">
+                            <span>
+                                <IconButton
+                                    size="small"
+                                    onClick={handleShare}
+                                    disabled={!currentSessionId || messages.length === 0}
+                                    sx={{
+                                        color: isDark ? 'rgba(255,255,255,0.5)' : 'text.secondary',
+                                        '&:hover': { color: isDark ? 'rgba(255,255,255,0.9)' : 'text.primary' },
+                                    }}
+                                >
+                                    <Share2 size={18} />
+                                </IconButton>
+                            </span>
+                        </Tooltip>
                         <Tooltip title="Conversations" placement="bottom">
                             <IconButton
                                 size="small"
