@@ -36,7 +36,7 @@ function attachProvenance(messages: IMessage[], provenance: IMessage): IMessage[
     return next;
 }
 
-function aggregateReasoningHistory(history: IMessage[]): IMessage[] {
+export function aggregateReasoningHistory(history: IMessage[]): IMessage[] {
     let result: IMessage[] = [];
     let active: IMessage | null = null;
 
@@ -78,6 +78,45 @@ function aggregateReasoningHistory(history: IMessage[]): IMessage[] {
     }
 
     return result;
+}
+
+const PANEL_TOOLS = new Set(['ui_add_panel', 'ui_update_panel', 'ui_remove_panel', 'ui_clear_panels']);
+
+function applyPanelTool(panels: IPanel[], tool: string, args: Record<string, any>): IPanel[] {
+    switch (tool) {
+        case 'ui_add_panel': {
+            const panel = args as IPanel;
+            return [...panels.filter((p) => p.id !== panel.id), panel];
+        }
+        case 'ui_update_panel':
+            return panels.map((p) =>
+                p.id === args.id
+                    ? {
+                          ...p,
+                          ...(args.title !== undefined && { title: args.title }),
+                          ...(args.content !== undefined && { content: args.content }),
+                      }
+                    : p
+            );
+        case 'ui_remove_panel':
+            return panels.filter((p) => p.id !== args.id);
+        case 'ui_clear_panels':
+            return [];
+        default:
+            return panels;
+    }
+}
+
+// Rebuild the panel state of a conversation from the ui_* tool calls persisted in its history
+export function replayPanels(history: IMessage[]): IPanel[] {
+    let panels: IPanel[] = [];
+    for (const msg of history) {
+        if (msg.type !== EMessageType.CLIENT_TOOL) continue;
+        const clientTool = msg.content as IClientTool;
+        if (clientTool.platform !== 'brainlife' || !PANEL_TOOLS.has(clientTool.tool)) continue;
+        panels = applyPanelTool(panels, clientTool.tool, clientTool.arguments ?? {});
+    }
+    return panels;
 }
 
 const PLATFORM_TOOLS: Record<string, Record<string, () => IMessage | IToolCall | null>> = {
@@ -326,53 +365,17 @@ function useAssistant() {
                 const clientTool = message.content as IClientTool;
 
                 // Handle panel manipulation tools
-                if (clientTool.platform === 'brainlife') {
-                    const args = clientTool.arguments ?? {};
-                    let handled = true;
-
-                    switch (clientTool.tool) {
-                        case 'ui_add_panel': {
-                            const panel = args as IPanel;
-                            setPanels((prev) => [...prev.filter((p) => p.id !== panel.id), panel]);
-                            break;
-                        }
-                        case 'ui_update_panel': {
-                            setPanels((prev) =>
-                                prev.map((p) =>
-                                    p.id === args.id
-                                        ? {
-                                              ...p,
-                                              ...(args.title !== undefined && { title: args.title }),
-                                              ...(args.content !== undefined && { content: args.content }),
-                                          }
-                                        : p
-                                )
-                            );
-                            break;
-                        }
-                        case 'ui_remove_panel': {
-                            setPanels((prev) => prev.filter((p) => p.id !== args.id));
-                            break;
-                        }
-                        case 'ui_clear_panels': {
-                            setPanels([]);
-                            break;
-                        }
-                        default:
-                            handled = false;
-                    }
-
-                    if (handled) {
-                        setPendingToolCalls((prev) => [
-                            ...prev,
-                            {
-                                tool: 'noop',
-                                arguments: { success: 'true' },
-                                tool_call_id: clientTool.tool_call_id,
-                            },
-                        ]);
-                        break;
-                    }
+                if (clientTool.platform === 'brainlife' && PANEL_TOOLS.has(clientTool.tool)) {
+                    setPanels((prev) => applyPanelTool(prev, clientTool.tool, clientTool.arguments ?? {}));
+                    setPendingToolCalls((prev) => [
+                        ...prev,
+                        {
+                            tool: 'noop',
+                            arguments: { success: 'true' },
+                            tool_call_id: clientTool.tool_call_id,
+                        },
+                    ]);
+                    break;
                 }
 
                 const toolFn = PLATFORM_TOOLS[clientTool.platform]?.[clientTool.tool];
