@@ -78,8 +78,10 @@ function Panel({ panel, onClose, focusedPanel }: PanelProps) {
 
     // On first mount, start collapsed and animate open on the next frame,
     // then scroll the new panel into view once it has finished expanding.
+    // Reasoning panels stream in while the user reads elsewhere — don't yank the scroll.
     useEffect(() => {
         const raf = requestAnimationFrame(() => setCollapsed(false));
+        if (panel.type === 'REASONING') return () => cancelAnimationFrame(raf);
         const scrollTimer = setTimeout(() => {
             if (cardRef.current) {
                 cardRef.current.style.scrollMarginBlockEnd = '1rem';
@@ -90,6 +92,7 @@ function Panel({ panel, onClose, focusedPanel }: PanelProps) {
             cancelAnimationFrame(raf);
             clearTimeout(scrollTimer);
         };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     useEffect(() => {

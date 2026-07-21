@@ -1,4 +1,4 @@
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useMemo } from 'react';
 import useAssistant from '../hooks/useAssistant';
 import { EMessageType, IChatSessionSummary, IMessage, IPanel } from './AssistantContext.types';
 
@@ -13,6 +13,7 @@ export interface IAssistantContext {
     startNewChat: () => Promise<void>;
     loadSession: (id: string) => Promise<void>;
     deleteSession: (id: string) => Promise<void>;
+    shareSession: () => Promise<string | null>;
     sendMessage: (type: EMessageType, content: any) => void;
     injectMessage: (message: IMessage) => void;
     updateMessage: (id: string, patch: Partial<IMessage>) => void;
@@ -41,6 +42,7 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
         startNewChat,
         loadSession,
         deleteSession,
+        shareSession,
     } = useAssistant();
 
     return (
@@ -62,12 +64,47 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
                 startNewChat,
                 loadSession,
                 deleteSession,
+                shareSession,
             }}
         >
             {children}
         </AssistantContext.Provider>
     );
 }
+
+const noop = () => {};
+const asyncNoop = async () => {};
+const readOnlyContext: IAssistantContext = {
+    messages: [],
+    panels: [],
+    isLoading: false,
+    sessions: [],
+    sessionsLoading: false,
+    currentSessionId: undefined,
+    focusedPanel: null,
+    startNewChat: asyncNoop,
+    loadSession: asyncNoop,
+    deleteSession: asyncNoop,
+    shareSession: async () => null,
+    sendMessage: noop,
+    injectMessage: noop,
+    updateMessage: noop,
+    addPanel: noop,
+    focusPanel: noop,
+    removePanel: noop,
+};
+
+export function ReadOnlyAssistantProvider({
+    children,
+    overrides,
+}: {
+    children: React.ReactNode;
+    overrides?: Partial<IAssistantContext>;
+}) {
+    const value = useMemo(() => ({ ...readOnlyContext, ...overrides }), [overrides]);
+    return <AssistantContext.Provider value={value}>{children}</AssistantContext.Provider>;
+}
+
 export function useAssistantContext(): IAssistantContext {
     const context = useContext(AssistantContext);
     if (!context) {

@@ -1,5 +1,8 @@
-import { Box, Chip, Divider, Typography } from '@mui/material';
-import { Brain, ClipboardList, Eye, Lightbulb, ListChecks, Sparkles, Wrench } from 'lucide-react';
+import { Box, Chip, Dialog, Divider, IconButton, Typography } from '@mui/material';
+import { Brain, ClipboardList, Eye, Lightbulb, ListChecks, Maximize2, Sparkles, Wrench, X } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import ReactFlow, { Background, Edge, MarkerType, Node, Position } from 'reactflow';
+import 'reactflow/dist/style.css';
 import { EReactPhase, IReasoningMessageContent, IReasoningStep } from '../contexts/AssistantContext.types';
 
 const PHASE_META: Record<EReactPhase, { label: string; Icon: typeof Brain; color: string }> = {
@@ -28,12 +31,258 @@ const formatElapsed = (seconds: number) => {
     return `${mins}m ${rem.toFixed(0)}s`;
 };
 
+const NODE_W = 190;
+const NODE_H = 58;
+const BAND_PAD = 12;
+
+function IterationBand({ data }: { data: { iteration: number; width: number; height: number; odd: boolean } }) {
+    return (
+        <Box
+            sx={{
+                width: data.width,
+                height: data.height,
+                borderRadius: 1,
+                backgroundColor: data.odd ? 'rgba(255, 255, 255, 0.045)' : 'rgba(255, 255, 255, 0.015)',
+                border: '1px solid rgba(255, 255, 255, 0.05)',
+            }}
+        >
+            <Typography
+                sx={{
+                    fontSize: '0.56rem',
+                    fontWeight: 700,
+                    letterSpacing: '0.08em',
+                    textTransform: 'uppercase',
+                    color: 'rgba(255, 255, 255, 0.4)',
+                    p: 0.5,
+                    pl: 0.75,
+                }}
+            >
+                iter {data.iteration}
+            </Typography>
+        </Box>
+    );
+}
+
+const NODE_TYPES = { iterationBand: IterationBand };
+
+const stepNodeId = (step: IReasoningStep, index: number) => String(step.id ?? `step-${index}`);
+
+// ponytail: substring match (≥6 chars) flags forwarded data; refine if it over/under-links
+const forwardsDataTo = (from: IReasoningStep, to: IReasoningStep) => {
+    if (!from.tool_result || !to.tool_arguments) return false;
+    const result = JSON.stringify(from.tool_result);
+    return Object.values(to.tool_arguments).some((v) => {
+        const s = typeof v === 'string' ? v : JSON.stringify(v);
+        return !!s && s.length >= 6 && result.includes(s);
+    });
+};
+
+const COL_GAP = 56;
+const ROW_GAP = 24;
+const BAND_HEADER = 26;
+
+function buildGraph(steps: IReasoningStep[], complete: boolean) {
+    // one column per iteration, steps stacked in order within it
+    const columns: number[][] = [];
+    const columnOfIteration = new Map<number, number>();
+    steps.forEach((step, i) => {
+        let c = columnOfIteration.get(step.iteration);
+        if (c === undefined) {
+            c = columns.length;
+            columnOfIteration.set(step.iteration, c);
+            columns.push([]);
+        }
+        columns[c].push(i);
+    });
+
+    const grid: { col: number; row: number }[] = [];
+    columns.forEach((idxs, col) => idxs.forEach((i, row) => (grid[i] = { col, row })));
+
+    const nodes: Node[] = steps.map((step, i) => {
+        const meta = PHASE_META[step.phase] ?? { label: step.phase, Icon: Brain, color: '#a0aec0' };
+        const id = stepNodeId(step, i);
+        const { col, row } = grid[i];
+        const firstInColumn = row === 0;
+        const lastInColumn = row === columns[col].length - 1;
+        return {
+            id,
+            position: {
+                x: col * (NODE_W + COL_GAP),
+                y: BAND_HEADER + row * (NODE_H + ROW_GAP),
+            },
+            targetPosition: firstInColumn && col > 0 ? Position.Left : Position.Top,
+            sourcePosition: lastInColumn && col < columns.length - 1 ? Position.Right : Position.Bottom,
+            connectable: false,
+            style: {
+                width: NODE_W,
+                padding: 8,
+                borderRadius: 6,
+                background: 'rgba(30, 33, 40, 0.95)',
+                border: '1px solid rgba(255, 255, 255, 0.15)',
+                borderLeft: `3px solid ${meta.color}`,
+                cursor: 'pointer',
+            },
+            data: {
+                label: (
+                    <Box sx={{ textAlign: 'left' }}>
+                        <Typography
+                            sx={{
+                                fontSize: '0.58rem',
+                                fontWeight: 700,
+                                color: meta.color,
+                                letterSpacing: '0.04em',
+                                textTransform: 'uppercase',
+                            }}
+                        >
+                            {meta.label} · iter {step.iteration}
+                        </Typography>
+                        <Typography
+                            sx={{
+                                fontSize: '0.62rem',
+                                color: '#e2e8f0',
+                                lineHeight: 1.3,
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                display: '-webkit-box',
+                                WebkitLineClamp: 2,
+                                WebkitBoxOrient: 'vertical',
+                            }}
+                        >
+                            {step.tool_name ?? step.content}
+                        </Typography>
+                    </Box>
+                ),
+            },
+        };
+    });
+
+    const edges: Edge[] = [];
+    for (let i = 0; i < steps.length - 1; i++) {
+        edges.push({
+            id: `chain-${i}`,
+            source: stepNodeId(steps[i], i),
+            target: stepNodeId(steps[i + 1], i + 1),
+            animated: !complete && i === steps.length - 2,
+            markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14, color: 'rgba(255,255,255,0.4)' },
+            style: { stroke: 'rgba(255, 255, 255, 0.3)' },
+        });
+    }
+    for (let j = 2; j < steps.length; j++) {
+        for (let i = 0; i < j - 1; i++) {
+            if (!forwardsDataTo(steps[i], steps[j])) continue;
+            edges.push({
+                id: `data-${i}-${j}`,
+                source: stepNodeId(steps[i], i),
+                target: stepNodeId(steps[j], j),
+                label: 'data',
+                labelStyle: { fill: '#fcd34d', fontSize: 9 },
+                labelBgStyle: { fill: 'rgba(0, 0, 0, 0.6)' },
+                markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14, color: '#fcd34d' },
+                style: { stroke: '#fcd34d', strokeDasharray: '4 3', opacity: 0.7 },
+            });
+        }
+    }
+
+    const bandNodes: Node[] = [...columnOfIteration.entries()].map(([iteration, col]) => ({
+        id: `band-${iteration}`,
+        type: 'iterationBand',
+        position: { x: col * (NODE_W + COL_GAP) - BAND_PAD, y: 0 },
+        zIndex: -1,
+        draggable: false,
+        selectable: false,
+        connectable: false,
+        style: { pointerEvents: 'none' as const },
+        data: {
+            iteration,
+            width: NODE_W + BAND_PAD * 2,
+            height: BAND_HEADER + columns[col].length * (NODE_H + ROW_GAP) - ROW_GAP + BAND_PAD,
+            odd: col % 2 === 1,
+        },
+    }));
+
+    return { nodes: [...bandNodes, ...nodes], edges };
+}
+
+const scrollToStep = (nodeId: string) =>
+    document.getElementById(`reasoning-step-${nodeId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+function Flow({ nodes, edges, onStepClick }: { nodes: Node[]; edges: Edge[]; onStepClick: (nodeId: string) => void }) {
+    return (
+        <ReactFlow
+            nodes={nodes}
+            edges={edges}
+            nodeTypes={NODE_TYPES}
+            fitView
+            minZoom={0.2}
+            maxZoom={2}
+            nodesConnectable={false}
+            onNodeClick={(_, node) => onStepClick(node.id)}
+        >
+            <Background gap={16} size={1} color="rgba(255, 255, 255, 0.06)" />
+        </ReactFlow>
+    );
+}
+
+function ReasoningGraph({ steps, complete }: { steps: IReasoningStep[]; complete: boolean }) {
+    const { nodes, edges } = useMemo(() => buildGraph(steps, complete), [steps, complete]);
+    const [fullscreen, setFullscreen] = useState(false);
+
+    if (steps.length < 2) return null;
+
+    return (
+        <Box
+            sx={{
+                position: 'relative',
+                height: 280,
+                border: '1px solid rgba(255, 255, 255, 0.08)',
+                borderRadius: 1.5,
+                backgroundColor: 'rgba(255, 255, 255, 0.02)',
+            }}
+        >
+            <Flow nodes={nodes} edges={edges} onStepClick={scrollToStep} />
+            <IconButton
+                size="small"
+                aria-label="Open graph full screen"
+                onClick={() => setFullscreen(true)}
+                sx={{ position: 'absolute', top: 4, right: 4, zIndex: 5, color: 'text.secondary' }}
+            >
+                <Maximize2 size={14} />
+            </IconButton>
+            <Dialog
+                fullScreen
+                open={fullscreen}
+                onClose={() => setFullscreen(false)}
+                PaperProps={{ sx: { backgroundColor: '#14161c', backgroundImage: 'none' } }}
+            >
+                <Box sx={{ position: 'relative', height: '100%' }}>
+                    <Flow
+                        nodes={nodes}
+                        edges={edges}
+                        onStepClick={(nodeId) => {
+                            setFullscreen(false);
+                            scrollToStep(nodeId);
+                        }}
+                    />
+                    <IconButton
+                        aria-label="Close full screen graph"
+                        onClick={() => setFullscreen(false)}
+                        sx={{ position: 'absolute', top: 8, right: 8, zIndex: 5, color: 'text.secondary' }}
+                    >
+                        <X size={18} />
+                    </IconButton>
+                </Box>
+            </Dialog>
+        </Box>
+    );
+}
+
 function StepCard({ step, index }: { step: IReasoningStep; index: number }) {
     const meta = PHASE_META[step.phase] ?? { label: step.phase, Icon: Brain, color: '#a0aec0' };
     const Icon = meta.Icon;
 
     return (
         <Box
+            id={`reasoning-step-${stepNodeId(step, index)}`}
             sx={{
                 border: '1px solid rgba(255, 255, 255, 0.08)',
                 borderLeft: `3px solid ${meta.color}`,
@@ -106,7 +355,7 @@ function StepCard({ step, index }: { step: IReasoningStep; index: number }) {
                     <Box component="ul" sx={{ m: 0, pl: 2 }}>
                         {step.considered_tools.map((t, i) => (
                             <Box component="li" key={i} sx={{ fontSize: '0.72rem', mb: 0.25 }}>
-                                <Box component="span" sx={{ color: '#93c5fd', fontFamily: 'ui-monospace, monospace' }}>
+                                <Box component="span" sx={{ color: '#93c5fd', fontFamily: 'monospace' }}>
                                     {t.name}
                                 </Box>
                                 {t.reason && (
@@ -138,7 +387,7 @@ function StepCard({ step, index }: { step: IReasoningStep; index: number }) {
                     <Typography
                         sx={{
                             fontSize: '0.74rem',
-                            fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+                            fontFamily: 'monospace',
                             color: '#93c5fd',
                         }}
                     >
@@ -171,7 +420,7 @@ function StepCard({ step, index }: { step: IReasoningStep; index: number }) {
                             fontSize: '0.7rem',
                             lineHeight: 1.45,
                             overflow: 'auto',
-                            fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+                            fontFamily: 'monospace',
                             color: '#e2e8f0',
                         }}
                     >
@@ -205,7 +454,7 @@ function StepCard({ step, index }: { step: IReasoningStep; index: number }) {
                             lineHeight: 1.45,
                             overflow: 'auto',
                             maxHeight: 240,
-                            fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+                            fontFamily: 'monospace',
                             color: '#e2e8f0',
                         }}
                     >
@@ -248,6 +497,7 @@ function ReasoningPanel({ content }: { content: IReasoningMessageContent }) {
                 />
             </Box>
             <Divider sx={{ borderColor: 'rgba(255, 255, 255, 0.08)' }} />
+            <ReasoningGraph steps={steps} complete={complete} />
             {steps.map((step, i) => (
                 <StepCard key={step.id ?? i} step={step} index={i} />
             ))}

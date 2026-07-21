@@ -5,6 +5,14 @@ import '@fontsource/work-sans';
 import '@fontsource/roboto';
 
 declare module '@mui/material/styles' {
+    interface TypographyVariants {
+        monospace: string;
+    }
+
+    interface TypographyVariantsOptions {
+        monospace?: string;
+    }
+
     interface Palette {
         section: {
             projects: string;
@@ -30,6 +38,7 @@ const Theme = createTheme({
     cssVariables: true,
     typography: {
         fontFamily: '"Work Sans", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+        monospace: 'ui-monospace, SFMono-Regular, Menlo, monospace',
         h1: {
             fontFamily: '"Work Sans", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
         },

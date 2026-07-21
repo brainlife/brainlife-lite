@@ -1,4 +1,5 @@
 import axiosInstance from '@/axios.config';
+import { isMongoId } from '@/utils/common';
 import { queryOptions } from '@tanstack/react-query';
 import md5 from 'md5';
 
@@ -77,7 +78,7 @@ export const userQueries = {
                     `${import.meta.env.VITE_AUTH_API_URL}profile/list`,
                     {
                         params: {
-                            find: JSON.stringify({ sub: userId }),
+                            find: JSON.stringify(isMongoId(userId) ? { _id: userId } : { sub: userId }),
                             limit: 1,
                         },
                     }

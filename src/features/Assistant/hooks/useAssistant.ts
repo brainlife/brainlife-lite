@@ -1,5 +1,6 @@
 import useWebSocket, { IWebSocketController } from '@/hooks/useWebSocket';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import {
     EMessageType,
     EReactPhase,
@@ -11,20 +12,39 @@ import {
     IToolCall,
     TContext,
 } from '../contexts/AssistantContext.types';
+import { normalizeMessage } from '../normalize';
 import { useAuth } from '@/contexts/AuthContext';
 import useGetOrCreateChatSession from './useGetOrCreateChatSession';
 import useFetchTicket from './useFetchTicket';
 import useDeleteChat from './useDeleteChat';
 import useGetChatSession from './useGetChatSession';
 import useListChatSessions, { SESSIONS_QUERY_KEY } from './useListChatSessions';
+import useShareChatSession from './useShareChatSession';
 import { useQueryClient } from '@tanstack/react-query';
 import { v4 as uuidv4 } from 'uuid';
 
-function aggregateReasoningHistory(history: IMessage[]): IMessage[] {
-    const result: IMessage[] = [];
+function attachProvenance(messages: IMessage[], provenance: IMessage): IMessage[] {
+    let i = -1;
+    if (provenance.link) {
+        i = messages.findIndex((m) => m.link === provenance.link);
+    } else {
+        return messages;
+    }
+    if (i < 0) return messages;
+    const next = [...messages];
+    next[i] = { ...next[i], provenance: provenance.content };
+    return next;
+}
+
+export function aggregateReasoningHistory(history: IMessage[]): IMessage[] {
+    let result: IMessage[] = [];
     let active: IMessage | null = null;
 
     for (const msg of history) {
+        if (msg.type === EMessageType.PROVENANCE) {
+            result = attachProvenance(result, msg);
+            continue;
+        }
         if (msg.type === EMessageType.REASONING_STEP) {
             const raw = msg.content as IReasoningStep;
             const step: IReasoningStep = { ...raw, id: msg.id };
@@ -60,6 +80,45 @@ function aggregateReasoningHistory(history: IMessage[]): IMessage[] {
     return result;
 }
 
+const PANEL_TOOLS = new Set(['ui_add_panel', 'ui_update_panel', 'ui_remove_panel', 'ui_clear_panels']);
+
+function applyPanelTool(panels: IPanel[], tool: string, args: Record<string, any>): IPanel[] {
+    switch (tool) {
+        case 'ui_add_panel': {
+            const panel = args as IPanel;
+            return [...panels.filter((p) => p.id !== panel.id), panel];
+        }
+        case 'ui_update_panel':
+            return panels.map((p) =>
+                p.id === args.id
+                    ? {
+                          ...p,
+                          ...(args.title !== undefined && { title: args.title }),
+                          ...(args.content !== undefined && { content: args.content }),
+                      }
+                    : p
+            );
+        case 'ui_remove_panel':
+            return panels.filter((p) => p.id !== args.id);
+        case 'ui_clear_panels':
+            return [];
+        default:
+            return panels;
+    }
+}
+
+// Rebuild the panel state of a conversation from the ui_* tool calls persisted in its history
+export function replayPanels(history: IMessage[]): IPanel[] {
+    let panels: IPanel[] = [];
+    for (const msg of history) {
+        if (msg.type !== EMessageType.CLIENT_TOOL) continue;
+        const clientTool = msg.content as IClientTool;
+        if (clientTool.platform !== 'brainlife' || !PANEL_TOOLS.has(clientTool.tool)) continue;
+        panels = applyPanelTool(panels, clientTool.tool, clientTool.arguments ?? {});
+    }
+    return panels;
+}
+
 const PLATFORM_TOOLS: Record<string, Record<string, () => IMessage | IToolCall | null>> = {
     brainlife: {
         get_client_credential: () => {
@@ -73,6 +132,8 @@ const PLATFORM_TOOLS: Record<string, Record<string, () => IMessage | IToolCall |
 function useAssistant() {
     const [context, setContext] = useState<TContext | undefined>();
     const [sessionId, setSessionId] = useState<string | undefined>();
+    const { sessionId: urlSessionId } = useParams();
+    const navigate = useNavigate();
     const { auth } = useAuth();
     const [ticket, setTicket] = useState<string | undefined>(undefined);
     const [messages, setMessages] = useState<IMessage[]>([]);
@@ -91,6 +152,7 @@ function useAssistant() {
     const { mutateAsync: fetchTicket, isPending: fetchTicketIsPending } = useFetchTicket();
     const { mutateAsync: deleteChatSession, isPending: deleteChatSessionIsPending } = useDeleteChat();
     const { mutateAsync: getChatSession, isPending: getChatSessionIsPending } = useGetChatSession();
+    const { mutateAsync: shareChatSession } = useShareChatSession();
     const { data: sessions = [], isLoading: sessionsLoading, refetch: refetchSessions } = useListChatSessions();
 
     useEffect(() => {
@@ -125,9 +187,10 @@ function useAssistant() {
         setContext(undefined);
         setSessionId(undefined);
         setTicket(undefined);
+        navigate('/skai', { replace: true });
         // session is created lazily when the user sends the first message
         await refetchSessions();
-    }, [refetchSessions]);
+    }, [navigate, refetchSessions]);
 
     const loadSession = useCallback(
         async (id: string) => {
@@ -157,6 +220,31 @@ function useAssistant() {
         },
         [sessionId, getChatSession, fetchTicket]
     );
+
+    // URL → session: load the session named in the URL (initial visit, back/forward)
+    const sessionIdRef = useRef(sessionId);
+    sessionIdRef.current = sessionId;
+    const loadSessionRef = useRef(loadSession);
+    loadSessionRef.current = loadSession;
+    useEffect(() => {
+        // ponytail: deps limited to urlSessionId — depending on loadSession/sessionId would
+        // re-fire mid-load and reload the previous session
+        if (urlSessionId && urlSessionId !== sessionIdRef.current) {
+            loadSessionRef.current(urlSessionId);
+        }
+    }, [urlSessionId]);
+
+    // session → URL: reflect created/loaded sessions as /skai/<session id>
+    useEffect(() => {
+        if (sessionId && sessionId !== urlSessionId) {
+            navigate(`/skai/${sessionId}`, { replace: true });
+        }
+    }, [sessionId, urlSessionId, navigate]);
+
+    const shareSession = useCallback(async () => {
+        if (!sessionId) return null;
+        return await shareChatSession(sessionId);
+    }, [sessionId, shareChatSession]);
 
     const deleteSession = useCallback(
         async (id: string) => {
@@ -258,7 +346,7 @@ function useAssistant() {
     );
 
     const handleOnMessage = useCallback((e: { message: IMessage }) => {
-        const message = e.message;
+        const message = normalizeMessage(e.message);
 
         switch (message.type) {
             case EMessageType.MESSAGE_DEFER:
@@ -277,55 +365,17 @@ function useAssistant() {
                 const clientTool = message.content as IClientTool;
 
                 // Handle panel manipulation tools
-                if (clientTool.platform === 'brainlife') {
-                    const args = clientTool.arguments ?? {};
-                    let handled = true;
-
-                    switch (clientTool.tool) {
-                        case 'ui_add_panel': {
-                            const panel = args as IPanel;
-                            setPanels((prev) => [...prev.filter((p) => p.id !== panel.id), panel]);
-                            break;
-                        }
-                        case 'ui_update_panel': {
-                            setPanels((prev) =>
-                                prev.map((p) =>
-                                    p.id === args.id
-                                        ? {
-                                              ...p,
-                                              ...(args.title !== undefined && { title: args.title }),
-                                              ...(args.content !== undefined && { content: args.content }),
-                                          }
-                                        : p
-                                )
-                            );
-                            break;
-                        }
-                        case 'ui_remove_panel': {
-                            setPanels((prev) => prev.filter((p) => p.id !== args.id));
-                            break;
-                        }
-                        case 'ui_clear_panels': {
-                            setPanels([]);
-                            break;
-                        }
-                        default:
-                            handled = false;
-                    }
-
-                    if (handled) {
-                        if (clientTool.tool_call_id) {
-                            setPendingToolCalls((prev) => [
-                                ...prev,
-                                {
-                                    tool: clientTool.tool,
-                                    arguments: { success: 'true' },
-                                    tool_call_id: clientTool.tool_call_id,
-                                },
-                            ]);
-                        }
-                        break;
-                    }
+                if (clientTool.platform === 'brainlife' && PANEL_TOOLS.has(clientTool.tool)) {
+                    setPanels((prev) => applyPanelTool(prev, clientTool.tool, clientTool.arguments ?? {}));
+                    setPendingToolCalls((prev) => [
+                        ...prev,
+                        {
+                            tool: 'noop',
+                            arguments: { success: 'true' },
+                            tool_call_id: clientTool.tool_call_id,
+                        },
+                    ]);
+                    break;
                 }
 
                 const toolFn = PLATFORM_TOOLS[clientTool.platform]?.[clientTool.tool];
@@ -374,6 +424,9 @@ function useAssistant() {
                 });
                 break;
             }
+            case EMessageType.PROVENANCE:
+                setMessages((prev) => attachProvenance(prev, message));
+                break;
             case EMessageType.TEXT:
             case EMessageType.PLOT:
                 setMessages((prev) => {
@@ -490,6 +543,7 @@ function useAssistant() {
         startNewChat,
         loadSession,
         deleteSession,
+        shareSession,
     };
 }
 

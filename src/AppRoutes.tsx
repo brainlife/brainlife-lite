@@ -15,6 +15,7 @@ import AppPage from './features/Apps/AppPage';
 import AppSettings from './features/Apps/AppSettings';
 import AppsPage from './features/Apps/AppsPage';
 import Assistant from './features/Assistant/Assistant';
+import SharedConversation from './features/Assistant/SharedConversation';
 import { AssistantProvider } from './features/Assistant/contexts/AssistantContext';
 import BossDBDetailPage from './features/BossDB/BossDBDetailPage';
 import BossDBPage from './features/BossDB/BossDBPage';
@@ -153,7 +154,7 @@ function AppRoutes() {
                 }
             />
             <Route
-                path="/skai"
+                path="/skai/:sessionId?"
                 element={
                     <AuthRouteGuard>
                         <AssistantProvider>
@@ -162,6 +163,7 @@ function AppRoutes() {
                     </AuthRouteGuard>
                 }
             />
+            <Route path="/skai/shared/:shareToken" element={<SharedConversation />} />
             <Route path="/projects" element={<ProjectsPage />} />
             <Route
                 path="/projects/:projectId"
