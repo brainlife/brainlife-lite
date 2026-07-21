@@ -18,7 +18,11 @@ function TextMessage({ message }: { message: IMessage }) {
 
         return (
             <Box>
-                <AgentMarkdown markdown={message.content} onLinkClick={handleLinkClick} />
+                <AgentMarkdown
+                    markdown={message.content}
+                    onLinkClick={handleLinkClick}
+                    provenance={typeof message.provenance === 'object' ? message.provenance : undefined}
+                />
             </Box>
         );
     }

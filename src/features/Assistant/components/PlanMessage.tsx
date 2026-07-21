@@ -162,8 +162,7 @@ function PlanMessage({ message }: { message: IMessage }) {
                                                     </Box>
                                                     <Typography
                                                         sx={{
-                                                            fontFamily:
-                                                                'ui-monospace, SFMono-Regular, Menlo, monospace',
+                                                            fontFamily: 'monospace',
                                                             fontSize: '0.68rem',
                                                             lineHeight: 1.4,
                                                             whiteSpace: 'nowrap',

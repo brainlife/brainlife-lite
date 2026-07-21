@@ -89,6 +89,8 @@ export interface IMessage {
     content: any;
     sentAt: Date;
     provenance?: IProvenanceContent;
+    // uuid matching the target message's provenance field
+    link?: string;
 }
 
 export interface IClientTool {

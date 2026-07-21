@@ -21,11 +21,28 @@ import useListChatSessions, { SESSIONS_QUERY_KEY } from './useListChatSessions';
 import { useQueryClient } from '@tanstack/react-query';
 import { v4 as uuidv4 } from 'uuid';
 
+function attachProvenance(messages: IMessage[], provenance: IMessage): IMessage[] {
+    let i = -1;
+    if (provenance.link) {
+        i = messages.findIndex((m) => m.link === provenance.link);
+    } else {
+        return messages;
+    }
+    if (i < 0) return messages;
+    const next = [...messages];
+    next[i] = { ...next[i], provenance: provenance.content };
+    return next;
+}
+
 function aggregateReasoningHistory(history: IMessage[]): IMessage[] {
-    const result: IMessage[] = [];
+    let result: IMessage[] = [];
     let active: IMessage | null = null;
 
     for (const msg of history) {
+        if (msg.type === EMessageType.PROVENANCE) {
+            result = attachProvenance(result, msg);
+            continue;
+        }
         if (msg.type === EMessageType.REASONING_STEP) {
             const raw = msg.content as IReasoningStep;
             const step: IReasoningStep = { ...raw, id: msg.id };
@@ -373,6 +390,9 @@ function useAssistant() {
                 });
                 break;
             }
+            case EMessageType.PROVENANCE:
+                setMessages((prev) => attachProvenance(prev, message));
+                break;
             case EMessageType.TEXT:
             case EMessageType.PLOT:
                 setMessages((prev) => {
