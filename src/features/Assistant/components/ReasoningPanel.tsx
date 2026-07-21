@@ -1,8 +1,7 @@
-import { Box, Chip, Divider, Typography } from '@mui/material';
-import { Brain, ClipboardList, Eye, Lightbulb, ListChecks, Sparkles, Wrench } from 'lucide-react';
-import { useMemo } from 'react';
+import { Box, Chip, Dialog, Divider, IconButton, Typography } from '@mui/material';
+import { Brain, ClipboardList, Eye, Lightbulb, ListChecks, Maximize2, Sparkles, Wrench, X } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import ReactFlow, { Background, Edge, MarkerType, Node, Position } from 'reactflow';
-import * as dagre from '@dagrejs/dagre';
 import 'reactflow/dist/style.css';
 import { EReactPhase, IReasoningMessageContent, IReasoningStep } from '../contexts/AssistantContext.types';
 
@@ -34,6 +33,37 @@ const formatElapsed = (seconds: number) => {
 
 const NODE_W = 190;
 const NODE_H = 58;
+const BAND_PAD = 12;
+
+function IterationBand({ data }: { data: { iteration: number; width: number; height: number; odd: boolean } }) {
+    return (
+        <Box
+            sx={{
+                width: data.width,
+                height: data.height,
+                borderRadius: 1,
+                backgroundColor: data.odd ? 'rgba(255, 255, 255, 0.045)' : 'rgba(255, 255, 255, 0.015)',
+                border: '1px solid rgba(255, 255, 255, 0.05)',
+            }}
+        >
+            <Typography
+                sx={{
+                    fontSize: '0.56rem',
+                    fontWeight: 700,
+                    letterSpacing: '0.08em',
+                    textTransform: 'uppercase',
+                    color: 'rgba(255, 255, 255, 0.4)',
+                    p: 0.5,
+                    pl: 0.75,
+                }}
+            >
+                iter {data.iteration}
+            </Typography>
+        </Box>
+    );
+}
+
+const NODE_TYPES = { iterationBand: IterationBand };
 
 const stepNodeId = (step: IReasoningStep, index: number) => String(step.id ?? `step-${index}`);
 
@@ -47,20 +77,41 @@ const forwardsDataTo = (from: IReasoningStep, to: IReasoningStep) => {
     });
 };
 
+const COL_GAP = 56;
+const ROW_GAP = 24;
+const BAND_HEADER = 26;
+
 function buildGraph(steps: IReasoningStep[], complete: boolean) {
-    const g = new dagre.graphlib.Graph();
-    g.setDefaultEdgeLabel(() => ({}));
-    g.setGraph({ rankdir: 'TB', ranksep: 36, nodesep: 30 });
+    // one column per iteration, steps stacked in order within it
+    const columns: number[][] = [];
+    const columnOfIteration = new Map<number, number>();
+    steps.forEach((step, i) => {
+        let c = columnOfIteration.get(step.iteration);
+        if (c === undefined) {
+            c = columns.length;
+            columnOfIteration.set(step.iteration, c);
+            columns.push([]);
+        }
+        columns[c].push(i);
+    });
+
+    const grid: { col: number; row: number }[] = [];
+    columns.forEach((idxs, col) => idxs.forEach((i, row) => (grid[i] = { col, row })));
 
     const nodes: Node[] = steps.map((step, i) => {
         const meta = PHASE_META[step.phase] ?? { label: step.phase, Icon: Brain, color: '#a0aec0' };
         const id = stepNodeId(step, i);
-        g.setNode(id, { width: NODE_W, height: NODE_H });
+        const { col, row } = grid[i];
+        const firstInColumn = row === 0;
+        const lastInColumn = row === columns[col].length - 1;
         return {
             id,
-            position: { x: 0, y: 0 },
-            targetPosition: Position.Top,
-            sourcePosition: Position.Bottom,
+            position: {
+                x: col * (NODE_W + COL_GAP),
+                y: BAND_HEADER + row * (NODE_H + ROW_GAP),
+            },
+            targetPosition: firstInColumn && col > 0 ? Position.Left : Position.Top,
+            sourcePosition: lastInColumn && col < columns.length - 1 ? Position.Right : Position.Bottom,
             connectable: false,
             style: {
                 width: NODE_W,
@@ -115,7 +166,6 @@ function buildGraph(steps: IReasoningStep[], complete: boolean) {
             markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14, color: 'rgba(255,255,255,0.4)' },
             style: { stroke: 'rgba(255, 255, 255, 0.3)' },
         });
-        g.setEdge(stepNodeId(steps[i], i), stepNodeId(steps[i + 1], i + 1));
     }
     for (let j = 2; j < steps.length; j++) {
         for (let i = 0; i < j - 1; i++) {
@@ -133,44 +183,95 @@ function buildGraph(steps: IReasoningStep[], complete: boolean) {
         }
     }
 
-    dagre.layout(g);
-    const layoutedNodes = nodes.map((n) => {
-        const p = g.node(n.id);
-        return { ...n, position: { x: p.x - NODE_W / 2, y: p.y - NODE_H / 2 } };
-    });
+    const bandNodes: Node[] = [...columnOfIteration.entries()].map(([iteration, col]) => ({
+        id: `band-${iteration}`,
+        type: 'iterationBand',
+        position: { x: col * (NODE_W + COL_GAP) - BAND_PAD, y: 0 },
+        zIndex: -1,
+        draggable: false,
+        selectable: false,
+        connectable: false,
+        style: { pointerEvents: 'none' as const },
+        data: {
+            iteration,
+            width: NODE_W + BAND_PAD * 2,
+            height: BAND_HEADER + columns[col].length * (NODE_H + ROW_GAP) - ROW_GAP + BAND_PAD,
+            odd: col % 2 === 1,
+        },
+    }));
 
-    return { nodes: layoutedNodes, edges };
+    return { nodes: [...bandNodes, ...nodes], edges };
+}
+
+const scrollToStep = (nodeId: string) =>
+    document.getElementById(`reasoning-step-${nodeId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+function Flow({ nodes, edges, onStepClick }: { nodes: Node[]; edges: Edge[]; onStepClick: (nodeId: string) => void }) {
+    return (
+        <ReactFlow
+            nodes={nodes}
+            edges={edges}
+            nodeTypes={NODE_TYPES}
+            fitView
+            minZoom={0.2}
+            maxZoom={2}
+            nodesConnectable={false}
+            onNodeClick={(_, node) => onStepClick(node.id)}
+        >
+            <Background gap={16} size={1} color="rgba(255, 255, 255, 0.06)" />
+        </ReactFlow>
+    );
 }
 
 function ReasoningGraph({ steps, complete }: { steps: IReasoningStep[]; complete: boolean }) {
     const { nodes, edges } = useMemo(() => buildGraph(steps, complete), [steps, complete]);
+    const [fullscreen, setFullscreen] = useState(false);
 
     if (steps.length < 2) return null;
 
     return (
         <Box
             sx={{
+                position: 'relative',
                 height: 280,
                 border: '1px solid rgba(255, 255, 255, 0.08)',
                 borderRadius: 1.5,
                 backgroundColor: 'rgba(255, 255, 255, 0.02)',
             }}
         >
-            <ReactFlow
-                nodes={nodes}
-                edges={edges}
-                fitView
-                minZoom={0.2}
-                maxZoom={2}
-                nodesConnectable={false}
-                onNodeClick={(_, node) =>
-                    document
-                        .getElementById(`reasoning-step-${node.id}`)
-                        ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-                }
+            <Flow nodes={nodes} edges={edges} onStepClick={scrollToStep} />
+            <IconButton
+                size="small"
+                aria-label="Open graph full screen"
+                onClick={() => setFullscreen(true)}
+                sx={{ position: 'absolute', top: 4, right: 4, zIndex: 5, color: 'text.secondary' }}
             >
-                <Background gap={16} size={1} color="rgba(255, 255, 255, 0.06)" />
-            </ReactFlow>
+                <Maximize2 size={14} />
+            </IconButton>
+            <Dialog
+                fullScreen
+                open={fullscreen}
+                onClose={() => setFullscreen(false)}
+                PaperProps={{ sx: { backgroundColor: '#14161c', backgroundImage: 'none' } }}
+            >
+                <Box sx={{ position: 'relative', height: '100%' }}>
+                    <Flow
+                        nodes={nodes}
+                        edges={edges}
+                        onStepClick={(nodeId) => {
+                            setFullscreen(false);
+                            scrollToStep(nodeId);
+                        }}
+                    />
+                    <IconButton
+                        aria-label="Close full screen graph"
+                        onClick={() => setFullscreen(false)}
+                        sx={{ position: 'absolute', top: 8, right: 8, zIndex: 5, color: 'text.secondary' }}
+                    >
+                        <X size={18} />
+                    </IconButton>
+                </Box>
+            </Dialog>
         </Box>
     );
 }
