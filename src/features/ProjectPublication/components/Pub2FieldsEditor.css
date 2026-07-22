@@ -155,10 +155,125 @@
 .pub2-dataset-placeholder {
     padding: 14px 16px;
     border: 1px dashed #c8d4e4;
-    border-radius: 10px;
+    border-radius: 8px;
     background: #f8fbff;
     color: #5a6f89;
     font-size: 0.88rem;
+}
+
+.pub2-subject-tabs-wrap {
+    min-width: 0;
+    border: 1px solid #d7e1ed;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+}
+
+.pub2-subject-tab-strip {
+    display: flex;
+    align-items: stretch;
+    gap: 2px;
+    padding: 6px 6px 0;
+    overflow-x: auto;
+    border-bottom: 1px solid #d7e1ed;
+    background: #f5f8fc;
+}
+
+.pub2-subject-tab,
+.pub2-subject-tab-add {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 34px;
+    flex: 0 0 auto;
+    padding: 0 11px;
+    border: 1px solid transparent;
+    border-bottom: 0;
+    border-radius: 6px 6px 0 0;
+    background: transparent;
+    color: #50657e;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.pub2-subject-tab:hover,
+.pub2-subject-tab:focus-visible,
+.pub2-subject-tab-add:hover,
+.pub2-subject-tab-add:focus-visible {
+    color: #175fae;
+    background: #eaf3fd;
+    outline: none;
+}
+
+.pub2-subject-tab.is-active {
+    margin-bottom: -1px;
+    border-color: #d7e1ed;
+    background: #fff;
+    color: #174f8d;
+}
+
+.pub2-subject-tab-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #dceaf9;
+    color: #174f8d;
+    font-size: 0.7rem;
+}
+
+.pub2-subject-tab-add {
+    color: #2874c6;
+}
+
+.pub2-subject-pane-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-bottom: 1px solid #e2e9f2;
+}
+
+.pub2-subject-path-count {
+    color: #63768d;
+    font-size: 0.78rem;
+}
+
+.pub2-subject-remove {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 30px;
+    margin-left: auto;
+    padding: 0 9px;
+    border-radius: 6px;
+    color: #ae3242;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.pub2-subject-remove:hover,
+.pub2-subject-remove:focus-visible {
+    background: #fff0f2;
+    outline: none;
+}
+
+.pub2-subject-pane-body {
+    padding: 12px;
+}
+
+@media (max-width: 620px) {
+    .pub2-subject-pane-header {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .pub2-subject-remove {
+        align-self: flex-start;
+        margin-left: 0;
+    }
 }
 
 .pub2-media-help-card {
@@ -274,6 +389,70 @@
     gap: 8px;
 }
 
+.pub2-path-browser-summary {
+    padding: 9px 12px;
+    border-bottom: 1px solid #e6edf5;
+    background: #f7fafd;
+}
+
+.pub2-path-browser-summary-label {
+    display: block;
+    margin-bottom: 6px;
+    color: #526a83;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.pub2-path-browser-summary-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.pub2-path-browser-summary-chip {
+    display: inline-flex;
+    align-items: stretch;
+    min-width: 0;
+    max-width: 100%;
+    border: 1px solid #cddbeb;
+    border-radius: 6px;
+    background: #fff;
+    color: #315777;
+    overflow: hidden;
+}
+
+.pub2-path-browser-summary-chip > button {
+    min-width: 0;
+    padding: 4px 7px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 0.76rem;
+    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pub2-path-browser-summary-chip > button:first-child:hover {
+    background: #eaf3fc;
+    color: #145dac;
+}
+
+.pub2-path-browser-summary-chip .pub2-path-browser-summary-remove {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 6px;
+    border-left: 1px solid #dce6f1;
+    color: #6d8195;
+}
+
+.pub2-path-browser-summary-chip .pub2-path-browser-summary-remove:hover {
+    background: #fbecef;
+    color: #a62f45;
+}
+
 .pub2-path-browser-search {
     display: flex;
     align-items: center;
@@ -317,6 +496,31 @@
 
 .pub2-path-browser-row + .pub2-path-browser-row {
     border-top: 1px solid #f0f4f8;
+}
+
+.pub2-path-browser-row.is-flashing {
+    animation: pub2-path-browser-flash 1.5s ease-out;
+}
+
+@keyframes pub2-path-browser-flash {
+    0%,
+    35% {
+        background: #fff0a8;
+        box-shadow: inset 3px 0 #d79b00;
+    }
+
+    100% {
+        background: transparent;
+        box-shadow: inset 3px 0 transparent;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pub2-path-browser-row.is-flashing {
+        animation: none;
+        background: #fff7d6;
+        box-shadow: inset 3px 0 #d79b00;
+    }
 }
 
 .pub2-path-browser-name {

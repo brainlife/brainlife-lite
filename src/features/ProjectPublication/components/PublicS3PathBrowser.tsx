@@ -1,6 +1,6 @@
 import { Checkbox, Spinner } from '@chakra-ui/react';
-import { File, Folder, Search } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { File, Folder, Search, X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 interface PublicS3Object {
     key: string;
@@ -45,10 +45,16 @@ function buildBreadcrumbs(rootPrefix: string, currentPath: string) {
 function PublicS3PathBrowser({ bucketName, rootPrefix, selectedPaths, onChange }: PublicS3PathBrowserProps) {
     const normalizedRoot = useMemo(() => normalizePrefix(rootPrefix), [rootPrefix]);
     const [currentPath, setCurrentPath] = useState(normalizedRoot);
+    const [loadedPath, setLoadedPath] = useState('');
     const [items, setItems] = useState<PublicS3Object[]>([]);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [search, setSearch] = useState('');
+    const [pendingJumpPath, setPendingJumpPath] = useState<string | null>(null);
+    const [flashPath, setFlashPath] = useState<string | null>(null);
+    const rowRefs = useRef(new Map<string, HTMLDivElement>());
+    const flashTimerRef = useRef<number | null>(null);
+    const loadRequestRef = useRef(0);
 
     useEffect(() => {
         setCurrentPath(normalizedRoot);
@@ -57,8 +63,10 @@ function PublicS3PathBrowser({ bucketName, rootPrefix, selectedPaths, onChange }
     const loadObjects = useCallback(async () => {
         if (!bucketName) return;
 
+        const requestId = ++loadRequestRef.current;
         setIsLoading(true);
         setError(null);
+        setLoadedPath('');
 
         try {
             const url = `https://${bucketName}.s3.amazonaws.com/?list-type=2&prefix=${encodeURIComponent(currentPath)}&delimiter=/`;
@@ -92,17 +100,21 @@ function PublicS3PathBrowser({ bucketName, rootPrefix, selectedPaths, onChange }
                 });
             });
 
+            if (requestId !== loadRequestRef.current) return;
             setItems(
                 nextItems.sort((left, right) => {
                     if (left.isFolder !== right.isFolder) return left.isFolder ? -1 : 1;
                     return left.key.localeCompare(right.key);
                 })
             );
+            setLoadedPath(currentPath);
         } catch (caught) {
+            if (requestId !== loadRequestRef.current) return;
             setError(caught instanceof Error ? caught.message : 'Failed to load S3 paths');
             setItems([]);
+            setLoadedPath(currentPath);
         } finally {
-            setIsLoading(false);
+            if (requestId === loadRequestRef.current) setIsLoading(false);
         }
     }, [bucketName, currentPath]);
 
@@ -123,6 +135,42 @@ function PublicS3PathBrowser({ bucketName, rootPrefix, selectedPaths, onChange }
         else next.add(path);
         onChange(Array.from(next).sort((left, right) => left.localeCompare(right)));
     };
+
+    const relativePath = (path: string) =>
+        path.startsWith(normalizedRoot) ? path.slice(normalizedRoot.length) || path : path;
+
+    const jumpToPath = (path: string) => {
+        if (!path.startsWith(normalizedRoot)) return;
+        const trimmed = path.replace(/\/$/, '');
+        const separatorIndex = trimmed.lastIndexOf('/');
+        const parentPath = separatorIndex >= 0 ? trimmed.slice(0, separatorIndex + 1) : normalizedRoot;
+        setSearch('');
+        setFlashPath(null);
+        setPendingJumpPath(path);
+        setCurrentPath(parentPath.startsWith(normalizedRoot) ? parentPath : normalizedRoot);
+    };
+
+    useEffect(() => {
+        if (!pendingJumpPath || isLoading || loadedPath !== currentPath) return;
+        const row = rowRefs.current.get(pendingJumpPath);
+        setPendingJumpPath(null);
+        if (!row) return;
+
+        if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
+        setFlashPath(pendingJumpPath);
+        window.requestAnimationFrame(() => row.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+        flashTimerRef.current = window.setTimeout(() => {
+            setFlashPath(null);
+            flashTimerRef.current = null;
+        }, 1500);
+    }, [currentPath, isLoading, loadedPath, pendingJumpPath]);
+
+    useEffect(
+        () => () => {
+            if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
+        },
+        []
+    );
 
     const canNavigateUp = currentPath !== normalizedRoot;
 
@@ -159,6 +207,36 @@ function PublicS3PathBrowser({ bucketName, rootPrefix, selectedPaths, onChange }
                 </div>
             </div>
 
+            {selectedPaths.length > 0 && (
+                <div className="pub2-path-browser-summary">
+                    <span className="pub2-path-browser-summary-label">Selected paths</span>
+                    <div className="pub2-path-browser-summary-chips">
+                        {[...selectedPaths]
+                            .sort((left, right) => left.localeCompare(right))
+                            .map((path) => (
+                                <span className="pub2-path-browser-summary-chip" key={path} title={path}>
+                                    <button
+                                        type="button"
+                                        onClick={() => jumpToPath(path)}
+                                        title={`Show ${path} in tree`}
+                                    >
+                                        {relativePath(path)}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="pub2-path-browser-summary-remove"
+                                        onClick={() => togglePath(path)}
+                                        title={`Remove ${path}`}
+                                        aria-label={`Remove ${path}`}
+                                    >
+                                        <X size={12} />
+                                    </button>
+                                </span>
+                            ))}
+                    </div>
+                </div>
+            )}
+
             <label className="pub2-path-browser-search">
                 <Search size={14} />
                 <input
@@ -186,7 +264,14 @@ function PublicS3PathBrowser({ bucketName, rootPrefix, selectedPaths, onChange }
                     filteredItems.map((item) => {
                         const absolutePath = `${currentPath}${item.key}${item.isFolder ? '/' : ''}`;
                         return (
-                            <div key={absolutePath} className="pub2-path-browser-row">
+                            <div
+                                key={absolutePath}
+                                ref={(element) => {
+                                    if (element) rowRefs.current.set(absolutePath, element);
+                                    else rowRefs.current.delete(absolutePath);
+                                }}
+                                className={`pub2-path-browser-row${flashPath === absolutePath ? ' is-flashing' : ''}`}
+                            >
                                 <div className="pub2-path-browser-name">
                                     <Checkbox
                                         isChecked={selectedPaths.includes(absolutePath)}

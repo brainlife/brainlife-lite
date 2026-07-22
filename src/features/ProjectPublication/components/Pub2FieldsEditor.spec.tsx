@@ -234,7 +234,7 @@ describe('Pub2FieldsEditor interactive viewers', () => {
         expect(await screen.findByText(/Project cohort counts could not be loaded/)).toBeInTheDocument();
     });
 
-    it('uses one path list and preserves paths from legacy subject tabs', () => {
+    it('preserves legacy subject tabs and updates only the active subject', () => {
         const onPublicationChange = renderEditor(vi.fn(), {
             ...publication,
             groups: [
@@ -250,20 +250,67 @@ describe('Pub2FieldsEditor interactive viewers', () => {
         });
 
         expect(screen.queryByText('Dataset mode')).not.toBeInTheDocument();
-        expect(screen.queryByRole('button', { name: 'Add Subject' })).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Subject 1 2' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Subject 2 1' })).toBeInTheDocument();
         const pathList = screen.getByPlaceholderText('One path per line');
-        expect(pathList).toHaveValue('shared/\nsubject-1/\nsubject-2/');
+        expect(pathList).toHaveValue('subject-1/\nshared/');
 
-        fireEvent.change(pathList, { target: { value: 'shared/\nsubject-1/\nsubject-2/\nnew/' } });
+        fireEvent.click(screen.getByRole('button', { name: 'Subject 2 1' }));
+        expect(pathList).toHaveValue('subject-2/');
+        fireEvent.change(screen.getByRole('textbox', { name: 'Subject label' }), {
+            target: { value: 'Control' },
+        });
+
         expect(onPublicationChange).toHaveBeenCalledWith(
             expect.objectContaining({
                 groups: [
                     expect.objectContaining({
-                        subjects: [],
-                        selectedPaths: ['shared/', 'subject-1/', 'subject-2/', 'new/'],
+                        selectedPaths: ['shared/'],
+                        subjects: [
+                            { label: 'Subject 1', paths: ['subject-1/', 'shared/'] },
+                            { label: 'Control', paths: ['subject-2/'] },
+                        ],
                     }),
                 ],
             })
         );
+    });
+
+    it('adds and removes subjects while keeping each subject path list independent', () => {
+        renderControlledEditor({
+            ...publication,
+            groups: [
+                {
+                    ...publication.groups?.[0],
+                    selectedPaths: ['shared/'],
+                    subjects: [],
+                },
+            ],
+        });
+
+        const flatPathList = screen.getByPlaceholderText('One path per line');
+        expect(flatPathList).toHaveValue('shared/');
+        fireEvent.click(screen.getByRole('button', { name: 'Add Subject' }));
+
+        fireEvent.change(screen.getByRole('textbox', { name: 'Subject label' }), {
+            target: { value: 'Participant 1' },
+        });
+        fireEvent.change(screen.getByPlaceholderText('One path per line'), {
+            target: { value: 'participant-1/' },
+        });
+        fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+
+        const secondSubjectPathList = screen.getByPlaceholderText('One path per line');
+        expect(secondSubjectPathList).toHaveValue('');
+        fireEvent.change(secondSubjectPathList, { target: { value: 'participant-2/' } });
+
+        fireEvent.click(screen.getByRole('button', { name: 'Participant 1 1' }));
+        expect(screen.getByPlaceholderText('One path per line')).toHaveValue('participant-1/');
+        fireEvent.click(screen.getByRole('button', { name: 'Subject 2 1' }));
+        expect(screen.getByPlaceholderText('One path per line')).toHaveValue('participant-2/');
+
+        fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+        expect(screen.queryByRole('button', { name: 'Subject 2 1' })).not.toBeInTheDocument();
+        expect(screen.getByPlaceholderText('One path per line')).toHaveValue('participant-1/');
     });
 });

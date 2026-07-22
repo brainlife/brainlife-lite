@@ -24,6 +24,7 @@ import {
     IPublicationGroupAuthor,
     IPublicationGroupInteractiveVisualization,
     IPublicationGroupResource,
+    IPublicationGroupSubject,
     IPublicationGroupVideo,
     IPublicationGroupViewerLink,
     IPublicationGroupVisualization,
@@ -234,10 +235,8 @@ function normalizePublication(publication: IPublication): IPublication {
                     : { name: author.name || '', aff: author.aff || [] }
             ),
             resources: group.resources || [],
-            subjects: [],
-            selectedPaths: Array.from(
-                new Set([...selectedPaths, ...subjects.flatMap((subject) => subject.paths || [])])
-            ),
+            subjects,
+            selectedPaths,
             allowedCohorts: group.allowedCohorts || [],
             usageNotes: group.usageNotes || '',
             viewerLinks: group.viewerLinks || [],
@@ -297,6 +296,7 @@ function Pub2FieldsEditor({
     const [mediaDraftTypeByGroup, setMediaDraftTypeByGroup] = useState<Record<number, MediaDraftType>>({});
     const [interactiveAddOpenByGroup, setInteractiveAddOpenByGroup] = useState<Record<number, boolean>>({});
     const [interactiveAddDatasetIdByGroup, setInteractiveAddDatasetIdByGroup] = useState<Record<number, string>>({});
+    const [activeSubjectTabByGroup, setActiveSubjectTabByGroup] = useState<Record<number, number>>({});
 
     const groupCount = pub.groups?.length || 0;
     const groupIndices = useMemo(() => Array.from({ length: groupCount }, (_, index) => index), [groupCount]);
@@ -525,6 +525,31 @@ function Pub2FieldsEditor({
         updatePublication({ groups });
     };
 
+    const addSubject = (groupIndex: number) => {
+        const group = pub.groups?.[groupIndex] || emptyGroup();
+        const subjects = [...(group.subjects || []), { label: '', paths: [] }];
+        updateGroup(groupIndex, { subjects });
+        setActiveSubjectTabByGroup((current) => ({ ...current, [groupIndex]: subjects.length - 1 }));
+    };
+
+    const updateSubject = (groupIndex: number, subjectIndex: number, patch: Partial<IPublicationGroupSubject>) => {
+        const group = pub.groups?.[groupIndex] || emptyGroup();
+        const subjects = [...(group.subjects || [])];
+        subjects[subjectIndex] = { ...subjects[subjectIndex], ...patch };
+        updateGroup(groupIndex, { subjects });
+    };
+
+    const removeSubject = (groupIndex: number, subjectIndex: number) => {
+        const group = pub.groups?.[groupIndex] || emptyGroup();
+        const subjects = [...(group.subjects || [])];
+        subjects.splice(subjectIndex, 1);
+        updateGroup(groupIndex, { subjects });
+        setActiveSubjectTabByGroup((current) => ({
+            ...current,
+            [groupIndex]: Math.max(0, Math.min(subjectIndex, subjects.length - 1)),
+        }));
+    };
+
     const addMediaItem = (groupIndex: number, mediaType: MediaDraftType) => {
         const group = pub.groups?.[groupIndex] || emptyGroup();
         switch (mediaType) {
@@ -712,6 +737,12 @@ function Pub2FieldsEditor({
 
                     {groupIndices.map((groupIndex) => {
                         const group = pub.groups?.[groupIndex] || emptyGroup();
+                        const subjects = group.subjects || [];
+                        const activeSubjectIndex = Math.min(
+                            activeSubjectTabByGroup[groupIndex] || 0,
+                            Math.max(0, subjects.length - 1)
+                        );
+                        const activeSubject = subjects[activeSubjectIndex];
 
                         return (
                             <Box
@@ -1116,29 +1147,137 @@ function Pub2FieldsEditor({
                                             datatype metadata. It does not change which files are published.
                                         </Text>
                                     </FormControl>
-                                    {!!group.s3bucket && !!group.s3prefix ? (
-                                        <PublicS3PathBrowser
-                                            bucketName={group.s3bucket || 'apex-connects'}
-                                            rootPrefix={group.s3prefix || ''}
-                                            selectedPaths={group.selectedPaths || []}
-                                            onChange={(paths) => updateGroup(groupIndex, { selectedPaths: paths })}
-                                        />
-                                    ) : (
-                                        <div className="pub2-dataset-placeholder">
-                                            Set the S3 bucket and prefix to browse public files for this group.
+                                    {subjects.length > 0 && activeSubject ? (
+                                        <div className="pub2-subject-tabs-wrap">
+                                            <div className="pub2-subject-tab-strip">
+                                                {subjects.map((subject, subjectIndex) => (
+                                                    <button
+                                                        key={`${subject.label || 'subject'}-${subjectIndex}`}
+                                                        type="button"
+                                                        className={`pub2-subject-tab${subjectIndex === activeSubjectIndex ? ' is-active' : ''}`}
+                                                        onClick={() =>
+                                                            setActiveSubjectTabByGroup((current) => ({
+                                                                ...current,
+                                                                [groupIndex]: subjectIndex,
+                                                            }))
+                                                        }
+                                                    >
+                                                        <span>{subject.label || `Subject ${subjectIndex + 1}`}</span>
+                                                        {!!subject.paths?.length && (
+                                                            <span className="pub2-subject-tab-count">
+                                                                {subject.paths.length}
+                                                            </span>
+                                                        )}
+                                                    </button>
+                                                ))}
+                                                <button
+                                                    type="button"
+                                                    className="pub2-subject-tab-add"
+                                                    onClick={() => addSubject(groupIndex)}
+                                                >
+                                                    <AddIcon boxSize={3} />
+                                                    Add
+                                                </button>
+                                            </div>
+                                            <div className="pub2-subject-pane-header">
+                                                <Input
+                                                    size="sm"
+                                                    maxW="240px"
+                                                    value={activeSubject.label || ''}
+                                                    placeholder={`Subject label (e.g. Subject ${activeSubjectIndex + 1})`}
+                                                    aria-label="Subject label"
+                                                    onChange={(event) =>
+                                                        updateSubject(groupIndex, activeSubjectIndex, {
+                                                            label: event.target.value,
+                                                        })
+                                                    }
+                                                />
+                                                <span className="pub2-subject-path-count">
+                                                    {activeSubject.paths?.length
+                                                        ? `${activeSubject.paths.length} item(s) selected`
+                                                        : 'No files selected'}
+                                                </span>
+                                                <button
+                                                    type="button"
+                                                    className="pub2-subject-remove"
+                                                    onClick={() => removeSubject(groupIndex, activeSubjectIndex)}
+                                                >
+                                                    <DeleteIcon boxSize={3} />
+                                                    Remove
+                                                </button>
+                                            </div>
+                                            <div className="pub2-subject-pane-body">
+                                                {!!group.s3bucket && !!group.s3prefix ? (
+                                                    <PublicS3PathBrowser
+                                                        key={`${groupIndex}-${activeSubjectIndex}`}
+                                                        bucketName={group.s3bucket || 'apex-connects'}
+                                                        rootPrefix={group.s3prefix || ''}
+                                                        selectedPaths={activeSubject.paths || []}
+                                                        onChange={(paths) =>
+                                                            updateSubject(groupIndex, activeSubjectIndex, { paths })
+                                                        }
+                                                    />
+                                                ) : (
+                                                    <div className="pub2-dataset-placeholder">
+                                                        Set the S3 bucket and prefix to browse public files for this
+                                                        subject.
+                                                    </div>
+                                                )}
+                                                <Textarea
+                                                    mt={3}
+                                                    rows={4}
+                                                    placeholder="One path per line"
+                                                    value={(activeSubject.paths || []).join('\n')}
+                                                    onChange={(event) =>
+                                                        updateSubject(groupIndex, activeSubjectIndex, {
+                                                            paths: parseLines(event.target.value),
+                                                        })
+                                                    }
+                                                />
+                                            </div>
                                         </div>
+                                    ) : (
+                                        <>
+                                            {!!group.s3bucket && !!group.s3prefix ? (
+                                                <PublicS3PathBrowser
+                                                    bucketName={group.s3bucket || 'apex-connects'}
+                                                    rootPrefix={group.s3prefix || ''}
+                                                    selectedPaths={group.selectedPaths || []}
+                                                    onChange={(paths) =>
+                                                        updateGroup(groupIndex, { selectedPaths: paths })
+                                                    }
+                                                />
+                                            ) : (
+                                                <div className="pub2-dataset-placeholder">
+                                                    Set the S3 bucket and prefix to browse public files for this group.
+                                                </div>
+                                            )}
+                                            <Text mt={2} fontSize="xs" color="gray.600">
+                                                Select files directly, or add subjects to organize paths into public
+                                                tabs.
+                                            </Text>
+                                            <Button
+                                                mt={2}
+                                                size="sm"
+                                                variant="outline"
+                                                leftIcon={<AddIcon />}
+                                                onClick={() => addSubject(groupIndex)}
+                                            >
+                                                Add Subject
+                                            </Button>
+                                            <Textarea
+                                                mt={3}
+                                                rows={4}
+                                                placeholder="One path per line"
+                                                value={(group.selectedPaths || []).join('\n')}
+                                                onChange={(event) =>
+                                                    updateGroup(groupIndex, {
+                                                        selectedPaths: parseLines(event.target.value),
+                                                    })
+                                                }
+                                            />
+                                        </>
                                     )}
-                                    <Textarea
-                                        mt={3}
-                                        rows={4}
-                                        placeholder="One path per line"
-                                        value={(group.selectedPaths || []).join('\n')}
-                                        onChange={(e) =>
-                                            updateGroup(groupIndex, {
-                                                selectedPaths: parseLines(e.target.value),
-                                            })
-                                        }
-                                    />
                                 </Box>
 
                                 <Box mt={4}>
