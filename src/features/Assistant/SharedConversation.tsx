@@ -103,7 +103,10 @@ function SharedConversation() {
                 )}
 
                 {messages.length > 0 && (
-                    <Box sx={{ flex: 1, overflow: 'auto', px: '1rem' }} className="sleek-scrollbar">
+                    <Box
+                        sx={{ flex: 1, overflow: 'auto', m: '2rem', p: '2rem', pt: '1rem' }}
+                        className="sleek-scrollbar"
+                    >
                         <ReadOnlyAssistantProvider overrides={overrides}>
                             <ChatContent messages={messages} loadingNextMessage={false} />
                         </ReadOnlyAssistantProvider>
