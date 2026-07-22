@@ -6,6 +6,7 @@ import ProjectPage from '@features/Project/ProjectPage';
 import ProjectAnalyses from '@features/ProjectAnalyses/ProjectAnalyses';
 import ProjectOverview from '@features/ProjectOverview/ProjectOverview';
 import ProjectPublication from '@features/ProjectPublication/ProjectPublication';
+import { PublicationVisualizationRoute } from '@features/ProjectPublication/components/PublicationVisualizationViewer';
 import ProjectPublicationEdit from '@features/ProjectPublicationEdit/ProjectPublicationEdit';
 import ProjectPublicationNew from '@features/ProjectPublicationNew/ProjectPublicationNew';
 import ProjectPublications from '@features/ProjectPublications/ProjectPublications';
@@ -41,7 +42,6 @@ import ProjectAgreementsGuard from './guards/ProjectAgreementsGuard';
 import ProjectRouteGuard from './guards/ProjectRouteGuard';
 import theme from './theme';
 import PublicDatasets from './features/PublicDatasets/PublicDatasets';
-import PublicationPage from './features/Publication/PublicationPage';
 import ResearchPage from './features/Research/ResearchPage';
 import DatatypesPage from './features/Datatypes/DatatypesPage';
 import ResourcesPage from './features/Resources/ResourcesPage';
@@ -348,7 +348,18 @@ function AppRoutes() {
                     </ChakraProvider>
                 }
             />
-            <Route path="/publications/:publicationId" element={<PublicationPage />} />
+            <Route
+                path="/publications/:publicationId"
+                element={
+                    <ChakraProvider theme={theme}>
+                        <ProjectPublication />
+                    </ChakraProvider>
+                }
+            />
+            <Route
+                path="/pub-view/:publicationId/:groupRef/:visualizationIndex"
+                element={<PublicationVisualizationRoute />}
+            />
             <Route
                 path="/notfound"
                 element={

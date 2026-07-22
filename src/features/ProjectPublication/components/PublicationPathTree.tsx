@@ -1,0 +1,874 @@
+import axiosInstance from '@/axios.config';
+import { Spinner } from '@chakra-ui/react';
+import { ChevronDown, ChevronRight, Download, File, Folder, Search } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+
+interface PublicationPathTreeProps {
+    paths: unknown[];
+    emptyMessage?: string;
+    bucketName?: string;
+    rootPrefix?: string;
+    publicationId?: string;
+    groupId?: string;
+    groupIndex?: number;
+    groupBySubject?: boolean;
+    cohortRestrict?: boolean;
+    allowedCohorts?: string[];
+}
+
+interface BrowserItem {
+    name: string;
+    key: string;
+    isFile: boolean;
+    isFolder: boolean;
+    size?: number;
+    lastModified?: string;
+    url?: string;
+}
+
+interface RootEntry {
+    name: string;
+    key: string;
+    isFolder: boolean;
+    url?: string;
+}
+
+interface DatasetMetadata {
+    subject?: string;
+    datatype?: string;
+    datatype_tags?: string[];
+    cohort?: string;
+}
+
+interface SubjectDataset extends RootEntry {
+    datasetId: string;
+}
+
+interface SubjectFile extends BrowserItem {
+    datasetId: string;
+    datatype?: string;
+    datatypeTags?: string[];
+}
+
+interface S3Level {
+    folders: BrowserItem[];
+    files: BrowserItem[];
+}
+
+const DATASET_ID_PATTERN = /(?:^|\/)([0-9a-fA-F]{24})\/?$/;
+const COHORT_ORDER = ['HCP', 'CamCAN', 'PING'];
+const EMPTY_COHORTS: string[] = [];
+
+function canonicalCohortName(cohort: string): string {
+    const normalized = cohort.replace(/[-_\s]/g, '').toLowerCase();
+    if (normalized === 'hcp') return 'HCP';
+    if (normalized === 'camcan') return 'CamCAN';
+    if (normalized === 'ping') return 'PING';
+    return cohort;
+}
+
+function cohortClassName(cohort: string): string {
+    return canonicalCohortName(cohort)
+        .replace(/[^a-z0-9]/gi, '')
+        .toLowerCase();
+}
+
+function sortCohorts(cohorts: string[]): string[] {
+    return [...cohorts].sort((left, right) => {
+        const leftIndex = COHORT_ORDER.indexOf(canonicalCohortName(left));
+        const rightIndex = COHORT_ORDER.indexOf(canonicalCohortName(right));
+        if (leftIndex === -1 && rightIndex === -1) return left.localeCompare(right);
+        if (leftIndex === -1) return 1;
+        if (rightIndex === -1) return -1;
+        return leftIndex - rightIndex;
+    });
+}
+
+function datatypeLabel(datatype: string): string {
+    return datatype.split('/').filter(Boolean).pop()?.toUpperCase() || datatype.toUpperCase();
+}
+
+function datatypeTone(datatype: string): string {
+    const normalized = datatype.toLowerCase();
+    if (/anat|t1w|t2w|flair/.test(normalized)) return 'anatomy';
+    if (/dwi|diff|tensor|fa|md|csd|peaks?|fod|odf/.test(normalized)) return 'diffusion';
+    if (/func|bold|fmri/.test(normalized)) return 'functional';
+    if (/tck|track|tract/.test(normalized)) return 'tractography';
+    if (/surf|mesh|shape/.test(normalized)) return 'surface';
+    return 'other';
+}
+
+function datatypeTitle(datatype: string, tags?: string[]): string {
+    return `Datatype: ${datatype}${tags?.length ? ` (${tags.join(', ')})` : ''}`;
+}
+
+function normalizeKey(key: string): string {
+    return key.trim().replace(/^\/+/, '');
+}
+
+function ensureTrailingSlash(key: string): string {
+    return key.endsWith('/') ? key : `${key}/`;
+}
+
+function coerceRootEntry(rawPath: unknown): RootEntry | null {
+    if (typeof rawPath === 'string') {
+        const normalized = normalizeKey(rawPath);
+        if (!normalized) return null;
+        const isFolder = normalized.endsWith('/') || !normalized.split('/').pop()?.includes('.');
+        const key = isFolder ? ensureTrailingSlash(normalized) : normalized;
+        return {
+            name: key.replace(/\/$/, '').split('/').pop() || key,
+            key,
+            isFolder,
+        };
+    }
+    if (!rawPath || typeof rawPath !== 'object') return null;
+
+    const candidate = rawPath as {
+        path?: unknown;
+        key?: unknown;
+        name?: unknown;
+        isFolder?: unknown;
+        url?: unknown;
+        downloadUrl?: unknown;
+        download_url?: unknown;
+    };
+    const keyValue =
+        (typeof candidate.path === 'string' && candidate.path) ||
+        (typeof candidate.key === 'string' && candidate.key) ||
+        '';
+    const normalizedKey = normalizeKey(keyValue);
+    if (!normalizedKey) return null;
+
+    const explicitFolder = typeof candidate.isFolder === 'boolean' ? candidate.isFolder : undefined;
+    const isFolder =
+        explicitFolder !== undefined
+            ? explicitFolder
+            : normalizedKey.endsWith('/') || !normalizedKey.split('/').pop()?.includes('.');
+    const key = isFolder ? ensureTrailingSlash(normalizedKey) : normalizedKey;
+    const directUrl =
+        (typeof candidate.downloadUrl === 'string' && candidate.downloadUrl) ||
+        (typeof candidate.download_url === 'string' && candidate.download_url) ||
+        (typeof candidate.url === 'string' && /^https?:\/\//.test(candidate.url) && candidate.url) ||
+        undefined;
+
+    return {
+        name: (typeof candidate.name === 'string' && candidate.name) || key.replace(/\/$/, '').split('/').pop() || key,
+        key,
+        isFolder,
+        url: directUrl,
+    };
+}
+
+function joinS3Url(bucketName: string, key: string): string {
+    const encodedKey = key
+        .split('/')
+        .filter(Boolean)
+        .map((segment) => encodeURIComponent(segment))
+        .join('/');
+    return `https://${bucketName}.s3.amazonaws.com/${encodedKey}`;
+}
+
+function normalizePrefix(prefix?: string): string {
+    if (!prefix) return '';
+    return ensureTrailingSlash(normalizeKey(prefix));
+}
+
+function datasetIdFromKey(key: string): string | undefined {
+    return key.match(DATASET_ID_PATTERN)?.[1];
+}
+
+function parseS3Level(xmlText: string, currentPath: string): S3Level {
+    const xml = new DOMParser().parseFromString(xmlText, 'text/xml');
+    const xmlError = xml.querySelector('Error > Message')?.textContent;
+    if (xmlError) throw new Error(xmlError);
+
+    const folders: BrowserItem[] = [];
+    const files: BrowserItem[] = [];
+    xml.querySelectorAll('CommonPrefixes').forEach((element) => {
+        const prefix = element.querySelector('Prefix')?.textContent || '';
+        if (!prefix || prefix === currentPath) return;
+        const name = prefix.slice(currentPath.length).replace(/\/$/, '');
+        if (name) folders.push({ name, key: prefix, isFile: false, isFolder: true });
+    });
+    xml.querySelectorAll('Contents').forEach((element) => {
+        const key = element.querySelector('Key')?.textContent || '';
+        if (!key || key === currentPath || key.endsWith('/')) return;
+        const name = key.slice(currentPath.length);
+        if (!name || name.includes('/')) return;
+        files.push({
+            name,
+            key,
+            isFile: true,
+            isFolder: false,
+            size: Number(element.querySelector('Size')?.textContent || 0),
+            lastModified: element.querySelector('LastModified')?.textContent || undefined,
+        });
+    });
+    return { folders, files };
+}
+
+function formatSize(size?: number): string {
+    if (typeof size !== 'number' || !Number.isFinite(size) || size < 0) return '';
+    if (size === 0) return '0 B';
+
+    const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+    const exponent = Math.min(Math.floor(Math.log(size) / Math.log(1024)), units.length - 1);
+    const value = size / 1024 ** exponent;
+    return `${value.toFixed(value >= 10 ? 1 : 2)} ${units[exponent]}`;
+}
+
+function formatCount(count: number, singular: string): string {
+    return `${count} ${singular}${count === 1 ? '' : 's'}`;
+}
+
+function PublicationPathTree({
+    paths,
+    emptyMessage = 'No dataset files configured.',
+    bucketName,
+    rootPrefix,
+    publicationId,
+    groupId,
+    groupIndex = 0,
+    groupBySubject = false,
+    cohortRestrict = false,
+    allowedCohorts = EMPTY_COHORTS,
+}: PublicationPathTreeProps) {
+    const [currentFolder, setCurrentFolder] = useState('');
+    const [items, setItems] = useState<BrowserItem[]>([]);
+    const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const [search, setSearch] = useState('');
+    const [subjectDatasets, setSubjectDatasets] = useState<SubjectDataset[]>([]);
+    const [datasetMetadata, setDatasetMetadata] = useState<Record<string, DatasetMetadata>>({});
+    const [cohortMap, setCohortMap] = useState<Record<string, string>>({});
+    const [selectedCohorts, setSelectedCohorts] = useState<string[] | null>(null);
+    const [expandedSubjects, setExpandedSubjects] = useState<Record<string, boolean>>({});
+    const [subjectFiles, setSubjectFiles] = useState<Record<string, SubjectFile[]>>({});
+    const [loadingSubjects, setLoadingSubjects] = useState(false);
+    const [loadingSubjectFiles, setLoadingSubjectFiles] = useState<Record<string, boolean>>({});
+    const [subjectError, setSubjectError] = useState<string | null>(null);
+    const normalizedPrefix = useMemo(() => normalizePrefix(rootPrefix), [rootPrefix]);
+    const rootEntries = useMemo(() => {
+        const deduplicated = new Map<string, RootEntry>();
+        paths.forEach((pathCandidate) => {
+            const entry = coerceRootEntry(pathCandidate);
+            if (entry && !deduplicated.has(entry.key)) deduplicated.set(entry.key, entry);
+        });
+        return Array.from(deduplicated.values()).sort((left, right) => {
+            if (left.isFolder !== right.isFolder) return left.isFolder ? -1 : 1;
+            return left.name.localeCompare(right.name);
+        });
+    }, [paths]);
+
+    const selectedRootPrefixes = useMemo(
+        () => rootEntries.filter((entry) => entry.isFolder).map((entry) => entry.key),
+        [rootEntries]
+    );
+    const findActiveRoot = useCallback(
+        (folder: string) =>
+            selectedRootPrefixes
+                .filter((prefix) => folder.startsWith(prefix))
+                .sort((left, right) => right.length - left.length)[0],
+        [selectedRootPrefixes]
+    );
+
+    const loadLevel = useCallback(
+        async (prefix: string): Promise<S3Level> => {
+            if (publicationId) {
+                const response = await axiosInstance.get<S3Level>(
+                    `${import.meta.env.VITE_WAREHOUSE_API_URL}pub/s3view`,
+                    {
+                        params: {
+                            pubId: publicationId,
+                            ...(groupId ? { groupId } : { groupIdx: groupIndex }),
+                            prefix,
+                        },
+                    }
+                );
+                return {
+                    folders: response.data.folders || [],
+                    files: response.data.files || [],
+                };
+            }
+
+            if (!bucketName) return { folders: [], files: [] };
+            const url = `https://${bucketName}.s3.amazonaws.com/?list-type=2&prefix=${encodeURIComponent(prefix)}&delimiter=/`;
+            const response = await fetch(url);
+            if (!response.ok) throw new Error(`Failed to load S3 objects (${response.status})`);
+            return parseS3Level(await response.text(), prefix);
+        },
+        [bucketName, groupId, groupIndex, publicationId]
+    );
+
+    useEffect(() => {
+        setCurrentFolder('');
+        setExpandedSubjects({});
+        setSubjectFiles({});
+    }, [paths]);
+
+    useEffect(() => {
+        setSelectedCohorts(null);
+        setExpandedSubjects({});
+        setSubjectFiles({});
+    }, [allowedCohorts, cohortRestrict]);
+
+    useEffect(() => {
+        if (groupBySubject || (!bucketName && !publicationId) || !currentFolder) {
+            setItems([]);
+            setError(null);
+            return;
+        }
+
+        let cancelled = false;
+        const loadObjects = async () => {
+            setIsLoading(true);
+            setError(null);
+            try {
+                const level = await loadLevel(currentFolder);
+                const activeRoot = findActiveRoot(currentFolder);
+                const nextItems = [...level.folders, ...level.files]
+                    .filter((item) => !!activeRoot && item.key.startsWith(activeRoot))
+                    .sort((left, right) => {
+                        if (left.isFolder !== right.isFolder) return left.isFolder ? -1 : 1;
+                        return left.name.localeCompare(right.name);
+                    });
+                if (!cancelled) setItems(nextItems);
+            } catch (caught) {
+                if (!cancelled) {
+                    setError(caught instanceof Error ? caught.message : 'Failed to load dataset files');
+                    setItems([]);
+                }
+            } finally {
+                if (!cancelled) setIsLoading(false);
+            }
+        };
+
+        void loadObjects();
+        return () => {
+            cancelled = true;
+        };
+    }, [bucketName, currentFolder, findActiveRoot, groupBySubject, loadLevel, publicationId]);
+
+    useEffect(() => {
+        if (!groupBySubject || rootEntries.length === 0) {
+            setSubjectDatasets([]);
+            setDatasetMetadata({});
+            setSubjectError(null);
+            return;
+        }
+
+        let cancelled = false;
+        const discoverSubjects = async () => {
+            setLoadingSubjects(true);
+            setSubjectError(null);
+            const discovered = new Map<string, SubjectDataset>();
+            try {
+                const queue = rootEntries.filter((entry) => entry.isFolder).map((entry) => ({ entry, depth: 0 }));
+                while (queue.length > 0 && !cancelled) {
+                    const batch = queue.splice(0, 12);
+                    await Promise.all(
+                        batch.map(async ({ entry, depth }) => {
+                            const datasetId = datasetIdFromKey(entry.key);
+                            if (datasetId) {
+                                discovered.set(datasetId, { ...entry, datasetId });
+                                return;
+                            }
+                            if (depth >= 3) return;
+                            const level = await loadLevel(entry.key);
+                            level.folders.forEach((folder) => queue.push({ entry: folder, depth: depth + 1 }));
+                        })
+                    );
+                }
+
+                if (cancelled) return;
+                const datasets = Array.from(discovered.values());
+                setSubjectDatasets(datasets);
+                const metadata: Record<string, DatasetMetadata> = {};
+                const cohorts: Record<string, string> = {};
+                const datasetIds = datasets.map((dataset) => dataset.datasetId);
+                for (let offset = 0; offset < datasetIds.length; offset += 2000) {
+                    const chunk = datasetIds.slice(offset, offset + 2000);
+                    const [metadataResult, cohortResult] = await Promise.allSettled([
+                        axiosInstance.post<{ byDataset?: Record<string, DatasetMetadata> }>(
+                            `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/meta-by-ids`,
+                            { datasetIds: chunk }
+                        ),
+                        axiosInstance.post<{ byDataset?: Record<string, string> }>(
+                            `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/cohorts-by-keys`,
+                            { datasetIds: chunk }
+                        ),
+                    ]);
+                    if (metadataResult.status === 'fulfilled') {
+                        const byDataset = metadataResult.value.data.byDataset || {};
+                        Object.assign(metadata, byDataset);
+                        Object.entries(byDataset).forEach(([datasetId, dataset]) => {
+                            if (dataset.cohort) cohorts[datasetId] = canonicalCohortName(dataset.cohort);
+                        });
+                    } else {
+                        throw metadataResult.reason;
+                    }
+                    if (cohortResult.status === 'fulfilled') {
+                        Object.entries(cohortResult.value.data.byDataset || {}).forEach(([datasetId, cohort]) => {
+                            cohorts[datasetId] = canonicalCohortName(cohort);
+                        });
+                    }
+                }
+                if (!cancelled) {
+                    setDatasetMetadata(metadata);
+                    setCohortMap(cohorts);
+                }
+            } catch (caught) {
+                if (!cancelled) {
+                    setSubjectDatasets(Array.from(discovered.values()));
+                    setSubjectError(caught instanceof Error ? caught.message : 'Subject metadata could not be loaded.');
+                }
+            } finally {
+                if (!cancelled) setLoadingSubjects(false);
+            }
+        };
+
+        void discoverSubjects();
+        return () => {
+            cancelled = true;
+        };
+    }, [groupBySubject, loadLevel, rootEntries]);
+
+    const availableCohorts = useMemo(() => {
+        const configured = cohortRestrict ? new Set(allowedCohorts.map(canonicalCohortName)) : null;
+        return sortCohorts(
+            Array.from(
+                new Set(
+                    subjectDatasets
+                        .map((dataset) => cohortMap[dataset.datasetId])
+                        .filter((cohort): cohort is string => !!cohort && (!configured || configured.has(cohort)))
+                )
+            )
+        );
+    }, [allowedCohorts, cohortMap, cohortRestrict, subjectDatasets]);
+
+    const activeCohorts = useMemo(
+        () => new Set(selectedCohorts ?? availableCohorts),
+        [availableCohorts, selectedCohorts]
+    );
+
+    const datasetsBySubject = useMemo(() => {
+        const grouped = new Map<string, SubjectDataset[]>();
+        subjectDatasets.forEach((dataset) => {
+            const cohort = cohortMap[dataset.datasetId];
+            if (cohortRestrict && !cohort) return;
+            if (cohort && !activeCohorts.has(cohort)) return;
+            const subject = datasetMetadata[dataset.datasetId]?.subject || '(unknown)';
+            grouped.set(subject, [...(grouped.get(subject) || []), dataset]);
+        });
+        return Array.from(grouped.entries()).sort(([left], [right]) =>
+            left.localeCompare(right, undefined, { numeric: true })
+        );
+    }, [activeCohorts, cohortMap, cohortRestrict, datasetMetadata, subjectDatasets]);
+
+    const loadFilesForSubject = async (subject: string, datasets: SubjectDataset[]) => {
+        if (subjectFiles[subject] || loadingSubjectFiles[subject]) return;
+        setLoadingSubjectFiles((current) => ({ ...current, [subject]: true }));
+        try {
+            const files: SubjectFile[] = [];
+            const queue = datasets.map((dataset) => ({
+                prefix: dataset.key,
+                datasetId: dataset.datasetId,
+                depth: 0,
+            }));
+            while (queue.length > 0) {
+                const batch = queue.splice(0, 12);
+                await Promise.all(
+                    batch.map(async ({ prefix, datasetId, depth }) => {
+                        if (depth > 6) return;
+                        const level = await loadLevel(prefix);
+                        const metadata = datasetMetadata[datasetId];
+                        level.files.forEach((file) =>
+                            files.push({
+                                ...file,
+                                datasetId,
+                                datatype: metadata?.datatype,
+                                datatypeTags: metadata?.datatype_tags,
+                            })
+                        );
+                        level.folders.forEach((folder) =>
+                            queue.push({ prefix: folder.key, datasetId, depth: depth + 1 })
+                        );
+                    })
+                );
+            }
+            files.sort((left, right) => {
+                const datatypeOrder = (left.datatype || '\uffff').localeCompare(right.datatype || '\uffff');
+                return datatypeOrder || left.name.localeCompare(right.name);
+            });
+            setSubjectFiles((current) => ({ ...current, [subject]: files }));
+        } catch (caught) {
+            setSubjectError(caught instanceof Error ? caught.message : `Files for subject ${subject} could not load.`);
+        } finally {
+            setLoadingSubjectFiles((current) => ({ ...current, [subject]: false }));
+        }
+    };
+
+    const toggleSubject = (subject: string, datasets: SubjectDataset[]) => {
+        const willExpand = !expandedSubjects[subject];
+        setExpandedSubjects((current) => ({ ...current, [subject]: willExpand }));
+        if (willExpand) void loadFilesForSubject(subject, datasets);
+    };
+
+    const toggleCohort = (cohort: string) => {
+        const current = selectedCohorts ?? availableCohorts;
+        const next = current.includes(cohort)
+            ? current.filter((candidate) => candidate !== cohort)
+            : [...current, cohort];
+        setSelectedCohorts(sortCohorts(next));
+        setExpandedSubjects({});
+        setSubjectFiles({});
+    };
+
+    const rootItems = useMemo<BrowserItem[]>(
+        () =>
+            rootEntries.map((entry) => ({
+                name: entry.name,
+                key: entry.key,
+                isFile: !entry.isFolder,
+                isFolder: entry.isFolder,
+                url: entry.url,
+            })),
+        [rootEntries]
+    );
+    const visibleItems = useMemo(() => {
+        const sourceItems = currentFolder ? items : rootItems;
+        return sourceItems.filter((item) => item.name.toLowerCase().includes(search.toLowerCase()));
+    }, [currentFolder, items, rootItems, search]);
+    const breadcrumbs = useMemo(() => {
+        if (!currentFolder) return [] as Array<{ label: string; path: string }>;
+        const activeRoot = findActiveRoot(currentFolder);
+        if (!activeRoot) return [];
+
+        const rootLabel = rootEntries.find((entry) => entry.key === activeRoot)?.name || activeRoot;
+        const relative = currentFolder.slice(activeRoot.length).replace(/\/$/, '');
+        const crumbs = [{ label: rootLabel, path: activeRoot }];
+        let running = activeRoot;
+        relative
+            .split('/')
+            .filter(Boolean)
+            .forEach((segment) => {
+                running = `${running}${segment}/`;
+                crumbs.push({ label: segment, path: running });
+            });
+        return crumbs;
+    }, [currentFolder, findActiveRoot, rootEntries]);
+
+    if (rootEntries.length === 0) return <div className="publication-path-tree-empty">{emptyMessage}</div>;
+
+    const resolveDownloadUrl = (item: BrowserItem) => {
+        if (item.url) return item.url;
+        if (!bucketName) return undefined;
+        const key =
+            normalizedPrefix && item.key.startsWith(normalizedPrefix) ? item.key : `${normalizedPrefix}${item.key}`;
+        return joinS3Url(bucketName, key);
+    };
+
+    if (groupBySubject) {
+        const normalizedSearch = search.trim().toLowerCase();
+        const visibleSubjects = datasetsBySubject.filter(([subject, datasets]) => {
+            if (!normalizedSearch) return true;
+            return (
+                subject.toLowerCase().includes(normalizedSearch) ||
+                datasets.some((dataset) => {
+                    const metadata = datasetMetadata[dataset.datasetId];
+                    return (
+                        dataset.datasetId.toLowerCase().includes(normalizedSearch) ||
+                        metadata?.datatype?.toLowerCase().includes(normalizedSearch) ||
+                        metadata?.datatype_tags?.some((tag) => tag.toLowerCase().includes(normalizedSearch))
+                    );
+                })
+            );
+        });
+
+        return (
+            <div className="pub2-path-browser pub2-path-browser--subjects">
+                <div className="pub2-path-browser-toolbar">
+                    <div className="pub2-path-browser-subject-heading">Datasets grouped by subject</div>
+                </div>
+                <label className="pub2-path-browser-search">
+                    <Search size={14} />
+                    <input
+                        value={search}
+                        onChange={(event) => setSearch(event.target.value)}
+                        placeholder="Search subjects and datatypes"
+                    />
+                </label>
+                {availableCohorts.length > 1 && (
+                    <div className="pub2-cohort-selector" aria-label="Filter datasets by cohort">
+                        <span className="pub2-cohort-selector-label">Cohorts</span>
+                        {availableCohorts.map((cohort) => {
+                            const isActive = activeCohorts.has(cohort);
+                            return (
+                                <button
+                                    key={cohort}
+                                    type="button"
+                                    className={`pub2-cohort-chip pub2-cohort-chip--${cohortClassName(cohort)}${isActive ? ' is-on' : ''}`}
+                                    onClick={() => toggleCohort(cohort)}
+                                    aria-pressed={isActive}
+                                    title={`${isActive ? 'Hide' : 'Show'} ${cohort} files`}
+                                >
+                                    {cohort}
+                                </button>
+                            );
+                        })}
+                    </div>
+                )}
+                <div className="pub2-path-browser-table">
+                    <div className="pub2-path-browser-header">
+                        <span>Subject / file</span>
+                        <span>Dataset type</span>
+                        <span>Size</span>
+                    </div>
+                    {loadingSubjects ? (
+                        <div className="pub2-path-browser-loading">
+                            <Spinner size="sm" />
+                            <span>Discovering subjects...</span>
+                        </div>
+                    ) : visibleSubjects.length === 0 ? (
+                        <div className="pub2-path-browser-empty">
+                            {subjectError || 'No dataset folders with subject metadata were found.'}
+                        </div>
+                    ) : (
+                        visibleSubjects.map(([subject, datasets]) => {
+                            const expanded = !!expandedSubjects[subject];
+                            const files = subjectFiles[subject] || [];
+                            const datatypes = Array.from(
+                                new Set(
+                                    datasets
+                                        .map((dataset) => datasetMetadata[dataset.datasetId]?.datatype)
+                                        .filter(Boolean)
+                                )
+                            ) as string[];
+                            const cohorts = sortCohorts(
+                                Array.from(
+                                    new Set(
+                                        datasets
+                                            .map((dataset) => cohortMap[dataset.datasetId])
+                                            .filter((cohort): cohort is string => !!cohort)
+                                    )
+                                )
+                            );
+                            return (
+                                <div className="pub2-subject-tree-group" key={subject}>
+                                    <div className="pub2-path-browser-row pub2-path-browser-subject-row">
+                                        <button
+                                            type="button"
+                                            className="pub2-path-browser-item is-folder"
+                                            onClick={() => toggleSubject(subject, datasets)}
+                                            aria-expanded={expanded}
+                                        >
+                                            {expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+                                            <Folder size={14} />
+                                            <span>Subject: {subject}</span>
+                                            {cohorts.map((cohort) => (
+                                                <span
+                                                    className={`pub2-cohort-badge pub2-cohort-badge--${cohortClassName(cohort)}`}
+                                                    key={cohort}
+                                                    title={`Cohort: ${cohort}`}
+                                                >
+                                                    {cohort}
+                                                </span>
+                                            ))}
+                                        </button>
+                                        <span className="pub2-path-browser-datatype-list">
+                                            {datatypes.map((datatype) => (
+                                                <span
+                                                    className={`pub2-path-browser-datatype pub2-path-browser-datatype--${datatypeTone(datatype)}`}
+                                                    key={datatype}
+                                                    title={datatypeTitle(datatype)}
+                                                >
+                                                    {datatypeLabel(datatype)}
+                                                </span>
+                                            ))}
+                                        </span>
+                                        <span className="pub2-path-browser-subject-count">
+                                            {files.length > 0
+                                                ? formatCount(files.length, 'file')
+                                                : formatCount(datasets.length, 'dataset')}
+                                        </span>
+                                    </div>
+                                    {expanded &&
+                                        (loadingSubjectFiles[subject] ? (
+                                            <div className="pub2-path-browser-loading pub2-path-browser-subject-child">
+                                                <Spinner size="sm" />
+                                                <span>Loading files...</span>
+                                            </div>
+                                        ) : files.length === 0 ? (
+                                            <div className="pub2-path-browser-empty pub2-path-browser-subject-child">
+                                                No files found.
+                                            </div>
+                                        ) : (
+                                            files.map((file) => {
+                                                const downloadUrl = resolveDownloadUrl(file);
+                                                return (
+                                                    <div
+                                                        className="pub2-path-browser-row pub2-path-browser-subject-child"
+                                                        key={file.key}
+                                                    >
+                                                        <div className="pub2-path-browser-name">
+                                                            <span className="pub2-path-browser-item">
+                                                                <File size={14} />
+                                                                <span title={file.key}>{file.name}</span>
+                                                            </span>
+                                                            {downloadUrl && (
+                                                                <a
+                                                                    className="pub2-path-browser-download"
+                                                                    href={downloadUrl}
+                                                                    target="_blank"
+                                                                    rel="noopener noreferrer"
+                                                                    title={`Download ${file.name}`}
+                                                                >
+                                                                    <Download size={14} />
+                                                                </a>
+                                                            )}
+                                                        </div>
+                                                        <span className="pub2-path-browser-datatype-cell">
+                                                            {file.datatype ? (
+                                                                <span
+                                                                    className={`pub2-path-browser-datatype pub2-path-browser-datatype--${datatypeTone(file.datatype)}`}
+                                                                    title={datatypeTitle(
+                                                                        file.datatype,
+                                                                        file.datatypeTags
+                                                                    )}
+                                                                >
+                                                                    {datatypeLabel(file.datatype)}
+                                                                </span>
+                                                            ) : (
+                                                                <span className="pub2-path-browser-datatype-empty">
+                                                                    Unknown
+                                                                </span>
+                                                            )}
+                                                        </span>
+                                                        <span className="pub2-path-browser-file-size">
+                                                            {formatSize(file.size)}
+                                                        </span>
+                                                    </div>
+                                                );
+                                            })
+                                        ))}
+                                </div>
+                            );
+                        })
+                    )}
+                </div>
+                {subjectError && visibleSubjects.length > 0 && (
+                    <div className="pub2-path-browser-warning">{subjectError}</div>
+                )}
+            </div>
+        );
+    }
+
+    const canGoUp = !!currentFolder;
+    const handleGoUp = () => {
+        if (!currentFolder) return;
+        const activeRoot = findActiveRoot(currentFolder);
+        if (!activeRoot || currentFolder === activeRoot) {
+            setCurrentFolder('');
+            return;
+        }
+
+        const segments = currentFolder.replace(/\/$/, '').split('/').filter(Boolean);
+        segments.pop();
+        const parent = segments.length ? `${segments.join('/')}/` : '';
+        setCurrentFolder(parent.startsWith(activeRoot) ? parent : activeRoot);
+    };
+
+    return (
+        <div className="pub2-path-browser">
+            <div className="pub2-path-browser-toolbar">
+                <button type="button" className="pub2-path-browser-nav" onClick={handleGoUp} disabled={!canGoUp}>
+                    Up
+                </button>
+                <div className="pub2-path-browser-crumbs">
+                    <button type="button" className="pub2-path-browser-crumb" onClick={() => setCurrentFolder('')}>
+                        Shared
+                    </button>
+                    {breadcrumbs.map((crumb) => (
+                        <button
+                            key={`${crumb.path}-${crumb.label}`}
+                            type="button"
+                            className="pub2-path-browser-crumb"
+                            onClick={() => setCurrentFolder(crumb.path)}
+                        >
+                            {crumb.label}
+                        </button>
+                    ))}
+                </div>
+            </div>
+            <label className="pub2-path-browser-search">
+                <Search size={14} />
+                <input
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
+                    placeholder="Search files and folders"
+                />
+            </label>
+            <div className="pub2-path-browser-table">
+                <div className="pub2-path-browser-header">
+                    <span>Name</span>
+                    <span>Size</span>
+                </div>
+                {isLoading ? (
+                    <div className="pub2-path-browser-loading">
+                        <Spinner size="sm" />
+                        <span>Loading objects...</span>
+                    </div>
+                ) : error ? (
+                    <div className="pub2-path-browser-empty">{error}</div>
+                ) : visibleItems.length === 0 ? (
+                    <div className="pub2-path-browser-empty">No files found in this location.</div>
+                ) : (
+                    visibleItems.map((item) => {
+                        const downloadUrl = item.isFile ? resolveDownloadUrl(item) : undefined;
+                        return (
+                            <div key={item.key} className="pub2-path-browser-row">
+                                <div className="pub2-path-browser-name">
+                                    <button
+                                        type="button"
+                                        className={`pub2-path-browser-item${item.isFolder ? ' is-folder' : ''}`}
+                                        onClick={() => {
+                                            if (item.isFolder) setCurrentFolder(item.key);
+                                        }}
+                                    >
+                                        {item.isFolder ? <Folder size={14} /> : <File size={14} />}
+                                        <span>{item.name}</span>
+                                    </button>
+                                    {item.isFile &&
+                                        (downloadUrl ? (
+                                            <a
+                                                className="pub2-path-browser-download"
+                                                href={downloadUrl}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                title={`Download ${item.name}`}
+                                            >
+                                                <Download size={14} />
+                                            </a>
+                                        ) : (
+                                            <span
+                                                className="pub2-path-browser-download is-disabled"
+                                                title="No download URL"
+                                            >
+                                                <Download size={14} />
+                                            </span>
+                                        ))}
+                                </div>
+                                <span className="pub2-path-browser-meta">
+                                    {item.isFile ? formatSize(item.size) : ''}
+                                </span>
+                            </div>
+                        );
+                    })
+                )}
+            </div>
+        </div>
+    );
+}
+
+export default PublicationPathTree;
