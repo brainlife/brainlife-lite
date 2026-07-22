@@ -47,6 +47,7 @@ import DatatypesPage from './features/Datatypes/DatatypesPage';
 import ResourcesPage from './features/Resources/ResourcesPage';
 import ResourcePage from './features/Resources/ResourcePage';
 import ResourceSettings from './features/Resources/ResourceSettings';
+import ScrollLock from './components/ScrollLock';
 
 function AppRoutes() {
     const [searchParams] = useSearchParams();
@@ -157,6 +158,7 @@ function AppRoutes() {
                 path="/skai/:sessionId?"
                 element={
                     <AuthRouteGuard>
+                        <ScrollLock />
                         <AssistantProvider>
                             <Assistant />
                         </AssistantProvider>
