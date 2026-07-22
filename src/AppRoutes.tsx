@@ -11,7 +11,7 @@ import ProjectPublicationEdit from '@features/ProjectPublicationEdit/ProjectPubl
 import ProjectPublicationNew from '@features/ProjectPublicationNew/ProjectPublicationNew';
 import ProjectPublications from '@features/ProjectPublications/ProjectPublications';
 import ProjectsPage from '@/features/Projects/ProjectsPage';
-import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
+import { Navigate, Route, Routes, useParams, useSearchParams } from 'react-router-dom';
 import AppPage from './features/Apps/AppPage';
 import AppSettings from './features/Apps/AppSettings';
 import AppsPage from './features/Apps/AppsPage';
@@ -47,6 +47,11 @@ import DatatypesPage from './features/Datatypes/DatatypesPage';
 import ResourcesPage from './features/Resources/ResourcesPage';
 import ResourcePage from './features/Resources/ResourcePage';
 import ResourceSettings from './features/Resources/ResourceSettings';
+
+function LegacyPublicationEditRedirect() {
+    const { publicationId } = useParams<{ publicationId: string }>();
+    return <Navigate replace to={`/publications/${encodeURIComponent(publicationId || '')}/edit`} />;
+}
 
 function AppRoutes() {
     const [searchParams] = useSearchParams();
@@ -297,19 +302,7 @@ function AppRoutes() {
                     <Route
                         key="publication-edit"
                         path="publications/:publicationId/edit"
-                        element={
-                            <AuthRouteGuard>
-                                <ProjectRouteGuard
-                                    publicProjectAccess={['admin', 'member']}
-                                    listedProjectAccess={['admin', 'member']}
-                                    privateProjectAccess={['admin', 'member']}
-                                >
-                                    <ChakraProvider theme={theme}>
-                                        <ProjectPublicationEdit />
-                                    </ChakraProvider>
-                                </ProjectRouteGuard>
-                            </AuthRouteGuard>
-                        }
+                        element={<LegacyPublicationEditRedirect />}
                     />,
                     <Route
                         key="publication-new"
@@ -346,6 +339,16 @@ function AppRoutes() {
                     <ChakraProvider theme={theme}>
                         <ErrorPageNotAllowed />
                     </ChakraProvider>
+                }
+            />
+            <Route
+                path="/publications/:publicationId/edit"
+                element={
+                    <AuthRouteGuard>
+                        <ChakraProvider theme={theme}>
+                            <ProjectPublicationEdit />
+                        </ChakraProvider>
+                    </AuthRouteGuard>
                 }
             />
             <Route

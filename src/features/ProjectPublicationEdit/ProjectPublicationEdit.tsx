@@ -1,4 +1,5 @@
 import { publicationQueries } from '@/hooks/publicationQueries';
+import useProjectPrivileges from '@/hooks/useProjectPrivileges';
 import { Box, Button, Heading, Skeleton, Text } from '@chakra-ui/react';
 import ProjectPublicationEditDetails from '@features/ProjectPublicationEdit/components/ProjectPublicationEditDetails';
 import ProjectPublicationEditReleases from '@features/ProjectPublicationEdit/components/ProjectPublicationEditReleases';
@@ -10,12 +11,14 @@ import './ProjectPublicationEdit.pubform2.css';
 function ProjectPublicationEdit() {
     const { publicationId } = useParams<{ publicationId: string }>();
     const { data: publication, isLoading, isError } = useQuery(publicationQueries.detail(publicationId));
+    const projectId = typeof publication?.project === 'string' ? publication.project : publication?.project?._id;
+    const { canEdit, isLoading: privilegesAreLoading } = useProjectPrivileges(projectId);
 
     if (isError) {
         return <Text color="error">There was an error, please try again later</Text>;
     }
 
-    if (isLoading || !publication) {
+    if (isLoading || privilegesAreLoading || !publication) {
         return (
             <Box className="pubform2-page" mb="6rem">
                 <Skeleton mb="2" h="80px" />
@@ -23,6 +26,10 @@ function ProjectPublicationEdit() {
                 <Skeleton mb="2" h="200px" />
             </Box>
         );
+    }
+
+    if (!canEdit) {
+        return <Text color="error">You do not have permission to edit this publication.</Text>;
     }
 
     const publicationName = publication.name || 'Untitled publication';

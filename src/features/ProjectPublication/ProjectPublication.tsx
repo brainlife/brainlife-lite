@@ -420,7 +420,7 @@ function ProjectPublication() {
                             {!!resolvedProjectId && (
                                 <Link
                                     className="header-edit-btn"
-                                    to={`/projects/${resolvedProjectId}/publications/${publication?._id || publicationId}/edit`}
+                                    to={`/publications/${publication?._id || publicationId}/edit`}
                                 >
                                     <Edit size={15} />
                                     <span>Edit</span>
@@ -1144,7 +1144,7 @@ function ProjectPublication() {
                         size="md"
                         leftIcon={<Edit />}
                         as={Link}
-                        to={`/projects/${resolvedProjectId}/publications/${publication?._id || publicationId}/edit`}
+                        to={`/publications/${publication?._id || publicationId}/edit`}
                     >
                         Edit Publication
                     </Button>

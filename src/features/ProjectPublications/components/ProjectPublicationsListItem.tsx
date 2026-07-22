@@ -27,7 +27,7 @@ function ProjectPublicationsListItem({ _id, name, desc = '', releases = [], remo
                     {!removed && (
                         <Button
                             as={Link}
-                            to={`${_id}/edit`}
+                            to={`/publications/${_id}/edit`}
                             minW="150px"
                             colorScheme="secondary"
                             size="sm"
