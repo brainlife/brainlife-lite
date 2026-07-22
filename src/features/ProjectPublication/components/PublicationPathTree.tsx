@@ -248,6 +248,8 @@ function PublicationPathTree({
     const [loadingSubjects, setLoadingSubjects] = useState(false);
     const [loadingSubjectFiles, setLoadingSubjectFiles] = useState<Record<string, boolean>>({});
     const [subjectError, setSubjectError] = useState<string | null>(null);
+    const [downloadingKeys, setDownloadingKeys] = useState<Set<string>>(() => new Set());
+    const [downloadError, setDownloadError] = useState<string | null>(null);
     const normalizedPrefix = useMemo(() => normalizePrefix(rootPrefix), [rootPrefix]);
     const rootEntries = useMemo(() => {
         const deduplicated = new Map<string, RootEntry>();
@@ -287,8 +289,16 @@ function PublicationPathTree({
                     }
                 );
                 return {
-                    folders: response.data.folders || [],
-                    files: response.data.files || [],
+                    folders: (response.data.folders || []).map((folder) => ({
+                        ...folder,
+                        isFile: false,
+                        isFolder: true,
+                    })),
+                    files: (response.data.files || []).map((file) => ({
+                        ...file,
+                        isFile: true,
+                        isFolder: false,
+                    })),
                 };
             }
 
@@ -561,12 +571,59 @@ function PublicationPathTree({
 
     if (rootEntries.length === 0) return <div className="publication-path-tree-empty">{emptyMessage}</div>;
 
-    const resolveDownloadUrl = (item: BrowserItem) => {
+    const resolveDirectDownloadUrl = (item: BrowserItem) => {
+        if (publicationId) return undefined;
         if (item.url) return item.url;
         if (!bucketName) return undefined;
         const key =
             normalizedPrefix && item.key.startsWith(normalizedPrefix) ? item.key : `${normalizedPrefix}${item.key}`;
         return joinS3Url(bucketName, key);
+    };
+
+    const downloadItem = async (item: BrowserItem) => {
+        const directUrl = resolveDirectDownloadUrl(item);
+        if (directUrl) {
+            window.open(directUrl, '_blank', 'noopener,noreferrer');
+            return;
+        }
+        if (!publicationId) return;
+
+        setDownloadError(null);
+        setDownloadingKeys((current) => new Set(current).add(item.key));
+        try {
+            const response = await axiosInstance.get<{ url: string }>(
+                `${import.meta.env.VITE_WAREHOUSE_API_URL}pub/s3download`,
+                {
+                    params: {
+                        pubId: publicationId,
+                        ...(groupId ? { groupId } : { groupIdx: groupIndex }),
+                        key: item.key,
+                    },
+                }
+            );
+            window.open(response.data.url, '_blank', 'noopener');
+        } catch (caught) {
+            const message =
+                typeof caught === 'object' &&
+                caught !== null &&
+                'response' in caught &&
+                typeof caught.response === 'object' &&
+                caught.response !== null &&
+                'data' in caught.response &&
+                typeof caught.response.data === 'object' &&
+                caught.response.data !== null &&
+                'message' in caught.response.data &&
+                typeof caught.response.data.message === 'string'
+                    ? caught.response.data.message
+                    : 'This file could not be downloaded. Please try again.';
+            setDownloadError(message);
+        } finally {
+            setDownloadingKeys((current) => {
+                const next = new Set(current);
+                next.delete(item.key);
+                return next;
+            });
+        }
     };
 
     if (groupBySubject) {
@@ -705,7 +762,7 @@ function PublicationPathTree({
                                             </div>
                                         ) : (
                                             files.map((file) => {
-                                                const downloadUrl = resolveDownloadUrl(file);
+                                                const canDownload = !!publicationId || !!resolveDirectDownloadUrl(file);
                                                 return (
                                                     <div
                                                         className="pub2-path-browser-row pub2-path-browser-subject-child"
@@ -716,16 +773,20 @@ function PublicationPathTree({
                                                                 <File size={14} />
                                                                 <span title={file.key}>{file.name}</span>
                                                             </span>
-                                                            {downloadUrl && (
-                                                                <a
+                                                            {canDownload && (
+                                                                <button
+                                                                    type="button"
                                                                     className="pub2-path-browser-download"
-                                                                    href={downloadUrl}
-                                                                    target="_blank"
-                                                                    rel="noopener noreferrer"
+                                                                    onClick={() => void downloadItem(file)}
+                                                                    disabled={downloadingKeys.has(file.key)}
                                                                     title={`Download ${file.name}`}
                                                                 >
-                                                                    <Download size={14} />
-                                                                </a>
+                                                                    {downloadingKeys.has(file.key) ? (
+                                                                        <Spinner size="xs" />
+                                                                    ) : (
+                                                                        <Download size={14} />
+                                                                    )}
+                                                                </button>
                                                             )}
                                                         </div>
                                                         <span className="pub2-path-browser-datatype-cell">
@@ -760,6 +821,7 @@ function PublicationPathTree({
                 {subjectError && visibleSubjects.length > 0 && (
                     <div className="pub2-path-browser-warning">{subjectError}</div>
                 )}
+                {downloadError && <div className="pub2-path-browser-warning">{downloadError}</div>}
             </div>
         );
     }
@@ -825,7 +887,7 @@ function PublicationPathTree({
                     <div className="pub2-path-browser-empty">No files found in this location.</div>
                 ) : (
                     visibleItems.map((item) => {
-                        const downloadUrl = item.isFile ? resolveDownloadUrl(item) : undefined;
+                        const canDownload = item.isFile && (!!publicationId || !!resolveDirectDownloadUrl(item));
                         return (
                             <div key={item.key} className="pub2-path-browser-row">
                                 <div className="pub2-path-browser-name">
@@ -840,16 +902,20 @@ function PublicationPathTree({
                                         <span>{item.name}</span>
                                     </button>
                                     {item.isFile &&
-                                        (downloadUrl ? (
-                                            <a
+                                        (canDownload ? (
+                                            <button
+                                                type="button"
                                                 className="pub2-path-browser-download"
-                                                href={downloadUrl}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
+                                                onClick={() => void downloadItem(item)}
+                                                disabled={downloadingKeys.has(item.key)}
                                                 title={`Download ${item.name}`}
                                             >
-                                                <Download size={14} />
-                                            </a>
+                                                {downloadingKeys.has(item.key) ? (
+                                                    <Spinner size="xs" />
+                                                ) : (
+                                                    <Download size={14} />
+                                                )}
+                                            </button>
                                         ) : (
                                             <span
                                                 className="pub2-path-browser-download is-disabled"
@@ -867,6 +933,7 @@ function PublicationPathTree({
                     })
                 )}
             </div>
+            {downloadError && <div className="pub2-path-browser-warning">{downloadError}</div>}
         </div>
     );
 }

@@ -601,6 +601,7 @@ function ProjectPublication() {
                                     )}
 
                                     <PublicationPathTree
+                                        key={`${currentGroup._id || activeGroupTab}-${hasSubjectPaths ? activeSubjectView : 'group'}`}
                                         paths={groupPaths}
                                         emptyMessage={`No dataset files configured for ${currentGroup.name || 'this group'}.`}
                                         bucketName={currentGroup.s3bucket}

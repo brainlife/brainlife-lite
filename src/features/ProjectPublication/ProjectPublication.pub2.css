@@ -623,7 +623,11 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
     color: #2e6fae;
+    cursor: pointer;
     text-decoration: none;
     width: 24px;
     height: 24px;
@@ -633,6 +637,11 @@
 
 .pub2-path-browser-download:hover {
     background: #eef5fd;
+}
+
+.pub2-path-browser-download:disabled {
+    color: #9fb0c0;
+    cursor: wait;
 }
 
 .pub2-path-browser-download.is-disabled {

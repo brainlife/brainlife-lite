@@ -202,4 +202,59 @@ describe('PublicationPathTree subject view', () => {
         expect(screen.queryByText('Datasets grouped by subject')).not.toBeInTheDocument();
         expect(axiosInstance.post).not.toHaveBeenCalled();
     });
+
+    it('shows size and download controls for files loaded inside folders', async () => {
+        vi.mocked(axiosInstance.get).mockResolvedValue({
+            data: {
+                folders: [],
+                files: [
+                    {
+                        name: 'nested.nii.gz',
+                        key: 'project/nested.nii.gz',
+                        isFolder: false,
+                        size: 2048,
+                    },
+                ],
+            },
+        } as never);
+
+        render(<PublicationPathTree paths={[folder('project/')]} publicationId="publication-id" groupId="group-id" />);
+
+        fireEvent.click(screen.getByRole('button', { name: 'project' }));
+
+        expect(await screen.findByText('nested.nii.gz')).toBeInTheDocument();
+        expect(screen.getByText('2.00 KB')).toBeInTheDocument();
+        expect(screen.getByTitle('Download nested.nii.gz')).toBeInTheDocument();
+    });
+
+    it('requests a publication-scoped signed URL when downloading a file', async () => {
+        const open = vi.spyOn(window, 'open').mockReturnValue(null);
+        vi.mocked(axiosInstance.get).mockImplementation(async (url, config) => {
+            if (url.endsWith('pub/s3download')) {
+                expect(config?.params).toEqual({
+                    pubId: 'publication-id',
+                    groupId: 'group-id',
+                    key: 'project/file.nii.gz',
+                });
+                return { data: { url: 'https://signed.example/file.nii.gz' } } as never;
+            }
+            throw new Error(`Unexpected request: ${url}`);
+        });
+
+        render(
+            <PublicationPathTree
+                paths={[file('project/file.nii.gz', 1024)]}
+                publicationId="publication-id"
+                groupId="group-id"
+                bucketName="private-bucket"
+            />
+        );
+
+        fireEvent.click(screen.getByTitle('Download file.nii.gz'));
+
+        await waitFor(() =>
+            expect(open).toHaveBeenCalledWith('https://signed.example/file.nii.gz', '_blank', 'noopener')
+        );
+        open.mockRestore();
+    });
 });
