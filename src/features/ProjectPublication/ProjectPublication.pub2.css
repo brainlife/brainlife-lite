@@ -186,6 +186,15 @@
     font-weight: 600;
 }
 
+.meta-badge-ontology {
+    background: rgba(80, 200, 160, 0.3);
+    border-color: rgba(151, 239, 205, 0.45);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 0.68rem;
+    font-weight: 600;
+}
+
 .org-tabs {
     position: relative;
     z-index: 10;
@@ -1187,6 +1196,56 @@
     margin-bottom: 10px;
     padding-bottom: 6px;
     border-bottom: 1px solid #eee;
+}
+
+.ontology-topics-description {
+    margin: 0 0 10px;
+    color: #667085;
+    font-size: 0.8rem;
+}
+
+.ontology-topics-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.ontology-topic-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 100%;
+    padding: 4px 10px;
+    overflow: hidden;
+    border: 1px solid #9bd4b7;
+    border-radius: 20px;
+    background: #e8f7ef;
+    color: #174f37;
+    font-size: 0.8rem;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+a.ontology-topic-pill:hover {
+    border-color: #4ca87b;
+    background: #dcf2e6;
+    color: #103d2a;
+    text-decoration: none;
+}
+
+.ontology-topic-category {
+    flex-shrink: 0;
+    color: #327554;
+    font-size: 0.63rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.ontology-topic-label {
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
 }
 
 .fundings-list {

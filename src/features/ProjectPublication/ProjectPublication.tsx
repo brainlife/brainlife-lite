@@ -468,6 +468,15 @@ function ProjectPublication() {
                                             {topic}
                                         </span>
                                     ))}
+                                    {(publication?.ontologyTopics || []).map((topic, index) => (
+                                        <span
+                                            className="meta-badge meta-badge-ontology"
+                                            key={`${topic.id}-${index}`}
+                                            title={`${topic.ontology ? `[${topic.ontology}] ` : ''}${topic.description || ''}`}
+                                        >
+                                            {topic.label}
+                                        </span>
+                                    ))}
                                 </Box>
                             </Box>
                         </Box>
@@ -1060,6 +1069,53 @@ function ProjectPublication() {
                             </div>
 
                             <div>
+                                {!!publication?.ontologyTopics?.length && (
+                                    <div className="footer-section">
+                                        <h5 className="footer-section-title">Topics &amp; Ontology Tags</h5>
+                                        <p className="ontology-topics-description">
+                                            Structured topics describing this publication&apos;s content, methods, and
+                                            scope.
+                                        </p>
+                                        <div className="ontology-topics-grid">
+                                            {publication.ontologyTopics.map((topic, index) => {
+                                                const topicContent = (
+                                                    <>
+                                                        {topic.category && (
+                                                            <span className="ontology-topic-category">
+                                                                {topic.category}
+                                                            </span>
+                                                        )}
+                                                        <span className="ontology-topic-label">{topic.label}</span>
+                                                    </>
+                                                );
+                                                const topicKey = `${topic.id}-${index}`;
+                                                const topicTitle = topic.description || topic.ontology || topic.label;
+                                                return /^https?:\/\//i.test(topic.iri || '') ? (
+                                                    <a
+                                                        className="ontology-topic-pill"
+                                                        href={topic.iri}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        title={topicTitle}
+                                                        key={topicKey}
+                                                    >
+                                                        {topicContent}
+                                                        <ExternalLink size={12} aria-hidden="true" />
+                                                    </a>
+                                                ) : (
+                                                    <span
+                                                        className="ontology-topic-pill"
+                                                        title={topicTitle}
+                                                        key={topicKey}
+                                                    >
+                                                        {topicContent}
+                                                    </span>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                )}
+
                                 {!!dataSources.length && (
                                     <div className="footer-section">
                                         <h5 className="footer-section-title">Data Sources</h5>

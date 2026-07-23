@@ -3,16 +3,18 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useState } from 'react';
-import axiosInstance from '@/axios.config';
+import { AxiosRequestConfig } from 'axios';
 import { IPublication } from '@/models/Publication.model';
 import Pub2FieldsEditor from './Pub2FieldsEditor';
+
+const mockAxiosGet = vi.hoisted(() => vi.fn());
 
 vi.mock('@/contexts/AuthContext', () => ({
     useAuth: () => ({ auth: { payload: { scopes: {} } } }),
 }));
 
 vi.mock('@/axios.config', () => ({
-    default: { get: vi.fn() },
+    default: { get: mockAxiosGet },
 }));
 
 const dataset = {
@@ -85,10 +87,14 @@ function renderControlledEditor(publicationValue: IPublication) {
     );
 }
 
+function openGroupPanel(name: 'Overview' | 'People' | 'Data' | 'Media') {
+    fireEvent.click(screen.getByRole('tab', { name }));
+}
+
 describe('Pub2FieldsEditor interactive viewers', () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        vi.mocked(axiosInstance.get).mockImplementation(async (url, config) => {
+        const get = async (url: string, config?: AxiosRequestConfig) => {
             if (url.endsWith('dataset/cohort-summary')) {
                 expect(config?.params?.project).toBe('project-1');
                 return { data: { counts: { HCP: 12, CamCAN: 8, PING: 4 }, total: 24 } };
@@ -121,11 +127,41 @@ describe('Pub2FieldsEditor interactive viewers', () => {
             }
 
             throw new Error(`Unexpected request: ${url}`);
+        };
+        mockAxiosGet.mockImplementation(get);
+    });
+
+    it('keeps authors and affiliations together in the People panel', () => {
+        renderEditor(vi.fn(), {
+            ...publication,
+            groups: [
+                {
+                    name: 'Group 1',
+                    affiliations: ['Brainlife Research Lab'],
+                    authors: [{ name: 'Researcher One', aff: [0] }],
+                },
+            ],
         });
+
+        expect(screen.queryByText('Authors')).not.toBeInTheDocument();
+
+        openGroupPanel('People');
+
+        expect(screen.getByText('Affiliations')).toBeInTheDocument();
+        expect(screen.getByText('Authors')).toBeInTheDocument();
+        expect(screen.getByDisplayValue('Brainlife Research Lab')).toBeInTheDocument();
+        expect(screen.getByDisplayValue('Researcher One')).toBeInTheDocument();
+
+        openGroupPanel('Data');
+
+        expect(screen.queryByText('Authors')).not.toBeInTheDocument();
+        expect(screen.queryByDisplayValue('Researcher One')).not.toBeInTheDocument();
+        expect(screen.getByText('Dataset')).toBeInTheDocument();
     });
 
     it('shows saved identities and adds a viewer through dataset then datatype selection', async () => {
         const onPublicationChange = renderEditor();
+        openGroupPanel('Media');
 
         expect(screen.getByText('niivue')).toBeInTheDocument();
         expect(screen.getByText('neuro/anat/t1w')).toBeInTheDocument();
@@ -170,6 +206,7 @@ describe('Pub2FieldsEditor interactive viewers', () => {
                 },
             ],
         });
+        openGroupPanel('Media');
 
         expect(screen.queryByRole('button', { name: 'Add Image' })).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Add Interactive Viewer' })).not.toBeInTheDocument();
@@ -197,6 +234,7 @@ describe('Pub2FieldsEditor interactive viewers', () => {
                 },
             ],
         });
+        openGroupPanel('Data');
 
         const ping = await screen.findByRole('checkbox', { name: 'PING (4)' });
         expect(screen.getByRole('checkbox', { name: 'HCP (12)' })).toBeChecked();
@@ -217,7 +255,7 @@ describe('Pub2FieldsEditor interactive viewers', () => {
     });
 
     it('keeps saved cohort restrictions editable when cohort counts fail to load', async () => {
-        vi.mocked(axiosInstance.get).mockRejectedValue(new Error('cohort summary unavailable'));
+        mockAxiosGet.mockRejectedValue(new Error('cohort summary unavailable'));
 
         renderEditor(vi.fn(), {
             ...publication,
@@ -229,6 +267,7 @@ describe('Pub2FieldsEditor interactive viewers', () => {
                 },
             ],
         });
+        openGroupPanel('Data');
 
         expect(await screen.findByRole('checkbox', { name: 'HCP' })).toBeChecked();
         expect(await screen.findByText(/Project cohort counts could not be loaded/)).toBeInTheDocument();
@@ -248,6 +287,7 @@ describe('Pub2FieldsEditor interactive viewers', () => {
                 },
             ],
         });
+        openGroupPanel('Data');
 
         expect(screen.queryByText('Dataset mode')).not.toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Subject 1 2' })).toBeInTheDocument();
@@ -287,6 +327,7 @@ describe('Pub2FieldsEditor interactive viewers', () => {
                 },
             ],
         });
+        openGroupPanel('Data');
 
         const flatPathList = screen.getByPlaceholderText('One path per line');
         expect(flatPathList).toHaveValue('shared/');
@@ -312,5 +353,24 @@ describe('Pub2FieldsEditor interactive viewers', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
         expect(screen.queryByRole('button', { name: 'Subject 2 1' })).not.toBeInTheDocument();
         expect(screen.getByPlaceholderText('One path per line')).toHaveValue('participant-1/');
+    });
+
+    it('renders only the selected group and switches without changing publication data', () => {
+        const onPublicationChange = renderEditor(vi.fn(), {
+            ...publication,
+            groups: [
+                { ...publication.groups?.[0], name: 'Structural group', desc: 'Structural description' },
+                { ...publication.groups?.[0], name: 'Diffusion group', desc: 'Diffusion description' },
+            ],
+        });
+
+        expect(screen.getByDisplayValue('Structural description')).toBeInTheDocument();
+        expect(screen.queryByDisplayValue('Diffusion description')).not.toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole('button', { name: /2 Diffusion group/ }));
+
+        expect(screen.getByDisplayValue('Diffusion description')).toBeInTheDocument();
+        expect(screen.queryByDisplayValue('Structural description')).not.toBeInTheDocument();
+        expect(onPublicationChange).not.toHaveBeenCalled();
     });
 });

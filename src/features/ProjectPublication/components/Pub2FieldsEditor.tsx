@@ -32,10 +32,10 @@ import {
 import axiosInstance from '@/axios.config';
 import { IDataType, IDatatypeVisualizerOption } from '@/models/App.model';
 import { IDataset } from '@/models/Dataset.model';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronUp, Database, FileText, Images, Users } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { resolveBannerImageUrl } from '@/utils/bannerImage';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import PublicS3PathBrowser from './PublicS3PathBrowser';
 import './Pub2FieldsEditor.css';
@@ -71,6 +71,18 @@ const HERO_GRADIENTS = [
 ];
 
 type MediaDraftType = 'interactive' | 'viewer-link' | 'image' | 'video' | 'asset';
+type GroupEditorPanel = 'overview' | 'people' | 'data' | 'media';
+
+const GROUP_EDITOR_PANELS: Array<{
+    value: GroupEditorPanel;
+    label: string;
+    icon: typeof FileText;
+}> = [
+    { value: 'overview', label: 'Overview', icon: FileText },
+    { value: 'people', label: 'People', icon: Users },
+    { value: 'data', label: 'Data', icon: Database },
+    { value: 'media', label: 'Media', icon: Images },
+];
 
 type InteractiveDataset = Omit<IDataset, 'datatype'> & {
     datatype?: IDataType | string;
@@ -297,9 +309,17 @@ function Pub2FieldsEditor({
     const [interactiveAddOpenByGroup, setInteractiveAddOpenByGroup] = useState<Record<number, boolean>>({});
     const [interactiveAddDatasetIdByGroup, setInteractiveAddDatasetIdByGroup] = useState<Record<number, string>>({});
     const [activeSubjectTabByGroup, setActiveSubjectTabByGroup] = useState<Record<number, number>>({});
+    const [selectedGroupIndex, setSelectedGroupIndex] = useState(0);
+    const [selectedGroupPanel, setSelectedGroupPanel] = useState<GroupEditorPanel>('overview');
 
     const groupCount = pub.groups?.length || 0;
     const groupIndices = useMemo(() => Array.from({ length: groupCount }, (_, index) => index), [groupCount]);
+    const visibleGroupIndices = groupCount > 0 ? [Math.min(selectedGroupIndex, groupCount - 1)] : [];
+
+    useEffect(() => {
+        if (groupCount === 0) setSelectedGroupIndex(0);
+        else if (selectedGroupIndex >= groupCount) setSelectedGroupIndex(groupCount - 1);
+    }, [groupCount, selectedGroupIndex]);
 
     const publicationProjectId = useMemo(() => {
         if (!pub.project) return undefined;
@@ -715,1241 +735,1705 @@ function Pub2FieldsEditor({
 
             {showGroups && (
                 <Box className="pub2-editor-section pub2-editor-section--groups">
-                    <HStack justify="space-between" mb={4}>
-                        <Text fontWeight="semibold" color="primary.400" className="pub2-subsection-title">
-                            Groups
-                        </Text>
-                        <Button
-                            size="sm"
-                            leftIcon={<AddIcon />}
-                            onClick={() => updatePublication({ groups: [...(pub.groups || []), emptyGroup()] })}
-                        >
-                            Add Group
-                        </Button>
-                    </HStack>
-
-                    {(pub.groups || []).length === 0 && (
-                        <Alert status="info" borderRadius="md">
-                            <AlertIcon />
-                            Add groups to match the pub2 tabbed layout.
-                        </Alert>
-                    )}
-
-                    {groupIndices.map((groupIndex) => {
-                        const group = pub.groups?.[groupIndex] || emptyGroup();
-                        const subjects = group.subjects || [];
-                        const activeSubjectIndex = Math.min(
-                            activeSubjectTabByGroup[groupIndex] || 0,
-                            Math.max(0, subjects.length - 1)
-                        );
-                        const activeSubject = subjects[activeSubjectIndex];
-
-                        return (
-                            <Box
-                                key={groupIndex}
-                                borderWidth="1px"
-                                borderRadius="md"
-                                p={4}
-                                mb={4}
-                                className="pub2-group-card"
+                    <div className="pub2-group-workspace">
+                        <div className="pub2-group-selector">
+                            <aside className="pub2-group-list" aria-label="Publication groups">
+                                {groupIndices.map((groupIndex) => {
+                                    const group = pub.groups?.[groupIndex] || emptyGroup();
+                                    const mediaCount =
+                                        (group.visualizations?.length || 0) +
+                                        (group.interactiveVisualizations?.length || 0) +
+                                        (group.viewerLinks?.length || 0) +
+                                        (group.videoPlaylist?.length || 0) +
+                                        (group.resources?.length || 0);
+                                    const pathCount =
+                                        group.subjects?.reduce(
+                                            (total, subject) => total + (subject.paths?.length || 0),
+                                            0
+                                        ) ||
+                                        group.selectedPaths?.length ||
+                                        0;
+                                    return (
+                                        <button
+                                            key={group._id || groupIndex}
+                                            type="button"
+                                            className={`pub2-group-list-item${groupIndex === selectedGroupIndex ? ' is-active' : ''}`}
+                                            aria-pressed={groupIndex === selectedGroupIndex}
+                                            onClick={() => setSelectedGroupIndex(groupIndex)}
+                                        >
+                                            <span className="pub2-group-list-index">{groupIndex + 1}</span>
+                                            <span className="pub2-group-list-content">
+                                                <strong>{group.name || 'Untitled group'}</strong>
+                                                <small>
+                                                    {pathCount} selected · {mediaCount} media
+                                                </small>
+                                            </span>
+                                        </button>
+                                    );
+                                })}
+                            </aside>
+                            <button
+                                type="button"
+                                className="pub2-group-add-button"
+                                aria-label="Add Group"
+                                title="Add Group"
+                                onClick={() => {
+                                    setSelectedGroupIndex(groupCount);
+                                    setSelectedGroupPanel('overview');
+                                    updatePublication({ groups: [...(pub.groups || []), emptyGroup()] });
+                                }}
                             >
-                                <div className="pub2-group-header">
-                                    <div>
-                                        <div className="pub2-group-badge">Group {groupIndex + 1}</div>
-                                        <div className="pub2-group-title">{group.name || 'Untitled group'}</div>
-                                    </div>
-                                    <div className="pub2-group-actions">
-                                        <button
-                                            type="button"
-                                            className="pub2-icon-btn"
-                                            onClick={() =>
-                                                updatePublication({
-                                                    groups: moveItem(pub.groups || [], groupIndex, -1),
-                                                })
-                                            }
-                                            disabled={groupIndex === 0}
-                                            title="Move group up"
+                                <AddIcon boxSize={3.5} aria-hidden="true" />
+                                <span className="pub2-group-add-label">Add group</span>
+                            </button>
+                        </div>
+
+                        {groupCount === 0 && (
+                            <Alert status="info" borderRadius="md">
+                                <AlertIcon />
+                                Add groups to match the pub2 tabbed layout.
+                            </Alert>
+                        )}
+
+                        {groupCount > 0 && (
+                            <div className="pub2-group-detail">
+                                {visibleGroupIndices.map((groupIndex) => {
+                                    const group = pub.groups?.[groupIndex] || emptyGroup();
+                                    const subjects = group.subjects || [];
+                                    const activeSubjectIndex = Math.min(
+                                        activeSubjectTabByGroup[groupIndex] || 0,
+                                        Math.max(0, subjects.length - 1)
+                                    );
+                                    const activeSubject = subjects[activeSubjectIndex];
+
+                                    return (
+                                        <Box
+                                            key={groupIndex}
+                                            borderWidth="1px"
+                                            borderRadius="md"
+                                            p={4}
+                                            mb={4}
+                                            className="pub2-group-card"
                                         >
-                                            <ChevronUp size={14} />
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className="pub2-icon-btn"
-                                            onClick={() =>
-                                                updatePublication({ groups: moveItem(pub.groups || [], groupIndex, 1) })
-                                            }
-                                            disabled={groupIndex === (pub.groups || []).length - 1}
-                                            title="Move group down"
-                                        >
-                                            <ChevronDown size={14} />
-                                        </button>
-                                        <IconButton
-                                            aria-label="Remove group"
-                                            size="sm"
-                                            icon={<DeleteIcon />}
-                                            colorScheme="red"
-                                            onClick={() => {
-                                                const groups = [...(pub.groups || [])];
-                                                groups.splice(groupIndex, 1);
-                                                updatePublication({ groups });
-                                            }}
-                                        />
-                                    </div>
-                                </div>
-
-                                <Grid templateColumns="repeat(6, minmax(0, 1fr))" gap={3}>
-                                    <GridItem colSpan={{ base: 6, md: 2 }}>
-                                        <FormControl>
-                                            <FormLabel>Group Name</FormLabel>
-                                            <Input
-                                                value={group.name || ''}
-                                                onChange={(e) => updateGroup(groupIndex, { name: e.target.value })}
-                                                placeholder="PS-OCT"
-                                            />
-                                        </FormControl>
-                                    </GridItem>
-                                    <GridItem colSpan={{ base: 6, md: 4 }}>
-                                        {isBrainlifeAdmin ? (
-                                            <Box className="s3-admin-fields">
-                                                <div className="s3-admin-fields-label">Brainlife admin only</div>
-                                                <Grid templateColumns="repeat(2, minmax(0, 1fr))" gap={3}>
-                                                    <GridItem>
-                                                        <FormControl>
-                                                            <FormLabel>S3 Bucket</FormLabel>
-                                                            <Input
-                                                                value={group.s3bucket || ''}
-                                                                onChange={(e) =>
-                                                                    updateGroup(groupIndex, {
-                                                                        s3bucket: e.target.value,
-                                                                    })
-                                                                }
-                                                                placeholder="apex-connects"
-                                                            />
-                                                        </FormControl>
-                                                    </GridItem>
-                                                    <GridItem>
-                                                        <FormControl>
-                                                            <FormLabel>S3 Prefix</FormLabel>
-                                                            <Input
-                                                                value={group.s3prefix || ''}
-                                                                onChange={(e) =>
-                                                                    updateGroup(groupIndex, {
-                                                                        s3prefix: e.target.value,
-                                                                    })
-                                                                }
-                                                                placeholder="CMC/dMRI/"
-                                                            />
-                                                        </FormControl>
-                                                    </GridItem>
-                                                </Grid>
-                                            </Box>
-                                        ) : (
-                                            <div className="s3-admin-readonly">
-                                                A brainlife admin must configure the S3 bucket and prefix for this
-                                                group.
-                                                {(group.s3bucket || group.s3prefix) && (
-                                                    <Box mt={2} fontSize="sm" color="gray.700">
-                                                        <strong>{group.s3bucket || '—'}</strong>
-                                                        {group.s3prefix ? ` / ${group.s3prefix}` : ''}
-                                                    </Box>
-                                                )}
-                                            </div>
-                                        )}
-                                    </GridItem>
-                                    <GridItem colSpan={6}>
-                                        <FormControl>
-                                            <FormLabel>Short Description</FormLabel>
-                                            <Textarea
-                                                rows={2}
-                                                value={group.desc || ''}
-                                                onChange={(e) => updateGroup(groupIndex, { desc: e.target.value })}
-                                            />
-                                        </FormControl>
-                                    </GridItem>
-                                    <GridItem colSpan={6}>
-                                        <FormControl>
-                                            <FormLabel>Detail / README</FormLabel>
-                                            <Textarea
-                                                rows={5}
-                                                value={group.readme || ''}
-                                                onChange={(e) => updateGroup(groupIndex, { readme: e.target.value })}
-                                            />
-                                        </FormControl>
-                                    </GridItem>
-                                </Grid>
-
-                                <Box mt={4}>
-                                    <Text fontWeight="semibold" mb={2}>
-                                        Affiliations
-                                    </Text>
-                                    <div className="pub2-affiliation-help">
-                                        Affiliation numbers map directly to the numbered author buttons below.
-                                    </div>
-                                    <div className="pub2-affiliation-list">
-                                        {(group.affiliations || []).map((affiliation, affiliationIndex) => (
-                                            <div key={affiliationIndex} className="pub2-affiliation-row">
-                                                <span className="pub2-affiliation-index">{affiliationIndex + 1}</span>
-                                                <Input
-                                                    value={affiliation}
-                                                    onChange={(e) => {
-                                                        const affiliations = updateAt(
-                                                            group.affiliations || [],
-                                                            affiliationIndex,
-                                                            e.target.value
-                                                        );
-                                                        updateGroup(groupIndex, { affiliations });
-                                                    }}
-                                                />
-                                                <IconButton
-                                                    aria-label="Remove affiliation"
-                                                    size="sm"
-                                                    icon={<DeleteIcon />}
-                                                    onClick={() => {
-                                                        const affiliations = [...(group.affiliations || [])];
-                                                        affiliations.splice(affiliationIndex, 1);
-                                                        const authors = (group.authors || []).map((author) => {
-                                                            const normalized: IPublicationGroupAuthor =
-                                                                typeof author === 'string'
-                                                                    ? { name: author, aff: [] }
-                                                                    : author;
-                                                            return {
-                                                                ...normalized,
-                                                                aff: (normalized.aff || [])
-                                                                    .filter((idx) => idx !== affiliationIndex)
-                                                                    .map((idx) =>
-                                                                        idx > affiliationIndex ? idx - 1 : idx
-                                                                    ),
-                                                            };
-                                                        });
-                                                        updateGroup(groupIndex, { affiliations, authors });
-                                                    }}
-                                                />
-                                            </div>
-                                        ))}
-                                    </div>
-                                    <Button
-                                        size="sm"
-                                        variant="outline"
-                                        leftIcon={<AddIcon />}
-                                        onClick={() =>
-                                            updateGroup(groupIndex, {
-                                                affiliations: [...(group.affiliations || []), ''],
-                                            })
-                                        }
-                                    >
-                                        Add Affiliation
-                                    </Button>
-                                </Box>
-
-                                <Box mt={4}>
-                                    <Text fontWeight="semibold" mb={2}>
-                                        Authors
-                                    </Text>
-                                    <div className="pub2-author-help">
-                                        Click numbered badges to assign affiliations for each author.
-                                    </div>
-                                    {(group.authors || []).map((author, authorIndex) => {
-                                        const normalized: IPublicationGroupAuthor =
-                                            typeof author === 'string' ? { name: author, aff: [] } : author;
-                                        return (
-                                            <Box
-                                                key={authorIndex}
-                                                borderWidth="1px"
-                                                borderRadius="md"
-                                                p={3}
-                                                mb={2}
-                                                className="pub2-author-card"
-                                            >
-                                                <div className="pub2-author-row-top">
-                                                    <div className="pub2-author-move-buttons">
-                                                        <button
-                                                            type="button"
-                                                            className="pub2-icon-btn"
-                                                            onClick={() =>
-                                                                updateGroup(groupIndex, {
-                                                                    authors: moveItem(
-                                                                        group.authors || [],
-                                                                        authorIndex,
-                                                                        -1
-                                                                    ),
-                                                                })
-                                                            }
-                                                            disabled={authorIndex === 0}
-                                                        >
-                                                            <ChevronUp size={14} />
-                                                        </button>
-                                                        <button
-                                                            type="button"
-                                                            className="pub2-icon-btn"
-                                                            onClick={() =>
-                                                                updateGroup(groupIndex, {
-                                                                    authors: moveItem(
-                                                                        group.authors || [],
-                                                                        authorIndex,
-                                                                        1
-                                                                    ),
-                                                                })
-                                                            }
-                                                            disabled={authorIndex === (group.authors || []).length - 1}
-                                                        >
-                                                            <ChevronDown size={14} />
-                                                        </button>
+                                            <div className="pub2-group-header">
+                                                <div>
+                                                    <div className="pub2-group-badge">Group {groupIndex + 1}</div>
+                                                    <div className="pub2-group-title">
+                                                        {group.name || 'Untitled group'}
                                                     </div>
-                                                    <Input
-                                                        value={normalized.name || ''}
-                                                        placeholder="Author name"
-                                                        onChange={(e) => {
-                                                            const authors = updateAt(group.authors || [], authorIndex, {
-                                                                ...normalized,
-                                                                name: e.target.value,
+                                                </div>
+                                                <div className="pub2-group-actions">
+                                                    <button
+                                                        type="button"
+                                                        className="pub2-icon-btn"
+                                                        onClick={() => {
+                                                            setSelectedGroupIndex(groupIndex - 1);
+                                                            updatePublication({
+                                                                groups: moveItem(pub.groups || [], groupIndex, -1),
                                                             });
-                                                            updateGroup(groupIndex, { authors });
                                                         }}
-                                                    />
+                                                        disabled={groupIndex === 0}
+                                                        title="Move group up"
+                                                    >
+                                                        <ChevronUp size={14} />
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        className="pub2-icon-btn"
+                                                        onClick={() => {
+                                                            setSelectedGroupIndex(groupIndex + 1);
+                                                            updatePublication({
+                                                                groups: moveItem(pub.groups || [], groupIndex, 1),
+                                                            });
+                                                        }}
+                                                        disabled={groupIndex === (pub.groups || []).length - 1}
+                                                        title="Move group down"
+                                                    >
+                                                        <ChevronDown size={14} />
+                                                    </button>
                                                     <IconButton
-                                                        aria-label="Remove author"
+                                                        aria-label="Remove group"
                                                         size="sm"
                                                         icon={<DeleteIcon />}
+                                                        colorScheme="red"
                                                         onClick={() => {
-                                                            const authors = [...(group.authors || [])];
-                                                            authors.splice(authorIndex, 1);
-                                                            updateGroup(groupIndex, { authors });
+                                                            const groups = [...(pub.groups || [])];
+                                                            groups.splice(groupIndex, 1);
+                                                            updatePublication({ groups });
                                                         }}
                                                     />
                                                 </div>
-                                                <div className="pub2-aff-toggle-row">
-                                                    {(group.affiliations || []).map((_, affIndex) => {
-                                                        const selected = (normalized.aff || []).includes(affIndex);
-                                                        return (
-                                                            <button
-                                                                key={affIndex}
-                                                                type="button"
-                                                                className={`pub2-aff-badge${selected ? ' is-active' : ''}`}
-                                                                onClick={() => {
-                                                                    const set = new Set(normalized.aff || []);
-                                                                    if (set.has(affIndex)) set.delete(affIndex);
-                                                                    else set.add(affIndex);
-                                                                    const authors = updateAt(
-                                                                        group.authors || [],
-                                                                        authorIndex,
-                                                                        {
-                                                                            ...normalized,
-                                                                            aff: Array.from(set).sort((a, b) => a - b),
-                                                                        }
-                                                                    );
-                                                                    updateGroup(groupIndex, { authors });
-                                                                }}
-                                                            >
-                                                                {affIndex + 1}
-                                                            </button>
-                                                        );
-                                                    })}
-                                                </div>
-                                            </Box>
-                                        );
-                                    })}
-                                    <Button
-                                        size="sm"
-                                        variant="outline"
-                                        leftIcon={<AddIcon />}
-                                        onClick={() =>
-                                            updateGroup(groupIndex, {
-                                                authors: [
-                                                    ...(group.authors || []),
-                                                    { name: '', aff: [] } as IPublicationGroupAuthor,
-                                                ],
-                                            })
-                                        }
-                                    >
-                                        Add Author
-                                    </Button>
-                                </Box>
+                                            </div>
 
-                                <Box mt={4}>
-                                    <Text fontWeight="semibold" mb={2}>
-                                        Dataset
-                                    </Text>
-                                    <Text fontSize="sm" color="gray.600" mb={3}>
-                                        Choose how users browse this group&apos;s data: one shared path list or
-                                        subject-specific tabs.
-                                    </Text>
-                                    {cohortChoices.length > 0 && (
-                                        <FormControl maxW="520px" mb={4}>
-                                            <FormLabel fontSize="sm">Cohorts to publish</FormLabel>
-                                            <Select
-                                                value={group.cohortRestrict ? 'restrict' : 'all'}
-                                                onChange={(event) =>
-                                                    updateGroup(groupIndex, {
-                                                        cohortRestrict: event.target.value === 'restrict',
-                                                    })
-                                                }
+                                            <div
+                                                className="pub2-group-panel-tabs"
+                                                role="tablist"
+                                                aria-label="Group editor sections"
                                             >
-                                                <option value="all">All cohorts</option>
-                                                <option value="restrict">Only selected cohorts</option>
-                                            </Select>
-                                            <HStack mt={2} spacing={4} flexWrap="wrap">
-                                                {cohortChoices.map(([cohort, count]) => (
-                                                    <Checkbox
-                                                        key={cohort}
-                                                        isDisabled={!group.cohortRestrict}
-                                                        isChecked={(group.allowedCohorts || []).includes(cohort)}
-                                                        onChange={(event) => {
-                                                            const allowed = new Set(group.allowedCohorts || []);
-                                                            if (event.target.checked) allowed.add(cohort);
-                                                            else allowed.delete(cohort);
-                                                            updateGroup(groupIndex, {
-                                                                allowedCohorts: Array.from(allowed),
-                                                            });
-                                                        }}
-                                                    >
-                                                        {count === null ? cohort : `${cohort} (${count})`}
-                                                    </Checkbox>
-                                                ))}
-                                            </HStack>
-                                            {cohortSummaryQuery.isError && (
-                                                <Text mt={1} fontSize="xs" color="orange.700">
-                                                    Project cohort counts could not be loaded. Saved cohort choices
-                                                    remain available.
-                                                </Text>
-                                            )}
-                                            <Text
-                                                mt={1}
-                                                fontSize="xs"
-                                                color={
-                                                    group.cohortRestrict && !group.allowedCohorts?.length
-                                                        ? 'red.600'
-                                                        : 'gray.600'
-                                                }
-                                            >
-                                                {group.cohortRestrict
-                                                    ? group.allowedCohorts?.length
-                                                        ? 'Only checked cohorts appear in the public dataset tree.'
-                                                        : 'No cohorts selected. Cohort-tagged datasets will be hidden.'
-                                                    : 'Every cohort in this project is published.'}
-                                            </Text>
-                                        </FormControl>
-                                    )}
-                                    <FormControl maxW="520px" mb={3}>
-                                        <FormLabel fontSize="sm">Public file tree layout</FormLabel>
-                                        <Select
-                                            value={group.groupBySubject ? 'subject' : 'flat'}
-                                            onChange={(event) =>
-                                                updateGroup(groupIndex, {
-                                                    groupBySubject: event.target.value === 'subject',
-                                                })
-                                            }
-                                        >
-                                            <option value="flat">Flat S3 folder structure</option>
-                                            <option value="subject">Group dataset files by subject</option>
-                                        </Select>
-                                        <Text mt={1} fontSize="xs" color="gray.600">
-                                            Subject grouping uses each selected dataset&apos;s stored subject and
-                                            datatype metadata. It does not change which files are published.
-                                        </Text>
-                                    </FormControl>
-                                    {subjects.length > 0 && activeSubject ? (
-                                        <div className="pub2-subject-tabs-wrap">
-                                            <div className="pub2-subject-tab-strip">
-                                                {subjects.map((subject, subjectIndex) => (
-                                                    <button
-                                                        key={`${subject.label || 'subject'}-${subjectIndex}`}
-                                                        type="button"
-                                                        className={`pub2-subject-tab${subjectIndex === activeSubjectIndex ? ' is-active' : ''}`}
-                                                        onClick={() =>
-                                                            setActiveSubjectTabByGroup((current) => ({
-                                                                ...current,
-                                                                [groupIndex]: subjectIndex,
-                                                            }))
-                                                        }
-                                                    >
-                                                        <span>{subject.label || `Subject ${subjectIndex + 1}`}</span>
-                                                        {!!subject.paths?.length && (
-                                                            <span className="pub2-subject-tab-count">
-                                                                {subject.paths.length}
-                                                            </span>
-                                                        )}
-                                                    </button>
-                                                ))}
-                                                <button
-                                                    type="button"
-                                                    className="pub2-subject-tab-add"
-                                                    onClick={() => addSubject(groupIndex)}
-                                                >
-                                                    <AddIcon boxSize={3} />
-                                                    Add
-                                                </button>
+                                                {GROUP_EDITOR_PANELS.map((panel) => {
+                                                    const Icon = panel.icon;
+                                                    return (
+                                                        <button
+                                                            key={panel.value}
+                                                            type="button"
+                                                            role="tab"
+                                                            aria-selected={selectedGroupPanel === panel.value}
+                                                            className={`pub2-group-panel-tab${selectedGroupPanel === panel.value ? ' is-active' : ''}`}
+                                                            onClick={() => setSelectedGroupPanel(panel.value)}
+                                                        >
+                                                            <Icon size={15} aria-hidden="true" />
+                                                            {panel.label}
+                                                        </button>
+                                                    );
+                                                })}
                                             </div>
-                                            <div className="pub2-subject-pane-header">
-                                                <Input
-                                                    size="sm"
-                                                    maxW="240px"
-                                                    value={activeSubject.label || ''}
-                                                    placeholder={`Subject label (e.g. Subject ${activeSubjectIndex + 1})`}
-                                                    aria-label="Subject label"
-                                                    onChange={(event) =>
-                                                        updateSubject(groupIndex, activeSubjectIndex, {
-                                                            label: event.target.value,
-                                                        })
-                                                    }
-                                                />
-                                                <span className="pub2-subject-path-count">
-                                                    {activeSubject.paths?.length
-                                                        ? `${activeSubject.paths.length} item(s) selected`
-                                                        : 'No files selected'}
-                                                </span>
-                                                <button
-                                                    type="button"
-                                                    className="pub2-subject-remove"
-                                                    onClick={() => removeSubject(groupIndex, activeSubjectIndex)}
-                                                >
-                                                    <DeleteIcon boxSize={3} />
-                                                    Remove
-                                                </button>
-                                            </div>
-                                            <div className="pub2-subject-pane-body">
-                                                {!!group.s3bucket && !!group.s3prefix ? (
-                                                    <PublicS3PathBrowser
-                                                        key={`${groupIndex}-${activeSubjectIndex}`}
-                                                        bucketName={group.s3bucket || 'apex-connects'}
-                                                        rootPrefix={group.s3prefix || ''}
-                                                        selectedPaths={activeSubject.paths || []}
-                                                        onChange={(paths) =>
-                                                            updateSubject(groupIndex, activeSubjectIndex, { paths })
-                                                        }
-                                                    />
-                                                ) : (
-                                                    <div className="pub2-dataset-placeholder">
-                                                        Set the S3 bucket and prefix to browse public files for this
-                                                        subject.
-                                                    </div>
-                                                )}
-                                                <Textarea
-                                                    mt={3}
-                                                    rows={4}
-                                                    placeholder="One path per line"
-                                                    value={(activeSubject.paths || []).join('\n')}
-                                                    onChange={(event) =>
-                                                        updateSubject(groupIndex, activeSubjectIndex, {
-                                                            paths: parseLines(event.target.value),
-                                                        })
-                                                    }
-                                                />
-                                            </div>
-                                        </div>
-                                    ) : (
-                                        <>
-                                            {!!group.s3bucket && !!group.s3prefix ? (
-                                                <PublicS3PathBrowser
-                                                    bucketName={group.s3bucket || 'apex-connects'}
-                                                    rootPrefix={group.s3prefix || ''}
-                                                    selectedPaths={group.selectedPaths || []}
-                                                    onChange={(paths) =>
-                                                        updateGroup(groupIndex, { selectedPaths: paths })
-                                                    }
-                                                />
-                                            ) : (
-                                                <div className="pub2-dataset-placeholder">
-                                                    Set the S3 bucket and prefix to browse public files for this group.
-                                                </div>
-                                            )}
-                                            <Text mt={2} fontSize="xs" color="gray.600">
-                                                Select files directly, or add subjects to organize paths into public
-                                                tabs.
-                                            </Text>
-                                            <Button
-                                                mt={2}
-                                                size="sm"
-                                                variant="outline"
-                                                leftIcon={<AddIcon />}
-                                                onClick={() => addSubject(groupIndex)}
-                                            >
-                                                Add Subject
-                                            </Button>
-                                            <Textarea
-                                                mt={3}
-                                                rows={4}
-                                                placeholder="One path per line"
-                                                value={(group.selectedPaths || []).join('\n')}
-                                                onChange={(event) =>
-                                                    updateGroup(groupIndex, {
-                                                        selectedPaths: parseLines(event.target.value),
-                                                    })
-                                                }
-                                            />
-                                        </>
-                                    )}
-                                </Box>
 
-                                <Box mt={4}>
-                                    <Text fontWeight="semibold" mb={2}>
-                                        How to Use the Data
-                                    </Text>
-                                    <Textarea
-                                        rows={4}
-                                        placeholder="Describe how to work with this dataset."
-                                        value={group.usageNotes || ''}
-                                        onChange={(e) => updateGroup(groupIndex, { usageNotes: e.target.value })}
-                                    />
-                                </Box>
-
-                                <Box mt={4}>
-                                    <Text fontWeight="semibold" mb={2}>
-                                        Media Types
-                                    </Text>
-                                    <Text fontSize="sm" color="gray.600" mb={3}>
-                                        Select one type first, then add the item. This separates Interactive Viewer,
-                                        External Link Viewer (iframe), Image, Video, and Link / Asset.
-                                    </Text>
-                                    <Grid templateColumns="repeat(6, minmax(0, 1fr))" gap={3}>
-                                        <GridItem colSpan={{ base: 6, md: 3 }}>
-                                            <FormControl>
-                                                <FormLabel>Media type</FormLabel>
-                                                <Select
-                                                    value={mediaDraftTypeByGroup[groupIndex] || 'interactive'}
-                                                    onChange={(e) =>
-                                                        setMediaDraftTypeByGroup((prev) => ({
-                                                            ...prev,
-                                                            [groupIndex]: e.target.value as MediaDraftType,
-                                                        }))
-                                                    }
-                                                >
-                                                    {MEDIA_TYPE_OPTIONS.map((option) => (
-                                                        <option key={option.value} value={option.value}>
-                                                            {option.label}
-                                                        </option>
-                                                    ))}
-                                                </Select>
-                                            </FormControl>
-                                        </GridItem>
-                                        <GridItem colSpan={{ base: 6, md: 3 }}>
-                                            <FormControl>
-                                                <FormLabel visibility="hidden">Add media item</FormLabel>
-                                                <Button
-                                                    leftIcon={<AddIcon />}
-                                                    onClick={() =>
-                                                        addMediaItem(
-                                                            groupIndex,
-                                                            mediaDraftTypeByGroup[groupIndex] || 'interactive'
-                                                        )
-                                                    }
-                                                >
-                                                    Add selected media type
-                                                </Button>
-                                            </FormControl>
-                                        </GridItem>
-                                        <GridItem colSpan={6}>
-                                            <div className="pub2-media-help-card">
-                                                <div className="pub2-media-help-title">
-                                                    {
-                                                        MEDIA_TYPE_OPTIONS.find(
-                                                            (option) =>
-                                                                option.value ===
-                                                                (mediaDraftTypeByGroup[groupIndex] || 'interactive')
-                                                        )?.label
-                                                    }
-                                                </div>
-                                                <div>
-                                                    {
-                                                        MEDIA_TYPE_OPTIONS.find(
-                                                            (option) =>
-                                                                option.value ===
-                                                                (mediaDraftTypeByGroup[groupIndex] || 'interactive')
-                                                        )?.help
-                                                    }
-                                                </div>
-                                                <div className="pub2-media-help-example">
-                                                    {
-                                                        MEDIA_TYPE_OPTIONS.find(
-                                                            (option) =>
-                                                                option.value ===
-                                                                (mediaDraftTypeByGroup[groupIndex] || 'interactive')
-                                                        )?.example
-                                                    }
-                                                </div>
-                                            </div>
-                                        </GridItem>
-                                    </Grid>
-                                </Box>
-
-                                {(group.visualizations || []).length > 0 && (
-                                    <Box mt={4}>
-                                        <Text fontWeight="semibold" mb={2}>
-                                            Image (JPEG, PNG, etc)
-                                        </Text>
-                                        <Text fontSize="xs" color="gray.600" mb={2}>
-                                            Upload or reference static image URLs with optional captions.
-                                        </Text>
-                                        {(group.visualizations || []).map((visualization, visualizationIndex) => (
-                                            <HStack key={visualizationIndex} mb={2} align="stretch">
-                                                <Input
-                                                    value={visualization.url || ''}
-                                                    placeholder="Image URL"
-                                                    onChange={(e) => {
-                                                        const visualizations = updateAt(
-                                                            group.visualizations || [],
-                                                            visualizationIndex,
-                                                            {
-                                                                ...visualization,
-                                                                url: e.target.value,
-                                                            } as IPublicationGroupVisualization
-                                                        );
-                                                        updateGroup(groupIndex, { visualizations });
-                                                    }}
-                                                />
-                                                <Input
-                                                    value={visualization.caption || ''}
-                                                    placeholder="Caption"
-                                                    onChange={(e) => {
-                                                        const visualizations = updateAt(
-                                                            group.visualizations || [],
-                                                            visualizationIndex,
-                                                            {
-                                                                ...visualization,
-                                                                caption: e.target.value,
-                                                            } as IPublicationGroupVisualization
-                                                        );
-                                                        updateGroup(groupIndex, { visualizations });
-                                                    }}
-                                                />
-                                                <IconButton
-                                                    aria-label="Remove visualization"
-                                                    size="sm"
-                                                    icon={<DeleteIcon />}
-                                                    onClick={() => {
-                                                        const visualizations = [...(group.visualizations || [])];
-                                                        visualizations.splice(visualizationIndex, 1);
-                                                        updateGroup(groupIndex, { visualizations });
-                                                    }}
-                                                />
-                                            </HStack>
-                                        ))}
-                                        <Button
-                                            size="sm"
-                                            variant="outline"
-                                            leftIcon={<AddIcon />}
-                                            onClick={() =>
-                                                updateGroup(groupIndex, {
-                                                    visualizations: [
-                                                        ...(group.visualizations || []),
-                                                        { url: '', caption: '' } as IPublicationGroupVisualization,
-                                                    ],
-                                                })
-                                            }
-                                        >
-                                            Add Image
-                                        </Button>
-                                    </Box>
-                                )}
-
-                                {((group.interactiveVisualizations || []).length > 0 ||
-                                    interactiveAddOpenByGroup[groupIndex]) && (
-                                    <Box mt={4}>
-                                        <Text fontWeight="semibold" mb={2}>
-                                            Interactive Viewer
-                                        </Text>
-                                        <Text fontSize="xs" color="gray.600" mb={2}>
-                                            Choose a dataset from this project first, then choose a supported web viewer
-                                            for that dataset&apos;s datatype.
-                                        </Text>
-
-                                        {interactiveAddOpenByGroup[groupIndex] && (
-                                            <Box className="pub2-media-help-card" mb={3}>
-                                                <Grid templateColumns="repeat(6, minmax(0, 1fr))" gap={3}>
-                                                    <GridItem colSpan={6}>
-                                                        <FormControl>
-                                                            <FormLabel fontSize="sm">1. Select Dataset</FormLabel>
-                                                            <Select
-                                                                value={interactiveAddDatasetIdByGroup[groupIndex] || ''}
-                                                                placeholder={
-                                                                    interactiveDatasetsQuery.isLoading
-                                                                        ? 'Loading datasets...'
-                                                                        : 'Choose dataset'
-                                                                }
-                                                                onChange={(e) =>
-                                                                    onInteractiveDatasetChosen(
-                                                                        groupIndex,
-                                                                        e.target.value
-                                                                    )
-                                                                }
-                                                                isDisabled={interactiveDatasetsQuery.isLoading}
-                                                            >
-                                                                {Object.entries(interactiveDatasetsByDatatype).map(
-                                                                    ([datatypeName, datasets]) => (
-                                                                        <optgroup
-                                                                            key={datatypeName}
-                                                                            label={datatypeName}
-                                                                        >
-                                                                            {datasets.map((dataset) => (
-                                                                                <option
-                                                                                    key={dataset._id}
-                                                                                    value={dataset._id}
-                                                                                >
-                                                                                    {interactiveDatasetLabel(dataset)}
-                                                                                </option>
-                                                                            ))}
-                                                                        </optgroup>
-                                                                    )
-                                                                )}
-                                                            </Select>
-                                                            {interactiveDatasetsQuery.isError && (
-                                                                <Alert status="error" mt={2} size="sm">
-                                                                    <AlertIcon />
-                                                                    Datasets could not be loaded. Try opening the
-                                                                    selector again.
-                                                                </Alert>
+                                            <div className="pub2-group-panel" role="tabpanel">
+                                                {selectedGroupPanel === 'overview' && (
+                                                    <Grid templateColumns="repeat(6, minmax(0, 1fr))" gap={3}>
+                                                        <GridItem colSpan={{ base: 6, md: 2 }}>
+                                                            <FormControl>
+                                                                <FormLabel>Group Name</FormLabel>
+                                                                <Input
+                                                                    value={group.name || ''}
+                                                                    onChange={(e) =>
+                                                                        updateGroup(groupIndex, {
+                                                                            name: e.target.value,
+                                                                        })
+                                                                    }
+                                                                    placeholder="PS-OCT"
+                                                                />
+                                                            </FormControl>
+                                                        </GridItem>
+                                                        <GridItem colSpan={{ base: 6, md: 4 }}>
+                                                            {isBrainlifeAdmin ? (
+                                                                <Box className="s3-admin-fields">
+                                                                    <div className="s3-admin-fields-label">
+                                                                        Brainlife admin only
+                                                                    </div>
+                                                                    <Grid
+                                                                        templateColumns="repeat(2, minmax(0, 1fr))"
+                                                                        gap={3}
+                                                                    >
+                                                                        <GridItem>
+                                                                            <FormControl>
+                                                                                <FormLabel>S3 Bucket</FormLabel>
+                                                                                <Input
+                                                                                    value={group.s3bucket || ''}
+                                                                                    onChange={(e) =>
+                                                                                        updateGroup(groupIndex, {
+                                                                                            s3bucket: e.target.value,
+                                                                                        })
+                                                                                    }
+                                                                                    placeholder="apex-connects"
+                                                                                />
+                                                                            </FormControl>
+                                                                        </GridItem>
+                                                                        <GridItem>
+                                                                            <FormControl>
+                                                                                <FormLabel>S3 Prefix</FormLabel>
+                                                                                <Input
+                                                                                    value={group.s3prefix || ''}
+                                                                                    onChange={(e) =>
+                                                                                        updateGroup(groupIndex, {
+                                                                                            s3prefix: e.target.value,
+                                                                                        })
+                                                                                    }
+                                                                                    placeholder="CMC/dMRI/"
+                                                                                />
+                                                                            </FormControl>
+                                                                        </GridItem>
+                                                                    </Grid>
+                                                                </Box>
+                                                            ) : (
+                                                                <div className="s3-admin-readonly">
+                                                                    A brainlife admin must configure the S3 bucket and
+                                                                    prefix for this group.
+                                                                    {(group.s3bucket || group.s3prefix) && (
+                                                                        <Box mt={2} fontSize="sm" color="gray.700">
+                                                                            <strong>{group.s3bucket || '—'}</strong>
+                                                                            {group.s3prefix
+                                                                                ? ` / ${group.s3prefix}`
+                                                                                : ''}
+                                                                        </Box>
+                                                                    )}
+                                                                </div>
                                                             )}
-                                                            {!interactiveDatasetsQuery.isLoading &&
-                                                                !interactiveDatasetsQuery.isError &&
-                                                                availableInteractiveDatasets.length === 0 && (
-                                                                    <Text mt={2} fontSize="xs" color="gray.600">
-                                                                        No stored datasets with publishable S3 data are
-                                                                        available in this project.
-                                                                    </Text>
-                                                                )}
-                                                        </FormControl>
-                                                    </GridItem>
-                                                    {!!interactiveAddDatasetIdByGroup[groupIndex] && (
+                                                        </GridItem>
                                                         <GridItem colSpan={6}>
                                                             <FormControl>
-                                                                <FormLabel fontSize="sm">2. Select Viewer</FormLabel>
-                                                                {interactiveDatatypeLoadingById.get(
-                                                                    interactiveDatasetDatatypeId(
-                                                                        interactiveDatasetById.get(
-                                                                            interactiveAddDatasetIdByGroup[groupIndex]
-                                                                        )
+                                                                <FormLabel>Short Description</FormLabel>
+                                                                <Textarea
+                                                                    rows={2}
+                                                                    value={group.desc || ''}
+                                                                    onChange={(e) =>
+                                                                        updateGroup(groupIndex, {
+                                                                            desc: e.target.value,
+                                                                        })
+                                                                    }
+                                                                />
+                                                            </FormControl>
+                                                        </GridItem>
+                                                        <GridItem colSpan={6}>
+                                                            <FormControl>
+                                                                <FormLabel>Detail / README</FormLabel>
+                                                                <Textarea
+                                                                    rows={5}
+                                                                    value={group.readme || ''}
+                                                                    onChange={(e) =>
+                                                                        updateGroup(groupIndex, {
+                                                                            readme: e.target.value,
+                                                                        })
+                                                                    }
+                                                                />
+                                                            </FormControl>
+                                                        </GridItem>
+                                                    </Grid>
+                                                )}
+
+                                                {selectedGroupPanel === 'people' && (
+                                                    <>
+                                                        <Box mt={4}>
+                                                            <Text fontWeight="semibold" mb={2}>
+                                                                Affiliations
+                                                            </Text>
+                                                            <div className="pub2-affiliation-help">
+                                                                Affiliation numbers map directly to the numbered author
+                                                                buttons below.
+                                                            </div>
+                                                            <div className="pub2-affiliation-list">
+                                                                {(group.affiliations || []).map(
+                                                                    (affiliation, affiliationIndex) => (
+                                                                        <div
+                                                                            key={affiliationIndex}
+                                                                            className="pub2-affiliation-row"
+                                                                        >
+                                                                            <span className="pub2-affiliation-index">
+                                                                                {affiliationIndex + 1}
+                                                                            </span>
+                                                                            <Input
+                                                                                value={affiliation}
+                                                                                onChange={(e) => {
+                                                                                    const affiliations = updateAt(
+                                                                                        group.affiliations || [],
+                                                                                        affiliationIndex,
+                                                                                        e.target.value
+                                                                                    );
+                                                                                    updateGroup(groupIndex, {
+                                                                                        affiliations,
+                                                                                    });
+                                                                                }}
+                                                                            />
+                                                                            <IconButton
+                                                                                aria-label="Remove affiliation"
+                                                                                size="sm"
+                                                                                icon={<DeleteIcon />}
+                                                                                onClick={() => {
+                                                                                    const affiliations = [
+                                                                                        ...(group.affiliations || []),
+                                                                                    ];
+                                                                                    affiliations.splice(
+                                                                                        affiliationIndex,
+                                                                                        1
+                                                                                    );
+                                                                                    const authors = (
+                                                                                        group.authors || []
+                                                                                    ).map((author) => {
+                                                                                        const normalized: IPublicationGroupAuthor =
+                                                                                            typeof author === 'string'
+                                                                                                ? {
+                                                                                                      name: author,
+                                                                                                      aff: [],
+                                                                                                  }
+                                                                                                : author;
+                                                                                        return {
+                                                                                            ...normalized,
+                                                                                            aff: (normalized.aff || [])
+                                                                                                .filter(
+                                                                                                    (idx) =>
+                                                                                                        idx !==
+                                                                                                        affiliationIndex
+                                                                                                )
+                                                                                                .map((idx) =>
+                                                                                                    idx >
+                                                                                                    affiliationIndex
+                                                                                                        ? idx - 1
+                                                                                                        : idx
+                                                                                                ),
+                                                                                        };
+                                                                                    });
+                                                                                    updateGroup(groupIndex, {
+                                                                                        affiliations,
+                                                                                        authors,
+                                                                                    });
+                                                                                }}
+                                                                            />
+                                                                        </div>
                                                                     )
-                                                                ) ? (
-                                                                    <Text fontSize="sm" color="gray.600">
-                                                                        Loading viewers...
+                                                                )}
+                                                            </div>
+                                                            <Button
+                                                                size="sm"
+                                                                variant="outline"
+                                                                leftIcon={<AddIcon />}
+                                                                onClick={() =>
+                                                                    updateGroup(groupIndex, {
+                                                                        affiliations: [
+                                                                            ...(group.affiliations || []),
+                                                                            '',
+                                                                        ],
+                                                                    })
+                                                                }
+                                                            >
+                                                                Add Affiliation
+                                                            </Button>
+                                                        </Box>
+                                                        <Box mt={4}>
+                                                            <Text fontWeight="semibold" mb={2}>
+                                                                Authors
+                                                            </Text>
+                                                            <div className="pub2-author-help">
+                                                                Click numbered badges to assign affiliations for each
+                                                                author.
+                                                            </div>
+                                                            {(group.authors || []).map((author, authorIndex) => {
+                                                                const normalized: IPublicationGroupAuthor =
+                                                                    typeof author === 'string'
+                                                                        ? { name: author, aff: [] }
+                                                                        : author;
+                                                                return (
+                                                                    <Box
+                                                                        key={authorIndex}
+                                                                        borderWidth="1px"
+                                                                        borderRadius="md"
+                                                                        p={3}
+                                                                        mb={2}
+                                                                        className="pub2-author-card"
+                                                                    >
+                                                                        <div className="pub2-author-row-top">
+                                                                            <div className="pub2-author-move-buttons">
+                                                                                <button
+                                                                                    type="button"
+                                                                                    className="pub2-icon-btn"
+                                                                                    onClick={() =>
+                                                                                        updateGroup(groupIndex, {
+                                                                                            authors: moveItem(
+                                                                                                group.authors || [],
+                                                                                                authorIndex,
+                                                                                                -1
+                                                                                            ),
+                                                                                        })
+                                                                                    }
+                                                                                    disabled={authorIndex === 0}
+                                                                                >
+                                                                                    <ChevronUp size={14} />
+                                                                                </button>
+                                                                                <button
+                                                                                    type="button"
+                                                                                    className="pub2-icon-btn"
+                                                                                    onClick={() =>
+                                                                                        updateGroup(groupIndex, {
+                                                                                            authors: moveItem(
+                                                                                                group.authors || [],
+                                                                                                authorIndex,
+                                                                                                1
+                                                                                            ),
+                                                                                        })
+                                                                                    }
+                                                                                    disabled={
+                                                                                        authorIndex ===
+                                                                                        (group.authors || []).length - 1
+                                                                                    }
+                                                                                >
+                                                                                    <ChevronDown size={14} />
+                                                                                </button>
+                                                                            </div>
+                                                                            <Input
+                                                                                value={normalized.name || ''}
+                                                                                placeholder="Author name"
+                                                                                onChange={(e) => {
+                                                                                    const authors = updateAt(
+                                                                                        group.authors || [],
+                                                                                        authorIndex,
+                                                                                        {
+                                                                                            ...normalized,
+                                                                                            name: e.target.value,
+                                                                                        }
+                                                                                    );
+                                                                                    updateGroup(groupIndex, {
+                                                                                        authors,
+                                                                                    });
+                                                                                }}
+                                                                            />
+                                                                            <IconButton
+                                                                                aria-label="Remove author"
+                                                                                size="sm"
+                                                                                icon={<DeleteIcon />}
+                                                                                onClick={() => {
+                                                                                    const authors = [
+                                                                                        ...(group.authors || []),
+                                                                                    ];
+                                                                                    authors.splice(authorIndex, 1);
+                                                                                    updateGroup(groupIndex, {
+                                                                                        authors,
+                                                                                    });
+                                                                                }}
+                                                                            />
+                                                                        </div>
+                                                                        <div className="pub2-aff-toggle-row">
+                                                                            {(group.affiliations || []).map(
+                                                                                (_, affIndex) => {
+                                                                                    const selected = (
+                                                                                        normalized.aff || []
+                                                                                    ).includes(affIndex);
+                                                                                    return (
+                                                                                        <button
+                                                                                            key={affIndex}
+                                                                                            type="button"
+                                                                                            className={`pub2-aff-badge${selected ? ' is-active' : ''}`}
+                                                                                            onClick={() => {
+                                                                                                const set = new Set(
+                                                                                                    normalized.aff || []
+                                                                                                );
+                                                                                                if (set.has(affIndex))
+                                                                                                    set.delete(
+                                                                                                        affIndex
+                                                                                                    );
+                                                                                                else set.add(affIndex);
+                                                                                                const authors =
+                                                                                                    updateAt(
+                                                                                                        group.authors ||
+                                                                                                            [],
+                                                                                                        authorIndex,
+                                                                                                        {
+                                                                                                            ...normalized,
+                                                                                                            aff: Array.from(
+                                                                                                                set
+                                                                                                            ).sort(
+                                                                                                                (
+                                                                                                                    a,
+                                                                                                                    b
+                                                                                                                ) =>
+                                                                                                                    a -
+                                                                                                                    b
+                                                                                                            ),
+                                                                                                        }
+                                                                                                    );
+                                                                                                updateGroup(
+                                                                                                    groupIndex,
+                                                                                                    { authors }
+                                                                                                );
+                                                                                            }}
+                                                                                        >
+                                                                                            {affIndex + 1}
+                                                                                        </button>
+                                                                                    );
+                                                                                }
+                                                                            )}
+                                                                        </div>
+                                                                    </Box>
+                                                                );
+                                                            })}
+                                                            <Button
+                                                                size="sm"
+                                                                variant="outline"
+                                                                leftIcon={<AddIcon />}
+                                                                onClick={() =>
+                                                                    updateGroup(groupIndex, {
+                                                                        authors: [
+                                                                            ...(group.authors || []),
+                                                                            {
+                                                                                name: '',
+                                                                                aff: [],
+                                                                            } as IPublicationGroupAuthor,
+                                                                        ],
+                                                                    })
+                                                                }
+                                                            >
+                                                                Add Author
+                                                            </Button>
+                                                        </Box>
+                                                    </>
+                                                )}
+
+                                                {selectedGroupPanel === 'data' && (
+                                                    <>
+                                                        <Box mt={4}>
+                                                            <Text fontWeight="semibold" mb={2}>
+                                                                Dataset
+                                                            </Text>
+                                                            <Text fontSize="sm" color="gray.600" mb={3}>
+                                                                Choose how users browse this group&apos;s data: one
+                                                                shared path list or subject-specific tabs.
+                                                            </Text>
+                                                            {cohortChoices.length > 0 && (
+                                                                <FormControl maxW="520px" mb={4}>
+                                                                    <FormLabel fontSize="sm">
+                                                                        Cohorts to publish
+                                                                    </FormLabel>
+                                                                    <Select
+                                                                        value={
+                                                                            group.cohortRestrict ? 'restrict' : 'all'
+                                                                        }
+                                                                        onChange={(event) =>
+                                                                            updateGroup(groupIndex, {
+                                                                                cohortRestrict:
+                                                                                    event.target.value === 'restrict',
+                                                                            })
+                                                                        }
+                                                                    >
+                                                                        <option value="all">All cohorts</option>
+                                                                        <option value="restrict">
+                                                                            Only selected cohorts
+                                                                        </option>
+                                                                    </Select>
+                                                                    <HStack mt={2} spacing={4} flexWrap="wrap">
+                                                                        {cohortChoices.map(([cohort, count]) => (
+                                                                            <Checkbox
+                                                                                key={cohort}
+                                                                                isDisabled={!group.cohortRestrict}
+                                                                                isChecked={(
+                                                                                    group.allowedCohorts || []
+                                                                                ).includes(cohort)}
+                                                                                onChange={(event) => {
+                                                                                    const allowed = new Set(
+                                                                                        group.allowedCohorts || []
+                                                                                    );
+                                                                                    if (event.target.checked)
+                                                                                        allowed.add(cohort);
+                                                                                    else allowed.delete(cohort);
+                                                                                    updateGroup(groupIndex, {
+                                                                                        allowedCohorts:
+                                                                                            Array.from(allowed),
+                                                                                    });
+                                                                                }}
+                                                                            >
+                                                                                {count === null
+                                                                                    ? cohort
+                                                                                    : `${cohort} (${count})`}
+                                                                            </Checkbox>
+                                                                        ))}
+                                                                    </HStack>
+                                                                    {cohortSummaryQuery.isError && (
+                                                                        <Text mt={1} fontSize="xs" color="orange.700">
+                                                                            Project cohort counts could not be loaded.
+                                                                            Saved cohort choices remain available.
+                                                                        </Text>
+                                                                    )}
+                                                                    <Text
+                                                                        mt={1}
+                                                                        fontSize="xs"
+                                                                        color={
+                                                                            group.cohortRestrict &&
+                                                                            !group.allowedCohorts?.length
+                                                                                ? 'red.600'
+                                                                                : 'gray.600'
+                                                                        }
+                                                                    >
+                                                                        {group.cohortRestrict
+                                                                            ? group.allowedCohorts?.length
+                                                                                ? 'Only checked cohorts appear in the public dataset tree.'
+                                                                                : 'No cohorts selected. Cohort-tagged datasets will be hidden.'
+                                                                            : 'Every cohort in this project is published.'}
                                                                     </Text>
-                                                                ) : interactiveDatatypeErrorById.get(
-                                                                      interactiveDatasetDatatypeId(
-                                                                          interactiveDatasetById.get(
-                                                                              interactiveAddDatasetIdByGroup[groupIndex]
-                                                                          )
-                                                                      )
-                                                                  ) ? (
-                                                                    <Alert status="error" size="sm">
-                                                                        <AlertIcon />
-                                                                        Viewers could not be loaded for this datatype.
-                                                                    </Alert>
-                                                                ) : interactiveViewerOptionsForGroup(groupIndex)
-                                                                      .length > 0 ? (
-                                                                    <div className="pub2-interactive-viewer-options">
-                                                                        {interactiveViewerOptionsForGroup(
-                                                                            groupIndex
-                                                                        ).map((ui) => (
+                                                                </FormControl>
+                                                            )}
+                                                            <FormControl maxW="520px" mb={3}>
+                                                                <FormLabel fontSize="sm">
+                                                                    Public file tree layout
+                                                                </FormLabel>
+                                                                <Select
+                                                                    value={group.groupBySubject ? 'subject' : 'flat'}
+                                                                    onChange={(event) =>
+                                                                        updateGroup(groupIndex, {
+                                                                            groupBySubject:
+                                                                                event.target.value === 'subject',
+                                                                        })
+                                                                    }
+                                                                >
+                                                                    <option value="flat">
+                                                                        Flat S3 folder structure
+                                                                    </option>
+                                                                    <option value="subject">
+                                                                        Group dataset files by subject
+                                                                    </option>
+                                                                </Select>
+                                                                <Text mt={1} fontSize="xs" color="gray.600">
+                                                                    Subject grouping uses each selected dataset&apos;s
+                                                                    stored subject and datatype metadata. It does not
+                                                                    change which files are published.
+                                                                </Text>
+                                                            </FormControl>
+                                                            {subjects.length > 0 && activeSubject ? (
+                                                                <div className="pub2-subject-tabs-wrap">
+                                                                    <div className="pub2-subject-tab-strip">
+                                                                        {subjects.map((subject, subjectIndex) => (
                                                                             <button
-                                                                                key={ui._id || ui.ui}
+                                                                                key={`${subject.label || 'subject'}-${subjectIndex}`}
                                                                                 type="button"
-                                                                                className="pub2-interactive-viewer-option"
+                                                                                className={`pub2-subject-tab${subjectIndex === activeSubjectIndex ? ' is-active' : ''}`}
                                                                                 onClick={() =>
-                                                                                    addInteractiveViewerFromDataset(
-                                                                                        groupIndex,
-                                                                                        ui.ui || ''
+                                                                                    setActiveSubjectTabByGroup(
+                                                                                        (current) => ({
+                                                                                            ...current,
+                                                                                            [groupIndex]: subjectIndex,
+                                                                                        })
                                                                                     )
                                                                                 }
                                                                             >
-                                                                                {ui.avatar && (
-                                                                                    <img src={ui.avatar} alt="" />
-                                                                                )}
                                                                                 <span>
-                                                                                    <strong>{ui.name || ui.ui}</strong>
-                                                                                    {ui.desc && (
-                                                                                        <small>{ui.desc}</small>
-                                                                                    )}
+                                                                                    {subject.label ||
+                                                                                        `Subject ${subjectIndex + 1}`}
                                                                                 </span>
+                                                                                {!!subject.paths?.length && (
+                                                                                    <span className="pub2-subject-tab-count">
+                                                                                        {subject.paths.length}
+                                                                                    </span>
+                                                                                )}
                                                                             </button>
                                                                         ))}
+                                                                        <button
+                                                                            type="button"
+                                                                            className="pub2-subject-tab-add"
+                                                                            onClick={() => addSubject(groupIndex)}
+                                                                        >
+                                                                            <AddIcon boxSize={3} />
+                                                                            Add
+                                                                        </button>
                                                                     </div>
-                                                                ) : (
-                                                                    <Text fontSize="sm" color="gray.600">
-                                                                        No web-based viewers available for this
-                                                                        datatype.
+                                                                    <div className="pub2-subject-pane-header">
+                                                                        <Input
+                                                                            size="sm"
+                                                                            maxW="240px"
+                                                                            value={activeSubject.label || ''}
+                                                                            placeholder={`Subject label (e.g. Subject ${activeSubjectIndex + 1})`}
+                                                                            aria-label="Subject label"
+                                                                            onChange={(event) =>
+                                                                                updateSubject(
+                                                                                    groupIndex,
+                                                                                    activeSubjectIndex,
+                                                                                    {
+                                                                                        label: event.target.value,
+                                                                                    }
+                                                                                )
+                                                                            }
+                                                                        />
+                                                                        <span className="pub2-subject-path-count">
+                                                                            {activeSubject.paths?.length
+                                                                                ? `${activeSubject.paths.length} item(s) selected`
+                                                                                : 'No files selected'}
+                                                                        </span>
+                                                                        <button
+                                                                            type="button"
+                                                                            className="pub2-subject-remove"
+                                                                            onClick={() =>
+                                                                                removeSubject(
+                                                                                    groupIndex,
+                                                                                    activeSubjectIndex
+                                                                                )
+                                                                            }
+                                                                        >
+                                                                            <DeleteIcon boxSize={3} />
+                                                                            Remove
+                                                                        </button>
+                                                                    </div>
+                                                                    <div className="pub2-subject-pane-body">
+                                                                        {!!group.s3bucket && !!group.s3prefix ? (
+                                                                            <PublicS3PathBrowser
+                                                                                key={`${groupIndex}-${activeSubjectIndex}`}
+                                                                                bucketName={
+                                                                                    group.s3bucket || 'apex-connects'
+                                                                                }
+                                                                                rootPrefix={group.s3prefix || ''}
+                                                                                selectedPaths={
+                                                                                    activeSubject.paths || []
+                                                                                }
+                                                                                onChange={(paths) =>
+                                                                                    updateSubject(
+                                                                                        groupIndex,
+                                                                                        activeSubjectIndex,
+                                                                                        { paths }
+                                                                                    )
+                                                                                }
+                                                                            />
+                                                                        ) : (
+                                                                            <div className="pub2-dataset-placeholder">
+                                                                                Set the S3 bucket and prefix to browse
+                                                                                public files for this subject.
+                                                                            </div>
+                                                                        )}
+                                                                        <Textarea
+                                                                            mt={3}
+                                                                            rows={4}
+                                                                            placeholder="One path per line"
+                                                                            value={(activeSubject.paths || []).join(
+                                                                                '\n'
+                                                                            )}
+                                                                            onChange={(event) =>
+                                                                                updateSubject(
+                                                                                    groupIndex,
+                                                                                    activeSubjectIndex,
+                                                                                    {
+                                                                                        paths: parseLines(
+                                                                                            event.target.value
+                                                                                        ),
+                                                                                    }
+                                                                                )
+                                                                            }
+                                                                        />
+                                                                    </div>
+                                                                </div>
+                                                            ) : (
+                                                                <>
+                                                                    {!!group.s3bucket && !!group.s3prefix ? (
+                                                                        <PublicS3PathBrowser
+                                                                            bucketName={
+                                                                                group.s3bucket || 'apex-connects'
+                                                                            }
+                                                                            rootPrefix={group.s3prefix || ''}
+                                                                            selectedPaths={group.selectedPaths || []}
+                                                                            onChange={(paths) =>
+                                                                                updateGroup(groupIndex, {
+                                                                                    selectedPaths: paths,
+                                                                                })
+                                                                            }
+                                                                        />
+                                                                    ) : (
+                                                                        <div className="pub2-dataset-placeholder">
+                                                                            Set the S3 bucket and prefix to browse
+                                                                            public files for this group.
+                                                                        </div>
+                                                                    )}
+                                                                    <Text mt={2} fontSize="xs" color="gray.600">
+                                                                        Select files directly, or add subjects to
+                                                                        organize paths into public tabs.
                                                                     </Text>
-                                                                )}
-                                                            </FormControl>
-                                                        </GridItem>
-                                                    )}
-                                                    <GridItem colSpan={6}>
-                                                        <Button
-                                                            size="sm"
-                                                            variant="outline"
-                                                            onClick={() => {
-                                                                setInteractiveAddOpenByGroup((prev) => ({
-                                                                    ...prev,
-                                                                    [groupIndex]: false,
-                                                                }));
-                                                                setInteractiveAddDatasetIdByGroup((prev) => ({
-                                                                    ...prev,
-                                                                    [groupIndex]: '',
-                                                                }));
-                                                            }}
-                                                        >
-                                                            Cancel
-                                                        </Button>
-                                                    </GridItem>
-                                                </Grid>
-                                            </Box>
-                                        )}
-
-                                        {(group.interactiveVisualizations || []).map(
-                                            (visualization, visualizationIndex) => (
-                                                <Box
-                                                    key={visualizationIndex}
-                                                    borderWidth="1px"
-                                                    borderRadius="md"
-                                                    p={3}
-                                                    mb={2}
-                                                >
-                                                    <Grid templateColumns="repeat(6, minmax(0, 1fr))" gap={2}>
-                                                        <GridItem colSpan={{ base: 6, md: 2 }}>
-                                                            <Text fontSize="xs" color="gray.600">
-                                                                Viewer
-                                                            </Text>
-                                                            <Text fontWeight="semibold">
-                                                                {visualization.viewer || 'Unknown viewer'}
-                                                            </Text>
-                                                            <Text fontSize="xs" color="gray.600">
-                                                                {visualization.datatype || 'Unknown datatype'}
-                                                            </Text>
-                                                        </GridItem>
-                                                        <GridItem colSpan={{ base: 6, md: 3 }}>
-                                                            <Text fontSize="xs" color="gray.600">
-                                                                Dataset
-                                                            </Text>
-                                                            <Text fontSize="sm" wordBreak="break-word">
-                                                                {interactiveDatasetById.has(
-                                                                    visualization.dataset_id || ''
-                                                                )
-                                                                    ? interactiveDatasetLabel(
-                                                                          interactiveDatasetById.get(
-                                                                              visualization.dataset_id || ''
-                                                                          ) as InteractiveDataset
-                                                                      )
-                                                                    : visualization.dataset_id ||
-                                                                      'Dataset not recorded'}
-                                                            </Text>
-                                                            {savedInteractiveDatasetsQuery.isError && (
-                                                                <Text fontSize="xs" color="orange.600">
-                                                                    Dataset details are unavailable; the saved ID is
-                                                                    preserved.
-                                                                </Text>
+                                                                    <Button
+                                                                        mt={2}
+                                                                        size="sm"
+                                                                        variant="outline"
+                                                                        leftIcon={<AddIcon />}
+                                                                        onClick={() => addSubject(groupIndex)}
+                                                                    >
+                                                                        Add Subject
+                                                                    </Button>
+                                                                    <Textarea
+                                                                        mt={3}
+                                                                        rows={4}
+                                                                        placeholder="One path per line"
+                                                                        value={(group.selectedPaths || []).join('\n')}
+                                                                        onChange={(event) =>
+                                                                            updateGroup(groupIndex, {
+                                                                                selectedPaths: parseLines(
+                                                                                    event.target.value
+                                                                                ),
+                                                                            })
+                                                                        }
+                                                                    />
+                                                                </>
                                                             )}
-                                                        </GridItem>
-                                                        {visualization.autoload === false && (
-                                                            <GridItem colSpan={{ base: 6, md: 1 }}>
-                                                                <Input
-                                                                    value={visualization.thumbnail || ''}
-                                                                    placeholder="Thumbnail URL"
-                                                                    onChange={(e) => {
-                                                                        const interactiveVisualizations = updateAt(
-                                                                            group.interactiveVisualizations || [],
-                                                                            visualizationIndex,
+                                                        </Box>
+
+                                                        <Box mt={4}>
+                                                            <Text fontWeight="semibold" mb={2}>
+                                                                How to Use the Data
+                                                            </Text>
+                                                            <Textarea
+                                                                rows={4}
+                                                                placeholder="Describe how to work with this dataset."
+                                                                value={group.usageNotes || ''}
+                                                                onChange={(e) =>
+                                                                    updateGroup(groupIndex, {
+                                                                        usageNotes: e.target.value,
+                                                                    })
+                                                                }
+                                                            />
+                                                        </Box>
+                                                    </>
+                                                )}
+
+                                                {selectedGroupPanel === 'media' && (
+                                                    <>
+                                                        <Box mt={4}>
+                                                            <Text fontWeight="semibold" mb={2}>
+                                                                Media Types
+                                                            </Text>
+                                                            <Text fontSize="sm" color="gray.600" mb={3}>
+                                                                Select one type first, then add the item. This separates
+                                                                Interactive Viewer, External Link Viewer (iframe),
+                                                                Image, Video, and Link / Asset.
+                                                            </Text>
+                                                            <Grid templateColumns="repeat(6, minmax(0, 1fr))" gap={3}>
+                                                                <GridItem colSpan={{ base: 6, md: 3 }}>
+                                                                    <FormControl>
+                                                                        <FormLabel>Media type</FormLabel>
+                                                                        <Select
+                                                                            value={
+                                                                                mediaDraftTypeByGroup[groupIndex] ||
+                                                                                'interactive'
+                                                                            }
+                                                                            onChange={(e) =>
+                                                                                setMediaDraftTypeByGroup((prev) => ({
+                                                                                    ...prev,
+                                                                                    [groupIndex]: e.target
+                                                                                        .value as MediaDraftType,
+                                                                                }))
+                                                                            }
+                                                                        >
+                                                                            {MEDIA_TYPE_OPTIONS.map((option) => (
+                                                                                <option
+                                                                                    key={option.value}
+                                                                                    value={option.value}
+                                                                                >
+                                                                                    {option.label}
+                                                                                </option>
+                                                                            ))}
+                                                                        </Select>
+                                                                    </FormControl>
+                                                                </GridItem>
+                                                                <GridItem colSpan={{ base: 6, md: 3 }}>
+                                                                    <FormControl>
+                                                                        <FormLabel visibility="hidden">
+                                                                            Add media item
+                                                                        </FormLabel>
+                                                                        <Button
+                                                                            leftIcon={<AddIcon />}
+                                                                            onClick={() =>
+                                                                                addMediaItem(
+                                                                                    groupIndex,
+                                                                                    mediaDraftTypeByGroup[groupIndex] ||
+                                                                                        'interactive'
+                                                                                )
+                                                                            }
+                                                                        >
+                                                                            Add selected media type
+                                                                        </Button>
+                                                                    </FormControl>
+                                                                </GridItem>
+                                                                <GridItem colSpan={6}>
+                                                                    <div className="pub2-media-help-card">
+                                                                        <div className="pub2-media-help-title">
                                                                             {
-                                                                                ...visualization,
-                                                                                thumbnail: e.target.value,
-                                                                            } as IPublicationGroupInteractiveVisualization
-                                                                        );
+                                                                                MEDIA_TYPE_OPTIONS.find(
+                                                                                    (option) =>
+                                                                                        option.value ===
+                                                                                        (mediaDraftTypeByGroup[
+                                                                                            groupIndex
+                                                                                        ] || 'interactive')
+                                                                                )?.label
+                                                                            }
+                                                                        </div>
+                                                                        <div>
+                                                                            {
+                                                                                MEDIA_TYPE_OPTIONS.find(
+                                                                                    (option) =>
+                                                                                        option.value ===
+                                                                                        (mediaDraftTypeByGroup[
+                                                                                            groupIndex
+                                                                                        ] || 'interactive')
+                                                                                )?.help
+                                                                            }
+                                                                        </div>
+                                                                        <div className="pub2-media-help-example">
+                                                                            {
+                                                                                MEDIA_TYPE_OPTIONS.find(
+                                                                                    (option) =>
+                                                                                        option.value ===
+                                                                                        (mediaDraftTypeByGroup[
+                                                                                            groupIndex
+                                                                                        ] || 'interactive')
+                                                                                )?.example
+                                                                            }
+                                                                        </div>
+                                                                    </div>
+                                                                </GridItem>
+                                                            </Grid>
+                                                        </Box>
+
+                                                        {(group.visualizations || []).length > 0 && (
+                                                            <Box mt={4}>
+                                                                <Text fontWeight="semibold" mb={2}>
+                                                                    Image (JPEG, PNG, etc)
+                                                                </Text>
+                                                                <Text fontSize="xs" color="gray.600" mb={2}>
+                                                                    Upload or reference static image URLs with optional
+                                                                    captions.
+                                                                </Text>
+                                                                {(group.visualizations || []).map(
+                                                                    (visualization, visualizationIndex) => (
+                                                                        <HStack
+                                                                            key={visualizationIndex}
+                                                                            mb={2}
+                                                                            align="stretch"
+                                                                        >
+                                                                            <Input
+                                                                                value={visualization.url || ''}
+                                                                                placeholder="Image URL"
+                                                                                onChange={(e) => {
+                                                                                    const visualizations = updateAt(
+                                                                                        group.visualizations || [],
+                                                                                        visualizationIndex,
+                                                                                        {
+                                                                                            ...visualization,
+                                                                                            url: e.target.value,
+                                                                                        } as IPublicationGroupVisualization
+                                                                                    );
+                                                                                    updateGroup(groupIndex, {
+                                                                                        visualizations,
+                                                                                    });
+                                                                                }}
+                                                                            />
+                                                                            <Input
+                                                                                value={visualization.caption || ''}
+                                                                                placeholder="Caption"
+                                                                                onChange={(e) => {
+                                                                                    const visualizations = updateAt(
+                                                                                        group.visualizations || [],
+                                                                                        visualizationIndex,
+                                                                                        {
+                                                                                            ...visualization,
+                                                                                            caption: e.target.value,
+                                                                                        } as IPublicationGroupVisualization
+                                                                                    );
+                                                                                    updateGroup(groupIndex, {
+                                                                                        visualizations,
+                                                                                    });
+                                                                                }}
+                                                                            />
+                                                                            <IconButton
+                                                                                aria-label="Remove visualization"
+                                                                                size="sm"
+                                                                                icon={<DeleteIcon />}
+                                                                                onClick={() => {
+                                                                                    const visualizations = [
+                                                                                        ...(group.visualizations || []),
+                                                                                    ];
+                                                                                    visualizations.splice(
+                                                                                        visualizationIndex,
+                                                                                        1
+                                                                                    );
+                                                                                    updateGroup(groupIndex, {
+                                                                                        visualizations,
+                                                                                    });
+                                                                                }}
+                                                                            />
+                                                                        </HStack>
+                                                                    )
+                                                                )}
+                                                                <Button
+                                                                    size="sm"
+                                                                    variant="outline"
+                                                                    leftIcon={<AddIcon />}
+                                                                    onClick={() =>
                                                                         updateGroup(groupIndex, {
-                                                                            interactiveVisualizations,
-                                                                        });
-                                                                    }}
-                                                                />
-                                                            </GridItem>
+                                                                            visualizations: [
+                                                                                ...(group.visualizations || []),
+                                                                                {
+                                                                                    url: '',
+                                                                                    caption: '',
+                                                                                } as IPublicationGroupVisualization,
+                                                                            ],
+                                                                        })
+                                                                    }
+                                                                >
+                                                                    Add Image
+                                                                </Button>
+                                                            </Box>
                                                         )}
-                                                        <GridItem colSpan={5}>
-                                                            <Input
-                                                                value={visualization.caption || ''}
-                                                                placeholder="Caption"
-                                                                onChange={(e) => {
-                                                                    const interactiveVisualizations = updateAt(
-                                                                        group.interactiveVisualizations || [],
-                                                                        visualizationIndex,
-                                                                        {
-                                                                            ...visualization,
-                                                                            caption: e.target.value,
-                                                                        } as IPublicationGroupInteractiveVisualization
-                                                                    );
-                                                                    updateGroup(groupIndex, {
-                                                                        interactiveVisualizations,
-                                                                    });
-                                                                }}
-                                                            />
-                                                        </GridItem>
-                                                        <GridItem colSpan={1}>
-                                                            <IconButton
-                                                                aria-label="Remove interactive viewer"
-                                                                size="sm"
-                                                                icon={<DeleteIcon />}
-                                                                onClick={() => {
-                                                                    const interactiveVisualizations = [
-                                                                        ...(group.interactiveVisualizations || []),
-                                                                    ];
-                                                                    interactiveVisualizations.splice(
-                                                                        visualizationIndex,
-                                                                        1
-                                                                    );
-                                                                    updateGroup(groupIndex, {
-                                                                        interactiveVisualizations,
-                                                                    });
-                                                                }}
-                                                            />
-                                                        </GridItem>
-                                                        <GridItem colSpan={6}>
-                                                            <Checkbox
-                                                                isChecked={visualization.autoload !== false}
-                                                                onChange={(e) => {
-                                                                    const interactiveVisualizations = updateAt(
-                                                                        group.interactiveVisualizations || [],
-                                                                        visualizationIndex,
-                                                                        { ...visualization, autoload: e.target.checked }
-                                                                    );
-                                                                    updateGroup(groupIndex, {
-                                                                        interactiveVisualizations,
-                                                                    });
-                                                                }}
-                                                            >
-                                                                Load automatically
-                                                            </Checkbox>
-                                                        </GridItem>
-                                                    </Grid>
-                                                </Box>
-                                            )
-                                        )}
-                                        <Button
-                                            size="sm"
-                                            variant="outline"
-                                            leftIcon={<AddIcon />}
-                                            onClick={() => addMediaItem(groupIndex, 'interactive')}
-                                            isDisabled={(group.interactiveVisualizations || []).length >= 5}
-                                        >
-                                            Add Interactive Viewer
-                                        </Button>
-                                        <Text mt={1} fontSize="xs" color="gray.600">
-                                            Up to 5 per group. Only web-based viewers are supported.
-                                        </Text>
-                                    </Box>
-                                )}
 
-                                {(group.viewerLinks || []).length > 0 && (
-                                    <Box mt={4}>
-                                        <Text fontWeight="semibold" mb={2}>
-                                            External Link Viewer (iframe)
-                                        </Text>
-                                        <Text fontSize="xs" color="gray.600" mb={2}>
-                                            Use this when you already host a viewer URL (for example web Neuroglancer or
-                                            web NiiVue) and want it embedded as a tab.
-                                        </Text>
-                                        {(group.viewerLinks || []).map((viewerLink, viewerIndex) => (
-                                            <HStack key={viewerIndex} mb={2}>
-                                                <Input
-                                                    value={viewerLink.title || ''}
-                                                    placeholder="Tab label (e.g. Neuroglancer)"
-                                                    onChange={(e) => {
-                                                        const viewerLinks = updateAt(
-                                                            group.viewerLinks || [],
-                                                            viewerIndex,
-                                                            {
-                                                                ...viewerLink,
-                                                                title: e.target.value,
-                                                            }
-                                                        );
-                                                        updateGroup(groupIndex, { viewerLinks });
-                                                    }}
-                                                />
-                                                <Input
-                                                    value={viewerLink.url || ''}
-                                                    placeholder="https://my-viewer.org/session/abc123"
-                                                    onChange={(e) => {
-                                                        const viewerLinks = updateAt(
-                                                            group.viewerLinks || [],
-                                                            viewerIndex,
-                                                            {
-                                                                ...viewerLink,
-                                                                url: e.target.value,
-                                                            }
-                                                        );
-                                                        updateGroup(groupIndex, { viewerLinks });
-                                                    }}
-                                                />
-                                                <IconButton
-                                                    aria-label="Remove viewer link"
-                                                    size="sm"
-                                                    icon={<DeleteIcon />}
-                                                    onClick={() => {
-                                                        const viewerLinks = [...(group.viewerLinks || [])];
-                                                        viewerLinks.splice(viewerIndex, 1);
-                                                        updateGroup(groupIndex, { viewerLinks });
-                                                    }}
-                                                />
-                                            </HStack>
-                                        ))}
-                                        <Button
-                                            size="sm"
-                                            variant="outline"
-                                            leftIcon={<AddIcon />}
-                                            onClick={() =>
-                                                updateGroup(groupIndex, {
-                                                    viewerLinks: [
-                                                        ...(group.viewerLinks || []),
-                                                        { title: '', url: '' } as IPublicationGroupViewerLink,
-                                                    ],
-                                                })
-                                            }
-                                        >
-                                            Add External Link
-                                        </Button>
-                                    </Box>
-                                )}
+                                                        {((group.interactiveVisualizations || []).length > 0 ||
+                                                            interactiveAddOpenByGroup[groupIndex]) && (
+                                                            <Box mt={4}>
+                                                                <Text fontWeight="semibold" mb={2}>
+                                                                    Interactive Viewer
+                                                                </Text>
+                                                                <Text fontSize="xs" color="gray.600" mb={2}>
+                                                                    Choose a dataset from this project first, then
+                                                                    choose a supported web viewer for that
+                                                                    dataset&apos;s datatype.
+                                                                </Text>
 
-                                {(group.videoPlaylist || []).length > 0 && (
-                                    <Box mt={4}>
-                                        <Text fontWeight="semibold" mb={2}>
-                                            Video (MP4)
-                                        </Text>
-                                        <Text fontSize="xs" color="gray.600" mb={2}>
-                                            Recommended format: MP4 (H.264) for best browser compatibility.
-                                        </Text>
-                                        {(group.videoPlaylist || []).map((movie, movieIndex) => (
-                                            <HStack key={movieIndex} mb={2} align="start">
-                                                <Input
-                                                    value={movie.title || ''}
-                                                    placeholder="Title"
-                                                    onChange={(e) => {
-                                                        const videoPlaylist = updateAt(
-                                                            group.videoPlaylist || [],
-                                                            movieIndex,
-                                                            {
-                                                                ...movie,
-                                                                title: e.target.value,
-                                                            }
-                                                        );
-                                                        updateGroup(groupIndex, { videoPlaylist });
-                                                    }}
-                                                />
-                                                <Input
-                                                    value={movie.url || ''}
-                                                    placeholder="https://example.com/movie.mp4"
-                                                    onChange={(e) => {
-                                                        const videoPlaylist = updateAt(
-                                                            group.videoPlaylist || [],
-                                                            movieIndex,
-                                                            {
-                                                                ...movie,
-                                                                url: e.target.value,
-                                                            }
-                                                        );
-                                                        updateGroup(groupIndex, { videoPlaylist });
-                                                    }}
-                                                />
-                                                <IconButton
-                                                    aria-label="Remove movie"
-                                                    size="sm"
-                                                    icon={<DeleteIcon />}
-                                                    onClick={() => {
-                                                        const videoPlaylist = [...(group.videoPlaylist || [])];
-                                                        videoPlaylist.splice(movieIndex, 1);
-                                                        updateGroup(groupIndex, { videoPlaylist });
-                                                    }}
-                                                />
-                                            </HStack>
-                                        ))}
-                                        <Button
-                                            size="sm"
-                                            variant="outline"
-                                            leftIcon={<AddIcon />}
-                                            onClick={() =>
-                                                updateGroup(groupIndex, {
-                                                    videoPlaylist: [
-                                                        ...(group.videoPlaylist || []),
-                                                        { title: '', url: '' } as IPublicationGroupVideo,
-                                                    ],
-                                                })
-                                            }
-                                        >
-                                            Add Video
-                                        </Button>
-                                        <Text mt={1} fontSize="xs" color="gray.600">
-                                            Movies play in order and loop. MP4 with H.264 has the broadest browser
-                                            support.
-                                        </Text>
-                                    </Box>
-                                )}
+                                                                {interactiveAddOpenByGroup[groupIndex] && (
+                                                                    <Box className="pub2-media-help-card" mb={3}>
+                                                                        <Grid
+                                                                            templateColumns="repeat(6, minmax(0, 1fr))"
+                                                                            gap={3}
+                                                                        >
+                                                                            <GridItem colSpan={6}>
+                                                                                <FormControl>
+                                                                                    <FormLabel fontSize="sm">
+                                                                                        1. Select Dataset
+                                                                                    </FormLabel>
+                                                                                    <Select
+                                                                                        value={
+                                                                                            interactiveAddDatasetIdByGroup[
+                                                                                                groupIndex
+                                                                                            ] || ''
+                                                                                        }
+                                                                                        placeholder={
+                                                                                            interactiveDatasetsQuery.isLoading
+                                                                                                ? 'Loading datasets...'
+                                                                                                : 'Choose dataset'
+                                                                                        }
+                                                                                        onChange={(e) =>
+                                                                                            onInteractiveDatasetChosen(
+                                                                                                groupIndex,
+                                                                                                e.target.value
+                                                                                            )
+                                                                                        }
+                                                                                        isDisabled={
+                                                                                            interactiveDatasetsQuery.isLoading
+                                                                                        }
+                                                                                    >
+                                                                                        {Object.entries(
+                                                                                            interactiveDatasetsByDatatype
+                                                                                        ).map(
+                                                                                            ([
+                                                                                                datatypeName,
+                                                                                                datasets,
+                                                                                            ]) => (
+                                                                                                <optgroup
+                                                                                                    key={datatypeName}
+                                                                                                    label={datatypeName}
+                                                                                                >
+                                                                                                    {datasets.map(
+                                                                                                        (dataset) => (
+                                                                                                            <option
+                                                                                                                key={
+                                                                                                                    dataset._id
+                                                                                                                }
+                                                                                                                value={
+                                                                                                                    dataset._id
+                                                                                                                }
+                                                                                                            >
+                                                                                                                {interactiveDatasetLabel(
+                                                                                                                    dataset
+                                                                                                                )}
+                                                                                                            </option>
+                                                                                                        )
+                                                                                                    )}
+                                                                                                </optgroup>
+                                                                                            )
+                                                                                        )}
+                                                                                    </Select>
+                                                                                    {interactiveDatasetsQuery.isError && (
+                                                                                        <Alert
+                                                                                            status="error"
+                                                                                            mt={2}
+                                                                                            size="sm"
+                                                                                        >
+                                                                                            <AlertIcon />
+                                                                                            Datasets could not be
+                                                                                            loaded. Try opening the
+                                                                                            selector again.
+                                                                                        </Alert>
+                                                                                    )}
+                                                                                    {!interactiveDatasetsQuery.isLoading &&
+                                                                                        !interactiveDatasetsQuery.isError &&
+                                                                                        availableInteractiveDatasets.length ===
+                                                                                            0 && (
+                                                                                            <Text
+                                                                                                mt={2}
+                                                                                                fontSize="xs"
+                                                                                                color="gray.600"
+                                                                                            >
+                                                                                                No stored datasets with
+                                                                                                publishable S3 data are
+                                                                                                available in this
+                                                                                                project.
+                                                                                            </Text>
+                                                                                        )}
+                                                                                </FormControl>
+                                                                            </GridItem>
+                                                                            {!!interactiveAddDatasetIdByGroup[
+                                                                                groupIndex
+                                                                            ] && (
+                                                                                <GridItem colSpan={6}>
+                                                                                    <FormControl>
+                                                                                        <FormLabel fontSize="sm">
+                                                                                            2. Select Viewer
+                                                                                        </FormLabel>
+                                                                                        {interactiveDatatypeLoadingById.get(
+                                                                                            interactiveDatasetDatatypeId(
+                                                                                                interactiveDatasetById.get(
+                                                                                                    interactiveAddDatasetIdByGroup[
+                                                                                                        groupIndex
+                                                                                                    ]
+                                                                                                )
+                                                                                            )
+                                                                                        ) ? (
+                                                                                            <Text
+                                                                                                fontSize="sm"
+                                                                                                color="gray.600"
+                                                                                            >
+                                                                                                Loading viewers...
+                                                                                            </Text>
+                                                                                        ) : interactiveDatatypeErrorById.get(
+                                                                                              interactiveDatasetDatatypeId(
+                                                                                                  interactiveDatasetById.get(
+                                                                                                      interactiveAddDatasetIdByGroup[
+                                                                                                          groupIndex
+                                                                                                      ]
+                                                                                                  )
+                                                                                              )
+                                                                                          ) ? (
+                                                                                            <Alert
+                                                                                                status="error"
+                                                                                                size="sm"
+                                                                                            >
+                                                                                                <AlertIcon />
+                                                                                                Viewers could not be
+                                                                                                loaded for this
+                                                                                                datatype.
+                                                                                            </Alert>
+                                                                                        ) : interactiveViewerOptionsForGroup(
+                                                                                              groupIndex
+                                                                                          ).length > 0 ? (
+                                                                                            <div className="pub2-interactive-viewer-options">
+                                                                                                {interactiveViewerOptionsForGroup(
+                                                                                                    groupIndex
+                                                                                                ).map((ui) => (
+                                                                                                    <button
+                                                                                                        key={
+                                                                                                            ui._id ||
+                                                                                                            ui.ui
+                                                                                                        }
+                                                                                                        type="button"
+                                                                                                        className="pub2-interactive-viewer-option"
+                                                                                                        onClick={() =>
+                                                                                                            addInteractiveViewerFromDataset(
+                                                                                                                groupIndex,
+                                                                                                                ui.ui ||
+                                                                                                                    ''
+                                                                                                            )
+                                                                                                        }
+                                                                                                    >
+                                                                                                        {ui.avatar && (
+                                                                                                            <img
+                                                                                                                src={
+                                                                                                                    ui.avatar
+                                                                                                                }
+                                                                                                                alt=""
+                                                                                                            />
+                                                                                                        )}
+                                                                                                        <span>
+                                                                                                            <strong>
+                                                                                                                {ui.name ||
+                                                                                                                    ui.ui}
+                                                                                                            </strong>
+                                                                                                            {ui.desc && (
+                                                                                                                <small>
+                                                                                                                    {
+                                                                                                                        ui.desc
+                                                                                                                    }
+                                                                                                                </small>
+                                                                                                            )}
+                                                                                                        </span>
+                                                                                                    </button>
+                                                                                                ))}
+                                                                                            </div>
+                                                                                        ) : (
+                                                                                            <Text
+                                                                                                fontSize="sm"
+                                                                                                color="gray.600"
+                                                                                            >
+                                                                                                No web-based viewers
+                                                                                                available for this
+                                                                                                datatype.
+                                                                                            </Text>
+                                                                                        )}
+                                                                                    </FormControl>
+                                                                                </GridItem>
+                                                                            )}
+                                                                            <GridItem colSpan={6}>
+                                                                                <Button
+                                                                                    size="sm"
+                                                                                    variant="outline"
+                                                                                    onClick={() => {
+                                                                                        setInteractiveAddOpenByGroup(
+                                                                                            (prev) => ({
+                                                                                                ...prev,
+                                                                                                [groupIndex]: false,
+                                                                                            })
+                                                                                        );
+                                                                                        setInteractiveAddDatasetIdByGroup(
+                                                                                            (prev) => ({
+                                                                                                ...prev,
+                                                                                                [groupIndex]: '',
+                                                                                            })
+                                                                                        );
+                                                                                    }}
+                                                                                >
+                                                                                    Cancel
+                                                                                </Button>
+                                                                            </GridItem>
+                                                                        </Grid>
+                                                                    </Box>
+                                                                )}
 
-                                {(group.resources || []).length > 0 && (
-                                    <Box mt={4}>
-                                        <Text fontWeight="semibold" mb={2}>
-                                            Link / Asset (Preprint, GitHub, etc)
-                                        </Text>
-                                        <Text fontSize="xs" color="gray.600" mb={2}>
-                                            Examples: preprint DOI link, GitHub repository, methods notebook, or
-                                            supplementary files.
-                                        </Text>
-                                        {(group.resources || []).map((resource, resourceIndex) => (
-                                            <HStack key={resourceIndex} mb={2}>
-                                                <Input
-                                                    value={resource.label || ''}
-                                                    placeholder="Label"
-                                                    onChange={(e) => {
-                                                        const resources = updateAt(
-                                                            group.resources || [],
-                                                            resourceIndex,
-                                                            {
-                                                                ...resource,
-                                                                label: e.target.value,
-                                                            } as IPublicationGroupResource
-                                                        );
-                                                        updateGroup(groupIndex, { resources });
-                                                    }}
-                                                />
-                                                <Input
-                                                    value={resource.url || ''}
-                                                    placeholder="https://"
-                                                    onChange={(e) => {
-                                                        const resources = updateAt(
-                                                            group.resources || [],
-                                                            resourceIndex,
-                                                            {
-                                                                ...resource,
-                                                                url: e.target.value,
-                                                            } as IPublicationGroupResource
-                                                        );
-                                                        updateGroup(groupIndex, { resources });
-                                                    }}
-                                                />
-                                                <IconButton
-                                                    aria-label="Remove resource"
-                                                    size="sm"
-                                                    icon={<DeleteIcon />}
-                                                    onClick={() => {
-                                                        const resources = [...(group.resources || [])];
-                                                        resources.splice(resourceIndex, 1);
-                                                        updateGroup(groupIndex, { resources });
-                                                    }}
-                                                />
-                                            </HStack>
-                                        ))}
-                                        <Button
-                                            size="sm"
-                                            variant="outline"
-                                            leftIcon={<AddIcon />}
-                                            onClick={() =>
-                                                updateGroup(groupIndex, {
-                                                    resources: [
-                                                        ...(group.resources || []),
-                                                        { label: '', url: '' } as IPublicationGroupResource,
-                                                    ],
-                                                })
-                                            }
-                                        >
-                                            Add Link / Asset
-                                        </Button>
-                                    </Box>
-                                )}
-                            </Box>
-                        );
-                    })}
+                                                                {(group.interactiveVisualizations || []).map(
+                                                                    (visualization, visualizationIndex) => (
+                                                                        <Box
+                                                                            key={visualizationIndex}
+                                                                            borderWidth="1px"
+                                                                            borderRadius="md"
+                                                                            p={3}
+                                                                            mb={2}
+                                                                        >
+                                                                            <Grid
+                                                                                templateColumns="repeat(6, minmax(0, 1fr))"
+                                                                                gap={2}
+                                                                            >
+                                                                                <GridItem colSpan={{ base: 6, md: 2 }}>
+                                                                                    <Text
+                                                                                        fontSize="xs"
+                                                                                        color="gray.600"
+                                                                                    >
+                                                                                        Viewer
+                                                                                    </Text>
+                                                                                    <Text fontWeight="semibold">
+                                                                                        {visualization.viewer ||
+                                                                                            'Unknown viewer'}
+                                                                                    </Text>
+                                                                                    <Text
+                                                                                        fontSize="xs"
+                                                                                        color="gray.600"
+                                                                                    >
+                                                                                        {visualization.datatype ||
+                                                                                            'Unknown datatype'}
+                                                                                    </Text>
+                                                                                </GridItem>
+                                                                                <GridItem colSpan={{ base: 6, md: 3 }}>
+                                                                                    <Text
+                                                                                        fontSize="xs"
+                                                                                        color="gray.600"
+                                                                                    >
+                                                                                        Dataset
+                                                                                    </Text>
+                                                                                    <Text
+                                                                                        fontSize="sm"
+                                                                                        wordBreak="break-word"
+                                                                                    >
+                                                                                        {interactiveDatasetById.has(
+                                                                                            visualization.dataset_id ||
+                                                                                                ''
+                                                                                        )
+                                                                                            ? interactiveDatasetLabel(
+                                                                                                  interactiveDatasetById.get(
+                                                                                                      visualization.dataset_id ||
+                                                                                                          ''
+                                                                                                  ) as InteractiveDataset
+                                                                                              )
+                                                                                            : visualization.dataset_id ||
+                                                                                              'Dataset not recorded'}
+                                                                                    </Text>
+                                                                                    {savedInteractiveDatasetsQuery.isError && (
+                                                                                        <Text
+                                                                                            fontSize="xs"
+                                                                                            color="orange.600"
+                                                                                        >
+                                                                                            Dataset details are
+                                                                                            unavailable; the saved ID is
+                                                                                            preserved.
+                                                                                        </Text>
+                                                                                    )}
+                                                                                </GridItem>
+                                                                                {visualization.autoload === false && (
+                                                                                    <GridItem
+                                                                                        colSpan={{ base: 6, md: 1 }}
+                                                                                    >
+                                                                                        <Input
+                                                                                            value={
+                                                                                                visualization.thumbnail ||
+                                                                                                ''
+                                                                                            }
+                                                                                            placeholder="Thumbnail URL"
+                                                                                            onChange={(e) => {
+                                                                                                const interactiveVisualizations =
+                                                                                                    updateAt(
+                                                                                                        group.interactiveVisualizations ||
+                                                                                                            [],
+                                                                                                        visualizationIndex,
+                                                                                                        {
+                                                                                                            ...visualization,
+                                                                                                            thumbnail:
+                                                                                                                e.target
+                                                                                                                    .value,
+                                                                                                        } as IPublicationGroupInteractiveVisualization
+                                                                                                    );
+                                                                                                updateGroup(
+                                                                                                    groupIndex,
+                                                                                                    {
+                                                                                                        interactiveVisualizations,
+                                                                                                    }
+                                                                                                );
+                                                                                            }}
+                                                                                        />
+                                                                                    </GridItem>
+                                                                                )}
+                                                                                <GridItem colSpan={5}>
+                                                                                    <Input
+                                                                                        value={
+                                                                                            visualization.caption || ''
+                                                                                        }
+                                                                                        placeholder="Caption"
+                                                                                        onChange={(e) => {
+                                                                                            const interactiveVisualizations =
+                                                                                                updateAt(
+                                                                                                    group.interactiveVisualizations ||
+                                                                                                        [],
+                                                                                                    visualizationIndex,
+                                                                                                    {
+                                                                                                        ...visualization,
+                                                                                                        caption:
+                                                                                                            e.target
+                                                                                                                .value,
+                                                                                                    } as IPublicationGroupInteractiveVisualization
+                                                                                                );
+                                                                                            updateGroup(groupIndex, {
+                                                                                                interactiveVisualizations,
+                                                                                            });
+                                                                                        }}
+                                                                                    />
+                                                                                </GridItem>
+                                                                                <GridItem colSpan={1}>
+                                                                                    <IconButton
+                                                                                        aria-label="Remove interactive viewer"
+                                                                                        size="sm"
+                                                                                        icon={<DeleteIcon />}
+                                                                                        onClick={() => {
+                                                                                            const interactiveVisualizations =
+                                                                                                [
+                                                                                                    ...(group.interactiveVisualizations ||
+                                                                                                        []),
+                                                                                                ];
+                                                                                            interactiveVisualizations.splice(
+                                                                                                visualizationIndex,
+                                                                                                1
+                                                                                            );
+                                                                                            updateGroup(groupIndex, {
+                                                                                                interactiveVisualizations,
+                                                                                            });
+                                                                                        }}
+                                                                                    />
+                                                                                </GridItem>
+                                                                                <GridItem colSpan={6}>
+                                                                                    <Checkbox
+                                                                                        isChecked={
+                                                                                            visualization.autoload !==
+                                                                                            false
+                                                                                        }
+                                                                                        onChange={(e) => {
+                                                                                            const interactiveVisualizations =
+                                                                                                updateAt(
+                                                                                                    group.interactiveVisualizations ||
+                                                                                                        [],
+                                                                                                    visualizationIndex,
+                                                                                                    {
+                                                                                                        ...visualization,
+                                                                                                        autoload:
+                                                                                                            e.target
+                                                                                                                .checked,
+                                                                                                    }
+                                                                                                );
+                                                                                            updateGroup(groupIndex, {
+                                                                                                interactiveVisualizations,
+                                                                                            });
+                                                                                        }}
+                                                                                    >
+                                                                                        Load automatically
+                                                                                    </Checkbox>
+                                                                                </GridItem>
+                                                                            </Grid>
+                                                                        </Box>
+                                                                    )
+                                                                )}
+                                                                <Button
+                                                                    size="sm"
+                                                                    variant="outline"
+                                                                    leftIcon={<AddIcon />}
+                                                                    onClick={() =>
+                                                                        addMediaItem(groupIndex, 'interactive')
+                                                                    }
+                                                                    isDisabled={
+                                                                        (group.interactiveVisualizations || [])
+                                                                            .length >= 5
+                                                                    }
+                                                                >
+                                                                    Add Interactive Viewer
+                                                                </Button>
+                                                                <Text mt={1} fontSize="xs" color="gray.600">
+                                                                    Up to 5 per group. Only web-based viewers are
+                                                                    supported.
+                                                                </Text>
+                                                            </Box>
+                                                        )}
+
+                                                        {(group.viewerLinks || []).length > 0 && (
+                                                            <Box mt={4}>
+                                                                <Text fontWeight="semibold" mb={2}>
+                                                                    External Link Viewer (iframe)
+                                                                </Text>
+                                                                <Text fontSize="xs" color="gray.600" mb={2}>
+                                                                    Use this when you already host a viewer URL (for
+                                                                    example web Neuroglancer or web NiiVue) and want it
+                                                                    embedded as a tab.
+                                                                </Text>
+                                                                {(group.viewerLinks || []).map(
+                                                                    (viewerLink, viewerIndex) => (
+                                                                        <HStack key={viewerIndex} mb={2}>
+                                                                            <Input
+                                                                                value={viewerLink.title || ''}
+                                                                                placeholder="Tab label (e.g. Neuroglancer)"
+                                                                                onChange={(e) => {
+                                                                                    const viewerLinks = updateAt(
+                                                                                        group.viewerLinks || [],
+                                                                                        viewerIndex,
+                                                                                        {
+                                                                                            ...viewerLink,
+                                                                                            title: e.target.value,
+                                                                                        }
+                                                                                    );
+                                                                                    updateGroup(groupIndex, {
+                                                                                        viewerLinks,
+                                                                                    });
+                                                                                }}
+                                                                            />
+                                                                            <Input
+                                                                                value={viewerLink.url || ''}
+                                                                                placeholder="https://my-viewer.org/session/abc123"
+                                                                                onChange={(e) => {
+                                                                                    const viewerLinks = updateAt(
+                                                                                        group.viewerLinks || [],
+                                                                                        viewerIndex,
+                                                                                        {
+                                                                                            ...viewerLink,
+                                                                                            url: e.target.value,
+                                                                                        }
+                                                                                    );
+                                                                                    updateGroup(groupIndex, {
+                                                                                        viewerLinks,
+                                                                                    });
+                                                                                }}
+                                                                            />
+                                                                            <IconButton
+                                                                                aria-label="Remove viewer link"
+                                                                                size="sm"
+                                                                                icon={<DeleteIcon />}
+                                                                                onClick={() => {
+                                                                                    const viewerLinks = [
+                                                                                        ...(group.viewerLinks || []),
+                                                                                    ];
+                                                                                    viewerLinks.splice(viewerIndex, 1);
+                                                                                    updateGroup(groupIndex, {
+                                                                                        viewerLinks,
+                                                                                    });
+                                                                                }}
+                                                                            />
+                                                                        </HStack>
+                                                                    )
+                                                                )}
+                                                                <Button
+                                                                    size="sm"
+                                                                    variant="outline"
+                                                                    leftIcon={<AddIcon />}
+                                                                    onClick={() =>
+                                                                        updateGroup(groupIndex, {
+                                                                            viewerLinks: [
+                                                                                ...(group.viewerLinks || []),
+                                                                                {
+                                                                                    title: '',
+                                                                                    url: '',
+                                                                                } as IPublicationGroupViewerLink,
+                                                                            ],
+                                                                        })
+                                                                    }
+                                                                >
+                                                                    Add External Link
+                                                                </Button>
+                                                            </Box>
+                                                        )}
+
+                                                        {(group.videoPlaylist || []).length > 0 && (
+                                                            <Box mt={4}>
+                                                                <Text fontWeight="semibold" mb={2}>
+                                                                    Video (MP4)
+                                                                </Text>
+                                                                <Text fontSize="xs" color="gray.600" mb={2}>
+                                                                    Recommended format: MP4 (H.264) for best browser
+                                                                    compatibility.
+                                                                </Text>
+                                                                {(group.videoPlaylist || []).map(
+                                                                    (movie, movieIndex) => (
+                                                                        <HStack key={movieIndex} mb={2} align="start">
+                                                                            <Input
+                                                                                value={movie.title || ''}
+                                                                                placeholder="Title"
+                                                                                onChange={(e) => {
+                                                                                    const videoPlaylist = updateAt(
+                                                                                        group.videoPlaylist || [],
+                                                                                        movieIndex,
+                                                                                        {
+                                                                                            ...movie,
+                                                                                            title: e.target.value,
+                                                                                        }
+                                                                                    );
+                                                                                    updateGroup(groupIndex, {
+                                                                                        videoPlaylist,
+                                                                                    });
+                                                                                }}
+                                                                            />
+                                                                            <Input
+                                                                                value={movie.url || ''}
+                                                                                placeholder="https://example.com/movie.mp4"
+                                                                                onChange={(e) => {
+                                                                                    const videoPlaylist = updateAt(
+                                                                                        group.videoPlaylist || [],
+                                                                                        movieIndex,
+                                                                                        {
+                                                                                            ...movie,
+                                                                                            url: e.target.value,
+                                                                                        }
+                                                                                    );
+                                                                                    updateGroup(groupIndex, {
+                                                                                        videoPlaylist,
+                                                                                    });
+                                                                                }}
+                                                                            />
+                                                                            <IconButton
+                                                                                aria-label="Remove movie"
+                                                                                size="sm"
+                                                                                icon={<DeleteIcon />}
+                                                                                onClick={() => {
+                                                                                    const videoPlaylist = [
+                                                                                        ...(group.videoPlaylist || []),
+                                                                                    ];
+                                                                                    videoPlaylist.splice(movieIndex, 1);
+                                                                                    updateGroup(groupIndex, {
+                                                                                        videoPlaylist,
+                                                                                    });
+                                                                                }}
+                                                                            />
+                                                                        </HStack>
+                                                                    )
+                                                                )}
+                                                                <Button
+                                                                    size="sm"
+                                                                    variant="outline"
+                                                                    leftIcon={<AddIcon />}
+                                                                    onClick={() =>
+                                                                        updateGroup(groupIndex, {
+                                                                            videoPlaylist: [
+                                                                                ...(group.videoPlaylist || []),
+                                                                                {
+                                                                                    title: '',
+                                                                                    url: '',
+                                                                                } as IPublicationGroupVideo,
+                                                                            ],
+                                                                        })
+                                                                    }
+                                                                >
+                                                                    Add Video
+                                                                </Button>
+                                                                <Text mt={1} fontSize="xs" color="gray.600">
+                                                                    Movies play in order and loop. MP4 with H.264 has
+                                                                    the broadest browser support.
+                                                                </Text>
+                                                            </Box>
+                                                        )}
+
+                                                        {(group.resources || []).length > 0 && (
+                                                            <Box mt={4}>
+                                                                <Text fontWeight="semibold" mb={2}>
+                                                                    Link / Asset (Preprint, GitHub, etc)
+                                                                </Text>
+                                                                <Text fontSize="xs" color="gray.600" mb={2}>
+                                                                    Examples: preprint DOI link, GitHub repository,
+                                                                    methods notebook, or supplementary files.
+                                                                </Text>
+                                                                {(group.resources || []).map(
+                                                                    (resource, resourceIndex) => (
+                                                                        <HStack key={resourceIndex} mb={2}>
+                                                                            <Input
+                                                                                value={resource.label || ''}
+                                                                                placeholder="Label"
+                                                                                onChange={(e) => {
+                                                                                    const resources = updateAt(
+                                                                                        group.resources || [],
+                                                                                        resourceIndex,
+                                                                                        {
+                                                                                            ...resource,
+                                                                                            label: e.target.value,
+                                                                                        } as IPublicationGroupResource
+                                                                                    );
+                                                                                    updateGroup(groupIndex, {
+                                                                                        resources,
+                                                                                    });
+                                                                                }}
+                                                                            />
+                                                                            <Input
+                                                                                value={resource.url || ''}
+                                                                                placeholder="https://"
+                                                                                onChange={(e) => {
+                                                                                    const resources = updateAt(
+                                                                                        group.resources || [],
+                                                                                        resourceIndex,
+                                                                                        {
+                                                                                            ...resource,
+                                                                                            url: e.target.value,
+                                                                                        } as IPublicationGroupResource
+                                                                                    );
+                                                                                    updateGroup(groupIndex, {
+                                                                                        resources,
+                                                                                    });
+                                                                                }}
+                                                                            />
+                                                                            <IconButton
+                                                                                aria-label="Remove resource"
+                                                                                size="sm"
+                                                                                icon={<DeleteIcon />}
+                                                                                onClick={() => {
+                                                                                    const resources = [
+                                                                                        ...(group.resources || []),
+                                                                                    ];
+                                                                                    resources.splice(resourceIndex, 1);
+                                                                                    updateGroup(groupIndex, {
+                                                                                        resources,
+                                                                                    });
+                                                                                }}
+                                                                            />
+                                                                        </HStack>
+                                                                    )
+                                                                )}
+                                                                <Button
+                                                                    size="sm"
+                                                                    variant="outline"
+                                                                    leftIcon={<AddIcon />}
+                                                                    onClick={() =>
+                                                                        updateGroup(groupIndex, {
+                                                                            resources: [
+                                                                                ...(group.resources || []),
+                                                                                {
+                                                                                    label: '',
+                                                                                    url: '',
+                                                                                } as IPublicationGroupResource,
+                                                                            ],
+                                                                        })
+                                                                    }
+                                                                >
+                                                                    Add Link / Asset
+                                                                </Button>
+                                                            </Box>
+                                                        )}
+                                                    </>
+                                                )}
+                                            </div>
+                                        </Box>
+                                    );
+                                })}
+                            </div>
+                        )}
+                    </div>
                 </Box>
             )}
         </VStack>

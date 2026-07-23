@@ -47,6 +47,16 @@ export interface IFunding {
     _id?: string;
 }
 
+export interface IPublicationOntologyTopic {
+    id: string;
+    label: string;
+    ontology?: string;
+    iri?: string;
+    category?: string;
+    description?: string;
+    synonyms?: string[];
+}
+
 export interface IPublicationGroupAuthor {
     name?: string;
     aff?: number[];
@@ -142,5 +152,6 @@ export interface IPublication {
     releases?: IPublicationRelease[];
     removed?: boolean;
     tags?: string[];
+    ontologyTopics?: IPublicationOntologyTopic[];
     user_id?: string;
 }

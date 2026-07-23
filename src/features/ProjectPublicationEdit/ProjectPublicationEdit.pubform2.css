@@ -68,6 +68,70 @@
 .pubform2-page .pubform2-sections {
     display: grid;
     gap: 12px;
+    min-width: 0;
+}
+
+.pubform2-page .pubform2-editor-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+}
+
+.pubform2-page .pubform2-page-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    padding: 6px;
+    border: 1px solid #dce4ee;
+    border-radius: 8px;
+    background: #f7f9fc;
+}
+
+.pubform2-page .pubform2-page-nav-item {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 8px;
+    align-items: center;
+    min-height: 50px;
+    padding: 7px 8px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: #50657c;
+    text-align: left;
+}
+
+.pubform2-page .pubform2-page-nav-item:hover,
+.pubform2-page .pubform2-page-nav-item:focus-visible {
+    border-color: #c9d7e6;
+    background: #fff;
+    color: #215d96;
+    outline: none;
+}
+
+.pubform2-page .pubform2-page-nav-item.is-active {
+    border-color: #8db6df;
+    background: #fff;
+    color: #15588f;
+    box-shadow: inset 0 -3px #2378c9;
+}
+
+.pubform2-page .pubform2-page-nav-item span,
+.pubform2-page .pubform2-page-nav-item strong,
+.pubform2-page .pubform2-page-nav-item small {
+    display: block;
+    min-width: 0;
+}
+
+.pubform2-page .pubform2-page-nav-item strong {
+    font-size: 0.78rem;
+}
+
+.pubform2-page .pubform2-page-nav-item small {
+    margin-top: 1px;
+    color: #74869a;
+    font-size: 0.66rem;
 }
 
 .pubform2-page .form-section {
@@ -340,13 +404,13 @@
 }
 
 .pubform2-page .pub2-group-card {
-    padding: 12px !important;
-    margin-bottom: 10px !important;
+    padding: 0 !important;
+    margin-bottom: 0 !important;
 }
 
 .pubform2-page .pub2-group-header {
     gap: 10px;
-    margin-bottom: 10px;
+    margin-bottom: 0;
 }
 
 .pubform2-page .pub2-group-title {
@@ -373,6 +437,24 @@
         flex-direction: column;
         align-items: stretch;
         padding: 12px 14px;
+    }
+
+    .pubform2-page .pubform2-editor-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+    }
+
+    .pubform2-page .pubform2-page-nav {
+        position: static;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .pubform2-page .pubform2-page-nav-item {
+        min-height: 44px;
+    }
+
+    .pubform2-page .pubform2-page-nav-item small {
+        display: none;
     }
 
     .pubform2-page .form-section-title,
