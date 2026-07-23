@@ -35,7 +35,7 @@ import { DatasetPaginationApi } from './useDatasetPagination';
 
 /**
  * Data table row — derived from pagination so table UI follows the paginated
- * dataset shape without re-declaring it. Prefer these aliases in table components.
+ * dataset shape without redeclaring it. Prefer these aliases in table components.
  */
 export type DataTableRow = DatasetPaginationApi['datasets'][number];
 export type DataTableCellContext<TValue = unknown> = CellContext<DataTableRow, TValue>;
