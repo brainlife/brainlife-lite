@@ -23,6 +23,10 @@ function useArchiveDataset() {
         },
         onSuccess: (_res, { projectId }) => {
             queryClient.invalidateQueries({ queryKey: datasetQueries.project.id(projectId, undefined).queryKey });
+            queryClient.invalidateQueries({ queryKey: datasetQueries.project.count(projectId).queryKey });
+            queryClient.invalidateQueries({
+                queryKey: [...datasetQueries.project.root(), 'paginated', projectId],
+            });
         },
     });
 }

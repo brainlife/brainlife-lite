@@ -1,10 +1,10 @@
 import Datatype from '@/components/Datatype';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
-import { IDataset } from '@/models/Dataset.model';
 import { useQuery } from '@tanstack/react-query';
-import { CellContext } from '@tanstack/react-table';
+import { DataTableCellContext } from '../hooks/useDataTableState';
 
-function DataTableDatypeCell({ column, row, getValue }: CellContext<IDataset, unknown>) {
+/** Reused by Collection table; row type differs between tables. */
+function DataTableDatypeCell({ column, row, getValue }: DataTableCellContext) {
     const value = getValue<string>();
     const { data, isLoading } = useQuery(datatypeQueries.datatypeMap());
     const datatype = data?.get(value)?.datatype;

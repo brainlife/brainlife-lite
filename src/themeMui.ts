@@ -84,8 +84,8 @@ const Theme = createTheme({
         },
         ...colors,
         section: {
-            projects: PRIMARY_MAIN,
-            apps: '#4675ad',
+            projects: '#3a6f7c',
+            apps: '#486c98',
             resources: '#5c8a6c',
             datatypes: '#5c4f6e',
         },

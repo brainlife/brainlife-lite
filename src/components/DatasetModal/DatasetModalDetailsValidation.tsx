@@ -1,4 +1,4 @@
-import { IDataset } from '@/models/Dataset.model';
+import { IDatasetDetail } from '@/hooks/datasetQueries';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Typography } from '@mui/material';
 import { ChevronDown } from 'lucide-react';
 import DisplayValidatorResult from '../DisplayValidatorResult';
@@ -10,7 +10,7 @@ function DatasetModalDetailsValidation({
     unmountOnExit = true,
     variant = 'outlined',
 }: {
-    dataset: IDataset;
+    dataset: IDatasetDetail;
     unmountOnExit?: boolean;
     variant?: 'outlined' | 'elevation';
 }) {

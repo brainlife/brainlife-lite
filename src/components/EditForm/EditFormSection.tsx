@@ -15,17 +15,17 @@ function EditFormSection({
     return (
         <Stack spacing={spacing}>
             <Box>
-                <Typography variant="h6" color="primary" gutterBottom>
+                <Typography variant="h6" color="primary">
                     {title}
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
                     {description}
                 </Typography>
             </Box>
-            <Box sx={{ py: 2 }}>
+            <Box sx={{ pb: 2 }}>
                 <Divider />
             </Box>
-            {children}
+            <Box sx={{ maxWidth: { xs: '100%', xl: 900 } }}>{children}</Box>
         </Stack>
     );
 }

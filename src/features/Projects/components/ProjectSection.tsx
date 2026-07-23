@@ -8,12 +8,16 @@ import ProjectsPageListItem from './ProjectsPageListItem';
 const stickySectionHeaderSx = {
     position: 'sticky',
     top: 0,
-    zIndex: 9999,
+    zIndex: 2,
     display: 'flex',
     alignItems: 'center',
     gap: 1,
     py: 1.5,
     mb: 2,
+    width: '100%',
+    maxWidth: '100%',
+    minWidth: 0,
+    boxSizing: 'border-box',
     bgcolor: 'background.default',
     borderBottom: 1,
     borderColor: 'divider',
@@ -26,22 +30,40 @@ type ProjectSectionProps = {
     filteredProjects: IProject[];
     searchTerm: string;
     emptyMessage: string;
+    filtersActive?: boolean;
 };
 
-function ProjectSection({ title, icon, projects, filteredProjects, searchTerm, emptyMessage }: ProjectSectionProps) {
-    const visibleCount = searchTerm === '' ? projects.length : filteredProjects.length;
+function ProjectSection({
+    title,
+    icon,
+    projects,
+    filteredProjects,
+    searchTerm,
+    emptyMessage,
+    filtersActive = false,
+}: ProjectSectionProps) {
+    const isFiltering = filtersActive || searchTerm !== '';
+    const visibleCount = isFiltering ? filteredProjects.length : projects.length;
     const isEmpty = visibleCount === 0;
     const hasHeader = Boolean(title);
 
     return (
-        <Box component="section" sx={{ mb: hasHeader ? 4 : 0 }}>
+        <Box component="section" sx={{ mb: hasHeader ? 4 : 0, width: '100%', minWidth: 0, maxWidth: '100%' }}>
             {hasHeader && (
                 <Box sx={stickySectionHeaderSx}>
                     {icon && <Box sx={{ color: 'text.secondary', display: 'flex', alignItems: 'center' }}>{icon}</Box>}
                     <Typography
                         variant="subtitle2"
                         color="text.secondary"
-                        sx={{ flexGrow: 1, letterSpacing: 0.6, textTransform: 'uppercase' }}
+                        sx={{
+                            flexGrow: 1,
+                            minWidth: 0,
+                            letterSpacing: 0.6,
+                            textTransform: 'uppercase',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                        }}
                     >
                         {title} ({visibleCount})
                     </Typography>
@@ -49,10 +71,10 @@ function ProjectSection({ title, icon, projects, filteredProjects, searchTerm, e
             )}
             {isEmpty && (
                 <Typography color="warning" variant="body2" sx={{ py: 1 }}>
-                    {searchTerm === '' ? emptyMessage : 'No projects found.'}
+                    {isFiltering ? 'No projects found.' : emptyMessage}
                 </Typography>
             )}
-            <Stack spacing={1} sx={{ margin: '0 4px' }}>
+            <Stack spacing={1.5} sx={{ minWidth: 0, width: '100%' }}>
                 {filteredProjects.map((project) => (
                     <ProjectsPageListItem key={project._id} {...project} />
                 ))}

@@ -17,7 +17,7 @@ function AppProjectsEditor({
 
     const allProjects = useMemo(() => {
         if (!data) return [];
-        return [...(data.owns || []), ...(data.memberOf || []), ...(data.guestOf || [])];
+        return [...(data.adminOf || []), ...(data.memberOf || []), ...(data.guestOf || [])];
     }, [data]);
 
     const selectedProjects = useMemo(() => {

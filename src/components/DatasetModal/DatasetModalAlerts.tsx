@@ -1,14 +1,14 @@
 import { taskQueries } from '@/hooks/taskQueries';
-import { IDataset } from '@/models/Dataset.model';
-import { ETaskStatus } from '@/models/Instance.model';
-import { isValidatorService } from '@/utils/Task.helpers';
+import { IDatasetDetail } from '@/hooks/datasetQueries';
 import { Box, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { EDatasetStatus } from '@/models/Dataset.model';
+import { ETaskStatus } from '@/models/Instance.model';
+import { isValidatorService } from '@/utils/Task.helpers';
 import TaskStatus from '../TaskStatus';
 
-function DatasetModalAlerts({ dataset }: { dataset: IDataset | undefined }) {
+function DatasetModalAlerts({ dataset }: { dataset: IDatasetDetail | undefined }) {
     const { data: archiveTask } = useQuery(taskQueries.detail(dataset?.archive_task_id));
 
     const validatorTaskId = useMemo(() => {

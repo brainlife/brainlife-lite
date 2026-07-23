@@ -9,34 +9,45 @@ function EditMarkdown({
     isLoading = false,
     onSave,
     onCancel,
-    actions = <></>,
+    actions,
+    placeholder,
+    minRows = 4,
 }: {
     onChange: (update: string) => void;
     value: string;
     disabled?: boolean;
     isLoading?: boolean;
-    onSave: () => void;
-    onCancel: () => void;
+    onSave?: () => void;
+    onCancel?: () => void;
     actions?: React.ReactNode;
+    placeholder?: string;
+    minRows?: number;
 }) {
     const [tabIndex, setTabIndex] = useState(0);
+    const showToolbarActions = !!onSave || !!onCancel || !!actions;
 
     return (
         <Box>
-            <Box sx={{ display: 'flex', borderBottom: '1px solid lightgray', marginBottom: '-2px' }}>
-                <Tabs value={tabIndex} onChange={(_, value) => setTabIndex(value)}>
+            <Box sx={{ display: 'flex', borderBottom: '1px solid', borderColor: 'divider', mb: '-1px' }}>
+                <Tabs value={tabIndex} onChange={(_, nextTab) => setTabIndex(nextTab)}>
                     <Tab label="Edit" />
                     <Tab label="Preview" />
                 </Tabs>
-                <Box style={{ display: 'flex', marginLeft: 'auto' }}>
-                    <Button disabled={disabled} onClick={onSave} loading={isLoading} color="info">
-                        Save
-                    </Button>
-                    <Button disabled={disabled} onClick={onCancel} color="error">
-                        Cancel
-                    </Button>
-                    {actions}
-                </Box>
+                {showToolbarActions && (
+                    <Box sx={{ display: 'flex', alignItems: 'center', ml: 'auto', gap: 0.5 }}>
+                        {onSave && (
+                            <Button disabled={disabled} onClick={onSave} loading={isLoading} color="info">
+                                Save
+                            </Button>
+                        )}
+                        {onCancel && (
+                            <Button disabled={disabled} onClick={onCancel} color="error">
+                                Cancel
+                            </Button>
+                        )}
+                        {actions}
+                    </Box>
+                )}
             </Box>
 
             {tabIndex === 0 && (
@@ -50,27 +61,23 @@ function EditMarkdown({
                             },
                         },
                     }}
-                    onChange={(e) => onChange(e.target.value)}
+                    onChange={(event) => onChange(event.target.value)}
                     value={value}
                     fullWidth
-                    multiline={true}
-                    minRows={4}
-                    // endAdornment={
-                    //     <>
-                    //         <Button disabled={disabled} onClick={onSave} loading={isLoading} color="info">
-                    //             Save
-                    //         </Button>
-                    //         <Button disabled={disabled} onClick={onCancel} color="error">
-                    //             Cancel
-                    //         </Button>
-                    //     </>
-                    // }
+                    multiline
+                    minRows={minRows}
+                    placeholder={placeholder}
+                    disabled={disabled}
                 />
             )}
 
             {tabIndex === 1 && (
-                <Box minHeight="130px" maxHeight="60vh" overflow="auto" my={2}>
-                    <Markdown markdown={value} />
+                <Box minHeight="130px" maxHeight="60vh" overflow="auto" my={2} px={1}>
+                    {value.trim() ? (
+                        <Markdown markdown={value} />
+                    ) : (
+                        <Box sx={{ color: 'text.secondary', fontSize: '0.875rem' }}>Nothing to preview</Box>
+                    )}
                 </Box>
             )}
         </Box>

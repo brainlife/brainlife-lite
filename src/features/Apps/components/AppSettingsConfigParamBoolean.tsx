@@ -1,6 +1,6 @@
+import { EditFormCheckboxField, EditFormField } from '@/components/EditForm/EditFormField';
 import { IAppEditConfigParam } from '@/features/Apps/AppSettings.types';
 import { MenuItem, Stack, TextField } from '@mui/material';
-import { EditFormCheckboxField, EditFormCompactField } from '@/components/EditForm/EditFormField';
 import { advancedOptionDescription, readOnlyDescription } from './AppSettingsConfigParamCard';
 
 function AppSettingsConfigParamBoolean({
@@ -12,7 +12,7 @@ function AppSettingsConfigParamBoolean({
 }) {
     return (
         <>
-            <EditFormCompactField label="Default Value" dense>
+            <EditFormField label="Default Value" dense>
                 <TextField
                     size="small"
                     fullWidth
@@ -23,7 +23,7 @@ function AppSettingsConfigParamBoolean({
                     <MenuItem value="true">true</MenuItem>
                     <MenuItem value="false">false</MenuItem>
                 </TextField>
-            </EditFormCompactField>
+            </EditFormField>
 
             <Stack sx={{ mb: 0.5 }}>
                 <EditFormCheckboxField

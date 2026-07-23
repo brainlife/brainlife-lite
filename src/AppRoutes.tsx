@@ -3,6 +3,7 @@ import ErrorPageNotFound from '@/features/Error/ErrorPageNotFound';
 import ProjectPipeline from '@/features/ProjectPipeline/ProjectPipeline';
 import { ChakraProvider } from '@chakra-ui/react';
 import ProjectPage from '@features/Project/ProjectPage';
+import ProjectSettings from '@features/Project/ProjectSettings';
 import ProjectAnalyses from '@features/ProjectAnalyses/ProjectAnalyses';
 import ProjectOverview from '@features/ProjectOverview/ProjectOverview';
 import ProjectPublication from '@features/ProjectPublication/ProjectPublication';
@@ -165,6 +166,20 @@ function AppRoutes() {
             />
             <Route path="/skai/shared/:shareToken" element={<SharedConversation />} />
             <Route path="/projects" element={<ProjectsPage />} />
+            <Route
+                path="/projects/:projectId/settings"
+                element={
+                    <AuthRouteGuard>
+                        <ProjectRouteGuard
+                            publicProjectAccess={['admin']}
+                            listedProjectAccess={['admin']}
+                            privateProjectAccess={['admin']}
+                        >
+                            <ProjectSettings />
+                        </ProjectRouteGuard>
+                    </AuthRouteGuard>
+                }
+            />
             <Route
                 path="/projects/:projectId"
                 element={

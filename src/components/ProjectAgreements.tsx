@@ -9,6 +9,7 @@ import {
     Button,
     Checkbox,
     CircularProgress,
+    Divider,
     FormControlLabel,
     Tab,
     Tabs,
@@ -113,7 +114,7 @@ function ProjectAgreements({
     const isAllAgreementsChecked = agreements.every((agreement) => agreement._id && userAgreements[agreement._id]);
 
     return (
-        <Box>
+        <Box sx={{ paddingY: '1rem' }}>
             <Box mb={2}>
                 <Alert severity={isAllAgreementsChecked ? 'success' : 'info'}>
                     <AlertTitle>
@@ -149,18 +150,23 @@ function ProjectAgreements({
                                 key={agreement._id}
                                 value={agreement._id}
                                 label={
-                                    <Typography
-                                        variant="body2"
-                                        sx={{
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            justifyContent: 'space-between',
-                                            gap: 1,
-                                            color: isAgreed ? 'success.main' : 'inherit',
-                                        }}
-                                    >
-                                        Agreement {index + 1} {isAgreed && <CheckCircle color="green" size={18} />}
-                                    </Typography>
+                                    <Box width="100%" textAlign="center">
+                                        <Typography
+                                            variant="body2"
+                                            sx={{
+                                                alignItems: 'center',
+                                                justifyContent: 'space-between',
+                                                gap: 1,
+                                                wordBreak: 'break-word',
+                                                color: isAgreed ? 'success.main' : 'inherit',
+                                            }}
+                                        >
+                                            Agreement {index + 1} {isAgreed && <CheckCircle color="green" size={18} />}
+                                        </Typography>
+                                        {index < agreements.length - 1 && (
+                                            <Divider sx={{ width: '90%', mx: 'auto', mt: 1.5 }} />
+                                        )}
+                                    </Box>
                                 }
                             />
                         );
@@ -169,21 +175,36 @@ function ProjectAgreements({
                 <Box sx={{ padding: '0 2rem', width: '100%' }}>
                     {selectedAgreement && (
                         <Box>
-                            <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2 }}>
-                                <Button size="small" disableElevation onClick={handleBack}>
-                                    {isFirstAgreement ? 'Cancel' : 'Back'}
-                                </Button>
-                                <Button
-                                    size="small"
-                                    disableElevation
-                                    disabled={isLastAgreement}
-                                    variant="contained"
-                                    onClick={moveToNextAgreement}
-                                >
-                                    Next
-                                </Button>
+                            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
+                                <Typography variant="caption" color="text.secondary">
+                                    {currentIndex + 1} of {agreements.length}
+                                </Typography>
+                                <Box sx={{ display: 'flex', gap: 1 }}>
+                                    <Button size="small" disableElevation onClick={handleBack}>
+                                        {isFirstAgreement ? 'Cancel' : 'Back'}
+                                    </Button>
+                                    <Button
+                                        size="small"
+                                        disableElevation
+                                        disabled={isLastAgreement}
+                                        variant="contained"
+                                        onClick={moveToNextAgreement}
+                                    >
+                                        Next
+                                    </Button>
+                                </Box>
                             </Box>
-                            <Markdown markdown={selectedAgreement.agreement} />
+                            <Box
+                                sx={{
+                                    border: '1px solid',
+                                    borderColor: 'divider',
+                                    borderRadius: 1,
+                                    p: 3,
+                                    mb: 2,
+                                }}
+                            >
+                                <Markdown markdown={selectedAgreement.agreement} />
+                            </Box>
                             {isPending ? (
                                 <CircularProgress size={20} />
                             ) : (

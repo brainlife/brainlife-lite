@@ -26,6 +26,10 @@ function useCopyCollectionToProject() {
             // invalidateQueries does not work: https://github.com/TanStack/query/issues/947 .
             // we can resolve this issue by removing the query from the cache
             queryClient.removeQueries({ queryKey: datasetQueries.project.id(projectId, undefined).queryKey });
+            queryClient.invalidateQueries({
+                queryKey: [...datasetQueries.project.root(), 'paginated', projectId],
+            });
+            queryClient.invalidateQueries({ queryKey: datasetQueries.project.count(projectId).queryKey });
         },
     });
 }

@@ -1,6 +1,6 @@
 import { IResource } from '@/models/Resource.model';
 import { act, renderHook, waitFor } from '@testing-library/react';
-import useResourceEditForm, { ResourceEditFormApi } from './useResourceEditForm';
+import useResourceEdit, { ResourceEditApi } from './useResourceEdit';
 
 const mockNavigate = vi.fn();
 const mockEnqueueSnackbar = vi.fn();
@@ -34,7 +34,7 @@ function buildResource(overrides: Partial<IResource> = {}): IResource {
 }
 
 async function renderReadyForm(resource: IResource | undefined) {
-    const hook = renderHook(({ currentResource }) => useResourceEditForm(currentResource), {
+    const hook = renderHook(({ currentResource }) => useResourceEdit(currentResource), {
         initialProps: { currentResource: resource },
     });
 
@@ -47,21 +47,21 @@ async function renderReadyForm(resource: IResource | undefined) {
     return hook;
 }
 
-function getApi(hook: { result: { current: ResourceEditFormApi | null } }): ResourceEditFormApi {
+function getApi(hook: { result: { current: ResourceEditApi | null } }): ResourceEditApi {
     if (!hook.result.current) {
-        throw new Error('Expected useResourceEditForm to be initialized');
+        throw new Error('Expected useResourceEdit to be initialized');
     }
     return hook.result.current;
 }
 
-describe('useResourceEditForm', () => {
+describe('useResourceEdit', () => {
     beforeEach(() => {
         vi.clearAllMocks();
     });
 
     describe('initialization', () => {
         it('returns null when resource is undefined', () => {
-            const { result } = renderHook(() => useResourceEditForm(undefined));
+            const { result } = renderHook(() => useResourceEdit(undefined));
             expect(result.current).toBeNull();
         });
 
@@ -264,6 +264,34 @@ describe('useResourceEditForm', () => {
         });
     });
 
+    describe('isDirty', () => {
+        it('is false until a change is made', async () => {
+            const hook = await renderReadyForm(buildResource());
+
+            expect(getApi(hook).isDirty).toBe(false);
+        });
+
+        it('becomes true after a field change', async () => {
+            const hook = await renderReadyForm(buildResource());
+
+            act(() => {
+                getApi(hook).updateField('name', 'Renamed Resource');
+            });
+
+            expect(getApi(hook).isDirty).toBe(true);
+        });
+
+        it('becomes true after a service change', async () => {
+            const hook = await renderReadyForm(buildResource());
+
+            act(() => {
+                getApi(hook).addService({ name: 'org/new-app' });
+            });
+
+            expect(getApi(hook).isDirty).toBe(true);
+        });
+    });
+
     describe('handleCancel', () => {
         it('navigates back to the resource page', async () => {
             const resource = buildResource();
@@ -323,8 +351,13 @@ describe('useResourceEditForm', () => {
             );
         });
 
-        it('shows success feedback and navigates after a successful update', async () => {
+        it('shows success feedback and clears dirty after a successful update', async () => {
             const hook = await renderReadyForm(buildResource());
+            act(() => {
+                getApi(hook).updateField('name', 'Edited Resource');
+            });
+            expect(getApi(hook).isDirty).toBe(true);
+
             mockUpdateResource.mockImplementation((_resource, options) => {
                 options.onSuccess();
             });
@@ -337,7 +370,8 @@ describe('useResourceEditForm', () => {
                 variant: 'success',
                 message: 'Resource updated successfully',
             });
-            expect(mockNavigate).toHaveBeenCalledWith('/resources/resource-1');
+            expect(getApi(hook).isDirty).toBe(false);
+            expect(mockNavigate).not.toHaveBeenCalled();
         });
 
         it('shows an error snackbar when the update fails', async () => {

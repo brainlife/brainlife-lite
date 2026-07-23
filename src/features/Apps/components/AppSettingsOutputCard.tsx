@@ -5,7 +5,7 @@ import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
 import { IDataType } from '@/models/App.model';
 import { Box, Divider, IconButton, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
-import { EditFormCheckboxField, EditFormCompactField } from '@/components/EditForm/EditFormField';
+import { EditFormCheckboxField, EditFormField } from '@/components/EditForm/EditFormField';
 import DatatypeTagEditor from './DatatypeTagEditor';
 import SelectDatatype from './SelectDatatype';
 
@@ -99,7 +99,7 @@ function AppSettingsOutputCard({
 
             <Divider sx={{ mb: 1.5 }} />
 
-            <EditFormCompactField label="Output Directory" required>
+            <EditFormField label="Output Directory" dense required>
                 <TextField
                     size="small"
                     fullWidth
@@ -107,9 +107,9 @@ function AppSettingsOutputCard({
                     value={output.id || ''}
                     onChange={(event) => onUpdate({ id: event.target.value })}
                 />
-            </EditFormCompactField>
+            </EditFormField>
 
-            <EditFormCompactField label="Description">
+            <EditFormField label="Description" dense>
                 <TextField
                     size="small"
                     fullWidth
@@ -119,7 +119,7 @@ function AppSettingsOutputCard({
                     onChange={(event) => onUpdate({ desc: event.target.value })}
                     placeholder="Describe what this output is, and what the user can do with it"
                 />
-            </EditFormCompactField>
+            </EditFormField>
 
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mb: 2 }}>
                 <Typography
@@ -157,8 +157,9 @@ function AppSettingsOutputCard({
             </Box>
 
             {datatype && (
-                <EditFormCompactField
+                <EditFormField
                     label="Datatype Tags/Metadata Passthrough"
+                    dense
                     helperText="Take all datatype tags and metadata associated with the specified app input, and apply it to this output"
                 >
                     <TextField
@@ -185,7 +186,7 @@ function AppSettingsOutputCard({
                             </MenuItem>
                         ))}
                     </TextField>
-                </EditFormCompactField>
+                </EditFormField>
             )}
 
             <Divider sx={{ mt: 1.5, mb: 1.5 }} />

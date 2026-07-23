@@ -1,7 +1,23 @@
 import { convertAppToEditDraft } from '@/features/Apps/AppSettings.helpers';
-import useAppEditForm, { AppEditFormApi } from '@/features/Apps/hooks/useAppEditForm';
+import useAppEdit, { AppEditApi } from '@/features/Apps/hooks/useAppEdit';
 import { IApp, IDataType } from '@/models/App.model';
 import { act, renderHook, waitFor } from '@testing-library/react';
+
+const mockNavigate = vi.fn();
+const mockEnqueueSnackbar = vi.fn();
+const mockUpdateApp = vi.fn();
+
+vi.mock('react-router-dom', () => ({
+    useNavigate: () => mockNavigate,
+}));
+
+vi.mock('notistack', () => ({
+    useSnackbar: () => ({ enqueueSnackbar: mockEnqueueSnackbar }),
+}));
+
+vi.mock('@/hooks/useUpdateAppById', () => ({
+    default: () => ({ mutate: mockUpdateApp, isPending: false }),
+}));
 
 const t1Datatype: IDataType = {
     _id: 'datatype-t1',
@@ -11,6 +27,16 @@ const t1Datatype: IDataType = {
         { id: 't2w', required: false },
     ],
 };
+
+vi.mock('@tanstack/react-query', async (importOriginal) => {
+    const actual = await importOriginal<typeof import('@tanstack/react-query')>();
+    return {
+        ...actual,
+        useQuery: () => ({
+            data: new Map([['datatype-t1', { datatype: t1Datatype, datatypeTags: [] }]]),
+        }),
+    };
+});
 
 function buildSampleApp(overrides: Partial<IApp> = {}): IApp {
     return {
@@ -62,7 +88,7 @@ function buildSampleApp(overrides: Partial<IApp> = {}): IApp {
 }
 
 async function renderReadyForm(app: IApp | undefined) {
-    const hook = renderHook(({ currentApp }) => useAppEditForm(currentApp), {
+    const hook = renderHook(({ currentApp }) => useAppEdit(currentApp), {
         initialProps: { currentApp: app },
     });
 
@@ -75,22 +101,26 @@ async function renderReadyForm(app: IApp | undefined) {
     return hook;
 }
 
-function getApi(hook: { result: { current: AppEditFormApi | null } }): AppEditFormApi {
+function getApi(hook: { result: { current: AppEditApi | null } }): AppEditApi {
     if (!hook.result.current) {
-        throw new Error('Expected useAppEditForm to be initialized');
+        throw new Error('Expected useAppEdit to be initialized');
     }
     return hook.result.current;
 }
 
-describe('useAppEditForm', () => {
+describe('useAppEdit', () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+    });
+
     describe('initialization', () => {
         it('returns null when app is undefined', () => {
-            const { result } = renderHook(() => useAppEditForm(undefined));
+            const { result } = renderHook(() => useAppEdit(undefined));
             expect(result.current).toBeNull();
         });
 
         it('initializes a new app draft when isNew is true', async () => {
-            const hook = renderHook(() => useAppEditForm(undefined, { isNew: true }));
+            const hook = renderHook(() => useAppEdit(undefined, { isNew: true }));
 
             await waitFor(() => {
                 expect(hook.result.current).not.toBeNull();
@@ -115,6 +145,18 @@ describe('useAppEditForm', () => {
             const expectedDraft = convertAppToEditDraft(app);
 
             expect(getApi(hook).draft).toEqual(expectedDraft);
+        });
+
+        it('starts clean and becomes dirty after a change', async () => {
+            const hook = await renderReadyForm(buildSampleApp());
+
+            expect(getApi(hook).isDirty).toBe(false);
+
+            act(() => {
+                getApi(hook).updateAppField('name', 'Renamed app');
+            });
+
+            expect(getApi(hook).isDirty).toBe(true);
         });
 
         it('resets draft when app becomes undefined', async () => {
@@ -531,6 +573,90 @@ describe('useAppEditForm', () => {
             });
 
             expect(getApi(hook).draft.outputs).toEqual(before);
+        });
+    });
+
+    describe('handleCancel', () => {
+        it('navigates back one step', async () => {
+            const hook = await renderReadyForm(buildSampleApp());
+
+            act(() => {
+                getApi(hook).handleCancel();
+            });
+
+            expect(mockNavigate).toHaveBeenCalledWith(-1);
+        });
+    });
+
+    describe('handleSubmit', () => {
+        it('rejects an empty app name', async () => {
+            const hook = await renderReadyForm(buildSampleApp({ name: '   ' }));
+
+            act(() => {
+                getApi(hook).handleSubmit();
+            });
+
+            expect(mockEnqueueSnackbar).toHaveBeenCalledWith({
+                variant: 'error',
+                message: 'please specify app name',
+            });
+            expect(mockUpdateApp).not.toHaveBeenCalled();
+        });
+
+        it('submits a serialized draft to the update mutation', async () => {
+            const hook = await renderReadyForm(buildSampleApp());
+
+            act(() => {
+                getApi(hook).handleSubmit();
+            });
+
+            expect(mockUpdateApp).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    _id: 'app-1',
+                    name: 'Test App',
+                    github: 'org/repo',
+                }),
+                expect.any(Object)
+            );
+        });
+
+        it('shows success feedback and clears dirty after a successful update', async () => {
+            const hook = await renderReadyForm(buildSampleApp());
+            act(() => {
+                getApi(hook).updateAppField('name', 'Edited App');
+            });
+            expect(getApi(hook).isDirty).toBe(true);
+
+            mockUpdateApp.mockImplementation((_app, options) => {
+                options.onSuccess();
+            });
+
+            act(() => {
+                getApi(hook).handleSubmit();
+            });
+
+            expect(mockEnqueueSnackbar).toHaveBeenCalledWith({
+                variant: 'success',
+                message: 'App updated successfully',
+            });
+            expect(getApi(hook).isDirty).toBe(false);
+            expect(mockNavigate).not.toHaveBeenCalled();
+        });
+
+        it('shows an error snackbar when the update fails', async () => {
+            const hook = await renderReadyForm(buildSampleApp());
+            mockUpdateApp.mockImplementation((_app, options) => {
+                options.onError();
+            });
+
+            act(() => {
+                getApi(hook).handleSubmit();
+            });
+
+            expect(mockEnqueueSnackbar).toHaveBeenCalledWith({
+                variant: 'error',
+                message: 'There was an error updating this app',
+            });
         });
     });
 });

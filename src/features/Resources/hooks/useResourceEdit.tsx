@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 
 type ResourceService = NonNullable<NonNullable<IResource['config']>['services']>[number];
 
-export type ResourceEditFormApi = {
+export type ResourceEditApi = {
     draft: IResource;
     updateField: <K extends keyof IResource>(field: K, value: IResource[K]) => void;
     updateConfig: (updates: Partial<NonNullable<IResource['config']>>) => void;
@@ -16,27 +16,35 @@ export type ResourceEditFormApi = {
     handleCancel: () => void;
     handleSubmit: () => void;
     isSubmitting: boolean;
+    isDirty: boolean;
 };
 
-function useResourceEditForm(resource: IResource | undefined): ResourceEditFormApi | null {
+function useResourceEdit(resource: IResource | undefined): ResourceEditApi | null {
     const navigate = useNavigate();
     const { enqueueSnackbar } = useSnackbar();
     const { mutate: updateResource, isPending: isSubmitting } = useUpdateResource();
     const [draft, setDraft] = useState<IResource | null>(null);
+    const [isDirty, setIsDirty] = useState(false);
 
     useEffect(() => {
-        if (resource) setDraft(resource);
+        if (resource) {
+            setDraft(resource);
+            setIsDirty(false);
+        }
     }, [resource?._id]);
 
     const updateField = useCallback(<K extends keyof IResource>(field: K, value: IResource[K]) => {
+        setIsDirty(true);
         setDraft((current) => (current ? { ...current, [field]: value } : current));
     }, []);
 
     const updateConfig = useCallback((updates: Partial<NonNullable<IResource['config']>>) => {
+        setIsDirty(true);
         setDraft((current) => (current ? { ...current, config: { ...current.config, ...updates } } : current));
     }, []);
 
     const addService = useCallback((service: Partial<ResourceService> = {}) => {
+        setIsDirty(true);
         setDraft((current) => {
             if (!current) return current;
             const services = [...(current.config?.services ?? []), { name: '', score: 10, ...service }];
@@ -45,6 +53,7 @@ function useResourceEditForm(resource: IResource | undefined): ResourceEditFormA
     }, []);
 
     const removeService = useCallback((index: number) => {
+        setIsDirty(true);
         setDraft((current) => {
             if (!current) return current;
             const services = (current.config?.services ?? []).filter((_, serviceIndex) => serviceIndex !== index);
@@ -53,6 +62,7 @@ function useResourceEditForm(resource: IResource | undefined): ResourceEditFormA
     }, []);
 
     const updateService = useCallback((index: number, updates: Partial<ResourceService>) => {
+        setIsDirty(true);
         setDraft((current) => {
             if (!current) return current;
             const services = (current.config?.services ?? []).map((service, serviceIndex) =>
@@ -83,14 +93,14 @@ function useResourceEditForm(resource: IResource | undefined): ResourceEditFormA
             {
                 onSuccess: () => {
                     enqueueSnackbar({ variant: 'success', message: 'Resource updated successfully' });
-                    navigate(`/resources/${draft._id}`);
+                    setIsDirty(false);
                 },
                 onError: () => {
                     enqueueSnackbar({ variant: 'error', message: 'There was an error updating this resource' });
                 },
             }
         );
-    }, [draft, enqueueSnackbar, navigate, updateResource]);
+    }, [draft, enqueueSnackbar, updateResource]);
 
     if (!draft) return null;
 
@@ -104,7 +114,8 @@ function useResourceEditForm(resource: IResource | undefined): ResourceEditFormA
         handleCancel,
         handleSubmit,
         isSubmitting,
+        isDirty,
     };
 }
 
-export default useResourceEditForm;
+export default useResourceEdit;

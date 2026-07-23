@@ -1,5 +1,15 @@
+import AppSelector from '@/components/selectors/AppSelector';
+import DatatypeSelector from '@/components/selectors/DatatypeSelector';
+import UserSelector from '@/components/selectors/UserSelector';
+import {
+    IResearchPublicationFilters,
+    ResearchPublicationSortBy,
+} from '@/features/Research/hooks/useSearchPublications';
+import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
+import { IApp, IDataType } from '@/models/App.model';
 import {
     Autocomplete,
+    Box,
     Button,
     FormControl,
     InputLabel,
@@ -10,16 +20,7 @@ import {
     TextField,
     Typography,
 } from '@mui/material';
-import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
-import { IApp, IDataType } from '@/models/App.model';
 import { X } from 'lucide-react';
-import {
-    IResearchPublicationFilters,
-    ResearchPublicationSortBy,
-} from '@/features/Research/hooks/useSearchPublications';
-import ResearchPublicationAppFilter from '@/features/Research/components/ResearchPublicationAppFilter';
-import ResearchPublicationAuthorFilter from '@/features/Research/components/ResearchPublicationAuthorFilter';
-import ResearchPublicationDatatypeFilter from '@/features/Research/components/ResearchPublicationDatatypeFilter';
 
 type ResearchPublicationFilterOptions = {
     authors: IBrainlifeLiteProfile[];
@@ -64,30 +65,34 @@ function ResearchPublicationFilters({
         <Paper
             elevation={0}
             sx={{
-                p: 2,
+                display: 'flex',
+                flexDirection: 'column',
+                maxHeight: { md: 'calc(100vh - 32px)' },
                 border: '1px solid',
                 borderColor: 'divider',
                 borderTop: '2px solid',
                 borderTopColor: 'primary.light',
+                overflow: 'hidden',
             }}
         >
-            <Stack spacing={2.5}>
+            <Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto', p: 2 }}>
                 <Stack spacing={2}>
-                    <ResearchPublicationAuthorFilter
+                    <UserSelector
+                        label="Authors"
                         options={filterOptions.authors}
                         value={filters.authors}
                         isLoading={isLoadingAuthors}
                         onChange={(authors) => updateFilters({ authors })}
                     />
 
-                    <ResearchPublicationDatatypeFilter
+                    <DatatypeSelector
                         options={filterOptions.datatypes}
                         value={filters.datatypes}
                         isLoading={isLoadingDatatypes}
                         onChange={(datatypes) => updateFilters({ datatypes })}
                     />
 
-                    <ResearchPublicationAppFilter
+                    <AppSelector
                         options={filterOptions.apps}
                         value={filters.apps}
                         isLoading={isLoadingApps}
@@ -102,9 +107,7 @@ function ResearchPublicationFilters({
                         onChange={(_, tags) => updateFilters({ tags })}
                         renderInput={(params) => <TextField {...params} label="Tags" placeholder="Filter..." />}
                     />
-                </Stack>
 
-                <Stack spacing={2}>
                     <FormControl size="medium" fullWidth>
                         <InputLabel id="research-publication-sort-label">Sort by</InputLabel>
                         <Select
@@ -119,17 +122,29 @@ function ResearchPublicationFilters({
                             <MenuItem value="alphabetical">Alphabetical (A–Z)</MenuItem>
                         </Select>
                     </FormControl>
-
-                    {hasActiveFilters && (
-                        <Button size="small" color="inherit" startIcon={<X size={16} />} onClick={onClearFilters}>
-                            Clear filters
-                        </Button>
-                    )}
-
-                    <Typography variant="body2" color="text.secondary">
-                        Showing {filteredCount} of {totalCount} publications
-                    </Typography>
                 </Stack>
+            </Box>
+
+            <Stack
+                spacing={2}
+                sx={{
+                    flexShrink: 0,
+                    px: 2,
+                    py: 2,
+                    borderTop: '1px solid',
+                    borderColor: 'divider',
+                    bgcolor: 'background.paper',
+                }}
+            >
+                {hasActiveFilters && (
+                    <Button size="small" color="inherit" startIcon={<X size={16} />} onClick={onClearFilters}>
+                        Clear filters
+                    </Button>
+                )}
+
+                <Typography variant="body2" color="text.secondary">
+                    Showing {filteredCount} of {totalCount} publications
+                </Typography>
             </Stack>
         </Paper>
     );

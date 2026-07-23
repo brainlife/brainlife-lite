@@ -3,16 +3,11 @@ import Breadcrumbs from '@/components/Breadcrumbs';
 import EditFormContainer from '@/components/EditForm/EditFormContainer';
 import { editFormPagePaddingSx } from '@/components/EditForm/editFormPage.styles';
 import useEditFormSection from '@/components/EditForm/useEditFormSection';
-import { serializeEditDraft, validateEditDraft } from '@/features/Apps/AppSettings.helpers';
-import useAppEditForm from '@/features/Apps/hooks/useAppEditForm';
-import { datatypeQueries } from '@/hooks/datatypeQueries';
+import useAppEdit from '@/features/Apps/hooks/useAppEdit';
 import { appQueries } from '@/hooks/appQueries';
-import useUpdateAppById from '@/hooks/useUpdateAppById';
 import { Box, Button, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { useSnackbar } from 'notistack';
-import { useCallback } from 'react';
-import { Link as RouterLink, useNavigate, useParams } from 'react-router-dom';
+import { Link as RouterLink, useParams } from 'react-router-dom';
 import AppSettingsConfigurations from './components/AppSettingsConfigurations';
 import AppSettingsDetails from './components/AppSettingsDetails';
 import AppSettingsInputs from './components/AppSettingsInputs';
@@ -24,39 +19,9 @@ const VALID_SECTIONS: AppSettingsNavSection[] = ['details', 'configurations', 'i
 
 function AppSettings() {
     const { appId } = useParams<{ appId: string }>();
-    const navigate = useNavigate();
-    const { enqueueSnackbar } = useSnackbar();
     const { data: app, isLoading, isError } = useQuery(appQueries.detail(appId));
-    const { data: datatypesMap } = useQuery(datatypeQueries.datatypeMap());
-    const editForm = useAppEditForm(app ?? undefined);
-    const { mutate: updateApp, isPending: isSubmitting } = useUpdateAppById();
+    const editForm = useAppEdit(app ?? undefined);
     const { activeSection, handleSectionChange } = useEditFormSection(VALID_SECTIONS, 'details');
-
-    const handleCancel = useCallback(() => {
-        navigate(-1);
-    }, [navigate]);
-
-    const handleSubmit = useCallback(() => {
-        if (!editForm) return;
-        const map = datatypesMap || new Map();
-        const validation = validateEditDraft(editForm.draft, map);
-        if (!validation.ok) {
-            enqueueSnackbar({ variant: 'error', message: validation.error });
-            return;
-        }
-
-        const payload = serializeEditDraft(editForm.draft);
-
-        updateApp(payload, {
-            onSuccess: () => {
-                enqueueSnackbar({ variant: 'success', message: 'App updated successfully' });
-                navigate(`/apps/${payload._id}`);
-            },
-            onError: () => {
-                enqueueSnackbar({ variant: 'error', message: 'There was an error updating this app' });
-            },
-        });
-    }, [datatypesMap, editForm, enqueueSnackbar, navigate, updateApp]);
 
     if (isError) {
         return (
@@ -121,9 +86,11 @@ function AppSettings() {
                         onSectionChange={handleSectionChange}
                     />
                 }
-                onCancel={handleCancel}
-                onSubmit={handleSubmit}
-                isSubmitting={isSubmitting}
+                onCancel={editForm.handleCancel}
+                onSubmit={editForm.handleSubmit}
+                isSubmitting={editForm.isSubmitting}
+                submitDisabled={!editForm.isDirty}
+                submitLabel="Save Changes"
             >
                 {activeSection === 'details' && <AppSettingsDetails editForm={editForm} />}
                 {activeSection === 'configurations' && <AppSettingsConfigurations editForm={editForm} />}

@@ -1,15 +1,20 @@
 import ConfirmationDialog from '@/components/ConfirmationDialog';
 import useDeleteDatasets from '@/hooks/useDeleteDatasets';
-import { IDataset } from '@/models/Dataset.model';
 import { Box, Button, Tooltip } from '@mui/material';
-import { Row, Table } from '@tanstack/react-table';
 import { Download, Trash } from 'lucide-react';
 import { enqueueSnackbar } from 'notistack';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import DataTableFooterActionCopy from './DataTableFooterActionCopy';
+import type { DataTableInstance, DataTableRowInstance } from '../hooks/useDataTableState';
 
-function DataTableHeaderActions({ selectedItems, table }: { selectedItems: Row<IDataset>[]; table: Table<IDataset> }) {
+function DataTableHeaderActions({
+    selectedItems,
+    table,
+}: {
+    selectedItems: DataTableRowInstance[];
+    table: DataTableInstance;
+}) {
     const { mutate, isPending } = useDeleteDatasets();
     const { projectId } = useParams<{ projectId: string }>();
     const [confirmationModalIsOpen, setConfirmationModalIsOpen] = useState(false);

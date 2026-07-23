@@ -8,13 +8,15 @@ function EditFormContainer({
     onCancel,
     onSubmit,
     isSubmitting,
-    submitLabel = 'Submit',
+    submitDisabled = false,
+    submitLabel = 'Save Changes',
 }: {
     nav: ReactNode;
     children: ReactNode;
     onCancel: () => void;
     onSubmit: () => void;
     isSubmitting: boolean;
+    submitDisabled?: boolean;
     submitLabel?: string;
 }) {
     return (
@@ -45,6 +47,7 @@ function EditFormContainer({
                     onCancel={onCancel}
                     onSubmit={onSubmit}
                     isSubmitting={isSubmitting}
+                    submitDisabled={submitDisabled}
                     submitLabel={submitLabel}
                 />
             </Box>
