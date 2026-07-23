@@ -3,7 +3,7 @@ import { Box, Chip, Divider, IconButton, Paper, TextField, Typography } from '@m
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
 import AppSettingsConfigParamBoolean from './AppSettingsConfigParamBoolean';
 import AppSettingsConfigParamEnum from './AppSettingsConfigParamEnum';
-import { EditFormCompactField } from '@/components/EditForm/EditFormField';
+import { EditFormField } from '@/components/EditForm/EditFormField';
 import AppSettingsConfigParamNumber from './AppSettingsConfigParamNumber';
 import AppSettingsConfigParamString from './AppSettingsConfigParamString';
 
@@ -140,7 +140,7 @@ function AppSettingsConfigParamCard({
 
             <Divider sx={{ mb: 1.5 }} />
 
-            <EditFormCompactField label="config.json key" required dense>
+            <EditFormField label="config.json key" required dense>
                 <TextField
                     size="small"
                     fullWidth
@@ -148,9 +148,9 @@ function AppSettingsConfigParamCard({
                     value={param.id}
                     onChange={(event) => onUpdate({ id: event.target.value })}
                 />
-            </EditFormCompactField>
+            </EditFormField>
 
-            <EditFormCompactField label="Description" dense>
+            <EditFormField label="Description" dense>
                 <TextField
                     size="small"
                     fullWidth
@@ -159,7 +159,7 @@ function AppSettingsConfigParamCard({
                     value={param.desc || ''}
                     onChange={(event) => onUpdate({ desc: event.target.value })}
                 />
-            </EditFormCompactField>
+            </EditFormField>
 
             <Divider sx={configParamDividerSx} />
 

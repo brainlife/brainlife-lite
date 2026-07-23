@@ -1,10 +1,10 @@
 import useGetDatasetProvenance from '@/hooks/useGetDatasetProvenance';
-import { IDataset } from '@/models/Dataset.model';
+import { IDatasetDetail } from '@/hooks/datasetQueries';
 import { EProvenanceFlowchartSelected } from './DatasetProvenanceGraph.types';
 import ProvenanceGraphView from './ProvenanceGraphView';
 import { ReactFlowProvider } from 'reactflow';
 
-function DatasetProvenanceGraph({ dataset }: { dataset: IDataset | null | undefined }) {
+function DatasetProvenanceGraph({ dataset }: { dataset: IDatasetDetail | null | undefined }) {
     const { isLoading, data } = useGetDatasetProvenance(dataset?._id);
 
     return (

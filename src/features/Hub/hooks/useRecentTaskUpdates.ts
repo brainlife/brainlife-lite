@@ -104,9 +104,9 @@ export function useRecentTaskUpdates() {
         const groupIds = new Set<number>();
         const ruleGroupMap: RuleGroupMap = new Map();
 
-        if (!projects?.owns && !projects?.memberOf) return { groupIds: [], ruleGroupMap };
+        if (!projects?.adminOf && !projects?.memberOf) return { groupIds: [], ruleGroupMap };
 
-        const userProjects = [...(projects?.owns ?? []), ...(projects?.memberOf ?? [])];
+        const userProjects = [...(projects?.adminOf ?? []), ...(projects?.memberOf ?? [])];
         userProjects.forEach((project) => {
             if (!project._id) return;
             if (project.group_id) groupIds.add(project.group_id);
@@ -164,7 +164,7 @@ export function useRecentTaskUpdates() {
         if (!recentInstances || !projects) return { instanceIds: [], instanceProjectMap: new Map() };
 
         const map: InstanceProjectMap = new Map();
-        const userProjects = [...(projects?.owns ?? []), ...(projects?.memberOf ?? [])];
+        const userProjects = [...(projects?.adminOf ?? []), ...(projects?.memberOf ?? [])];
 
         recentInstances.forEach((instance) => {
             if (!instance._id || !instance.group_id) return;

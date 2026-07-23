@@ -18,7 +18,7 @@ function UserProjectsSelectorChakra({
     const { auth } = useAuth();
     const { data, isLoading } = useQuery(projectQueries.list.userProjects(auth.payload.sub?.toString()));
 
-    const totalProjects = [...(data?.owns || []), ...(data?.memberOf || [])];
+    const totalProjects = [...(data?.adminOf || []), ...(data?.memberOf || [])];
     const filteredProjects = totalProjects.filter(
         (project) =>
             project._id !== omitProjectFromOptions && project.name.toLowerCase().includes(searchedValue.toLowerCase())

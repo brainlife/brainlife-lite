@@ -4,16 +4,18 @@ import { IDataType } from '@/models/App.model';
 import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
 import { Autocomplete, Box, TextField } from '@mui/material';
 
-function ResearchPublicationDatatypeFilter({
+function DatatypeSelector({
     options,
     value,
     isLoading = false,
     onChange,
+    label = 'Datatypes',
 }: {
     options: IDataType[];
     value: IDataType[];
     isLoading?: boolean;
     onChange: (datatypes: IDataType[]) => void;
+    label?: string;
 }) {
     return (
         <Autocomplete
@@ -68,9 +70,9 @@ function ResearchPublicationDatatypeFilter({
                     </Box>
                 );
             }}
-            renderInput={(params) => <TextField {...params} label="Datatypes" placeholder="Filter..." />}
+            renderInput={(params) => <TextField {...params} label={label} placeholder="Filter..." />}
         />
     );
 }
 
-export default ResearchPublicationDatatypeFilter;
+export default DatatypeSelector;

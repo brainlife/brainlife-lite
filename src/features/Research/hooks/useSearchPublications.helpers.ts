@@ -1,21 +1,11 @@
 import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
+import { getAppLabel } from '@/components/selectors/AppSelector';
+import { getUserLabel } from '@/components/selectors/UserSelector';
 import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
 import { IApp, IDataType } from '@/models/App.model';
 import { IPublication } from '@models/Publication.model';
 import { getId } from '@/utils/common';
 import type { IResearchPublicationFilters } from './useSearchPublications';
-
-export function getResearchAuthorLabel(author: IBrainlifeLiteProfile): string {
-    if (author.fullname && author.email) {
-        return `${author.fullname} <${author.email}>`;
-    }
-
-    return author.fullname || author.username || author.email || author.sub?.toString() || 'Unknown author';
-}
-
-export function getResearchAppLabel(app: IApp): string {
-    return app.name || app._id || 'Unknown app';
-}
 
 export function extractResearchProjectIds(publications: IPublication[]): string[] {
     const projectIds = new Set<string>();
@@ -49,7 +39,7 @@ export function buildResearchAuthorFilterOptions(
     return authorIds
         .map((authorId) => profilesByAuthorId.get(authorId) ?? { sub: Number(authorId) || undefined })
         .sort((left, right) =>
-            getResearchAuthorLabel(left).localeCompare(getResearchAuthorLabel(right), undefined, {
+            getUserLabel(left).localeCompare(getUserLabel(right), undefined, {
                 sensitivity: 'base',
             })
         );
@@ -76,9 +66,7 @@ export function buildResearchAppFilterOptions(appIds: string[], apps: IApp[]): I
     return appIds
         .filter((appId) => appsById.has(appId))
         .map((appId) => appsById.get(appId) ?? { _id: appId, name: appId, desc: '', inputs: [], outputs: [] })
-        .sort((left, right) =>
-            getResearchAppLabel(left).localeCompare(getResearchAppLabel(right), undefined, { sensitivity: 'base' })
-        );
+        .sort((left, right) => getAppLabel(left).localeCompare(getAppLabel(right), undefined, { sensitivity: 'base' }));
 }
 
 export function extractResearchDatatypeIds(publications: IPublication[]): string[] {

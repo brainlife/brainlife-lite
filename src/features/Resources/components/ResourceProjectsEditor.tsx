@@ -24,7 +24,7 @@ function ResourceProjectsEditor({
     const { data, isLoading } = useQuery(projectQueries.list.userProjects(auth.payload.sub?.toString()));
 
     // Only projects the user administers can enable a resource (mirrors legacy admins filter).
-    const adminProjects = useMemo(() => data?.owns ?? [], [data?.owns]);
+    const adminProjects = useMemo(() => data?.adminOf ?? [], [data?.adminOf]);
 
     const selectedProjects = useMemo(() => {
         const idSet = new Set(groupIds);

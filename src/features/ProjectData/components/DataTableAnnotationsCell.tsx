@@ -1,8 +1,7 @@
 import DatatypeChip from '@/components/DatatypeChips';
-import { IDataset } from '@/models/Dataset.model';
-import { CellContext } from '@tanstack/react-table';
+import type { DataTableCellContext } from '../hooks/useDataTableState';
 
-export function DataTableAnnotationsCell({ getValue }: CellContext<IDataset, unknown>) {
+export function DataTableAnnotationsCell({ getValue }: DataTableCellContext) {
     const annotations = getValue<string[]>() ?? [];
     return (
         <>

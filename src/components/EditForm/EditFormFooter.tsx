@@ -4,11 +4,13 @@ function EditFormFooter({
     onCancel,
     onSubmit,
     isSubmitting,
-    submitLabel = 'Submit',
+    submitDisabled = false,
+    submitLabel = 'Save Changes',
 }: {
     onCancel: () => void;
     onSubmit: () => void;
     isSubmitting: boolean;
+    submitDisabled?: boolean;
     submitLabel?: string;
 }) {
     return (
@@ -32,11 +34,11 @@ function EditFormFooter({
             <Button onClick={onCancel} disabled={isSubmitting}>
                 Cancel
             </Button>
-            <Button variant="contained" disableElevation onClick={onSubmit} disabled={isSubmitting}>
+            <Button variant="contained" disableElevation onClick={onSubmit} disabled={isSubmitting || submitDisabled}>
                 {isSubmitting ? (
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                         <CircularProgress size={16} color="inherit" />
-                        Submitting...
+                        Saving...
                     </Box>
                 ) : (
                     submitLabel

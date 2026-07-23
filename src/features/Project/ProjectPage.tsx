@@ -1,16 +1,18 @@
 import AppRoutesStyles from '@/AppRoutes.styles';
 import Breadcrumbs from '@/components/Breadcrumbs';
+import ProjectPageSkeleton from '@/features/Project/components/ProjectPageSkeleton';
+import ProjectPageHeader from '@/features/ProjectOverview/components/ProjectPageHeader';
 import { datasetQueries } from '@/hooks/datasetQueries';
 import { projectQueries } from '@/hooks/projectQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';
 import useGetParticipantsByProjectId from '@/hooks/useGetParticipantsByProjectId';
 import useProjectPrivileges from '@/hooks/useProjectPrivileges';
 import { usesS3Storage } from '@/utils/Project.helpers';
-import { Box, Skeleton, Tab, Tabs, Typography } from '@mui/material';
+import { Box, Button, Tab, Tabs, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { Bot, Cog, Shapes } from 'lucide-react';
+import { Bot, Cog, Pencil, Shapes } from 'lucide-react';
 import { SyntheticEvent, useMemo } from 'react';
-import { matchPath, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link as RouterLink, matchPath, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
 
 function ProjectPage() {
     const { projectId } = useParams<{ projectId: string }>();
@@ -18,10 +20,10 @@ function ProjectPage() {
     const { pathname } = useLocation();
 
     const { data: rules } = useQuery(ruleQueries.projects.id(projectId));
-    const { data: datasets } = useQuery(datasetQueries.project.id(projectId, undefined));
+    const { data: datasetStats } = useQuery(datasetQueries.project.count(projectId));
 
     const numRules = rules?.length ?? 0;
-    const numDatasets = datasets?.datasets.length ?? 0;
+    const numDatasets = datasetStats?.count ?? 0;
     const numPlaygrounds = data?.pipelines?.playgroundConfig?.playgrounds?.length ?? 0;
 
     const navigate = useNavigate();
@@ -50,6 +52,12 @@ function ProjectPage() {
             .filter((segment) => segment !== '')
             .map((segment, index, arr) => {
                 path = `${path}/${segment}`;
+                if (segment === 'projects') {
+                    return {
+                        name: segment,
+                        path: `/projects?scope=${isAdmin || isMember ? 'mine' : 'public'}`,
+                    };
+                }
                 if (index > 0) {
                     const prevSegment = arr[index - 1];
                     if (prevSegment === 'projects') {
@@ -74,7 +82,7 @@ function ProjectPage() {
                     path: path,
                 };
             });
-    }, [data, pathname]);
+    }, [data, isAdmin, isMember, pathname]);
 
     const handleSelectTab = (_event: SyntheticEvent, value: number) => {
         switch (value) {
@@ -129,65 +137,64 @@ function ProjectPage() {
         );
     }
 
+    // Technically this is not needed as this should be covered by the ProjectRouteGuard...but lets keep it here just in case.
     if (projectIsLoading || projectPrivilegesIsLoading || participantsIsLoading) {
         return (
             <Box margin={AppRoutesStyles.margin} style={{ paddingTop: '0.5rem' }}>
-                <Skeleton height="20px" />
-                <Skeleton height="40px" />
-                <Box style={{ display: 'flex' }}>
-                    <Skeleton style={{ marginRight: '1rem' }} height="40px" width="140px" />
-                    <Skeleton style={{ marginRight: '1rem' }} height="40px" width="140px" />
-                    <Skeleton style={{ marginRight: '1rem' }} height="40px" width="140px" />
-                    <Skeleton style={{ marginRight: '1rem' }} height="40px" width="140px" />
-                    <Skeleton style={{ marginRight: '1rem' }} height="40px" width="140px" />
-                </Box>
-                <Skeleton
-                    height="75vh"
-                    width="100%"
-                    sx={{ transformOrigin: '0 0', transform: 'none', marginTop: '1rem' }}
-                />
+                <ProjectPageSkeleton />
             </Box>
         );
     }
+
+    const breadcrumbsAndHeader = data ? (
+        <>
+            <Box sx={{ mb: 2, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
+                <Breadcrumbs breadcrumbs={breadcrumbs} accent="projects" />
+                {isAdmin && (
+                    <Button
+                        component={RouterLink}
+                        to={`/projects/${data._id}/settings`}
+                        variant="contained"
+                        disableElevation
+                        startIcon={<Pencil size={16} />}
+                        sx={{ flexShrink: 0 }}
+                    >
+                        Edit
+                    </Button>
+                )}
+            </Box>
+            <Box sx={{ mb: 2.5 }}>
+                <ProjectPageHeader project={data} />
+            </Box>
+        </>
+    ) : null;
 
     if (isLeanProject) {
         return (
             <Box style={{ paddingTop: '0.5rem' }} margin={AppRoutesStyles.margin}>
                 <Box>
-                    <Breadcrumbs breadcrumbs={breadcrumbs} />
-                    <Typography color="primary.main" variant="h6" className="line-clamp-1" fontWeight="bold">
-                        {data?.name}
-                    </Typography>
-                    <Typography
-                        color="text.secondary"
-                        variant="body2"
-                        className="line-clamp-1"
-                        fontWeight="bold"
-                        gutterBottom
-                    >
-                        {data?.desc}
-                    </Typography>
-                </Box>
-                <Box sx={{ borderBottom: '1px solid #ccc', display: 'flex' }}>
-                    <Tabs value={selectedTab} sx={{ minHeight: '20px' }} onChange={handleSelectTab}>
-                        {[
-                            { label: '1. Overview', value: 0 },
-                            { label: '2. Data', value: 1 },
-                            { label: '3. Publications', value: 4 },
-                        ].map((tab) => (
-                            <Tab
-                                key={tab.value}
-                                sx={{
-                                    fontSize: '0.8rem',
-                                    color: 'primary.main',
-                                    padding: '6px 8px',
-                                    minHeight: '0px',
-                                }}
-                                value={tab.value}
-                                label={tab.label}
-                            />
-                        ))}
-                    </Tabs>
+                    {breadcrumbsAndHeader}
+                    <Box sx={{ borderBottom: '1px solid #ccc', display: 'flex' }}>
+                        <Tabs value={selectedTab} sx={{ minHeight: '20px' }} onChange={handleSelectTab}>
+                            {[
+                                { label: '1. Overview', value: 0 },
+                                { label: '2. Data', value: 1 },
+                                { label: '3. Publications', value: 4 },
+                            ].map((tab) => (
+                                <Tab
+                                    key={tab.value}
+                                    sx={{
+                                        fontSize: '0.8rem',
+                                        color: 'primary.main',
+                                        padding: '6px 8px',
+                                        minHeight: '0px',
+                                    }}
+                                    value={tab.value}
+                                    label={tab.label}
+                                />
+                            ))}
+                        </Tabs>
+                    </Box>
                 </Box>
                 <Outlet />
             </Box>
@@ -197,19 +204,7 @@ function ProjectPage() {
     return (
         <Box style={{ paddingTop: '0.5rem' }} margin={AppRoutesStyles.margin}>
             <Box>
-                <Breadcrumbs breadcrumbs={breadcrumbs} />
-                <Typography color="primary.main" variant="h6" className="line-clamp-1" fontWeight="bold">
-                    {data?.name}
-                </Typography>
-                <Typography
-                    color="text.secondary"
-                    variant="body2"
-                    className="line-clamp-1"
-                    fontWeight="bold"
-                    gutterBottom
-                >
-                    {data?.desc}
-                </Typography>
+                {breadcrumbsAndHeader}
                 <Box sx={{ borderBottom: '1px solid #ccc', display: 'flex' }}>
                     <Tabs value={selectedTab} sx={{ minHeight: '20px' }} onChange={handleSelectTab}>
                         {[

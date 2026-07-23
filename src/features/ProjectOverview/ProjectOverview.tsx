@@ -1,336 +1,82 @@
 import Markdown from '@/components/Markdown/Markdown';
+import PageSection from '@/components/PageSection';
+import ProjectOverviewAccordionItemCitations from '@/features/ProjectOverview/components/ProjectOverviewAccordionItemCitations';
+import ProjectOverviewAccordionItemRelatedArticles from '@/features/ProjectOverview/components/ProjectOverviewAccordionItemRelatedArticles';
+import ProjectPageSidebar from '@/features/ProjectOverview/components/ProjectPageSidebar';
+import ProjectPageStatsBar from '@/features/ProjectOverview/components/ProjectPageStatsBar';
 import { projectQueries } from '@/hooks/projectQueries';
-import ProjectOverviewSideContent, {
-    EProjectTab,
-} from '@/features/ProjectOverview/components/ProjectOverviewSideContent';
-import useProjectPrivileges from '@hooks/useProjectPrivileges';
-import { Accordion, AccordionDetails, AccordionSummary, Box, Chip, Typography } from '@mui/material';
+import { Box, Grid, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronDown, FileIcon, Handshake, Pen } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { FileText, Newspaper, Quote } from 'lucide-react';
 import { useParams } from 'react-router-dom';
-import EditProjectDetailsAvatar from '../ProjectOverviewEdit/components/EditProjectDetailsAvatar';
-import EditProjectDetailsDescription from '../ProjectOverviewEdit/components/EditProjectDetailsDescription';
-import EditProjectDetailsName from '../ProjectOverviewEdit/components/EditProjectDetailsName';
-import EditProjectDetailsReadMe from '../ProjectOverviewEdit/components/EditProjectDetailsReadMe';
-import EditProjectPermissionsAccessPolicy from '../ProjectOverviewEdit/components/EditProjectPermissionsAccessPolicy';
-import EditProjectPermissionsAgreements from '../ProjectOverviewEdit/components/EditProjectPermissionsAgreements';
-import EditProjectPermissionsParticipantsInfo from '../ProjectOverviewEdit/components/EditProjectPermissionsParticipantInfo';
-import EditProjectPermissionsUsersTable from '../ProjectOverviewEdit/components/EditProjectPermissionsUsersTable';
-import ProjectOverviewAccordionItemResourceUsage from './components/ProjectOverviewAccordionItemCitations';
-import ProjectOverviewAccordionItemRelatedArticles from './components/ProjectOverviewAccordionItemRelatedArticles';
-import ProjectAgreementsDialog from './components/ProjectAgreementsDialog';
 
-let debounce: NodeJS.Timeout;
+const overviewPaddingSx = { pt: 2, pb: 6 };
 
 function ProjectOverview() {
     const { projectId } = useParams<{ projectId: string }>();
-    const { data: projectData } = useQuery(projectQueries.detail(projectId));
-    const { isAdmin } = useProjectPrivileges(projectId);
-    const [currTabIndex, setCurrTabIndex] = useState(isAdmin ? 0 : 2);
-    const [agreementsDialogIsOpen, setAgreementsDialogIsOpen] = useState(false);
+    const { data: project, isError } = useQuery(projectQueries.detail(projectId));
 
-    const citationsAccordionRef = useRef<HTMLDivElement>(null);
-    const readMeAccordionRef = useRef<HTMLDivElement>(null);
-    const relatedArticlesAccordionRef = useRef<HTMLDivElement>(null);
-    const editProjectDetailsAccordionRef = useRef<HTMLDivElement>(null);
-    const editProjectPermissionsAccordionRef = useRef<HTMLDivElement>(null);
+    if (isError) {
+        return (
+            <Box sx={overviewPaddingSx}>
+                <Typography color="error" variant="body2">
+                    There was an error loading this project. Please try again.
+                </Typography>
+            </Box>
+        );
+    }
 
-    useEffect(() => {
-        const onScroll = () => {
-            clearTimeout(debounce);
-            debounce = setTimeout(() => {
-                if (
-                    !citationsAccordionRef.current ||
-                    !readMeAccordionRef.current ||
-                    !relatedArticlesAccordionRef.current ||
-                    (isAdmin && !editProjectDetailsAccordionRef.current) ||
-                    (isAdmin && !editProjectPermissionsAccordionRef.current)
-                ) {
-                    return;
-                }
-                const fromTop = window.scrollY + 20; // add 20 so that we pass the offsetTop
+    if (!project) {
+        return null;
+    }
 
-                if (relatedArticlesAccordionRef.current.offsetTop < fromTop) {
-                    setCurrTabIndex(4);
-                    return;
-                } else if (citationsAccordionRef.current.offsetTop < fromTop) {
-                    setCurrTabIndex(3);
-                    return;
-                } else if (readMeAccordionRef.current.offsetTop < fromTop) {
-                    setCurrTabIndex(2);
-                    return;
-                } else if (
-                    editProjectPermissionsAccordionRef.current &&
-                    editProjectPermissionsAccordionRef.current.offsetTop < fromTop
-                ) {
-                    setCurrTabIndex(1);
-                    return;
-                } else if (
-                    editProjectDetailsAccordionRef.current &&
-                    editProjectDetailsAccordionRef.current.offsetTop < fromTop
-                ) {
-                    setCurrTabIndex(0);
-                    return;
-                } else {
-                    //   this takes care of the case where we are at the very top
-                    setCurrTabIndex(0);
-                    return;
-                }
-            }, 50);
-        };
-
-        window.addEventListener('scroll', onScroll);
-        return () => {
-            window.removeEventListener('scroll', onScroll);
-        };
-    }, []);
-
-    const handleScrollTo = (tab: EProjectTab) => {
-        switch (tab) {
-            case EProjectTab.CITATIONS:
-                if (!citationsAccordionRef.current) return;
-                citationsAccordionRef.current.scrollIntoView({
-                    behavior: 'smooth',
-                });
-                break;
-            case EProjectTab.READ_ME:
-                if (!readMeAccordionRef.current) return;
-                readMeAccordionRef.current.scrollIntoView({
-                    behavior: 'smooth',
-                });
-                break;
-            case EProjectTab.RELATED_ARTICLES:
-                if (!relatedArticlesAccordionRef.current) return;
-                relatedArticlesAccordionRef.current.scrollIntoView({
-                    behavior: 'smooth',
-                });
-                break;
-            case EProjectTab.EDIT_PROJECT_DETAILS:
-                if (!editProjectDetailsAccordionRef.current) return;
-                editProjectDetailsAccordionRef.current.scrollIntoView({
-                    behavior: 'smooth',
-                });
-                break;
-            case EProjectTab.EDIT_PROJECT_PERMISSIONS:
-                if (!editProjectPermissionsAccordionRef.current) return;
-                editProjectPermissionsAccordionRef.current.scrollIntoView({
-                    behavior: 'smooth',
-                });
-                break;
-            default:
-                break;
-        }
-    };
-
-    const agreements = projectData?.agreements || [];
+    const relatedArticleCount = project.relatedPapers?.length || 0;
 
     return (
-        <Box mb={4}>
-            <Box display="flex" my={2}>
-                {projectData?.create_date && (
-                    <Chip
-                        size="small"
-                        variant="outlined"
-                        label={`Created: ${new Date(projectData.create_date).toLocaleDateString()}`}
-                    />
-                )}
-                {projectData?.group_id && (
-                    <Chip
-                        style={{ marginLeft: '4px' }}
-                        size="small"
-                        variant="outlined"
-                        label={`Group ID: ${projectData?.group_id}`}
-                    />
-                )}
-                <ProjectAgreementsDialog
-                    isOpen={agreementsDialogIsOpen}
-                    onClose={() => setAgreementsDialogIsOpen(false)}
-                    agreements={agreements}
-                />
-                <Chip
-                    icon={<Handshake size={14} />}
-                    color="primary"
-                    sx={{
-                        marginLeft: '4px',
-                        ':hover': { backgroundColor: 'primary.light' },
-                    }}
-                    size="small"
-                    variant="filled"
-                    onClick={() => {
-                        if (agreements.length > 0) {
-                            setAgreementsDialogIsOpen(true);
-                        }
-                    }}
-                    label={` ${agreements.length} data agreements`}
-                />
-                <Chip
-                    style={{ marginLeft: '4px' }}
-                    size="small"
-                    variant="outlined"
-                    label={projectData?.noPublicResource ? 'Not using public resources' : 'Using public resources'}
-                    color={projectData?.noPublicResource ? 'warning' : 'success'}
-                />
+        <Box sx={overviewPaddingSx}>
+            <Box sx={{ mb: 2 }}>
+                <ProjectPageStatsBar project={project} />
             </Box>
 
-            <Box display="grid" gridTemplateColumns="repeat(12, 1fr)" width="100%">
-                <Box gridArea="1 / 1 / 2 / 11">
-                    {isAdmin && (
-                        <Accordion
-                            ref={editProjectDetailsAccordionRef}
-                            sx={{
-                                borderTop: '4px solid',
-                                borderColor: isAdmin ? 'orange !important' : 'primary.main !important',
-                                boxShadow: '0 4px 20px rgba(50, 110, 70, 0.2)',
-                                marginBottom: '1.4rem',
-                                borderRadius: '0px !important',
-                            }}
-                        >
-                            <AccordionSummary expandIcon={<ChevronDown />}>
-                                <Typography variant="h6" display="flex" alignItems="center">
-                                    <Pen color="orange" style={{ marginRight: '8px' }} />
-                                    Edit Project Details
-                                </Typography>
-                            </AccordionSummary>
-                            <AccordionDetails sx={{ margin: '0 2rem' }}>
-                                <Box>
-                                    <Typography variant="body2" color="grey" mb={2}>
-                                        Edit name, description, and project avatar
-                                    </Typography>
-
-                                    <Box mt={3}>
-                                        <EditProjectDetailsName />
-                                    </Box>
-
-                                    <Box mt={3}>
-                                        <EditProjectDetailsDescription />
-                                    </Box>
-
-                                    <Box mt={3}>
-                                        <EditProjectDetailsAvatar />
-                                    </Box>
-                                </Box>
-                            </AccordionDetails>
-                        </Accordion>
-                    )}
-
-                    {isAdmin && (
-                        <Accordion
-                            ref={editProjectPermissionsAccordionRef}
-                            sx={{
-                                borderTop: '4px solid',
-                                borderColor: isAdmin ? 'orange !important' : 'primary.main !important',
-                                boxShadow: '0 4px 20px rgba(50, 110, 70, 0.2)',
-                                marginBottom: '1.4rem',
-                            }}
-                        >
-                            <AccordionSummary expandIcon={<ChevronDown />}>
-                                <Typography variant="h6" display="flex" alignItems="center">
-                                    <Pen color="orange" style={{ marginRight: '8px' }} />
-                                    Edit Project Permissions
-                                </Typography>
-                            </AccordionSummary>
-                            <AccordionDetails sx={{ margin: '0 2rem' }}>
-                                <Box>
-                                    <Typography variant="body2" color="gray">
-                                        Edit access, project data agreements, and project admins/members/guests
-                                    </Typography>
-
-                                    <Box mt={3}>
-                                        <EditProjectPermissionsAccessPolicy />
-                                    </Box>
-
-                                    <Box mt={3}>
-                                        <EditProjectPermissionsParticipantsInfo />
-                                    </Box>
-
-                                    <Box mt={3}>
-                                        <EditProjectPermissionsUsersTable />
-                                    </Box>
-
-                                    <Box mt={3}>
-                                        <EditProjectPermissionsAgreements />
-                                    </Box>
-                                </Box>
-                            </AccordionDetails>
-                        </Accordion>
-                    )}
-
-                    <Accordion
-                        ref={readMeAccordionRef}
-                        defaultExpanded={!isAdmin}
-                        sx={{
-                            borderTop: '4px solid',
-                            borderColor: isAdmin ? 'orange !important' : 'primary.main !important',
-                            boxShadow: '0 4px 20px rgba(50, 110, 70, 0.2)',
-                            marginBottom: '1.4rem',
-                        }}
-                    >
-                        <AccordionSummary expandIcon={<ChevronDown />}>
-                            <Typography
-                                variant="h6"
-                                display="flex"
-                                alignItems="center"
-                                sx={{ margin: isAdmin ? '' : '0 2rem' }}
-                            >
-                                {isAdmin && <Pen color="orange" style={{ marginRight: '8px' }} />}
-                                ReadMe
-                            </Typography>
-                        </AccordionSummary>
-                        <AccordionDetails sx={{ margin: '0 2rem' }}>
-                            {isAdmin ? (
-                                <EditProjectDetailsReadMe />
-                            ) : projectData?.readme ? (
-                                <Markdown markdown={projectData?.readme} />
+            <Grid container spacing={{ xs: 2, lg: 8 }} alignItems="flex-start">
+                <Grid size={{ xs: 12, md: 8 }} sx={{ minWidth: 0 }}>
+                    <Stack spacing={4}>
+                        <PageSection title="ReadMe" icon={<FileText size={20} />} accent="projects">
+                            {project.readme ? (
+                                <Markdown markdown={project.readme} />
                             ) : (
-                                <Typography color="warning">No ReadMe</Typography>
+                                <Typography variant="body2" color="text.secondary">
+                                    No ReadMe
+                                </Typography>
                             )}
-                        </AccordionDetails>
-                    </Accordion>
+                        </PageSection>
 
-                    <Accordion
-                        defaultExpanded
-                        ref={citationsAccordionRef}
-                        sx={{
-                            borderTop: '4px solid',
-                            borderColor: 'primary.light',
-                            boxShadow: '0 4px 20px rgba(50, 110, 70, 0.2)',
-                            marginBottom: '1.4rem',
-                        }}
-                    >
-                        <AccordionSummary expandIcon={<ChevronDown />}>
-                            <Typography variant="h6" sx={{ margin: '0 2rem' }}>
-                                Citations
-                            </Typography>
-                        </AccordionSummary>
-                        <AccordionDetails sx={{ margin: '0 2rem' }}>
-                            <ProjectOverviewAccordionItemResourceUsage />
-                        </AccordionDetails>
-                    </Accordion>
+                        <PageSection
+                            title="Citations"
+                            description="The following were used to generate the data in this project. Please use the given citations to cite the Apps/Resources used."
+                            icon={<Quote size={20} />}
+                            accent="projects"
+                        >
+                            <ProjectOverviewAccordionItemCitations />
+                        </PageSection>
 
-                    <Accordion
-                        defaultExpanded
-                        ref={relatedArticlesAccordionRef}
-                        sx={{
-                            borderTop: '4px solid',
-                            borderColor: 'primary.light',
-                            boxShadow: '0 4px 20px rgba(50, 110, 70, 0.2)',
-                        }}
-                    >
-                        <AccordionSummary expandIcon={<ChevronDown />}>
-                            <Typography variant="h6" sx={{ margin: '0 2rem' }}>
-                                Related Articles ({projectData?.relatedPapers?.length || 0})
-                            </Typography>
-                        </AccordionSummary>
-                        <AccordionDetails sx={{ margin: '0 2rem' }}>
-                            <ProjectOverviewAccordionItemRelatedArticles />
-                        </AccordionDetails>
-                    </Accordion>
-                </Box>
-                <Box gridArea="1 / 11 / 2 / 13">
-                    <ProjectOverviewSideContent currTabIndex={currTabIndex} onScrollTo={handleScrollTo} />
-                </Box>
-            </Box>
+                        <PageSection
+                            title={`Related Articles (${relatedArticleCount})`}
+                            description="Journals and articles related to this project based on name and description."
+                            icon={<Newspaper size={20} />}
+                            accent="projects"
+                        >
+                            <ProjectOverviewAccordionItemRelatedArticles project={project} />
+                        </PageSection>
+                    </Stack>
+                </Grid>
+
+                <Grid size={{ xs: 12, md: 4 }}>
+                    <Box sx={{ position: { md: 'sticky' }, top: 16 }}>
+                        <ProjectPageSidebar project={project} />
+                    </Box>
+                </Grid>
+            </Grid>
         </Box>
     );
 }

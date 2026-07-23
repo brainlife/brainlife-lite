@@ -1,14 +1,13 @@
 import { DatasetStatusToColor } from '@/models/Dataset.model';
 import { EDatasetStatus } from '@/models/Dataset.model';
-import { IDataset } from '@/models/Dataset.model';
 import { CircularProgress, Tooltip } from '@mui/material';
-import { CellContext } from '@tanstack/react-table';
 import { Database } from 'lucide-react';
+import type { DataTableCellContext } from '../hooks/useDataTableState';
 
 function DataTableStatusCell({
     getValue,
     row,
-}: CellContext<IDataset, EDatasetStatus.ARCHIVED | EDatasetStatus.FAILED | EDatasetStatus.STORING>) {
+}: DataTableCellContext<EDatasetStatus.ARCHIVED | EDatasetStatus.FAILED | EDatasetStatus.STORING>) {
     const status = getValue();
 
     if (row.getIsGrouped()) {

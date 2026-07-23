@@ -1,11 +1,11 @@
 import DatasetModal from '@/components/DatasetModal/DatasetModal';
-import { IDataset } from '@/models/Dataset.model';
 import { Box, IconButton, TableBody, TableCell, TableRow, Typography } from '@mui/material';
-import { flexRender, Table } from '@tanstack/react-table';
+import { flexRender } from '@tanstack/react-table';
 import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react';
 import { useState } from 'react';
+import type { DataTableInstance } from '../hooks/useDataTableState';
 
-function DataTableBody({ table }: { table: Table<IDataset> }) {
+function DataTableBody({ table }: { table: DataTableInstance }) {
     const [datasetModalState, setDatasetModalState] = useState<{
         isOpen: boolean;
         datasetId?: string;

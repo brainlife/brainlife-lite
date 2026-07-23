@@ -1,4 +1,3 @@
-import { IDataset } from '@models/Dataset.model';
 import {
     Box,
     FormControl,
@@ -7,7 +6,6 @@ import {
     Pagination,
     Paper,
     Select,
-    Skeleton,
     Switch,
     Table,
     TableContainer,
@@ -15,10 +13,14 @@ import {
 } from '@mui/material';
 import { RowData } from '@tanstack/react-table';
 import { useEffect } from 'react';
-import useDataTableState from '../hooks/useDataTableState';
+import { useParams } from 'react-router-dom';
+import useDataTableState, { type DataTableRow } from '../hooks/useDataTableState';
+import useDatasetPagination from '../hooks/useDatasetPagination';
 import DataTableBody from './DataTableBody';
 import DataTableHead from './DataTableHead';
 import DataTableHeaderActions from './DataTableHeaderActions';
+import DataTableLoadingSkeleton from './DataTableLoadingSkeleton';
+import InitialPrompt from './InitialPrompt';
 
 // This declare module statement affects all files
 declare module '@tanstack/table-core' {
@@ -39,30 +41,23 @@ function DataTable({
     disabledDatasetIds,
     tableContainerProps = {},
 }: {
-    onSelectItems?: (rows: IDataset[]) => void;
+    onSelectItems?: (rows: DataTableRow[]) => void;
     showHeaderActions?: boolean;
     disabledDatasetIds?: Set<string>;
     tableContainerProps?: React.ComponentProps<typeof TableContainer>;
 }) {
-    const { table, isLoading } = useDataTableState({
+    const { projectId } = useParams<{ projectId: string }>();
+    const pagination = useDatasetPagination(projectId);
+    const { count, pageCount, pageIndex, pageSize, setPage, setPageSize } = pagination;
+
+    const { table, isLoading, isFetching } = useDataTableState({
+        pagination,
         disabledDatasetIds,
         onSelectItems,
     });
 
-    const numTotalItems = table.getRowCount();
-
-    const totalPages = table.getPageCount();
-    const pageIndex = table.getState().pagination.pageIndex;
-    const rowsPerPage = table.getState().pagination.pageSize;
     const isSelectable = table.getAllColumns().some((column) => column.id === 'select');
     const hasDisabledItems = disabledDatasetIds && disabledDatasetIds.size > 0;
-
-    const onPaginate = (index: number) => {
-        table.setPagination({ pageIndex: index, pageSize: rowsPerPage });
-    };
-    const onRowsPerPageChange = (index: number) => {
-        table.setPagination({ pageIndex: 0, pageSize: index });
-    };
 
     useEffect(() => {
         table.setGrouping(['Subject / Session']);
@@ -91,7 +86,11 @@ function DataTable({
     const isShowingDisabledRows = isSelectable && table?.getColumn('select')?.getIsFiltered();
 
     if (isLoading) {
-        return <Skeleton sx={{ transform: 'none', transformOrigin: '0 0', height: '66vh', marginTop: '4rem' }} />;
+        return <DataTableLoadingSkeleton />;
+    }
+
+    if (pagination.count === 0) {
+        return <InitialPrompt />;
     }
 
     return (
@@ -113,11 +112,12 @@ function DataTable({
                     {showHeaderActions && <DataTableHeaderActions selectedItems={selectedRows} table={table} />}
                     <Pagination
                         size="small"
-                        count={totalPages}
+                        count={Math.max(pageCount, 1)}
                         boundaryCount={1}
                         siblingCount={1}
                         page={pageIndex + 1}
-                        onChange={(_, value) => onPaginate(value - 1)}
+                        onChange={(_, value) => setPage(value - 1)}
+                        disabled={isFetching}
                     />
                 </Box>
                 <Box display="flex" alignItems="center">
@@ -180,7 +180,16 @@ function DataTable({
                     </FormControl>
                 </Box>
             </Box>
-            <TableContainer component={Paper} elevation={0} {...tableContainerProps}>
+            <TableContainer
+                component={Paper}
+                elevation={0}
+                {...tableContainerProps}
+                sx={{
+                    opacity: isFetching ? 0.6 : 1,
+                    transition: 'opacity 0.15s ease',
+                    ...tableContainerProps.sx,
+                }}
+            >
                 <Table size="small">
                     <DataTableHead table={table} />
                     <DataTableBody table={table} />
@@ -206,8 +215,8 @@ function DataTable({
                         size="small"
                         type="number"
                         sx={{ width: '100px', fontSize: '12px' }}
-                        onChange={(e) => onRowsPerPageChange(e.target.value)}
-                        value={rowsPerPage}
+                        onChange={(e) => setPageSize(Number(e.target.value))}
+                        value={pageSize}
                     >
                         <MenuItem value={10}>10</MenuItem>
                         <MenuItem value={20}>20</MenuItem>
@@ -217,7 +226,7 @@ function DataTable({
                 </Box>
                 <Box>
                     <Typography fontSize="14px">Total Datasets</Typography>
-                    <Typography fontSize="14px">{numTotalItems}</Typography>
+                    <Typography fontSize="14px">{count}</Typography>
                 </Box>
             </Box>
         </Box>

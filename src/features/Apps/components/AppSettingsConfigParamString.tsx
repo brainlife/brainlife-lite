@@ -1,6 +1,6 @@
 import { IAppEditConfigParam } from '@/features/Apps/AppSettings.types';
 import { Stack, TextField } from '@mui/material';
-import { EditFormCheckboxField, EditFormCompactField } from '@/components/EditForm/EditFormField';
+import { EditFormCheckboxField, EditFormField } from '@/components/EditForm/EditFormField';
 import {
     advancedOptionDescription,
     applyConfigParamDisableResets,
@@ -22,7 +22,7 @@ function AppSettingsConfigParamString({
 
     return (
         <>
-            <EditFormCompactField label="Placeholder" dense>
+            <EditFormField label="Placeholder" dense>
                 <TextField
                     size="small"
                     fullWidth
@@ -30,9 +30,9 @@ function AppSettingsConfigParamString({
                     onChange={(event) => onUpdate({ placeholder: event.target.value })}
                     placeholder="optional text to show inside the form element if no value is specified"
                 />
-            </EditFormCompactField>
+            </EditFormField>
 
-            <EditFormCompactField label="Default Value" dense>
+            <EditFormField label="Default Value" dense>
                 <TextField
                     size="small"
                     fullWidth
@@ -44,7 +44,7 @@ function AppSettingsConfigParamString({
                     }
                     placeholder="(no default)"
                 />
-            </EditFormCompactField>
+            </EditFormField>
 
             <Stack sx={{ mb: 0.5 }}>
                 <EditFormCheckboxField

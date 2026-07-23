@@ -1,23 +1,81 @@
-import ProjectOverviewAccordionItemCitationsApps from '@features/ProjectOverview/components/ProjectOverviewAccordionItemCitationsApps';
-import ProjectOverviewAccordionItemCitationsResources from '@features/ProjectOverview/components/ProjectOverviewAccordionItemCitationsResources';
-import '@features/ProjectOverview/ProjectOverview.styles.css';
-import { Box, Typography } from '@mui/material';
+import AvatarApp from '@/components/AvatarApp';
+import CopyButton from '@/components/CopyButton/CopyButton';
+import CopyButtonCitation from '@/components/CopyButton/CopyButtonCitation';
+import ProjectOverviewAccordionItemCitationsList from '@/features/ProjectOverview/components/ProjectOverviewAccordionItemCitationsList';
+import { projectQueries } from '@/hooks/projectQueries';
+import { resourceQueries } from '@/hooks/resourceQueries';
+import { IApp } from '@/models/App.model';
+import { Avatar, Stack } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
+import { Cloud } from 'lucide-react';
+import { useParams } from 'react-router-dom';
 
-const ProjectOverviewAccordionItemResourceUsage = function ProjectOverviewAccordionItemResourceUsage() {
+function CitationsApps() {
+    const { projectId } = useParams<{ projectId: string }>();
+    const { data } = useQuery(projectQueries.detail(projectId));
+    const apps = (data?.stats?.apps || [])
+        .map(({ app }) => app)
+        .filter((app): app is IApp => typeof app === 'object' && !!app?._id);
+
     return (
-        <Box>
-            <Typography color="grey" variant="body2">
-                The following were used to generate the data in this project. Please use the given citations to cite the
-                Apps/Resources used.
-            </Typography>
-            <Box mb="4">
-                <ProjectOverviewAccordionItemCitationsApps />
-            </Box>
-            <Box>
-                <ProjectOverviewAccordionItemCitationsResources />
-            </Box>
-        </Box>
+        <ProjectOverviewAccordionItemCitationsList
+            title="Apps"
+            emptyLabel="No apps have been used yet"
+            items={apps.map((app) => ({
+                key: app._id,
+                name: app.name || 'Untitled app',
+                href: `/apps/${app._id}`,
+                avatar: (
+                    <AvatarApp avatar={app.avatar} appId={app._id} variant="rounded" sx={{ width: 36, height: 36 }} />
+                ),
+                desc: app.desc,
+                copyAction: <CopyButtonCitation doi={app.doi} />,
+            }))}
+        />
     );
-};
+}
 
-export default ProjectOverviewAccordionItemResourceUsage;
+function CitationsResources() {
+    const { projectId } = useParams<{ projectId: string }>();
+    const { data: project } = useQuery(projectQueries.detail(projectId));
+    const resourceIds = (project?.stats?.resources || []).map((resource) => resource.resource_id || '').filter(Boolean);
+    const { data: resourceData, isLoading, isError } = useQuery(resourceQueries.resource.byIds(resourceIds));
+    const resources = resourceData?.resources || [];
+
+    return (
+        <ProjectOverviewAccordionItemCitationsList
+            title="Resources"
+            emptyLabel="No resources have been used yet"
+            isLoading={isLoading}
+            isError={isError}
+            errorLabel="There was an error loading resources"
+            items={resources.map((resource) => ({
+                key: resource._id,
+                name: resource.name || 'Untitled resource',
+                href: `/resources/${resource._id}`,
+                avatar: (
+                    <Avatar
+                        variant="rounded"
+                        src={resource.avatar || undefined}
+                        sx={{ width: 36, height: 36, bgcolor: 'secondary.light', color: 'section.projects' }}
+                    >
+                        <Cloud size={16} />
+                    </Avatar>
+                ),
+                desc: resource.citation,
+                copyAction: <CopyButton tooltip="Copy citation" textToCopy={resource.citation || ''} />,
+            }))}
+        />
+    );
+}
+
+function ProjectOverviewAccordionItemCitations() {
+    return (
+        <Stack spacing={4}>
+            <CitationsApps />
+            <CitationsResources />
+        </Stack>
+    );
+}
+
+export default ProjectOverviewAccordionItemCitations;

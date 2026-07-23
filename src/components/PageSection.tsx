@@ -1,16 +1,18 @@
-import { Box, Divider, Icon, Paper, Typography } from '@mui/material';
+import { Box, Divider, Icon, Paper, Stack, Typography } from '@mui/material';
 import { ReactNode } from 'react';
 
 export type SectionAccent = 'projects' | 'apps' | 'resources' | 'datatypes';
 
 function PageSection({
     title,
+    description,
     icon,
     action,
     children,
     accent = 'projects',
 }: {
     title: string;
+    description?: string;
     icon: ReactNode;
     action?: ReactNode;
     children: ReactNode;
@@ -37,7 +39,7 @@ function PageSection({
                     mb: 1.5,
                 }}
             >
-                <Box sx={{ display: 'flex', alignItems: 'center', minWidth: 0 }}>
+                <Box sx={{ display: 'flex', alignItems: 'flex-start', minWidth: 0 }}>
                     <Icon
                         sx={{
                             mr: 1,
@@ -52,9 +54,14 @@ function PageSection({
                     >
                         {icon}
                     </Icon>
-                    <Typography variant="h6" sx={{ color: (theme) => theme.palette.section[accent] }}>
-                        {title}
-                    </Typography>
+                    <Stack>
+                        <Typography variant="h6" sx={{ color: (theme) => theme.palette.section[accent] }}>
+                            {title}
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary">
+                            {description}
+                        </Typography>
+                    </Stack>
                 </Box>
                 {action ? <Box sx={{ flexShrink: 0 }}>{action}</Box> : null}
             </Box>

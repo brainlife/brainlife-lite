@@ -1,6 +1,6 @@
 import { Box, InputLabel } from '@mui/material';
 import FormInput from '../FormInput';
-import { IDataset } from '@/models/Dataset.model';
+import { IDatasetDetail } from '@/hooks/datasetQueries';
 import useUpdateDatasetById from '@/hooks/useUpdateDatasetById';
 import { useParams } from 'react-router-dom';
 import { useSnackbar } from 'notistack';
@@ -15,7 +15,7 @@ function DatasetModalDetailsSubject({
     meta?: IJSONObject;
     onUpdateSubject: (subject: string | null) => void;
     subject: string | null;
-    dataset: IDataset | undefined;
+    dataset: IDatasetDetail | undefined;
 }) {
     const { projectId } = useParams<{ projectId: string }>();
     const { mutate, isError, isPending } = useUpdateDatasetById();

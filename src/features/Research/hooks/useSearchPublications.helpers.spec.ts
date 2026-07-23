@@ -1,4 +1,6 @@
 import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
+import { getAppLabel } from '@/components/selectors/AppSelector';
+import { getUserLabel } from '@/components/selectors/UserSelector';
 import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
 import { IApp, IDataType } from '@/models/App.model';
 import { IPublication } from '@models/Publication.model';
@@ -13,8 +15,6 @@ import {
     extractResearchProjectIds,
     filterResearchPublications,
     getPublicationAppIds,
-    getResearchAppLabel,
-    getResearchAuthorLabel,
 } from './useSearchPublications.helpers';
 import { EMPTY_RESEARCH_PUBLICATION_FILTERS } from './useSearchPublications';
 
@@ -65,24 +65,24 @@ function buildApp(overrides: Partial<IApp> = {}): IApp {
     };
 }
 
-describe('getResearchAuthorLabel', () => {
+describe('getUserLabel', () => {
     it('formats fullname and email when both are present', () => {
-        expect(getResearchAuthorLabel(buildAuthorProfile())).toBe('Ada Author <ada@example.com>');
+        expect(getUserLabel(buildAuthorProfile())).toBe('Ada Author <ada@example.com>');
     });
 
     it('falls back through username, email, sub, then unknown', () => {
-        expect(getResearchAuthorLabel({ sub: 42, username: 'ada' })).toBe('ada');
-        expect(getResearchAuthorLabel({ sub: 42, email: 'ada@example.com' })).toBe('ada@example.com');
-        expect(getResearchAuthorLabel({ sub: 42 })).toBe('42');
-        expect(getResearchAuthorLabel({})).toBe('Unknown author');
+        expect(getUserLabel({ sub: 42, username: 'ada' })).toBe('ada');
+        expect(getUserLabel({ sub: 42, email: 'ada@example.com' })).toBe('ada@example.com');
+        expect(getUserLabel({ sub: 42 })).toBe('42');
+        expect(getUserLabel({})).toBe('Unknown user');
     });
 });
 
-describe('getResearchAppLabel', () => {
+describe('getAppLabel', () => {
     it('prefers app name, then id, then unknown', () => {
-        expect(getResearchAppLabel(buildApp())).toBe('Preprocess App');
-        expect(getResearchAppLabel({ _id: 'app-2', name: '', desc: '', inputs: [], outputs: [] })).toBe('app-2');
-        expect(getResearchAppLabel(buildApp({ _id: '', name: '' }))).toBe('Unknown app');
+        expect(getAppLabel(buildApp())).toBe('Preprocess App');
+        expect(getAppLabel({ _id: 'app-2', name: '', desc: '', inputs: [], outputs: [] })).toBe('app-2');
+        expect(getAppLabel(buildApp({ _id: '', name: '' }))).toBe('Unknown app');
     });
 });
 
@@ -118,7 +118,7 @@ describe('buildResearchAuthorFilterOptions', () => {
 
         const options = buildResearchAuthorFilterOptions(['103', '101', '102'], profiles);
 
-        expect(options.map((author) => getResearchAuthorLabel(author))).toEqual([
+        expect(options.map((author) => getUserLabel(author))).toEqual([
             '103',
             'Ada Author <ada@example.com>',
             'Zoe Zulu',

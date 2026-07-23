@@ -2,7 +2,7 @@ import { IAppEditConfigParam } from '@/features/Apps/AppSettings.types';
 import { Box, Button, IconButton, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { Plus, Trash2 } from 'lucide-react';
 import { ReactNode } from 'react';
-import { EditFormCheckboxField, EditFormCompactField, editFormDisabledInputSx } from '@/components/EditForm/EditFormField';
+import { EditFormCheckboxField, EditFormField, editFormDisabledInputSx } from '@/components/EditForm/EditFormField';
 import {
     advancedOptionDescription,
     applyConfigParamDisableResets,
@@ -77,30 +77,23 @@ function AppSettingsConfigParamEnum({
 
     return (
         <>
-            <Typography
-                variant="caption"
-                fontWeight={600}
-                color="text.secondary"
-                sx={{ display: 'block', mb: 1, textTransform: 'uppercase', letterSpacing: 0.4 }}
-            >
-                Options
-            </Typography>
-
-            {options.length > 0 && (
-                <Stack direction="row" spacing={1} sx={{ display: { xs: 'none', md: 'flex' }, mb: 0.75, pr: 4.5 }}>
-                    {['Label', 'Description', 'Value'].map((columnLabel) => (
-                        <Typography
-                            key={columnLabel}
-                            variant="caption"
-                            fontWeight={600}
-                            color="text.secondary"
-                            sx={{ flex: 1, textTransform: 'uppercase', letterSpacing: 0.4 }}
-                        >
-                            {columnLabel}
-                        </Typography>
-                    ))}
-                </Stack>
-            )}
+            <EditFormField label="Options" dense>
+                {options.length > 0 && (
+                    <Stack direction="row" spacing={1} sx={{ display: { xs: 'none', md: 'flex' }, pr: 4.5 }}>
+                        {['Label', 'Description', 'Value'].map((columnLabel) => (
+                            <Typography
+                                key={columnLabel}
+                                variant="caption"
+                                fontWeight={600}
+                                color="text.secondary"
+                                sx={{ flex: 1, textTransform: 'uppercase', letterSpacing: 0.4 }}
+                            >
+                                {columnLabel}
+                            </Typography>
+                        ))}
+                    </Stack>
+                )}
+            </EditFormField>
 
             <Stack spacing={0.75}>
                 {options.map((option, optionIndex) => (
@@ -169,7 +162,7 @@ function AppSettingsConfigParamEnum({
                 Add option
             </Button>
 
-            <EditFormCompactField label="Default value" dense disabled={options.length === 0}>
+            <EditFormField label="Default value" dense disabled={options.length === 0}>
                 <TextField
                     size="small"
                     fullWidth
@@ -204,7 +197,7 @@ function AppSettingsConfigParamEnum({
                         </MenuItem>
                     ))}
                 </TextField>
-            </EditFormCompactField>
+            </EditFormField>
 
             <Stack sx={{ mb: 0.5 }}>
                 <EditFormCheckboxField

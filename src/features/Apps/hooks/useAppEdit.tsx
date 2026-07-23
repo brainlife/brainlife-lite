@@ -5,13 +5,20 @@ import {
     createDefaultInput,
     createDefaultOutput,
     createNewAppEditDraft,
+    serializeEditDraft,
     sortConfigParamsByOrder,
+    validateEditDraft,
 } from '@/features/Apps/AppSettings.helpers';
 import { IAppEditConfigParam, IAppEditDraft, IAppEditInput, IAppEditOutput } from '@/features/Apps/AppSettings.types';
+import { datatypeQueries } from '@/hooks/datatypeQueries';
+import useUpdateAppById from '@/hooks/useUpdateAppById';
 import { IApp, IDataType } from '@/models/App.model';
+import { useQuery } from '@tanstack/react-query';
+import { useSnackbar } from 'notistack';
 import { useCallback, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
-export type AppEditFormApi = {
+export type AppEditApi = {
     draft: IAppEditDraft;
     updateAppField: <K extends keyof IApp>(field: K, value: IApp[K]) => void;
     addMaintainer: (userSub: string) => void;
@@ -34,33 +41,46 @@ export type AppEditFormApi = {
     updateOutput: (pid: number, updates: Partial<IAppEditOutput>) => void;
     removeOutput: (pid: number) => void;
     swapOutputs: (firstPid: number, secondPid: number) => void;
+    handleCancel: () => void;
+    handleSubmit: () => void;
+    isSubmitting: boolean;
+    isDirty: boolean;
 };
 
-type UseAppEditFormOptions = {
+type UseAppEditOptions = {
     isNew?: boolean;
 };
 
-function useAppEditForm(app: IApp | undefined, options?: UseAppEditFormOptions): AppEditFormApi | null {
+function useAppEdit(app: IApp | undefined, options?: UseAppEditOptions): AppEditApi | null {
     const isNew = options?.isNew ?? false;
+    const navigate = useNavigate();
+    const { enqueueSnackbar } = useSnackbar();
+    const { data: datatypesMap } = useQuery(datatypeQueries.datatypeMap());
+    const { mutate: updateApp, isPending: isSubmitting } = useUpdateAppById();
     const [draft, setDraft] = useState<IAppEditDraft | null>(() => (isNew ? createNewAppEditDraft() : null));
+    const [isDirty, setIsDirty] = useState(false);
 
     useEffect(() => {
         if (isNew) {
             setDraft(createNewAppEditDraft());
+            setIsDirty(false);
             return;
         }
         if (!app) {
             setDraft(null);
+            setIsDirty(false);
             return;
         }
         setDraft(convertAppToEditDraft(app));
+        setIsDirty(false);
     }, [app?._id, isNew]);
 
     const updateDraft = useCallback((updater: (current: IAppEditDraft) => IAppEditDraft) => {
+        setIsDirty(true);
         setDraft((current) => (current ? updater(current) : current));
     }, []);
 
-    const updateAppField = useCallback<AppEditFormApi['updateAppField']>(
+    const updateAppField = useCallback<AppEditApi['updateAppField']>(
         (field, value) => {
             updateDraft((current) => ({
                 ...current,
@@ -317,6 +337,30 @@ function useAppEditForm(app: IApp | undefined, options?: UseAppEditFormOptions):
         [updateDraft]
     );
 
+    const handleCancel = useCallback(() => {
+        navigate(-1);
+    }, [navigate]);
+
+    const handleSubmit = useCallback(() => {
+        if (!draft) return;
+        const validation = validateEditDraft(draft, datatypesMap || new Map());
+        if (!validation.ok) {
+            enqueueSnackbar({ variant: 'error', message: validation.error });
+            return;
+        }
+
+        const payload = serializeEditDraft(draft);
+        updateApp(payload, {
+            onSuccess: () => {
+                enqueueSnackbar({ variant: 'success', message: 'App updated successfully' });
+                setIsDirty(false);
+            },
+            onError: () => {
+                enqueueSnackbar({ variant: 'error', message: 'There was an error updating this app' });
+            },
+        });
+    }, [datatypesMap, draft, enqueueSnackbar, updateApp]);
+
     if (!draft) return null;
 
     return {
@@ -342,7 +386,11 @@ function useAppEditForm(app: IApp | undefined, options?: UseAppEditFormOptions):
         updateOutput,
         removeOutput,
         swapOutputs,
+        handleCancel,
+        handleSubmit,
+        isSubmitting,
+        isDirty,
     };
 }
 
-export default useAppEditForm;
+export default useAppEdit;

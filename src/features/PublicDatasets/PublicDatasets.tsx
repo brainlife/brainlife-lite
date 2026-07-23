@@ -173,7 +173,7 @@ function PublicDatasets() {
                                         variant="contained"
                                         disableElevation
                                         size="medium"
-                                        sx={{ minWidth: 160, px: 3 }}
+                                        sx={{ px: 3, textAlign: 'center', minWidth: '100%', minHeight: 60 }}
                                     >
                                         {source.browseLabel}
                                     </Button>

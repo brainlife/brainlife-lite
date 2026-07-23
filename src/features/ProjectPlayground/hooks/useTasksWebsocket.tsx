@@ -47,6 +47,9 @@ function useTasksWebsocket(instanceId: string | undefined) {
                     queryClient.refetchQueries({
                         queryKey: datasetQueries.project.id(projectId, undefined).queryKey,
                     });
+                    queryClient.invalidateQueries({
+                        queryKey: datasetQueries.project.count(projectId).queryKey,
+                    });
                 }
             } else if (websocketTask.config?._tid) {
                 addOrUpdateTaskById(websocketTask);

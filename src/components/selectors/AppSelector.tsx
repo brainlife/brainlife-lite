@@ -1,18 +1,23 @@
 import { IApp } from '@/models/App.model';
-import { Autocomplete, Box, Chip, Stack, TextField, Typography } from '@mui/material';
-import { getResearchAppLabel } from '../hooks/useSearchPublications.helpers';
 import { getId } from '@/utils/common';
+import { Autocomplete, Box, Chip, Stack, TextField, Typography } from '@mui/material';
 
-function ResearchPublicationAppFilter({
+export function getAppLabel(app: IApp): string {
+    return app.name || app._id || 'Unknown app';
+}
+
+function AppSelector({
     options,
     value,
     isLoading = false,
     onChange,
+    label = 'Apps',
 }: {
     options: IApp[];
     value: IApp[];
     isLoading?: boolean;
     onChange: (apps: IApp[]) => void;
+    label?: string;
 }) {
     return (
         <Autocomplete
@@ -22,7 +27,7 @@ function ResearchPublicationAppFilter({
             options={options}
             value={value}
             onChange={(_, apps) => onChange(apps)}
-            getOptionLabel={getResearchAppLabel}
+            getOptionLabel={getAppLabel}
             isOptionEqualToValue={(option, selected) => option._id === selected._id}
             filterOptions={(filterableOptions, { inputValue }) => {
                 const query = inputValue.trim().toLowerCase();
@@ -35,7 +40,7 @@ function ResearchPublicationAppFilter({
             }}
             renderValue={(selectedApps, getItemProps) =>
                 selectedApps.map((app, index) => (
-                    <Chip {...getItemProps({ index })} key={app._id} size="small" label={getResearchAppLabel(app)} />
+                    <Chip {...getItemProps({ index })} key={app._id} size="small" label={getAppLabel(app)} />
                 ))
             }
             renderOption={(props, app) => {
@@ -57,9 +62,9 @@ function ResearchPublicationAppFilter({
                     </Box>
                 );
             }}
-            renderInput={(params) => <TextField {...params} label="Apps" placeholder="Filter..." />}
+            renderInput={(params) => <TextField {...params} label={label} placeholder="Filter..." />}
         />
     );
 }
 
-export default ResearchPublicationAppFilter;
+export default AppSelector;

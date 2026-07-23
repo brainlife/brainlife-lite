@@ -1,9 +1,8 @@
-import { IDataset } from '@/models/Dataset.model';
 import { Box, Typography, IconButton, Link, Tooltip } from '@mui/material';
-import { CellContext, HeaderContext } from '@tanstack/react-table';
 import { ArrowDownAZ, ArrowDownZA, ChevronsDownUp, ChevronsUpDown } from 'lucide-react';
+import type { DataTableCellContext, DataTableHeaderContext } from '../hooks/useDataTableState';
 
-export function DataTableSubjectCell({ row, getValue, column }: CellContext<IDataset, unknown>) {
+export function DataTableSubjectCell({ row, getValue, column }: DataTableCellContext) {
     const value = getValue<string>();
     if (!value) return null;
     if (row.getIsExpanded() && column.getIsGrouped() && row.depth === 1) {
@@ -23,7 +22,7 @@ export function DataTableSubjectCell({ row, getValue, column }: CellContext<IDat
     }
 }
 
-export function DataTableSubjectHeader({ table, column }: HeaderContext<IDataset, unknown>) {
+export function DataTableSubjectHeader({ table, column }: DataTableHeaderContext) {
     const isSorted = column.getIsSorted();
 
     return (

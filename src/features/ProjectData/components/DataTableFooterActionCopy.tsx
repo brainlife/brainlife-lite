@@ -1,15 +1,14 @@
 import UserProjectsSelector from '@/components/UserProjectsSelector';
 import useCopyDatasetsToProject from '@/hooks/useCopyDatasetsToProject';
-import { IDataset } from '@/models/Dataset.model';
 import { IProject } from '@/models/Project.model';
 import { Box, Button, Popover, Tooltip, Typography } from '@mui/material';
-import { Row } from '@tanstack/react-table';
 import { Copy } from 'lucide-react';
 import { enqueueSnackbar } from 'notistack';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
+import type { DataTableRowInstance } from '../hooks/useDataTableState';
 
-function DataTableFooterActionCopy({ selectedItems }: { selectedItems: Row<IDataset>[] }) {
+function DataTableFooterActionCopy({ selectedItems }: { selectedItems: DataTableRowInstance[] }) {
     const { projectId } = useParams<{ projectId: string }>();
     const { mutate: copyDatasetsToProject, isPending } = useCopyDatasetsToProject();
     const [selectedProject, setSelectedProject] = useState<IProject>();

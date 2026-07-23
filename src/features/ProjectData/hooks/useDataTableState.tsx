@@ -1,9 +1,13 @@
-import { datasetQueries } from '@/hooks/datasetQueries';
-import { IDataType } from '@/models/App.model';
-import { IDataset } from '@/models/Dataset.model';
 import { useQuery } from '@tanstack/react-query';
 import {
+    CellContext,
+    Column,
     ColumnFiltersState,
+    HeaderContext,
+    OnChangeFn,
+    PaginationState,
+    Row,
+    Table,
     createColumnHelper,
     getCoreRowModel,
     getExpandedRowModel,
@@ -11,15 +15,12 @@ import {
     getFacetedUniqueValues,
     getFilteredRowModel,
     getGroupedRowModel,
-    getPaginationRowModel,
     getSortedRowModel,
     GroupingState,
-    PaginationState,
     SortingState,
     useReactTable,
 } from '@tanstack/react-table';
 import { useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
 import { DataTableAction } from '../components/DataTableAction';
 import DataTableCell from '../components/DataTableCell';
 import DataTableHeader from '../components/DataTableHeader';
@@ -29,22 +30,31 @@ import { filterDateFunction } from '@/components/Table/table.utils';
 import DataTableDatypeCell from '../components/DataTableDatatypeCell';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
 import DataTableStatusCell from '../components/DataTableStatusCell';
+import { getId } from '@/utils/common';
+import { DatasetPaginationApi } from './useDatasetPagination';
 
-const columnHelper = createColumnHelper<IDataset>();
+/**
+ * Data table row — derived from pagination so table UI follows the paginated
+ * dataset shape without re-declaring it. Prefer these aliases in table components.
+ */
+export type DataTableRow = DatasetPaginationApi['datasets'][number];
+export type DataTableCellContext<TValue = unknown> = CellContext<DataTableRow, TValue>;
+export type DataTableHeaderContext<TValue = unknown> = HeaderContext<DataTableRow, TValue>;
+export type DataTableInstance = Table<DataTableRow>;
+export type DataTableColumn<TValue = unknown> = Column<DataTableRow, TValue>;
+export type DataTableRowInstance = Row<DataTableRow>;
+
+const columnHelper = createColumnHelper<DataTableRow>();
 
 function useDataTableState({
+    pagination,
     disabledDatasetIds,
     onSelectItems,
 }: {
+    pagination: DatasetPaginationApi;
     disabledDatasetIds?: Set<string>;
-    onSelectItems?: (rows: IDataset[]) => void;
+    onSelectItems?: (rows: DataTableRow[]) => void;
 }) {
-    const { projectId } = useParams<{ projectId: string }>();
-    const { data: datasets, isLoading } = useQuery(datasetQueries.project.id(projectId, undefined));
-    const [pagination, setPagination] = useState<PaginationState>({
-        pageIndex: 0,
-        pageSize: 20,
-    });
     const { isLoading: isLoadingDatatypesMap } = useQuery(datatypeQueries.datatypeMap());
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
     const [grouping, setGrouping] = useState<GroupingState>([]);
@@ -129,7 +139,7 @@ function useDataTableState({
                 enableSorting: true,
                 sortingFn: 'alphanumeric',
             }),
-            columnHelper.accessor('datatype._id', {
+            columnHelper.accessor((row) => getId(row.datatype), {
                 id: 'Datatype',
                 size: 15,
                 minSize: 15,
@@ -137,7 +147,7 @@ function useDataTableState({
                 cell: DataTableDatypeCell,
                 header: DataTableHeader,
                 filterFn: (row, _columnId, filterValue) => {
-                    return (row.original.datatype as IDataType)._id === filterValue;
+                    return getId(row.original.datatype) === filterValue;
                 },
                 enableGrouping: true,
                 enableSorting: false,
@@ -166,21 +176,29 @@ function useDataTableState({
         return columns;
     }, [disabledDatasetIds, onSelectItems]);
 
-    const data = useMemo(() => {
-        if (!datasets) return [];
-        // Handle both array and object with datasets property
-        return Array.isArray(datasets) ? datasets : datasets.datasets || [];
-    }, [datasets]);
+    const onPaginationChange: OnChangeFn<PaginationState> = (updater) => {
+        const next =
+            typeof updater === 'function'
+                ? updater({ pageIndex: pagination.pageIndex, pageSize: pagination.pageSize })
+                : updater;
+
+        if (next.pageSize !== pagination.pageSize) {
+            pagination.setPageSize(next.pageSize);
+            return;
+        }
+        if (next.pageIndex !== pagination.pageIndex) {
+            pagination.setPage(next.pageIndex);
+        }
+    };
 
     const table = useReactTable({
-        data: data,
+        data: pagination.datasets,
         columns: columns,
         onSortingChange: setSorting,
         onGroupingChange: setGrouping,
-        onPaginationChange: setPagination,
+        onPaginationChange,
         getCoreRowModel: getCoreRowModel(),
         getSortedRowModel: getSortedRowModel(),
-        getPaginationRowModel: getPaginationRowModel(),
         getFilteredRowModel: getFilteredRowModel(),
         getGroupedRowModel: getGroupedRowModel(),
         getExpandedRowModel: getExpandedRowModel(),
@@ -188,6 +206,9 @@ function useDataTableState({
         getFacetedRowModel: getFacetedRowModel(),
         getFacetedUniqueValues: getFacetedUniqueValues(),
         groupedColumnMode: false,
+        manualPagination: true,
+        pageCount: pagination.pageCount,
+        rowCount: pagination.count,
         enableRowSelection: (row) => {
             if (!disabledDatasetIds || !row.original._id) return true;
             return !disabledDatasetIds.has(row.original._id);
@@ -197,7 +218,10 @@ function useDataTableState({
         },
         enableSubRowSelection: true,
         state: {
-            pagination: pagination,
+            pagination: {
+                pageIndex: pagination.pageIndex,
+                pageSize: pagination.pageSize,
+            },
             columnFilters: columnFilters,
             grouping: grouping,
             sorting: sorting,
@@ -207,7 +231,11 @@ function useDataTableState({
         },
     });
 
-    return { table, isLoading: isLoading || isLoadingDatatypesMap };
+    return {
+        table,
+        isLoading: pagination.isLoading || isLoadingDatatypesMap,
+        isFetching: pagination.isFetching,
+    };
 }
 
 export default useDataTableState;

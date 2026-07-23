@@ -51,6 +51,8 @@ function ResearchPage() {
                         alignItems: 'flex-start',
                         gap: 3,
                         flexDirection: { xs: 'column', md: 'row' },
+                        minWidth: 0,
+                        width: '100%',
                     }}
                 >
                     <Box
@@ -75,7 +77,7 @@ function ResearchPage() {
                         />
                     </Box>
 
-                    <Box sx={{ flex: 1, minWidth: 0 }}>
+                    <Box sx={{ flex: 1, minWidth: 0, maxWidth: '100%' }}>
                         <InputDebounced
                             fullWidth
                             debounceMs={250}
