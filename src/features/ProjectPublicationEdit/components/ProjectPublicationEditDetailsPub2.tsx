@@ -1,5 +1,5 @@
 import { Box, Button, useToast } from '@chakra-ui/react';
-import Pub2FieldsEditor from '@features/ProjectPublication/components/Pub2FieldsEditor';
+import Pub2FieldsEditor, { GroupEditorPanel } from '@features/ProjectPublication/components/Pub2FieldsEditor';
 import { publicationQueries } from '@/hooks/publicationQueries';
 import useUpdatePublicationById from '@hooks/useUpdatePublicationById';
 import { IPublication } from '@models/Publication.model';
@@ -15,6 +15,12 @@ interface Props {
      * regardless of which section the user edited.
      */
     section?: 'hero' | 'groups';
+    selectedGroupIndex?: number;
+    onSelectedGroupIndexChange?: (groupIndex: number) => void;
+    selectedGroupPanel?: GroupEditorPanel;
+    onSelectedGroupPanelChange?: (panel: GroupEditorPanel) => void;
+    onGroupsChange?: (groups: NonNullable<IPublication['groups']>) => void;
+    onDirtyChange?: (isDirty: boolean) => void;
 }
 
 type S3SelectedPath = {
@@ -64,7 +70,15 @@ function normalizeSelectedPaths(paths: unknown[]): S3SelectedPath[] {
     return paths.map(toSelectedPathObject).filter((path): path is S3SelectedPath => !!path);
 }
 
-function ProjectPublicationEditDetailsPub2({ section }: Props = {}) {
+function ProjectPublicationEditDetailsPub2({
+    section,
+    selectedGroupIndex,
+    onSelectedGroupIndexChange,
+    selectedGroupPanel,
+    onSelectedGroupPanelChange,
+    onGroupsChange,
+    onDirtyChange,
+}: Props = {}) {
     const { publicationId } = useParams<{ publicationId: string }>();
     const { data } = useQuery(publicationQueries.detail(publicationId));
     const { mutate, isPending } = useUpdatePublicationById();
@@ -72,12 +86,23 @@ function ProjectPublicationEditDetailsPub2({ section }: Props = {}) {
 
     const [slugError, setSlugError] = useState<string | null>(null);
     const [publication, setPublication] = useState<IPublication>({});
+    const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
 
     useEffect(() => {
         if (!data) return;
         setPublication(data);
+        onGroupsChange?.(data.groups || []);
+        setHasUnsavedChanges(false);
+        onDirtyChange?.(false);
         setSlugError(null);
-    }, [data]);
+    }, [data, onDirtyChange, onGroupsChange]);
+
+    const handlePublicationChange = (nextPublication: IPublication) => {
+        setPublication(nextPublication);
+        onGroupsChange?.(nextPublication.groups || []);
+        setHasUnsavedChanges(true);
+        onDirtyChange?.(true);
+    };
 
     const handleSave = () => {
         const publicationRecordId = data?._id || publicationId;
@@ -112,8 +137,10 @@ function ProjectPublicationEditDetailsPub2({ section }: Props = {}) {
         mutate(changes, {
             onSuccess: () => {
                 setSlugError(null);
+                setHasUnsavedChanges(false);
+                onDirtyChange?.(false);
                 toast({
-                    title: 'Saved',
+                    title: section === 'hero' ? 'Appearance saved' : 'Group changes saved',
                     status: 'success',
                     position: 'top-right',
                     isClosable: true,
@@ -136,19 +163,32 @@ function ProjectPublicationEditDetailsPub2({ section }: Props = {}) {
     };
 
     const saveLabel =
-        section === 'hero' ? 'Save branding' : section === 'groups' ? 'Save groups & data' : 'Save changes';
+        section === 'hero' ? 'Save appearance' : section === 'groups' ? 'Save all group changes' : 'Save changes';
 
     return (
         <Box>
             <Pub2FieldsEditor
                 publication={publication}
-                onPublicationChange={setPublication}
+                onPublicationChange={handlePublicationChange}
                 slugError={slugError}
                 onClearSlugError={() => setSlugError(null)}
                 section={section}
+                selectedGroupIndex={selectedGroupIndex}
+                onSelectedGroupIndexChange={onSelectedGroupIndexChange}
+                selectedGroupPanel={selectedGroupPanel}
+                onSelectedGroupPanelChange={onSelectedGroupPanelChange}
+                externalGroupNavigation={section === 'groups'}
             />
-            <Box mt={4} display="flex" justifyContent="flex-end">
-                <Button colorScheme="primary" onClick={handleSave} isLoading={isPending}>
+            <Box className="pubform2-save-bar">
+                <span className={`pubform2-save-status${hasUnsavedChanges ? ' is-dirty' : ''}`}>
+                    {hasUnsavedChanges ? 'Unsaved changes' : 'All changes saved'}
+                </span>
+                <Button
+                    colorScheme="primary"
+                    onClick={handleSave}
+                    isLoading={isPending}
+                    isDisabled={!hasUnsavedChanges}
+                >
                     {saveLabel}
                 </Button>
             </Box>

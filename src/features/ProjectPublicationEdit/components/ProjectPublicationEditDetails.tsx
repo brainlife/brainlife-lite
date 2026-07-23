@@ -9,6 +9,8 @@ import ProjectPublicationDetailsEditTags from '@features/ProjectPublicationEdit/
 import ProjectPublicationEditDetailsTitle from '@features/ProjectPublicationEdit/components/ProjectPublicationEditDetailsTitle';
 import ProjectPublicationEditDetailsReadMe from '@features/ProjectPublicationEdit/components/ProjectPublicationEditDetailsReadMe';
 import ProjectPublicationEditDetailsPub2 from '@features/ProjectPublicationEdit/components/ProjectPublicationEditDetailsPub2';
+import { GroupEditorPanel } from '@features/ProjectPublication/components/Pub2FieldsEditor';
+import { IPublication } from '@/models/Publication.model';
 import { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -64,38 +66,48 @@ function FormRow({ label, help, required, description, children }: FormRowProps)
     );
 }
 
-function ProjectPublicationEditDetails({ section = 'publication' }: { section?: PublicationEditorDetailsSection }) {
+function ProjectPublicationEditDetails({
+    section = 'publication',
+    selectedGroupIndex,
+    onSelectedGroupIndexChange,
+    selectedGroupPanel,
+    onSelectedGroupPanelChange,
+    onGroupsChange,
+    onDirtyChange,
+}: {
+    section?: PublicationEditorDetailsSection;
+    selectedGroupIndex?: number;
+    onSelectedGroupIndexChange?: (groupIndex: number) => void;
+    selectedGroupPanel?: GroupEditorPanel;
+    onSelectedGroupPanelChange?: (panel: GroupEditorPanel) => void;
+    onGroupsChange?: (groups: NonNullable<IPublication['groups']>) => void;
+    onDirtyChange?: (isDirty: boolean) => void;
+}) {
     return (
         <>
             {section === 'publication' && (
                 <>
-                    <FormSection
-                        title="Basic information"
-                        description="The core identity of your publication shown at the top of the public page."
-                    >
-                        <FormRow label="Title" required description="Headline shown on the publication page.">
+                    <FormSection title="Basic information">
+                        <FormRow label="Title" required>
                             <ProjectPublicationEditDetailsTitle />
                         </FormRow>
 
-                        <FormRow label="Subtitle" required description="A short one-line description; keep it concise.">
+                        <FormRow label="Subtitle" required>
                             <ProjectPublicationEditDetailsDescription />
                         </FormRow>
 
-                        <FormRow label="Free-text tags" description="Custom keywords for quick searching.">
+                        <FormRow label="Free-text tags" description="Custom search keywords.">
                             <ProjectPublicationDetailsEditTags />
                         </FormRow>
 
-                        <FormRow
-                            label="Topics & ontology tags"
-                            description="Structured concepts for consistent discovery and metadata."
-                        >
+                        <FormRow label="Topics & ontology tags" description="Standardized topics for discovery.">
                             <ProjectPublicationEditDetailsOntologyTopics />
                         </FormRow>
                     </FormSection>
 
                     <FormSection
                         title="Authors & contributors"
-                        description="People credited at the top level. Per-group authors are configured under Groups & data."
+                        description="Publication-wide credits. Group-specific credits are under each group's People tab."
                     >
                         <FormRow label="Authors" required>
                             <ProjectPublicationEditDetailsAuthors />
@@ -106,7 +118,7 @@ function ProjectPublicationEditDetails({ section = 'publication' }: { section?: 
                         </FormRow>
                     </FormSection>
 
-                    <FormSection title="Description" description="Long-form details displayed on the publication page.">
+                    <FormSection title="Detailed description">
                         <FormRow
                             label="ReadMe"
                             help={
@@ -128,18 +140,12 @@ function ProjectPublicationEditDetails({ section = 'publication' }: { section?: 
                         </FormRow>
                     </FormSection>
 
-                    <FormSection
-                        title="Licensing & funding"
-                        description="Provenance and reuse metadata for this publication."
-                    >
-                        <FormRow label="License" description="Determines how others may reuse the published data.">
+                    <FormSection title="Licensing & funding">
+                        <FormRow label="License">
                             <ProjectPublicationEditDetailsLicense />
                         </FormRow>
 
-                        <FormRow
-                            label="Funding sources"
-                            description="Grants, awards, or sponsors that supported this work."
-                        >
+                        <FormRow label="Funding sources" description="Grants, awards, and sponsors.">
                             <ProjectPublicationEditDetailsFundingSources />
                         </FormRow>
                     </FormSection>
@@ -147,21 +153,21 @@ function ProjectPublicationEditDetails({ section = 'publication' }: { section?: 
             )}
 
             {section === 'appearance' && (
-                <FormSection
-                    title="Visibility & branding"
-                    description="Public URL, banner image, and hero colour shown on the publication page."
-                >
-                    <ProjectPublicationEditDetailsPub2 section="hero" />
+                <FormSection title="URL & banner">
+                    <ProjectPublicationEditDetailsPub2 section="hero" onDirtyChange={onDirtyChange} />
                 </FormSection>
             )}
 
             {section === 'groups' && (
-                <FormSection
-                    title="Groups & data"
-                    description="Each group becomes a dataset tab. Configure subjects, viewers, visualizations, and per-group authors here."
-                >
-                    <ProjectPublicationEditDetailsPub2 section="groups" />
-                </FormSection>
+                <ProjectPublicationEditDetailsPub2
+                    section="groups"
+                    selectedGroupIndex={selectedGroupIndex}
+                    onSelectedGroupIndexChange={onSelectedGroupIndexChange}
+                    selectedGroupPanel={selectedGroupPanel}
+                    onSelectedGroupPanelChange={onSelectedGroupPanelChange}
+                    onGroupsChange={onGroupsChange}
+                    onDirtyChange={onDirtyChange}
+                />
             )}
         </>
     );

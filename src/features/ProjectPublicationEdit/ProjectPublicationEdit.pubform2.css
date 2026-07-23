@@ -73,28 +73,36 @@
 
 .pubform2-page .pubform2-editor-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
+    grid-template-columns: 196px minmax(0, 1fr);
+    gap: 12px;
     align-items: start;
 }
 
 .pubform2-page .pubform2-page-nav {
+    position: sticky;
+    top: 12px;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 4px;
-    padding: 6px;
+    gap: 2px;
+    min-width: 0;
+    padding: 5px;
     border: 1px solid #dce4ee;
     border-radius: 8px;
     background: #f7f9fc;
 }
 
+.pubform2-page .pubform2-page-nav-branch,
+.pubform2-page .pubform2-group-nav-branch {
+    min-width: 0;
+}
+
 .pubform2-page .pubform2-page-nav-item {
     display: grid;
-    grid-template-columns: 24px minmax(0, 1fr);
-    gap: 8px;
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: 7px;
     align-items: center;
-    min-height: 50px;
-    padding: 7px 8px;
+    width: 100%;
+    min-height: 42px;
+    padding: 6px 7px;
     border: 1px solid transparent;
     border-radius: 6px;
     background: transparent;
@@ -114,7 +122,7 @@
     border-color: #8db6df;
     background: #fff;
     color: #15588f;
-    box-shadow: inset 0 -3px #2378c9;
+    box-shadow: inset 3px 0 #2378c9;
 }
 
 .pubform2-page .pubform2-page-nav-item span,
@@ -132,6 +140,138 @@
     margin-top: 1px;
     color: #74869a;
     font-size: 0.66rem;
+}
+
+.pubform2-page .pubform2-group-nav {
+    display: grid;
+    gap: 2px;
+    margin: 3px 0 5px 12px;
+    padding: 3px 0 2px 8px;
+    border-left: 1px solid #cbd8e6;
+}
+
+.pubform2-page .pubform2-group-manage-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 32px;
+    margin-bottom: 3px;
+    padding: 4px 6px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    background: transparent;
+    color: #4f647a;
+    font-size: 0.73rem;
+    text-align: left;
+}
+
+.pubform2-page .pubform2-group-manage-nav-item:hover,
+.pubform2-page .pubform2-group-manage-nav-item:focus-visible {
+    border-color: #c9d7e6;
+    background: #fff;
+    color: #215d96;
+    outline: none;
+}
+
+.pubform2-page .pubform2-group-manage-nav-item.is-active {
+    border-color: #8db6df;
+    background: #e5f1fc;
+    color: #15588f;
+}
+
+.pubform2-page .pubform2-group-nav-item {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: 6px;
+    align-items: center;
+    width: 100%;
+    min-height: 32px;
+    padding: 4px 6px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    background: transparent;
+    color: #4f647a;
+    text-align: left;
+}
+
+.pubform2-page .pubform2-group-nav-item > span {
+    display: grid;
+    place-items: center;
+    width: 19px;
+    height: 19px;
+    border-radius: 4px;
+    background: #e7edf5;
+    color: #5b7087;
+    font-size: 0.64rem;
+    font-weight: 800;
+}
+
+.pubform2-page .pubform2-group-nav-item strong {
+    min-width: 0;
+    overflow: hidden;
+    font-size: 0.73rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pubform2-page .pubform2-group-nav-item:hover,
+.pubform2-page .pubform2-group-nav-item:focus-visible {
+    border-color: #c9d7e6;
+    background: #fff;
+    color: #215d96;
+    outline: none;
+}
+
+.pubform2-page .pubform2-group-nav-item.is-active {
+    border-color: #a8c5e2;
+    background: #fff;
+    color: #15588f;
+}
+
+.pubform2-page .pubform2-group-nav-item.is-active > span {
+    background: #2378c9;
+    color: #fff;
+}
+
+.pubform2-page .pubform2-group-panel-nav {
+    display: grid;
+    gap: 1px;
+    margin: 2px 0 4px 21px;
+}
+
+.pubform2-page .pubform2-group-panel-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 28px;
+    padding: 3px 7px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: #697c90;
+    font-size: 0.7rem;
+    font-weight: 650;
+    text-align: left;
+}
+
+.pubform2-page .pubform2-group-panel-nav-item:hover,
+.pubform2-page .pubform2-group-panel-nav-item:focus-visible {
+    background: #eef3f8;
+    color: #215d96;
+    outline: none;
+}
+
+.pubform2-page .pubform2-group-panel-nav-item.is-active {
+    background: #e5f1fc;
+    color: #15588f;
+}
+
+.pubform2-page .pubform2-group-nav-empty {
+    padding: 6px;
+    color: #7b8da0;
+    font-size: 0.7rem;
 }
 
 .pubform2-page .form-section {
@@ -403,6 +543,33 @@
     gap: 10px;
 }
 
+.pubform2-page .pubform2-save-bar {
+    position: sticky;
+    z-index: 5;
+    bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 12px;
+    padding: 9px 10px;
+    border: 1px solid #d9e2ed;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.1);
+    backdrop-filter: blur(6px);
+}
+
+.pubform2-page .pubform2-save-status {
+    color: #65798e;
+    font-size: 0.74rem;
+    font-weight: 600;
+}
+
+.pubform2-page .pubform2-save-status.is-dirty {
+    color: #9a4f08;
+}
+
 .pubform2-page .pub2-group-card {
     padding: 0 !important;
     margin-bottom: 0 !important;
@@ -414,8 +581,11 @@
 }
 
 .pubform2-page .pub2-group-title {
-    margin-top: 3px;
     font-size: 0.9rem;
+}
+
+.pubform2-page .pub2-group-panel {
+    margin-top: 0;
 }
 
 .pubform2-page .pub2-affiliation-help,
@@ -447,6 +617,7 @@
     .pubform2-page .pubform2-page-nav {
         position: static;
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
     }
 
     .pubform2-page .pubform2-page-nav-item {
@@ -455,6 +626,10 @@
 
     .pubform2-page .pubform2-page-nav-item small {
         display: none;
+    }
+
+    .pubform2-page .pubform2-group-nav {
+        margin-left: 8px;
     }
 
     .pubform2-page .form-section-title,

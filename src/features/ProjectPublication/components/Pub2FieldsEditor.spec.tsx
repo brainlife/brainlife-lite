@@ -1,10 +1,12 @@
 import { ChakraProvider } from '@chakra-ui/react';
+import { ThemeProvider } from '@mui/material';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useState } from 'react';
 import { AxiosRequestConfig } from 'axios';
 import { IPublication } from '@/models/Publication.model';
+import themeMui from '@/themeMui';
 import Pub2FieldsEditor from './Pub2FieldsEditor';
 
 const mockAxiosGet = vi.hoisted(() => vi.fn());
@@ -55,17 +57,56 @@ function renderEditor(onPublicationChange = vi.fn(), publicationValue = publicat
 
     render(
         <QueryClientProvider client={queryClient}>
-            <ChakraProvider>
-                <Pub2FieldsEditor
-                    publication={publicationValue}
-                    onPublicationChange={onPublicationChange}
-                    section="groups"
-                />
-            </ChakraProvider>
+            <ThemeProvider theme={themeMui}>
+                <ChakraProvider>
+                    <Pub2FieldsEditor
+                        publication={publicationValue}
+                        onPublicationChange={onPublicationChange}
+                        section="groups"
+                    />
+                </ChakraProvider>
+            </ThemeProvider>
         </QueryClientProvider>
     );
 
     return onPublicationChange;
+}
+
+function renderExternallyNavigatedEditor({
+    onSelectedGroupIndexChange = vi.fn(),
+    onSelectedGroupPanelChange = vi.fn(),
+    selectedGroupPanel = 'overview',
+    onPublicationChange = vi.fn(),
+    publicationValue = publication,
+}: {
+    onSelectedGroupIndexChange?: (groupIndex: number) => void;
+    onSelectedGroupPanelChange?: (panel: 'manage' | 'overview' | 'people' | 'data' | 'media') => void;
+    selectedGroupPanel?: 'manage' | 'overview' | 'people' | 'data' | 'media';
+    onPublicationChange?: (publication: IPublication) => void;
+    publicationValue?: IPublication;
+} = {}) {
+    const queryClient = new QueryClient({
+        defaultOptions: { queries: { retry: false } },
+    });
+
+    render(
+        <QueryClientProvider client={queryClient}>
+            <ThemeProvider theme={themeMui}>
+                <ChakraProvider>
+                    <Pub2FieldsEditor
+                        publication={publicationValue}
+                        onPublicationChange={onPublicationChange}
+                        section="groups"
+                        selectedGroupIndex={0}
+                        onSelectedGroupIndexChange={onSelectedGroupIndexChange}
+                        selectedGroupPanel={selectedGroupPanel}
+                        onSelectedGroupPanelChange={onSelectedGroupPanelChange}
+                        externalGroupNavigation
+                    />
+                </ChakraProvider>
+            </ThemeProvider>
+        </QueryClientProvider>
+    );
 }
 
 function renderControlledEditor(publicationValue: IPublication) {
@@ -80,9 +121,11 @@ function renderControlledEditor(publicationValue: IPublication) {
 
     render(
         <QueryClientProvider client={queryClient}>
-            <ChakraProvider>
-                <ControlledEditor />
-            </ChakraProvider>
+            <ThemeProvider theme={themeMui}>
+                <ChakraProvider>
+                    <ControlledEditor />
+                </ChakraProvider>
+            </ThemeProvider>
         </QueryClientProvider>
     );
 }
@@ -131,13 +174,15 @@ describe('Pub2FieldsEditor interactive viewers', () => {
         mockAxiosGet.mockImplementation(get);
     });
 
-    it('keeps authors and affiliations together in the People panel', () => {
-        renderEditor(vi.fn(), {
+    it('keeps authors and affiliations together in the People panel', async () => {
+        const longAffiliation =
+            'Brainlife Research Lab and Center for Advanced Computational Neuroimaging and Biomedical Engineering';
+        const onPublicationChange = renderEditor(vi.fn(), {
             ...publication,
             groups: [
                 {
                     name: 'Group 1',
-                    affiliations: ['Brainlife Research Lab'],
+                    affiliations: [longAffiliation, 'Imaging Center'],
                     authors: [{ name: 'Researcher One', aff: [0] }],
                 },
             ],
@@ -147,16 +192,28 @@ describe('Pub2FieldsEditor interactive viewers', () => {
 
         openGroupPanel('People');
 
-        expect(screen.getByText('Affiliations')).toBeInTheDocument();
+        expect(screen.getByText('Affiliations', { selector: 'p' })).toBeInTheDocument();
         expect(screen.getByText('Authors')).toBeInTheDocument();
-        expect(screen.getByDisplayValue('Brainlife Research Lab')).toBeInTheDocument();
+        expect(screen.getByDisplayValue(longAffiliation)).toHaveAttribute('title', longAffiliation);
         expect(screen.getByDisplayValue('Researcher One')).toBeInTheDocument();
+        expect(screen.queryByText('Click numbered badges')).not.toBeInTheDocument();
+
+        const affiliationButton = screen.getByRole('button', { name: 'Affiliations for Researcher One' });
+        expect(affiliationButton).toHaveAttribute('title', longAffiliation);
+        fireEvent.click(affiliationButton);
+        expect(await screen.findByRole('menuitemcheckbox', { name: longAffiliation })).toBeInTheDocument();
+        fireEvent.click(await screen.findByRole('menuitemcheckbox', { name: 'Imaging Center' }));
+        expect(onPublicationChange.mock.calls.at(-1)?.[0].groups?.[0].authors?.[0]).toEqual({
+            name: 'Researcher One',
+            aff: [0, 1],
+        });
+        fireEvent.keyDown(document, { key: 'Escape' });
 
         openGroupPanel('Data');
 
         expect(screen.queryByText('Authors')).not.toBeInTheDocument();
         expect(screen.queryByDisplayValue('Researcher One')).not.toBeInTheDocument();
-        expect(screen.getByText('Dataset')).toBeInTheDocument();
+        expect(screen.getByText('Files')).toBeInTheDocument();
     });
 
     it('shows saved identities and adds a viewer through dataset then datatype selection', async () => {
@@ -215,7 +272,7 @@ describe('Pub2FieldsEditor interactive viewers', () => {
         expect(screen.queryByRole('button', { name: 'Add Link / Asset' })).not.toBeInTheDocument();
 
         fireEvent.change(screen.getByRole('combobox', { name: 'Media type' }), { target: { value: 'video' } });
-        fireEvent.click(screen.getByRole('button', { name: 'Add selected media type' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Add media item' }));
 
         expect(screen.getByRole('button', { name: 'Add Video' })).toBeInTheDocument();
         expect(screen.getByPlaceholderText('https://example.com/movie.mp4')).toBeInTheDocument();
@@ -372,5 +429,57 @@ describe('Pub2FieldsEditor interactive viewers', () => {
         expect(screen.getByDisplayValue('Diffusion description')).toBeInTheDocument();
         expect(screen.queryByDisplayValue('Structural description')).not.toBeInTheDocument();
         expect(onPublicationChange).not.toHaveBeenCalled();
+    });
+
+    it('uses page-level group navigation without duplicating editor controls', () => {
+        renderExternallyNavigatedEditor();
+
+        expect(screen.queryByRole('tablist', { name: 'Group editor sections' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('complementary', { name: 'Publication groups' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Add Group' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: /Move Group 1/ })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: /Delete Group 1/ })).not.toBeInTheDocument();
+        expect(screen.getByDisplayValue('Group 1')).toBeInTheDocument();
+    });
+
+    it('manages group order, deletion, and creation in the dedicated manager', () => {
+        const onPublicationChange = vi.fn();
+        renderExternallyNavigatedEditor({
+            selectedGroupPanel: 'manage',
+            onPublicationChange,
+            publicationValue: {
+                ...publication,
+                groups: [{ name: 'Group 1' }, { name: 'Group 2' }],
+            },
+        });
+
+        expect(screen.getByRole('heading', { name: 'Manage groups' })).toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'Move Group 1 down' }));
+        expect(
+            onPublicationChange.mock.calls.at(-1)?.[0].groups?.map((group: { name?: string }) => group.name)
+        ).toEqual(['Group 2', 'Group 1']);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Delete Group 2' }));
+        expect(screen.getByRole('heading', { name: 'Delete Group 2?' })).toBeInTheDocument();
+        expect(onPublicationChange).toHaveBeenCalledTimes(1);
+        fireEvent.click(screen.getByRole('button', { name: 'Delete group' }));
+        expect(
+            onPublicationChange.mock.calls.at(-1)?.[0].groups?.map((group: { name?: string }) => group.name)
+        ).toEqual(['Group 1']);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Add Group' }));
+        expect(onPublicationChange.mock.calls.at(-1)?.[0].groups).toHaveLength(3);
+    });
+
+    it('keeps the manager selected while an empty publication draft initializes', () => {
+        const onSelectedGroupIndexChange = vi.fn();
+        renderExternallyNavigatedEditor({
+            selectedGroupPanel: 'manage',
+            onSelectedGroupIndexChange,
+            publicationValue: { ...publication, groups: [] },
+        });
+
+        expect(screen.getByRole('heading', { name: 'Manage groups' })).toBeInTheDocument();
+        expect(onSelectedGroupIndexChange).not.toHaveBeenCalled();
     });
 });

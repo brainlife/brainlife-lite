@@ -1,4 +1,5 @@
 import { AddIcon, DeleteIcon } from '@chakra-ui/icons';
+import ConfirmationDialog from '@/components/ConfirmationDialog';
 import {
     Alert,
     AlertIcon,
@@ -13,6 +14,11 @@ import {
     HStack,
     IconButton,
     Input,
+    Menu,
+    MenuButton,
+    MenuItemOption,
+    MenuList,
+    MenuOptionGroup,
     Select,
     Text,
     Textarea,
@@ -35,7 +41,7 @@ import { IDataset } from '@/models/Dataset.model';
 import { ChevronDown, ChevronUp, Database, FileText, Images, Users } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { resolveBannerImageUrl } from '@/utils/bannerImage';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import PublicS3PathBrowser from './PublicS3PathBrowser';
 import './Pub2FieldsEditor.css';
@@ -53,6 +59,11 @@ interface Pub2FieldsEditorProps {
      * - undefined -> render everything (legacy behaviour)
      */
     section?: 'hero' | 'groups';
+    selectedGroupIndex?: number;
+    onSelectedGroupIndexChange?: (groupIndex: number) => void;
+    selectedGroupPanel?: GroupEditorPanel;
+    onSelectedGroupPanelChange?: (panel: GroupEditorPanel) => void;
+    externalGroupNavigation?: boolean;
 }
 
 interface CohortSummary {
@@ -71,7 +82,7 @@ const HERO_GRADIENTS = [
 ];
 
 type MediaDraftType = 'interactive' | 'viewer-link' | 'image' | 'video' | 'asset';
-type GroupEditorPanel = 'overview' | 'people' | 'data' | 'media';
+export type GroupEditorPanel = 'manage' | 'overview' | 'people' | 'data' | 'media';
 
 const GROUP_EDITOR_PANELS: Array<{
     value: GroupEditorPanel;
@@ -301,6 +312,11 @@ function Pub2FieldsEditor({
     slugError,
     onClearSlugError,
     section,
+    selectedGroupIndex: controlledSelectedGroupIndex,
+    onSelectedGroupIndexChange,
+    selectedGroupPanel: controlledSelectedGroupPanel,
+    onSelectedGroupPanelChange,
+    externalGroupNavigation = false,
 }: Pub2FieldsEditorProps) {
     const pub = normalizePublication(publication);
     const { auth } = useAuth();
@@ -309,17 +325,52 @@ function Pub2FieldsEditor({
     const [interactiveAddOpenByGroup, setInteractiveAddOpenByGroup] = useState<Record<number, boolean>>({});
     const [interactiveAddDatasetIdByGroup, setInteractiveAddDatasetIdByGroup] = useState<Record<number, string>>({});
     const [activeSubjectTabByGroup, setActiveSubjectTabByGroup] = useState<Record<number, number>>({});
-    const [selectedGroupIndex, setSelectedGroupIndex] = useState(0);
-    const [selectedGroupPanel, setSelectedGroupPanel] = useState<GroupEditorPanel>('overview');
+    const [internalSelectedGroupIndex, setInternalSelectedGroupIndex] = useState(0);
+    const [internalSelectedGroupPanel, setInternalSelectedGroupPanel] = useState<GroupEditorPanel>('overview');
+    const [groupIndexPendingDeletion, setGroupIndexPendingDeletion] = useState<number | null>(null);
 
     const groupCount = pub.groups?.length || 0;
     const groupIndices = useMemo(() => Array.from({ length: groupCount }, (_, index) => index), [groupCount]);
-    const visibleGroupIndices = groupCount > 0 ? [Math.min(selectedGroupIndex, groupCount - 1)] : [];
+    const selectedGroupIndex = controlledSelectedGroupIndex ?? internalSelectedGroupIndex;
+    const selectedGroupPanel = controlledSelectedGroupPanel ?? internalSelectedGroupPanel;
+    const visibleGroupIndices =
+        selectedGroupPanel !== 'manage' && groupCount > 0 ? [Math.min(selectedGroupIndex, groupCount - 1)] : [];
+
+    const setSelectedGroupIndex = useCallback(
+        (groupIndex: number) => {
+            setInternalSelectedGroupIndex(groupIndex);
+            onSelectedGroupIndexChange?.(groupIndex);
+        },
+        [onSelectedGroupIndexChange]
+    );
+
+    const setSelectedGroupPanel = useCallback(
+        (panel: GroupEditorPanel) => {
+            setInternalSelectedGroupPanel(panel);
+            onSelectedGroupPanelChange?.(panel);
+        },
+        [onSelectedGroupPanelChange]
+    );
+
+    const groupPendingDeletion =
+        groupIndexPendingDeletion === null ? undefined : pub.groups?.[groupIndexPendingDeletion];
+
+    const handleDeleteGroup = (confirmed: boolean) => {
+        const groupIndex = groupIndexPendingDeletion;
+        setGroupIndexPendingDeletion(null);
+        if (!confirmed || groupIndex === null) return;
+        const groups = [...(pub.groups || [])];
+        groups.splice(groupIndex, 1);
+        updatePublication({ groups });
+    };
 
     useEffect(() => {
-        if (groupCount === 0) setSelectedGroupIndex(0);
-        else if (selectedGroupIndex >= groupCount) setSelectedGroupIndex(groupCount - 1);
-    }, [groupCount, selectedGroupIndex]);
+        if (groupCount === 0) {
+            if (selectedGroupIndex !== 0) setSelectedGroupIndex(0);
+            return;
+        }
+        if (selectedGroupIndex >= groupCount) setSelectedGroupIndex(groupCount - 1);
+    }, [groupCount, selectedGroupIndex, setSelectedGroupIndex]);
 
     const publicationProjectId = useMemo(() => {
         if (!pub.project) return undefined;
@@ -736,59 +787,151 @@ function Pub2FieldsEditor({
             {showGroups && (
                 <Box className="pub2-editor-section pub2-editor-section--groups">
                     <div className="pub2-group-workspace">
-                        <div className="pub2-group-selector">
-                            <aside className="pub2-group-list" aria-label="Publication groups">
-                                {groupIndices.map((groupIndex) => {
-                                    const group = pub.groups?.[groupIndex] || emptyGroup();
-                                    const mediaCount =
-                                        (group.visualizations?.length || 0) +
-                                        (group.interactiveVisualizations?.length || 0) +
-                                        (group.viewerLinks?.length || 0) +
-                                        (group.videoPlaylist?.length || 0) +
-                                        (group.resources?.length || 0);
-                                    const pathCount =
-                                        group.subjects?.reduce(
-                                            (total, subject) => total + (subject.paths?.length || 0),
-                                            0
-                                        ) ||
-                                        group.selectedPaths?.length ||
-                                        0;
-                                    return (
-                                        <button
-                                            key={group._id || groupIndex}
-                                            type="button"
-                                            className={`pub2-group-list-item${groupIndex === selectedGroupIndex ? ' is-active' : ''}`}
-                                            aria-pressed={groupIndex === selectedGroupIndex}
-                                            onClick={() => setSelectedGroupIndex(groupIndex)}
-                                        >
-                                            <span className="pub2-group-list-index">{groupIndex + 1}</span>
-                                            <span className="pub2-group-list-content">
-                                                <strong>{group.name || 'Untitled group'}</strong>
-                                                <small>
-                                                    {pathCount} selected · {mediaCount} media
-                                                </small>
-                                            </span>
-                                        </button>
-                                    );
-                                })}
-                            </aside>
-                            <button
-                                type="button"
-                                className="pub2-group-add-button"
-                                aria-label="Add Group"
-                                title="Add Group"
-                                onClick={() => {
-                                    setSelectedGroupIndex(groupCount);
-                                    setSelectedGroupPanel('overview');
-                                    updatePublication({ groups: [...(pub.groups || []), emptyGroup()] });
-                                }}
-                            >
-                                <AddIcon boxSize={3.5} aria-hidden="true" />
-                                <span className="pub2-group-add-label">Add group</span>
-                            </button>
-                        </div>
+                        {!externalGroupNavigation && (
+                            <div className="pub2-group-selector">
+                                <aside className="pub2-group-list" aria-label="Publication groups">
+                                    {groupIndices.map((groupIndex) => {
+                                        const group = pub.groups?.[groupIndex] || emptyGroup();
+                                        const mediaCount =
+                                            (group.visualizations?.length || 0) +
+                                            (group.interactiveVisualizations?.length || 0) +
+                                            (group.viewerLinks?.length || 0) +
+                                            (group.videoPlaylist?.length || 0) +
+                                            (group.resources?.length || 0);
+                                        const pathCount =
+                                            group.subjects?.reduce(
+                                                (total, subject) => total + (subject.paths?.length || 0),
+                                                0
+                                            ) ||
+                                            group.selectedPaths?.length ||
+                                            0;
+                                        return (
+                                            <button
+                                                key={group._id || groupIndex}
+                                                type="button"
+                                                className={`pub2-group-list-item${groupIndex === selectedGroupIndex ? ' is-active' : ''}`}
+                                                aria-pressed={groupIndex === selectedGroupIndex}
+                                                onClick={() => setSelectedGroupIndex(groupIndex)}
+                                            >
+                                                <span className="pub2-group-list-index">{groupIndex + 1}</span>
+                                                <span className="pub2-group-list-content">
+                                                    <strong>{group.name || 'Untitled group'}</strong>
+                                                    <small>
+                                                        {pathCount} selected · {mediaCount} media
+                                                    </small>
+                                                </span>
+                                            </button>
+                                        );
+                                    })}
+                                </aside>
+                                <button
+                                    type="button"
+                                    className="pub2-group-add-button"
+                                    aria-label="Add Group"
+                                    title="Add Group"
+                                    onClick={() => {
+                                        setSelectedGroupPanel('overview');
+                                        setSelectedGroupIndex(groupCount);
+                                        updatePublication({ groups: [...(pub.groups || []), emptyGroup()] });
+                                    }}
+                                >
+                                    <AddIcon boxSize={3.5} aria-hidden="true" />
+                                    <span className="pub2-group-add-label">Add group</span>
+                                </button>
+                            </div>
+                        )}
 
-                        {groupCount === 0 && (
+                        {selectedGroupPanel === 'manage' && (
+                            <section className="pub2-group-manager" aria-labelledby="pub2-group-manager-title">
+                                <div className="pub2-group-manager-header">
+                                    <div>
+                                        <h3 id="pub2-group-manager-title">Manage groups</h3>
+                                        <p>Order here controls the tabs on the public page.</p>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        className="pub2-group-add-button"
+                                        aria-label="Add Group"
+                                        onClick={() =>
+                                            updatePublication({ groups: [...(pub.groups || []), emptyGroup()] })
+                                        }
+                                    >
+                                        <AddIcon boxSize={3.5} aria-hidden="true" />
+                                        <span className="pub2-group-add-label">Add group</span>
+                                    </button>
+                                </div>
+
+                                {groupCount > 0 ? (
+                                    <div className="pub2-group-manager-list">
+                                        {groupIndices.map((groupIndex) => {
+                                            const group = pub.groups?.[groupIndex] || emptyGroup();
+                                            const subjectCount = group.subjects?.length || 0;
+                                            const mediaCount =
+                                                (group.visualizations?.length || 0) +
+                                                (group.interactiveVisualizations?.length || 0) +
+                                                (group.viewerLinks?.length || 0) +
+                                                (group.videoPlaylist?.length || 0) +
+                                                (group.resources?.length || 0);
+                                            return (
+                                                <div className="pub2-group-manager-row" key={group._id || groupIndex}>
+                                                    <span className="pub2-group-manager-order">{groupIndex + 1}</span>
+                                                    <div className="pub2-group-manager-name">
+                                                        <strong>{group.name || 'Untitled group'}</strong>
+                                                        <small>
+                                                            {subjectCount} {subjectCount === 1 ? 'subject' : 'subjects'}
+                                                            {' · '}
+                                                            {mediaCount}{' '}
+                                                            {mediaCount === 1 ? 'media item' : 'media items'}
+                                                        </small>
+                                                    </div>
+                                                    <div className="pub2-group-manager-actions">
+                                                        <button
+                                                            type="button"
+                                                            className="pub2-icon-btn"
+                                                            onClick={() =>
+                                                                updatePublication({
+                                                                    groups: moveItem(pub.groups || [], groupIndex, -1),
+                                                                })
+                                                            }
+                                                            disabled={groupIndex === 0}
+                                                            aria-label={`Move ${group.name || `group ${groupIndex + 1}`} up`}
+                                                        >
+                                                            <ChevronUp size={14} />
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            className="pub2-icon-btn"
+                                                            onClick={() =>
+                                                                updatePublication({
+                                                                    groups: moveItem(pub.groups || [], groupIndex, 1),
+                                                                })
+                                                            }
+                                                            disabled={groupIndex === groupCount - 1}
+                                                            aria-label={`Move ${group.name || `group ${groupIndex + 1}`} down`}
+                                                        >
+                                                            <ChevronDown size={14} />
+                                                        </button>
+                                                        <IconButton
+                                                            aria-label={`Delete ${group.name || `group ${groupIndex + 1}`}`}
+                                                            size="sm"
+                                                            icon={<DeleteIcon />}
+                                                            colorScheme="red"
+                                                            onClick={() => setGroupIndexPendingDeletion(groupIndex)}
+                                                        />
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                ) : (
+                                    <div className="pub2-group-manager-empty">
+                                        No groups yet. Add one to get started.
+                                    </div>
+                                )}
+                            </section>
+                        )}
+
+                        {selectedGroupPanel !== 'manage' && groupCount === 0 && (
                             <Alert status="info" borderRadius="md">
                                 <AlertIcon />
                                 Add groups to match the pub2 tabbed layout.
@@ -816,77 +959,33 @@ function Pub2FieldsEditor({
                                             className="pub2-group-card"
                                         >
                                             <div className="pub2-group-header">
-                                                <div>
-                                                    <div className="pub2-group-badge">Group {groupIndex + 1}</div>
-                                                    <div className="pub2-group-title">
-                                                        {group.name || 'Untitled group'}
-                                                    </div>
-                                                </div>
-                                                <div className="pub2-group-actions">
-                                                    <button
-                                                        type="button"
-                                                        className="pub2-icon-btn"
-                                                        onClick={() => {
-                                                            setSelectedGroupIndex(groupIndex - 1);
-                                                            updatePublication({
-                                                                groups: moveItem(pub.groups || [], groupIndex, -1),
-                                                            });
-                                                        }}
-                                                        disabled={groupIndex === 0}
-                                                        title="Move group up"
-                                                    >
-                                                        <ChevronUp size={14} />
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        className="pub2-icon-btn"
-                                                        onClick={() => {
-                                                            setSelectedGroupIndex(groupIndex + 1);
-                                                            updatePublication({
-                                                                groups: moveItem(pub.groups || [], groupIndex, 1),
-                                                            });
-                                                        }}
-                                                        disabled={groupIndex === (pub.groups || []).length - 1}
-                                                        title="Move group down"
-                                                    >
-                                                        <ChevronDown size={14} />
-                                                    </button>
-                                                    <IconButton
-                                                        aria-label="Remove group"
-                                                        size="sm"
-                                                        icon={<DeleteIcon />}
-                                                        colorScheme="red"
-                                                        onClick={() => {
-                                                            const groups = [...(pub.groups || [])];
-                                                            groups.splice(groupIndex, 1);
-                                                            updatePublication({ groups });
-                                                        }}
-                                                    />
-                                                </div>
+                                                <h2 className="pub2-group-title">{group.name || 'Untitled group'}</h2>
                                             </div>
 
-                                            <div
-                                                className="pub2-group-panel-tabs"
-                                                role="tablist"
-                                                aria-label="Group editor sections"
-                                            >
-                                                {GROUP_EDITOR_PANELS.map((panel) => {
-                                                    const Icon = panel.icon;
-                                                    return (
-                                                        <button
-                                                            key={panel.value}
-                                                            type="button"
-                                                            role="tab"
-                                                            aria-selected={selectedGroupPanel === panel.value}
-                                                            className={`pub2-group-panel-tab${selectedGroupPanel === panel.value ? ' is-active' : ''}`}
-                                                            onClick={() => setSelectedGroupPanel(panel.value)}
-                                                        >
-                                                            <Icon size={15} aria-hidden="true" />
-                                                            {panel.label}
-                                                        </button>
-                                                    );
-                                                })}
-                                            </div>
+                                            {!externalGroupNavigation && (
+                                                <div
+                                                    className="pub2-group-panel-tabs"
+                                                    role="tablist"
+                                                    aria-label="Group editor sections"
+                                                >
+                                                    {GROUP_EDITOR_PANELS.map((panel) => {
+                                                        const Icon = panel.icon;
+                                                        return (
+                                                            <button
+                                                                key={panel.value}
+                                                                type="button"
+                                                                role="tab"
+                                                                aria-selected={selectedGroupPanel === panel.value}
+                                                                className={`pub2-group-panel-tab${selectedGroupPanel === panel.value ? ' is-active' : ''}`}
+                                                                onClick={() => setSelectedGroupPanel(panel.value)}
+                                                            >
+                                                                <Icon size={15} aria-hidden="true" />
+                                                                {panel.label}
+                                                            </button>
+                                                        );
+                                                    })}
+                                                </div>
+                                            )}
 
                                             <div className="pub2-group-panel" role="tabpanel">
                                                 {selectedGroupPanel === 'overview' && (
@@ -947,8 +1046,7 @@ function Pub2FieldsEditor({
                                                                 </Box>
                                                             ) : (
                                                                 <div className="s3-admin-readonly">
-                                                                    A brainlife admin must configure the S3 bucket and
-                                                                    prefix for this group.
+                                                                    Storage is managed by a brainlife administrator.
                                                                     {(group.s3bucket || group.s3prefix) && (
                                                                         <Box mt={2} fontSize="sm" color="gray.700">
                                                                             <strong>{group.s3bucket || '—'}</strong>
@@ -976,7 +1074,7 @@ function Pub2FieldsEditor({
                                                         </GridItem>
                                                         <GridItem colSpan={6}>
                                                             <FormControl>
-                                                                <FormLabel>Detail / README</FormLabel>
+                                                                <FormLabel>Detailed description</FormLabel>
                                                                 <Textarea
                                                                     rows={5}
                                                                     value={group.readme || ''}
@@ -997,10 +1095,6 @@ function Pub2FieldsEditor({
                                                             <Text fontWeight="semibold" mb={2}>
                                                                 Affiliations
                                                             </Text>
-                                                            <div className="pub2-affiliation-help">
-                                                                Affiliation numbers map directly to the numbered author
-                                                                buttons below.
-                                                            </div>
                                                             <div className="pub2-affiliation-list">
                                                                 {(group.affiliations || []).map(
                                                                     (affiliation, affiliationIndex) => (
@@ -1008,11 +1102,10 @@ function Pub2FieldsEditor({
                                                                             key={affiliationIndex}
                                                                             className="pub2-affiliation-row"
                                                                         >
-                                                                            <span className="pub2-affiliation-index">
-                                                                                {affiliationIndex + 1}
-                                                                            </span>
                                                                             <Input
                                                                                 value={affiliation}
+                                                                                aria-label={`Affiliation ${affiliationIndex + 1}`}
+                                                                                title={affiliation}
                                                                                 onChange={(e) => {
                                                                                     const affiliations = updateAt(
                                                                                         group.affiliations || [],
@@ -1093,28 +1186,52 @@ function Pub2FieldsEditor({
                                                                 Authors
                                                             </Text>
                                                             <div className="pub2-author-help">
-                                                                Click numbered badges to assign affiliations for each
-                                                                author.
+                                                                Select one or more affiliations for each author.
                                                             </div>
-                                                            {(group.authors || []).map((author, authorIndex) => {
-                                                                const normalized: IPublicationGroupAuthor =
-                                                                    typeof author === 'string'
-                                                                        ? { name: author, aff: [] }
-                                                                        : author;
-                                                                return (
-                                                                    <Box
-                                                                        key={authorIndex}
-                                                                        borderWidth="1px"
-                                                                        borderRadius="md"
-                                                                        p={3}
-                                                                        mb={2}
-                                                                        className="pub2-author-card"
-                                                                    >
-                                                                        <div className="pub2-author-row-top">
+                                                            <div className="pub2-author-list">
+                                                                <div
+                                                                    className="pub2-author-list-header"
+                                                                    aria-hidden="true"
+                                                                >
+                                                                    <span />
+                                                                    <span>Name</span>
+                                                                    <span>Affiliations</span>
+                                                                    <span />
+                                                                </div>
+                                                                {(group.authors || []).map((author, authorIndex) => {
+                                                                    const normalized: IPublicationGroupAuthor =
+                                                                        typeof author === 'string'
+                                                                            ? { name: author, aff: [] }
+                                                                            : author;
+                                                                    const selectedAffiliationNames = (
+                                                                        normalized.aff || []
+                                                                    ).map((affiliationIndex) => {
+                                                                        const name =
+                                                                            group.affiliations?.[affiliationIndex];
+                                                                        return (
+                                                                            name?.trim() ||
+                                                                            `Affiliation ${affiliationIndex + 1}`
+                                                                        );
+                                                                    });
+                                                                    const affiliationSummary =
+                                                                        selectedAffiliationNames.length === 0
+                                                                            ? 'No affiliations'
+                                                                            : selectedAffiliationNames.length === 1
+                                                                              ? selectedAffiliationNames[0]
+                                                                              : `${selectedAffiliationNames.length} affiliations`;
+                                                                    const authorLabel =
+                                                                        normalized.name?.trim() ||
+                                                                        `author ${authorIndex + 1}`;
+                                                                    return (
+                                                                        <div
+                                                                            className="pub2-author-row"
+                                                                            key={authorIndex}
+                                                                        >
                                                                             <div className="pub2-author-move-buttons">
                                                                                 <button
                                                                                     type="button"
                                                                                     className="pub2-icon-btn"
+                                                                                    aria-label={`Move ${authorLabel} up`}
                                                                                     onClick={() =>
                                                                                         updateGroup(groupIndex, {
                                                                                             authors: moveItem(
@@ -1131,6 +1248,7 @@ function Pub2FieldsEditor({
                                                                                 <button
                                                                                     type="button"
                                                                                     className="pub2-icon-btn"
+                                                                                    aria-label={`Move ${authorLabel} down`}
                                                                                     onClick={() =>
                                                                                         updateGroup(groupIndex, {
                                                                                             authors: moveItem(
@@ -1151,6 +1269,7 @@ function Pub2FieldsEditor({
                                                                             <Input
                                                                                 value={normalized.name || ''}
                                                                                 placeholder="Author name"
+                                                                                aria-label={`Author ${authorIndex + 1} name`}
                                                                                 onChange={(e) => {
                                                                                     const authors = updateAt(
                                                                                         group.authors || [],
@@ -1165,8 +1284,95 @@ function Pub2FieldsEditor({
                                                                                     });
                                                                                 }}
                                                                             />
+                                                                            <Menu closeOnSelect={false}>
+                                                                                <MenuButton
+                                                                                    as={Button}
+                                                                                    variant="outline"
+                                                                                    size="sm"
+                                                                                    rightIcon={
+                                                                                        <ChevronDown size={14} />
+                                                                                    }
+                                                                                    className="pub2-author-affiliation-button"
+                                                                                    aria-label={`Affiliations for ${authorLabel}`}
+                                                                                    title={
+                                                                                        selectedAffiliationNames.join(
+                                                                                            ', '
+                                                                                        ) || 'No affiliations selected'
+                                                                                    }
+                                                                                    isDisabled={
+                                                                                        (group.affiliations || [])
+                                                                                            .length === 0
+                                                                                    }
+                                                                                >
+                                                                                    <span className="pub2-author-affiliation-summary">
+                                                                                        {affiliationSummary}
+                                                                                    </span>
+                                                                                </MenuButton>
+                                                                                <MenuList
+                                                                                    minW="0"
+                                                                                    className="pub2-affiliation-menu"
+                                                                                >
+                                                                                    <MenuOptionGroup
+                                                                                        type="checkbox"
+                                                                                        value={(
+                                                                                            normalized.aff || []
+                                                                                        ).map(String)}
+                                                                                        onChange={(values) => {
+                                                                                            const selectedValues =
+                                                                                                typeof values ===
+                                                                                                'string'
+                                                                                                    ? [values]
+                                                                                                    : values;
+                                                                                            const authors = updateAt(
+                                                                                                group.authors || [],
+                                                                                                authorIndex,
+                                                                                                {
+                                                                                                    ...normalized,
+                                                                                                    aff: selectedValues
+                                                                                                        .map(Number)
+                                                                                                        .sort(
+                                                                                                            (a, b) =>
+                                                                                                                a - b
+                                                                                                        ),
+                                                                                                }
+                                                                                            );
+                                                                                            updateGroup(groupIndex, {
+                                                                                                authors,
+                                                                                            });
+                                                                                        }}
+                                                                                    >
+                                                                                        {(group.affiliations || []).map(
+                                                                                            (affiliation, affIndex) => {
+                                                                                                const affiliationLabel =
+                                                                                                    affiliation.trim() ||
+                                                                                                    `Affiliation ${affIndex + 1}`;
+                                                                                                return (
+                                                                                                    <MenuItemOption
+                                                                                                        key={affIndex}
+                                                                                                        value={String(
+                                                                                                            affIndex
+                                                                                                        )}
+                                                                                                        className="pub2-affiliation-option"
+                                                                                                    >
+                                                                                                        <span
+                                                                                                            className="pub2-affiliation-option-label"
+                                                                                                            title={
+                                                                                                                affiliationLabel
+                                                                                                            }
+                                                                                                        >
+                                                                                                            {
+                                                                                                                affiliationLabel
+                                                                                                            }
+                                                                                                        </span>
+                                                                                                    </MenuItemOption>
+                                                                                                );
+                                                                                            }
+                                                                                        )}
+                                                                                    </MenuOptionGroup>
+                                                                                </MenuList>
+                                                                            </Menu>
                                                                             <IconButton
-                                                                                aria-label="Remove author"
+                                                                                aria-label={`Remove ${authorLabel}`}
                                                                                 size="sm"
                                                                                 icon={<DeleteIcon />}
                                                                                 onClick={() => {
@@ -1180,60 +1386,9 @@ function Pub2FieldsEditor({
                                                                                 }}
                                                                             />
                                                                         </div>
-                                                                        <div className="pub2-aff-toggle-row">
-                                                                            {(group.affiliations || []).map(
-                                                                                (_, affIndex) => {
-                                                                                    const selected = (
-                                                                                        normalized.aff || []
-                                                                                    ).includes(affIndex);
-                                                                                    return (
-                                                                                        <button
-                                                                                            key={affIndex}
-                                                                                            type="button"
-                                                                                            className={`pub2-aff-badge${selected ? ' is-active' : ''}`}
-                                                                                            onClick={() => {
-                                                                                                const set = new Set(
-                                                                                                    normalized.aff || []
-                                                                                                );
-                                                                                                if (set.has(affIndex))
-                                                                                                    set.delete(
-                                                                                                        affIndex
-                                                                                                    );
-                                                                                                else set.add(affIndex);
-                                                                                                const authors =
-                                                                                                    updateAt(
-                                                                                                        group.authors ||
-                                                                                                            [],
-                                                                                                        authorIndex,
-                                                                                                        {
-                                                                                                            ...normalized,
-                                                                                                            aff: Array.from(
-                                                                                                                set
-                                                                                                            ).sort(
-                                                                                                                (
-                                                                                                                    a,
-                                                                                                                    b
-                                                                                                                ) =>
-                                                                                                                    a -
-                                                                                                                    b
-                                                                                                            ),
-                                                                                                        }
-                                                                                                    );
-                                                                                                updateGroup(
-                                                                                                    groupIndex,
-                                                                                                    { authors }
-                                                                                                );
-                                                                                            }}
-                                                                                        >
-                                                                                            {affIndex + 1}
-                                                                                        </button>
-                                                                                    );
-                                                                                }
-                                                                            )}
-                                                                        </div>
-                                                                    </Box>
-                                                                );
-                                                            })}
+                                                                    );
+                                                                })}
+                                                            </div>
                                                             <Button
                                                                 size="sm"
                                                                 variant="outline"
@@ -1260,11 +1415,11 @@ function Pub2FieldsEditor({
                                                     <>
                                                         <Box mt={4}>
                                                             <Text fontWeight="semibold" mb={2}>
-                                                                Dataset
+                                                                Files
                                                             </Text>
                                                             <Text fontSize="sm" color="gray.600" mb={3}>
-                                                                Choose how users browse this group&apos;s data: one
-                                                                shared path list or subject-specific tabs.
+                                                                Use one shared file list or organize files into subject
+                                                                tabs.
                                                             </Text>
                                                             {cohortChoices.length > 0 && (
                                                                 <FormControl maxW="520px" mb={4}>
@@ -1339,9 +1494,7 @@ function Pub2FieldsEditor({
                                                                 </FormControl>
                                                             )}
                                                             <FormControl maxW="520px" mb={3}>
-                                                                <FormLabel fontSize="sm">
-                                                                    Public file tree layout
-                                                                </FormLabel>
+                                                                <FormLabel fontSize="sm">File organization</FormLabel>
                                                                 <Select
                                                                     value={group.groupBySubject ? 'subject' : 'flat'}
                                                                     onChange={(event) =>
@@ -1351,17 +1504,12 @@ function Pub2FieldsEditor({
                                                                         })
                                                                     }
                                                                 >
-                                                                    <option value="flat">
-                                                                        Flat S3 folder structure
-                                                                    </option>
-                                                                    <option value="subject">
-                                                                        Group dataset files by subject
-                                                                    </option>
+                                                                    <option value="flat">Shared file list</option>
+                                                                    <option value="subject">Organize by subject</option>
                                                                 </Select>
                                                                 <Text mt={1} fontSize="xs" color="gray.600">
-                                                                    Subject grouping uses each selected dataset&apos;s
-                                                                    stored subject and datatype metadata. It does not
-                                                                    change which files are published.
+                                                                    Organization changes how files are presented, not
+                                                                    which files are published.
                                                                 </Text>
                                                             </FormControl>
                                                             {subjects.length > 0 && activeSubject ? (
@@ -1536,7 +1684,7 @@ function Pub2FieldsEditor({
 
                                                         <Box mt={4}>
                                                             <Text fontWeight="semibold" mb={2}>
-                                                                How to Use the Data
+                                                                Usage notes
                                                             </Text>
                                                             <Textarea
                                                                 rows={4}
@@ -1556,12 +1704,10 @@ function Pub2FieldsEditor({
                                                     <>
                                                         <Box mt={4}>
                                                             <Text fontWeight="semibold" mb={2}>
-                                                                Media Types
+                                                                Add media
                                                             </Text>
                                                             <Text fontSize="sm" color="gray.600" mb={3}>
-                                                                Select one type first, then add the item. This separates
-                                                                Interactive Viewer, External Link Viewer (iframe),
-                                                                Image, Video, and Link / Asset.
+                                                                Choose a media type to add.
                                                             </Text>
                                                             <Grid templateColumns="repeat(6, minmax(0, 1fr))" gap={3}>
                                                                 <GridItem colSpan={{ base: 6, md: 3 }}>
@@ -1606,7 +1752,7 @@ function Pub2FieldsEditor({
                                                                                 )
                                                                             }
                                                                         >
-                                                                            Add selected media type
+                                                                            Add media item
                                                                         </Button>
                                                                     </FormControl>
                                                                 </GridItem>
@@ -2435,6 +2581,15 @@ function Pub2FieldsEditor({
                         )}
                     </div>
                 </Box>
+            )}
+            {groupIndexPendingDeletion !== null && (
+                <ConfirmationDialog
+                    title={`Delete ${groupPendingDeletion?.name || 'this group'}?`}
+                    isOpen
+                    modalContent="This removes the group and its publication settings. The deletion is not permanent until you save group changes."
+                    okButtonText="Delete group"
+                    onClose={handleDeleteGroup}
+                />
             )}
         </VStack>
     );

@@ -137,6 +137,105 @@
     min-width: 0;
 }
 
+.pub2-group-manager {
+    overflow: hidden;
+    border: 1px solid #d9e2ed;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.pub2-group-manager-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 13px 14px;
+    border-bottom: 1px solid #e4eaf1;
+    background: #f8fafc;
+}
+
+.pub2-group-manager-header h3 {
+    margin: 0;
+    color: #1d2d42;
+    font-size: 0.92rem;
+}
+
+.pub2-group-manager-header p {
+    margin: 2px 0 0;
+    color: #6a7e93;
+    font-size: 0.75rem;
+}
+
+.pub2-group-manager-header .pub2-group-add-button {
+    min-width: auto;
+    min-height: 34px;
+    padding: 0 10px;
+}
+
+.pub2-group-manager-list {
+    display: grid;
+}
+
+.pub2-group-manager-row {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: center;
+    min-height: 54px;
+    padding: 8px 14px;
+    border-bottom: 1px solid #edf1f5;
+}
+
+.pub2-group-manager-row:last-child {
+    border-bottom: 0;
+}
+
+.pub2-group-manager-order {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 5px;
+    background: #e7edf5;
+    color: #516981;
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+
+.pub2-group-manager-name,
+.pub2-group-manager-name strong,
+.pub2-group-manager-name small {
+    display: block;
+    min-width: 0;
+}
+
+.pub2-group-manager-name strong {
+    overflow: hidden;
+    color: #263b52;
+    font-size: 0.82rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pub2-group-manager-name small {
+    margin-top: 2px;
+    color: #74869a;
+    font-size: 0.68rem;
+}
+
+.pub2-group-manager-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pub2-group-manager-empty {
+    padding: 20px 14px;
+    color: #6a7e93;
+    font-size: 0.8rem;
+    text-align: center;
+}
+
 .pub2-subsection-title {
     font-size: 0.95rem;
     letter-spacing: 0.01em;
@@ -154,26 +253,13 @@
     justify-content: space-between;
     gap: 16px;
     margin-bottom: 0;
-    padding: 12px 14px;
-    border: 1px solid #d9e2ed;
-    border-radius: 8px 8px 0 0;
-    background: #fff;
-}
-
-.pub2-group-badge {
-    display: inline-flex;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: #eaf3ff;
-    color: #2366a8;
-    font-size: 0.74rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    padding: 2px 0 8px;
+    border: 0;
+    background: transparent;
 }
 
 .pub2-group-title {
-    margin-top: 4px;
+    margin: 0;
     font-size: 1rem;
     font-weight: 700;
     color: #1d2d42;
@@ -246,11 +332,10 @@
     background: #fff;
 }
 
-.pub2-group-actions,
 .pub2-author-move-buttons {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 4px;
 }
 
 .pub2-icon-btn {
@@ -270,12 +355,6 @@
     cursor: not-allowed;
 }
 
-.pub2-author-row-top {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
 .pub2-affiliation-help,
 .pub2-author-help {
     margin-bottom: 8px;
@@ -291,57 +370,98 @@
 
 .pub2-affiliation-row {
     display: grid;
-    grid-template-columns: 30px minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px;
     align-items: center;
-    padding: 6px 8px;
-    border: 1px solid #e3eaf4;
-    border-radius: 8px;
-    background: #f9fbff;
 }
 
-.pub2-affiliation-index {
-    display: inline-flex;
+.pub2-affiliation-row > input {
+    min-width: 0;
+    text-overflow: ellipsis;
+}
+
+.pub2-author-list {
+    overflow: hidden;
+    margin-bottom: 10px;
+    border: 1px solid #dfe7f2;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.pub2-author-list-header,
+.pub2-author-row {
+    display: grid;
+    grid-template-columns: 60px minmax(180px, 1fr) minmax(180px, 0.8fr) 32px;
+    gap: 8px;
     align-items: center;
-    justify-content: center;
-    width: 22px;
-    height: 22px;
-    border-radius: 999px;
-    background: #1f7ae0;
-    color: #fff;
+}
+
+.pub2-author-list-header {
+    padding: 7px 9px;
+    background: #f6f8fb;
+    color: #60738b;
     font-size: 0.75rem;
     font-weight: 700;
 }
 
-.pub2-author-card {
-    border: 1px solid #dfe7f2;
-    border-radius: 8px;
-    background: #fcfdff;
+.pub2-author-row {
+    min-height: 48px;
+    padding: 6px 9px;
+    border-top: 1px solid #e7edf5;
 }
 
-.pub2-aff-toggle-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 10px;
+.pub2-author-row:hover {
+    background: #fbfcfe;
 }
 
-.pub2-aff-badge {
-    min-width: 28px;
-    height: 28px;
-    padding: 0 8px;
-    border-radius: 999px;
-    border: 1px solid #cdd8e8;
-    background: #fff;
-    color: #425b78;
-    font-size: 0.78rem;
-    font-weight: 700;
+.pub2-author-affiliation-button {
+    overflow: hidden;
+    width: 100%;
+    min-width: 0;
+    justify-content: space-between;
+    font-weight: 500;
 }
 
-.pub2-aff-badge.is-active {
-    background: #2693ff;
-    border-color: #2693ff;
-    color: #fff;
+.pub2-author-affiliation-summary {
+    display: block;
+    flex: 1 1 auto;
+    overflow: hidden;
+    min-width: 0;
+    max-width: 100%;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pub2-author-affiliation-button .chakra-button__icon {
+    flex: 0 0 auto;
+}
+
+.pub2-affiliation-menu {
+    width: min(420px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
+}
+
+.pub2-affiliation-option {
+    overflow: hidden;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.pub2-affiliation-option > span:last-child {
+    overflow: hidden;
+    min-width: 0;
+}
+
+.pub2-affiliation-option-label {
+    display: block;
+    flex: 1 1 auto;
+    overflow: hidden;
+    min-width: 0;
+    max-width: 100%;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .pub2-dataset-placeholder {
@@ -794,19 +914,58 @@
         padding: 0 9px;
     }
 
+    .pub2-group-manager-header {
+        align-items: stretch;
+    }
+
     .pub2-group-header,
-    .pub2-author-row-top,
     .pub2-path-browser-toolbar {
         flex-direction: column;
         align-items: stretch;
     }
 
     .pub2-affiliation-row {
-        grid-template-columns: 30px minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .pub2-author-list-header {
+        display: none;
+    }
+
+    .pub2-author-row {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        padding: 9px;
+    }
+
+    .pub2-author-move-buttons {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .pub2-author-row > input {
+        grid-column: 1;
+    }
+
+    .pub2-author-affiliation-button {
+        grid-column: 2;
+    }
+
+    .pub2-author-row > button:last-child {
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: end;
+        width: 32px;
     }
 
     .pub2-path-browser-header,
     .pub2-path-browser-row {
         grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 520px) {
+    .pub2-author-row > input,
+    .pub2-author-affiliation-button {
+        grid-column: 1 / -1;
     }
 }
