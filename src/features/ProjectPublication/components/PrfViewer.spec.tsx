@@ -16,8 +16,18 @@ describe('PrfViewer', () => {
 
         const view = render(<PrfViewer dataBaseUrl="/api/warehouse/pub/pub-1/viz-data/group-1/0/" />);
 
-        expect(legacyWindow.config).toEqual({ urlbase: '/api/warehouse/pub/pub-1/viz-data/group-1/0' });
-        expect(screen.getByTitle('pRF viewer')).toHaveAttribute('src', '/ui/prfview/');
+        expect(legacyWindow.config).toEqual({
+            urlbase: `${window.location.origin}/api/warehouse/pub/pub-1/viz-data/group-1/0`,
+        });
+        expect(screen.getByTitle('pRF viewer')).not.toHaveAttribute('src');
+        expect(screen.getByTitle('pRF viewer')).toHaveAttribute(
+            'srcdoc',
+            expect.stringContaining('<base href="https://brainlife.io/ui/prfview/">')
+        );
+        expect(screen.getByTitle('pRF viewer')).toHaveAttribute(
+            'srcdoc',
+            expect.stringContaining('<script src="main.js" defer>')
+        );
 
         view.unmount();
         expect(legacyWindow.config).toBe(previousConfig);
