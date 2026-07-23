@@ -47,6 +47,87 @@ export interface IFunding {
     _id?: string;
 }
 
+export interface IPublicationOntologyTopic {
+    id: string;
+    label: string;
+    ontology?: string;
+    iri?: string;
+    category?: string;
+    description?: string;
+    synonyms?: string[];
+}
+
+export interface IPublicationGroupAuthor {
+    name?: string;
+    aff?: number[];
+}
+
+export interface IPublicationGroupSubject {
+    label?: string;
+    paths?: string[];
+}
+
+export interface IPublicationGroupResource {
+    label?: string;
+    url?: string;
+}
+
+export interface IPublicationGroupViewerLink {
+    title?: string;
+    url?: string;
+}
+
+export interface IPublicationGroupVisualization {
+    url?: string;
+    caption?: string;
+}
+
+export interface IPublicationGroupVideo {
+    title?: string;
+    url?: string;
+}
+
+export interface IPublicationGroupInteractiveVisualization {
+    viewer?: string;
+    datatype?: string;
+    dataset_id?: string;
+    s3bucket?: string;
+    s3prefix?: string;
+    files?: Record<string, string>;
+    caption?: string;
+    thumbnail?: string;
+    autoload?: boolean;
+}
+
+export interface IPublicationGroup {
+    _id?: string;
+    name?: string;
+    desc?: string;
+    readme?: string;
+    affiliations?: string[];
+    authors?: Array<IPublicationGroupAuthor | string>;
+    resources?: IPublicationGroupResource[];
+    subject?: string;
+    subjects?: IPublicationGroupSubject[];
+    s3bucket?: string;
+    s3prefix?: string;
+    selectedPaths?: string[];
+    groupBySubject?: boolean;
+    cohortRestrict?: boolean;
+    allowedCohorts?: string[];
+    usageNotes?: string;
+    visualizations?: IPublicationGroupVisualization[];
+    viewerLinks?: IPublicationGroupViewerLink[];
+    videoPlaylist?: IPublicationGroupVideo[];
+    interactiveVisualizations?: IPublicationGroupInteractiveVisualization[];
+    apps?: Array<string | IApp>;
+    removed?: boolean;
+}
+
+export interface IPublicationDatasetFilter {
+    selectedItems?: Record<string, boolean>;
+}
+
 export type IPublicationRequest = Omit<IPublication, 'project'> & { project?: string };
 export interface IPublication {
     _id?: string;
@@ -60,10 +141,17 @@ export interface IPublication {
     name?: string;
     project?: IProject | string;
     readme?: string;
+    bannerImage?: string;
+    heroGradient?: string;
+    slug?: string;
+    paper_doi?: string;
+    groups?: IPublicationGroup[];
+    datasetFilter?: IPublicationDatasetFilter;
     relatedPapers?: IRelatedPaper[];
     doi?: string;
     releases?: IPublicationRelease[];
     removed?: boolean;
     tags?: string[];
+    ontologyTopics?: IPublicationOntologyTopic[];
     user_id?: string;
 }

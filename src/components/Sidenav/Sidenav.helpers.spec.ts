@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { defaultSidenavNavContext, isSelected } from './Sidenav.helpers';
-import { ISidenavNavLink } from './Sidenav.types';
+import { ISidenavNavLink, SIDENAV_SECTIONS } from './Sidenav.types';
 
 const myProjectsItem: Pick<ISidenavNavLink, 'matchPath' | 'matchScope'> = {
     matchPath: '/projects',
@@ -40,6 +40,8 @@ const myDatatypesItem: Pick<ISidenavNavLink, 'matchPath' | 'matchScope'> = {
 const dashboardItem: Pick<ISidenavNavLink, 'matchPath' | 'matchScope'> = {
     matchPath: '/dashboard',
 };
+
+const researchItem = SIDENAV_SECTIONS.flatMap((section) => section.items).find((item) => item.name === 'Research')!;
 
 const listContext = defaultSidenavNavContext;
 
@@ -274,6 +276,15 @@ describe('isSelected', () => {
     });
 
     describe('plain path items', () => {
+        it('highlights Research on publication detail and editor pages', () => {
+            expect(isSelected(researchItem, '/publications/publication-1', new URLSearchParams(), listContext)).toBe(
+                true
+            );
+            expect(
+                isSelected(researchItem, '/publications/publication-1/edit', new URLSearchParams(), listContext)
+            ).toBe(true);
+        });
+
         it('matches by pathname when item has no scope', () => {
             expect(isSelected(dashboardItem, '/dashboard', new URLSearchParams(), listContext)).toBe(true);
             expect(isSelected(dashboardItem, '/resources', new URLSearchParams(), listContext)).toBe(false);

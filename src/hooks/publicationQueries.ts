@@ -36,17 +36,48 @@ export const publicationQueries = {
         queryOptions({
             queryKey: [...publicationQueries.details(), publicationId],
             queryFn: async () => {
-                const res = await axiosInstance.get<{ count: number; pubs: IPublication[] }>(
-                    `${import.meta.env.VITE_WAREHOUSE_API_URL}pub`,
-                    {
-                        params: {
-                            find: JSON.stringify({ _id: publicationId }),
-                            populate: 'releases.apps.app',
-                        },
-                    }
-                );
+                if (!publicationId) return null;
 
-                return res.data.pubs[0] ?? null;
+                const populate = 'project releases.apps.app groups.apps';
+                const requestByField = async (field: '_id' | 'doi') => {
+                    const res = await axiosInstance.get<{ count: number; pubs: IPublication[] }>(
+                        `${import.meta.env.VITE_WAREHOUSE_API_URL}pub`,
+                        {
+                            params: {
+                                find: JSON.stringify({ [field]: publicationId }),
+                                populate,
+                                deref_contacts: true,
+                                limit: 1,
+                            },
+                        }
+                    );
+
+                    return res.data.pubs[0] ?? null;
+                };
+
+                if (/^[a-f\d]{24}$/i.test(publicationId)) {
+                    const publicationById = await requestByField('_id');
+                    if (publicationById) return publicationById;
+                }
+
+                const publicationByDoi = await requestByField('doi');
+                if (publicationByDoi) return publicationByDoi;
+
+                try {
+                    const res = await axiosInstance.get<IPublication>(
+                        `${import.meta.env.VITE_WAREHOUSE_API_URL}pub/by-slug/${encodeURIComponent(publicationId)}`,
+                        {
+                            params: {
+                                populate,
+                                deref_contacts: true,
+                            },
+                        }
+                    );
+
+                    return res.data ?? null;
+                } catch {
+                    return null;
+                }
             },
             enabled: !!publicationId,
         }),
