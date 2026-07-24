@@ -3,7 +3,6 @@ import dandiLogo from '@/assets/dandi.png';
 import emberLogo from '@/assets/ember.png';
 import { ButtonOwnProps } from '@mui/material';
 import {
-    AppWindow,
     Database,
     FlaskConical,
     Folder,

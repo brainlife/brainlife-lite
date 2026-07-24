@@ -7,7 +7,7 @@ import { BrowserRouter, useLocation } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import Sidenav from './components/Sidenav/Sidenav.tsx';
 import themeMui from './themeMui.ts';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { XIcon } from 'lucide-react';
 import LoadingSnackbar from './components/LoadingSnackbar.tsx';
 import { SIDEBAR_WIDTH, SIDEBAR_WIDTH_SMALL } from '@/components/Sidenav/Sidenav.types';
@@ -18,6 +18,20 @@ function AppLayout() {
     const { pathname } = useLocation();
     const isPublicationViewer = pathname.startsWith('/pub-view/');
     const LOCAL_STORAGE_KEY_PREFIX = 'sidenav-expanded-state';
+    const shouldResetScroll =
+        /^\/apps(\/|$)/.test(pathname) ||
+        /^\/datatypes(\/|$)/.test(pathname) ||
+        /^\/projects(\/|$)/.test(pathname) ||
+        /^\/resources(\/|$)/.test(pathname) ||
+        /^\/research(\/|$)/.test(pathname) ||
+        /^\/publications(\/|$)/.test(pathname) ||
+        /^\/pubs(\/|$)/.test(pathname) ||
+        /^\/projects\/[^/]+\/publications(\/|$)/.test(pathname);
+
+    useEffect(() => {
+        if (!shouldResetScroll) return;
+        window.scrollTo(0, 0);
+    }, [pathname, shouldResetScroll]);
 
     const [sidenavExpanded, setSidenavExpanded] = useState(() => {
         const value = localStorage.getItem(LOCAL_STORAGE_KEY_PREFIX);
