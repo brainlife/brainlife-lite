@@ -101,7 +101,7 @@ export interface IClientTool {
     arguments?: Record<string, any>;
 }
 
-export type TPanelType = 'PLOT' | 'VISUALIZATION' | 'TEXT' | 'REASONING';
+export type TPanelType = 'PLOT' | 'VISUALIZATION' | 'TEXT' | 'REASONING' | 'ROUTE';
 
 export interface IPanel {
     id: string;

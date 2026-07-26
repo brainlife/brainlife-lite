@@ -80,9 +80,44 @@ export function aggregateReasoningHistory(history: IMessage[]): IMessage[] {
     return result;
 }
 
-const PANEL_TOOLS = new Set(['ui_add_panel', 'ui_update_panel', 'ui_remove_panel', 'ui_clear_panels']);
+const PANEL_TOOLS = new Set([
+    'ui_add_panel',
+    'ui_update_panel',
+    'ui_remove_panel',
+    'ui_clear_panels',
+    'ui_open_project',
+    'ui_open_dataset',
+    'ui_open_pipeline',
+]);
+
+// ponytail: no 'analysis'/'publications' — those routes mount ChakraProvider, whose
+// document-level CSS reset restyles the whole Assistant page while the panel is open.
+const PROJECT_TABS = new Set(['overview', 'data', 'processing', 'processing/pipeline', 'processing/processes']);
+
+// Navigation tools drive a single fixed-id 'ROUTE' panel rendering the app inside a MemoryRouter
+export const NAVIGATE_TOOLS: Record<string, (args: Record<string, any>) => string | null> = {
+    ui_open_project: (a) =>
+        a.projectId ? `/projects/${a.projectId}/${PROJECT_TABS.has(a.tab) ? a.tab : 'overview'}` : null,
+    // ponytail: no per-dataset detail route exists — opens the data browser.
+    // Upgrade path: append ?dataset=<id> and read it in ProjectData to prefilter the table.
+    ui_open_dataset: (a) => (a.projectId ? `/projects/${a.projectId}/data` : null),
+    ui_open_pipeline: (a) => (a.projectId ? `/projects/${a.projectId}/processing/pipeline` : null),
+};
+
+const NAVIGATOR_PANEL_ID = 'navigator';
 
 function applyPanelTool(panels: IPanel[], tool: string, args: Record<string, any>): IPanel[] {
+    const toRoute = NAVIGATE_TOOLS[tool];
+    if (toRoute) {
+        const route = toRoute(args);
+        if (!route) return panels; // ponytail: bad args = no-op; agent still gets a success ack
+        // title = route: free orientation display in the panel Card header
+        const panel: IPanel = { id: NAVIGATOR_PANEL_ID, title: route, type: 'ROUTE', content: { route } };
+        // update in place so repeat navigations don't reorder the panel stack
+        return panels.some((p) => p.id === panel.id)
+            ? panels.map((p) => (p.id === panel.id ? panel : p))
+            : [...panels, panel];
+    }
     switch (tool) {
         case 'ui_add_panel': {
             const panel = args as IPanel;
@@ -227,7 +262,6 @@ function useAssistant() {
     const loadSessionRef = useRef(loadSession);
     loadSessionRef.current = loadSession;
     useEffect(() => {
-        // ponytail: deps limited to urlSessionId — depending on loadSession/sessionId would
         // re-fire mid-load and reload the previous session
         if (urlSessionId && urlSessionId !== sessionIdRef.current) {
             loadSessionRef.current(urlSessionId);
@@ -330,6 +364,40 @@ function useAssistant() {
                             description: 'Remove all panels from the browser UI.',
                             arguments: {},
                         },
+                        {
+                            name: 'ui_open_project',
+                            description:
+                                'Open a project page in the app navigator panel beside the chat, so the user can see it. Repeat calls navigate the same panel.',
+                            arguments: {
+                                projectId: { type: 'string', description: 'Project ID.' },
+                                tab: {
+                                    type: 'string',
+                                    enum: [
+                                        'overview',
+                                        'data',
+                                        'processing',
+                                        'processing/pipeline',
+                                        'processing/processes',
+                                    ],
+                                    description: '(optional) Project section to open. Defaults to overview.',
+                                },
+                            },
+                        },
+                        {
+                            name: 'ui_open_dataset',
+                            description:
+                                "Open a project's data browser showing its datasets in the navigator panel. (No per-dataset detail page exists; shows the dataset table.)",
+                            arguments: {
+                                projectId: { type: 'string', description: 'Project ID that owns the datasets.' },
+                            },
+                        },
+                        {
+                            name: 'ui_open_pipeline',
+                            description: "Open a project's pipeline builder in the navigator panel.",
+                            arguments: {
+                                projectId: { type: 'string', description: 'Project ID.' },
+                            },
+                        },
                     ],
                 },
                 sentAt: new Date(),
@@ -367,11 +435,18 @@ function useAssistant() {
                 // Handle panel manipulation tools
                 if (clientTool.platform === 'brainlife' && PANEL_TOOLS.has(clientTool.tool)) {
                     setPanels((prev) => applyPanelTool(prev, clientTool.tool, clientTool.arguments ?? {}));
+                    // navigate tools with bad args (e.g. missing projectId) change nothing —
+                    // tell the agent so it retries instead of narrating a panel nobody sees
+                    const failedNavigation =
+                        clientTool.tool in NAVIGATE_TOOLS &&
+                        !NAVIGATE_TOOLS[clientTool.tool](clientTool.arguments ?? {});
                     setPendingToolCalls((prev) => [
                         ...prev,
                         {
                             tool: 'noop',
-                            arguments: { success: 'true' },
+                            arguments: failedNavigation
+                                ? { success: 'false', error: 'Invalid arguments: projectId is required.' }
+                                : { success: 'true' },
                             tool_call_id: clientTool.tool_call_id,
                         },
                     ]);

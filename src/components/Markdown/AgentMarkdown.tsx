@@ -187,7 +187,6 @@ function AgentMarkdown({ markdown = '', onLinkClick, provenance }: AgentMarkdown
 
     useEffect(() => {
         if (pinned === null) return;
-        // ponytail: only one popup is open at a time, so a class check beats per-popup refs
         const inPopper = (t: EventTarget | null) => (t as Element | null)?.closest?.('.MuiTooltip-popper');
         const dismiss = (e: Event) => {
             if (inPopper(e.target)) return; // clicking or scrolling the popup itself keeps it open

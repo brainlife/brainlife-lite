@@ -67,7 +67,6 @@ const NODE_TYPES = { iterationBand: IterationBand };
 
 const stepNodeId = (step: IReasoningStep, index: number) => String(step.id ?? `step-${index}`);
 
-// ponytail: substring match (≥6 chars) flags forwarded data; refine if it over/under-links
 const forwardsDataTo = (from: IReasoningStep, to: IReasoningStep) => {
     if (!from.tool_result || !to.tool_arguments) return false;
     const result = JSON.stringify(from.tool_result);
