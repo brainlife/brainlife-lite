@@ -11,14 +11,14 @@ import ResourcePageSkeleton from './components/ResourcePageSkeleton';
 import ResourceSettingsApps from './components/ResourceSettingsApps';
 import ResourceSettingsDetails from './components/ResourceSettingsDetails';
 import ResourceSettingsNav, { ResourceSettingsSection } from './components/ResourceSettingsNav';
-import useResourceEditForm from './hooks/useResourceEditForm';
+import useResourceEdit from './hooks/useResourceEdit';
 
 const VALID_SECTIONS: ResourceSettingsSection[] = ['details', 'apps'];
 
 function ResourceSettings() {
     const { resourceId } = useParams<{ resourceId: string }>();
     const { data: resource, isLoading, isError } = useQuery(resourceQueries.resource.byId(resourceId));
-    const editForm = useResourceEditForm(resource);
+    const editForm = useResourceEdit(resource);
     const { activeSection, handleSectionChange } = useEditFormSection(VALID_SECTIONS, 'details');
 
     if (isError) {
@@ -87,6 +87,7 @@ function ResourceSettings() {
                 onCancel={editForm.handleCancel}
                 onSubmit={editForm.handleSubmit}
                 isSubmitting={editForm.isSubmitting}
+                submitDisabled={!editForm.isDirty}
                 submitLabel="Save Changes"
             >
                 {activeSection === 'details' && (

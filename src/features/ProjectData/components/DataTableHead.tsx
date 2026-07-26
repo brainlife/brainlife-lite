@@ -1,8 +1,8 @@
-import { IDataset } from '@/models/Dataset.model';
 import { Box, TableCell, TableHead, TableRow } from '@mui/material';
-import { flexRender, Table } from '@tanstack/react-table';
+import { flexRender } from '@tanstack/react-table';
+import type { DataTableInstance } from '../hooks/useDataTableState';
 
-function DataTableHead({ table }: { table: Table<IDataset> }) {
+function DataTableHead({ table }: { table: DataTableInstance }) {
     return (
         <TableHead>
             {table.getHeaderGroups().map((headerGroup) => (

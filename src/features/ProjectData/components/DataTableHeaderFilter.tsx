@@ -1,13 +1,12 @@
 import TableHeaderFilter from '@/components/Table/TableHeaderFilter';
 import TableHeaderFilterAutocomplete from '@/components/Table/TableHeaderFilterAutocomplete';
-import { IDataset } from '@/models/Dataset.model';
-import { Column, Table } from '@tanstack/react-table';
 import DataTableHeaderFilterDatatypes from './DataTableHeaderFilterDatatypes';
 import TableHeaderFilterText from '@/components/Table/TableHeaderFilterText';
 import TableHeaderFilterDate from '@/components/Table/TableHeaderFilterDate';
 import DataTableHeaderFilterAnnotations from './DataTableHeaderFilterAnnotations';
+import type { DataTableInstance, DataTableColumn } from '../hooks/useDataTableState';
 
-function DataTableHeaderFilter({ table, column }: { table: Table<IDataset>; column: Column<IDataset, unknown> }) {
+function DataTableHeaderFilter({ table, column }: { table: DataTableInstance; column: DataTableColumn }) {
     return (
         <TableHeaderFilter column={column}>
             {column.id === 'Subject / Session' ? (

@@ -7,7 +7,7 @@ import {
     optionalInputDescription,
     readOnlyDescription,
 } from './AppSettingsConfigParamCard';
-import { EditFormCheckboxField, EditFormCompactField, editFormDisabledInputSx } from '@/components/EditForm/EditFormField';
+import { EditFormCheckboxField, EditFormField, editFormDisabledInputSx } from '@/components/EditForm/EditFormField';
 
 function AppSettingsConfigParamNumber({
     param,
@@ -77,7 +77,7 @@ function AppSettingsConfigParamNumber({
 
     return (
         <>
-            <EditFormCompactField label="Placeholder" dense>
+            <EditFormField label="Placeholder" dense>
                 <TextField
                     size="small"
                     fullWidth
@@ -85,11 +85,11 @@ function AppSettingsConfigParamNumber({
                     onChange={(event) => onUpdate({ placeholder: event.target.value })}
                     placeholder="optional text to show inside the form element if no value is specified"
                 />
-            </EditFormCompactField>
+            </EditFormField>
 
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{ mb: 0.5 }}>
                 <Box sx={{ flex: 1 }}>
-                    <EditFormCompactField label="Min" dense disabled={isMinMaxDisabled}>
+                    <EditFormField label="Min" dense disabled={isMinMaxDisabled}>
                         <TextField
                             size="small"
                             fullWidth
@@ -100,10 +100,10 @@ function AppSettingsConfigParamNumber({
                             onChange={(event) => handleMinChange(event.target.value)}
                             slotProps={{ htmlInput: minInputProps }}
                         />
-                    </EditFormCompactField>
+                    </EditFormField>
                 </Box>
                 <Box sx={{ flex: 1 }}>
-                    <EditFormCompactField label="Max" dense disabled={isMinMaxDisabled}>
+                    <EditFormField label="Max" dense disabled={isMinMaxDisabled}>
                         <TextField
                             size="small"
                             fullWidth
@@ -114,11 +114,11 @@ function AppSettingsConfigParamNumber({
                             onChange={(event) => handleMaxChange(event.target.value)}
                             slotProps={{ htmlInput: maxInputProps }}
                         />
-                    </EditFormCompactField>
+                    </EditFormField>
                 </Box>
             </Stack>
 
-            <EditFormCompactField label="Default Value" dense>
+            <EditFormField label="Default Value" dense>
                 <TextField
                     size="small"
                     fullWidth
@@ -127,7 +127,7 @@ function AppSettingsConfigParamNumber({
                     onChange={(event) => handleDefaultChange(event.target.value)}
                     placeholder="(no default)"
                 />
-            </EditFormCompactField>
+            </EditFormField>
 
             <Stack sx={{ mb: 0.5 }}>
                 <EditFormCheckboxField

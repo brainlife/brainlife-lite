@@ -1,14 +1,13 @@
 import Datatype from '@/components/Datatype';
 import { datasetQueries } from '@/hooks/datasetQueries';
 import { IDataType } from '@/models/App.model';
-import { IDataset } from '@/models/Dataset.model';
 import { Autocomplete, Box, TextField } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { Column } from '@tanstack/react-table';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
+import type { DataTableColumn } from '../hooks/useDataTableState';
 
-function DataTableHeaderFilterDatatypes({ column }: { column: Column<IDataset, unknown> }) {
+function DataTableHeaderFilterDatatypes({ column }: { column: DataTableColumn }) {
     const { projectId } = useParams<{ projectId: string }>();
     const { data, isLoading: getDatasetIsLoading } = useQuery(datasetQueries.project.id(projectId, undefined));
     const columnFilterValue = column.getFilterValue();

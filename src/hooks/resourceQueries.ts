@@ -86,6 +86,27 @@ export const resourceQueries = {
                 },
                 enabled: resourceIds.length > 0,
             }),
+        // Resources already enabled for a project (legacy: find by gids + not removed)
+        byProjectGroupId: (groupId: number | undefined) =>
+            queryOptions({
+                queryKey: [...resourceQueries.resource.root(), 'byProjectGroupId', groupId],
+                queryFn: async () => {
+                    const res = await axiosInstance.get<{ count: number; resources: IResource[] }>(
+                        `${import.meta.env.VITE_AMARETTI_API_URL}resource`,
+                        {
+                            params: {
+                                find: JSON.stringify({
+                                    gids: groupId,
+                                    status: { $ne: 'removed' },
+                                }),
+                                select: 'name active status avatar gids user_id admins',
+                            },
+                        }
+                    );
+                    return res.data;
+                },
+                enabled: groupId !== undefined && groupId !== null,
+            }),
     },
     group: {
         root: () => [...resourceQueries.all(), 'group'],

@@ -22,53 +22,26 @@ export const editFormDisabledInputSx = {
     },
 };
 
-export function EditFormCompactField({
-    label,
-    required = false,
-    helperText,
-    dense = false,
-    disabled = false,
-    children,
-}: EditFormFieldProps) {
-    return (
-        <Stack spacing={0.5} sx={{ mb: dense ? 1 : 2 }}>
-            <Typography
-                variant={dense ? 'caption' : 'body2'}
-                fontWeight={600}
-                color={disabled ? 'text.disabled' : 'text.secondary'}
-                sx={{ textTransform: 'uppercase', letterSpacing: 0.4 }}
-            >
-                {label}
-                {required && (
-                    <Box component="span" sx={{ color: 'error.main', ml: 0.25 }}>
-                        *
-                    </Box>
-                )}
-            </Typography>
-            {helperText && (
-                <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.45 }}>
-                    {helperText}
-                </Typography>
-            )}
-            {children}
-        </Stack>
-    );
-}
-
 export function EditFormField({
     label,
     required = false,
     helperText,
-    showDivider = true,
+    dense = false,
+    showDivider = false,
+    disabled = false,
     children,
 }: EditFormFieldProps) {
     return (
-        <Box>
-            <Stack spacing={1.25} sx={{ pt: 2.5, pb: 2.5 }}>
+        <Box sx={{ mb: dense ? 1 : 4, py: dense ? 0.5 : 1 }}>
+            <Stack spacing={dense ? 0.5 : 1.25}>
                 <Typography
-                    variant="h6"
+                    variant={dense ? 'caption' : 'h6'}
                     fontWeight={600}
-                    sx={{ fontSize: '1.125rem', lineHeight: 1.3, color: 'text.primary' }}
+                    color={disabled ? 'text.disabled' : 'text.primary'}
+                    sx={{
+                        lineHeight: dense ? undefined : 'normal',
+                        ...(dense && { textTransform: 'uppercase', letterSpacing: 0.4 }),
+                    }}
                 >
                     {label}
                     {required && (
@@ -78,13 +51,17 @@ export function EditFormField({
                     )}
                 </Typography>
                 {helperText && (
-                    <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.5 }}>
+                    <Typography
+                        variant={dense ? 'caption' : 'body2'}
+                        color="text.secondary"
+                        sx={{ lineHeight: dense ? 1.45 : 'normal' }}
+                    >
                         {helperText}
                     </Typography>
                 )}
-                <Box>{children}</Box>
+                {showDivider && <Divider />}
+                {dense ? children : <Box>{children}</Box>}
             </Stack>
-            {showDivider && <Divider />}
         </Box>
     );
 }

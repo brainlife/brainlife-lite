@@ -1,15 +1,8 @@
-import { IDataset } from '@/models/Dataset.model';
 import { Autocomplete, Box, TextField } from '@mui/material';
-import { Column, Table } from '@tanstack/react-table';
 import { useMemo } from 'react';
+import type { DataTableInstance, DataTableColumn } from '../hooks/useDataTableState';
 
-function DataTableHeaderFilterAnnotations({
-    column,
-    table,
-}: {
-    table: Table<IDataset>;
-    column: Column<IDataset, unknown>;
-}) {
+function DataTableHeaderFilterAnnotations({ column, table }: { table: DataTableInstance; column: DataTableColumn }) {
     const currentFilterValue = column.getFilterValue() as string | undefined;
     const allRows = table.getCoreRowModel().rows;
 

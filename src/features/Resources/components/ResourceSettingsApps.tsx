@@ -79,184 +79,182 @@ function ResourceSettingsApps({
             title="Apps"
             description="Apps allowed to run on this resource. Amaretti uses this list to route jobs."
         >
-            <Box sx={{ maxWidth: 900 }}>
-                {!isAwsBatch && (
-                    <EditFormField
-                        label="Resource Limits"
-                        helperText="Maximum number of jobs that can run concurrently on this resource. Use a higher value (e.g. 10) for batch schedulers."
-                    >
-                        <TextField
-                            fullWidth
-                            size="medium"
-                            value={draft.config?.maxtask ?? ''}
-                            onChange={(event) => onUpdateConfig({ maxtask: event.target.value })}
-                            placeholder="100"
-                            slotProps={{
-                                input: {
-                                    startAdornment: <InputAdornment position="start">Max</InputAdornment>,
-                                },
-                            }}
-                        />
-                    </EditFormField>
-                )}
-
+            {!isAwsBatch && (
                 <EditFormField
-                    label="Allowed Apps"
-                    showDivider={false}
-                    helperText="Only apps listed below will be submitted to this resource."
+                    label="Resource Limits"
+                    helperText="Maximum number of jobs that can run concurrently on this resource. Use a higher value (e.g. 10) for batch schedulers."
                 >
-                    {services.length > 0 && (
-                        <TableContainer
-                            sx={{
-                                mb: 2,
-                                border: '1px solid',
-                                borderColor: 'divider',
-                                borderRadius: 1,
-                                maxHeight: { xs: 300, md: 500, xl: 800 },
-                                overflow: 'auto',
-                            }}
-                            className="sleek-scrollbar"
-                        >
-                            <Table size="small" stickyHeader>
-                                <TableHead>
-                                    <TableRow>
-                                        <TableCell sx={{ bgcolor: 'background.paper', py: 1, px: 1.5 }}>
-                                            <InputDebounced
-                                                fullWidth
-                                                debounceMs={250}
-                                                value={searchTerm}
-                                                onDebouncedChange={setSearchTerm}
-                                                placeholder="Filter apps..."
-                                                size="small"
-                                                slotProps={{
-                                                    input: {
-                                                        startAdornment: (
-                                                            <InputAdornment position="start">
-                                                                <Search size={16} />
-                                                            </InputAdornment>
-                                                        ),
-                                                    },
-                                                }}
-                                            />
-                                            <Typography
-                                                variant="caption"
-                                                color="text.secondary"
-                                                sx={{ display: 'block', mt: 0.75 }}
-                                            >
-                                                Showing {filteredServices.length} of {services.length}
-                                            </Typography>
-                                        </TableCell>
-                                        <TableCell
-                                            width={140}
-                                            sx={{
-                                                bgcolor: 'background.paper',
-                                                py: 1,
-                                                px: 1.5,
-                                                verticalAlign: 'bottom',
+                    <TextField
+                        fullWidth
+                        size="medium"
+                        value={draft.config?.maxtask ?? ''}
+                        onChange={(event) => onUpdateConfig({ maxtask: event.target.value })}
+                        placeholder="100"
+                        slotProps={{
+                            input: {
+                                startAdornment: <InputAdornment position="start">Max</InputAdornment>,
+                            },
+                        }}
+                    />
+                </EditFormField>
+            )}
+
+            <EditFormField
+                label="Allowed Apps"
+                showDivider={false}
+                helperText="Only apps listed below will be submitted to this resource."
+            >
+                {services.length > 0 && (
+                    <TableContainer
+                        sx={{
+                            mb: 2,
+                            border: '1px solid',
+                            borderColor: 'divider',
+                            borderRadius: 1,
+                            maxHeight: { xs: 300, md: 500, xl: 800 },
+                            overflow: 'auto',
+                        }}
+                        className="sleek-scrollbar"
+                    >
+                        <Table size="small" stickyHeader>
+                            <TableHead>
+                                <TableRow>
+                                    <TableCell sx={{ bgcolor: 'background.paper', py: 1, px: 1.5 }}>
+                                        <InputDebounced
+                                            fullWidth
+                                            debounceMs={250}
+                                            value={searchTerm}
+                                            onDebouncedChange={setSearchTerm}
+                                            placeholder="Filter apps..."
+                                            size="small"
+                                            slotProps={{
+                                                input: {
+                                                    startAdornment: (
+                                                        <InputAdornment position="start">
+                                                            <Search size={16} />
+                                                        </InputAdornment>
+                                                    ),
+                                                },
                                             }}
+                                        />
+                                        <Typography
+                                            variant="caption"
+                                            color="text.secondary"
+                                            sx={{ display: 'block', mt: 0.75 }}
                                         >
-                                            <Typography variant="subtitle2" fontWeight={600}>
-                                                Score
+                                            Showing {filteredServices.length} of {services.length}
+                                        </Typography>
+                                    </TableCell>
+                                    <TableCell
+                                        width={140}
+                                        sx={{
+                                            bgcolor: 'background.paper',
+                                            py: 1,
+                                            px: 1.5,
+                                            verticalAlign: 'bottom',
+                                        }}
+                                    >
+                                        <Typography variant="subtitle2" fontWeight={600}>
+                                            Score
+                                        </Typography>
+                                    </TableCell>
+                                    <TableCell width={56} sx={{ bgcolor: 'background.paper' }} />
+                                </TableRow>
+                            </TableHead>
+                            <TableBody>
+                                {filteredServices.length === 0 ? (
+                                    <TableRow>
+                                        <TableCell colSpan={3}>
+                                            <Typography variant="body2" color="text.secondary">
+                                                No matching apps.
                                             </Typography>
                                         </TableCell>
-                                        <TableCell width={56} sx={{ bgcolor: 'background.paper' }} />
                                     </TableRow>
-                                </TableHead>
-                                <TableBody>
-                                    {filteredServices.length === 0 ? (
-                                        <TableRow>
-                                            <TableCell colSpan={3}>
-                                                <Typography variant="body2" color="text.secondary">
-                                                    No matching apps.
-                                                </Typography>
+                                ) : (
+                                    filteredServices.map(({ service, index }) => (
+                                        <TableRow key={`${service.name ?? 'service'}-${index}`} hover>
+                                            <TableCell
+                                                sx={{
+                                                    fontFamily: 'monospace',
+                                                    maxWidth: 0,
+                                                    overflow: 'hidden',
+                                                    textOverflow: 'ellipsis',
+                                                    whiteSpace: 'nowrap',
+                                                }}
+                                            >
+                                                {service.name || 'Unnamed app'}
+                                            </TableCell>
+                                            <TableCell>
+                                                <TextField
+                                                    size="small"
+                                                    type="number"
+                                                    value={service.score ?? ''}
+                                                    onChange={(event) =>
+                                                        onUpdateService(index, {
+                                                            score:
+                                                                event.target.value === ''
+                                                                    ? undefined
+                                                                    : Number(event.target.value),
+                                                        })
+                                                    }
+                                                    slotProps={{ htmlInput: { min: 0 } }}
+                                                    sx={{ width: 100 }}
+                                                />
+                                            </TableCell>
+                                            <TableCell align="right">
+                                                <IconButton
+                                                    color="error"
+                                                    size="small"
+                                                    onClick={() => onRemoveService(index)}
+                                                    aria-label={`Remove ${service.name || 'app'}`}
+                                                >
+                                                    <Trash2 size={18} />
+                                                </IconButton>
                                             </TableCell>
                                         </TableRow>
-                                    ) : (
-                                        filteredServices.map(({ service, index }) => (
-                                            <TableRow key={`${service.name ?? 'service'}-${index}`} hover>
-                                                <TableCell
-                                                    sx={{
-                                                        fontFamily: 'monospace',
-                                                        maxWidth: 0,
-                                                        overflow: 'hidden',
-                                                        textOverflow: 'ellipsis',
-                                                        whiteSpace: 'nowrap',
-                                                    }}
-                                                >
-                                                    {service.name || 'Unnamed app'}
-                                                </TableCell>
-                                                <TableCell>
-                                                    <TextField
-                                                        size="small"
-                                                        type="number"
-                                                        value={service.score ?? ''}
-                                                        onChange={(event) =>
-                                                            onUpdateService(index, {
-                                                                score:
-                                                                    event.target.value === ''
-                                                                        ? undefined
-                                                                        : Number(event.target.value),
-                                                            })
-                                                        }
-                                                        slotProps={{ htmlInput: { min: 0 } }}
-                                                        sx={{ width: 100 }}
-                                                    />
-                                                </TableCell>
-                                                <TableCell align="right">
-                                                    <IconButton
-                                                        color="error"
-                                                        size="small"
-                                                        onClick={() => onRemoveService(index)}
-                                                        aria-label={`Remove ${service.name || 'app'}`}
-                                                    >
-                                                        <Trash2 size={18} />
-                                                    </IconButton>
-                                                </TableCell>
-                                            </TableRow>
-                                        ))
-                                    )}
-                                </TableBody>
-                            </Table>
-                        </TableContainer>
-                    )}
+                                    ))
+                                )}
+                            </TableBody>
+                        </Table>
+                    </TableContainer>
+                )}
 
-                    <Box sx={{ maxWidth: 280 }}>
-                        <Autocomplete
-                            size="small"
-                            options={availableAppOptions}
-                            value={null}
-                            inputValue={addAppInputValue}
-                            onInputChange={(_, newInputValue) => setAddAppInputValue(newInputValue)}
-                            onChange={handleAddApp}
-                            blurOnSelect
-                            disabled={availableAppOptions.length === 0}
-                            sx={{ maxWidth: 280 }}
-                            renderInput={(params) => (
-                                <TextField
-                                    {...params}
-                                    size="small"
-                                    placeholder={
-                                        availableAppOptions.length === 0 ? 'All apps added' : 'Add allowed apps...'
-                                    }
-                                    slotProps={{
-                                        input: {
-                                            ...params.InputProps,
-                                            startAdornment: (
-                                                <>
-                                                    <InputAdornment position="start" sx={{ mr: 0 }}>
-                                                        <Plus size={16} />
-                                                    </InputAdornment>
-                                                    {params.InputProps.startAdornment}
-                                                </>
-                                            ),
-                                        },
-                                    }}
-                                />
-                            )}
-                        />
-                    </Box>
-                </EditFormField>
-            </Box>
+                <Box sx={{ maxWidth: 280 }}>
+                    <Autocomplete
+                        size="small"
+                        options={availableAppOptions}
+                        value={null}
+                        inputValue={addAppInputValue}
+                        onInputChange={(_, newInputValue) => setAddAppInputValue(newInputValue)}
+                        onChange={handleAddApp}
+                        blurOnSelect
+                        disabled={availableAppOptions.length === 0}
+                        sx={{ maxWidth: 280 }}
+                        renderInput={(params) => (
+                            <TextField
+                                {...params}
+                                size="small"
+                                placeholder={
+                                    availableAppOptions.length === 0 ? 'All apps added' : 'Add allowed apps...'
+                                }
+                                slotProps={{
+                                    input: {
+                                        ...params.InputProps,
+                                        startAdornment: (
+                                            <>
+                                                <InputAdornment position="start" sx={{ mr: 0 }}>
+                                                    <Plus size={16} />
+                                                </InputAdornment>
+                                                {params.InputProps.startAdornment}
+                                            </>
+                                        ),
+                                    },
+                                }}
+                            />
+                        )}
+                    />
+                </Box>
+            </EditFormField>
         </EditFormSection>
     );
 }

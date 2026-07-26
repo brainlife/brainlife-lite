@@ -1,17 +1,26 @@
 import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
 import { Autocomplete, Box, Chip, Stack, TextField, Typography } from '@mui/material';
-import { getResearchAuthorLabel } from '../hooks/useSearchPublications.helpers';
 
-function ResearchPublicationAuthorFilter({
+export function getUserLabel(user: IBrainlifeLiteProfile): string {
+    if (user.fullname && user.email) {
+        return `${user.fullname} <${user.email}>`;
+    }
+
+    return user.fullname || user.username || user.email || user.sub?.toString() || 'Unknown user';
+}
+
+function UserSelector({
     options,
     value,
     isLoading = false,
     onChange,
+    label = 'Users',
 }: {
     options: IBrainlifeLiteProfile[];
     value: IBrainlifeLiteProfile[];
     isLoading?: boolean;
-    onChange: (authors: IBrainlifeLiteProfile[]) => void;
+    onChange: (users: IBrainlifeLiteProfile[]) => void;
+    label?: string;
 }) {
     return (
         <Autocomplete
@@ -20,8 +29,8 @@ function ResearchPublicationAuthorFilter({
             loading={isLoading}
             options={options}
             value={value}
-            onChange={(_, authors) => onChange(authors)}
-            getOptionLabel={getResearchAuthorLabel}
+            onChange={(_, users) => onChange(users)}
+            getOptionLabel={getUserLabel}
             isOptionEqualToValue={(option, selected) =>
                 (option.sub?.toString() ?? '') === (selected.sub?.toString() ?? '')
             }
@@ -29,41 +38,42 @@ function ResearchPublicationAuthorFilter({
                 const query = inputValue.trim().toLowerCase();
                 if (!query) return filterableOptions;
 
-                return filterableOptions.filter((author) => {
-                    const searchableText = `${author.fullname?.toLowerCase() ?? ''}${author.email?.toLowerCase() ?? ''}${author.username?.toLowerCase() ?? ''}`;
+                return filterableOptions.filter((user) => {
+                    const searchableText = `${user.fullname?.toLowerCase() ?? ''}${user.email?.toLowerCase() ?? ''}${user.username?.toLowerCase() ?? ''}`;
                     return searchableText.includes(query);
                 });
             }}
-            renderValue={(selectedAuthors, getItemProps) =>
-                selectedAuthors.map((author, index) => (
+            renderValue={(selectedUsers, getItemProps) =>
+                selectedUsers.map((user, index) => (
                     <Chip
                         {...getItemProps({ index })}
-                        key={author.sub?.toString() ?? ''}
+                        key={user.sub?.toString() ?? ''}
                         size="small"
-                        label={getResearchAuthorLabel(author)}
+                        label={getUserLabel(user)}
                     />
                 ))
             }
-            renderOption={(props, author) => {
+            renderOption={(props, user) => {
                 const { key, ...optionProps } = props;
+                console.log({ user });
                 return (
                     <Box key={key} component="li" {...optionProps} width="100%" minWidth={0}>
                         <Stack width="100%">
                             <Typography variant="body2" noWrap>
-                                {author.fullname}
+                                {user.fullname ?? user.username}
                             </Typography>
-                            {author.email && (
+                            {user.email && (
                                 <Typography variant="body2" color="text.secondary" noWrap>
-                                    {author.email}
+                                    {user.email}
                                 </Typography>
                             )}
                         </Stack>
                     </Box>
                 );
             }}
-            renderInput={(params) => <TextField {...params} label="Authors" placeholder="Filter..." />}
+            renderInput={(params) => <TextField {...params} label={label} placeholder="Filter..." />}
         />
     );
 }
 
-export default ResearchPublicationAuthorFilter;
+export default UserSelector;

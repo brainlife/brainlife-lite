@@ -44,7 +44,7 @@ function ProjectPublicationNewForm({ userSub }: { userSub: string }) {
                 onClose={() => setShowModal(false)}
                 formValues={formValues}
             />
-            <Formik
+            <Formik<IPublication>
                 initialValues={{
                     _id: undefined,
                     name: '',
@@ -52,6 +52,7 @@ function ProjectPublicationNewForm({ userSub }: { userSub: string }) {
                     license: 'ccby.40',
                     fundings: [] as IFunding[],
                     tags: [] as string[],
+                    ontologyTopics: [],
                     authors: userSub ? [userSub] : [],
                     contributors: [] as string[],
                     readme: '',

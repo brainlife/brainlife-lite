@@ -1,9 +1,8 @@
-import { IDataset } from '@/models/Dataset.model';
 import { Box, Checkbox, Tooltip } from '@mui/material';
-import { CellContext, HeaderContext } from '@tanstack/react-table';
 import { ChangeEvent, useCallback } from 'react';
+import type { DataTableCellContext, DataTableHeaderContext } from '../hooks/useDataTableState';
 
-export function DataTableSelectCell({ row, table }: CellContext<IDataset, unknown>) {
+export function DataTableSelectCell({ row, table }: DataTableCellContext) {
     const disableDatasetIds = table.options.meta?.disabledDatasetIds;
 
     const updateSelected = useCallback(
@@ -61,7 +60,7 @@ export function DataTableSelectCell({ row, table }: CellContext<IDataset, unknow
     }
 }
 
-export function DataTableSelectHeader({ table }: HeaderContext<IDataset, unknown>) {
+export function DataTableSelectHeader({ table }: DataTableHeaderContext) {
     const isChecked = table.getIsAllRowsSelected();
     const isIndeterminate = table.getSelectedRowModel().rows.length > 0 && !isChecked;
     return (

@@ -1,8 +1,9 @@
+import { IDatasetDetail } from '@/hooks/datasetQueries';
 import { resourceQueries } from '@/hooks/resourceQueries';
 import { taskQueries } from '@/hooks/taskQueries';
 import { userQueries } from '@/hooks/userQueries';
 import useProjectPrivileges from '@/hooks/useProjectPrivileges';
-import { EDatasetStatus, IDataset } from '@/models/Dataset.model';
+import { EDatasetStatus } from '@/models/Dataset.model';
 import { getDatasetAppTaskId } from '@/utils/Dataset.helpers';
 import { isValidatorService } from '@/utils/Task.helpers';
 import {
@@ -40,7 +41,7 @@ function DatasetModalDetails({
     onChangeDescription,
     onChangeAnnotations,
 }: {
-    dataset?: IDataset;
+    dataset?: IDatasetDetail;
     subject: string;
     session: string;
     annotations: string[];

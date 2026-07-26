@@ -3,14 +3,16 @@ import ErrorPageNotFound from '@/features/Error/ErrorPageNotFound';
 import ProjectPipeline from '@/features/ProjectPipeline/ProjectPipeline';
 import { ChakraProvider } from '@chakra-ui/react';
 import ProjectPage from '@features/Project/ProjectPage';
+import ProjectSettings from '@features/Project/ProjectSettings';
 import ProjectAnalyses from '@features/ProjectAnalyses/ProjectAnalyses';
 import ProjectOverview from '@features/ProjectOverview/ProjectOverview';
 import ProjectPublication from '@features/ProjectPublication/ProjectPublication';
+import { PublicationVisualizationRoute } from '@features/ProjectPublication/components/PublicationVisualizationViewer';
 import ProjectPublicationEdit from '@features/ProjectPublicationEdit/ProjectPublicationEdit';
 import ProjectPublicationNew from '@features/ProjectPublicationNew/ProjectPublicationNew';
 import ProjectPublications from '@features/ProjectPublications/ProjectPublications';
 import ProjectsPage from '@/features/Projects/ProjectsPage';
-import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
+import { Navigate, Route, Routes, useParams, useSearchParams } from 'react-router-dom';
 import AppPage from './features/Apps/AppPage';
 import AppSettings from './features/Apps/AppSettings';
 import AppsPage from './features/Apps/AppsPage';
@@ -41,13 +43,17 @@ import ProjectAgreementsGuard from './guards/ProjectAgreementsGuard';
 import ProjectRouteGuard from './guards/ProjectRouteGuard';
 import theme from './theme';
 import PublicDatasets from './features/PublicDatasets/PublicDatasets';
-import PublicationPage from './features/Publication/PublicationPage';
 import ResearchPage from './features/Research/ResearchPage';
 import DatatypesPage from './features/Datatypes/DatatypesPage';
 import ResourcesPage from './features/Resources/ResourcesPage';
 import ResourcePage from './features/Resources/ResourcePage';
 import ResourceSettings from './features/Resources/ResourceSettings';
 import ScrollLock from './components/ScrollLock';
+
+function LegacyPublicationEditRedirect() {
+    const { publicationId } = useParams<{ publicationId: string }>();
+    return <Navigate replace to={`/publications/${encodeURIComponent(publicationId || '')}/edit`} />;
+}
 
 function AppRoutes() {
     const [searchParams] = useSearchParams();
@@ -167,6 +173,20 @@ function AppRoutes() {
             />
             <Route path="/skai/shared/:shareToken" element={<SharedConversation />} />
             <Route path="/projects" element={<ProjectsPage />} />
+            <Route
+                path="/projects/:projectId/settings"
+                element={
+                    <AuthRouteGuard>
+                        <ProjectRouteGuard
+                            publicProjectAccess={['admin']}
+                            listedProjectAccess={['admin']}
+                            privateProjectAccess={['admin']}
+                        >
+                            <ProjectSettings />
+                        </ProjectRouteGuard>
+                    </AuthRouteGuard>
+                }
+            />
             <Route
                 path="/projects/:projectId"
                 element={
@@ -299,19 +319,7 @@ function AppRoutes() {
                     <Route
                         key="publication-edit"
                         path="publications/:publicationId/edit"
-                        element={
-                            <AuthRouteGuard>
-                                <ProjectRouteGuard
-                                    publicProjectAccess={['admin', 'member']}
-                                    listedProjectAccess={['admin', 'member']}
-                                    privateProjectAccess={['admin', 'member']}
-                                >
-                                    <ChakraProvider theme={theme}>
-                                        <ProjectPublicationEdit />
-                                    </ChakraProvider>
-                                </ProjectRouteGuard>
-                            </AuthRouteGuard>
-                        }
+                        element={<LegacyPublicationEditRedirect />}
                     />,
                     <Route
                         key="publication-new"
@@ -350,7 +358,28 @@ function AppRoutes() {
                     </ChakraProvider>
                 }
             />
-            <Route path="/publications/:publicationId" element={<PublicationPage />} />
+            <Route
+                path="/publications/:publicationId/edit"
+                element={
+                    <AuthRouteGuard>
+                        <ChakraProvider theme={theme}>
+                            <ProjectPublicationEdit />
+                        </ChakraProvider>
+                    </AuthRouteGuard>
+                }
+            />
+            <Route
+                path="/publications/:publicationId"
+                element={
+                    <ChakraProvider theme={theme}>
+                        <ProjectPublication />
+                    </ChakraProvider>
+                }
+            />
+            <Route
+                path="/pub-view/:publicationId/:groupRef/:visualizationIndex"
+                element={<PublicationVisualizationRoute />}
+            />
             <Route
                 path="/notfound"
                 element={

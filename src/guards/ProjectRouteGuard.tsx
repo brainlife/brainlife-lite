@@ -1,7 +1,9 @@
-import { Alert, AlertTitle, CircularProgress } from '@mui/material';
+import ProjectPageSkeleton from '@/features/Project/components/ProjectPageSkeleton';
+import { Alert, AlertTitle, Box } from '@mui/material';
 import { PropsWithChildren } from 'react';
 import { useParams } from 'react-router-dom';
 import useProjectPrivileges from '../hooks/useProjectPrivileges';
+import AppRoutesStyles from '@/AppRoutes.styles';
 
 /**
  * all: allow all roles including authenticated users that are not part of the project
@@ -23,7 +25,11 @@ function ProjectRouteGuard({
     const { isAdmin, isMember, isGuest, projectAccess, isLoading } = useProjectPrivileges(projectId);
 
     if (isLoading) {
-        return <CircularProgress sx={{ padding: '1rem' }} />;
+        return (
+            <Box sx={{ margin: AppRoutesStyles.margin, paddingTop: '0.5rem' }}>
+                <ProjectPageSkeleton />
+            </Box>
+        );
     }
 
     let isOk = false;

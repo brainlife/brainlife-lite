@@ -1,21 +1,18 @@
-import { datasetQueries } from '@/hooks/datasetQueries';
 import { projectQueries } from '@/hooks/projectQueries';
-import { Box, Skeleton } from '@mui/material';
+import { externalDatasetsManager } from '@/utils/externalDatasets';
+import { Box } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { useParams } from 'react-router-dom';
 import { useMemo } from 'react';
-import InitialPrompt from './components/InitialPrompt';
+import { useParams } from 'react-router-dom';
+import DandiDatasetBrowser from './components/DandiDatasetBrowser';
 import DataTable from './components/DataTable';
 import ExternalDatasetS3Browser from './components/ExternalDatasetS3Browser';
-import DandiDatasetBrowser from './components/DandiDatasetBrowser';
-import { externalDatasetsManager } from '@/utils/externalDatasets';
 
 const noopSelectItems = () => {};
 
 function ProjectData() {
     const { projectId } = useParams<{ projectId: string }>();
-    const { data, isLoading } = useQuery(datasetQueries.project.id(projectId, undefined));
-    const { data: project, isLoading: isProjectLoading } = useQuery(projectQueries.detail(projectId));
+    const { data: project } = useQuery(projectQueries.detail(projectId));
 
     // Check if this project has BossDB or DANDI datasets that should be displayed with S3 browser
     const s3DatasetInfo = useMemo(() => {
@@ -61,16 +58,6 @@ function ProjectData() {
         return null;
     }, [project]);
 
-    if (isLoading || isProjectLoading) {
-        return (
-            <Skeleton
-                height="calc(100vh - 14rem)"
-                width="100%"
-                sx={{ textTransform: 'none', transformOrigin: '0 0', transform: 'none', marginTop: '2rem' }}
-            />
-        );
-    }
-
     // If project has S3 datasets (BossDB/DANDI), show the appropriate browser
     if (s3DatasetInfo) {
         if (s3DatasetInfo.type === 'dandi' && s3DatasetInfo.dandisetIdentifier) {
@@ -90,11 +77,6 @@ function ProjectData() {
                 datasetName={s3DatasetInfo.datasetName}
             />
         );
-    }
-
-    // Regular brainlife datasets
-    if (data?.datasets.length === 0) {
-        return <InitialPrompt />;
     }
 
     return (

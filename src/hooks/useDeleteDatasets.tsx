@@ -14,12 +14,16 @@ function useDeleteDatasets() {
         },
         onSuccess: (_, { datasetIds, projectId }) => {
             const queryData = queryClient.getQueryData(datasetQueries.project.id(projectId, undefined).queryKey);
-            if (!queryData) return;
-
-            queryClient.setQueryData(datasetQueries.project.id(projectId, undefined).queryKey, {
-                ...queryData,
-                datasets: [...queryData.datasets.filter((d) => !datasetIds.includes(d?._id || ''))],
+            if (queryData) {
+                queryClient.setQueryData(datasetQueries.project.id(projectId, undefined).queryKey, {
+                    ...queryData,
+                    datasets: [...queryData.datasets.filter((d) => !datasetIds.includes(d?._id || ''))],
+                });
+            }
+            queryClient.invalidateQueries({
+                queryKey: [...datasetQueries.project.root(), 'paginated', projectId],
             });
+            queryClient.invalidateQueries({ queryKey: datasetQueries.project.count(projectId).queryKey });
             queryClient.invalidateQueries({ queryKey: ['instance'] });
         },
         mutationKey: ['instance'],

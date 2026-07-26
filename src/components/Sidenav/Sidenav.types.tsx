@@ -3,7 +3,6 @@ import dandiLogo from '@/assets/dandi.png';
 import emberLogo from '@/assets/ember.png';
 import { ButtonOwnProps } from '@mui/material';
 import {
-    AppWindow,
     Database,
     FlaskConical,
     Folder,
@@ -82,7 +81,7 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
             {
                 name: 'My Apps',
                 path: '/apps?scope=mine',
-                icon: <AppWindow size={NAV_ICON_SIZE} />,
+                icon: <LayoutGrid size={NAV_ICON_SIZE} />,
                 matchPath: '/apps',
                 matchScope: 'mine',
                 disabled: true,
@@ -110,7 +109,7 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
                 name: 'Research',
                 path: '/research',
                 icon: <FlaskConical size={NAV_ICON_SIZE} />,
-                matchPath: '/research',
+                matchPath: ['/research', '/publications/:publicationId', '/publications/:publicationId/*'],
             },
             {
                 name: 'Public Datasets',
@@ -179,7 +178,7 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
                 matchScope: 'public',
             },
             {
-                name: 'Projects',
+                name: 'Public Projects',
                 path: '/projects?scope=public',
                 icon: <FolderOpen size={NAV_ICON_SIZE} />,
                 matchPath: '/projects',

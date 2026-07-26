@@ -60,7 +60,7 @@ export const projectQueries = {
                         {
                             params: {
                                 find: JSON.stringify({
-                                    $or: [{ admins: sub }, { members: sub }, { guests: sub }],
+                                    $or: [{ user_id: sub }, { admins: sub }, { members: sub }, { guests: sub }],
                                     removed: false,
                                 }),
                             },
@@ -69,30 +69,31 @@ export const projectQueries = {
                     return res.data.projects ?? [];
                 },
                 select: (data) => {
-                    const ownedProjects = data
-                        .filter((x) => x.admins.includes(sub))
-                        .sort((a, b) => {
-                            const aDate = new Date(a.update_date || a.create_date || '').valueOf();
-                            const bDate = new Date(b.update_date || b.create_date || '').valueOf();
-                            return bDate - aDate;
-                        });
+                    const sortByLastUpdated = (a: IProject, b: IProject) => {
+                        const aDate = new Date(a.update_date || a.create_date || '').valueOf();
+                        const bDate = new Date(b.update_date || b.create_date || '').valueOf();
+                        return bDate - aDate;
+                    };
+                    const iOwnProjects = data.filter((x) => x.user_id === sub).sort(sortByLastUpdated);
+                    const adminProjects = data
+                        .filter((x) => x.admins.includes(sub) && x.user_id !== sub)
+                        .sort(sortByLastUpdated);
                     const memberProjects = data
-                        .filter((x) => x.members.includes(sub))
-                        .sort((a, b) => {
-                            const aDate = new Date(a.update_date || a.create_date || '').valueOf();
-                            const bDate = new Date(b.update_date || b.create_date || '').valueOf();
-                            return bDate - aDate;
-                        });
+                        .filter((x) => x.members.includes(sub) && x.user_id !== sub && !x.admins.includes(sub))
+                        .sort(sortByLastUpdated);
                     const guestProjects = data
-                        .filter((x) => x.guests.includes(sub))
-                        .sort((a, b) => {
-                            const aDate = new Date(a.update_date || a.create_date || '').valueOf();
-                            const bDate = new Date(b.update_date || b.create_date || '').valueOf();
-                            return bDate - aDate;
-                        });
+                        .filter(
+                            (x) =>
+                                x.guests.includes(sub) &&
+                                x.user_id !== sub &&
+                                !x.admins.includes(sub) &&
+                                !x.members.includes(sub)
+                        )
+                        .sort(sortByLastUpdated);
 
                     return {
-                        owns: ownedProjects,
+                        iOwn: iOwnProjects,
+                        adminOf: adminProjects,
                         memberOf: memberProjects,
                         guestOf: guestProjects,
                     };

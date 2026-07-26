@@ -1,12 +1,11 @@
-import { IDataset } from '@/models/Dataset.model';
-import { CellContext } from '@tanstack/react-table';
 import { Tooltip, Typography } from '@mui/material';
 import prettyBytes from 'pretty-bytes';
+import type { DataTableCellContext } from '../hooks/useDataTableState';
 
-function DataTableCell({ getValue, column, row }: CellContext<IDataset, unknown>) {
+function DataTableCell({ getValue, column, row }: DataTableCellContext) {
     const cellValue = getValue();
     if (column.id === 'Created') {
-        if (column.getIsGrouped() && row.depth === 1) {
+        if (row.getIsGrouped()) {
             return null;
         } else {
             const formattedDate = new Date(cellValue as string).toLocaleDateString();

@@ -2,7 +2,6 @@ import { useGetInstanceTasksObj } from '@/components/Flowchart/store/Flowchart.s
 import TableSkeleton from '@/components/TableSkeleton';
 import DataTable from '@/features/ProjectData/components/DataTable';
 import { datasetQueries } from '@/hooks/datasetQueries';
-import { IDataset } from '@/models/Dataset.model';
 import {
     Box,
     Button,
@@ -24,6 +23,7 @@ import { forwardRef, useMemo, useState } from 'react';
 import { Link as RouterLink, useParams } from 'react-router-dom';
 import useStageData from '../../../hooks/useStageData';
 import { EDatasetStatus } from '@/models/Dataset.model';
+import { DataTableRow } from '@/features/ProjectData/hooks/useDataTableState';
 
 const Transition = forwardRef(function Transition(
     props: TransitionProps & {
@@ -43,7 +43,7 @@ function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isO
     } = useQuery(datasetQueries.project.id(projectId, undefined));
     const { enqueueSnackbar } = useSnackbar();
     const { mutateAsync, isPending } = useStageData();
-    const [selectedRows, setSelectedRows] = useState<IDataset[]>([]);
+    const [selectedRows, setSelectedRows] = useState<DataTableRow[]>([]);
     const instanceTasks = useGetInstanceTasksObj();
     const { data: datasets } = useQuery(datasetQueries.project.id(projectId, undefined));
 

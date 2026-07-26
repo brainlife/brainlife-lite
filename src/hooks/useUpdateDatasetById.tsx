@@ -2,7 +2,7 @@ import axiosInstance from '@/axios.config';
 import { IDataset } from '@/models/Dataset.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { datasetQueries } from './datasetQueries';
+import { datasetQueries, IDatasetDetail } from './datasetQueries';
 
 function useUpdateDatasetById() {
     const queryClient = useQueryClient();
@@ -16,7 +16,7 @@ function useUpdateDatasetById() {
             return res.data;
         },
         onSuccess: (res, { projectId }) => {
-            const resUpdate: IDataset = {
+            const resUpdate: Pick<IDataset, 'tags' | 'meta' | 'desc'> = {
                 tags: res.tags,
                 meta: res.meta,
                 desc: res.desc,
@@ -38,15 +38,19 @@ function useUpdateDatasetById() {
                     ...projectDatasetsQueryData,
                     datasets: datasetsQueryUpdate,
                 });
+                queryClient.invalidateQueries({
+                    queryKey: [...datasetQueries.project.root(), 'paginated', projectId],
+                });
             }
 
-            // 2. update the useGetDatasetById cache
+            // 2. update the datasetQueries.detail cache
             const datasetQueryData = queryClient.getQueryData(datasetQueries.detail(res?._id).queryKey);
             if (datasetQueryData) {
-                queryClient.setQueryData(datasetQueries.detail(res?._id).queryKey, {
+                const updatedDetail: IDatasetDetail = {
                     ...datasetQueryData,
                     ...resUpdate,
-                });
+                };
+                queryClient.setQueryData(datasetQueries.detail(res?._id).queryKey, updatedDetail);
             }
         },
     });

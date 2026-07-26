@@ -42,6 +42,11 @@ export default defineConfig(({ mode }) => {
                     changeOrigin: true,
                     rewrite: (path) => path.replace(/^\/api\/auth/, ''),
                 },
+                '/ui/prfview': {
+                    target: env.VITE_LEGACY_UI_URL || 'https://brainlife.io',
+                    changeOrigin: true,
+                    secure: true,
+                },
             },
         },
         resolve: {
