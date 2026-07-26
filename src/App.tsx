@@ -52,6 +52,8 @@ function App() {
                                 sx={{
                                     marginLeft: sidenavExpanded ? `${SIDEBAR_WIDTH}px` : `${SIDEBAR_WIDTH_SMALL}px`,
                                     transition: '300ms ease-in-out',
+                                    // query container for AppRoutesStyles' @container margins
+                                    containerType: 'inline-size',
                                 }}
                             >
                                 <AppRoutes />
