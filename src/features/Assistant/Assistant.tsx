@@ -312,6 +312,10 @@ function Assistant() {
     };
 
     const handleShare = async () => {
+        if (!currentSessionId || messages.length === 0) {
+            enqueueSnackbar('Start a conversation to share it', { variant: 'info' });
+            return;
+        }
         try {
             const token = await shareSession();
             if (!token) throw new Error('No share token in response');
@@ -572,19 +576,16 @@ function Assistant() {
                         }}
                     >
                         <Tooltip title="Share conversation" placement="bottom">
-                            <span>
-                                <IconButton
-                                    size="small"
-                                    onClick={handleShare}
-                                    disabled={!currentSessionId || messages.length === 0}
-                                    sx={{
-                                        color: isDark ? 'rgba(255,255,255,0.5)' : 'text.secondary',
-                                        '&:hover': { color: isDark ? 'rgba(255,255,255,0.9)' : 'text.primary' },
-                                    }}
-                                >
-                                    <Share2 size={18} />
-                                </IconButton>
-                            </span>
+                            <IconButton
+                                size="small"
+                                onClick={handleShare}
+                                sx={{
+                                    color: isDark ? 'rgba(255,255,255,0.5)' : 'text.secondary',
+                                    '&:hover': { color: isDark ? 'rgba(255,255,255,0.9)' : 'text.primary' },
+                                }}
+                            >
+                                <Share2 size={18} />
+                            </IconButton>
                         </Tooltip>
                         <Tooltip title="Conversations" placement="bottom">
                             <IconButton
