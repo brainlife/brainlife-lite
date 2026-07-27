@@ -291,6 +291,7 @@ function DatasetModal({ open, onClose, datasetId }: IDatasetModal) {
                     <Box sx={{ marginLeft: 'auto', display: 'flex', alignItems: 'center' }}>
                         <VisualizeDatatypeButton
                             dataset={data ?? undefined}
+                            openInModal
                             sx={{
                                 fontSize: '12px',
                                 padding: '1px 6px',
