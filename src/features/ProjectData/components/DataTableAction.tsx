@@ -22,6 +22,7 @@ export function DataTableAction({ row }: DataTableCellContext) {
             <VisualizeDatatypeButton
                 disableElevation
                 dataset={dataset}
+                openInModal
                 variant="contained"
                 sx={{ fontSize: '9px', padding: '2px 4px' }}
             >

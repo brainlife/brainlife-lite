@@ -7,20 +7,34 @@ import useGetTasksImperative from '@/hooks/useGetTasksImperative';
 import { IDataType, IDatatypeVisualizerOption } from '@/models/App.model';
 import { IDataset } from '@/models/Dataset.model';
 import { ETaskStatus, ITask, ITaskOutput } from '@/models/Instance.model';
-import { Box, Button, ButtonOwnProps, Menu, MenuItem, Typography } from '@mui/material';
+import { Box, Button, ButtonOwnProps, IconButton, Menu, MenuItem, Modal, Typography } from '@mui/material';
 import { Monitor, Server } from 'lucide-react';
 import { forwardRef, useMemo, useState } from 'react';
 import { projectQueries } from '@/hooks/projectQueries';
 import { useQuery } from '@tanstack/react-query';
 import { getId } from '@/utils/common';
+import { Close, OpenInNew } from '@mui/icons-material';
+
+interface ViewerModalState {
+    isOpen: boolean;
+    path: string;
+    title: string;
+}
+
+type ViewerFiles = Record<string, unknown> | null | undefined;
 
 const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
     {
         dataset, // either dataset OR runConfigs
         runConfigs, // either dataset OR runConfigs
+        openInModal = false,
         children,
         ...buttonProps
-    }: { dataset?: IDataset | undefined; runConfigs?: { task?: ITask; output?: ITaskOutput } } & ButtonOwnProps,
+    }: {
+        dataset?: IDataset | undefined;
+        runConfigs?: { task?: ITask; output?: ITaskOutput };
+        openInModal?: boolean;
+    } & ButtonOwnProps,
     ref: React.ForwardedRef<HTMLButtonElement>
 ) {
     const { data: project } = useQuery(projectQueries.detail(getId(dataset?.project))); // preload project data for all child pages
@@ -44,6 +58,15 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
     }, [dataset, outputDatatype?.uis, runConfigs]);
 
     const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
+    const [viewerModal, setViewerModal] = useState<ViewerModalState>({
+        isOpen: false,
+        path: '',
+        title: '',
+    });
+
+    const closeViewerModal = () => {
+        setViewerModal({ isOpen: false, path: '', title: '' });
+    };
 
     const searchForExistingStagedTask = async () => {
         if (!dataset?._id) throw new Error('No dataset id');
@@ -112,11 +135,11 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         return res.data.task;
     };
 
-    const openViewerInNewPage = (
+    const buildViewerPath = (
         task: ITask,
         datatype: IDataType | undefined,
         subdir: string | undefined,
-        files: any | undefined,
+        files: ViewerFiles,
         option: IDatatypeVisualizerOption
     ) => {
         let path = `https://brainlife.io${option.docker ? '/novnc/' : '/view/'}${task._id}/${option.ui}/${btoa(datatype?.name || '')}`;
@@ -131,6 +154,27 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         };
 
         path = `${path}#${btoa(JSON.stringify(uiConfig))}`;
+        return path;
+    };
+
+    const openViewer = (
+        task: ITask,
+        datatype: IDataType | undefined,
+        subdir: string | undefined,
+        files: ViewerFiles,
+        option: IDatatypeVisualizerOption
+    ) => {
+        const path = buildViewerPath(task, datatype, subdir, files, option);
+
+        if (openInModal) {
+            setViewerModal({
+                isOpen: true,
+                path,
+                title: option.name ?? option.ui ?? 'Viewer',
+            });
+            return;
+        }
+
         window.open(path, `${task._id}.${subdir}.${option.ui}`, 'width=1200,height=800,menubar=no');
     };
 
@@ -139,12 +183,14 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
      * or runConfigs (if the user ran an app).
      */
     const handleSelectVisualizer = async (option: IDatatypeVisualizerOption) => {
+        setAnchorEl(null);
+
         if (runConfigs) {
             // data is produced directly from the app, we can open the visualizer directly as data is staged/active
             if (!runConfigs.task?._id || !runConfigs.output?.id)
                 throw new Error('Tried to open visualizer with runConfigs but none found');
 
-            openViewerInNewPage(
+            openViewer(
                 runConfigs.task,
                 outputDatatype || undefined,
                 runConfigs.output.subdir,
@@ -160,14 +206,14 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
             if (task?._id) {
                 const isAccessible = await isTaskAccessible(task._id);
                 if (isAccessible) {
-                    openViewerInNewPage(task, dataset.datatype, subdir, files, option);
+                    openViewer(task, dataset.datatype, subdir, files, option);
                 } else {
                     const newStageTask = await stageData();
-                    openViewerInNewPage(newStageTask, dataset.datatype, dataset._id, undefined, option);
+                    openViewer(newStageTask, dataset.datatype, dataset._id, undefined, option);
                 }
             } else {
                 const newStageTask = await stageData();
-                openViewerInNewPage(newStageTask, dataset.datatype, dataset._id, undefined, option);
+                openViewer(newStageTask, dataset.datatype, dataset._id, undefined, option);
             }
         }
     };
@@ -176,6 +222,72 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
 
     return (
         <>
+            <Modal
+                open={viewerModal.isOpen}
+                onClose={(_, reason) => {
+                    if (reason === 'backdropClick') return;
+                    closeViewerModal();
+                }}
+                sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                }}
+            >
+                <Box
+                    sx={{
+                        width: '95vw',
+                        height: '95vh',
+                        bgcolor: 'background.paper',
+                        borderRadius: 2,
+                        boxShadow: 24,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        overflow: 'hidden',
+                    }}
+                >
+                    <Box
+                        sx={{
+                            p: 2,
+                            borderBottom: 1,
+                            borderColor: 'divider',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: 2,
+                        }}
+                    >
+                        <Typography variant="h6" component="div" sx={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            {viewerModal.title}
+                        </Typography>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                            <Button
+                                size="small"
+                                startIcon={<OpenInNew fontSize="small" />}
+                                onClick={() => {
+                                    if (!viewerModal.path) return;
+                                    window.open(viewerModal.path, '_blank', 'noopener,noreferrer');
+                                }}
+                            >
+                                Open in new window
+                            </Button>
+                            <IconButton onClick={closeViewerModal}>
+                                <Close />
+                            </IconButton>
+                        </Box>
+                    </Box>
+                    <Box sx={{ flexGrow: 1, minHeight: 0 }}>
+                        {viewerModal.path ? (
+                            <iframe
+                                title={viewerModal.title || 'Dataset Viewer'}
+                                src={viewerModal.path}
+                                style={{ width: '100%', height: '100%', border: 'none' }}
+                                allow="clipboard-read; clipboard-write; fullscreen"
+                            />
+                        ) : null}
+                    </Box>
+                </Box>
+            </Modal>
             <Menu
                 open={isOpen}
                 onClose={() => setAnchorEl(null)}
