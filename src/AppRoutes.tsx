@@ -215,7 +215,7 @@ function AppRoutes() {
                     />,
                     <Route
                         key="data"
-                        path="data"
+                        path="data/:datasetId?"
                         element={
                             <AuthRouteGuard>
                                 <ProjectRouteGuard

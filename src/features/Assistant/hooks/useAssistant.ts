@@ -99,9 +99,8 @@ const PROJECT_TABS = new Set(['overview', 'data', 'processing', 'processing/pipe
 export const NAVIGATE_TOOLS: Record<string, (args: Record<string, any>) => string | null> = {
     ui_open_project: (a) =>
         a.projectId ? `/projects/${a.projectId}/${PROJECT_TABS.has(a.tab) ? a.tab : 'overview'}` : null,
-    // ponytail: no per-dataset detail route exists — opens the data browser.
-    // Upgrade path: append ?dataset=<id> and read it in ProjectData to prefilter the table.
-    ui_open_dataset: (a) => (a.projectId ? `/projects/${a.projectId}/data` : null),
+    ui_open_dataset: (a) =>
+        a.projectId ? `/projects/${a.projectId}/data${a.datasetId ? `/${a.datasetId}` : ''}` : null,
     ui_open_pipeline: (a) => (a.projectId ? `/projects/${a.projectId}/processing/pipeline` : null),
 };
 
@@ -387,9 +386,10 @@ function useAssistant() {
                         {
                             name: 'ui_open_dataset',
                             description:
-                                "Open a project's data browser showing its datasets in the navigator panel. (No per-dataset detail page exists; shows the dataset table.)",
+                                "Open a project's data browser in the navigator panel. Pass datasetId to open that dataset's detail modal on top of it.",
                             arguments: {
                                 projectId: { type: 'string', description: 'Project ID that owns the datasets.' },
+                                datasetId: { type: 'string', description: 'Dataset ID to open its detail modal.' },
                             },
                         },
                         {

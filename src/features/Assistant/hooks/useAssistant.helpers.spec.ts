@@ -21,6 +21,7 @@ describe('NAVIGATE_TOOLS', () => {
 
     it('opens the data browser for datasets', () => {
         expect(NAVIGATE_TOOLS.ui_open_dataset({ projectId: 'p1' })).toBe('/projects/p1/data');
+        expect(NAVIGATE_TOOLS.ui_open_dataset({ projectId: 'p1', datasetId: 'd1' })).toBe('/projects/p1/data/d1');
     });
 
     it('opens the pipeline builder', () => {

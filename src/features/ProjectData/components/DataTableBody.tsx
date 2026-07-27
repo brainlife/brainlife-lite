@@ -1,26 +1,15 @@
-import DatasetModal from '@/components/DatasetModal/DatasetModal';
 import { Box, IconButton, TableBody, TableCell, TableRow, Typography } from '@mui/material';
 import { flexRender } from '@tanstack/react-table';
 import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react';
-import { useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import type { DataTableInstance } from '../hooks/useDataTableState';
 
 function DataTableBody({ table }: { table: DataTableInstance }) {
-    const [datasetModalState, setDatasetModalState] = useState<{
-        isOpen: boolean;
-        datasetId?: string;
-    }>({
-        isOpen: false,
-        datasetId: undefined,
-    });
+    const { projectId } = useParams<{ projectId: string }>();
+    const navigate = useNavigate();
 
     return (
         <>
-            <DatasetModal
-                open={datasetModalState.isOpen}
-                datasetId={datasetModalState.datasetId}
-                onClose={() => setDatasetModalState({ isOpen: false, datasetId: undefined })}
-            />
             <TableBody>
                 {table.getRowModel().rows.map((row) => (
                     <TableRow
@@ -34,10 +23,7 @@ function DataTableBody({ table }: { table: DataTableInstance }) {
                         }}
                         onClick={() => {
                             if (row.getIsGrouped()) return;
-                            setDatasetModalState({
-                                isOpen: true,
-                                datasetId: row.original._id,
-                            });
+                            navigate(`/projects/${projectId}/data/${row.original._id}`);
                         }}
                     >
                         {row.getVisibleCells().map((cell) => {
