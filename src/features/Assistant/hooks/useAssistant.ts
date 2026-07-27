@@ -1,3 +1,4 @@
+import axiosInstance from '@/axios.config';
 import useWebSocket, { IWebSocketController } from '@/hooks/useWebSocket';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -600,6 +601,21 @@ function useAssistant() {
         setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, ...patch } : m)));
     }, []);
 
+    // optimistic: message marked immediately, POST is fire-and-forget
+    const sendFeedback = useCallback(
+        (messageId: string, feedback: 'up' | 'down') => {
+            if (!sessionId) return;
+            updateMessage(messageId, { feedback });
+            axiosInstance
+                .post(
+                    `${import.meta.env.VITE_ASSISTANT_API_URL}/sessions/${sessionId}/messages/${messageId}/feedback`,
+                    { feedback }
+                )
+                .catch(console.error);
+        },
+        [sessionId, updateMessage]
+    );
+
     return {
         isConnected,
         isLoading,
@@ -607,6 +623,7 @@ function useAssistant() {
         sessionsLoading,
         currentSessionId: sessionId,
         sendMessage,
+        sendFeedback,
         injectMessage,
         updateMessage,
         addPanel,

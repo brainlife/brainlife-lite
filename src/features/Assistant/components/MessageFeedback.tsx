@@ -3,19 +3,14 @@ import ThumbUpOutlinedIcon from '@mui/icons-material/ThumbUpOutlined';
 import { Box, IconButton } from '@mui/material';
 import { IMessage } from '../contexts/AssistantContext.types';
 import { useAssistantContext } from '../contexts/AssistantContext';
-import useMessageFeedback from '../hooks/useMessageFeedback';
 
 function MessageFeedback({ message }: { message: IMessage }) {
-    const { currentSessionId, updateMessage } = useAssistantContext();
-    const { mutate } = useMessageFeedback();
+    const { currentSessionId, sendFeedback } = useAssistantContext();
     const feedback = message.feedback;
 
     if (!currentSessionId) return null;
 
-    const send = (value: 'up' | 'down') => {
-        updateMessage(message.id, { feedback: value });
-        mutate({ sessionId: currentSessionId, messageId: message.id, feedback: value });
-    };
+    const send = (value: 'up' | 'down') => sendFeedback(message.id, value);
 
     return (
         <Box sx={{ mt: 1 }}>

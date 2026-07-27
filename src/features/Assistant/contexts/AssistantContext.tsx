@@ -15,6 +15,7 @@ export interface IAssistantContext {
     deleteSession: (id: string) => Promise<void>;
     shareSession: () => Promise<string | null>;
     sendMessage: (type: EMessageType, content: any) => void;
+    sendFeedback: (messageId: string, feedback: 'up' | 'down') => void;
     injectMessage: (message: IMessage) => void;
     updateMessage: (id: string, patch: Partial<IMessage>) => void;
     addPanel: (panel: IPanel) => void;
@@ -31,6 +32,7 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
         sessionsLoading,
         currentSessionId,
         sendMessage,
+        sendFeedback,
         injectMessage,
         updateMessage,
         addPanel,
@@ -56,6 +58,7 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
                 panels,
                 focusedPanel,
                 sendMessage,
+                sendFeedback,
                 injectMessage,
                 updateMessage,
                 addPanel,
@@ -87,6 +90,7 @@ const readOnlyContext: IAssistantContext = {
     deleteSession: asyncNoop,
     shareSession: async () => null,
     sendMessage: noop,
+    sendFeedback: noop,
     injectMessage: noop,
     updateMessage: noop,
     addPanel: noop,
