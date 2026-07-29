@@ -75,6 +75,11 @@ function BaseDatasetModalDialog({
 function DatasetModal({ open, onClose, datasetId }: IDatasetModal) {
     const { projectId } = useParams<{ projectId: string | undefined }>();
     const { data, isLoading, isError } = useQuery(datasetQueries.detail(datasetId));
+    const subjectId = typeof data?.meta?.subject === 'string' ? data.meta.subject : undefined;
+    const { data: projectDatasets } = useQuery({
+        ...datasetQueries.project.id(projectId, subjectId),
+        enabled: open && !!projectId && !!data?._id,
+    });
     const [selectedTab, setSelectedTab] = useState(0);
     const [isValidJSON, setIsValidJSON] = useState(true);
     const [isDirty, setIsDirty] = useState(false);
@@ -291,6 +296,7 @@ function DatasetModal({ open, onClose, datasetId }: IDatasetModal) {
                     <Box sx={{ marginLeft: 'auto', display: 'flex', alignItems: 'center' }}>
                         <VisualizeDatatypeButton
                             dataset={data ?? undefined}
+                            availableDatasets={projectDatasets?.datasets ?? (data ? [data] : [])}
                             openInModal
                             sx={{
                                 fontSize: '12px',
