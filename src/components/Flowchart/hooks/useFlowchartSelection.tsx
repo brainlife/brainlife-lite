@@ -1,4 +1,4 @@
-import usePipelineSidePanelState from '@/features/ProjectPipeline/hooks/usePipelineSidePanelState';
+import usePipelineSidePanelState from '@/features/ProjectProcessingPipeline/hooks/usePipelineSidePanelState';
 import usePlaygroundSidePanelState from '@/features/ProjectPlayground/hooks/usePlaygroundSidePanelState';
 import { useCallback, useEffect } from 'react';
 import { Edge, Node, useOnSelectionChange, useReactFlow } from 'reactflow';
@@ -10,10 +10,10 @@ import {
     IPlaygroundTaskNodeData,
 } from '../Flowchart.types';
 import { useFocusNode } from '../store/Flowchart.store.actions';
-import { useGetPlayground } from '../store/Flowchart.store.getters';
+import { useGetInstanceTasksObj } from '../store/Flowchart.store.getters';
 
 function useFlowchartSelection() {
-    const playground = useGetPlayground();
+    const instanceTasks = useGetInstanceTasksObj();
     const { setNodes } = useReactFlow();
     const {
         openRulePanel,
@@ -30,7 +30,7 @@ function useFlowchartSelection() {
     const focusNode = useFocusNode();
     const { fitView, setCenter } = useReactFlow();
 
-    const isPlayground = !!playground;
+    const isPlayground = !!instanceTasks;
 
     const onClose = useCallback(() => {
         setNodes((nodes) => {

@@ -1,6 +1,6 @@
 import ErrorPageNotAllowed from '@/features/Error/ErrorPageNotAllowed';
 import ErrorPageNotFound from '@/features/Error/ErrorPageNotFound';
-import ProjectPipeline from '@/features/ProjectPipeline/ProjectPipeline';
+import ProjectProcessingPipeline from '@/features/ProjectProcessingPipeline/ProjectProcessingPipeline';
 import { ChakraProvider } from '@chakra-ui/react';
 import ProjectPage from '@features/Project/ProjectPage';
 import ProjectSettings from '@features/Project/ProjectSettings';
@@ -34,9 +34,7 @@ import Hub from './features/Hub/Hub';
 import ProjectData from './features/ProjectData/ProjectData';
 import ProjectDataS3 from './features/ProjectDataS3/ProjectDataS3';
 import ProjectPlayground from './features/ProjectPlayground/ProjectPlayground';
-import ProjectPlaygrounds from './features/ProjectPlaygrounds/ProjectPlaygrounds';
-import ProjectProcesses from './features/ProjectProcesses/ProjectProcesses';
-import InitialPrompt from './features/ProjectProcessing/components/InitialPrompt';
+import ProjectProcessingProcesses from './features/ProjectProcessingProcesses/ProjectProcessingProcesses';
 import ProjectProcessing from './features/ProjectProcessing/ProjectProcessing';
 import AuthRouteGuard from './guards/AuthRouteGuard';
 import ProjectAgreementsGuard from './guards/ProjectAgreementsGuard';
@@ -48,6 +46,7 @@ import DatatypesPage from './features/Datatypes/DatatypesPage';
 import ResourcesPage from './features/Resources/ResourcesPage';
 import ResourcePage from './features/Resources/ResourcePage';
 import ResourceSettings from './features/Resources/ResourceSettings';
+import ProjectProcessingSummary from './features/ProjectProcessingSummary/ProjectProcessingSummary';
 
 function LegacyPublicationEditRedirect() {
     const { publicationId } = useParams<{ publicationId: string }>();
@@ -244,21 +243,6 @@ function AppRoutes() {
                         }
                     />,
                     <Route
-                        key="playground"
-                        path="processing/playgrounds/:playgroundId"
-                        element={
-                            <AuthRouteGuard>
-                                <ProjectRouteGuard
-                                    publicProjectAccess={['admin', 'member']}
-                                    listedProjectAccess={['admin', 'member']}
-                                    privateProjectAccess={['admin', 'member']}
-                                >
-                                    <ProjectPlayground />
-                                </ProjectRouteGuard>
-                            </AuthRouteGuard>
-                        }
-                    />,
-                    <Route
                         key="processing"
                         path="processing"
                         element={
@@ -273,11 +257,15 @@ function AppRoutes() {
                             </AuthRouteGuard>
                         }
                         children={[
-                            <Route key="base" path="" element={<InitialPrompt />} />,
-                            <Route key="playgrounds" path="playgrounds" element={<ProjectPlaygrounds />} />,
-                            <Route key="pipeline" path="pipeline" element={<ProjectPipeline />} />,
-                            <Route key="processes" path="processes" element={<ProjectProcesses />} />,
-                            // <Route key="processing-index" index element={<Navigate replace to="pipeline" />} />,
+                            <Route key="summary" path="summary" element={<ProjectProcessingSummary />} />,
+                            <Route key="pipeline" path="pipeline" element={<ProjectProcessingPipeline />} />,
+                            <Route key="processes" path="processes" element={<ProjectProcessingProcesses />} />,
+                            <Route
+                                key="process-playground"
+                                path="processes/:processId/playground"
+                                element={<ProjectPlayground />}
+                            />,
+                            <Route key="processing-index" index element={<Navigate replace to="summary" />} />,
                         ]}
                     />,
                     <Route

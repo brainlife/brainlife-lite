@@ -1,41 +1,78 @@
 import { datasetQueries } from '@/hooks/datasetQueries';
-import { Box, Link as MuiLink, Skeleton, Typography } from '@mui/material';
+import { Box, Link as MuiLink, Skeleton, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { Link, Outlet, useParams } from 'react-router-dom';
+import { Bot, InfoIcon, ListIcon } from 'lucide-react';
+import { MouseEvent, useMemo } from 'react';
+import { Link, Outlet, matchPath, useLocation, useNavigate, useParams } from 'react-router-dom';
+import ProcessingScope from './components/ProcessingScope';
 
 function ProjectProcessing() {
     const { projectId } = useParams<{ projectId: string }>();
-    const { data: datasets, isLoading: getDatasetsIsLoading } = useQuery(
-        datasetQueries.project.id(projectId, undefined)
-    );
+    const { pathname, search } = useLocation();
+    const navigate = useNavigate();
+    const { data: datasetCount, isLoading: getDatasetsIsLoading } = useQuery(datasetQueries.project.count(projectId));
 
-    if (getDatasetsIsLoading) {
-        return (
-            <Box mt={2}>
-                <Skeleton height="20vh" style={{ transformOrigin: '0 0', transform: 'none', marginBottom: '2rem' }} />
-                <Skeleton height="55vh" style={{ transformOrigin: '0 0', transform: 'none' }} />
-            </Box>
-        );
-    }
+    const selectedView = useMemo(() => {
+        if (matchPath('/projects/:projectId/processing/pipeline', pathname)) return 'pipeline';
+        if (matchPath('/projects/:projectId/processing/processes', pathname)) return 'processes';
+        if (matchPath('/projects/:projectId/processing/processes/:processId/playground', pathname)) return 'processes';
+        return 'summary';
+    }, [pathname]);
 
-    if (datasets?.datasets.length === 0) {
-        return (
-            <Typography sx={{ margin: '1rem 0' }}>
-                No datasets have been added to the project yet. To get started, go to{' '}
-                <MuiLink
-                    component={Link}
-                    to={`/projects/${projectId}/data`}
-                    underline="hover"
-                    color="info"
-                    sx={{ ':hover': { cursor: 'pointer' } }}
+    const handleSelectView = (_event: MouseEvent<HTMLElement>, value: string | null) => {
+        if (!value) return;
+        navigate({ pathname: value, search });
+    };
+
+    return (
+        <Box sx={{ mb: 4 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', mt: 2, mb: 2 }}>
+                <ToggleButtonGroup
+                    exclusive
+                    size="small"
+                    value={selectedView}
+                    onChange={handleSelectView}
+                    sx={{ '& .MuiToggleButton-root': { px: 2 }, mr: 2 }}
                 >
-                    Data
-                </MuiLink>
-            </Typography>
-        );
-    }
-
-    return <Outlet />;
+                    <ToggleButton value="summary">
+                        <InfoIcon style={{ marginRight: '0.5rem' }} />
+                        Summary
+                    </ToggleButton>
+                    <ToggleButton value="pipeline">
+                        <Bot style={{ marginRight: '0.5rem' }} />
+                        Pipeline
+                    </ToggleButton>
+                    <ToggleButton value="processes">
+                        <ListIcon style={{ marginRight: '0.5rem' }} />
+                        Processes
+                    </ToggleButton>
+                </ToggleButtonGroup>
+                <ProcessingScope />
+            </Box>
+            {getDatasetsIsLoading ? (
+                <Box mt={2}>
+                    <Skeleton height="55vh" style={{ transformOrigin: '0 0', transform: 'none' }} />
+                </Box>
+            ) : datasetCount?.count === 0 ? (
+                <Box>
+                    <Typography variant="body2" sx={{ margin: '1rem 0' }}>
+                        No datasets have been added to the project yet. To get started,{' '}
+                        <MuiLink
+                            component={Link}
+                            to={`/projects/${projectId}/data`}
+                            underline="hover"
+                            color="info"
+                            sx={{ ':hover': { cursor: 'pointer' } }}
+                        >
+                            go to Data
+                        </MuiLink>
+                    </Typography>
+                </Box>
+            ) : (
+                <Outlet />
+            )}
+        </Box>
+    );
 }
 
 export default ProjectProcessing;

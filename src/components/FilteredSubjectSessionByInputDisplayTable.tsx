@@ -25,6 +25,52 @@ import Datatype from './Datatype';
 import DatatypeChip from './DatatypeChips';
 import { stringMatchesRegex } from './FilteredSubjectSessionDisplayTable';
 
+export type SubjectSessionInputStatus = 'ambiguous' | 'resolved' | 'excluded';
+
+export function getSubjectSessionInputStatus(numIncluded: number): SubjectSessionInputStatus {
+    if (numIncluded === 0) return 'excluded';
+    if (numIncluded === 1) return 'resolved';
+    return 'ambiguous';
+}
+
+type SubjectSessionCase = {
+    subjectSession: string;
+    candidates: {
+        numIncluded: number;
+        subjectSessionCount: {
+            dataset: IDataset;
+            included: boolean;
+        }[];
+    };
+};
+
+/** Restrict cases to known subject/sessions (e.g. rule-log ambiguous groups) and/or a status chip. */
+export function selectSubjectSessionCases(
+    cases: SubjectSessionCase[],
+    options?: {
+        subjectSessionIds?: string[];
+        statusFilter?: SubjectSessionInputStatus;
+    }
+): SubjectSessionCase[] {
+    let result = cases;
+    if (options?.subjectSessionIds) {
+        const byId = new Map(cases.map((entry) => [entry.subjectSession, entry]));
+        result = options.subjectSessionIds.map(
+            (subjectSession) =>
+                byId.get(subjectSession) ?? {
+                    subjectSession,
+                    candidates: { numIncluded: 0, subjectSessionCount: [] },
+                }
+        );
+    }
+    if (options?.statusFilter) {
+        result = result.filter(
+            ({ candidates }) => getSubjectSessionInputStatus(candidates.numIncluded) === options.statusFilter
+        );
+    }
+    return result;
+}
+
 export const getSubjectSessionInclusionStatus = (
     input: { datatypeId: string; datatypeTags: string[] },
     datasets: IDataset[],
@@ -129,6 +175,8 @@ function FilteredSubjectSessionByInputDisplayTable({
     tagFilters,
     inputSubject,
     inputSession,
+    statusFilter,
+    subjectSessionIds,
 }: {
     projectId: string;
     input: { datatypeId: string; datatypeTags: string[]; isMulti: boolean };
@@ -138,6 +186,10 @@ function FilteredSubjectSessionByInputDisplayTable({
     globalSessionFilter: string | undefined;
     inputSubject: string | undefined;
     inputSession: string | undefined;
+    /** When set, only render subject/session groups with this resolution status. */
+    statusFilter?: SubjectSessionInputStatus;
+    /** When set, only include these subject/session ids (e.g. rule-log ambiguous groups). */
+    subjectSessionIds?: string[];
 }) {
     const theme = useTheme();
     const { data: datasets, isLoading, isError } = useQuery(datasetQueries.project.id(projectId, undefined));
@@ -145,7 +197,7 @@ function FilteredSubjectSessionByInputDisplayTable({
     const [selectedDatasetId, setSelectedDatasetId] = useState<string | undefined>(undefined); // for the dataset modal
 
     const subjectSessionCases = useMemo(() => {
-        return getSubjectSessionInclusionStatus(
+        const cases = getSubjectSessionInclusionStatus(
             input,
             datasets?.datasets || [],
             globalSubjectFilter,
@@ -155,6 +207,7 @@ function FilteredSubjectSessionByInputDisplayTable({
             datatypeTagFilters,
             tagFilters
         );
+        return selectSubjectSessionCases(cases, { subjectSessionIds, statusFilter });
     }, [
         datasets,
         datatypeTagFilters,
@@ -163,6 +216,8 @@ function FilteredSubjectSessionByInputDisplayTable({
         input,
         inputSession,
         inputSubject,
+        statusFilter,
+        subjectSessionIds,
         tagFilters,
     ]);
 
@@ -181,8 +236,10 @@ function FilteredSubjectSessionByInputDisplayTable({
     if (subjectSessionCases.length === 0) {
         return (
             <Box display="flex" justifyContent="left">
-                <Typography variant="body2" color="warning">
-                    There are no subject/sessions that match this datatype
+                <Typography variant="body2" color="text.secondary">
+                    {statusFilter
+                        ? 'No subject/sessions match this status.'
+                        : 'There are no subject/sessions that match this datatype'}
                 </Typography>
             </Box>
         );

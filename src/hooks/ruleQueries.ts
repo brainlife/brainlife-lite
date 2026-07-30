@@ -1,6 +1,9 @@
 import axiosInstance from '@/axios.config';
+import { IApp } from '@/models/App.model';
 import { IRule } from '@/models/Pipeline.model';
 import { queryOptions } from '@tanstack/react-query';
+
+export type RuleWithApp = Omit<IRule, 'app'> & { app?: IApp };
 
 export const ruleQueries = {
     all: () => ['rules'],
@@ -10,7 +13,7 @@ export const ruleQueries = {
             return queryOptions({
                 queryKey: [...ruleQueries.projects.root(), activeOnly, projectId],
                 queryFn: async () => {
-                    const res = await axiosInstance.get<{ count: number; rules: IRule[] }>(
+                    const res = await axiosInstance.get<{ count: number; rules: RuleWithApp[] }>(
                         `${import.meta.env.VITE_WAREHOUSE_API_URL}rule`,
                         {
                             params: {

@@ -1,8 +1,11 @@
 import Datatype from '@/components/Datatype';
+import DonutChart, { IDonutChartSegment } from '@/components/DonutChart';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
+import { getChartColorForTaskStatus } from '@/hooks/useTaskStatusColor';
 import { IDataType } from '@/models/App.model';
+import { ETaskStatus } from '@/models/Instance.model';
 import { getId } from '@/utils/common';
-import { IProject } from '@models/Project.model';
+import { IProject, IProjectInstance } from '@models/Project.model';
 import { Avatar, Box, Chip, Paper, Stack, Tooltip, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -116,6 +119,16 @@ function ProjectsPageListItem(project: IProject) {
         );
     }, [stats?.apps]);
 
+    const statuses: IDonutChartSegment[] = useMemo(() => {
+        return (Object.entries(stats?.instances || {}) as [keyof IProjectInstance, number][])
+            .filter(([, value]) => value > 0)
+            .map(([key, value]) => ({
+                label: key.charAt(0).toUpperCase() + key.slice(1),
+                color: getChartColorForTaskStatus(key as ETaskStatus),
+                value,
+            }));
+    }, [stats?.instances]);
+
     const visibleDatatypes = datatypes.slice(0, MAX_VISIBLE_DATATYPES);
     const hiddenDatatypeCount = Math.max(0, datatypes.length - MAX_VISIBLE_DATATYPES);
     const visibleApps = apps.slice(0, MAX_VISIBLE_APPS);
@@ -147,20 +160,37 @@ function ProjectsPageListItem(project: IProject) {
                     p: { xs: 2, sm: 2.5 },
                 }}
             >
-                <Avatar
-                    src={avatar}
-                    alt={name}
-                    variant="rounded"
+                <Box
                     sx={{
-                        width: { xs: 64, sm: 72 },
-                        height: { xs: 64, sm: 72 },
-                        bgcolor: 'secondary.main',
-                        color: 'section.projects',
-                        fontWeight: 600,
+                        position: 'relative',
+                        width: 100,
+                        height: 100,
+                        flexShrink: 0,
+                        '& .apexcharts-canvas': {
+                            margin: '0 !important',
+                        },
                     }}
                 >
-                    {(name || 'P').charAt(0).toUpperCase()}
-                </Avatar>
+                    <DonutChart width="100px" height="100px" segments={statuses} />
+                    <Avatar
+                        src={avatar}
+                        alt={name}
+                        variant="circular"
+                        sx={{
+                            position: 'absolute',
+                            inset: 0,
+                            m: 'auto',
+                            width: 72,
+                            height: 72,
+                            bgcolor: 'secondary.main',
+                            color: 'section.projects',
+                            zIndex: 0,
+                            fontWeight: 600,
+                        }}
+                    >
+                        {(name || 'P').charAt(0).toUpperCase()}
+                    </Avatar>
+                </Box>
 
                 <Stack spacing={0.5} sx={{ flex: 1, minWidth: 0 }}>
                     <Box

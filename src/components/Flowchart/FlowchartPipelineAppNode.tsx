@@ -1,9 +1,9 @@
 import DonutChart, { IDonutChartSegment } from '@/components/DonutChart';
 import { ENodeType, IPipelineAppNodeData } from '@/components/Flowchart/Flowchart.types';
 import { getHeight, getWidth } from '@/components/Flowchart/Flowchart.utils';
-import EditRuleModal from '@/features/ProjectPipeline/components/EditRuleModal';
-import usePipelineSidePanelState from '@/features/ProjectPipeline/hooks/usePipelineSidePanelState';
-import { ProcessesTableLocalStorage } from '@/features/ProjectProcesses/hooks/useProcessesTableStateLocalStorage.utils';
+import EditRuleModal from '@/features/ProjectProcessingPipeline/components/EditRuleModal';
+import usePipelineSidePanelState from '@/features/ProjectProcessingPipeline/hooks/usePipelineSidePanelState';
+import { ProcessesTableLocalStorage } from '@/features/ProjectProcessingProcesses/hooks/useProcessesTableStateLocalStorage.utils';
 import { appQueries } from '@/hooks/appQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';
 import useGetRuleLogByRuleId from '@/hooks/useGetRuleLog';

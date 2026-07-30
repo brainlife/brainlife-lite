@@ -1,7 +1,17 @@
 import useCreateProject from '@/hooks/useCreateProject';
-import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from '@mui/material';
+import {
+    Box,
+    Button,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogTitle,
+    Divider,
+    TextField,
+    Typography,
+} from '@mui/material';
 import { enqueueSnackbar } from 'notistack';
-import { useState } from 'react';
+import { FormEvent, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 interface NewProjectModalProps {
@@ -18,20 +28,27 @@ function NewProjectModal({ isOpen, onClose }: NewProjectModalProps) {
     const navigate = useNavigate();
     const { mutate: createProject, isPending } = useCreateProject();
 
-    const handleClose = () => {
-        // Reset form state
+    const resetForm = () => {
         setTitle('');
         setTitleTouched(false);
         setDescriptionTouched(false);
         setDescription('');
+    };
+
+    const handleClose = () => {
+        if (isPending) return;
+        resetForm();
         onClose();
     };
 
     const isTitleError = title.trim().length === 0;
     const isDescriptionError = description.trim().length === 0;
 
-    const handleCreateProject = () => {
-        if (isTitleError || isDescriptionError) {
+    const handleCreateProject = (event?: FormEvent) => {
+        event?.preventDefault();
+        setTitleTouched(true);
+        setDescriptionTouched(true);
+        if (isTitleError || isDescriptionError || isPending) {
             return;
         }
 
@@ -43,7 +60,8 @@ function NewProjectModal({ isOpen, onClose }: NewProjectModalProps) {
             {
                 onSuccess: (newProject) => {
                     enqueueSnackbar('Project created successfully!', { variant: 'success' });
-                    handleClose();
+                    resetForm();
+                    onClose();
                     navigate(`/projects/${newProject._id}`);
                 },
                 onError: (error) => {
@@ -55,62 +73,108 @@ function NewProjectModal({ isOpen, onClose }: NewProjectModalProps) {
     };
 
     return (
-        <Dialog open={isOpen} onClose={handleClose} maxWidth="sm" fullWidth>
-            <DialogTitle variant="h6">Create New Project</DialogTitle>
+        <Dialog
+            open={isOpen}
+            onClose={handleClose}
+            maxWidth="sm"
+            fullWidth
+            slotProps={{
+                paper: {
+                    elevation: 0,
+                    sx: {
+                        borderRadius: 0.5,
+                        border: '1px solid',
+                        borderColor: 'divider',
+                    },
+                },
+            }}
+        >
+            <form onSubmit={handleCreateProject}>
+                <DialogTitle sx={{ px: 3, pt: 3, pb: 1 }}>
+                    <Typography variant="h6" fontWeight="bold">
+                        Create project
+                    </Typography>
+                    <Typography
+                        variant="body2"
+                        color="text.secondary"
+                        sx={{ mt: 0.75, lineHeight: 1.55, fontWeight: 400 }}
+                    >
+                        Set up a workspace for neuroimaging data, processing pipelines, and analysis.
+                    </Typography>
+                </DialogTitle>
 
-            <DialogContent>
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3, padding: '6px 0' }}>
-                    <TextField
-                        label="Project Title"
-                        value={title}
-                        onChange={(e) => {
-                            setTitleTouched(true);
-                            setTitle(e.target.value);
-                        }}
-                        error={isTitleError && titleTouched}
-                        helperText={isTitleError ? 'Project title is required' : ''}
-                        fullWidth
-                        required
-                        placeholder="Enter project title"
-                        disabled={isPending}
-                    />
+                <DialogContent sx={{ px: 3, pt: 2, pb: 1 }}>
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+                        <Box sx={{ mt: 1 }}>
+                            <TextField
+                                label="Title"
+                                value={title}
+                                onChange={(e) => {
+                                    setTitleTouched(true);
+                                    setTitle(e.target.value);
+                                }}
+                                error={isTitleError && titleTouched}
+                                helperText={isTitleError && titleTouched ? 'A title is required' : undefined}
+                                fullWidth
+                                required
+                                size="small"
+                                autoFocus
+                                placeholder="e.g. Longitudinal tractography study"
+                                disabled={isPending}
+                            />
+                        </Box>
+                        <Box>
+                            <TextField
+                                label="Description"
+                                value={description}
+                                onChange={(e) => {
+                                    setDescriptionTouched(true);
+                                    setDescription(e.target.value);
+                                }}
+                                error={isDescriptionError && descriptionTouched}
+                                helperText={
+                                    isDescriptionError && descriptionTouched
+                                        ? 'A description is required'
+                                        : 'Briefly note the study aims, cohort, or methods.'
+                                }
+                                fullWidth
+                                required
+                                multiline
+                                minRows={3}
+                                size="small"
+                                placeholder="Describe the research question and planned analyses"
+                                disabled={isPending}
+                            />
+                        </Box>
+                    </Box>
+                </DialogContent>
 
-                    <TextField
-                        label="Description"
-                        value={description}
-                        onChange={(e) => {
-                            setDescriptionTouched(true);
-                            setDescription(e.target.value);
-                        }}
-                        error={isDescriptionError && descriptionTouched}
-                        helperText={isDescriptionError ? 'Project description is required' : ''}
-                        fullWidth
-                        required
-                        multiline
-                        rows={4}
-                        placeholder="Enter project description"
-                        disabled={isPending}
-                    />
-                </Box>
-            </DialogContent>
+                <Divider />
 
-            <DialogActions sx={{ padding: '1rem 1.5rem', display: 'flex', justifyContent: 'space-between' }}>
-                <Button onClick={handleClose} disabled={isPending} color="error" size="small" disableElevation>
-                    Cancel
-                </Button>
-                <Button
-                    disabled={isTitleError || isDescriptionError}
-                    onClick={handleCreateProject}
-                    loading={isPending}
-                    sx={{ width: 'initial' }}
-                    size="small"
-                    disableElevation
-                    variant="contained"
-                    color="primary"
+                <DialogActions
+                    sx={{
+                        px: 3,
+                        py: 1.5,
+                        gap: 1,
+                        bgcolor: 'grey.50',
+                    }}
                 >
-                    Create Project
-                </Button>
-            </DialogActions>
+                    <Button onClick={handleClose} disabled={isPending} color="inherit" size="small">
+                        Cancel
+                    </Button>
+                    <Button
+                        type="submit"
+                        disabled={isTitleError || isDescriptionError}
+                        loading={isPending}
+                        size="small"
+                        disableElevation
+                        variant="contained"
+                        color="primary"
+                    >
+                        Create project
+                    </Button>
+                </DialogActions>
+            </form>
         </Dialog>
     );
 }

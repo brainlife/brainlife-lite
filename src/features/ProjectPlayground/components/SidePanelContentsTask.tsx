@@ -1,4 +1,4 @@
-import SidePanelTaskRun from '@/features/ProjectProcesses/components/SidePanelTaskRun';
+import SidePanelTaskRun from '@/features/ProjectProcessingProcesses/components/SidePanelTaskRun';
 import { taskQueries } from '@/hooks/taskQueries';
 import { Box, IconButton, Skeleton, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';

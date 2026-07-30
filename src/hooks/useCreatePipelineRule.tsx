@@ -31,9 +31,6 @@ function useCreatePipelineRule() {
                     type: 'group',
                     open: true,
                     name: '',
-                    playgroundConfig: {
-                        playgrounds: [],
-                    },
                 };
             } else {
                 pipelinesUpdate = {
@@ -53,7 +50,6 @@ function useCreatePipelineRule() {
             // update project pipelines JSON with new rule
             await mutateAsync({
                 projectId: projectId,
-                playground: undefined,
                 pipeline: pipelinesUpdate,
             });
 

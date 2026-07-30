@@ -32,7 +32,6 @@ function useDeleteRuleById() {
                 };
                 await updatePipelineGroup({
                     projectId: projectId,
-                    playground: undefined,
                     pipeline: projectPipelines,
                 });
             }

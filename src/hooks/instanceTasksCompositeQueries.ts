@@ -7,6 +7,15 @@ export interface IInstanceAndTasks {
     tasks: ITask[];
 }
 
+export const PRIMARY_SERVICES_ONLY_QUERY_FILTER = {
+    $nin: [
+        EBrainlifeServiceName.BRAINLIFEAPPSTAGE,
+        EBrainlifeServiceName.BRAINLIFEAPPARCHIVE,
+        EBrainlifeServiceName.BRAINLIFEAPPARCHIVESECONDARY,
+    ],
+    $not: { $regex: `^${EBrainlifeServiceName.STARTSWITHVALIDATORSTR}` },
+};
+
 export const getInstanceAndAppTasksHelper = async (instanceId: string | undefined): Promise<IInstanceAndTasks> => {
     const instance = await axiosInstance.get<{ instances: IInstance[] }>(
         `${import.meta.env.VITE_AMARETTI_API_URL}instance`,
@@ -25,12 +34,7 @@ export const getInstanceAndAppTasksHelper = async (instanceId: string | undefine
                 instance_id: instanceId,
                 status: { $ne: ETaskStatus.REMOVED },
                 service: {
-                    $nin: [
-                        EBrainlifeServiceName.BRAINLIFEAPPSTAGE,
-                        EBrainlifeServiceName.BRAINLIFEAPPARCHIVE,
-                        EBrainlifeServiceName.BRAINLIFEAPPARCHIVESECONDARY,
-                    ],
-                    $not: { $regex: `^${EBrainlifeServiceName.STARTSWITHVALIDATORSTR}` },
+                    ...PRIMARY_SERVICES_ONLY_QUERY_FILTER,
                 },
             }),
             populate: 'resource',
@@ -75,12 +79,7 @@ export const instanceTasksCompositeQueries = {
                                     instance_id: { $in: groupInstances.data.instances.map((i) => i._id) },
                                     status: { $ne: ETaskStatus.REMOVED },
                                     service: {
-                                        $nin: [
-                                            EBrainlifeServiceName.BRAINLIFEAPPSTAGE,
-                                            EBrainlifeServiceName.BRAINLIFEAPPARCHIVE,
-                                            EBrainlifeServiceName.BRAINLIFEAPPARCHIVESECONDARY,
-                                        ],
-                                        $not: { $regex: `^${EBrainlifeServiceName.STARTSWITHVALIDATORSTR}` },
+                                        ...PRIMARY_SERVICES_ONLY_QUERY_FILTER,
                                     },
                                 }),
                                 populate: 'resource',

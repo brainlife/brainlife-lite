@@ -1,34 +1,29 @@
 import ConfirmationDialog from '@/components/ConfirmationDialog';
 import { SidePanelProvider } from '@/components/SidePanelProvider';
-import { projectQueries } from '@/hooks/projectQueries';
-import useDeletePlayground, { PIPELINE_ERRORS } from '@/hooks/useDeletePlayground';
+import { instanceTasksCompositeQueries } from '@/hooks/instanceTasksCompositeQueries';
+import useDeleteInstance from '@/hooks/useDeleteInstance';
 import { Box, Button, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronLeft, Cog, Trash } from 'lucide-react';
+import { ChevronLeft, Trash } from 'lucide-react';
 import { enqueueSnackbar } from 'notistack';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import ProjectProcessingPlayground from './components/ProjectProcessingPlayground';
 import SidePanelContents from './components/SidePanelContents';
 import usePlaygroundSidePanelState from './hooks/usePlaygroundSidePanelState';
 
 function ProjectPlayground() {
-    const { projectId, playgroundId } = useParams<{ projectId: string; playgroundId: string }>();
-    const { data } = useQuery(projectQueries.detail(projectId));
-    const { mutate, isPending: deletePlaygroundIsPending } = useDeletePlayground(projectId);
+    const { projectId, processId } = useParams<{ projectId: string; processId: string }>();
+    const { mutate: deleteInstance, isPending: deleteInstanceIsPending } = useDeleteInstance();
     const navigate = useNavigate();
     const [confirmationDialogIsOpen, setConfirmationDialogIsOpen] = useState(false);
     const { selectedItem, size } = usePlaygroundSidePanelState();
-    const playground = useMemo(() => {
-        if (!playgroundId) return;
-        return (data?.pipelines?.playgroundConfig?.playgrounds || []).find(
-            (playground) => playground._id === playgroundId
-        );
-    }, [data?.pipelines?.playgroundConfig?.playgrounds, playgroundId]);
 
-    const handleNavigateToProcesses = () => {
-        navigate(`/projects/${projectId}/processing/processes?type=playground&id=${playgroundId}`);
-    };
+    const { data: instanceTasks, isLoading: instanceIsLoading } = useQuery(
+        instanceTasksCompositeQueries.instance.allTasks(processId)
+    );
+
+    const instance = instanceTasks?.instance;
 
     const pageRef = useRef<HTMLDivElement>(null);
     const [offsetTopPage, setOffsetTopPage] = useState(0);
@@ -39,44 +34,40 @@ function ProjectPlayground() {
     }, []);
 
     const handleCloseAndDeletePlayground = (ok: boolean) => {
-        if (ok && projectId && playgroundId) {
-            mutate(playgroundId, {
+        if (!ok || !projectId || !processId) {
+            setConfirmationDialogIsOpen(false);
+            return;
+        }
+
+        deleteInstance(
+            { instanceId: processId },
+            {
                 onSuccess: () => {
                     enqueueSnackbar({
                         variant: 'success',
-                        message: 'Playground deleted',
+                        message: 'Process deleted',
                     });
                     navigate('/projects/' + projectId + '/processing');
                 },
-                onError: (err) => {
-                    let message = '';
-                    switch (err.message as PIPELINE_ERRORS) {
-                        case PIPELINE_ERRORS.NOT_EMPTY:
-                            message = 'Pipeline group is not empty';
-                            break;
-                        default:
-                            message = 'There was an error';
-                    }
+                onError: () => {
                     enqueueSnackbar({
                         variant: 'error',
-                        message: message,
+                        message: 'There was an error',
                     });
                 },
                 onSettled: () => {
                     setConfirmationDialogIsOpen(false);
                 },
-            });
-        } else {
-            setConfirmationDialogIsOpen(false);
-        }
+            }
+        );
     };
 
-    if (!playground || !playgroundId) {
+    if ((!instance && !instanceIsLoading) || !processId) {
         return (
             <Box my={2}>
-                <Typography color="warning">Could not find playground</Typography>
+                <Typography color="warning">Could not find process</Typography>
                 <Typography>
-                    <Link to={'/projects/' + projectId + '/processing'}>Click here</Link> to go back to playgrounds
+                    <Link to={'/projects/' + projectId + '/processing'}>Click here</Link> to go back to Processes
                 </Typography>
             </Box>
         );
@@ -87,30 +78,19 @@ function ProjectPlayground() {
             <Box sx={{ flexGrow: 1 }}>
                 <Box style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }} my={1}>
                     <Button
-                        onClick={() => navigate('/projects/' + projectId + '/processing/playgrounds')}
+                        onClick={() => navigate(`/projects/${projectId}/processing/processes/${processId}`)}
                         variant="text"
                         color="primary"
                         size="small"
                     >
                         <ChevronLeft />
-                        Back to playgrounds
+                        Back to Process
                     </Button>
                     <Box>
-                        <Button
-                            size="small"
-                            variant="contained"
-                            disableElevation
-                            color="primary"
-                            sx={{ marginRight: '1rem' }}
-                            onClick={handleNavigateToProcesses}
-                        >
-                            <Cog size={16} style={{ marginRight: '4px' }} />
-                            View Process
-                        </Button>
                         <ConfirmationDialog
-                            isLoading={deletePlaygroundIsPending}
-                            title="Are you sure you want to delete this playground?"
-                            modalContent="Playground will be deleted permanently. This cannot be undone"
+                            isLoading={deleteInstanceIsPending}
+                            title="Are you sure you want to delete this process?"
+                            modalContent="Process will be deleted permanently. This cannot be undone"
                             isOpen={confirmationDialogIsOpen}
                             onClose={handleCloseAndDeletePlayground}
                         />
@@ -121,7 +101,7 @@ function ProjectPlayground() {
                             size="small"
                         >
                             <Trash size={16} style={{ marginRight: 4 }} />
-                            Delete playground
+                            Delete process
                         </Button>
                     </Box>
                 </Box>

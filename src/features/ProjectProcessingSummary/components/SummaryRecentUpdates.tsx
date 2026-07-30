@@ -1,0 +1,60 @@
+import AvatarApp from '@/components/AvatarApp';
+import useProcessingScope from '@/features/ProjectProcessing/hooks/useProcessingScope';
+import { RuleWithApp } from '@/hooks/ruleQueries';
+import { IApp } from '@/models/App.model';
+import { ListItemButton, Stack, Typography } from '@mui/material';
+import { useMemo } from 'react';
+
+function SummaryRecentUpdates({ rules }: { rules: RuleWithApp[] }) {
+    const { navigateWithScope } = useProcessingScope();
+
+    const recentRules = useMemo(() => {
+        return [...rules]
+            .filter((rule) => !rule.removed)
+            .sort((a, b) => {
+                const aTime = a.update_date ? new Date(a.update_date).getTime() : 0;
+                const bTime = b.update_date ? new Date(b.update_date).getTime() : 0;
+                return bTime - aTime;
+            })
+            .slice(0, 5);
+    }, [rules]);
+
+    if (recentRules.length === 0) {
+        return (
+            <Typography variant="body2" color="text.secondary">
+                No recent automation updates.
+            </Typography>
+        );
+    }
+
+    return (
+        <Stack spacing={0.5}>
+            {recentRules.map((rule) => {
+                const app = rule.app as IApp | undefined;
+                const appName = app?.name || rule.name || 'Unknown app';
+                return (
+                    <ListItemButton
+                        key={rule._id}
+                        sx={{ px: 0.5, gap: 1.25, borderRadius: 1 }}
+                        onClick={() => navigateWithScope('pipeline', { ruleId: rule._id })}
+                    >
+                        <AvatarApp
+                            avatar={app?.avatar}
+                            appId={app?._id ?? ''}
+                            variant="rounded"
+                            sx={{ width: 28, height: 28 }}
+                        />
+                        <Typography variant="body2" fontWeight="medium" noWrap sx={{ flex: 1 }}>
+                            {appName}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary" noWrap>
+                            {rule.update_date ? new Date(rule.update_date).toLocaleString() : '—'}
+                        </Typography>
+                    </ListItemButton>
+                );
+            })}
+        </Stack>
+    );
+}
+
+export default SummaryRecentUpdates;

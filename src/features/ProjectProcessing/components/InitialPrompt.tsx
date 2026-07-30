@@ -1,44 +1,11 @@
-import { projectQueries } from '@/hooks/projectQueries';
-import { ruleQueries } from '@/hooks/ruleQueries';
-import { Box, Button, Card, CardActions, CardContent, CardHeader, Icon, Skeleton, Typography } from '@mui/material';
-import { useQuery } from '@tanstack/react-query';
-import { Bot, Shapes } from 'lucide-react';
-import { useEffect } from 'react';
+import { Box, Button, Card, CardActions, CardContent, CardHeader, Icon, Typography } from '@mui/material';
+import { Bot, Cog } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
+import NewCustomProcessButton from '../../ProjectProcessingPipeline/components/NewCustomProcessButton';
 
 function InitialPrompt() {
     const { projectId } = useParams<{ projectId: string }>();
-    const { data, isLoading } = useQuery(projectQueries.detail(projectId));
-    const { data: rules, isLoading: getRulesIsLoading } = useQuery(ruleQueries.projects.id(projectId));
     const navigate = useNavigate();
-
-    const numPlaygrounds = data?.pipelines?.playgroundConfig?.playgrounds.length ?? 0;
-    const numRules = rules?.length ?? 0;
-
-    const shouldRedirect = !isLoading && !getRulesIsLoading && (numRules > 0 || numPlaygrounds > 0);
-
-    useEffect(() => {
-        if (shouldRedirect) {
-            navigate(`/projects/${projectId}/processing/${numRules > 0 ? 'pipeline' : 'playgrounds'}`, {
-                replace: true,
-            });
-        }
-    }, [shouldRedirect, navigate, projectId, numRules]);
-
-    if (isLoading || getRulesIsLoading) {
-        return (
-            <Box mt={2}>
-                <Skeleton height="20vh" style={{ transformOrigin: '0 0', transform: 'none', marginBottom: '2rem' }} />
-                <Skeleton height="55vh" style={{ transformOrigin: '0 0', transform: 'none' }} />
-            </Box>
-        );
-    }
-
-    // we want to redirect but the navigate function is asynchronous, so we dont want to show anything in
-    // the meantime
-    if (shouldRedirect) {
-        return null;
-    }
 
     return (
         <Box>
@@ -58,32 +25,26 @@ function InitialPrompt() {
                     <CardHeader
                         avatar={
                             <Icon>
-                                <Shapes />
+                                <Cog />
                             </Icon>
                         }
-                        title="Create a playground"
-                        subheader="Manual processing"
+                        title="Start processing data"
+                        subheader="Manual / exploratory"
                     />
                     <CardContent>
                         <Typography color="gray" variant="body2">
-                            For users who just want to play around with their apps and data, or for those who only have
-                            a single subject / session. Users manually add data to their playground, and then manually
-                            specify the apps to run on that data.
+                            Stage data for a subject/session and run apps without setting up automation. Useful for
+                            exploring apps on a single subject/session or iterating before you build a pipeline.
                         </Typography>
                         <Typography color="gray" variant="body2" sx={{ marginTop: '1rem' }}>
-                            You can always come back later and create new playgrounds, or modify existing ones.
+                            You can always come back later and build a pipeline to automate processing across your data,
+                            or manually process the outputs created by a pipeline.
                         </Typography>
                     </CardContent>
                     <CardActions sx={{ marginTop: 'auto' }}>
-                        <Button
-                            variant="contained"
-                            fullWidth
-                            disableElevation
-                            size="small"
-                            onClick={() => navigate(`/projects/${projectId}/processing/playgrounds`)}
-                        >
+                        <NewCustomProcessButton variant="contained" fullWidth disableElevation size="small">
                             Get started
-                        </Button>
+                        </NewCustomProcessButton>
                     </CardActions>
                 </Card>
                 <Card
@@ -112,8 +73,8 @@ function InitialPrompt() {
                             apps on large amounts of data.
                         </Typography>
                         <Typography color="gray" variant="body2" sx={{ marginTop: '1rem' }}>
-                            Brainlife looks through every unique subject / session combination and checks if the
-                            specified apps can be run on the available data.
+                            Brainlife checks if the specified apps can be run on the available data for each unique
+                            subject/session combination.
                         </Typography>
                     </CardContent>
                     <CardActions sx={{ marginTop: 'auto' }}>

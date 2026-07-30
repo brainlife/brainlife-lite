@@ -143,7 +143,6 @@ export const datasetQueries = {
                             params: {
                                 find: JSON.stringify(buildProjectDatasetsFind(projectId as string, undefined)),
                                 limit: 1,
-                                select: '_id',
                             },
                         }
                     );
