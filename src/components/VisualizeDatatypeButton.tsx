@@ -17,6 +17,7 @@ import {
     Menu,
     MenuItem,
     Modal,
+    Tooltip,
     Typography,
 } from '@mui/material';
 import { Monitor, Server } from 'lucide-react';
@@ -28,8 +29,9 @@ import { Close, OpenInFull, OpenInNew, ViewSidebar } from '@mui/icons-material';
 import DatasetViewerSidebar from './DatasetViewerSidebar';
 import {
     areDatasetsViewerCompatible,
+    getDatasetDatatypeKey,
+    getDatasetHeaderLabel,
     getDatasetId,
-    getDatasetLabel,
     getDatasetSubject,
 } from './DatasetViewerSidebar.helpers';
 
@@ -44,6 +46,10 @@ type DatasetViewerSource = { subdir?: string; task?: ITask; files?: ViewerFiles 
 type DatasetViewerFrameState = { path?: string; loading: boolean; error: string | null };
 
 const MAX_COMPARE_DATASETS = 4;
+const DATASET_COMPARE_CODE_COLORS = ['#2563eb', '#d97706', '#059669', '#dc2626', '#7c3aed', '#db2777'];
+
+const formatViewerFrameError = (viewerName: string) =>
+    `Viewer failed to load (${viewerName}). Try again or open in a new window.`;
 
 const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
     {
@@ -97,8 +103,13 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
     const [viewerIsLoading, setViewerIsLoading] = useState(false);
     const [viewerError, setViewerError] = useState<string | null>(null);
     const [viewerFrames, setViewerFrames] = useState<Record<string, DatasetViewerFrameState>>({});
+    const [viewerDatasetCache, setViewerDatasetCache] = useState<Record<string, IDataset>>({});
     const [focusedDatasetId, setFocusedDatasetId] = useState<string | null>(null);
     const [showSidebar, setShowSidebar] = useState(true);
+    const [isPresentationMode, setIsPresentationMode] = useState(false);
+    const panelFocusToggleRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+    const pendingFocusRestoreDatasetIdRef = useRef<string | null>(null);
+    const previousFocusedDatasetIdRef = useRef<string | null>(null);
 
     const rootDatasetId = useMemo(() => (dataset ? getDatasetId(dataset) : null), [dataset]);
     const previousRootDatasetIdRef = useRef<string | null>(rootDatasetId);
@@ -110,8 +121,10 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         setSelectedDataset(dataset);
         setSelectedDatasetIds(dataset ? [getDatasetId(dataset)] : []);
         setViewerFrames({});
+        setViewerDatasetCache({});
         setFocusedDatasetId(null);
         setShowSidebar(true);
+        setIsPresentationMode(false);
     }, [dataset, rootDatasetId]);
 
     useEffect(() => {
@@ -120,6 +133,20 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
             setFocusedDatasetId(null);
         }
     }, [focusedDatasetId, selectedDatasetIds]);
+
+    useEffect(() => {
+        const previousFocusedId = previousFocusedDatasetIdRef.current;
+        if (previousFocusedId && !focusedDatasetId) {
+            const restoreId = pendingFocusRestoreDatasetIdRef.current || previousFocusedId;
+            const restoreButton = panelFocusToggleRefs.current[restoreId];
+            if (restoreButton) {
+                restoreButton.focus();
+            }
+            pendingFocusRestoreDatasetIdRef.current = null;
+        }
+
+        previousFocusedDatasetIdRef.current = focusedDatasetId;
+    }, [focusedDatasetId]);
 
     const datasetPool = useMemo(() => {
         const seeded = [...(availableDatasets || [])];
@@ -151,14 +178,100 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
             .filter((item): item is IDataset => !!item);
     }, [compatibleDatasets, selectedDatasetIds]);
 
+    const comparisonCodesByDatasetId = useMemo(() => {
+        const grouped = new Map<string, IDataset[]>();
+
+        compatibleDatasets.forEach((item) => {
+            const groupKey = `${getDatasetSubject(item)}::${getDatasetDatatypeKey(item)}`;
+            const groupItems = grouped.get(groupKey) || [];
+            groupItems.push(item);
+            grouped.set(groupKey, groupItems);
+        });
+
+        const map: Record<string, { index: number; color: string }> = {};
+        grouped.forEach((items) => {
+            if (items.length <= 1) return;
+
+            items.forEach((item, index) => {
+                const datasetId = getDatasetId(item);
+                map[datasetId] = {
+                    index: index + 1,
+                    color: DATASET_COMPARE_CODE_COLORS[index % DATASET_COMPARE_CODE_COLORS.length],
+                };
+            });
+        });
+
+        return map;
+    }, [compatibleDatasets]);
+
     const selectedDatasetIdSet = useMemo(() => new Set(selectedDatasetIds), [selectedDatasetIds]);
+    useEffect(() => {
+        if (compatibleDatasets.length === 0) return;
+
+        setViewerDatasetCache((current) => {
+            let changed = false;
+            const next = { ...current };
+            compatibleDatasets.forEach((item) => {
+                const id = getDatasetId(item);
+                if (next[id] !== item) {
+                    next[id] = item;
+                    changed = true;
+                }
+            });
+
+            return changed ? next : current;
+        });
+    }, [compatibleDatasets]);
+
+    const compatibleDatasetById = useMemo(() => {
+        const byId = new Map<string, IDataset>();
+        Object.entries(viewerDatasetCache).forEach(([id, item]) => {
+            byId.set(id, item);
+        });
+        compatibleDatasets.forEach((item) => {
+            byId.set(getDatasetId(item), item);
+        });
+        return byId;
+    }, [compatibleDatasets, viewerDatasetCache]);
+    const renderedDatasetIds = useMemo(() => {
+        const ids = new Set<string>();
+
+        Object.keys(viewerDatasetCache).forEach((datasetId) => {
+            ids.add(datasetId);
+        });
+
+        Object.entries(viewerFrames).forEach(([datasetId, frame]) => {
+            if (frame.path || frame.loading || frame.error) {
+                ids.add(datasetId);
+            }
+        });
+
+        selectedDatasetIds.forEach((datasetId) => {
+            ids.add(datasetId);
+        });
+
+        return Array.from(ids);
+    }, [selectedDatasetIds, viewerDatasetCache, viewerFrames]);
 
     const closeViewerModal = () => {
         setViewerModal({ isOpen: false, path: '', title: '' });
         setViewerError(null);
         setViewerIsLoading(false);
         setViewerFrames({});
+        setViewerDatasetCache({});
+        setFocusedDatasetId(null);
         setShowSidebar(true);
+        setIsPresentationMode(false);
+    };
+
+    const handleViewerModalClose = (_event: object, reason: 'backdropClick' | 'escapeKeyDown') => {
+        if (reason === 'backdropClick') return;
+        if (reason === 'escapeKeyDown' && focusedDatasetId) {
+            pendingFocusRestoreDatasetIdRef.current = focusedDatasetId;
+            setFocusedDatasetId(null);
+            return;
+        }
+        closeViewerModal();
     };
 
     const setViewerFrameState = (datasetId: string, next: Partial<DatasetViewerFrameState>) => {
@@ -317,9 +430,10 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                 path,
             }));
         } catch (error) {
+            const viewerName = option.name ?? option.ui ?? 'viewer';
             setViewerFrameState(datasetId, {
                 loading: false,
-                error: error instanceof Error ? error.message : 'Unable to load selected dataset.',
+                error: error instanceof Error ? `${error.message} (${viewerName})` : formatViewerFrameError(viewerName),
             });
         }
     };
@@ -346,12 +460,17 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
             );
         } else {
             // we are given a dataset, the data might not be staged yet
-            if (!selectedDataset?._id) throw new Error('No dataset id');
+            if (!dataset?._id) throw new Error('No dataset id');
 
-            const rootDatasetId = getDatasetId(selectedDataset);
+            setSelectedDataset(dataset);
+            const rootDatasetId = getDatasetId(dataset);
             setSelectedDatasetIds([rootDatasetId]);
             setViewerFrames({});
-            await openViewerForDataset(selectedDataset, option);
+            setViewerDatasetCache({ [rootDatasetId]: dataset });
+            setFocusedDatasetId(null);
+            setShowSidebar(true);
+            setIsPresentationMode(false);
+            await openViewerForDataset(dataset, option);
         }
     };
 
@@ -384,6 +503,34 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
     };
 
     const panelCount = selectedDatasetsForView.length;
+    const isDenseCompareView = panelCount >= 3;
+
+    useEffect(() => {
+        if (panelCount >= 4) {
+            setIsPresentationMode(true);
+            return;
+        }
+
+        if (panelCount < 3) {
+            setIsPresentationMode(false);
+        }
+    }, [panelCount]);
+
+    const hasLoadingFrames = useMemo(
+        () => selectedDatasetIds.some((datasetId) => Boolean(viewerFrames[datasetId]?.loading)),
+        [selectedDatasetIds, viewerFrames]
+    );
+
+    const modalTitleText = useMemo(() => {
+        if (!selectedDataset) return viewerModal.title;
+        if (panelCount <= 1 && selectedDatasetsForView[0]) {
+            return `${viewerModal.title} - ${getDatasetHeaderLabel(selectedDatasetsForView[0])}`;
+        }
+        if (panelCount > 1) {
+            return `${viewerModal.title} - Comparing ${panelCount} datasets`;
+        }
+        return viewerModal.title;
+    }, [panelCount, selectedDataset, selectedDatasetsForView, viewerModal.title]);
     const panelGridSx = useMemo(() => {
         if (focusedDatasetId) {
             return {
@@ -425,10 +572,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         <>
             <Modal
                 open={viewerModal.isOpen}
-                onClose={(_, reason) => {
-                    if (reason === 'backdropClick') return;
-                    closeViewerModal();
-                }}
+                onClose={handleViewerModalClose}
                 sx={{
                     display: 'flex',
                     alignItems: 'center',
@@ -459,7 +603,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                         }}
                     >
                         <Typography variant="h6" component="div" sx={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                            {viewerModal.title}
+                            {modalTitleText}
                         </Typography>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                             {selectedDataset ? (
@@ -467,14 +611,30 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                                     size="small"
                                     variant={showSidebar ? 'outlined' : 'contained'}
                                     startIcon={<ViewSidebar fontSize="small" />}
+                                    aria-label={
+                                        showSidebar ? 'Hide dataset comparison panel' : 'Show dataset comparison panel'
+                                    }
                                     onClick={() => setShowSidebar((current) => !current)}
                                 >
                                     {showSidebar ? 'Hide panel' : 'Show panel'}
                                 </Button>
                             ) : null}
+                            {selectedDataset ? (
+                                <Button
+                                    size="small"
+                                    variant={isPresentationMode ? 'contained' : 'outlined'}
+                                    aria-label={
+                                        isPresentationMode ? 'Disable presentation mode' : 'Enable presentation mode'
+                                    }
+                                    onClick={() => setIsPresentationMode((current) => !current)}
+                                >
+                                    {isPresentationMode ? 'Exit presentation' : 'Presentation'}
+                                </Button>
+                            ) : null}
                             <Button
                                 size="small"
                                 startIcon={<OpenInNew fontSize="small" />}
+                                aria-label="Open current viewer in a new window"
                                 onClick={() => {
                                     if (!primaryModalPath) return;
                                     window.open(primaryModalPath, '_blank', 'noopener,noreferrer');
@@ -482,12 +642,21 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                             >
                                 Open in new window
                             </Button>
-                            <IconButton onClick={closeViewerModal}>
+                            <IconButton aria-label="Close viewer modal" onClick={closeViewerModal}>
                                 <Close />
                             </IconButton>
                         </Box>
                     </Box>
                     <Box sx={{ flexGrow: 1, minHeight: 0 }}>
+                        {selectedDataset && hasLoadingFrames ? (
+                            <Typography
+                                variant="caption"
+                                color="text.secondary"
+                                sx={{ px: 2, pt: 0.75, pb: 0.25, display: 'block' }}
+                            >
+                                Loading selected datasets...
+                            </Typography>
+                        ) : null}
                         <Box sx={{ display: 'flex', height: '100%', flexDirection: { xs: 'column', md: 'row' } }}>
                             {selectedDataset && showSidebar ? (
                                 <DatasetViewerSidebar
@@ -496,6 +665,8 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                                     onToggleDataset={handleToggleDatasetFromSidebar}
                                     activeViewerOption={selectedOption}
                                     maxSelected={MAX_COMPARE_DATASETS}
+                                    compact={isDenseCompareView}
+                                    comparisonCodesByDatasetId={comparisonCodesByDatasetId}
                                 />
                             ) : null}
                             <Box sx={{ flexGrow: 1, minWidth: 0, position: 'relative' }}>
@@ -524,23 +695,32 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                                         sx={{
                                             display: 'grid',
                                             ...panelGridSx,
-                                            gap: 1,
-                                            p: 1,
+                                            gap: isPresentationMode ? 0.25 : isDenseCompareView ? 0.5 : 1,
+                                            p: isPresentationMode ? 0.25 : isDenseCompareView ? 0.5 : 1,
                                             height: '100%',
                                             boxSizing: 'border-box',
                                         }}
                                     >
-                                        {selectedDatasetsForView.map((item, index) => {
-                                            const itemId = getDatasetId(item);
+                                        {renderedDatasetIds.map((itemId) => {
+                                            const item = compatibleDatasetById.get(itemId);
+                                            if (!item) return null;
+
                                             const frame = viewerFrames[itemId];
-                                            const isThirdPanel = !focusedDatasetId && panelCount === 3 && index === 2;
+                                            const selectedIndex = selectedDatasetIds.indexOf(itemId);
+                                            const isSelectedPanel = selectedIndex >= 0;
+                                            const isThirdPanel =
+                                                !focusedDatasetId && panelCount === 3 && selectedIndex === 2;
                                             const isFocused = focusedDatasetId === itemId;
-                                            const isHiddenByFocus = !!focusedDatasetId && !isFocused;
+                                            const isHiddenByFocus = isSelectedPanel && !!focusedDatasetId && !isFocused;
+                                            const isHiddenDeselected = !isSelectedPanel;
 
                                             return (
                                                 <Box
                                                     key={itemId}
                                                     sx={{
+                                                        order: isSelectedPanel
+                                                            ? selectedIndex
+                                                            : renderedDatasetIds.length + 1,
                                                         border: 1,
                                                         borderColor: 'divider',
                                                         borderRadius: 1,
@@ -563,46 +743,144 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                                                                   display: 'none',
                                                               }
                                                             : {}),
+                                                        ...(isHiddenDeselected
+                                                            ? {
+                                                                  display: 'none',
+                                                              }
+                                                            : {}),
                                                     }}
                                                 >
-                                                    <Box
-                                                        sx={{
-                                                            px: 1,
-                                                            py: 0.5,
-                                                            borderBottom: 1,
-                                                            borderColor: 'divider',
-                                                            bgcolor: 'background.paper',
-                                                            display: 'flex',
-                                                            alignItems: 'center',
-                                                            justifyContent: 'space-between',
-                                                            gap: 1,
-                                                        }}
-                                                    >
-                                                        <Typography variant="caption" noWrap sx={{ minWidth: 0 }}>
-                                                            {getDatasetLabel(item)}
-                                                        </Typography>
-                                                        {panelCount > 1 && (
-                                                            <Button
-                                                                size="small"
-                                                                variant="text"
-                                                                startIcon={<OpenInFull fontSize="small" />}
-                                                                onClick={() => {
-                                                                    setFocusedDatasetId((current) =>
-                                                                        current === itemId ? null : itemId
-                                                                    );
-                                                                }}
+                                                    {!isPresentationMode ? (
+                                                        <Box
+                                                            sx={{
+                                                                px: isDenseCompareView ? 0.75 : 1,
+                                                                py: isDenseCompareView ? 0.25 : 0.5,
+                                                                borderBottom: 1,
+                                                                borderColor: 'divider',
+                                                                bgcolor: 'background.paper',
+                                                                display: 'flex',
+                                                                alignItems: 'center',
+                                                                justifyContent: 'space-between',
+                                                                gap: 1,
+                                                            }}
+                                                        >
+                                                            <Box
                                                                 sx={{
-                                                                    minWidth: 'auto',
-                                                                    fontSize: '0.7rem',
-                                                                    px: 0.75,
-                                                                    py: 0,
-                                                                    flexShrink: 0,
+                                                                    display: 'flex',
+                                                                    alignItems: 'center',
+                                                                    gap: 0.5,
+                                                                    minWidth: 0,
                                                                 }}
                                                             >
-                                                                {isFocused ? 'Grid view' : 'Focus'}
-                                                            </Button>
-                                                        )}
-                                                    </Box>
+                                                                {comparisonCodesByDatasetId[itemId] ? (
+                                                                    <Tooltip
+                                                                        title={`Dataset code ${comparisonCodesByDatasetId[itemId].index}`}
+                                                                    >
+                                                                        <Box
+                                                                            component="span"
+                                                                            sx={{
+                                                                                minWidth: 18,
+                                                                                height: 18,
+                                                                                px: 0.25,
+                                                                                borderRadius: 999,
+                                                                                bgcolor:
+                                                                                    comparisonCodesByDatasetId[itemId]
+                                                                                        .color,
+                                                                                color: '#fff',
+                                                                                fontSize: '0.68rem',
+                                                                                fontWeight: 700,
+                                                                                display: 'inline-flex',
+                                                                                alignItems: 'center',
+                                                                                justifyContent: 'center',
+                                                                                flexShrink: 0,
+                                                                            }}
+                                                                            aria-hidden
+                                                                        >
+                                                                            {comparisonCodesByDatasetId[itemId].index}
+                                                                        </Box>
+                                                                    </Tooltip>
+                                                                ) : null}
+                                                                <Typography
+                                                                    variant="caption"
+                                                                    noWrap
+                                                                    sx={{ minWidth: 0 }}
+                                                                >
+                                                                    {getDatasetHeaderLabel(item)}
+                                                                </Typography>
+                                                            </Box>
+                                                            {isSelectedPanel &&
+                                                                panelCount > 1 &&
+                                                                (isDenseCompareView ? (
+                                                                    <Tooltip
+                                                                        title={
+                                                                            isFocused
+                                                                                ? 'Return to grid view'
+                                                                                : `Focus ${getDatasetHeaderLabel(item)} panel`
+                                                                        }
+                                                                    >
+                                                                        <IconButton
+                                                                            ref={(buttonElement) => {
+                                                                                panelFocusToggleRefs.current[itemId] =
+                                                                                    buttonElement;
+                                                                            }}
+                                                                            size="small"
+                                                                            aria-label={
+                                                                                isFocused
+                                                                                    ? `Exit focus mode for ${getDatasetHeaderLabel(item)}`
+                                                                                    : `Focus ${getDatasetHeaderLabel(item)} panel`
+                                                                            }
+                                                                            onClick={() => {
+                                                                                setFocusedDatasetId((current) => {
+                                                                                    if (current === itemId) {
+                                                                                        pendingFocusRestoreDatasetIdRef.current =
+                                                                                            itemId;
+                                                                                        return null;
+                                                                                    }
+                                                                                    return itemId;
+                                                                                });
+                                                                            }}
+                                                                            sx={{ flexShrink: 0 }}
+                                                                        >
+                                                                            <OpenInFull fontSize="small" />
+                                                                        </IconButton>
+                                                                    </Tooltip>
+                                                                ) : (
+                                                                    <Button
+                                                                        ref={(buttonElement) => {
+                                                                            panelFocusToggleRefs.current[itemId] =
+                                                                                buttonElement;
+                                                                        }}
+                                                                        size="small"
+                                                                        variant="text"
+                                                                        startIcon={<OpenInFull fontSize="small" />}
+                                                                        aria-label={
+                                                                            isFocused
+                                                                                ? `Exit focus mode for ${getDatasetHeaderLabel(item)}`
+                                                                                : `Focus ${getDatasetHeaderLabel(item)} panel`
+                                                                        }
+                                                                        onClick={() => {
+                                                                            setFocusedDatasetId((current) => {
+                                                                                if (current === itemId) {
+                                                                                    pendingFocusRestoreDatasetIdRef.current =
+                                                                                        itemId;
+                                                                                    return null;
+                                                                                }
+                                                                                return itemId;
+                                                                            });
+                                                                        }}
+                                                                        sx={{
+                                                                            minWidth: 'auto',
+                                                                            fontSize: '0.7rem',
+                                                                            px: 0.75,
+                                                                            py: 0,
+                                                                            flexShrink: 0,
+                                                                        }}
+                                                                    >
+                                                                        {isFocused ? 'Grid view' : 'Focus'}
+                                                                    </Button>
+                                                                ))}
+                                                        </Box>
+                                                    ) : null}
                                                     <Box sx={{ flexGrow: 1, minHeight: 0, position: 'relative' }}>
                                                         {frame?.loading ? (
                                                             <Box
@@ -640,7 +918,11 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                                                                 onError={() =>
                                                                     setViewerFrameState(itemId, {
                                                                         loading: false,
-                                                                        error: 'Failed to load dataset viewer.',
+                                                                        error: formatViewerFrameError(
+                                                                            selectedOption?.name ??
+                                                                                selectedOption?.ui ??
+                                                                                'viewer'
+                                                                        ),
                                                                     })
                                                                 }
                                                             />
@@ -662,7 +944,11 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                                         }}
                                         onError={() => {
                                             setViewerIsLoading(false);
-                                            setViewerError('Failed to load dataset viewer.');
+                                            setViewerError(
+                                                formatViewerFrameError(
+                                                    selectedOption?.name ?? selectedOption?.ui ?? 'viewer'
+                                                )
+                                            );
                                         }}
                                     />
                                 ) : null}

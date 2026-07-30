@@ -91,6 +91,14 @@ export function getDatasetLabel(dataset: IDataset): string {
     return scope ? `${datatypeName} (${scope})` : datatypeName;
 }
 
+export function getDatasetHeaderLabel(dataset: IDataset): string {
+    const baseLabel = getDatasetLabel(dataset);
+    const datatypeTags = normalizeDatatypeTagList(dataset.datatype_tags);
+    if (datatypeTags.length === 0) return baseLabel;
+
+    return `${baseLabel} [${datatypeTags.join(', ')}]`;
+}
+
 export function getDatasetDetailRows(dataset: IDataset): { label: string; value: string }[] {
     const datatypeTags = normalizeDatatypeTagList(dataset.datatype_tags);
     const rows: { label: string; value: string }[] = [
