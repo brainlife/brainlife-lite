@@ -1,5 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { initialAuth, jwtIsExpired, stripJwtFromUrl, tryParseJWT } from './AuthContext.helpers';
+import {
+    initialAuth,
+    jwtIsExpired,
+    restorePostLoginSearch,
+    stashPostLoginSearch,
+    stripJwtFromUrl,
+    tryParseJWT,
+} from './AuthContext.helpers';
 import type { IAuth } from './AuthContext.helpers';
 
 function base64UrlEncode(value: object): string {
@@ -69,6 +76,37 @@ describe('tryParseJWT', () => {
     });
 });
 
+describe('stashPostLoginSearch / restorePostLoginSearch', () => {
+    beforeEach(() => {
+        sessionStorage.clear();
+        window.history.replaceState({}, '', '/projects?scope=public&tab=home');
+    });
+
+    it('stashes the current search string', () => {
+        stashPostLoginSearch();
+
+        expect(sessionStorage.getItem('postLoginSearchParams')).toBe('?scope=public&tab=home');
+    });
+
+    it('does not stash when search is empty', () => {
+        window.history.replaceState({}, '', '/projects');
+
+        stashPostLoginSearch();
+
+        expect(sessionStorage.getItem('postLoginSearchParams')).toBeNull();
+    });
+
+    it('restores and removes the stashed search', () => {
+        sessionStorage.setItem('postLoginSearchParams', '?scope=public');
+        window.history.replaceState({}, '', '/projects');
+
+        restorePostLoginSearch();
+
+        expect(window.location.search).toBe('?scope=public');
+        expect(sessionStorage.getItem('postLoginSearchParams')).toBeNull();
+    });
+});
+
 describe('stripJwtFromUrl', () => {
     beforeEach(() => {
         window.history.replaceState({}, '', '/resources?jwt=token&scope=public');
@@ -97,6 +135,7 @@ describe('resolveInitialAuth', () => {
     beforeEach(async () => {
         vi.resetModules();
         localStorage.clear();
+        sessionStorage.clear();
         redirectToLogin.mockReset();
         window.history.replaceState({}, '', '/');
         ({ resolveInitialAuth } = await import('./AuthContext.helpers'));
@@ -118,6 +157,30 @@ describe('resolveInitialAuth', () => {
         expect(auth.payload.sub).toBe(42);
         expect(window.location.search).toBe('?tab=home');
         expect(redirectToLogin).not.toHaveBeenCalled();
+    });
+
+    it('restores stashed search params after consuming jwt from the url', () => {
+        sessionStorage.setItem('postLoginSearchParams', '?scope=public');
+        window.history.replaceState({}, '', `/projects?jwt=${encodeURIComponent(validJwt)}`);
+
+        const auth = resolveInitialAuth(redirectToLogin);
+
+        expect(auth.jwt).toBe(validJwt);
+        expect(window.location.pathname).toBe('/projects');
+        expect(window.location.search).toBe('?scope=public');
+        expect(sessionStorage.getItem('postLoginSearchParams')).toBeNull();
+        expect(redirectToLogin).not.toHaveBeenCalled();
+    });
+
+    it('keeps stashed search when url jwt is expired so a re-login can restore it', () => {
+        sessionStorage.setItem('postLoginSearchParams', '?scope=public');
+        window.history.replaceState({}, '', `/projects?jwt=${encodeURIComponent(expiredJwt)}`);
+
+        const auth = resolveInitialAuth(redirectToLogin);
+
+        expect(auth).toEqual(initialAuth);
+        expect(sessionStorage.getItem('postLoginSearchParams')).toBe('?scope=public');
+        expect(redirectToLogin).toHaveBeenCalledOnce();
     });
 
     it('parses a valid jwt from localStorage when the url has no jwt', () => {
