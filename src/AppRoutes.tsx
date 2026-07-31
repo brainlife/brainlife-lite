@@ -12,7 +12,8 @@ import ProjectPublicationEdit from '@features/ProjectPublicationEdit/ProjectPubl
 import ProjectPublicationNew from '@features/ProjectPublicationNew/ProjectPublicationNew';
 import ProjectPublications from '@features/ProjectPublications/ProjectPublications';
 import ProjectsPage from '@/features/Projects/ProjectsPage';
-import { Navigate, Route, Routes, useParams, useSearchParams } from 'react-router-dom';
+import { Navigate, Route, Routes, useParams } from 'react-router-dom';
+import { useAuth } from './contexts/AuthContext';
 import AppPage from './features/Apps/AppPage';
 import AppSettings from './features/Apps/AppSettings';
 import AppsPage from './features/Apps/AppsPage';
@@ -55,10 +56,10 @@ function LegacyPublicationEditRedirect() {
 }
 
 function AppRoutes() {
-    const [searchParams] = useSearchParams();
+    const { auth } = useAuth();
     return (
         <Routes>
-            <Route path="/" element={<Navigate replace to={`/dashboard?${searchParams.toString()}`} />} />
+            <Route path="/" element={<Navigate replace to={auth.jwt ? '/dashboard' : '/projects?scope=public'} />} />
             <Route path="/apps" element={<AppsPage />} />
             <Route path="/apps/:appId" element={<AppPage />} />
             <Route path="/apps/:appId/settings" element={<AppSettings />} />
