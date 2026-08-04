@@ -24,9 +24,11 @@ function ProjectProcessing() {
         navigate({ pathname: value, search });
     };
 
+    const isPipelineView = selectedView === 'pipeline';
+
     return (
-        <Box sx={{ mb: 4 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', mt: 2, mb: 2 }}>
+        <Box sx={{ mb: isPipelineView ? 0 : 4 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', mt: 1, mb: 1 }}>
                 <ToggleButtonGroup
                     exclusive
                     size="small"

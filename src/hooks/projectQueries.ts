@@ -1,8 +1,94 @@
 import axiosInstance from '@/axios.config';
 import { IProject } from '@/models/Project.model';
-import { queryOptions } from '@tanstack/react-query';
+import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 
 export type IProjectLite = Pick<IProject, 'name' | 'group_id' | '_id' | 'access'>;
+
+export type ProjectAccessFilter = 'public' | 'private_listed' | 'private';
+export type ProjectSortBy = 'create_date' | 'update_date' | 'name';
+export type ProjectSortDirection = 'asc' | 'desc';
+
+export type UserProjectsListParams = {
+    search: string;
+    access: ProjectAccessFilter | '';
+    sortBy: ProjectSortBy;
+    sortDirection: ProjectSortDirection;
+    skip: number;
+    limit: number;
+    appIds: string[];
+    datatypeIds: string[];
+    userIds: string[];
+    /** When set, projects must be usable by at least one selected resource. */
+    resourceFilter?: {
+        includePublicCapable: boolean;
+        groupIds: number[];
+    };
+};
+
+function escapeRegExp(value: string) {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+export function buildUserProjectsFind(userSub: string, params: UserProjectsListParams): Record<string, unknown> {
+    const clauses: Record<string, unknown>[] = [
+        { $or: [{ user_id: userSub }, { admins: userSub }, { members: userSub }, { guests: userSub }] },
+        { removed: false },
+    ];
+
+    const searchQuery = params.search.trim();
+    if (searchQuery) {
+        const regex = { $regex: escapeRegExp(searchQuery), $options: 'i' };
+        clauses.push({ $or: [{ name: regex }, { desc: regex }] });
+    }
+
+    if (params.access === 'public') {
+        clauses.push({ access: 'public' });
+    } else if (params.access === 'private_listed') {
+        clauses.push({ access: 'private', listed: true });
+    } else if (params.access === 'private') {
+        clauses.push({ access: 'private', listed: { $ne: true } });
+    }
+
+    if (params.appIds.length > 0) {
+        clauses.push({ 'stats.apps.app': { $in: params.appIds } });
+    }
+
+    if (params.datatypeIds.length > 0) {
+        clauses.push({ 'stats.datasets.datatypes': { $in: params.datatypeIds } });
+    }
+
+    if (params.userIds.length > 0) {
+        clauses.push({
+            $or: [
+                { user_id: { $in: params.userIds } },
+                { admins: { $in: params.userIds } },
+                { members: { $in: params.userIds } },
+                { guests: { $in: params.userIds } },
+            ],
+        });
+    }
+
+    if (params.resourceFilter) {
+        const resourceClauses: Record<string, unknown>[] = [];
+        if (params.resourceFilter.includePublicCapable) {
+            resourceClauses.push({ noPublicResource: { $ne: true } });
+        }
+        if (params.resourceFilter.groupIds.length > 0) {
+            resourceClauses.push({ group_id: { $in: params.resourceFilter.groupIds } });
+        }
+        if (resourceClauses.length === 1) {
+            clauses.push(resourceClauses[0]);
+        } else if (resourceClauses.length > 1) {
+            clauses.push({ $or: resourceClauses });
+        }
+    }
+
+    return clauses.length === 1 ? clauses[0] : { $and: clauses };
+}
+
+export function buildUserProjectsSort(sortBy: ProjectSortBy, sortDirection: ProjectSortDirection): string {
+    return sortDirection === 'desc' ? `-${sortBy}` : sortBy;
+}
 
 export const getProjectByIdHelper = async (projectId: string | undefined) => {
     if (!projectId) return null;
@@ -23,6 +109,7 @@ export const projectQueries = {
     all: () => ['projects'],
     list: {
         root: () => [...projectQueries.all(), 'lists'],
+        paginated: () => [...projectQueries.list.root(), 'paginated'],
         public: (userSub: string | undefined) => {
             const sub = userSub ?? '';
 
@@ -49,6 +136,28 @@ export const projectQueries = {
                 },
             });
         },
+        /** Public project search via `/project/query`. Pagination/sort/side-filters are client-side. */
+        query: (search: string, userSub: string | undefined) => {
+            const trimmedSearch = search.trim();
+
+            return queryOptions({
+                queryKey: [...projectQueries.list.root(), 'query', userSub ?? 'anonymous', trimmedSearch],
+                queryFn: async () => {
+                    const res = await axiosInstance.get<IProject[]>(
+                        `${import.meta.env.VITE_WAREHOUSE_API_URL}project/query`,
+                        {
+                            params: {
+                                ...(trimmedSearch ? { q: trimmedSearch } : {}),
+                                select: 'avatar access listed agreements noPublicResource create_date update_date group_id user_id admins members guests stats',
+                            },
+                        }
+                    );
+                    return res.data ?? [];
+                },
+                placeholderData: keepPreviousData,
+            });
+        },
+        /** Bucketed membership list for selectors/hub. Prefer `userProjectsPaginated` for My Projects. */
         userProjects: (userSub: string | undefined) => {
             const sub = userSub ?? '';
 
@@ -63,6 +172,7 @@ export const projectQueries = {
                                     $or: [{ user_id: sub }, { admins: sub }, { members: sub }, { guests: sub }],
                                     removed: false,
                                 }),
+                                limit: 0,
                             },
                         }
                     );
@@ -98,6 +208,33 @@ export const projectQueries = {
                         guestOf: guestProjects,
                     };
                 },
+                enabled: !!sub,
+            });
+        },
+        userProjectsPaginated: (userSub: string | undefined, params: UserProjectsListParams) => {
+            const sub = userSub ?? '';
+
+            return queryOptions({
+                queryKey: [...projectQueries.list.paginated(), sub, params],
+                queryFn: async () => {
+                    const res = await axiosInstance.get<{ count: number; projects: IProject[] }>(
+                        `${import.meta.env.VITE_WAREHOUSE_API_URL}project`,
+                        {
+                            params: {
+                                find: JSON.stringify(buildUserProjectsFind(sub, params)),
+                                sort: buildUserProjectsSort(params.sortBy, params.sortDirection),
+                                skip: params.skip,
+                                limit: params.limit,
+                            },
+                        }
+                    );
+
+                    return {
+                        projects: res.data.projects ?? [],
+                        count: res.data.count ?? 0,
+                    };
+                },
+                placeholderData: keepPreviousData,
                 enabled: !!sub,
             });
         },

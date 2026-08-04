@@ -1,5 +1,6 @@
 import Datatype from '@/components/Datatype';
 import DonutChart, { IDonutChartSegment } from '@/components/DonutChart';
+import { useAuth } from '@/contexts/AuthContext';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { getChartColorForTaskStatus } from '@/hooks/useTaskStatusColor';
 import { IDataType } from '@/models/App.model';
@@ -11,6 +12,7 @@ import { useQuery } from '@tanstack/react-query';
 import {
     BrainCog,
     Calendar,
+    Crown,
     Globe,
     Hash,
     LayoutGrid,
@@ -18,14 +20,35 @@ import {
     PersonStanding,
     Scale,
     Server,
+    Shield,
+    UserRound,
+    Users,
     Workflow,
 } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';
-import { memo, ReactNode, useMemo } from 'react';
+import { memo, ReactElement, ReactNode, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 
 const MAX_VISIBLE_DATATYPES = 4;
 const MAX_VISIBLE_APPS = 3;
+
+type ProjectMembershipRole = 'owner' | 'admin' | 'member' | 'guest';
+
+const MEMBERSHIP_ROLE_META: Record<ProjectMembershipRole, { label: string; icon: ReactElement }> = {
+    owner: { label: 'Owner', icon: <Crown size={12} /> },
+    admin: { label: 'Admin', icon: <Shield size={12} /> },
+    member: { label: 'Member', icon: <Users size={12} /> },
+    guest: { label: 'Guest', icon: <UserRound size={12} /> },
+};
+
+function getProjectMembershipRole(project: IProject, userSub: string | undefined): ProjectMembershipRole | null {
+    if (!userSub) return null;
+    if (project.user_id === userSub) return 'owner';
+    if (project.admins?.includes(userSub)) return 'admin';
+    if (project.members?.includes(userSub)) return 'member';
+    if (project.guests?.includes(userSub)) return 'guest';
+    return null;
+}
 
 const statusChipSx = {
     borderRadius: '12px',
@@ -61,6 +84,7 @@ function ProjectsPageListItem(project: IProject) {
         group_id,
     } = project;
 
+    const { auth } = useAuth();
     const { data: datatypesMap } = useQuery(datatypeQueries.datatypeMap());
 
     const subjectCount = stats?.datasets?.subject_count || 0;
@@ -72,6 +96,8 @@ function ProjectsPageListItem(project: IProject) {
     const isPrivate = access === 'private';
     const createdLabel = formatProjectDate(create_date);
     const updatedLabel = formatProjectDate(update_date);
+    const membershipRole = getProjectMembershipRole(project, auth.payload.sub?.toString());
+    const membershipMeta = membershipRole ? MEMBERSHIP_ROLE_META[membershipRole] : null;
 
     const datatypes = useMemo(() => {
         const resolvedById = new Map<string, IDataType>();
@@ -212,6 +238,16 @@ function ProjectsPageListItem(project: IProject) {
                         </Box>
 
                         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                            {membershipMeta && (
+                                <Chip
+                                    icon={membershipMeta.icon}
+                                    label={membershipMeta.label}
+                                    size="small"
+                                    color="primary"
+                                    variant="filled"
+                                    sx={statusChipSx}
+                                />
+                            )}
                             {isPrivate ? (
                                 <Chip
                                     icon={<LockIcon size={12} />}

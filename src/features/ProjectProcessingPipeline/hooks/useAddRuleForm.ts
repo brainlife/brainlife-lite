@@ -1,7 +1,6 @@
-import { useCreateGraphFromState, useFocusNode } from '@/components/Flowchart/store/Flowchart.store.actions';
-import { useAddOrUpdateStoreRule } from '@/components/Flowchart/store/Flowchart.store.setters';
 import { appConfigsAsList } from '@/features/ProjectPlayground/components/AddAppModal.utils';
 import { buildRule } from '@/features/ProjectPlayground/components/ExportToPipelineModal.helpers';
+import { projectQueries } from '@/hooks/projectQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';
 import useCreatePipelineRule from '@/hooks/useCreatePipelineRule';
 import { IApp } from '@/models/App.model';
@@ -14,6 +13,7 @@ import { useSnackbar } from 'notistack';
 import { useCallback, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { IRuleModalConfigureState, steps, TWizardStep } from '../components/AddRuleModal.types';
+import usePipelineSelection from './usePipelineSelection';
 
 export const emptyRuleFormValues: IRuleModalConfigureState = {
     appConfigs: [],
@@ -89,9 +89,7 @@ function useAddRuleForm({ onClose }: { onClose: () => void }) {
     const [initialValues, setInitialValues] = useState<IRuleModalConfigureState>(emptyRuleFormValues);
 
     const { mutate, isPending } = useCreatePipelineRule();
-    const addOrUpdateStoreRule = useAddOrUpdateStoreRule();
-    const createGraphFromState = useCreateGraphFromState();
-    const focusNode = useFocusNode();
+    const { selectRule } = usePipelineSelection();
 
     const currentStepIndex = steps.findIndex((step) => step.key === currentStep);
 
@@ -166,7 +164,6 @@ function useAddRuleForm({ onClose }: { onClose: () => void }) {
                             app: selectedApp,
                         };
 
-                        addOrUpdateStoreRule(updatedRule);
                         const cachedRules = queryClient.getQueryData(ruleQueries.projects.id(projectId).queryKey);
                         if (cachedRules) {
                             queryClient.setQueryData(ruleQueries.projects.id(projectId).queryKey, [
@@ -174,8 +171,10 @@ function useAddRuleForm({ onClose }: { onClose: () => void }) {
                                 updatedRule,
                             ]);
                         }
-                        createGraphFromState(new URLSearchParams());
-                        focusNode(res?._id as string);
+                        queryClient.invalidateQueries({ queryKey: projectQueries.detail(projectId).queryKey });
+                        if (res?._id) {
+                            selectRule({ nodeId: res._id, ruleId: res._id });
+                        }
                         resetFormState();
                         onClose();
                     },

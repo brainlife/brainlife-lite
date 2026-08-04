@@ -18,7 +18,6 @@ import {
 import { create } from 'zustand';
 import { DATATYPE_NODE_WIDTH, IEdgeData, INodeData } from '../Flowchart.types';
 import { getHeight, getLayoutedElements, getWidth } from '../Flowchart.utils';
-import { constructPipelineNodes } from '../FlowchartPipeline.utils';
 import { constructPlaygroundNodesAndEdges } from '../FlowchartPlayground.utils';
 
 export interface IFlowchartStore {
@@ -238,16 +237,6 @@ export const useFlowchartStore = create<IFlowchartStore & IFlowchartStoreActions
                     );
                     nodes = playgroundNodes;
                     edges = playgroundEdges;
-                } else {
-                    // With the pipeline, we want to build the nodes based on the APPS, as we do not know
-                    // ahead of time what tasks exist or what data is being selected.
-                    // We also may need to deal with the ambiguous case of multiple valid datatype candidates for a rule
-                    const { nodes: pipelineNodes, edges: pipelineEdges } = constructPipelineNodes(
-                        dagreGraph,
-                        state.rules
-                    );
-                    nodes = pipelineNodes;
-                    edges = pipelineEdges;
                 }
 
                 // createGraphFromState is called repeatedly which can remove the visual selection state of the node.

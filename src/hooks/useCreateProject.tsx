@@ -18,8 +18,12 @@ function useCreateProject() {
         onSuccess: async (res) => {
             const queryKey = projectQueries.list.userProjects(auth.payload.sub?.toString()).queryKey;
             const queryData = queryClient.getQueryData(queryKey);
-            if (!queryData) return;
-            queryClient.setQueryData(queryKey, [...queryData, res]);
+            if (queryData) {
+                queryClient.setQueryData(queryKey, [...queryData, res]);
+            }
+            await queryClient.invalidateQueries({
+                queryKey: [...projectQueries.list.paginated(), auth.payload.sub?.toString() ?? ''],
+            });
 
             await mutateAsync();
         },

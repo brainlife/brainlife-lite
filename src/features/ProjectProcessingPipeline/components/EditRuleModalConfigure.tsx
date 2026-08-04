@@ -1,5 +1,3 @@
-import { useCreateGraphFromState } from '@/components/Flowchart/store/Flowchart.store.actions';
-import { useAddOrUpdateStoreRule } from '@/components/Flowchart/store/Flowchart.store.setters';
 import { IConfigureAppConfig } from '@/features/ProjectPlayground/components/AddAppModal.types';
 import { appConfigsAsList } from '@/features/ProjectPlayground/components/AddAppModal.utils';
 import { buildRule } from '@/features/ProjectPlayground/components/ExportToPipelineModal.helpers';
@@ -52,8 +50,6 @@ function EditRuleModalConfigure({
     >([]);
 
     const { mutate, isPending } = useUpdateRuleById();
-    const addOrUpdateStoreRule = useAddOrUpdateStoreRule();
-    const createGraphFromState = useCreateGraphFromState();
 
     // Initialize form with existing rule data
     useEffect(() => {
@@ -167,18 +163,15 @@ function EditRuleModalConfigure({
                         app: app, // Preserve the app object
                     };
 
-                    addOrUpdateStoreRule(updatedRuleWithApp);
-
                     // Update the cached rules
                     const cachedRules = queryClient.getQueryData(ruleQueries.projects.id(projectId).queryKey);
                     if (cachedRules) {
-                        const updatedRules = (cachedRules as IRule[]).map((r) =>
+                        const updatedRules = cachedRules.map((r) =>
                             r._id === updatedRuleWithApp._id ? updatedRuleWithApp : r
                         );
                         queryClient.setQueryData(ruleQueries.projects.id(projectId).queryKey, updatedRules);
                     }
 
-                    createGraphFromState(new URLSearchParams());
                     onClose();
                 },
                 onError: (err) => {

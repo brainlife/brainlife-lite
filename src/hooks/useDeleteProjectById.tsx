@@ -18,15 +18,15 @@ function useDeleteProjectById() {
             }
         },
         onSuccess: (_, projectId) => {
-            const cached = queryClient.getQueryData(
-                projectQueries.list.userProjects(auth.payload.sub?.toString()).queryKey
-            );
-            if (!cached) return;
-            const projectsUpdate = [...cached].filter((x) => x._id !== projectId);
-            queryClient.setQueryData(
-                projectQueries.list.userProjects(auth.payload.sub?.toString()).queryKey,
-                projectsUpdate
-            );
+            const userSub = auth.payload.sub?.toString();
+            const cached = queryClient.getQueryData(projectQueries.list.userProjects(userSub).queryKey);
+            if (cached) {
+                const projectsUpdate = [...cached].filter((x) => x._id !== projectId);
+                queryClient.setQueryData(projectQueries.list.userProjects(userSub).queryKey, projectsUpdate);
+            }
+            queryClient.invalidateQueries({
+                queryKey: [...projectQueries.list.root(), 'myprojects-paginated', userSub ?? ''],
+            });
         },
         onError: (error) => {
             console.error(error);

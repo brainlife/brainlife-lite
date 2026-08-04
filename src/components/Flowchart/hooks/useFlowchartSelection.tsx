@@ -1,26 +1,17 @@
-import usePipelineSidePanelState from '@/features/ProjectProcessingPipeline/hooks/usePipelineSidePanelState';
 import usePlaygroundSidePanelState from '@/features/ProjectPlayground/hooks/usePlaygroundSidePanelState';
 import { useCallback, useEffect } from 'react';
 import { Edge, Node, useOnSelectionChange, useReactFlow } from 'reactflow';
-import {
-    ENodeType,
-    IPipelineAppNodeData,
-    IPipelineDatatypeNodeData,
-    IPlaygroundDatatypeNodeData,
-    IPlaygroundTaskNodeData,
-} from '../Flowchart.types';
+import { ENodeType, IPlaygroundDatatypeNodeData, IPlaygroundTaskNodeData } from '../Flowchart.types';
 import { useFocusNode } from '../store/Flowchart.store.actions';
 import { useGetInstanceTasksObj } from '../store/Flowchart.store.getters';
 
+/**
+ * Playground-only selection ↔ URL side panel sync.
+ * Pipeline selection is handled by PipelineFlowchart + usePipelineSelection.
+ */
 function useFlowchartSelection() {
     const instanceTasks = useGetInstanceTasksObj();
     const { setNodes } = useReactFlow();
-    const {
-        openRulePanel,
-        openDatatypePanel,
-        close: closePipeline,
-        selectedItem: selectedItemPipeline,
-    } = usePipelineSidePanelState();
     const {
         openDatasetPanel,
         openTaskPanel,
@@ -28,22 +19,23 @@ function useFlowchartSelection() {
         selectedItem: selectedItemPlayground,
     } = usePlaygroundSidePanelState();
     const focusNode = useFocusNode();
-    const { fitView, setCenter } = useReactFlow();
+    const { fitView } = useReactFlow();
 
     const isPlayground = !!instanceTasks;
 
     const onClose = useCallback(() => {
         setNodes((nodes) => {
-            const nodesList = nodes.map((node) => ({
+            return nodes.map((node) => ({
                 ...node,
                 selected: false,
             }));
-            return nodesList;
         });
     }, [setNodes]);
 
     useEffect(() => {
-        if (!selectedItemPipeline && !selectedItemPlayground) {
+        if (!isPlayground) return;
+
+        if (!selectedItemPlayground) {
             setTimeout(() => {
                 fitView({
                     maxZoom: 1,
@@ -51,19 +43,9 @@ function useFlowchartSelection() {
                     padding: 0.3,
                 });
             }, 300);
-            closePipeline();
             closePlayground();
             onClose();
-        } else if (selectedItemPipeline) {
-            setNodes((nodes) => {
-                return nodes.map((node) => {
-                    if (node.id === selectedItemPipeline.nodeId) {
-                        return { ...node, selected: true };
-                    }
-                    return node;
-                });
-            });
-        } else if (selectedItemPlayground) {
+        } else {
             setNodes((nodes) => {
                 return nodes.map((node) => {
                     if (node.id === selectedItemPlayground.nodeId) {
@@ -73,77 +55,40 @@ function useFlowchartSelection() {
                 });
             });
         }
-    }, [
-        closePipeline,
-        closePlayground,
-        fitView,
-        onClose,
-        selectedItemPipeline,
-        selectedItemPlayground,
-        setCenter,
-        setNodes,
-    ]);
+    }, [closePlayground, fitView, isPlayground, onClose, selectedItemPlayground, setNodes]);
 
     const handleChange = useCallback(
         ({ nodes }: { nodes: Node[]; edges: Edge[] }) => {
+            if (!isPlayground) return;
             if (nodes && nodes[0] && nodes[0].dragging) return;
 
             if (nodes.length === 0) {
-                closePipeline();
                 closePlayground();
                 return;
             }
 
-            if (isPlayground) {
-                if (nodes[0].data.nodeType === ENodeType.TASK_OR_RULE) {
-                    const node = nodes[0].data as IPlaygroundTaskNodeData;
-                    openTaskPanel({
-                        nodeId: nodes[0].id,
-                        taskId: node.task?._id || '',
-                        type: 'task',
-                    });
-                } else {
-                    const node = nodes[0].data as IPlaygroundDatatypeNodeData;
-                    openDatasetPanel({
-                        nodeId: nodes[0].id,
-                        inputOrOutputId: node.config.id || '',
-                        taskId: node.taskId || '',
-                        type: 'dataset',
-                    });
-                }
+            if (nodes[0].data.nodeType === ENodeType.TASK_OR_RULE) {
+                const node = nodes[0].data as IPlaygroundTaskNodeData;
+                openTaskPanel({
+                    nodeId: nodes[0].id,
+                    taskId: node.task?._id || '',
+                    type: 'task',
+                });
             } else {
-                if (nodes[0].data.nodeType === ENodeType.TASK_OR_RULE) {
-                    const node = nodes[0].data as IPipelineAppNodeData;
-                    openRulePanel({
-                        nodeId: nodes[0].id,
-                        ruleId: node.ruleId,
-                        type: 'automation',
-                    });
-                } else {
-                    const node = nodes[0].data as IPipelineDatatypeNodeData;
-                    openDatatypePanel({
-                        nodeId: nodes[0].id,
-                        datatypeId: node.datatypeId,
-                        datatypeTags: node.datatypeTags,
-                        type: 'datatype',
-                    });
-                }
+                const node = nodes[0].data as IPlaygroundDatatypeNodeData;
+                openDatasetPanel({
+                    nodeId: nodes[0].id,
+                    inputOrOutputId: node.config.id || '',
+                    taskId: node.taskId || '',
+                    type: 'dataset',
+                });
             }
 
             setTimeout(() => {
                 focusNode(nodes[0].id);
             }, 400);
         },
-        [
-            closePipeline,
-            closePlayground,
-            focusNode,
-            isPlayground,
-            openDatasetPanel,
-            openDatatypePanel,
-            openRulePanel,
-            openTaskPanel,
-        ]
+        [closePlayground, focusNode, isPlayground, openDatasetPanel, openTaskPanel]
     );
 
     useOnSelectionChange({

@@ -111,7 +111,7 @@ function ProjectPage() {
 
     const breadcrumbsAndHeader = data ? (
         <>
-            <Box sx={{ mb: 2, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
                 <Breadcrumbs breadcrumbs={breadcrumbs} accent="projects" />
                 {isAdmin && (
                     <Button
@@ -119,6 +119,7 @@ function ProjectPage() {
                         to={`/projects/${data._id}/settings`}
                         variant="contained"
                         disableElevation
+                        size="small"
                         startIcon={<Pencil size={16} />}
                         sx={{ flexShrink: 0 }}
                     >
@@ -126,7 +127,7 @@ function ProjectPage() {
                     </Button>
                 )}
             </Box>
-            <Box sx={{ mb: 1 }}>
+            <Box>
                 <ProjectPageHeader project={data} />
             </Box>
         </>

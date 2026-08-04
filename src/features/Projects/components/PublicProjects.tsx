@@ -3,6 +3,7 @@ import Breadcrumbs from '@/components/Breadcrumbs';
 import InputDebounced from '@/components/InputDebounced';
 import { Alert, Box, InputAdornment, Stack, Typography } from '@mui/material';
 import { Search } from 'lucide-react';
+import PaginationBar from '@/components/PaginationBar';
 import useSearchPublicProjects from '../hooks/useSearchPublicProjects';
 import ProjectSection from './ProjectSection';
 import ProjectsLoadingSkeleton from './ProjectsLoadingSkeleton';
@@ -15,22 +16,23 @@ function PublicProjects() {
         clearFilters,
         filterOptions,
         projects,
-        filteredProjects,
         filteredCount,
         totalCount,
+        pageIndex,
+        pageSize,
+        pageCount,
+        pageSizeOptions,
+        setPage,
+        setPageSize,
+        filtersActive,
         isLoading,
+        isFetching,
         isError,
         isLoadingApps,
         isLoadingDatatypes,
         isLoadingUsers,
         hasNoProjects,
     } = useSearchPublicProjects();
-
-    const filtersActive =
-        filters.search.trim().length > 0 ||
-        filters.apps.length > 0 ||
-        filters.datatypes.length > 0 ||
-        filters.users.length > 0;
 
     if (isError) {
         return (
@@ -103,8 +105,8 @@ function PublicProjects() {
                         debounceMs={250}
                         value={filters.search}
                         onDebouncedChange={(search) => setFilters({ ...filters, search })}
-                        placeholder="Search by name or description..."
-                        sx={{ mb: 3 }}
+                        placeholder="Search by name, description, group, people, or datatypes..."
+                        sx={{ mb: 1 }}
                         slotProps={{
                             input: {
                                 startAdornment: (
@@ -116,6 +118,16 @@ function PublicProjects() {
                         }}
                     />
 
+                    <PaginationBar
+                        pageIndex={pageIndex}
+                        pageCount={pageCount}
+                        pageSize={pageSize}
+                        pageSizeOptions={pageSizeOptions}
+                        isFetching={isFetching}
+                        onPageChange={setPage}
+                        onPageSizeChange={setPageSize}
+                    />
+
                     {isLoading && <ProjectsLoadingSkeleton />}
 
                     {!isLoading && filteredCount === 0 && (
@@ -123,13 +135,29 @@ function PublicProjects() {
                     )}
 
                     {!isLoading && filteredCount > 0 && (
-                        <ProjectSection
-                            projects={projects}
-                            filteredProjects={filteredProjects}
-                            searchTerm={filters.search}
-                            filtersActive={filtersActive}
-                            emptyMessage="Did not find any public projects"
-                        />
+                        <Box sx={{ opacity: isFetching ? 0.6 : 1, transition: 'opacity 0.15s ease' }}>
+                            <ProjectSection
+                                projects={projects}
+                                filteredProjects={projects}
+                                searchTerm={filters.search}
+                                filtersActive={filtersActive}
+                                emptyMessage="Did not find any public projects"
+                            />
+                        </Box>
+                    )}
+
+                    {!isLoading && filteredCount > 0 && (
+                        <Box sx={{ mt: 2 }}>
+                            <PaginationBar
+                                pageIndex={pageIndex}
+                                pageCount={pageCount}
+                                pageSize={pageSize}
+                                pageSizeOptions={pageSizeOptions}
+                                isFetching={isFetching}
+                                onPageChange={setPage}
+                                onPageSizeChange={setPageSize}
+                            />
+                        </Box>
                     )}
                 </Box>
             </Box>
