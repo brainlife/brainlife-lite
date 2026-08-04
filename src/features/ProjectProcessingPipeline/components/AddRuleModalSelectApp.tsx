@@ -18,10 +18,11 @@ function AddRuleModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => voi
         <>
             <DialogContent
                 sx={{
-                    padding: '0 2rem',
+                    padding: '0 6rem',
                     flex: 1,
                     display: 'flex',
                     flexDirection: 'column',
+                    boxSizing: 'border-box',
                 }}
             >
                 <Box sx={{ width: '100%' }}>
@@ -35,7 +36,7 @@ function AddRuleModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => voi
             </DialogContent>
             <DialogActions
                 sx={{
-                    padding: '1rem 2rem',
+                    padding: '1rem 6rem',
                     display: 'flex',
                     justifyContent: 'space-between',
                     borderTop: '1px solid',

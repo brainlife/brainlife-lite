@@ -9,10 +9,12 @@ function SelectGithubBranch({
     onSelectGithubBranch,
     selectedGithubBranch,
     appRepo,
+    hideLabel = false,
 }: {
     onSelectGithubBranch: (githubBranch: string) => void;
     selectedGithubBranch: string;
     appRepo: string;
+    hideLabel?: boolean;
 }) {
     const [debouncedAppRepo, setDebouncedAppRepo] = useState(appRepo);
 
@@ -36,12 +38,14 @@ function SelectGithubBranch({
     const showLoading = hasRepo && (isDebouncePending || isLoading);
 
     return (
-        <FormControl size="small" sx={{ my: 2, width: '100%' }} disabled={!hasRepo}>
-            <Typography variant="subtitle2" color="primary" sx={{ mb: 1 }}>
-                Select Github Branch
-            </Typography>
+        <FormControl size="small" sx={{ my: hideLabel ? 0 : 2, width: '100%' }} disabled={!hasRepo}>
+            {!hideLabel && (
+                <Typography variant="subtitle2" color="primary" sx={{ mb: 1 }}>
+                    Select Github Branch
+                </Typography>
+            )}
             {!hasRepo ? (
-                <Select value="" disabled size="small" displayEmpty>
+                <Select value="" disabled size="medium" displayEmpty fullWidth>
                     <MenuItem value="" disabled>
                         Enter a GitHub repository first
                     </MenuItem>
@@ -58,9 +62,10 @@ function SelectGithubBranch({
                 </Typography>
             ) : (
                 <Select
+                    fullWidth
                     value={selectedGithubBranch}
                     onChange={(event) => onSelectGithubBranch(event.target.value)}
-                    size="small"
+                    size="medium"
                 >
                     <ListSubheader>Branches ({branchesAndTags?.branches.length || 0})</ListSubheader>
                     {(branchesAndTags?.branches || []).map((branch) => (

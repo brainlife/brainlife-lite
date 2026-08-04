@@ -7,7 +7,7 @@ export interface IRuleInputControl {
     // This is really counterintuitive but basically the backend expects either: boolean = use the input, "ignore" = don't use the input
     includeInput: boolean;
     inputMultiCount: number | undefined;
-    inputProjectOverride: string | undefined; // purposely unused for now
+    inputProjectOverride: string | undefined; // source project override for this input
     inputSubject: string | undefined; // constrain to using just one subject
     inputSession: string | undefined; // constrain to using just one session
     filterByTags: string[]; // maps to input_tags, filter by object tags

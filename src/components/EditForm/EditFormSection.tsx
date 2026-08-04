@@ -15,7 +15,7 @@ function EditFormSection({
     return (
         <Stack spacing={spacing}>
             <Box>
-                <Typography variant="h6" color="primary">
+                <Typography variant="h6" color="primary" sx={{ fontWeight: 600 }}>
                     {title}
                 </Typography>
                 <Typography variant="body2" color="text.secondary">

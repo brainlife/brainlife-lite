@@ -52,6 +52,83 @@ function buildProjectDatasetsFind(projectId: string, subjectId: string | undefin
     return find;
 }
 
+export type MatchingDatasetsCountParams = {
+    projectId: string;
+    datatypeId: string;
+    /** Global subject regex filter (`subject_match`). */
+    subjectMatch?: string;
+    /** Global session regex filter (`session_match`). */
+    sessionMatch?: string;
+    /** Exact subject override for this input (`input_subject`). */
+    inputSubject?: string;
+    /** Exact session override for this input (`input_session`). */
+    inputSession?: string;
+    /** Annotation / object tags (`input_tags`), supports `!` exclusion. */
+    annotationTags?: string[];
+    /** App input datatype tags + extra filters, supports `!` exclusion. */
+    datatypeTags?: string[];
+};
+
+function splitPositiveNegativeTags(tags: string[]) {
+    const positive: string[] = [];
+    const negative: string[] = [];
+    for (const tag of tags) {
+        if (tag.startsWith('!')) {
+            negative.push(tag.substring(1));
+        } else {
+            positive.push(tag);
+        }
+    }
+    return { positive, negative };
+}
+
+/** Builds the warehouse `find` used by legacy `queryMatchingDatasetsAndGetInputTagsCount`. */
+export function buildMatchingDatasetsFind(params: MatchingDatasetsCountParams) {
+    const find: Record<string, unknown> = {
+        project: params.projectId,
+        datatype: params.datatypeId,
+        storage: { $exists: true },
+        removed: false,
+    };
+
+    if (params.subjectMatch) {
+        find['meta.subject'] = { $regex: params.subjectMatch };
+    }
+    if (params.sessionMatch) {
+        find['meta.session'] = { $regex: params.sessionMatch };
+    }
+    if (params.inputSubject) {
+        find['meta.subject'] = params.inputSubject;
+    }
+    if (params.inputSession) {
+        find['meta.session'] = params.inputSession;
+    }
+
+    const tagQuery: Record<string, unknown>[] = [];
+
+    const annotationTags = splitPositiveNegativeTags(params.annotationTags ?? []);
+    if (annotationTags.positive.length > 0) {
+        tagQuery.push({ tags: { $all: annotationTags.positive } });
+    }
+    if (annotationTags.negative.length > 0) {
+        tagQuery.push({ tags: { $nin: annotationTags.negative } });
+    }
+
+    const datatypeTags = splitPositiveNegativeTags(params.datatypeTags ?? []);
+    if (datatypeTags.positive.length > 0) {
+        tagQuery.push({ datatype_tags: { $all: datatypeTags.positive } });
+    }
+    if (datatypeTags.negative.length > 0) {
+        tagQuery.push({ datatype_tags: { $nin: datatypeTags.negative } });
+    }
+
+    if (tagQuery.length > 0) {
+        find.$and = tagQuery;
+    }
+
+    return find;
+}
+
 export const datasetQueries = {
     all: () => ['datasets'],
     details: () => [...datasetQueries.all(), 'details'],
@@ -78,6 +155,32 @@ export const datasetQueries = {
             },
             enabled: !!datasetId,
         }),
+    byIds: {
+        root: () => [...datasetQueries.all(), 'byIds'],
+        ids: (datasetIds: string[]) =>
+            queryOptions({
+                queryKey: [...datasetQueries.byIds.root(), ...datasetIds],
+                queryFn: async (): Promise<IDatasetWithDatatypeAndUIs[]> => {
+                    const res = await axiosInstance.get<{
+                        count: number;
+                        datasets: IDatasetWithDatatypeAndUIs[];
+                    }>(`${import.meta.env.VITE_WAREHOUSE_API_URL}dataset`, {
+                        params: {
+                            find: JSON.stringify({ _id: { $in: datasetIds } }),
+                            populate: JSON.stringify(PROJECT_DATASETS_POPULATE_WITH_DATATYPE_AND_UIs),
+                            select: PROJECT_DATASETS_SELECT,
+                            limit: 0,
+                            sort: PROJECT_DATASETS_SORT,
+                        },
+                    });
+
+                    return res.data.datasets ?? [];
+                },
+                refetchOnWindowFocus: false,
+                refetchOnMount: false,
+                enabled: datasetIds.length > 0,
+            }),
+    },
     project: {
         root: () => [...datasetQueries.all(), 'project'],
         /** Fetches all project datasets (`limit: 0`). Prefer `paginated` for large projects. */
@@ -153,4 +256,28 @@ export const datasetQueries = {
                 enabled: !!projectId,
             }),
     },
+    /**
+     * Count datasets matching an app-input selection (tags, subject/session filters).
+     * Uses `limit: 1` so only the count is returned from the API.
+     */
+    matchingCount: (params: MatchingDatasetsCountParams | undefined) =>
+        queryOptions({
+            queryKey: [...datasetQueries.all(), 'matchingCount', params],
+            queryFn: async () => {
+                if (!params) return 0;
+                const res = await axiosInstance.get<{ count: number }>(
+                    `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset`,
+                    {
+                        params: {
+                            find: JSON.stringify(buildMatchingDatasetsFind(params)),
+                            limit: 1,
+                        },
+                    }
+                );
+                return res.data.count ?? 0;
+            },
+            placeholderData: keepPreviousData,
+            refetchOnWindowFocus: false,
+            enabled: !!params?.projectId && !!params?.datatypeId,
+        }),
 };

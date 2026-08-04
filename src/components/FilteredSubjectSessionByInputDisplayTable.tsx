@@ -17,7 +17,7 @@ import {
     useTheme,
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { AlertTriangle, CheckCircle, CircleSlash } from 'lucide-react';
+import { AlertTriangle, CheckCircle } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
 import DatasetModal from './DatasetModal/DatasetModal';
 import useModalState from './DatasetModal/usModalState';
@@ -25,11 +25,10 @@ import Datatype from './Datatype';
 import DatatypeChip from './DatatypeChips';
 import { stringMatchesRegex } from './FilteredSubjectSessionDisplayTable';
 
-export type SubjectSessionInputStatus = 'ambiguous' | 'resolved' | 'excluded';
+export type SubjectSessionInputStatus = 'ambiguous' | 'resolved';
 
 export function getSubjectSessionInputStatus(numIncluded: number): SubjectSessionInputStatus {
-    if (numIncluded === 0) return 'excluded';
-    if (numIncluded === 1) return 'resolved';
+    if (numIncluded === 0 || numIncluded === 1) return 'resolved';
     return 'ambiguous';
 }
 
@@ -177,6 +176,7 @@ function FilteredSubjectSessionByInputDisplayTable({
     inputSession,
     statusFilter,
     subjectSessionIds,
+    datasets: datasetsProp,
 }: {
     projectId: string;
     input: { datatypeId: string; datatypeTags: string[]; isMulti: boolean };
@@ -190,16 +190,26 @@ function FilteredSubjectSessionByInputDisplayTable({
     statusFilter?: SubjectSessionInputStatus;
     /** When set, only include these subject/session ids (e.g. rule-log ambiguous groups). */
     subjectSessionIds?: string[];
+    /** When set, use these datasets instead of fetching all project datasets. */
+    datasets?: IDataset[];
 }) {
     const theme = useTheme();
-    const { data: datasets, isLoading, isError } = useQuery(datasetQueries.project.id(projectId, undefined));
+    const {
+        data: projectDatasets,
+        isLoading,
+        isError,
+    } = useQuery({
+        ...datasetQueries.project.id(projectId, undefined),
+        enabled: !datasetsProp && !!projectId,
+    });
     const { open, close, isOpen } = useModalState();
     const [selectedDatasetId, setSelectedDatasetId] = useState<string | undefined>(undefined); // for the dataset modal
 
     const subjectSessionCases = useMemo(() => {
+        const datasets = datasetsProp ?? projectDatasets?.datasets ?? [];
         const cases = getSubjectSessionInclusionStatus(
             input,
-            datasets?.datasets || [],
+            datasets,
             globalSubjectFilter,
             globalSessionFilter,
             inputSubject,
@@ -209,19 +219,20 @@ function FilteredSubjectSessionByInputDisplayTable({
         );
         return selectSubjectSessionCases(cases, { subjectSessionIds, statusFilter });
     }, [
-        datasets,
+        datasetsProp,
         datatypeTagFilters,
         globalSessionFilter,
         globalSubjectFilter,
         input,
         inputSession,
         inputSubject,
+        projectDatasets?.datasets,
         statusFilter,
         subjectSessionIds,
         tagFilters,
     ]);
 
-    if (isError) {
+    if (!datasetsProp && isError) {
         return (
             <Typography color="warning" variant="body2">
                 There was an error
@@ -229,7 +240,7 @@ function FilteredSubjectSessionByInputDisplayTable({
         );
     }
 
-    if (isLoading) {
+    if (!datasetsProp && isLoading) {
         return <Skeleton height="100%" width="100%" />;
     }
 
@@ -237,9 +248,7 @@ function FilteredSubjectSessionByInputDisplayTable({
         return (
             <Box display="flex" justifyContent="left">
                 <Typography variant="body2" color="text.secondary">
-                    {statusFilter
-                        ? 'No subject/sessions match this status.'
-                        : 'There are no subject/sessions that match this datatype'}
+                    All done! All ambiguous cases have been resolved.
                 </Typography>
             </Box>
         );
@@ -251,11 +260,6 @@ function FilteredSubjectSessionByInputDisplayTable({
                 <Table size="small">
                     <TableHead>
                         <TableRow>
-                            <TableCell>
-                                <Typography variant="caption" fontSize="10px">
-                                    Status
-                                </Typography>
-                            </TableCell>
                             <TableCell>
                                 <Typography variant="caption" fontSize="10px">
                                     Subject/Session
@@ -277,6 +281,11 @@ function FilteredSubjectSessionByInputDisplayTable({
                                 </Typography>
                             </TableCell>
                             <TableCell></TableCell>
+                            <TableCell>
+                                <Typography variant="caption" fontSize="10px">
+                                    Status
+                                </Typography>
+                            </TableCell>
                         </TableRow>
                     </TableHead>
                     <TableBody>
@@ -286,16 +295,16 @@ function FilteredSubjectSessionByInputDisplayTable({
                             let textColor = '';
                             let icon;
                             if (candidates.numIncluded === 0) {
-                                infoMessage = `No compatible matches`;
+                                infoMessage = `Resolved - This subject/session was excluded`;
                                 textColor = theme.palette.text.secondary;
-                                icon = <CircleSlash color="gray" />;
+                                icon = <CheckCircle color="gray" />;
                             } else if (candidates.numIncluded === 1) {
-                                infoMessage = `Ready for processing`;
+                                infoMessage = `Ready`;
                                 rowColor = getPastelColorForTaskStatus(ETaskStatus.FINISHED) ?? '';
                                 textColor = theme.palette.success.dark;
                                 icon = <CheckCircle color="green" />;
                             } else {
-                                infoMessage = `Warning: Ambiguous! ${candidates.numIncluded} matches found for this input. Use filters to select the appropriate ${input.isMulti ? 'datasets' : 'dataset'}.`;
+                                infoMessage = `Ambiguous: ${candidates.numIncluded} matches found`;
                                 rowColor = getPastelColorForTaskStatus(ETaskStatus.UNKNOWN) ?? '';
                                 textColor = theme.palette.primary.dark;
                                 icon = <AlertTriangle color="#b7791f" />;
@@ -304,6 +313,11 @@ function FilteredSubjectSessionByInputDisplayTable({
                             if (candidates.subjectSessionCount.length === 0) {
                                 return (
                                     <TableRow key={subjectSession} sx={{ backgroundColor: rowColor }}>
+                                        <TableCell>{subjectSession}</TableCell>
+                                        <TableCell></TableCell>
+                                        <TableCell></TableCell>
+                                        <TableCell></TableCell>
+                                        <TableCell></TableCell>
                                         <TableCell>
                                             <Box display="flex" alignItems="center">
                                                 <Box mr={2} fontSize="12px">
@@ -320,10 +334,6 @@ function FilteredSubjectSessionByInputDisplayTable({
                                                 </Typography>
                                             </Box>
                                         </TableCell>
-                                        <TableCell>{subjectSession}</TableCell>
-                                        <TableCell></TableCell>
-                                        <TableCell></TableCell>
-                                        <TableCell></TableCell>
                                     </TableRow>
                                 );
                             }
@@ -331,30 +341,7 @@ function FilteredSubjectSessionByInputDisplayTable({
                             return (
                                 <React.Fragment key={subjectSession}>
                                     {candidates.subjectSessionCount.map(({ included, dataset }, index) => (
-                                        <TableRow
-                                            key={dataset._id}
-                                            sx={{
-                                                backgroundColor: rowColor,
-                                            }}
-                                        >
-                                            {index === 0 && (
-                                                <TableCell rowSpan={candidates.subjectSessionCount.length}>
-                                                    <Box display="flex" alignItems="center">
-                                                        <Box mr={2} fontSize="12px">
-                                                            {icon}
-                                                        </Box>
-                                                        <Typography
-                                                            color={textColor}
-                                                            maxWidth="300px"
-                                                            whiteSpace="wrap"
-                                                            fontSize="10px"
-                                                            lineHeight="normal"
-                                                        >
-                                                            {infoMessage}
-                                                        </Typography>
-                                                    </Box>
-                                                </TableCell>
-                                            )}
+                                        <TableRow key={dataset._id} sx={{ backgroundColor: rowColor }}>
                                             {index === 0 && (
                                                 <TableCell rowSpan={candidates.subjectSessionCount.length}>
                                                     {subjectSession}
@@ -397,20 +384,18 @@ function FilteredSubjectSessionByInputDisplayTable({
                                                 </Box>
                                             </TableCell>
                                             <TableCell sx={{ backgroundColor: included ? 'transparent' : 'white' }}>
-                                                <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                                                <Box
+                                                    sx={{
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        flexWrap: 'wrap',
+                                                        gap: 0.5,
+                                                    }}
+                                                >
                                                     {dataset.tags?.map((tag) => (
-                                                        <DatatypeChip
-                                                            key={tag}
-                                                            textContent={tag}
-                                                            displayMode="single-line-all"
-                                                            variant="outlined"
-                                                            datatypeTagStyles={{
-                                                                fontSize: 10,
-                                                                height: 16,
-                                                                padding: 2,
-                                                                margin: 2,
-                                                            }}
-                                                        />
+                                                        <Typography key={tag} variant="body2" sx={{ fontSize: '10px' }}>
+                                                            {tag}
+                                                        </Typography>
                                                     ))}
                                                 </Box>
                                             </TableCell>
@@ -432,6 +417,24 @@ function FilteredSubjectSessionByInputDisplayTable({
                                                     Edit
                                                 </Button>
                                             </TableCell>
+                                            {index === 0 && (
+                                                <TableCell rowSpan={candidates.subjectSessionCount.length}>
+                                                    <Box display="flex" alignItems="center">
+                                                        <Box mr={2} fontSize="12px">
+                                                            {icon}
+                                                        </Box>
+                                                        <Typography
+                                                            color={textColor}
+                                                            maxWidth="300px"
+                                                            whiteSpace="wrap"
+                                                            fontSize="10px"
+                                                            lineHeight="normal"
+                                                        >
+                                                            {infoMessage}
+                                                        </Typography>
+                                                    </Box>
+                                                </TableCell>
+                                            )}
                                         </TableRow>
                                     ))}
                                 </React.Fragment>

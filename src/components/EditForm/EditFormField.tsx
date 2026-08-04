@@ -35,7 +35,7 @@ export function EditFormField({
         <Box sx={{ mb: dense ? 1 : 4, py: dense ? 0.5 : 1 }}>
             <Stack spacing={dense ? 0.5 : 1.25}>
                 <Typography
-                    variant={dense ? 'caption' : 'h6'}
+                    variant={dense ? 'caption' : 'body1'}
                     fontWeight={600}
                     color={disabled ? 'text.disabled' : 'text.primary'}
                     sx={{
@@ -82,15 +82,13 @@ export function EditFormCheckboxField({
     const checkboxId = useId();
 
     return (
-        <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, mb: 1.25 }}>
-            <Box sx={{ flexShrink: 0, display: 'flex', alignItems: 'flex-start' }}>
-                <Checkbox
-                    id={checkboxId}
-                    checked={checked}
-                    disabled={disabled}
-                    onChange={(event) => onChange(event.target.checked)}
-                />
-            </Box>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.25 }}>
+            <Checkbox
+                id={checkboxId}
+                checked={checked}
+                disabled={disabled}
+                onChange={(event) => onChange(event.target.checked)}
+            />
             <Box
                 component="label"
                 htmlFor={checkboxId}

@@ -1,21 +1,24 @@
-import Datatype from '@/components/Datatype';
-import DatatypeChip from '@/components/DatatypeChips';
-import FilteredSubjectSessionByInputDisplayTable from '@/components/FilteredSubjectSessionByInputDisplayTable';
+import DatatypeNext from '@/components/DatatypeNext';
+import { EditFormCheckboxField, EditFormField } from '@/components/EditForm/EditFormField';
+import SelectUserProject from '@/components/SelectUserProject';
 import ResolveAmbiguousCasesInputAnnotationFilter from '@/features/ProjectProcessingSummary/components/ResolveAmbiguousCasesInputAnnotationFilter';
 import ResolveAmbiguousCasesInputDatatypeTagFilter from '@/features/ProjectProcessingSummary/components/ResolveAmbiguousCasesInputDatatypeTagFilter';
+import { datasetQueries } from '@/hooks/datasetQueries';
 import { IApp, IDataType } from '@/models/App.model';
 import {
+    Accordion,
+    AccordionDetails,
+    AccordionSummary,
     Box,
-    Card,
-    CardContent,
-    CardHeader,
-    Checkbox,
-    FormControl,
-    FormControlLabel,
+    Divider,
+    Paper,
+    Stack,
     TextField,
     Typography,
 } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import { FormikHelpers } from 'formik';
+import { ChevronDown } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import { IRuleInputControl, IRuleModalConfigureState } from './AddRuleModal.types';
 
@@ -24,189 +27,244 @@ function AddRuleModalConfigureInput({
     value,
     setFieldValue,
     index,
-    globalSessionFilter,
     globalSubjectFilter,
+    globalSessionFilter,
 }: {
     input: IApp['inputs'][0];
     value: IRuleInputControl;
     index: number;
-    globalSessionFilter: string | undefined;
     globalSubjectFilter: string | undefined;
+    globalSessionFilter: string | undefined;
     setFieldValue: FormikHelpers<IRuleModalConfigureState>['setFieldValue'];
 }) {
     const datatype = input.datatype as IDataType;
     const { projectId } = useParams<{ projectId: string }>();
+    const datasetsProjectId = value.inputProjectOverride || projectId;
+    const { data: projectDatasets } = useQuery(datasetQueries.project.id(datasetsProjectId, undefined));
+    const datasets = projectDatasets?.datasets ?? [];
+
+    const matchingCountParams =
+        value.includeInput && datasetsProjectId && datatype._id
+            ? {
+                  projectId: datasetsProjectId,
+                  datatypeId: datatype._id,
+                  subjectMatch: globalSubjectFilter || undefined,
+                  sessionMatch: globalSessionFilter || undefined,
+                  inputSubject: value.inputSubject || undefined,
+                  inputSession: value.inputSession || undefined,
+                  annotationTags: value.filterByTags,
+                  datatypeTags: [...(input.datatype_tags ?? []), ...value.filterByExtraDatatypeTags],
+              }
+            : undefined;
+
+    const { data: matchingDatasetCount, isFetching: isMatchingCountFetching } = useQuery(
+        datasetQueries.matchingCount(matchingCountParams)
+    );
+
+    const updateValue = (nextValue: IRuleInputControl) => {
+        if (!input.id) return;
+        setFieldValue(`ruleInputSettings.${index}.value`, nextValue);
+    };
 
     return (
-        <Card
-            variant="elevation"
-            sx={{ borderTop: '4px solid', borderTopColor: 'primary.light', marginBottom: '2rem' }}
-        >
-            <CardHeader
-                sx={{ padding: '0.5rem 1rem' }}
-                title={
-                    <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                        {input.optional && (
-                            <FormControl>
-                                <FormControlLabel
-                                    slotProps={{ typography: { variant: 'body2' } }}
-                                    control={
-                                        <Checkbox
+        <Paper variant="outlined" elevation={0} sx={{ p: 3, mb: 4 }}>
+            <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                <Box sx={{ display: 'flex', gap: 1, minWidth: 0, width: '100%', alignItems: 'flex-start' }}>
+                    <Typography
+                        fontWeight={600}
+                        sx={{
+                            flexShrink: 0,
+                            maxWidth: { xs: '45%', sm: 240 },
+                            mt: '4px',
+                            wordBreak: 'break-word',
+                            color: value.includeInput ? 'primary.main' : 'text.secondary',
+                        }}
+                    >
+                        {input.id || 'No id specified'}
+                    </Typography>
+                    <Box sx={{ minWidth: 0, flex: 1 }}>
+                        <DatatypeNext
+                            name={datatype.name || ''}
+                            useShortName
+                            size="lg"
+                            optional={input.optional}
+                            ignored={!value.includeInput}
+                            datatypeTags={[...(input.datatype_tags ?? []), ...value.filterByExtraDatatypeTags]}
+                            annotations={value.filterByTags}
+                            onDeleteDatatypeTag={(tag) => {
+                                if (!value.filterByExtraDatatypeTags.includes(tag)) return;
+                                updateValue({
+                                    ...value,
+                                    filterByExtraDatatypeTags: value.filterByExtraDatatypeTags.filter((t) => t !== tag),
+                                });
+                            }}
+                            onDeleteAnnotation={(tag) => {
+                                updateValue({
+                                    ...value,
+                                    filterByTags: value.filterByTags.filter((t) => t !== tag),
+                                });
+                            }}
+                        />
+                    </Box>
+                    {value.includeInput && (
+                        <Typography
+                            variant="body2"
+                            color="text.secondary"
+                            sx={{
+                                flexShrink: 0,
+                                mt: '4px',
+                                ml: 1,
+                                whiteSpace: 'nowrap',
+                                opacity: isMatchingCountFetching ? 0.6 : 1,
+                            }}
+                        >
+                            {matchingDatasetCount ?? 0} matching dataset
+                            {(matchingDatasetCount ?? 0) === 1 ? '' : 's'}
+                        </Typography>
+                    )}
+                </Box>
+                <Box>
+                    <Typography variant="body2">{input.desc}</Typography>
+                </Box>
+            </Box>
+
+            <Divider sx={{ my: 1 }} />
+
+            {input.optional && (
+                <EditFormCheckboxField
+                    label="Use this input"
+                    description="Optional inputs can be excluded from this automation."
+                    checked={value.includeInput}
+                    onChange={(checked) => {
+                        updateValue({
+                            ...value,
+                            includeInput: checked,
+                            filterByExtraDatatypeTags: checked ? value.filterByExtraDatatypeTags : [],
+                            filterByTags: checked ? value.filterByTags : [],
+                        });
+                    }}
+                />
+            )}
+
+            {value.includeInput && (
+                <Stack spacing={0}>
+                    {input.multi && (
+                        <EditFormField
+                            label="Expected dataset count"
+                            helperText="This input accepts multiple datasets. Enter how many datasets are expected for each subject/session."
+                            dense
+                        >
+                            <TextField
+                                fullWidth
+                                size="medium"
+                                type="number"
+                                placeholder="Number of inputs"
+                                value={value.inputMultiCount || ''}
+                                onChange={(event) => {
+                                    const parsed = parseInt(event.target.value, 10);
+                                    updateValue({
+                                        ...value,
+                                        inputMultiCount: Number.isNaN(parsed) ? undefined : parsed,
+                                    });
+                                }}
+                            />
+                        </EditFormField>
+                    )}
+
+                    <EditFormField
+                        label="Dataset filters"
+                        helperText="Use datatype tags and annotations to select the correct datasets when a subject/session has more than one match."
+                        dense
+                    >
+                        <Box sx={{ display: 'flex', gap: 2, maxWidth: { xs: '100%', md: 800 }, mt: 0.5 }}>
+                            <ResolveAmbiguousCasesInputDatatypeTagFilter
+                                value={value}
+                                onChange={updateValue}
+                                datasets={datasets}
+                            />
+                            <ResolveAmbiguousCasesInputAnnotationFilter value={value} onChange={updateValue} />
+                        </Box>
+                    </EditFormField>
+
+                    <Box>
+                        <Accordion variant="outlined" disableGutters sx={{ mt: 2 }}>
+                            <AccordionSummary expandIcon={<ChevronDown size={18} />}>
+                                <Typography variant="body2" sx={{ fontWeight: 'bold', textTransform: 'uppercase' }}>
+                                    Advanced
+                                </Typography>
+                            </AccordionSummary>
+                            <AccordionDetails>
+                                <Box sx={{ display: 'flex', gap: 2, maxWidth: { xs: '100%', md: 350 } }}>
+                                    <EditFormField
+                                        label="Project override"
+                                        helperText="Source datasets from another project instead of the current one."
+                                        dense
+                                    >
+                                        <SelectUserProject
                                             size="small"
-                                            checked={value.includeInput}
-                                            onChange={() => {
-                                                if (!input.id) return;
-                                                const newVal = !value.includeInput;
-                                                setFieldValue(`ruleInputSettings.${index}.value`, {
+                                            value={value.inputProjectOverride}
+                                            omitProjectIds={projectId ? [projectId] : undefined}
+                                            placeholder="No override"
+                                            onChange={(projectIdOverride) => {
+                                                updateValue({
                                                     ...value,
-                                                    includeInput: newVal,
-                                                    filterByExtraDatatypeTags:
-                                                        newVal === false ? [] : value.filterByExtraDatatypeTags,
-                                                    filterByTags: newVal === false ? [] : value.filterByTags,
+                                                    inputProjectOverride: projectIdOverride,
                                                 });
                                             }}
                                         />
-                                    }
-                                    label="Use this input"
-                                />
-                            </FormControl>
-                        )}
-                        <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap' }}>
-                            <Datatype
-                                name={datatype.name || ''}
-                                useShortName
-                                size="lg"
-                                displayMode="multi-line"
-                                datatypeTags={input.datatype_tags ?? []}
-                                annotations={[]}
-                            />
-                            {value.filterByExtraDatatypeTags.map((tag) => (
-                                <DatatypeChip
-                                    key={tag}
-                                    textContent={tag}
-                                    displayMode="single-line-ellipses"
-                                    variant="filled"
-                                    datatypeTagStyles={{
-                                        fontSize: 14,
-                                        height: 22,
-                                        padding: 2,
-                                        margin: 2,
-                                    }}
-                                    deleteIconSize={16}
-                                    onDelete={(text) => {
-                                        if (!input.id) return;
-                                        setFieldValue(
-                                            `ruleInputSettings.${index}.value.filterByExtraDatatypeTags`,
-                                            value.filterByExtraDatatypeTags.filter((t) => t !== text)
-                                        );
-                                    }}
-                                />
-                            ))}
-                            {value.filterByTags.map((tag) => (
-                                <DatatypeChip
-                                    key={tag}
-                                    textContent={tag}
-                                    displayMode="single-line-ellipses"
-                                    variant="outlined"
-                                    datatypeTagStyles={{
-                                        fontSize: 14,
-                                        height: 22,
-                                        padding: 2,
-                                        margin: 2,
-                                    }}
-                                    deleteIconSize={16}
-                                    onDelete={(text) => {
-                                        if (!input.id) return;
-                                        setFieldValue(
-                                            `ruleInputSettings.${index}.value.filterByTags`,
-                                            value.filterByTags.filter((t) => t !== text)
-                                        );
-                                    }}
-                                />
-                            ))}
-                        </Box>
-                    </Box>
-                }
-            />
-            <CardContent sx={{ padding: '0 1rem' }}>
-                <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                    <Box sx={{ display: 'flex' }}>
-                        {value.includeInput && (
-                            <Box sx={{ my: 1, width: '100%' }}>
-                                {input.multi && (
-                                    <FormControl sx={{ my: 2 }}>
-                                        <Typography variant="subtitle2" gutterBottom>
-                                            Input
-                                        </Typography>
-                                        <Typography
-                                            variant="caption"
-                                            color="text.secondary"
-                                            sx={{ mb: 1, display: 'block' }}
-                                        >
-                                            This input can take multiple datasets. Enter the number of the expected
-                                            number of datasets for each subject/session
-                                        </Typography>
-                                        <TextField
-                                            placeholder="Number of inputs"
-                                            size="small"
-                                            type="number"
-                                            value={value.inputMultiCount || ''}
-                                            onChange={(e) => {
-                                                const newVal = e.target.value;
-                                                const num = parseInt(newVal);
-                                                if (!input.id) return;
-                                                setFieldValue(`ruleInputSettings.${index}.value.inputMultiCount`, num);
-                                            }}
-                                        />
-                                    </FormControl>
-                                )}
-
-                                <Box sx={{ display: 'flex', gap: 2 }}>
-                                    <ResolveAmbiguousCasesInputDatatypeTagFilter
-                                        value={value}
-                                        onChange={(newVal) => {
-                                            if (!input.id) return;
-                                            setFieldValue(
-                                                `ruleInputSettings.${index}.value.filterByExtraDatatypeTags`,
-                                                [...newVal.filterByExtraDatatypeTags]
-                                            );
-                                        }}
-                                    />
-
-                                    <ResolveAmbiguousCasesInputAnnotationFilter
-                                        value={value}
-                                        onChange={(newVal) => {
-                                            if (!input.id) return;
-                                            setFieldValue(`ruleInputSettings.${index}.value.filterByTags`, [
-                                                ...newVal.filterByTags,
-                                            ]);
-                                        }}
-                                    />
+                                    </EditFormField>
                                 </Box>
-                            </Box>
-                        )}
+
+                                <Box sx={{ display: 'flex', gap: 2, maxWidth: { xs: '100%', md: 640 } }}>
+                                    <Box sx={{ flex: 1, minWidth: 0 }}>
+                                        <EditFormField
+                                            label="Subject"
+                                            helperText="For every subject/session, look for data from this specific subject instead."
+                                            dense
+                                        >
+                                            <TextField
+                                                fullWidth
+                                                size="small"
+                                                placeholder="Exact subject id"
+                                                value={value.inputSubject || ''}
+                                                onChange={(event) => {
+                                                    const nextSubject = event.target.value;
+                                                    updateValue({
+                                                        ...value,
+                                                        inputSubject: nextSubject || undefined,
+                                                    });
+                                                }}
+                                            />
+                                        </EditFormField>
+                                    </Box>
+                                    <Box sx={{ flex: 1, minWidth: 0 }}>
+                                        <EditFormField
+                                            label="Session"
+                                            helperText="For every subject/session, look for data from this specific session instead."
+                                            dense
+                                        >
+                                            <TextField
+                                                fullWidth
+                                                size="small"
+                                                placeholder="Exact session id"
+                                                value={value.inputSession || ''}
+                                                onChange={(event) => {
+                                                    const nextSession = event.target.value;
+                                                    updateValue({
+                                                        ...value,
+                                                        inputSession: nextSession || undefined,
+                                                    });
+                                                }}
+                                            />
+                                        </EditFormField>
+                                    </Box>
+                                </Box>
+                            </AccordionDetails>
+                        </Accordion>
                     </Box>
-                    <Box sx={{ width: '100%' }}>
-                        {value.includeInput && projectId && (
-                            <FilteredSubjectSessionByInputDisplayTable
-                                projectId={projectId}
-                                input={{
-                                    datatypeId: (input?.datatype as IDataType)?._id || '',
-                                    datatypeTags: input.datatype_tags || [],
-                                    isMulti: input.multi || false,
-                                }}
-                                datatypeTagFilters={value.filterByExtraDatatypeTags}
-                                globalSessionFilter={globalSessionFilter}
-                                globalSubjectFilter={globalSubjectFilter}
-                                tagFilters={value.filterByTags}
-                                inputSession={value.inputSession || undefined}
-                                inputSubject={value.inputSubject || undefined}
-                            />
-                        )}
-                    </Box>
-                </Box>
-            </CardContent>
-        </Card>
+                </Stack>
+            )}
+        </Paper>
     );
 }
 

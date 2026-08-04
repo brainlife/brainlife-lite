@@ -1,163 +1,168 @@
-import Datatype from '@/components/Datatype';
-import DatatypeChip from '@/components/DatatypeChips';
-import { IDataType } from '@/models/App.model';
-import {
-    Box,
-    Card,
-    CardContent,
-    CardHeader,
-    Checkbox,
-    FormControl,
-    FormControlLabel,
-    FormLabel,
-    TextField,
-    Typography,
-} from '@mui/material';
-import { FormikProps } from 'formik';
-import { IRuleModalConfigureState } from './AddRuleModal.types';
+import DatatypeNext from '@/components/DatatypeNext';
+import { EditFormCheckboxField, EditFormField } from '@/components/EditForm/EditFormField';
+import SelectProjectAnnotationsAutocomplete from '@/components/SelectProjectAnnotationsAutocomplete';
+import { IApp, IDataType } from '@/models/App.model';
+import { Box, Divider, Paper, Stack, TextField, Typography } from '@mui/material';
+import { FormikHelpers } from 'formik';
+import { useParams } from 'react-router-dom';
+import { IRuleModalConfigureState, IRuleOutputControl } from './AddRuleModal.types';
 
-function AddRuleModalConfigureOutputs({ values, setFieldValue }: FormikProps<IRuleModalConfigureState>) {
+function AddRuleModalConfigureOutput({
+    output,
+    value,
+    index,
+    setFieldValue,
+}: {
+    output: IApp['outputs'][0];
+    value: IRuleOutputControl;
+    index: number;
+    setFieldValue: FormikHelpers<IRuleModalConfigureState>['setFieldValue'];
+}) {
+    const datatype = output.datatype as IDataType;
+    const { projectId } = useParams<{ projectId: string }>();
+
+    const updateValue = (nextValue: IRuleOutputControl) => {
+        if (!output.id) return;
+        setFieldValue(`ruleOutputSettings.${index}.value`, nextValue);
+    };
+
     return (
-        <Box>
-            {values.ruleOutputSettings.length === 0 && (
-                <Typography color="warning.main">This app has no outputs</Typography>
-            )}
-            {values.ruleOutputSettings.map(({ output, value }, index) => {
-                const datatype = output.datatype as IDataType;
-
-                return (
-                    <Card
-                        key={output.id}
-                        variant="elevation"
+        <Paper variant="outlined" elevation={0} sx={{ p: 3, mb: 4 }}>
+            <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                <Box sx={{ display: 'flex', gap: 1, minWidth: 0, width: '100%', alignItems: 'flex-start' }}>
+                    <Typography
+                        fontWeight={600}
                         sx={{
-                            borderTop: '4px solid',
-                            borderTopColor: 'primary.light',
-                            mx: 1,
-                            marginBottom: '2rem',
+                            flexShrink: 0,
+                            maxWidth: { xs: '45%', sm: 240 },
+                            mt: '4px',
+                            wordBreak: 'break-word',
+                            color: value.includeOutput ? 'primary.main' : 'text.secondary',
                         }}
                     >
-                        <CardHeader
-                            sx={{ padding: '1rem 1rem 0 1rem' }}
-                            title={
-                                <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                                    <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap' }}>
-                                        <Datatype
-                                            name={datatype.name || ''}
-                                            useShortName
-                                            size="lg"
-                                            displayMode="multi-line"
-                                            datatypeTags={output.datatype_tags ?? []}
-                                            annotations={[]}
-                                        />
-                                        {value.outputTagsToAdd.map((tag) => (
-                                            <DatatypeChip
-                                                key={tag}
-                                                textContent={tag}
-                                                displayMode="single-line-ellipses"
-                                                variant="outlined"
-                                                datatypeTagStyles={{
-                                                    fontSize: 14,
-                                                    height: 22,
-                                                    padding: 2,
-                                                    margin: 2,
-                                                }}
-                                                onDelete={(text) => {
-                                                    if (!output.id) return;
-                                                    const newVal = value.outputTagsToAdd.filter((t) => t !== text);
-                                                    setFieldValue(
-                                                        `ruleOutputSettings.${index}.value.outputTagsToAdd`,
-                                                        newVal
-                                                    );
-                                                }}
-                                            />
-                                        ))}
-                                    </Box>
-                                </Box>
-                            }
+                        {output.id || 'No id specified'}
+                    </Typography>
+                    <Box sx={{ minWidth: 0, flex: 1 }}>
+                        <DatatypeNext
+                            name={datatype.name || ''}
+                            useShortName
+                            size="lg"
+                            optional={output.optional}
+                            ignored={!value.includeOutput}
+                            datatypeTags={output.datatype_tags ?? []}
+                            annotations={value.outputTagsToAdd}
+                            onDeleteAnnotation={(tag) => {
+                                updateValue({
+                                    ...value,
+                                    outputTagsToAdd: value.outputTagsToAdd.filter((t) => t !== tag),
+                                });
+                            }}
                         />
-                        <CardContent sx={{ padding: '0 1rem 0 1rem !important' }}>
-                            <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                                <Box sx={{ display: 'flex' }}>
-                                    <FormControl sx={{ mt: 2 }}>
-                                        <FormControlLabel
-                                            slotProps={{ typography: { variant: 'body2' } }}
-                                            control={
-                                                <Checkbox
-                                                    size="small"
-                                                    checked={value.includeOutput}
-                                                    onChange={() => {
-                                                        if (!output.id) return;
-                                                        const newVal = !value.includeOutput;
-                                                        setFieldValue(
-                                                            `ruleOutputSettings.${index}.value.includeOutput`,
-                                                            newVal
-                                                        );
-                                                    }}
-                                                />
-                                            }
-                                            label="Submit the app if this output data does not exist"
-                                        />
-                                    </FormControl>
-                                </Box>
+                    </Box>
+                </Box>
+                {output.desc && (
+                    <Box>
+                        <Typography variant="body2">{output.desc}</Typography>
+                    </Box>
+                )}
+            </Box>
 
-                                {value.includeOutput && (
-                                    <Box sx={{ width: '100%' }}>
-                                        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mb: 2 }}>
-                                            <FormControl sx={{ mt: 1, flex: 1, width: ['100%', '50%'] }}>
-                                                <FormLabel>
-                                                    <Typography variant="subtitle2">Annotations</Typography>
-                                                </FormLabel>
-                                                <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                                                    Annotate the outputted data
-                                                </Typography>
-                                                <TextField
-                                                    size="small"
-                                                    placeholder="Add new tag"
-                                                    onKeyPress={(e) => {
-                                                        if (e.key === 'Enter') {
-                                                            const newVal = (e.target as HTMLInputElement).value;
-                                                            if (!output.id || !newVal) return;
-                                                            if (value.outputTagsToAdd.includes(newVal)) return;
-                                                            setFieldValue(
-                                                                `ruleOutputSettings.${index}.value.outputTagsToAdd`,
-                                                                [...value.outputTagsToAdd, newVal]
-                                                            );
-                                                            (e.target as HTMLInputElement).value = '';
-                                                        }
-                                                    }}
-                                                />
-                                            </FormControl>
+            <Divider sx={{ my: 1 }} />
 
-                                            <FormControl sx={{ mt: 1, flex: 1, width: ['100%', '50%'] }}>
-                                                <FormLabel>
-                                                    <Typography variant="subtitle2">Add Description</Typography>
-                                                </FormLabel>
-                                                <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                                                    Add a description to the output
-                                                </Typography>
-                                                <TextField
-                                                    size="small"
-                                                    multiline
-                                                    rows={2}
-                                                    value={value.description}
-                                                    onChange={(e) => {
-                                                        if (!output.id) return;
-                                                        setFieldValue(
-                                                            `ruleOutputSettings.${index}.value.description`,
-                                                            e.target.value
-                                                        );
-                                                    }}
-                                                />
-                                            </FormControl>
-                                        </Box>
-                                    </Box>
-                                )}
-                            </Box>
-                        </CardContent>
-                    </Card>
-                );
-            })}
-        </Box>
+            <EditFormCheckboxField
+                label="Archive this output"
+                description="Submit the app if this output data does not already exist for the subject/session."
+                checked={value.includeOutput}
+                onChange={(checked) => {
+                    updateValue({
+                        ...value,
+                        includeOutput: checked,
+                    });
+                }}
+            />
+
+            {value.includeOutput && (
+                <Stack spacing={0} sx={{ maxWidth: { xs: '100%', md: 640 } }}>
+                    <EditFormField
+                        label="Annotations"
+                        helperText="Annotations added to archived datasets produced by this output."
+                        dense
+                        showDivider
+                    >
+                        <SelectProjectAnnotationsAutocomplete
+                            projectId={projectId}
+                            placeholder="Add annotation"
+                            annotations={value.outputTagsToAdd}
+                            onChange={(annotations) => {
+                                updateValue({
+                                    ...value,
+                                    outputTagsToAdd: annotations,
+                                });
+                            }}
+                        />
+                    </EditFormField>
+
+                    <EditFormField
+                        label="Description"
+                        helperText="Optional description stored on archived datasets from this output."
+                        dense
+                    >
+                        <TextField
+                            fullWidth
+                            size="small"
+                            multiline
+                            minRows={2}
+                            placeholder="optional description..."
+                            value={value.description}
+                            onChange={(event) => {
+                                updateValue({
+                                    ...value,
+                                    description: event.target.value,
+                                });
+                            }}
+                        />
+                    </EditFormField>
+                </Stack>
+            )}
+        </Paper>
+    );
+}
+
+function AddRuleModalConfigureOutputs({
+    values,
+    setFieldValue,
+}: {
+    values: IRuleModalConfigureState;
+    setFieldValue: FormikHelpers<IRuleModalConfigureState>['setFieldValue'];
+}) {
+    return (
+        <Stack spacing={5} sx={{ px: 1 }}>
+            <Box>
+                <Typography variant="h6" color="primary" sx={{ fontWeight: 600 }}>
+                    Configure outputs
+                </Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                    Choose which outputs to archive and optionally add annotations or a description to the archived
+                    datasets.
+                </Typography>
+                <Divider sx={{ mb: 2 }} />
+                {values.ruleOutputSettings.length === 0 ? (
+                    <Typography color="warning.main" variant="body2">
+                        This app has no outputs
+                    </Typography>
+                ) : (
+                    values.ruleOutputSettings.map(({ output, value }, index) => (
+                        <AddRuleModalConfigureOutput
+                            key={output.id}
+                            output={output}
+                            value={value}
+                            index={index}
+                            setFieldValue={setFieldValue}
+                        />
+                    ))
+                )}
+            </Box>
+        </Stack>
     );
 }
 

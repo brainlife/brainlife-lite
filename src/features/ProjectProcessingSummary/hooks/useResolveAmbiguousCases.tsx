@@ -42,7 +42,6 @@ function useResolveAmbiguousCases({
     const appId = getId(rule?.app);
     const { data: app, isLoading: appIsLoading } = useQuery(appQueries.detail(appId));
     const { data: ruleLog, isLoading: ruleLogIsLoading } = useGetRuleLogByRuleId(activeRuleId);
-    const { data: datasets, isLoading: datasetsIsLoading } = useQuery(datasetQueries.project.id(projectId, undefined));
     const { mutate, isPending } = useUpdateRuleById();
 
     const affectedSubjectSessionIds = useMemo(() => {
@@ -55,6 +54,22 @@ function useResolveAmbiguousCases({
         }
         return ids;
     }, [ruleLog, inputId]);
+
+    const candidateDatasetIds = useMemo(() => {
+        const ids = new Set<string>();
+        for (const group of Object.values(ruleLog?.groups ?? {})) {
+            if (group.state !== 'ambiguous') continue;
+            for (const ambiguousCase of group.ambiguousCases ?? []) {
+                if (ambiguousCase.inputId !== inputId) continue;
+                for (const datasetId of ambiguousCase.datasetCandidateIds ?? []) {
+                    ids.add(datasetId);
+                }
+            }
+        }
+        return Array.from(ids).sort();
+    }, [ruleLog, inputId]);
+
+    const { data: datasets, isLoading: datasetsIsLoading } = useQuery(datasetQueries.byIds.ids(candidateDatasetIds));
     const affectedGroupCount = affectedSubjectSessionIds.length;
     const subjectFilter = rule?.subject_match || '';
     const sessionFilter = rule?.session_match || '';
@@ -148,7 +163,7 @@ function useResolveAmbiguousCases({
                     datatypeId: getId(input.datatype) ?? '',
                     datatypeTags: [...(input.datatype_tags ?? []), ...(value.filterByExtraDatatypeTags ?? [])],
                 },
-                datasets?.datasets ?? [],
+                datasets ?? [],
                 subjectFilter,
                 sessionFilter,
                 value.inputSubject,
@@ -159,7 +174,7 @@ function useResolveAmbiguousCases({
             { subjectSessionIds: affectedSubjectSessionIds }
         );
         return cases.some((x) => x.candidates.numIncluded > 1) && !input.multi;
-    }, [affectedSubjectSessionIds, datasets?.datasets, ruleInputSetting, sessionFilter, subjectFilter]);
+    }, [affectedSubjectSessionIds, datasets, ruleInputSetting, sessionFilter, subjectFilter]);
 
     const isLoading = appIsLoading || ruleLogIsLoading || getRuleIsLoading || datasetsIsLoading;
     const canSave = !isLoading && !!ruleInputSetting && hasChanges;
@@ -169,6 +184,7 @@ function useResolveAmbiguousCases({
         affectedGroupCount,
         affectedSubjectSessionIds,
         canSave,
+        datasets: datasets ?? [],
         handleClose,
         handleInputChange,
         handleSave,

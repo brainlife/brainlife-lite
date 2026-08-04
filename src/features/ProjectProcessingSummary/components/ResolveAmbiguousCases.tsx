@@ -13,6 +13,7 @@ import {
     Stack,
     Typography,
 } from '@mui/material';
+import { useParams } from 'react-router-dom';
 
 interface ResolveAmbiguousCasesProps {
     open: boolean;
@@ -27,6 +28,7 @@ function ResolveAmbiguousCases({ open, ruleId, inputId, onClose }: ResolveAmbigu
         affectedGroupCount,
         affectedSubjectSessionIds,
         canSave,
+        datasets,
         handleClose,
         handleInputChange,
         handleSave,
@@ -37,6 +39,7 @@ function ResolveAmbiguousCases({ open, ruleId, inputId, onClose }: ResolveAmbigu
         stillAmbiguous,
         subjectFilter,
     } = useResolveAmbiguousCases({ open, ruleId, inputId, onClose });
+    const { projectId } = useParams<{ projectId: string }>();
 
     return (
         <Dialog
@@ -54,7 +57,7 @@ function ResolveAmbiguousCases({ open, ruleId, inputId, onClose }: ResolveAmbigu
         >
             <DialogTitle sx={{ px: 8, pt: 4 }}>
                 <Typography variant="subtitle1" component="div" sx={{ fontWeight: 600, lineHeight: 1.35, pr: 1 }}>
-                    Resolve input ambiguity
+                    Resolve {inputId} input ambiguity
                 </Typography>
                 <Stack direction="row" alignItems="center" spacing={1.25} sx={{ mt: 1 }}>
                     <AvatarApp
@@ -86,28 +89,26 @@ function ResolveAmbiguousCases({ open, ruleId, inputId, onClose }: ResolveAmbigu
                 ) : (
                     <Stack spacing={1}>
                         <Typography variant="body2">
-                            For each subject/session listed below, there are <b>multiple valid candidate datasets</b>{' '}
-                            that can be used as an input to the automation. Use datatype tags and annotations to{' '}
-                            <b>narrow down the candidates</b> until there is a single dataset for each subject/session.
+                            For each subject/session listed below, there are <b>multiple candidate datasets</b> that can
+                            be used as an input for {inputId} in the {app?.name || 'app'} automation. Use datatype tags
+                            and annotations to <b>narrow down the candidates</b> until either there is a single dataset
+                            for each subject/session, or the subject/session is excluded.
                         </Typography>
 
                         <Box>
-                            <Typography
-                                variant="overline"
-                                color="text.secondary"
-                                sx={{ display: 'block', mb: 1, letterSpacing: 0.6 }}
-                            >
-                                Update <b>{ruleInputSetting.input.id}</b> input filters
-                            </Typography>
-                            <ResolveAmbiguousCasesInput
-                                input={ruleInputSetting.input}
-                                value={ruleInputSetting.value}
-                                onChange={handleInputChange}
-                                globalSessionFilter={sessionFilter}
-                                globalSubjectFilter={subjectFilter}
-                                subjectSessionIds={affectedSubjectSessionIds}
-                            />
+                            <Divider sx={{ my: 1 }} />
                         </Box>
+
+                        <ResolveAmbiguousCasesInput
+                            projectId={projectId ?? ''}
+                            input={ruleInputSetting.input}
+                            value={ruleInputSetting.value}
+                            onChange={handleInputChange}
+                            globalSessionFilter={sessionFilter}
+                            globalSubjectFilter={subjectFilter}
+                            subjectSessionIds={affectedSubjectSessionIds}
+                            datasets={datasets}
+                        />
                     </Stack>
                 )}
             </DialogContent>
@@ -125,7 +126,7 @@ function ResolveAmbiguousCases({ open, ruleId, inputId, onClose }: ResolveAmbigu
             >
                 {stillAmbiguous ? (
                     <Typography variant="caption" color="error" sx={{ lineHeight: 1.4, pr: 2 }}>
-                        Multiple candidates remain for this input.
+                        There are still subject/session(s) with multiple candidates
                     </Typography>
                 ) : (
                     <Box />

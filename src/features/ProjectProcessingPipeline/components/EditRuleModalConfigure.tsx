@@ -16,7 +16,7 @@ import { useSnackbar } from 'notistack';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { IRuleInputControl, IRuleModalConfigureState, IRuleOutputControl, TWizardStep } from './AddRuleModal.types';
-import { addRuleValidationFunction } from './AddRuleModalConfigure';
+import { addRuleValidationFunction } from '../hooks/useAddRuleForm';
 import AddRuleModalConfigureInputs from './AddRuleModalConfigureInputs';
 import AddRuleModalConfigureOutputs from './AddRuleModalConfigureOutputs';
 import AddRuleModalConfigureSettings from './AddRuleModalConfigureSettings';

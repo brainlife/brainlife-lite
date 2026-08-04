@@ -159,6 +159,7 @@ export interface IApp {
         advanced?: boolean;
         _id?: string;
         includes?: string;
+        desc?: string;
     }[];
     outputs: {
         id?: string;
