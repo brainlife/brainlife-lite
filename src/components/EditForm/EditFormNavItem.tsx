@@ -2,14 +2,26 @@ import { Box, ListItemButton, Typography } from '@mui/material';
 import { ReactNode } from 'react';
 
 export const editFormNavItemSx = {
-    py: 2.5,
-    px: 2,
-    borderRadius: 1,
+    display: 'grid',
+    gridTemplateColumns: '20px minmax(0, 1fr)',
+    gap: 0.875,
+    alignItems: 'center',
+    minHeight: 42,
+    width: '100%',
+    py: 0.75,
+    px: 0.875,
+    border: '1px solid transparent',
+    borderRadius: 1.25,
+    bgcolor: 'transparent',
+    color: '#50657c',
+    textAlign: 'left',
+    overflow: 'hidden',
     '&.Mui-selected': {
-        bgcolor: 'action.selected',
-        color: 'primary.main',
-        fontWeight: 700,
-        '&:hover': { bgcolor: 'action.selected' },
+        bgcolor: '#fff',
+        borderColor: '#8db6df',
+        color: '#15588f',
+        boxShadow: 'inset 3px 0 #2378c9',
+        '&:hover': { bgcolor: '#fff' },
     },
 };
 
@@ -32,36 +44,48 @@ function EditFormNavItem({
             onClick={onClick}
             sx={{
                 ...editFormNavItemSx,
-                ...(indent && { px: 4 }),
-                color: isActive ? 'primary.main' : 'text.secondary',
-                fontWeight: isActive ? 700 : 400,
-                bgcolor: isActive ? 'action.selected' : 'transparent',
+                ...(indent && { pl: 2.5 }),
                 '&:hover': {
-                    bgcolor: isActive ? 'action.selected' : 'action.hover',
+                    bgcolor: '#fff',
+                    borderColor: '#c9d7e6',
+                    color: '#215d96',
                 },
+                '&:focus-visible': {
+                    bgcolor: '#fff',
+                    borderColor: '#c9d7e6',
+                    color: '#215d96',
+                },
+                fontWeight: isActive ? 700 : 500,
             }}
         >
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, minWidth: 0 }}>
+            <Box
+                sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                    width: 20,
+                    height: 20,
+                    color: 'inherit',
+                    opacity: isActive ? 1 : 0.88,
+                }}
+            >
                 {icon && (
-                    <Box
-                        component="span"
-                        sx={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            flexShrink: 0,
-                            color: 'inherit',
-                            opacity: isActive ? 1 : 0.85,
-                        }}
-                    >
+                    <Box component="span" sx={{ display: 'flex', alignItems: 'center', color: 'inherit' }}>
                         {icon}
                     </Box>
                 )}
+            </Box>
+            <Box sx={{ minWidth: 0 }}>
                 <Typography
-                    variant="body1"
+                    variant="body2"
                     sx={{
-                        fontSize: indent ? '1rem' : '1.125rem',
-                        lineHeight: 1.4,
+                        fontSize: indent ? '0.78rem' : '0.8rem',
+                        lineHeight: 1.2,
                         fontWeight: 'inherit',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
                     }}
                 >
                     {label}

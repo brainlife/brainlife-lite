@@ -1,4 +1,4 @@
-import { Box, Checkbox, Divider, Stack, Typography } from '@mui/material';
+import { Box, Checkbox, Stack, Typography } from '@mui/material';
 import { ReactNode, useId } from 'react';
 
 export const EDIT_FORM_MAX_WIDTH = 900;
@@ -32,15 +32,25 @@ export function EditFormField({
     children,
 }: EditFormFieldProps) {
     return (
-        <Box sx={{ mb: dense ? 1 : 4, py: dense ? 0.5 : 1 }}>
-            <Stack spacing={dense ? 0.5 : 1.25}>
+        <Box
+            sx={{
+                py: dense ? 0.45 : 0.75,
+                borderBottom: showDivider ? '1px solid' : 0,
+                borderColor: 'divider',
+                '&:last-of-type': {
+                    borderBottom: 0,
+                },
+            }}
+        >
+            <Stack spacing={dense ? 0.5 : 0.875}>
                 <Typography
-                    variant={dense ? 'caption' : 'h6'}
-                    fontWeight={600}
+                    variant={dense ? 'caption' : 'subtitle2'}
+                    fontWeight={dense ? 600 : 650}
                     color={disabled ? 'text.disabled' : 'text.primary'}
                     sx={{
-                        lineHeight: dense ? undefined : 'normal',
-                        ...(dense && { textTransform: 'uppercase', letterSpacing: 0.4 }),
+                        lineHeight: dense ? 1.2 : 1.25,
+                        ...(dense && { textTransform: 'uppercase', letterSpacing: 0.4, fontSize: '0.72rem' }),
+                        ...(!dense && { fontSize: '0.84rem', letterSpacing: '0.01em' }),
                     }}
                 >
                     {label}
@@ -54,12 +64,11 @@ export function EditFormField({
                     <Typography
                         variant={dense ? 'caption' : 'body2'}
                         color="text.secondary"
-                        sx={{ lineHeight: dense ? 1.45 : 'normal' }}
+                        sx={{ lineHeight: 1.45, fontSize: dense ? '0.72rem' : '0.73rem', maxWidth: '72ch' }}
                     >
                         {helperText}
                     </Typography>
                 )}
-                {showDivider && <Divider />}
                 {dense ? children : <Box>{children}</Box>}
             </Stack>
         </Box>
@@ -82,7 +91,7 @@ export function EditFormCheckboxField({
     const checkboxId = useId();
 
     return (
-        <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, mb: 1.25 }}>
+        <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, mb: 0.75 }}>
             <Box sx={{ flexShrink: 0, display: 'flex', alignItems: 'flex-start' }}>
                 <Checkbox
                     id={checkboxId}
@@ -102,14 +111,14 @@ export function EditFormCheckboxField({
                     opacity: disabled ? 0.5 : 1,
                 }}
             >
-                <Typography variant="body2" lineHeight={1.4}>
+                <Typography variant="body2" sx={{ fontSize: '0.8rem', fontWeight: 500, lineHeight: 1.4 }}>
                     {label}
                 </Typography>
                 {description && (
                     <Typography
                         variant="caption"
                         color="text.secondary"
-                        sx={{ display: 'block', lineHeight: 1.45, mt: 0.25 }}
+                        sx={{ display: 'block', lineHeight: 1.45, mt: 0.25, fontSize: '0.72rem', maxWidth: '72ch' }}
                     >
                         {description}
                     </Typography>

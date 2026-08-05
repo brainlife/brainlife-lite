@@ -29,6 +29,17 @@ function AutocompleteSelectUsersFromServer({
             sx={{
                 width: '100%',
             }}
+            slotProps={{
+                popper: {
+                    placement: 'bottom-start',
+                    modifiers: [
+                        {
+                            name: 'flip',
+                            enabled: false,
+                        },
+                    ],
+                },
+            }}
             filterOptions={(options) => {
                 return options.filter((option) => {
                     const optionWithValues = `${option.fullname?.toLocaleLowerCase() ?? ''}${option.email?.toLocaleLowerCase() || ''}${option.username?.toLocaleLowerCase() || ''}`;
