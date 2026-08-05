@@ -15,6 +15,12 @@ function ProjectUsersEditor({
     onAddUser: (userSub: string) => void;
     onRemoveUser: (userSub: string) => void;
 }) {
+    const placeholderByRole: Record<ProjectUserRole, string> = {
+        admins: 'add admins...',
+        members: 'add members...',
+        guests: 'add guests...',
+    };
+
     return (
         <Box>
             <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
@@ -91,6 +97,7 @@ function ProjectUsersEditor({
             <Box sx={{ width: '100%' }}>
                 <AutocompleteSelectUsersFromServer
                     size="medium"
+                    placeholder={placeholderByRole[role]}
                     onSelectUser={(user) => {
                         if (user.sub) onAddUser(user.sub.toString());
                     }}

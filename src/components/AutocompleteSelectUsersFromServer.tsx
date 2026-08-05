@@ -8,11 +8,13 @@ function AutocompleteSelectUsersFromServer({
     isLoading = false,
     disabled = false,
     size = 'small',
+    placeholder = 'add admins...',
 }: {
     isLoading?: boolean;
     disabled?: boolean;
     size?: 'small' | 'medium';
     onSelectUser: (user: IBrainlifeLiteProfile) => void;
+    placeholder?: string;
 }) {
     const [value, setValue] = useState<string | null>(null);
     const { data: allUsers, isLoading: getUsersIsLoading } = useQuery(userQueries.byIds.ids([], true));
@@ -79,7 +81,7 @@ function AutocompleteSelectUsersFromServer({
                         bgcolor: 'white',
                         borderRadius: '8px',
                     }}
-                    placeholder="add admins..."
+                    placeholder={placeholder}
                 />
             )}
         />
