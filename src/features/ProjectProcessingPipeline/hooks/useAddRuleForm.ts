@@ -13,7 +13,7 @@ import { useSnackbar } from 'notistack';
 import { useCallback, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { IRuleModalConfigureState, steps, TWizardStep } from '../components/AddRuleModal.types';
-import usePipelineSelection from './usePipelineSelection';
+import { useNodeSelection } from '../contexts/NodeSelectionContext';
 
 export const emptyRuleFormValues: IRuleModalConfigureState = {
     appConfigs: [],
@@ -89,7 +89,7 @@ function useAddRuleForm({ onClose }: { onClose: () => void }) {
     const [initialValues, setInitialValues] = useState<IRuleModalConfigureState>(emptyRuleFormValues);
 
     const { mutate, isPending } = useCreatePipelineRule();
-    const { selectRule } = usePipelineSelection();
+    const { selectRule } = useNodeSelection();
 
     const currentStepIndex = steps.findIndex((step) => step.key === currentStep);
 

@@ -1,7 +1,6 @@
 import AppRoutesStyles from '@/AppRoutes.styles';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import ProjectPageSkeleton from '@/features/Project/components/ProjectPageSkeleton';
-import ProjectPageHeader from '@/features/ProjectOverview/components/ProjectPageHeader';
 import { projectQueries } from '@/hooks/projectQueries';
 import useGetParticipantsByProjectId from '@/hooks/useGetParticipantsByProjectId';
 import useProjectPrivileges from '@/hooks/useProjectPrivileges';
@@ -10,7 +9,7 @@ import { Box, Button, Tab, Tabs, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Pencil } from 'lucide-react';
 import { SyntheticEvent, useMemo } from 'react';
-import { Link as RouterLink, matchPath, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { matchPath, Outlet, Link as RouterLink, useLocation, useNavigate, useParams } from 'react-router-dom';
 
 function ProjectPage() {
     const { projectId } = useParams<{ projectId: string }>();
@@ -25,7 +24,7 @@ function ProjectPage() {
     const { isLoading: participantsIsLoading } = useGetParticipantsByProjectId(projectId, canAccess);
 
     const selectedTab = useMemo(() => {
-        if (matchPath('/projects/:projectId/overview', pathname)) return 0;
+        if (matchPath({ path: '/projects/:projectId', end: true }, pathname)) return 0;
         if (matchPath('/projects/:projectId/data', pathname)) return 1;
         if (matchPath('/projects/:projectId/data-s3', pathname)) return 1;
         if (
@@ -73,7 +72,7 @@ function ProjectPage() {
     const handleSelectTab = (_event: SyntheticEvent, value: number) => {
         switch (value) {
             case 0:
-                navigate('overview');
+                navigate(`/projects/${projectId}`);
                 return;
             case 1:
                 navigate(isLeanProject ? 'data-s3' : 'data');
@@ -126,9 +125,6 @@ function ProjectPage() {
                         Edit
                     </Button>
                 )}
-            </Box>
-            <Box>
-                <ProjectPageHeader project={data} />
             </Box>
         </>
     ) : null;

@@ -1,17 +1,17 @@
 import axiosInstance from '@/axios.config';
-import { IProjectPipeline, IProjectPipelineGroupItem } from '@/models/Pipeline.model';
 import { IProject } from '@/models/Project.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import useRemoveJobsFromRule from './useRemoveJobsFromRule';
-import useUpdatePipelineGroupById from './useUpdatePipelineGroupById';
-import useUpdateRuleById from './useUpdateRuleById';
-import { ruleQueries } from './ruleQueries';
 import { getProjectByIdHelper, projectQueries } from './projectQueries';
+import { ruleQueries } from './ruleQueries';
+import useRemoveJobsFromRule from './useRemoveJobsFromRule';
+import { removeRuleFromPipeline } from './useUpdateProjectPipelines.helpers';
+import useUpdateProjectPipelines from './useUpdateProjectPipelines';
+import useUpdateRuleById from './useUpdateRuleById';
 
 function useDeleteRuleById() {
     const queryClient = useQueryClient();
-    const { mutateAsync: updatePipelineGroup } = useUpdatePipelineGroupById();
+    const { mutateAsync: updatePipelines } = useUpdateProjectPipelines();
     const { mutateAsync: updateRule } = useUpdateRuleById();
     const { mutateAsync: removeJobsFromRule } = useRemoveJobsFromRule();
     return useMutation<{ status: string }, AxiosError, { ruleId: string; projectId: string }, [string]>({
@@ -24,15 +24,9 @@ function useDeleteRuleById() {
             if (!project) throw new Error('no project found for rule');
 
             if (project.pipelines) {
-                const projectPipelines: IProjectPipeline = {
-                    ...project.pipelines,
-                    items: (project.pipelines?.items || []).filter(
-                        (x) => (x as IProjectPipelineGroupItem)?.ruleId !== ruleId
-                    ),
-                };
-                await updatePipelineGroup({
-                    projectId: projectId,
-                    pipeline: projectPipelines,
+                await updatePipelines({
+                    projectId,
+                    pipeline: removeRuleFromPipeline(project.pipelines, ruleId),
                 });
             }
 

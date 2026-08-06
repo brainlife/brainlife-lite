@@ -1,28 +1,43 @@
-import {
-    Box,
-    Chip,
-    IconButton,
-    InputAdornment,
-    List,
-    ListItemButton,
-    ListItemText,
-    TextField,
-    Tooltip,
-    Typography,
-} from '@mui/material';
 import { appQueries } from '@/hooks/appQueries';
-import { useQueries } from '@tanstack/react-query';
+import { projectQueries } from '@/hooks/projectQueries';
+import { ruleQueries } from '@/hooks/ruleQueries';
+import useUpdateProjectPipelines from '@/hooks/useUpdateProjectPipelines';
+import { reorderPipelineItem } from '@/hooks/useUpdateProjectPipelines.helpers';
+import { IProjectPipelineGroup } from '@/models/Pipeline.model';
+import { Box, Divider, IconButton, InputAdornment, List, TextField, Tooltip, Typography } from '@mui/material';
+import { useQueries, useQuery } from '@tanstack/react-query';
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
-import { useMemo, useState } from 'react';
-import { canvasNodeIdForRule, PipelineGraph } from '../pipelineGraph';
-import usePipelineSelection from '../hooks/usePipelineSelection';
+import { useSnackbar } from 'notistack';
+import { Fragment, useMemo, useState } from 'react';
+import { useParams } from 'react-router-dom';
+import { useNodeSelection } from '../contexts/NodeSelectionContext';
+import { canvasNodeIdForRule } from '../hooks/usePipelineGraph.canvas';
+import type { PipelineGraph, PipelineGraphGroup, PipelineGraphNode } from '../pipeline.types';
+import EditAutomationGroupDialog from './EditAutomationGroupDialog';
+import PipelineAutomationsListGroup from './PipelineAutomationsListGroup';
+import PipelineAutomationsListItem, { type PipelineGroupOption } from './PipelineAutomationsListItem';
+import { IGraphViewSettings } from '../hooks/usePipelineViewSettings';
 
 const EXPANDED_WIDTH = 300;
 const COLLAPSED_WIDTH = 40;
 const LIST_COLLAPSE_STORAGE_KEY = 'pipeline-automations-list-collapsed';
 
-function PipelineAutomationsList({ graph }: { graph: PipelineGraph }) {
-    const { selectedRule, selectRule } = usePipelineSelection();
+type FilteredListEntry =
+    | { type: 'group'; group: PipelineGraphGroup; nodes: PipelineGraphNode[] }
+    | { type: 'rule'; ruleId: string; pipelineItemIndex?: number; node: PipelineGraphNode };
+
+function PipelineAutomationsList({
+    graph,
+    graphViewSettings,
+}: {
+    graph: PipelineGraph;
+    graphViewSettings: IGraphViewSettings;
+}) {
+    const { projectId } = useParams<{ projectId: string }>();
+    const { enqueueSnackbar } = useSnackbar();
+    const { selectedRule, selectRule } = useNodeSelection();
+    const { mutate: updatePipelines, isPending: updatePipelinesIsPending } = useUpdateProjectPipelines();
+
     const [search, setSearch] = useState('');
     const [collapsed, setCollapsed] = useState(() => {
         try {
@@ -31,6 +46,30 @@ function PipelineAutomationsList({ graph }: { graph: PipelineGraph }) {
             return false;
         }
     });
+    const [editingGroup, setEditingGroup] = useState<PipelineGraphGroup | null>(null);
+    const { data: project } = useQuery(projectQueries.detail(projectId));
+    const { data: rules } = useQuery(ruleQueries.projects.id(projectId));
+    const ruleById = useMemo(() => {
+        const map = new Map<string, NonNullable<typeof rules>[number]>();
+        (rules || []).forEach((rule) => {
+            if (rule._id) map.set(rule._id, rule);
+        });
+        return map;
+    }, [rules]);
+
+    const pipelineGroupOptions = useMemo((): PipelineGroupOption[] => {
+        return (project?.pipelines?.items || []).flatMap((item, itemIndex) => {
+            if (item.type !== 'group') return [];
+            const group = item as IProjectPipelineGroup;
+            return [
+                {
+                    itemIndex,
+                    id: group.id,
+                    name: group.name || `Group ${itemIndex + 1}`,
+                },
+            ];
+        });
+    }, [project?.pipelines?.items]);
 
     const appIds = useMemo(() => [...new Set(graph.nodes.map((node) => node.appId))], [graph.nodes]);
     const appQueriesResults = useQueries({
@@ -49,22 +88,27 @@ function PipelineAutomationsList({ graph }: { graph: PipelineGraph }) {
         return map;
     }, [appIds, appQueriesResults]);
 
-    const filteredGroups = useMemo(() => {
+    const filteredListEntries = useMemo((): FilteredListEntry[] => {
         const query = search.trim().toLowerCase();
-        return graph.groups
-            .map((group) => {
-                const nodes = group.ruleIds
-                    .map((ruleId) => graph.nodes.find((node) => node.ruleId === ruleId))
-                    .filter((node): node is NonNullable<typeof node> => {
-                        if (!node) return false;
-                        if (!query) return true;
-                        const appName = appNameById.get(node.appId) || '';
-                        return appName.toLowerCase().includes(query) || node.ruleId.toLowerCase().includes(query);
-                    });
-                return { ...group, nodes };
-            })
-            .filter((group) => group.nodes.length > 0);
-    }, [appNameById, graph.groups, graph.nodes, search]);
+        const nodeMatches = (node: PipelineGraphNode) => {
+            if (!query) return true;
+            const appName = appNameById.get(node.appId) || '';
+            return appName.toLowerCase().includes(query) || node.ruleId.toLowerCase().includes(query);
+        };
+
+        return graph.listEntries.flatMap((entry): FilteredListEntry[] => {
+            if (entry.type === 'rule') {
+                const node = graph.nodes.find((item) => item.ruleId === entry.ruleId);
+                if (!node || !nodeMatches(node)) return [];
+                return [{ type: 'rule', ruleId: entry.ruleId, pipelineItemIndex: entry.pipelineItemIndex, node }];
+            }
+
+            const nodes = entry.group.ruleIds
+                .map((ruleId) => graph.nodes.find((item) => item.ruleId === ruleId))
+                .filter((node): node is PipelineGraphNode => !!node && nodeMatches(node));
+            return [{ type: 'group', group: entry.group, nodes }];
+        });
+    }, [appNameById, graph.listEntries, graph.nodes, search]);
 
     const handleToggleCollapsed = () => {
         setCollapsed((prev) => {
@@ -76,6 +120,27 @@ function PipelineAutomationsList({ graph }: { graph: PipelineGraph }) {
             }
             return next;
         });
+    };
+
+    const handleSelectNode = (node: PipelineGraphNode) => {
+        selectRule({
+            nodeId: canvasNodeIdForRule(graph, node),
+            ruleId: node.ruleId,
+        });
+    };
+
+    const handleReorderGroup = (itemIndex: number, direction: 'up' | 'down') => {
+        if (!projectId || !project?.pipelines) return;
+        const nextPipeline = reorderPipelineItem(project.pipelines, { type: 'group', itemIndex }, direction);
+        if (!nextPipeline) return;
+        updatePipelines(
+            { projectId, pipeline: nextPipeline },
+            {
+                onError: () => {
+                    enqueueSnackbar({ variant: 'error', message: 'There was an error reordering the group' });
+                },
+            }
+        );
     };
 
     if (collapsed) {
@@ -158,56 +223,64 @@ function PipelineAutomationsList({ graph }: { graph: PipelineGraph }) {
                 />
             </Box>
             <List dense sx={{ overflow: 'auto', flex: 1, minHeight: 0, py: 0 }}>
-                {filteredGroups.map((group) => (
-                    <Box key={group.id} sx={{ mb: 1 }}>
-                        <Typography
-                            variant="caption"
-                            color="text.secondary"
-                            sx={{ px: 2, py: 0.5, display: 'block', fontWeight: 600 }}
-                        >
-                            {group.name}
-                        </Typography>
-                        {group.nodes.map((node) => {
-                            const selected = selectedRule?.ruleId === node.ruleId;
-                            const appName = appNameById.get(node.appId) || 'Loading…';
-                            return (
-                                <ListItemButton
-                                    key={node.ruleId}
-                                    selected={selected}
-                                    onClick={() => {
-                                        selectRule({
-                                            nodeId: canvasNodeIdForRule(graph, node),
-                                            ruleId: node.ruleId,
-                                        });
-                                    }}
-                                    sx={{ py: 0.75 }}
-                                >
-                                    <ListItemText
-                                        primary={appName}
-                                        slotProps={{
-                                            primary: {
-                                                variant: 'body2',
-                                                noWrap: true,
-                                            },
-                                        }}
+                {filteredListEntries.map((entry, entryIndex) => {
+                    const entryKey = entry.type === 'rule' ? `rule:${entry.ruleId}` : entry.group.id;
+                    const divider = entryIndex > 0 ? <Divider component="li" /> : null;
+
+                    if (entry.type === 'rule') {
+                        return (
+                            <Fragment key={entryKey}>
+                                {divider}
+                                <Box>
+                                    <PipelineAutomationsListItem
+                                        node={entry.node}
+                                        selected={selectedRule?.ruleId === entry.ruleId}
+                                        rule={ruleById.get(entry.ruleId)}
+                                        pipeline={project?.pipelines}
+                                        pipelineGroupOptions={pipelineGroupOptions}
+                                        graphViewSettings={graphViewSettings}
+                                        onSelect={() => handleSelectNode(entry.node)}
                                     />
-                                    <Chip
-                                        size="small"
-                                        label={node.active ? 'On' : 'Off'}
-                                        color={node.active ? 'success' : 'default'}
-                                        sx={{ ml: 1, height: 20, fontSize: '0.65rem' }}
-                                    />
-                                </ListItemButton>
-                            );
-                        })}
-                    </Box>
-                ))}
-                {filteredGroups.length === 0 && (
+                                </Box>
+                            </Fragment>
+                        );
+                    }
+
+                    return (
+                        <Fragment key={entryKey}>
+                            {divider}
+                            <PipelineAutomationsListGroup
+                                group={entry.group}
+                                nodes={entry.nodes}
+                                selectedRuleId={selectedRule?.ruleId}
+                                ruleById={ruleById}
+                                pipeline={project?.pipelines}
+                                pipelineGroupOptions={pipelineGroupOptions}
+                                graphViewSettings={graphViewSettings}
+                                updatePipelinesIsPending={updatePipelinesIsPending}
+                                onSelectNode={handleSelectNode}
+                                onEditGroup={setEditingGroup}
+                                onReorderGroup={handleReorderGroup}
+                            />
+                        </Fragment>
+                    );
+                })}
+                {filteredListEntries.length === 0 && (
                     <Typography variant="body2" color="text.secondary" sx={{ px: 2, py: 2 }}>
                         No automations found
                     </Typography>
                 )}
             </List>
+
+            {editingGroup?.pipelineItemIndex != null && (
+                <EditAutomationGroupDialog
+                    isOpen
+                    onClose={() => setEditingGroup(null)}
+                    itemIndex={editingGroup.pipelineItemIndex}
+                    initialName={editingGroup.name}
+                    initialColor={editingGroup.color}
+                />
+            )}
         </Box>
     );
 }

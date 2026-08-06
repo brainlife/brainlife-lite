@@ -13,11 +13,6 @@ import { useMemo, useState } from 'react';
 import ResolveAmbiguousCasesInputAnnotationFilter from './ResolveAmbiguousCasesInputAnnotationFilter';
 import ResolveAmbiguousCasesInputDatatypeTagFilter from './ResolveAmbiguousCasesInputDatatypeTagFilter';
 
-const STATUS_FILTERS: { status: SubjectSessionInputStatus; label: string }[] = [
-    { status: 'ambiguous', label: 'Ambiguous' },
-    { status: 'resolved', label: 'Resolved' },
-];
-
 function ResolveAmbiguousCasesInput({
     projectId,
     input,
@@ -161,11 +156,8 @@ function ResolveAmbiguousCasesInput({
                     }}
                     sx={{ mb: 1.5, '& .MuiToggleButton-root': { px: 1.5, textTransform: 'none' } }}
                 >
-                    {STATUS_FILTERS.map(({ status, label }) => (
-                        <ToggleButton key={status} value={status}>
-                            {label}: {statusCounts[status]}
-                        </ToggleButton>
-                    ))}
+                    <ToggleButton value="ambiguous">Ambiguous: {statusCounts.ambiguous}</ToggleButton>
+                    <ToggleButton value="resolved">Resolved: {statusCounts.resolved}</ToggleButton>
                 </ToggleButtonGroup>
                 <FilteredSubjectSessionByInputDisplayTable
                     projectId={projectId}
@@ -174,6 +166,7 @@ function ResolveAmbiguousCasesInput({
                         datatypeTags: input.datatype_tags || [],
                         isMulti: input.multi || false,
                     }}
+                    hasAmbiguousCases={statusCounts.ambiguous > 0}
                     datatypeTagFilters={value.filterByExtraDatatypeTags}
                     globalSessionFilter={globalSessionFilter}
                     globalSubjectFilter={globalSubjectFilter}

@@ -177,6 +177,7 @@ function FilteredSubjectSessionByInputDisplayTable({
     statusFilter,
     subjectSessionIds,
     datasets: datasetsProp,
+    hasAmbiguousCases = false,
 }: {
     projectId: string;
     input: { datatypeId: string; datatypeTags: string[]; isMulti: boolean };
@@ -192,6 +193,7 @@ function FilteredSubjectSessionByInputDisplayTable({
     subjectSessionIds?: string[];
     /** When set, use these datasets instead of fetching all project datasets. */
     datasets?: IDataset[];
+    hasAmbiguousCases?: boolean;
 }) {
     const theme = useTheme();
     const {
@@ -248,7 +250,7 @@ function FilteredSubjectSessionByInputDisplayTable({
         return (
             <Box display="flex" justifyContent="left">
                 <Typography variant="body2" color="text.secondary">
-                    All done! All ambiguous cases have been resolved.
+                    {hasAmbiguousCases ? 'No subject/sessions' : 'All done! All ambiguous cases have been resolved.'}
                 </Typography>
             </Box>
         );
@@ -295,7 +297,7 @@ function FilteredSubjectSessionByInputDisplayTable({
                             let textColor = '';
                             let icon;
                             if (candidates.numIncluded === 0) {
-                                infoMessage = `Resolved - This subject/session was excluded`;
+                                infoMessage = `Ambiguity Resolved - The automation will not process data for this subject/session`;
                                 textColor = theme.palette.text.secondary;
                                 icon = <CheckCircle color="gray" />;
                             } else if (candidates.numIncluded === 1) {

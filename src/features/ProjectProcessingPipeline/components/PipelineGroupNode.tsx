@@ -1,11 +1,19 @@
 import { IPipelineNodeHandle } from '@/components/Flowchart/Flowchart.types';
 import { alpha, Box, Chip, IconButton, Tooltip, Typography, useTheme } from '@mui/material';
-import { Layers, Maximize2, Minimize2 } from 'lucide-react';
+import { Maximize2, Minimize2 } from 'lucide-react';
 import { useEffect } from 'react';
 import { Handle, NodeProps, Position, useUpdateNodeInternals } from 'reactflow';
-import { GROUP_NODE_HEIGHT, GROUP_NODE_WIDTH, IPipelineGroupNodeData } from '../pipelineGraphToReactFlow';
+import { GROUP_NODE_HEIGHT, GROUP_NODE_WIDTH, IPipelineGroupNodeData } from '../hooks/usePipelineGraph.defs';
 
 const HANDLE_SIZE = 14;
+
+/** Blue-grey default when the group has no color — readable for dashed border + hatch. */
+export const DEFAULT_GROUP_FILL = '#546e7a';
+
+export function resolveGroupColor(color: string | undefined): string {
+    if (!color || color === 'inherit') return DEFAULT_GROUP_FILL;
+    return color;
+}
 
 function renderHandles(handles: IPipelineNodeHandle[]) {
     return handles.map((handle) => {
@@ -20,7 +28,6 @@ function renderHandles(handles: IPipelineNodeHandle[]) {
                     top: handle.top,
                     left: isTarget ? 0 : 'auto',
                     right: isTarget ? 'auto' : 0,
-                    // Center the handle on the container border (not inset inside the box)
                     transform: isTarget ? 'translate(-50%, -50%)' : 'translate(50%, -50%)',
                     width: HANDLE_SIZE,
                     height: HANDLE_SIZE,
@@ -34,6 +41,30 @@ function renderHandles(handles: IPipelineNodeHandle[]) {
         );
     });
 }
+
+function hatchBackground(fillColor: string, fillOpacity: number, stripeOpacity: number, stripeSize: number) {
+    const stripe = alpha(fillColor, stripeOpacity);
+    return {
+        backgroundColor: alpha(fillColor, fillOpacity),
+        backgroundImage: `repeating-linear-gradient(
+            -45deg,
+            transparent,
+            transparent ${stripeSize}px,
+            ${stripe} ${stripeSize}px,
+            ${stripe} ${stripeSize * 2}px
+        )`,
+    };
+}
+
+const headerChipSx = {
+    height: 28,
+    fontSize: '1.15rem',
+    fontWeight: 500,
+    color: 'text.secondary',
+    borderColor: 'divider',
+    bgcolor: alpha('#fff', 0.55),
+    '& .MuiChip-label': { px: 1.25 },
+};
 
 /**
  * A rule group on the canvas. Collapsed: one super-node standing in for all of the
@@ -49,22 +80,52 @@ function PipelineGroupNode({ id, data }: NodeProps<IPipelineGroupNodeData>) {
         updateNodeInternals(id);
     }, [id, updateNodeInternals, data.handles]);
 
-    const toggleButton = data.onToggleExpanded ? (
+    const isInactive = data.activeCount === 0;
+    const fillColor = resolveGroupColor(data.color);
+    const borderColor = isInactive
+        ? !data.color || data.color === 'inherit'
+            ? theme.palette.grey[600]
+            : theme.palette.grey[500]
+        : fillColor;
+
+    const canToggle = !!data.onToggleExpanded && data.ruleCount > 0;
+    const headerChips = (
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, alignSelf: 'flex-start' }}>
+            <Chip
+                label={`${data.activeCount}/${data.ruleCount} automation${data.ruleCount === 1 ? '' : 's'} active`}
+                size="small"
+                variant="outlined"
+                color="default"
+                sx={headerChipSx}
+            />
+            <Chip label="Group" size="small" variant="outlined" color="default" sx={headerChipSx} />
+        </Box>
+    );
+    const toggleButton = canToggle ? (
         <Tooltip title={data.expanded ? 'Collapse group' : 'Expand group'}>
             <IconButton
                 onClick={(event) => {
                     event.stopPropagation();
                     data.onToggleExpanded?.();
                 }}
-                sx={{ ml: 'auto' }}
+                sx={{ ml: 'auto', color: 'text.secondary' }}
             >
-                {data.expanded ? <Minimize2 size={40} /> : <Maximize2 size={40} />}
+                {data.expanded ? <Minimize2 size={36} /> : <Maximize2 size={36} />}
             </IconButton>
         </Tooltip>
     ) : null;
 
-    const groupIsInactive = data.activeCount === 0;
-    const accentColor = groupIsInactive ? theme.palette.grey[500] : theme.palette.primary.main;
+    const groupNameSx = {
+        fontWeight: 600,
+        lineHeight: 1.25,
+        maxWidth: '100%',
+        display: '-webkit-box',
+        WebkitLineClamp: 3,
+        WebkitBoxOrient: 'vertical' as const,
+        overflow: 'hidden',
+        wordBreak: 'break-word' as const,
+        color: isInactive ? 'text.disabled' : 'text.primary',
+    };
 
     if (data.expanded) {
         return (
@@ -72,42 +133,35 @@ function PipelineGroupNode({ id, data }: NodeProps<IPipelineGroupNodeData>) {
                 sx={{
                     width: '100%',
                     height: '100%',
-                    border: '3px dashed',
-                    borderColor: groupIsInactive ? 'grey.400' : 'primary.light',
-                    borderRadius: 6,
-                    backgroundColor: alpha(accentColor, groupIsInactive ? 0.03 : 0.04),
                     position: 'relative',
                     overflow: 'visible',
                     boxSizing: 'border-box',
-                    opacity: groupIsInactive ? 0.75 : 1,
+                    border: '4px dashed',
+                    borderColor,
+                    borderRadius: 8,
+                    boxShadow: 'none',
+                    opacity: isInactive ? 0.75 : 1,
+                    ...hatchBackground(fillColor, isInactive ? 0.08 : 0.12, isInactive ? 0.025 : 0.04, 12),
                 }}
             >
                 {renderHandles(handles)}
                 <Box
                     sx={{
                         display: 'flex',
-                        alignItems: 'center',
-                        gap: 3,
+                        alignItems: 'flex-start',
+                        gap: 2,
                         px: 5,
-                        pt: 4,
+                        pt: 3,
                         width: '100%',
                         boxSizing: 'border-box',
                     }}
                 >
-                    <Layers size={48} color={accentColor} />
-                    <Typography
-                        fontSize="2.6rem"
-                        fontWeight={600}
-                        color={groupIsInactive ? 'text.secondary' : 'primary.main'}
-                    >
-                        {data.groupName}
-                    </Typography>
-                    <Chip
-                        label={`${data.ruleCount} automation${data.ruleCount === 1 ? '' : 's'} · ${data.activeCount} on`}
-                        sx={{ fontSize: '1.4rem', height: 44, px: 1 }}
-                        color={groupIsInactive ? 'default' : 'primary'}
-                        variant="outlined"
-                    />
+                    <Box sx={{ flex: 1, minWidth: 0 }}>
+                        {headerChips}
+                        <Typography sx={{ ...groupNameSx, fontSize: '2.6rem', textAlign: 'left', mt: 0.5 }}>
+                            {data.groupName}
+                        </Typography>
+                    </Box>
                     {toggleButton}
                 </Box>
             </Box>
@@ -121,40 +175,26 @@ function PipelineGroupNode({ id, data }: NodeProps<IPipelineGroupNodeData>) {
                 height: GROUP_NODE_HEIGHT,
                 position: 'relative',
                 overflow: 'visible',
-                border: groupIsInactive ? '3px dashed' : '3px solid',
-                borderColor: groupIsInactive ? 'grey.400' : 'primary.main',
-                borderRadius: 6,
-                backgroundColor: 'background.paper',
-                boxShadow: groupIsInactive ? 1 : 3,
+                boxSizing: 'border-box',
+                border: '4px dashed',
+                borderColor,
+                borderRadius: 8,
+                boxShadow: 'none',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
                 justifyContent: 'center',
-                gap: 2,
+                gap: 1.25,
                 px: 3,
-                boxSizing: 'border-box',
-                opacity: groupIsInactive ? 0.7 : 1,
+                pt: 5,
+                opacity: isInactive ? 0.7 : 1,
+                ...hatchBackground(fillColor, isInactive ? 0.16 : 0.28, isInactive ? 0.03 : 0.05, 10),
             }}
         >
             {renderHandles(handles)}
-            <Box sx={{ position: 'absolute', top: 12, right: 12 }}>{toggleButton}</Box>
-            <Layers size={56} color={accentColor} />
-            <Typography
-                fontSize="2.4rem"
-                fontWeight={600}
-                textAlign="center"
-                lineHeight={1.2}
-                noWrap
-                maxWidth="100%"
-                color={groupIsInactive ? 'text.secondary' : 'inherit'}
-            >
-                {data.groupName}
-            </Typography>
-            <Chip
-                label={`${data.ruleCount} automation${data.ruleCount === 1 ? '' : 's'} · ${data.activeCount} on`}
-                sx={{ fontSize: '1.4rem', height: 44, px: 1 }}
-                color={data.activeCount > 0 ? 'primary' : 'default'}
-            />
+            <Box sx={{ position: 'absolute', top: 12, left: 14 }}>{headerChips}</Box>
+            <Box sx={{ position: 'absolute', top: 6, right: 8 }}>{toggleButton}</Box>
+            <Typography sx={{ ...groupNameSx, fontSize: '2.4rem', textAlign: 'center' }}>{data.groupName}</Typography>
         </Box>
     );
 }

@@ -3,17 +3,18 @@ import { IRule } from '@/models/Pipeline.model';
 import { IProject } from '@/models/Project.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { v4 as uuid } from 'uuid';
-import useUpdatePipelineGroupById from './useUpdatePipelineGroupById';
 import { getProjectByIdHelper, projectQueries } from './projectQueries';
+import { addRuleToPipeline } from './useUpdateProjectPipelines.helpers';
+import useUpdateProjectPipelines from './useUpdateProjectPipelines';
 
 function useCreatePipelineRule() {
     const queryClient = useQueryClient();
-    const { mutateAsync } = useUpdatePipelineGroupById();
+    const { mutateAsync } = useUpdateProjectPipelines();
 
     return useMutation<IRule, AxiosError, { rule: IRule; projectId: string }, undefined>({
         mutationFn: async ({ rule, projectId }) => {
             const res = await axiosInstance.post<IRule>(`${import.meta.env.VITE_WAREHOUSE_API_URL}rule`, rule);
+            if (!res.data._id) throw new Error('created rule is missing an id');
 
             let project: IProject | null | undefined = queryClient.getQueryData(
                 projectQueries.detail(projectId).queryKey
@@ -23,34 +24,9 @@ function useCreatePipelineRule() {
             }
             if (!project) throw new Error('no project found for rule');
 
-            let pipelinesUpdate = project.pipelines;
-            if (!project.pipelines) {
-                // there is no pipeline defined, we need to create one
-                pipelinesUpdate = {
-                    items: [],
-                    type: 'group',
-                    open: true,
-                    name: '',
-                };
-            } else {
-                pipelinesUpdate = {
-                    ...project.pipelines,
-                    open: true,
-                    items: [
-                        ...(project.pipelines.items || []),
-                        {
-                            type: 'rule',
-                            ruleId: res.data._id,
-                            id: uuid(),
-                        },
-                    ],
-                };
-            }
-
-            // update project pipelines JSON with new rule
             await mutateAsync({
-                projectId: projectId,
-                pipeline: pipelinesUpdate,
+                projectId,
+                pipeline: addRuleToPipeline(project.pipelines, res.data._id),
             });
 
             return res.data;

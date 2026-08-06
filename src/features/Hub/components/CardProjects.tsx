@@ -339,7 +339,7 @@ function CardProjects() {
                                             sx={{
                                                 cursor: 'pointer',
                                                 color: 'primary.main',
-                                                textDecoration: 'none',
+                                                textDecoration: 'underline',
                                                 wordBreak: 'break-word',
                                                 ':hover': { textDecoration: 'underline' },
                                             }}

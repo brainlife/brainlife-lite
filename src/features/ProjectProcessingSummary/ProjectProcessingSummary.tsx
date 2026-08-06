@@ -1,5 +1,5 @@
 import PageSection from '@/components/PageSection';
-import AvatarApp from '@/components/AvatarApp';
+import AvatarBrainlife from '@/components/AvatarBrainlife';
 import InitialPrompt from '@/features/ProjectProcessing/components/InitialPrompt';
 import useProcessingScope from '@/features/ProjectProcessing/hooks/useProcessingScope';
 import SummaryNeedsAction from '@/features/ProjectProcessingSummary/components/SummaryNeedsAction';
@@ -171,11 +171,12 @@ function ProjectProcessingSummary() {
                                             })
                                         }
                                     >
-                                        <AvatarApp
-                                            avatar={group.app?.avatar}
-                                            appId={group.app?._id ?? ''}
-                                            variant="rounded"
-                                            sx={{ width: 28, height: 28 }}
+                                        <AvatarBrainlife
+                                            {...group.app}
+                                            avatarProps={{
+                                                sx: { width: 28, height: 28 },
+                                                variant: 'rounded',
+                                            }}
                                         />
                                         <Typography variant="body2" fontWeight="medium" noWrap sx={{ flex: 1 }}>
                                             {group.appName}
@@ -212,11 +213,12 @@ function ProjectProcessingSummary() {
                                             })
                                         }
                                     >
-                                        <AvatarApp
-                                            avatar={group.app?.avatar}
-                                            appId={group.app?._id ?? ''}
-                                            variant="rounded"
-                                            sx={{ width: 28, height: 28 }}
+                                        <AvatarBrainlife
+                                            {...group.app}
+                                            avatarProps={{
+                                                sx: { width: 28, height: 28 },
+                                                variant: 'rounded',
+                                            }}
                                         />
                                         <Typography variant="body2" fontWeight="medium" noWrap sx={{ flex: 1 }}>
                                             {group.appName}

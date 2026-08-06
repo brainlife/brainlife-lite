@@ -1,8 +1,6 @@
-import FilteredSubjectSessionDisplayTable from '@/components/FilteredSubjectSessionDisplayTable';
 import InputDebounced from '@/components/InputDebounced';
 import { Accordion, AccordionDetails, AccordionSummary, Box, FormControl, Typography } from '@mui/material';
 import { ChevronDown } from 'lucide-react';
-import { useParams } from 'react-router-dom';
 
 interface SubjectSessionGlobalProps {
     subjectFilter: string;
@@ -17,16 +15,24 @@ function AddRuleModalGlobalSubjectSessionFilter({
     onSubjectFilterChange,
     onSessionFilterChange,
 }: SubjectSessionGlobalProps) {
-    const { projectId } = useParams<{ projectId: string }>();
-
     return (
         <Accordion variant="outlined" sx={{ minHeight: '0px' }}>
             <AccordionSummary expandIcon={<ChevronDown />}>
                 <Typography variant="subtitle2">Global Subject/Session Filters</Typography>
             </AccordionSummary>
             <AccordionDetails>
-                <Box sx={{ marginBottom: '0.5rem' }}>
-                    <Box display="flex" sx={{ width: '100%', justifyContent: 'space-between', marginBottom: '1rem' }}>
+                <Box>
+                    <Box
+                        display="flex"
+                        sx={{
+                            width: {
+                                xs: '100%',
+                                md: '900px',
+                            },
+                            justifyContent: 'space-between',
+                            marginBottom: '1rem',
+                        }}
+                    >
                         <FormControl sx={{ width: '49%' }}>
                             <Typography variant="caption" sx={{ display: 'block' }}>
                                 Subject Filter
@@ -52,7 +58,8 @@ function AddRuleModalGlobalSubjectSessionFilter({
                             />
                         </FormControl>
                     </Box>
-                    <Box display="flex" flexDirection="column">
+                    {/* TODO: This component needs to be redone - we can't naively load in all the datasets as that will lead to performance issues */}
+                    {/* <Box display="flex" flexDirection="column">
                         <Typography variant="body2" sx={{ fontSize: '12px' }} gutterBottom>
                             <span style={{ color: 'green' }}>Green rows indicate included subject/sessions.</span>
                             <br />
@@ -63,7 +70,7 @@ function AddRuleModalGlobalSubjectSessionFilter({
                             subjectFilterRegex={subjectFilter}
                             sessionFilterRegex={sessionFilter}
                         />
-                    </Box>
+                    </Box> */}
                 </Box>
             </AccordionDetails>
         </Accordion>

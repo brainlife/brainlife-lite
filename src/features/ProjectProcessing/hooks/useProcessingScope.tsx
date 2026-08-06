@@ -45,11 +45,7 @@ function useProcessingScope() {
      * When going to processes, also seeds Processes table localStorage filters.
      */
     const navigateWithScope = useCallback(
-        (
-            subpath: 'summary' | 'pipeline' | 'processes',
-            nextScope: ProcessingScope,
-            extraParams?: Record<string, string>
-        ) => {
+        (subpath: 'pipeline' | 'processes', nextScope: ProcessingScope, extraParams?: Record<string, string>) => {
             if (subpath === 'processes') {
                 seedProcessesFilters(nextScope);
             }

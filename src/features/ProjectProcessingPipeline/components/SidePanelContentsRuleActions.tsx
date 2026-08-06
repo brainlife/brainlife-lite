@@ -6,7 +6,7 @@ import { Edit2, TrashIcon } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { useState } from 'react';
 import ConfirmationDialog from '../../../components/ConfirmationDialog';
-import usePipelineSelection from '../hooks/usePipelineSelection';
+import { useNodeSelection } from '../contexts/NodeSelectionContext';
 import EditRuleModal from './EditRuleModal';
 
 function FlowchartSideMenuRuleActionsMui({ rule }: { rule: IRule | undefined }) {
@@ -15,7 +15,7 @@ function FlowchartSideMenuRuleActionsMui({ rule }: { rule: IRule | undefined }) 
     const [confirmationModalIsOpen, setConfirmationModalIsOpen] = useState(false);
     const [editModalIsOpen, setEditModalIsOpen] = useState(false);
     const { enqueueSnackbar } = useSnackbar();
-    const { close } = usePipelineSelection();
+    const { close } = useNodeSelection();
 
     const handleDeleteRule = () => {
         if (!rule?._id) return;

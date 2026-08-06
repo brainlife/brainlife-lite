@@ -6,20 +6,20 @@ import { projectQueries } from './projectQueries';
 
 // the client hydrates the rule property. We do not want this saved
 // to the BE, so we remove it before saving
-export function removeUnwantedFields(pipeline: IProjectPipeline) {
+function removeUnwantedFields(pipeline: IProjectPipeline) {
     (pipeline.items || []).forEach((item) => {
         if (item.type === 'rule') {
             delete (item as IProjectPipelineGroupItem).rule; // dont want to save an object (if it exists), just the id
         } else {
-            ((item as IProjectPipelineGroup).items || []).forEach((item) => {
-                delete item.rule;
+            ((item as IProjectPipelineGroup).items || []).forEach((nestedItem) => {
+                delete nestedItem.rule;
             });
         }
     });
     return pipeline;
 }
 
-function useUpdatePipelineGroupById() {
+function useUpdateProjectPipelines() {
     const queryClient = useQueryClient();
     return useMutation<{ status: string }, AxiosError, { projectId: string; pipeline: IProjectPipeline }, [string]>({
         mutationFn: async ({ projectId, pipeline }) => {
@@ -46,4 +46,4 @@ function useUpdatePipelineGroupById() {
     });
 }
 
-export default useUpdatePipelineGroupById;
+export default useUpdateProjectPipelines;

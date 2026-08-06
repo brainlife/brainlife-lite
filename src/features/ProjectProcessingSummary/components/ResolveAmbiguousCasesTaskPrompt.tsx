@@ -22,7 +22,7 @@ function ResolveAmbiguousCasesTaskPrompt({ task, onClose }: { task: ITask; onClo
                 onClick={() => {
                     onClose();
                     if (!ruleId || !projectId) return;
-                    navigate(`/projects/${projectId}/processing/summary?resolveRuleId=${ruleId}`);
+                    navigate(`/projects/${projectId}/processing?resolveRuleId=${ruleId}`);
                 }}
                 sx={{ mr: 1 }}
             >

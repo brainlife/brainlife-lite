@@ -1,5 +1,5 @@
 import { datasetQueries } from '@/hooks/datasetQueries';
-import { Box, Link as MuiLink, Skeleton, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
+import { Box, CircularProgress, Link as MuiLink, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Bot, InfoIcon, ListIcon } from 'lucide-react';
 import { MouseEvent, useMemo } from 'react';
@@ -21,7 +21,9 @@ function ProjectProcessing() {
 
     const handleSelectView = (_event: MouseEvent<HTMLElement>, value: string | null) => {
         if (!value) return;
-        navigate({ pathname: value, search });
+        const nextPathname =
+            value === 'summary' ? `/projects/${projectId}/processing` : `/projects/${projectId}/processing/${value}`;
+        navigate({ pathname: nextPathname, search });
     };
 
     const isPipelineView = selectedView === 'pipeline';
@@ -53,7 +55,7 @@ function ProjectProcessing() {
             </Box>
             {getDatasetsIsLoading ? (
                 <Box mt={2}>
-                    <Skeleton height="55vh" style={{ transformOrigin: '0 0', transform: 'none' }} />
+                    <CircularProgress />
                 </Box>
             ) : datasetCount?.count === 0 ? (
                 <Box>

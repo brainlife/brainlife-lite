@@ -16,8 +16,8 @@ import ReactFlow, {
     useReactFlow,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
-import usePipelineSelection from '../hooks/usePipelineSelection';
-import { PIPELINE_EDGE_TYPE, PIPELINE_GROUP_NODE_TYPE } from '../pipelineGraphToReactFlow';
+import { useNodeSelection } from '../contexts/NodeSelectionContext';
+import { PIPELINE_EDGE_TYPE, PIPELINE_GROUP_NODE_TYPE } from '../hooks/usePipelineGraph.defs';
 import PipelineEdge from './PipelineEdge';
 import PipelineGroupNode from './PipelineGroupNode';
 
@@ -39,11 +39,9 @@ type PipelineFlowchartProps = PropsWithChildren<{
 
 function PipelineFlowchart({ children = <></>, nodes, edges, onNodesChange, onEdgesChange }: PipelineFlowchartProps) {
     const { fitView, setCenter, getNode } = useReactFlow();
-    const { selectedRule, selectRule, clearSelection } = usePipelineSelection();
+    const { selectedRule, selectRule, clearSelection } = useNodeSelection();
     const prevSelectedNodeIdRef = useRef<string | null>(null);
     const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
-    // Long-span edges start collapsed; ids here are currently revealed
-    const [revealedLongSpanEdgeIds, setRevealedLongSpanEdgeIds] = useState<ReadonlySet<string>>(() => new Set());
 
     // Refit whenever the set of visible nodes changes (initial load, group switch)
     const topologySignature = useMemo(() => nodes.map((node) => node.id).join('|'), [nodes]);
@@ -55,12 +53,6 @@ function PipelineFlowchart({ children = <></>, nodes, edges, onNodesChange, onEd
         return () => window.clearTimeout(timeoutId);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [fitView, topologySignature]);
-
-    // Drop reveal toggles when the edge set changes (e.g. switching rule groups)
-    const edgeIdsSignature = useMemo(() => edges.map((edge) => edge.id).join('|'), [edges]);
-    useEffect(() => {
-        setRevealedLongSpanEdgeIds(new Set());
-    }, [edgeIdsSignature]);
 
     useEffect(() => {
         const selectedNodeId = selectedRule?.nodeId ?? null;
@@ -93,38 +85,9 @@ function PipelineFlowchart({ children = <></>, nodes, edges, onNodesChange, onEd
         prevSelectedNodeIdRef.current = selectedNodeId;
     }, [fitView, getNode, selectedRule?.nodeId, setCenter]);
 
-    const toggleLongSpanEdge = useCallback((edgeId: string) => {
-        setRevealedLongSpanEdgeIds((previous) => {
-            const next = new Set(previous);
-            if (next.has(edgeId)) {
-                next.delete(edgeId);
-            } else {
-                next.add(edgeId);
-            }
-            return next;
-        });
-    }, []);
-
-    const edgesWithRevealState = useMemo(
-        () =>
-            edges.map((edge) => {
-                if (!edge.data?.longSpan) return edge;
-                const revealed = revealedLongSpanEdgeIds.has(edge.id);
-                return {
-                    ...edge,
-                    data: {
-                        ...edge.data,
-                        revealed,
-                        onToggleLongSpan: () => toggleLongSpanEdge(edge.id),
-                    },
-                };
-            }),
-        [edges, revealedLongSpanEdgeIds, toggleLongSpanEdge]
-    );
-
     // Neighborhood highlighting: fade everything not connected to the hovered node
     const { displayNodes, displayEdges } = useMemo(() => {
-        if (!hoveredNodeId) return { displayNodes: nodes, displayEdges: edgesWithRevealState };
+        if (!hoveredNodeId) return { displayNodes: nodes, displayEdges: edges };
 
         // Expanded group hover must keep internal app→app edges, not only group-port edges
         const childIdsOfHovered = new Set(
@@ -132,11 +95,11 @@ function PipelineFlowchart({ children = <></>, nodes, edges, onNodesChange, onEd
         );
         const hoveredParentId = nodes.find((node) => node.id === hoveredNodeId)?.parentNode;
 
-        const highlightedEdges = edgesWithRevealState.filter((edge) => {
+        const highlightedEdges = edges.filter((edge) => {
             if (edge.source === hoveredNodeId || edge.target === hoveredNodeId) return true;
             return childIdsOfHovered.has(edge.source) && childIdsOfHovered.has(edge.target);
         });
-        if (highlightedEdges.length === 0) return { displayNodes: nodes, displayEdges: edgesWithRevealState };
+        if (highlightedEdges.length === 0) return { displayNodes: nodes, displayEdges: edges };
 
         const highlightedEdgeIds = new Set(highlightedEdges.map((edge) => edge.id));
         const neighborNodeIds = new Set<string>([hoveredNodeId, ...childIdsOfHovered]);
@@ -157,13 +120,13 @@ function PipelineFlowchart({ children = <></>, nodes, edges, onNodesChange, onEd
             displayNodes: nodes.map((node) =>
                 neighborNodeIds.has(node.id) ? node : { ...node, style: { ...node.style, opacity: 0.2 } }
             ),
-            displayEdges: edgesWithRevealState.map((edge) =>
+            displayEdges: edges.map((edge) =>
                 highlightedEdgeIds.has(edge.id)
                     ? { ...edge, style: { ...edge.style, opacity: 1 } }
                     : { ...edge, style: { ...edge.style, opacity: 0.05 } }
             ),
         };
-    }, [edgesWithRevealState, hoveredNodeId, nodes]);
+    }, [edges, hoveredNodeId, nodes]);
 
     const handleNodesChange = useCallback(
         (changes: NodeChange[]) => {
@@ -187,44 +150,32 @@ function PipelineFlowchart({ children = <></>, nodes, edges, onNodesChange, onEd
         setHoveredNodeId(null);
     }, []);
 
-    const handleEdgeClick = useCallback(
-        (_event: React.MouseEvent, edge: Edge<IEdgeData>) => {
-            if (!edge.data?.longSpan) return;
-            toggleLongSpanEdge(edge.id);
-        },
-        [toggleLongSpanEdge]
-    );
-
-    const handleSelectionChange = useCallback(
-        ({ nodes: selectedNodes }: { nodes: Node[] }) => {
-            if (selectedNodes[0]?.dragging) return;
-
-            if (selectedNodes.length === 0) {
-                if (selectedRule) clearSelection();
-                return;
-            }
-
-            const selectedNode = selectedNodes[0];
-            if (selectedNode.data?.nodeType !== ENodeType.TASK_OR_RULE) return;
-
-            const appNodeData = selectedNode.data as IPipelineAppNodeData;
-            if (selectedRule?.ruleId === appNodeData.ruleId) return;
-
+    // URL is the source of truth. Write it only from explicit clicks — not from
+    // onSelectionChange, which React Flow also fires when the inspect dialog
+    // steals/restores focus and would reopen the modal after clearSelection.
+    const handleNodeClick = useCallback(
+        (_event: React.MouseEvent, node: Node) => {
+            if (node.data?.nodeType !== ENodeType.TASK_OR_RULE) return;
+            const appNodeData = node.data as IPipelineAppNodeData;
             selectRule({
-                nodeId: selectedNode.id,
+                nodeId: node.id,
                 ruleId: appNodeData.ruleId,
             });
         },
-        [clearSelection, selectRule, selectedRule]
+        [selectRule]
     );
+
+    const handlePaneClick = useCallback(() => {
+        if (selectedRule) clearSelection();
+    }, [clearSelection, selectedRule]);
 
     return (
         <Box width="100%" height="100%">
             <ReactFlow
                 onNodesChange={handleNodesChange}
                 onEdgesChange={handleEdgesChange}
-                onSelectionChange={handleSelectionChange}
-                onEdgeClick={handleEdgeClick}
+                onNodeClick={handleNodeClick}
+                onPaneClick={handlePaneClick}
                 onNodeMouseEnter={handleNodeMouseEnter}
                 onNodeMouseLeave={handleNodeMouseLeave}
                 nodesDraggable={false}

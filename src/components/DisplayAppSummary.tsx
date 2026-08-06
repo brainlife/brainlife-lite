@@ -2,18 +2,19 @@ import AppIODiagram from '@/features/Apps/components/AppIODiagram';
 import { IApp } from '@/models/App.model';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Chip, Typography } from '@mui/material';
 import { ChevronDown } from 'lucide-react';
-import AvatarApp from './AvatarApp';
+import AvatarBrainlife from './AvatarBrainlife';
 import ExpandableText from './ExpandableText';
 
 function DisplayAppSummary({ app, defaultExpanded = false }: { app: IApp; defaultExpanded?: boolean }) {
     return (
         <Box sx={{ width: '100%' }}>
             <Box sx={{ display: 'flex', marginY: 2 }}>
-                <AvatarApp
-                    avatar={app.avatar}
-                    appId={app._id}
-                    variant="rounded"
-                    sx={{ marginRight: 2, width: 50, height: 50 }}
+                <AvatarBrainlife
+                    {...app}
+                    avatarProps={{
+                        variant: 'rounded',
+                        sx: { marginRight: 2, width: 50, height: 50 },
+                    }}
                 />
                 <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                     <Box>

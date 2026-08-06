@@ -44,6 +44,8 @@ export type IPipelineAppNodeData = INodeData & {
     ruleIds?: string[];
     appId: string;
     config: ITaskConfig;
+    /** True when at least one merged rule is active (from the pipeline graph) */
+    active?: boolean;
     /** One handle per incident edge; positions come from ELK port layout */
     handles?: IPipelineNodeHandle[];
 };
@@ -66,25 +68,23 @@ export interface IEdgeData {
     targetId: string;
     targetNodeType: ENodeType;
     nodeType: ENodeType;
-    inactive?: boolean;
+    /** Participating endpoint rules that are active */
+    activeRuleCount?: number;
+    /** Unique rules on either endpoint that contribute at least one connection */
+    ruleCount?: number;
+    /** Connections that can carry data (archived, not ignored, both rules active) */
+    liveConnectionCount?: number;
+    /** All datatype-compatible connections (including blocked ones) */
+    connectionCount?: number;
     tooltip?: string;
     colorIndex?: number;
     /** Edge closes a cycle in the pipeline graph */
     backEdge?: boolean;
-    /** Number of underlying rule→rule connections aggregated into this edge */
-    linkCount?: number;
-    /** Target layer − source layer; > 1 means the edge skips intermediate layers */
-    layerSpan?: number;
-    /** Edge skips intermediate layers and is hidden until the user reveals it */
-    longSpan?: boolean;
-    /** Whether a long-span edge is currently drawn (toggled by click) */
-    revealed?: boolean;
-    /** Toggle reveal for a long-span edge (set by the flowchart) */
-    onToggleLongSpan?: () => void;
-    /** Display label for the source automation (app name) */
-    sourceLabel?: string;
-    /** Display label for the target automation (app name) */
-    targetLabel?: string;
+    /**
+     * True when any underlying I/O link’s source output uses `datatype_tags_pass`.
+     * Matching is approximate; keep for edge detail UI later.
+     */
+    affectedByDatatypeTagsPass?: boolean;
     /** ELK orthogonal bend points (graph coordinates); endpoints come from React Flow handles */
     bendPoints?: { x: number; y: number }[];
 }

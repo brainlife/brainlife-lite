@@ -48,11 +48,7 @@ function RuleInspectModal({
                         <Typography variant="h6" sx={{ whiteSpace: 'break-spaces' }}>
                             <span style={{ marginRight: '0.5rem' }}>Automation: {app?.name || ''}</span>
                             {app?.github && (
-                                <Chip
-                                    size="small"
-                                    sx={{ margin: '0 4px', borderRadius: '4px' }}
-                                    label={app?.github}
-                                />
+                                <Chip size="small" sx={{ margin: '0 4px', borderRadius: '4px' }} label={app?.github} />
                             )}
                             {app?.github_branch && (
                                 <Chip
@@ -68,7 +64,13 @@ function RuleInspectModal({
                     </Box>
                 )}
                 <IconButton
-                    onClick={onClose}
+                    // mouseDown so the dialog unmounts before click can land on a
+                    // flowchart node underneath and re-select via onNodeClick
+                    onMouseDown={(event) => {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        onClose();
+                    }}
                     size="small"
                     color="error"
                     sx={{ position: 'absolute', right: 12, top: 12 }}

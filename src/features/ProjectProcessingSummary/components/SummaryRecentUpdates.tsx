@@ -1,4 +1,4 @@
-import AvatarApp from '@/components/AvatarApp';
+import AvatarBrainlife from '@/components/AvatarBrainlife';
 import useProcessingScope from '@/features/ProjectProcessing/hooks/useProcessingScope';
 import { RuleWithApp } from '@/hooks/ruleQueries';
 import { IApp } from '@/models/App.model';
@@ -38,11 +38,12 @@ function SummaryRecentUpdates({ rules }: { rules: RuleWithApp[] }) {
                         sx={{ px: 0.5, gap: 1.25, borderRadius: 1 }}
                         onClick={() => navigateWithScope('pipeline', { ruleId: rule._id })}
                     >
-                        <AvatarApp
-                            avatar={app?.avatar}
-                            appId={app?._id ?? ''}
-                            variant="rounded"
-                            sx={{ width: 28, height: 28 }}
+                        <AvatarBrainlife
+                            {...app}
+                            avatarProps={{
+                                sx: { width: 28, height: 28 },
+                                variant: 'rounded',
+                            }}
                         />
                         <Typography variant="body2" fontWeight="medium" noWrap sx={{ flex: 1 }}>
                             {appName}

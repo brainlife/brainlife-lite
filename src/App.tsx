@@ -11,6 +11,7 @@ import { useEffect, useState } from 'react';
 import { XIcon } from 'lucide-react';
 import LoadingSnackbar from './components/LoadingSnackbar.tsx';
 import { SIDEBAR_WIDTH, SIDEBAR_WIDTH_SMALL } from '@/components/Sidenav/Sidenav.types';
+import SwitchUserBadge from './features/Admin/SwitchUserBadge';
 
 const queryClient = new QueryClient();
 
@@ -74,6 +75,7 @@ function AppLayout() {
             >
                 <AppRoutes />
             </Box>
+            <SwitchUserBadge />
         </SnackbarProvider>
     );
 }

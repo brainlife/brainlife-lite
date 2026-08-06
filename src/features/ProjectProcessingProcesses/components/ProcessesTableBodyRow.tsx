@@ -20,7 +20,7 @@ function ProcessesTableBodyRow({ row }: ProcessesTableRowProps) {
                 if (row.original.status === ETaskStatus.AMBIGUOUS) {
                     const ruleId = row.original.config?._rule?.id;
                     if (ruleId && projectId) {
-                        navigate(`/projects/${projectId}/processing/summary?resolveRuleId=${ruleId}`);
+                        navigate(`/projects/${projectId}/processing?resolveRuleId=${ruleId}`);
                     }
                     return;
                 }

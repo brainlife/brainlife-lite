@@ -2,54 +2,202 @@ import {
     ENodeType,
     FlowchartNodeType,
     IEdgeData,
-    INodeData,
     IPipelineAppNodeData,
     IPipelineNodeHandle,
 } from '@/components/Flowchart/Flowchart.types';
-import { getHeight, getWidth } from '@/components/Flowchart/Flowchart.utils';
 import { IApp } from '@/models/App.model';
 import { ITaskConfig } from '@/models/Instance.model';
 import { IRule } from '@/models/Pipeline.model';
 import { getId } from '@/utils/common';
 import ELK, { ElkExtendedEdge, ElkNode } from 'elkjs/lib/elk.bundled.js';
 import { Edge, Node, Position } from 'reactflow';
-import {
-    assignNodeLayers,
-    collapsePipelineGraphGroups,
-    findCycleEdgeIds,
-    GROUP_NODE_ID_PREFIX,
+import { findCycleEdgeIds, getEdgeStats } from '../pipeline.helpers';
+import type {
     PipelineCanvasGraph,
-    PipelineCanvasRuleNode,
+    PipelineCanvasGroupNode,
+    PipelineCanvasAppNode,
     PipelineGraph,
-} from './pipelineGraph';
+    PipelineGraphEdge,
+    PipelineGraphGroup,
+    PipelineGraphNode,
+} from '../pipeline.types';
+import {
+    APP_NODE_HEIGHT,
+    APP_NODE_ID_PREFIX,
+    APP_NODE_WIDTH,
+    GROUP_NODE_HEIGHT,
+    GROUP_NODE_ID_PREFIX,
+    GROUP_NODE_WIDTH,
+    IPipelineGroupNodeData,
+    PIPELINE_EDGE_TYPE,
+    PIPELINE_GROUP_NODE_TYPE,
+    PipelineGraphToReactFlowOptions,
+} from './usePipelineGraph.defs';
 
 /**
- * Collapse edges whose endpoints are more than this many layers apart (layerSpan > N).
- * Temporarily disabled — set back to 2 to restore long-span indicators.
+ * Canvas node id for a rule: one node per app within a group (or among free-floating
+ * ungrouped rules). Multiple rules that run the same app in the same scope share this id.
  */
-const LONG_SPAN_LAYER_THRESHOLD = Number.POSITIVE_INFINITY;
+export function canvasNodeIdForRule(_graph: PipelineGraph, ruleNode: PipelineGraphNode): string {
+    const freeFloatingNode = !ruleNode.groupId;
+    if (freeFloatingNode) {
+        return `${APP_NODE_ID_PREFIX}${ruleNode.appId}`;
+    }
+    return `${APP_NODE_ID_PREFIX}${ruleNode.groupId}_${ruleNode.appId}`;
+}
 
-export const PIPELINE_EDGE_TYPE = 'PipelineEdge';
-export const PIPELINE_GROUP_NODE_TYPE = 'PipelineGroupNode';
+/** Canvas node id for a group container (collapsed leaf or expanded compound). */
+export function canvasNodeIdForGroup(groupId: string): string {
+    return `${GROUP_NODE_ID_PREFIX}${groupId}`;
+}
 
-export type IPipelineGroupNodeData = INodeData & {
-    groupId: string;
-    groupName: string;
-    ruleCount: number;
-    activeCount: number;
-    expanded: boolean;
-    /** One handle per incident inter-group edge; positions come from ELK port layout */
-    handles?: IPipelineNodeHandle[];
-    onToggleExpanded?: () => void;
-};
+function mergeCanvasEdge(
+    edgeIdToEdge: Map<string, PipelineGraphEdge>,
+    sourceNodeId: string,
+    targetNodeId: string,
+    edge: PipelineGraphEdge
+) {
+    if (sourceNodeId === targetNodeId) return;
+    // One visual edge per canvas node pair; stats are derived from ioLinks.
+    const edgeId = `${sourceNodeId}->${targetNodeId}`;
+    const existing = edgeIdToEdge.get(edgeId);
+    if (existing) {
+        existing.ioLinks.push(...edge.ioLinks);
+        return;
+    }
+    edgeIdToEdge.set(edgeId, {
+        id: edgeId,
+        sourceNodeId,
+        targetNodeId,
+        ioLinks: [...edge.ioLinks],
+    });
+}
 
-/** Layout footprint — title sits inside the node box above the donut */
-export const APP_NODE_TITLE_HEIGHT = 88;
-export const APP_NODE_WIDTH = Math.max(getWidth(ENodeType.TASK_OR_RULE), 280);
-export const APP_NODE_HEIGHT = getHeight(ENodeType.TASK_OR_RULE) + APP_NODE_TITLE_HEIGHT;
+/**
+ * Two-level view of the pipeline: real rule groups are canvas containers (collapsed
+ * super-nodes or expanded compounds). Free (ungrouped) rules are free-floating
+ * app-merged nodes at the root. Inter-group edges endpoint on group containers;
+ * edges involving free nodes attach to the free app node; intra-group edges appear
+ * only when expanded.
+ */
+export function collapsePipelineGraphGroups(
+    graph: PipelineGraph,
+    expandedGroupIds: ReadonlySet<string>
+): PipelineCanvasGraph {
+    const isExpanded = (groupId: string) => expandedGroupIds.has(groupId);
 
-export const GROUP_NODE_WIDTH = 520;
-export const GROUP_NODE_HEIGHT = 340;
+    const getExpandedAndCollapsedGroups = (graph: PipelineGraph) => {
+        const expandedGroupNodes: PipelineGraphGroup[] = [];
+        const collapsedGroupNodes: PipelineCanvasGroupNode[] = [];
+        graph.groups.forEach((group) => {
+            if (isExpanded(group.id) && group.ruleIds.length > 0) {
+                expandedGroupNodes.push(group);
+            } else {
+                collapsedGroupNodes.push({
+                    id: canvasNodeIdForGroup(group.id),
+                    groupId: group.id,
+                    groupName: group.name,
+                    ruleIds: group.ruleIds,
+                    activeCount: 0,
+                    color: group.color,
+                });
+            }
+        });
+        return { expandedGroupNodes, collapsedGroupNodes };
+    };
+
+    const getActiveCount = (graph: PipelineGraph) => {
+        const groupNodeIdToActiveCount = new Map<string, number>();
+        const ruleNodeIdToGroupId = new Map<string, string>();
+        graph.nodes.forEach((node) => {
+            // Rules in rule groups
+            if (node.groupId) {
+                ruleNodeIdToGroupId.set(node.id, node.groupId);
+                if (node.active) {
+                    const groupNodeId = canvasNodeIdForGroup(node.groupId);
+                    groupNodeIdToActiveCount.set(groupNodeId, (groupNodeIdToActiveCount.get(groupNodeId) ?? 0) + 1);
+                }
+                if (!isExpanded(node.groupId)) return;
+            }
+        });
+        return { groupNodeIdToActiveCount, ruleNodeIdToGroupId };
+    };
+
+    const graphNodesToCanvasNodes = (graph: PipelineGraph) => {
+        const graphRuleNodeIdToCanvasNodeId = new Map<string, string>();
+        const canvasNodeIdToGraphRuleNodes = new Map<string, PipelineCanvasAppNode>();
+
+        graph.nodes.forEach((node) => {
+            // convert all rules to canvas nodes and consolidate them into one node if they share the same app
+            const canvasNodeId = canvasNodeIdForRule(graph, node);
+            graphRuleNodeIdToCanvasNodeId.set(node.id, canvasNodeId);
+            const existing = canvasNodeIdToGraphRuleNodes.get(canvasNodeId);
+            if (existing) {
+                existing.ruleIds.push(node.ruleId);
+                existing.active = existing.active || node.active;
+                return;
+            }
+            canvasNodeIdToGraphRuleNodes.set(canvasNodeId, {
+                id: canvasNodeId,
+                appId: node.appId,
+                active: node.active,
+                ruleIds: [node.ruleId],
+                groupId: node.groupId,
+                groupName: node.groupName,
+            });
+        });
+        return { graphRuleNodeIdToCanvasNodeId, canvasNodeIdToGraphRuleNodes };
+    };
+
+    const { expandedGroupNodes, collapsedGroupNodes } = getExpandedAndCollapsedGroups(graph);
+    const { groupNodeIdToActiveCount, ruleNodeIdToGroupId } = getActiveCount(graph);
+    const { graphRuleNodeIdToCanvasNodeId, canvasNodeIdToGraphRuleNodes } = graphNodesToCanvasNodes(graph);
+
+    collapsedGroupNodes.forEach((groupNode) => {
+        groupNode.activeCount = groupNodeIdToActiveCount.get(groupNode.id) ?? 0;
+    });
+
+    const edgeIdToEdge = new Map<string, PipelineGraphEdge>();
+    graph.edges.forEach((edge) => {
+        const sourceGroupId = ruleNodeIdToGroupId.get(edge.sourceNodeId);
+        const targetGroupId = ruleNodeIdToGroupId.get(edge.targetNodeId);
+
+        if (sourceGroupId && targetGroupId && sourceGroupId === targetGroupId) {
+            // Intra-group: only visible when the group is expanded
+            if (!isExpanded(sourceGroupId)) return;
+            const sourceNodeId = graphRuleNodeIdToCanvasNodeId.get(edge.sourceNodeId);
+            const targetNodeId = graphRuleNodeIdToCanvasNodeId.get(edge.targetNodeId);
+            if (!sourceNodeId || !targetNodeId) return;
+            mergeCanvasEdge(edgeIdToEdge, sourceNodeId, targetNodeId, edge);
+            return;
+        }
+
+        // Free nodes attach to their app-merged canvas node; grouped endpoints use the group container
+        const sourceNodeId = sourceGroupId
+            ? canvasNodeIdForGroup(sourceGroupId)
+            : graphRuleNodeIdToCanvasNodeId.get(edge.sourceNodeId);
+        const targetNodeId = targetGroupId
+            ? canvasNodeIdForGroup(targetGroupId)
+            : graphRuleNodeIdToCanvasNodeId.get(edge.targetNodeId);
+        if (!sourceNodeId || !targetNodeId) return;
+        mergeCanvasEdge(edgeIdToEdge, sourceNodeId, targetNodeId, edge);
+    });
+
+    return {
+        ruleNodes: [...canvasNodeIdToGraphRuleNodes.values()],
+        collapsedGroupNodes,
+        expandedGroupNodes: expandedGroupNodes,
+        edges: [...edgeIdToEdge.values()],
+    };
+}
+
+/** Gap between ports on the same side — keep in sync on app nodes and group containers */
+const PORT_PORT_SPACING = '96';
+const PORTS_SURROUNDING = '[top=40,left=0,bottom=40,right=0]';
+
+/** Floor for expanded group containers so header text isn't clipped with few child nodes */
+const EXPANDED_GROUP_MIN_WIDTH = 560;
+const EXPANDED_GROUP_MIN_HEIGHT = 520;
 
 const elk = new ELK();
 
@@ -86,14 +234,14 @@ const SUGIYAMA_LAYOUT_OPTIONS: Record<string, string> = {
     'elk.layered.unnecessaryBendpoints': 'true',
     // Vertical spacing (same layer, for LEFT→RIGHT direction)
     'elk.spacing.nodeNode': '180',
-    // Keep routed edges clear of node bodies
-    'elk.spacing.edgeNode': '70',
-    'elk.spacing.edgeEdge': '40',
+    // Keep routed edges clear of node bodies and of each other (labels need room)
+    'elk.spacing.edgeNode': '100',
+    'elk.spacing.edgeEdge': '110',
     'elk.spacing.componentComponent': '180',
-    // Horizontal spacing between layers
-    'elk.layered.spacing.nodeNodeBetweenLayers': '260',
-    'elk.layered.spacing.edgeNodeBetweenLayers': '80',
-    'elk.layered.spacing.edgeEdgeBetweenLayers': '40',
+    // Horizontal gap between layers — room for inline edge status chips
+    'elk.layered.spacing.nodeNodeBetweenLayers': '640',
+    'elk.layered.spacing.edgeNodeBetweenLayers': '140',
+    'elk.layered.spacing.edgeEdgeBetweenLayers': '120',
     'elk.padding': '[top=48,left=48,bottom=48,right=48]',
 };
 
@@ -155,7 +303,9 @@ function buildElkAppNode(
         height,
         layoutOptions: {
             'elk.portConstraints': 'FIXED_SIDE',
-            'elk.spacing.portsSurrounding': '[top=48,left=0,bottom=48,right=0]',
+            // Spread fan-in/fan-out ports so parallel edges (and their labels) don't stack
+            'elk.spacing.portsSurrounding': PORTS_SURROUNDING,
+            'elk.spacing.portPort': PORT_PORT_SPACING,
         },
         ports: buildElkPorts(id, incomingEdgeIds, outgoingEdgeIds),
     };
@@ -188,19 +338,14 @@ function filterBendPointsOutsideNodes(
     });
 }
 
-/** Room inside an expanded group container for the header */
-const GROUP_CONTAINER_PADDING = '[top=140,left=72,bottom=72,right=72]';
+/** Room inside an expanded group container for the GROUP label + multi-line name */
+const GROUP_CONTAINER_PADDING = '[top=200,left=72,bottom=72,right=72]';
 
 /** Horizontal gap between layers inside an expanded rule group (LEFT→RIGHT) */
-const GROUP_NODE_NODE_BETWEEN_LAYERS = '360';
+const GROUP_NODE_NODE_BETWEEN_LAYERS = '640';
 
 /** Vertical gap between nodes in the same layer inside an expanded rule group */
 const GROUP_NODE_NODE_SPACING = '240';
-
-function getRuleAppLabel(rule: IRule | undefined, appId: string): string {
-    if (rule?.app && typeof rule.app === 'object' && rule.app.name) return rule.app.name;
-    return appId;
-}
 
 /**
  * Collect orthogonal bend points from a laid-out ELK graph. Coordinates are
@@ -257,7 +402,7 @@ function collectHandlesByNodeId(layoutedRoot: ElkNode): Map<string, IPipelineNod
 
 function buildAppNodeData(
     rule: IRule,
-    graphNode: PipelineCanvasRuleNode,
+    graphNode: PipelineCanvasAppNode,
     handles: IPipelineAppNodeData['handles']
 ): IPipelineAppNodeData {
     if (!rule.app || typeof rule.app === 'string') {
@@ -265,10 +410,12 @@ function buildAppNodeData(
     }
     const app = rule.app as IApp;
     const extraDatatypeTags = rule.extra_datatype_tags || {};
+    const primaryRuleId = graphNode.ruleIds[0];
     return {
-        ruleId: graphNode.ruleId,
+        ruleId: primaryRuleId,
         ruleIds: graphNode.ruleIds,
         appId: graphNode.appId,
+        active: graphNode.active,
         nodeType: ENodeType.TASK_OR_RULE,
         handles,
         config: {
@@ -302,11 +449,11 @@ function collectIncidentEdgeIds(canvasGraph: PipelineCanvasGraph): {
 }
 
 function buildElkGraph(canvasGraph: PipelineCanvasGraph): ElkNode {
-    const containerGroupIds = new Set(canvasGraph.expandedGroups.map((group) => group.id));
+    const containerGroupIds = new Set(canvasGraph.expandedGroupNodes.map((group) => group.id));
     const containerIdByNodeId = new Map<string, string>();
     canvasGraph.ruleNodes.forEach((node) => {
         if (node.groupId && containerGroupIds.has(node.groupId)) {
-            containerIdByNodeId.set(node.id, `${GROUP_NODE_ID_PREFIX}${node.groupId}`);
+            containerIdByNodeId.set(node.id, canvasNodeIdForGroup(node.groupId));
         }
     });
 
@@ -326,9 +473,23 @@ function buildElkGraph(canvasGraph: PipelineCanvasGraph): ElkNode {
         );
     });
 
+    // Free-floating ungrouped rules: root-level app nodes (merged one per app)
+    canvasGraph.ruleNodes.forEach((node) => {
+        if (node.groupId && containerGroupIds.has(node.groupId)) return;
+        children.push(
+            buildElkAppNode(
+                node.id,
+                APP_NODE_WIDTH,
+                APP_NODE_HEIGHT,
+                incomingByNodeId.get(node.id) ?? [],
+                outgoingByNodeId.get(node.id) ?? []
+            )
+        );
+    });
+
     // ELK requires an edge to live in the lowest common ancestor of its endpoints:
-    // edges within one expanded group belong to that compound node; inter-group edges
-    // attach to group container ports at the root.
+    // edges within one expanded group belong to that compound node; inter-group / free
+    // edges attach at the root.
     const rootEdges: { id: string; sources: string[]; targets: string[] }[] = [];
     const edgesByContainerId = new Map<string, { id: string; sources: string[]; targets: string[] }[]>();
     canvasGraph.edges.forEach((edge) => {
@@ -348,19 +509,24 @@ function buildElkGraph(canvasGraph: PipelineCanvasGraph): ElkNode {
         rootEdges.push(elkEdge);
     });
 
-    canvasGraph.expandedGroups.forEach((group) => {
-        const containerId = `${GROUP_NODE_ID_PREFIX}${group.id}`;
+    canvasGraph.expandedGroupNodes.forEach((group) => {
+        const containerId = canvasNodeIdForGroup(group.id);
         children.push({
             id: containerId,
             layoutOptions: {
                 'elk.portConstraints': 'FIXED_SIDE',
+                'elk.nodeSize.constraints': 'MINIMUM_SIZE',
+                'elk.nodeSize.minimum': `(${EXPANDED_GROUP_MIN_WIDTH}, ${EXPANDED_GROUP_MIN_HEIGHT})`,
                 'elk.padding': GROUP_CONTAINER_PADDING,
                 'elk.layered.spacing.nodeNodeBetweenLayers': GROUP_NODE_NODE_BETWEEN_LAYERS,
                 'elk.spacing.nodeNode': GROUP_NODE_NODE_SPACING,
-                'elk.spacing.edgeNode': '70',
-                'elk.layered.spacing.edgeNodeBetweenLayers': '80',
+                'elk.spacing.edgeNode': '100',
+                'elk.spacing.edgeEdge': '110',
+                'elk.layered.spacing.edgeNodeBetweenLayers': '110',
+                'elk.layered.spacing.edgeEdgeBetweenLayers': '110',
                 // Keep west/east ports on the outer border, not inset by padding
-                'elk.spacing.portsSurrounding': '[top=48,left=0,bottom=48,right=0]',
+                'elk.spacing.portsSurrounding': PORTS_SURROUNDING,
+                'elk.spacing.portPort': PORT_PORT_SPACING,
             },
             ports: buildElkPorts(
                 containerId,
@@ -390,10 +556,6 @@ function buildElkGraph(canvasGraph: PipelineCanvasGraph): ElkNode {
     };
 }
 
-export type PipelineGraphToReactFlowOptions = {
-    onToggleGroupExpanded?: (groupId: string) => void;
-};
-
 export async function pipelineGraphToReactFlow(
     graph: PipelineGraph,
     rulesById: Map<string, IRule>,
@@ -405,7 +567,7 @@ export async function pipelineGraphToReactFlow(
     if (
         canvasGraph.ruleNodes.length === 0 &&
         canvasGraph.collapsedGroupNodes.length === 0 &&
-        canvasGraph.expandedGroups.length === 0
+        canvasGraph.expandedGroupNodes.length === 0
     ) {
         return { nodes: [], edges: [] };
     }
@@ -427,7 +589,7 @@ export async function pipelineGraphToReactFlow(
         });
     });
 
-    const containerGroupIds = new Set(canvasGraph.expandedGroups.map((group) => group.id));
+    const containerGroupIds = new Set(canvasGraph.expandedGroupNodes.map((group) => group.id));
     // Count active rules, not canvas nodes (a canvas node can merge several rules)
     const activeCountByGroupId = new Map<string, number>();
     graph.nodes.forEach((node) => {
@@ -435,19 +597,11 @@ export async function pipelineGraphToReactFlow(
         activeCountByGroupId.set(node.groupId, (activeCountByGroupId.get(node.groupId) ?? 0) + 1);
     });
 
-    const groupNameByCanvasId = new Map<string, string>();
-    canvasGraph.collapsedGroupNodes.forEach((groupNode) => {
-        groupNameByCanvasId.set(groupNode.id, groupNode.groupName);
-    });
-    canvasGraph.expandedGroups.forEach((group) => {
-        groupNameByCanvasId.set(`${GROUP_NODE_ID_PREFIX}${group.id}`, group.name);
-    });
-
     const nodes: Node[] = [];
 
     // Parents must come before their children in the React Flow nodes array
-    canvasGraph.expandedGroups.forEach((group) => {
-        const containerId = `${GROUP_NODE_ID_PREFIX}${group.id}`;
+    canvasGraph.expandedGroupNodes.forEach((group) => {
+        const containerId = canvasNodeIdForGroup(group.id);
         const layouted = rootPositionById.get(containerId);
         if (!layouted) return;
         const data: IPipelineGroupNodeData = {
@@ -457,16 +611,25 @@ export async function pipelineGraphToReactFlow(
             ruleCount: group.ruleIds.length,
             activeCount: activeCountByGroupId.get(group.id) ?? 0,
             expanded: true,
+            color: group.color,
             onToggleExpanded: onToggleGroupExpanded ? () => onToggleGroupExpanded(group.id) : undefined,
         };
+        const width = Math.max(layouted.width ?? 0, EXPANDED_GROUP_MIN_WIDTH);
+        const height = Math.max(layouted.height ?? 0, EXPANDED_GROUP_MIN_HEIGHT);
         nodes.push({
             id: containerId,
             type: PIPELINE_GROUP_NODE_TYPE,
             data,
             position: { x: layouted.x ?? 0, y: layouted.y ?? 0 },
-            style: { width: layouted.width ?? 0, height: layouted.height ?? 0, overflow: 'visible' },
-            width: layouted.width ?? 0,
-            height: layouted.height ?? 0,
+            style: {
+                width,
+                height,
+                minWidth: EXPANDED_GROUP_MIN_WIDTH,
+                minHeight: EXPANDED_GROUP_MIN_HEIGHT,
+                overflow: 'visible',
+            },
+            width,
+            height,
             draggable: false,
             selectable: false,
             sourcePosition: Position.Right,
@@ -484,6 +647,7 @@ export async function pipelineGraphToReactFlow(
             ruleCount: groupNode.ruleIds.length,
             activeCount: groupNode.activeCount,
             expanded: false,
+            color: groupNode.color,
             onToggleExpanded: onToggleGroupExpanded ? () => onToggleGroupExpanded(groupNode.groupId) : undefined,
         };
         nodes.push({
@@ -499,7 +663,7 @@ export async function pipelineGraphToReactFlow(
     });
 
     canvasGraph.ruleNodes.forEach((graphNode) => {
-        const rule = rulesById.get(graphNode.ruleId);
+        const rule = rulesById.get(graphNode.ruleIds[0]);
         if (!rule) return;
         const isNested = !!graphNode.groupId && containerGroupIds.has(graphNode.groupId);
         const position = isNested ? nestedPositionById.get(graphNode.id) : rootPositionById.get(graphNode.id);
@@ -510,7 +674,7 @@ export async function pipelineGraphToReactFlow(
             type: FlowchartNodeType.PipelineAppNode,
             data: buildAppNodeData(rule, graphNode, undefined),
             position: { x: position.x ?? 0, y: position.y ?? 0 },
-            parentNode: isNested ? `${GROUP_NODE_ID_PREFIX}${graphNode.groupId}` : undefined,
+            parentNode: isNested && graphNode.groupId ? canvasNodeIdForGroup(graphNode.groupId) : undefined,
             width: APP_NODE_WIDTH,
             height: APP_NODE_HEIGHT,
             sourcePosition: Position.Right,
@@ -518,10 +682,8 @@ export async function pipelineGraphToReactFlow(
         });
     });
 
-    const layerByNodeId = assignNodeLayers(displayEdges);
     const bendPointsByEdgeId = collectElkBendPointsByEdgeId(layoutedElk);
     const handlesByNodeId = collectHandlesByNodeId(layoutedElk);
-    const canvasNodeById = new Map(canvasGraph.ruleNodes.map((node) => [node.id, node]));
 
     // Root-graph bounds for filtering bend points that ELK placed inside compound nodes
     const rootBoundsByNodeId = new Map<string, { x: number; y: number; width: number; height: number }>();
@@ -553,17 +715,10 @@ export async function pipelineGraphToReactFlow(
     const edges: Edge<IEdgeData>[] = displayEdges.map((graphEdge) => {
         const colorIndex = colorIndexForEdgeId(graphEdge.id);
         const stroke = PIPELINE_EDGE_COLORS[colorIndex];
-        const sourceLayer = layerByNodeId.get(graphEdge.sourceNodeId) ?? 0;
-        const targetLayer = layerByNodeId.get(graphEdge.targetNodeId) ?? 0;
-        const layerSpan = Math.max(0, targetLayer - sourceLayer);
-        // TEMP: show every edge; long-span collapse/indicators are off
-        const longSpan = layerSpan > LONG_SPAN_LAYER_THRESHOLD;
-        const sourceCanvasNode = canvasNodeById.get(graphEdge.sourceNodeId);
-        const targetCanvasNode = canvasNodeById.get(graphEdge.targetNodeId);
-        const sourceRule = sourceCanvasNode ? rulesById.get(sourceCanvasNode.ruleId) : undefined;
-        const targetRule = targetCanvasNode ? rulesById.get(targetCanvasNode.ruleId) : undefined;
         const sourceIsGroup = graphEdge.sourceNodeId.startsWith(GROUP_NODE_ID_PREFIX);
         const targetIsGroup = graphEdge.targetNodeId.startsWith(GROUP_NODE_ID_PREFIX);
+        const { activeRuleCount, ruleCount, liveConnectionCount, connectionCount } = getEdgeStats(graphEdge);
+        const hasLiveConnection = liveConnectionCount > 0;
         return {
             id: graphEdge.id,
             source: graphEdge.sourceNodeId,
@@ -576,19 +731,14 @@ export async function pipelineGraphToReactFlow(
                 targetId: graphEdge.targetNodeId,
                 targetNodeType: targetIsGroup ? ENodeType.GROUP : ENodeType.TASK_OR_RULE,
                 nodeType: ENodeType.EDGE,
-                inactive: graphEdge.inactive,
+                activeRuleCount,
+                ruleCount,
+                liveConnectionCount,
+                connectionCount,
                 colorIndex,
-                linkCount: graphEdge.mergedEdgeCount,
-                layerSpan,
-                longSpan,
-                // Revealed state is toggled in the flowchart; default collapsed
-                revealed: false,
-                sourceLabel: sourceIsGroup
-                    ? groupNameByCanvasId.get(graphEdge.sourceNodeId) ?? graphEdge.sourceNodeId
-                    : getRuleAppLabel(sourceRule, sourceCanvasNode?.appId ?? graphEdge.sourceNodeId),
-                targetLabel: targetIsGroup
-                    ? groupNameByCanvasId.get(graphEdge.targetNodeId) ?? graphEdge.targetNodeId
-                    : getRuleAppLabel(targetRule, targetCanvasNode?.appId ?? graphEdge.targetNodeId),
+                affectedByDatatypeTagsPass: graphEdge.ioLinks.some((link) =>
+                    link.sourceCandidates.some((candidate) => !!candidate.datatypeTagsPass)
+                ),
                 bendPoints: filterBendPointsOutsideNodes(
                     bendPointsByEdgeId.get(graphEdge.id) ?? [],
                     rootBoundsByNodeId,
@@ -598,10 +748,10 @@ export async function pipelineGraphToReactFlow(
             },
             type: PIPELINE_EDGE_TYPE,
             style: {
-                stroke: graphEdge.inactive ? '#9e9e9e' : stroke,
-                strokeWidth: graphEdge.inactive ? 2 : 2.75,
-                opacity: graphEdge.inactive ? 0.55 : 0.9,
-                strokeDasharray: graphEdge.inactive ? '8 6' : undefined,
+                stroke: hasLiveConnection ? stroke : '#9e9e9e',
+                strokeWidth: hasLiveConnection ? 2.75 : 2,
+                opacity: hasLiveConnection ? 0.9 : 0.55,
+                strokeDasharray: hasLiveConnection ? undefined : '8 6',
             },
         };
     });

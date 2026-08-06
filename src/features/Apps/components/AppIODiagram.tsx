@@ -1,4 +1,4 @@
-import AvatarApp from '@/components/AvatarApp';
+import AvatarBrainlife from '@/components/AvatarBrainlife';
 import Datatype from '@/components/Datatype';
 import { IApp, IDataType } from '@/models/App.model';
 import { Box, Paper, Stack, Typography } from '@mui/material';
@@ -59,7 +59,13 @@ function AppNode({ app }: { app: IApp }) {
                 borderColor: 'primary.main',
             }}
         >
-            <AvatarApp avatar={app.avatar} appId={app._id} variant="rounded" sx={{ width: 35, height: 35, mb: 0.5 }} />
+            <AvatarBrainlife
+                {...app}
+                avatarProps={{
+                    sx: { width: 35, height: 35, mb: 0.5 },
+                    variant: 'rounded',
+                }}
+            />
             <Typography
                 variant="caption"
                 fontWeight="bold"

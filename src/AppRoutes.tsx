@@ -13,6 +13,7 @@ import ProjectPublicationNew from '@features/ProjectPublicationNew/ProjectPublic
 import ProjectPublications from '@features/ProjectPublications/ProjectPublications';
 import ProjectsPage from '@/features/Projects/ProjectsPage';
 import { Navigate, Route, Routes, useParams, useSearchParams } from 'react-router-dom';
+import AdminPage from './features/Admin/AdminPage';
 import AppPage from './features/Apps/AppPage';
 import AppSettings from './features/Apps/AppSettings';
 import AppsPage from './features/Apps/AppsPage';
@@ -36,6 +37,7 @@ import ProjectDataS3 from './features/ProjectDataS3/ProjectDataS3';
 import ProjectPlayground from './features/ProjectPlayground/ProjectPlayground';
 import ProjectProcessingProcesses from './features/ProjectProcessingProcesses/ProjectProcessingProcesses';
 import ProjectProcessing from './features/ProjectProcessing/ProjectProcessing';
+import AdminRouteGuard from './guards/AdminRouteGuard';
 import AuthRouteGuard from './guards/AuthRouteGuard';
 import ProjectAgreementsGuard from './guards/ProjectAgreementsGuard';
 import ProjectRouteGuard from './guards/ProjectRouteGuard';
@@ -159,6 +161,16 @@ function AppRoutes() {
                 }
             />
             <Route
+                path="/admin"
+                element={
+                    <AuthRouteGuard>
+                        <AdminRouteGuard>
+                            <AdminPage />
+                        </AdminRouteGuard>
+                    </AuthRouteGuard>
+                }
+            />
+            <Route
                 path="/skai/:sessionId?"
                 element={
                     <AuthRouteGuard>
@@ -199,7 +211,6 @@ function AppRoutes() {
                     <Route
                         key="overview"
                         index
-                        path="overview"
                         element={
                             <ProjectRouteGuard
                                 publicProjectAccess="all"
@@ -257,7 +268,7 @@ function AppRoutes() {
                             </AuthRouteGuard>
                         }
                         children={[
-                            <Route key="summary" path="summary" element={<ProjectProcessingSummary />} />,
+                            <Route key="summary" index element={<ProjectProcessingSummary />} />,
                             <Route key="pipeline" path="pipeline" element={<ProjectProcessingPipeline />} />,
                             <Route key="processes" path="processes" element={<ProjectProcessingProcesses />} />,
                             <Route
@@ -265,7 +276,6 @@ function AppRoutes() {
                                 path="processes/:processId/playground"
                                 element={<ProjectPlayground />}
                             />,
-                            <Route key="processing-index" index element={<Navigate replace to="summary" />} />,
                         ]}
                     />,
                     <Route
@@ -333,7 +343,6 @@ function AppRoutes() {
                             </ChakraProvider>
                         }
                     />,
-                    <Route key="project-index" index element={<Navigate replace to="overview" />} />,
                 ]}
             />
             <Route

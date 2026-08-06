@@ -2,13 +2,17 @@ import { IEdgeData } from '@/components/Flowchart/Flowchart.types';
 import { IProjectPipeline, IRule } from '@/models/Pipeline.model';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Edge, Node } from 'reactflow';
-import { buildPipelineGraph, PipelineGraph } from '../pipelineGraph';
-import { pipelineGraphToReactFlow } from '../pipelineGraphToReactFlow';
+import type { PipelineGraph } from '../pipeline.types';
+import { buildPipelineGraph } from './usePipelineGraph.graph';
+import { pipelineGraphToReactFlow } from './usePipelineGraph.canvas';
+import { applyViewSettings, IGraphViewSettings } from './usePipelineViewSettings';
 
 function usePipelineGraph(
     rules: IRule[] | undefined,
-    pipelines: IProjectPipeline | undefined
+    pipelines: IProjectPipeline | undefined,
+    graphViewSettings: IGraphViewSettings
 ): {
+    /** Full pipeline graph — used by the automations list (not affected by view settings). */
     graph: PipelineGraph;
     layoutedNodes: Node[];
     layoutedEdges: Edge<IEdgeData>[];
@@ -25,14 +29,17 @@ function usePipelineGraph(
         return map;
     }, [rules]);
 
-    const graph = useMemo(() => {
+    // Always build from all live rules so the automations list is independent of view settings
+    const graph: PipelineGraph = useMemo(() => {
         if (!rules) {
-            return { nodes: [], edges: [], groups: [] } satisfies PipelineGraph;
+            return { nodes: [], edges: [], groups: [], listEntries: [] };
         }
         return buildPipelineGraph(rules, pipelines);
     }, [rules, pipelines]);
 
-    // Collapsed by default; user expands individual groups on the canvas
+    const canvasGraph = useMemo(() => applyViewSettings(graph, graphViewSettings), [graph, graphViewSettings]);
+
+    // Collapsed by default when multiple groups; a single group is expanded by default
     const [expandedGroupIds, setExpandedGroupIds] = useState<ReadonlySet<string>>(() => new Set());
 
     const toggleGroupExpanded = useCallback((groupId: string) => {
@@ -47,22 +54,24 @@ function usePipelineGraph(
         });
     }, []);
 
-    // Drop expand state for groups that no longer exist
+    // Drop expand state for groups that no longer exist; expand when only one non-empty group remains
     useEffect(() => {
-        const liveGroupIds = new Set(graph.groups.map((group) => group.id));
+        const liveGroupIds = new Set(canvasGraph.groups.map((group) => group.id));
+        const expandableGroups = canvasGraph.groups.filter((group) => group.ruleIds.length > 0);
         setExpandedGroupIds((previous) => {
-            let changed = false;
             const next = new Set<string>();
             previous.forEach((groupId) => {
-                if (liveGroupIds.has(groupId)) {
-                    next.add(groupId);
-                } else {
-                    changed = true;
-                }
+                if (liveGroupIds.has(groupId)) next.add(groupId);
             });
-            return changed ? next : previous;
+            if (expandableGroups.length === 1) {
+                next.add(expandableGroups[0].id);
+            }
+            if (next.size === previous.size && [...next].every((groupId) => previous.has(groupId))) {
+                return previous;
+            }
+            return next;
         });
-    }, [graph.groups]);
+    }, [canvasGraph.groups]);
 
     const [layoutedNodes, setLayoutedNodes] = useState<Node[]>([]);
     const [layoutedEdges, setLayoutedEdges] = useState<Edge<IEdgeData>[]>([]);
@@ -72,7 +81,7 @@ function usePipelineGraph(
         let cancelled = false;
         setIsLayouting(true);
 
-        pipelineGraphToReactFlow(graph, rulesById, expandedGroupIds, {
+        pipelineGraphToReactFlow(canvasGraph, rulesById, expandedGroupIds, {
             onToggleGroupExpanded: toggleGroupExpanded,
         })
             .then(({ nodes, edges }) => {
@@ -94,7 +103,7 @@ function usePipelineGraph(
         return () => {
             cancelled = true;
         };
-    }, [graph, rulesById, expandedGroupIds, toggleGroupExpanded]);
+    }, [canvasGraph, rulesById, expandedGroupIds, toggleGroupExpanded]);
 
     return {
         graph,

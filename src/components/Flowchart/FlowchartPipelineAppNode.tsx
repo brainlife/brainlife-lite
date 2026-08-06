@@ -1,46 +1,68 @@
-import DonutChart, { IDonutChartSegment } from '@/components/DonutChart';
-import { ENodeType, IPipelineAppNodeData, IPipelineNodeHandle } from '@/components/Flowchart/Flowchart.types';
-import { getHeight, getWidth } from '@/components/Flowchart/Flowchart.utils';
+import AvatarBrainlife from '@/components/AvatarBrainlife';
+import { IPipelineAppNodeData, IPipelineNodeHandle } from '@/components/Flowchart/Flowchart.types';
+import FlowchartPipelineAppNodeActions from '@/components/Flowchart/FlowchartPipelineAppNodeActions';
+import FlowchartPipelineAppNodeIO from '@/components/Flowchart/FlowchartPipelineAppNodeIO';
 import EditRuleModal from '@/features/ProjectProcessingPipeline/components/EditRuleModal';
-import usePipelineSelection from '@/features/ProjectProcessingPipeline/hooks/usePipelineSelection';
-import {
-    APP_NODE_HEIGHT,
-    APP_NODE_TITLE_HEIGHT,
-    APP_NODE_WIDTH,
-} from '@/features/ProjectProcessingPipeline/pipelineGraphToReactFlow';
-import { ProcessesTableLocalStorage } from '@/features/ProjectProcessingProcesses/hooks/useProcessesTableStateLocalStorage.utils';
+import { APP_NODE_HEIGHT, APP_NODE_WIDTH } from '@/features/ProjectProcessingPipeline/hooks/usePipelineGraph.defs';
 import { appQueries } from '@/hooks/appQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';
-import useGetRuleLogByRuleId from '@/hooks/useGetRuleLog';
-import { IApp } from '@/models/App.model';
 import { IRule } from '@/models/Pipeline.model';
-import {
-    Box,
-    Chip,
-    Icon,
-    List,
-    ListItem,
-    ListItemButton,
-    ListItemIcon,
-    ListItemText,
-    Skeleton,
-    Tooltip,
-    Typography,
-} from '@mui/material';
+import { Box, Chip, Icon, Skeleton, Stack, SxProps, Theme, Typography } from '@mui/material';
 import { useQueries, useQuery } from '@tanstack/react-query';
-import { AlertTriangle, CheckIcon, Cog, Pencil, XIcon } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
 import { Handle, NodeProps, Position, useUpdateNodeInternals } from 'reactflow';
 
-const DONUT_WIDTH = getWidth(ENodeType.TASK_OR_RULE);
-const DONUT_HEIGHT = getHeight(ENodeType.TASK_OR_RULE);
+const containerSx = {
+    width: APP_NODE_WIDTH,
+    height: APP_NODE_HEIGHT,
+    position: 'relative',
+    overflow: 'visible',
+} as const;
+
+const cardFooterText: SxProps<Theme> = {
+    fontSize: '0.8rem',
+    textTransform: 'uppercase',
+    color: 'text.disabled',
+};
+
+const cardBaseSx = {
+    width: 1,
+    height: 1,
+    borderRadius: 3,
+    cursor: 'pointer',
+    overflow: 'hidden',
+    transition: 'border-color 120ms ease, box-shadow 120ms ease, opacity 120ms ease',
+} as const;
+
+const activeStyling: SxProps<Theme> = {
+    ...cardBaseSx,
+    bgcolor: 'background.paper',
+    border: '3px solid',
+    borderColor: 'grey.900',
+    opacity: 1,
+    filter: 'none',
+    '&:hover': {
+        borderColor: 'primary.main',
+        boxShadow: '0 6px 18px rgba(0, 0, 0, 0.14)',
+    },
+};
+
+const inactiveStyling: SxProps<Theme> = {
+    ...cardBaseSx,
+    bgcolor: 'grey.50',
+    border: '1px dashed',
+    borderColor: 'grey.400',
+    opacity: 0.45,
+    filter: 'grayscale(0.35)',
+    '&:hover': {
+        borderColor: 'text.primary',
+        opacity: 0.65,
+    },
+};
 
 function PipelineFlowchartAppNode(props: NodeProps<IPipelineAppNodeData>) {
-    const { projectId } = useParams<{ projectId: string }>();
-    const { openRulePanel } = usePipelineSelection();
-    const { id, data } = props;
-    const navigate = useNavigate();
+    const { id, data, selected } = props;
     const { data: app, isLoading, isError } = useQuery(appQueries.detail(data.appId));
     const updateNodeInternals = useUpdateNodeInternals();
     // A node can represent several rules (same app deduplicated within a rule group)
@@ -49,298 +71,172 @@ function PipelineFlowchartAppNode(props: NodeProps<IPipelineAppNodeData>) {
     const rules = ruleResults.map((result) => result.data).filter((loadedRule): loadedRule is IRule => !!loadedRule);
     const rule = ruleResults[0]?.data ?? undefined;
     const ruleIsLoading = ruleResults.some((result) => result.isLoading);
-    const anyRuleActive = rules.some((loadedRule) => loadedRule.active);
-    const { data: ruleLog, isLoading: ruleLogIsLoading } = useGetRuleLogByRuleId(data.ruleId);
-    const [tooltipOpen, setTooltipOpen] = useState(false);
+    // Prefer live rule queries once loaded; fall back to graph-baked active flag
+    const anyRuleActive = rules.length > 0 ? rules.some((loadedRule) => loadedRule.active) : !!data.active;
     const [editRuleModalOpen, setEditRuleModalOpen] = useState(false);
 
     const handles = data.handles ?? [];
 
     useEffect(() => {
         updateNodeInternals(id);
-    }, [id, updateNodeInternals, app, data.handles]);
-
-    const { numWaiting, numAmbiguous } = useMemo(() => {
-        let numWaiting = 0;
-        let numAmbiguous = 0;
-        Object.entries(ruleLog?.groups || {}).forEach(([, value]) => {
-            if (value.state === 'waiting') {
-                numWaiting++;
-            } else if (value.state === 'ambiguous') {
-                numAmbiguous++;
-            }
-        });
-
-        return {
-            numWaiting,
-            numAmbiguous,
-        };
-    }, [ruleLog]);
-
-    // Aggregate task stats across every rule merged into this node
-    const sumTaskStat = (getStat: (loadedRule: IRule) => number | undefined) =>
-        rules.reduce((total, loadedRule) => total + (getStat(loadedRule) || 0), 0);
-    const numReadyForProcessing = sumTaskStat((loadedRule) => loadedRule.stats?.tasks?.requested);
-    const numProcessing =
-        sumTaskStat((loadedRule) => loadedRule.stats?.tasks?.running) +
-        sumTaskStat((loadedRule) => loadedRule.stats?.tasks?.running_sync);
-    const numComplete = sumTaskStat((loadedRule) => loadedRule.stats?.tasks?.finished);
-    const statsAsList: IDonutChartSegment[] = [
-        {
-            label: 'Complete',
-            value: numComplete,
-            color: '#28a745',
-        },
-        {
-            label: 'Processing/Ready For Processing',
-            value: numProcessing,
-            color: '#007bff',
-        },
-        {
-            label: 'Requested',
-            value: numReadyForProcessing,
-            color: '#50bfff',
-        },
-        {
-            label: 'Error',
-            value: sumTaskStat((loadedRule) => loadedRule.stats?.tasks?.failed),
-            color: '#dc3545',
-        },
-        {
-            label: 'Waiting',
-            value: numWaiting,
-            color: 'grey.100',
-        },
-        {
-            label: 'Ambiguous',
-            value: numAmbiguous,
-            color: 'var(--mui-palette-warning-main)',
-        },
-    ];
+    }, [id, updateNodeInternals, app, data.handles, anyRuleActive]);
 
     const renderHandles = (nodeHandles: IPipelineNodeHandle[]) =>
-        nodeHandles.map((handle) => (
-            <Handle
-                key={handle.id}
-                id={handle.id}
-                type={handle.type}
-                position={handle.type === 'target' ? Position.Left : Position.Right}
-                style={{ top: handle.top, zIndex: 999 }}
-            />
-        ));
+        nodeHandles.map((handle) => {
+            const isTarget = handle.type === 'target';
+            const handleSize = anyRuleActive ? 11 : 8;
+            // Card uses border-box; center handles on the border stroke (not the outer box edge).
+            // Also fully override RF defaults (left/right: -4px, translateY-only).
+            const cardBorderWidth = anyRuleActive ? 3 : 1;
+            const edgeInset = cardBorderWidth / 2;
+            return (
+                <Handle
+                    key={handle.id}
+                    id={handle.id}
+                    type={handle.type}
+                    position={isTarget ? Position.Left : Position.Right}
+                    style={{
+                        top: handle.top,
+                        left: isTarget ? edgeInset : 'auto',
+                        right: isTarget ? 'auto' : edgeInset,
+                        transform: isTarget ? 'translate(-50%, -50%)' : 'translate(50%, -50%)',
+                        zIndex: 999,
+                        width: handleSize,
+                        height: handleSize,
+                        minWidth: handleSize,
+                        minHeight: handleSize,
+                        background: '#fff',
+                        border: `${anyRuleActive ? 3 : 2}px solid ${anyRuleActive ? '#1a1a1a' : '#bdbdbd'}`,
+                        boxSizing: 'border-box',
+                    }}
+                />
+            );
+        });
 
     if (isError) {
         return (
-            <Box
-                sx={{
-                    width: APP_NODE_WIDTH,
-                    height: APP_NODE_HEIGHT,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    position: 'relative',
-                }}
-            >
+            <Box sx={containerSx}>
                 {renderHandles(handles)}
-                <Box
+                <Stack
+                    className="pipeline-app-node-container"
+                    alignItems="center"
+                    justifyContent="center"
+                    spacing={1}
                     sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        width: DONUT_WIDTH,
-                        height: DONUT_HEIGHT,
-                        borderRadius: '50%',
-                        backgroundColor: 'error',
-                        color: 'white',
+                        width: 1,
+                        height: 1,
+                        borderRadius: 0.5,
+                        bgcolor: 'background.paper',
+                        border: '1px solid',
+                        borderColor: 'error.main',
                     }}
-                    className="playground-task-node-container"
                 >
-                    <Box position="absolute">
-                        <Icon sx={{ fontSize: '5rem' }}>
-                            <AlertTriangle />
-                        </Icon>
-                    </Box>
-                </Box>
+                    <Icon sx={{ fontSize: '2rem', color: 'error.main' }}>
+                        <AlertTriangle />
+                    </Icon>
+                    <Typography fontSize="1.1rem" color="text.secondary">
+                        Failed to load
+                    </Typography>
+                </Stack>
             </Box>
         );
     }
 
-    if (isLoading || !rule || ruleLogIsLoading || ruleIsLoading) {
+    if (isLoading || !rule || ruleIsLoading) {
         return (
-            <Box
-                sx={{
-                    width: APP_NODE_WIDTH,
-                    height: APP_NODE_HEIGHT,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    position: 'relative',
-                }}
-            >
+            <Box sx={containerSx}>
                 {renderHandles(handles)}
-                <Box sx={{ height: APP_NODE_TITLE_HEIGHT, width: '100%' }} />
-                <Box sx={{ position: 'relative', width: DONUT_WIDTH, height: DONUT_HEIGHT }}>
-                    <Skeleton variant="circular" width={DONUT_WIDTH} height={DONUT_HEIGHT} />
-                </Box>
+                <Skeleton
+                    variant="rounded"
+                    width={APP_NODE_WIDTH}
+                    height={APP_NODE_HEIGHT}
+                    sx={{ borderRadius: 0.5 }}
+                />
             </Box>
         );
     }
 
     return (
-        <Box
-            sx={{
-                width: APP_NODE_WIDTH,
-                height: APP_NODE_HEIGHT,
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                position: 'relative',
-                boxSizing: 'border-box',
-            }}
-        >
+        <Box className="pipeline-app-node-root" sx={containerSx}>
             {renderHandles(handles)}
-            <Box
-                sx={{
-                    height: APP_NODE_TITLE_HEIGHT,
-                    width: '100%',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    px: 1,
-                    flexShrink: 0,
-                    position: 'relative',
-                }}
-            >
-                <Typography
-                    fontSize="1.65rem"
-                    lineHeight={1}
-                    textAlign="center"
-                    sx={{
-                        opacity: anyRuleActive ? 1 : 0.5,
-                        marginBottom: 2,
-                        color: anyRuleActive ? 'inherit' : 'text.secondary',
-                        display: '-webkit-box',
-                        WebkitLineClamp: 3,
-                        WebkitBoxOrient: 'vertical',
-                        overflow: 'hidden',
-                        wordBreak: 'break-word',
-                    }}
+            <EditRuleModal rule={rule} isOpen={editRuleModalOpen} onClose={() => setEditRuleModalOpen(false)} />
+            <Stack className="pipeline-app-node-container" sx={anyRuleActive ? activeStyling : inactiveStyling}>
+                <Stack
+                    flex={1}
+                    alignItems="center"
+                    justifyContent="center"
+                    spacing={1.25}
+                    px={1}
+                    py={1.5}
+                    minHeight={0}
                 >
-                    {app?.name || ''}
-                </Typography>
-                {ruleIds.length > 1 && (
-                    <Tooltip title={`${ruleIds.length} automations use this app`} arrow>
-                        <Chip
-                            label={`×${ruleIds.length}`}
-                            color="primary"
-                            sx={{
-                                position: 'absolute',
-                                top: 4,
-                                right: 4,
-                                zIndex: 20,
-                                height: 28,
-                                fontSize: '0.95rem',
-                            }}
-                        />
-                    </Tooltip>
-                )}
-            </Box>
-
-            <Box sx={{ position: 'relative', width: DONUT_WIDTH, height: DONUT_HEIGHT, flexShrink: 0 }}>
-                <EditRuleModal rule={rule} isOpen={editRuleModalOpen} onClose={() => setEditRuleModalOpen(false)} />
-                <Tooltip
-                    arrow
-                    open={tooltipOpen}
-                    onClose={() => setTooltipOpen(false)}
-                    onOpen={() => setTooltipOpen(true)}
-                    slotProps={{
-                        tooltip: { sx: { backgroundColor: 'background.paper', border: '1px solid #e0e0e0' } },
-                    }}
-                    title={
-                        <List>
-                            {[
-                                {
-                                    primaryText: 'View details',
-                                    icon: null,
-                                    onClick: (e: React.MouseEvent<HTMLDivElement>) => {
-                                        e.stopPropagation();
-                                        setTooltipOpen(false);
-                                        openRulePanel({
-                                            nodeId: id,
-                                            ruleId: data.ruleId,
-                                            type: 'automation',
-                                        });
-                                    },
-                                },
-                                {
-                                    primaryText: 'View Processes',
-                                    icon: <Cog />,
-                                    onClick: (e: React.MouseEvent<HTMLDivElement>) => {
-                                        e.stopPropagation();
-                                        if (!projectId) return;
-                                        ProcessesTableLocalStorage.updateColumnFilters(projectId, [
-                                            { id: 'App', value: (rule.app as IApp)?.name },
-                                        ]);
-                                        navigate(`/projects/${projectId}/processing/processes`);
-                                    },
-                                },
-                                {
-                                    primaryText: 'Edit',
-                                    icon: <Pencil />,
-                                    onClick: (e: React.MouseEvent<HTMLDivElement>) => {
-                                        e.stopPropagation();
-                                        setEditRuleModalOpen(true);
-                                    },
-                                },
-                            ].map((item) => (
-                                <ListItem disablePadding key={item.primaryText}>
-                                    <ListItemButton onClick={item.onClick} sx={{ padding: '4px 8px' }}>
-                                        <ListItemIcon>{item.icon}</ListItemIcon>
-                                        <ListItemText
-                                            slotProps={{
-                                                primary: { sx: { color: 'primary.main' }, variant: 'body2' },
-                                            }}
-                                            primary={item.primaryText}
-                                        />
-                                    </ListItemButton>
-                                </ListItem>
-                            ))}
-                        </List>
-                    }
-                >
-                    <Box
-                        width={DONUT_WIDTH}
-                        height={DONUT_HEIGHT}
-                        className="pipeline-app-node-container"
+                    <AvatarBrainlife
+                        {...app}
+                        alt={app?.name || 'App'}
+                        avatarProps={{
+                            sx: { width: 72, height: 72, opacity: anyRuleActive ? 1 : 0.7, flexShrink: 0 },
+                            variant: 'rounded',
+                        }}
+                    />
+                    <Typography
+                        textAlign="center"
+                        width={1}
                         sx={{
-                            color: anyRuleActive ? 'white' : 'grey.600',
-                            backgroundColor: anyRuleActive ? 'primary.main' : 'grey.300',
-                            opacity: anyRuleActive ? 1 : 0.55,
-                            filter: anyRuleActive ? 'none' : 'grayscale(0.45)',
-                            border: anyRuleActive ? 'none' : '3px dashed',
-                            borderColor: 'grey.500',
-                            boxSizing: 'border-box',
+                            fontSize: '1.35rem',
+                            fontWeight: anyRuleActive ? 700 : 500,
+                            lineHeight: 1.25,
+                            letterSpacing: '-0.015em',
+                            color: anyRuleActive ? 'text.primary' : 'text.disabled',
+                            display: '-webkit-box',
+                            WebkitLineClamp: 2,
+                            WebkitBoxOrient: 'vertical',
+                            overflow: 'hidden',
+                            wordBreak: 'break-word',
+                            flexShrink: 0,
                         }}
                     >
-                        {anyRuleActive ? (
-                            <Box position="absolute">
-                                <Typography fontSize="1.8rem" color="gray.300">
-                                    <CheckIcon color="lightgreen" size={100} />
-                                </Typography>
-                            </Box>
-                        ) : (
-                            <Box position="absolute">
-                                <Typography fontSize="1.8rem" color="gray.300">
-                                    <XIcon color="#9e9e9e" size={100} />
-                                </Typography>
-                            </Box>
-                        )}
-                        <Box sx={{ opacity: anyRuleActive ? 1 : 0.7 }}>
-                            {/* <DonutChart height="250px" fontSize="50px" width="250px" segments={statsAsList} /> */}
-                        </Box>
-                    </Box>
-                </Tooltip>
-            </Box>
+                        {app?.name || ''}
+                    </Typography>
+
+                    <FlowchartPipelineAppNodeIO inputs={app?.inputs ?? []} outputs={app?.outputs ?? []} />
+                </Stack>
+
+                <Stack
+                    direction="row"
+                    alignItems="center"
+                    justifyContent="space-between"
+                    px={2}
+                    py={0.9}
+                    borderTop={1}
+                    borderColor={anyRuleActive ? 'grey.300' : 'divider'}
+                    bgcolor={anyRuleActive ? 'grey.50' : 'transparent'}
+                >
+                    {ruleIds.length > 1 ? (
+                        <Chip label={`${ruleIds.length} automations`} size="small" color="primary" />
+                    ) : (
+                        <Typography sx={{ ...cardFooterText, fontWeight: anyRuleActive ? 600 : 400 }}>
+                            {ruleIds.length > 1 ? `${ruleIds.length} automations` : 'Automation'}
+                        </Typography>
+                    )}
+                    <Typography
+                        sx={{
+                            ...cardFooterText,
+                            fontWeight: anyRuleActive ? 700 : 400,
+                            color: anyRuleActive ? 'success.dark' : 'text.disabled',
+                        }}
+                    >
+                        {anyRuleActive ? 'Active' : 'Inactive'}
+                    </Typography>
+                </Stack>
+            </Stack>
+
+            <FlowchartPipelineAppNodeActions
+                selected={selected}
+                nodeId={id}
+                ruleId={data.ruleId}
+                appName={app?.name}
+                onEdit={() => setEditRuleModalOpen(true)}
+            />
         </Box>
     );
 }

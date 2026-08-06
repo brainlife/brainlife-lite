@@ -1,5 +1,5 @@
 import ResolveAmbiguousCasesInput from './ResolveAmbiguousCasesInput';
-import AvatarApp from '@/components/AvatarApp';
+import AvatarBrainlife from '@/components/AvatarBrainlife';
 import useResolveAmbiguousCases from '@/features/ProjectProcessingSummary/hooks/useResolveAmbiguousCases';
 import {
     Box,
@@ -60,11 +60,12 @@ function ResolveAmbiguousCases({ open, ruleId, inputId, onClose }: ResolveAmbigu
                     Resolve {inputId} input ambiguity
                 </Typography>
                 <Stack direction="row" alignItems="center" spacing={1.25} sx={{ mt: 1 }}>
-                    <AvatarApp
-                        avatar={app?.avatar}
-                        appId={app?._id ?? ''}
-                        variant="rounded"
-                        sx={{ width: 28, height: 28 }}
+                    <AvatarBrainlife
+                        {...app}
+                        avatarProps={{
+                            sx: { width: 28, height: 28 },
+                            variant: 'rounded',
+                        }}
                     />
                     <Stack>
                         <Typography variant="body2" noWrap sx={{ fontWeight: 500 }}>

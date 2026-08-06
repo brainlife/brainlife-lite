@@ -1,5 +1,5 @@
 import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
-import { Box, Divider, Tooltip, Typography } from '@mui/material';
+import { Box, Chip, Divider, Tooltip, Typography } from '@mui/material';
 import { BookCheck, HelpCircle, ShieldCheck, XIcon } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { legacyBrainlifeStringToColor } from './DatatypeChakra';
@@ -294,12 +294,19 @@ function DatatypeNext({
             {hiddenTags.length > 0 && (
                 <Tooltip title={hiddenTags.join(', ')} placement="top">
                     <Box component="span" sx={{ flexShrink: 0 }}>
-                        <DatatypeChip
-                            textContent={`+${hiddenTags.length}`}
-                            displayMode="single-line-ellipses"
-                            ignored={ignored}
-                            variant="filled"
-                            datatypeTagStyles={chipStyle}
+                        <Chip
+                            label={`+${hiddenTags.length}`}
+                            size="small"
+                            sx={{
+                                fontSize: `${chipStyle.fontSize}px`,
+                                height: `${chipStyle.height}px`,
+                                padding: `0px`,
+                                margin: `${chipStyle.margin}px`,
+                                marginLeft: 0,
+                                backgroundColor: 'info.main',
+                                color: 'white',
+                                borderRadius: '4px',
+                            }}
                         />
                     </Box>
                 </Tooltip>

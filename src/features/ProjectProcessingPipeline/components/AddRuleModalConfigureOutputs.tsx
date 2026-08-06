@@ -87,7 +87,6 @@ function AddRuleModalConfigureOutput({
                         label="Annotations"
                         helperText="Annotations added to archived datasets produced by this output."
                         dense
-                        showDivider
                     >
                         <SelectProjectAnnotationsAutocomplete
                             projectId={projectId}

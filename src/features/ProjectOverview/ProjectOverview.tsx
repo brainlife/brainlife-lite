@@ -9,6 +9,7 @@ import { Box, Grid, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { FileText, Newspaper, Quote } from 'lucide-react';
 import { useParams } from 'react-router-dom';
+import ProjectPageHeader from './components/ProjectPageHeader';
 
 const overviewPaddingSx = { pt: 2, pb: 6 };
 
@@ -34,8 +35,8 @@ function ProjectOverview() {
 
     return (
         <Box sx={overviewPaddingSx}>
-            <Box sx={{ mb: 2 }}>
-                <ProjectPageStatsBar project={project} />
+            <Box sx={{ mt: 1, mb: 3, backgroundColor: 'grey.100', p: 2, borderRadius: 2 }}>
+                <ProjectPageHeader project={project} />
             </Box>
 
             <Grid container spacing={{ xs: 2, lg: 8 }} alignItems="flex-start">
