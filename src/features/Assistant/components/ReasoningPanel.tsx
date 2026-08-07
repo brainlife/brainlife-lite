@@ -1,17 +1,47 @@
 import { Box, Chip, Dialog, Divider, IconButton, Typography } from '@mui/material';
-import { Brain, ClipboardList, Eye, Lightbulb, ListChecks, Maximize2, Sparkles, Wrench, X } from 'lucide-react';
+import { Bot, Brain, ClipboardList, Eye, Lightbulb, ListChecks, Maximize2, Sparkles, Wrench, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import ReactFlow, { Background, Edge, MarkerType, Node, Position } from 'reactflow';
 import 'reactflow/dist/style.css';
-import { EReactPhase, IReasoningMessageContent, IReasoningStep } from '../contexts/AssistantContext.types';
+import { EReactPhase, ILlmCall, IReasoningMessageContent, IReasoningStep } from '../contexts/AssistantContext.types';
 
-const PHASE_META: Record<EReactPhase, { label: string; Icon: typeof Brain; color: string }> = {
-    [EReactPhase.PLANNING]: { label: 'Planning', Icon: ClipboardList, color: '#7dd3fc' },
-    [EReactPhase.THOUGHT]: { label: 'Thought', Icon: Lightbulb, color: '#fcd34d' },
-    [EReactPhase.TOOL_CONSIDERATION]: { label: 'Tool consideration', Icon: ListChecks, color: '#a5b4fc' },
-    [EReactPhase.ACTION]: { label: 'Action', Icon: Wrench, color: '#93c5fd' },
-    [EReactPhase.OBSERVATION]: { label: 'Observation', Icon: Eye, color: '#86efac' },
-    [EReactPhase.FINAL_ANSWER]: { label: 'Final answer', Icon: Sparkles, color: '#86efac' },
+const PHASE_META: Record<EReactPhase, { label: string; Icon: typeof Brain; color: string; description: string }> = {
+    [EReactPhase.PLANNING]: {
+        label: 'Planning',
+        Icon: ClipboardList,
+        color: '#7dd3fc',
+        description: 'Outlines the overall approach before starting to reason',
+    },
+    [EReactPhase.THOUGHT]: {
+        label: 'Thought',
+        Icon: Lightbulb,
+        color: '#fcd34d',
+        description: 'Reasons about the current state and what to do next',
+    },
+    [EReactPhase.TOOL_CONSIDERATION]: {
+        label: 'Tool consideration',
+        Icon: ListChecks,
+        color: '#a5b4fc',
+        description: 'Weighs which tools could help with the next step',
+    },
+    [EReactPhase.ACTION]: {
+        label: 'Action',
+        Icon: Wrench,
+        color: '#93c5fd',
+        description: 'Executes a tool call with chosen arguments',
+    },
+    [EReactPhase.OBSERVATION]: {
+        label: 'Observation',
+        Icon: Eye,
+        color: '#86efac',
+        description: 'Interprets the result returned by the tool',
+    },
+    [EReactPhase.FINAL_ANSWER]: {
+        label: 'Final answer',
+        Icon: Sparkles,
+        color: '#86efac',
+        description: 'The conclusion delivered back to the user',
+    },
 };
 
 const formatJson = (value: unknown) => {
@@ -67,7 +97,6 @@ const NODE_TYPES = { iterationBand: IterationBand };
 
 const stepNodeId = (step: IReasoningStep, index: number) => String(step.id ?? `step-${index}`);
 
-// ponytail: substring match (≥6 chars) flags forwarded data; refine if it over/under-links
 const forwardsDataTo = (from: IReasoningStep, to: IReasoningStep) => {
     if (!from.tool_result || !to.tool_arguments) return false;
     const result = JSON.stringify(from.tool_result);
@@ -134,7 +163,7 @@ function buildGraph(steps: IReasoningStep[], complete: boolean) {
                                 textTransform: 'uppercase',
                             }}
                         >
-                            {meta.label} · iter {step.iteration}
+                            {meta.label}
                         </Typography>
                         <Typography
                             sx={{
@@ -223,6 +252,52 @@ function Flow({ nodes, edges, onStepClick }: { nodes: Node[]; edges: Edge[]; onS
     );
 }
 
+function GraphLegend() {
+    return (
+        <Box
+            sx={{
+                position: 'absolute',
+                bottom: 16,
+                right: 16,
+                zIndex: 5,
+                p: 1.25,
+                borderRadius: 1,
+                backgroundColor: 'rgba(20, 22, 28, 0.9)',
+                border: '1px solid rgba(255, 255, 255, 0.1)',
+                maxWidth: 280,
+            }}
+        >
+            <Typography
+                sx={{
+                    fontSize: '0.56rem',
+                    fontWeight: 700,
+                    letterSpacing: '0.08em',
+                    textTransform: 'uppercase',
+                    color: 'rgba(255, 255, 255, 0.4)',
+                    mb: 0.5,
+                }}
+            >
+                Legend
+            </Typography>
+            {Object.values(PHASE_META).map(({ label, description, color, Icon }) => (
+                <Box key={label} sx={{ mb: 0.75, '&:last-child': { mb: 0 } }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                        <Box sx={{ display: 'inline-flex', color }}>
+                            <Icon size={10} strokeWidth={2.25} />
+                        </Box>
+                        <Typography sx={{ fontSize: '0.62rem', fontWeight: 700, color }}>{label}</Typography>
+                    </Box>
+                    <Typography
+                        sx={{ fontSize: '0.6rem', color: 'rgba(255, 255, 255, 0.6)', lineHeight: 1.35, pl: 1.75 }}
+                    >
+                        {description}
+                    </Typography>
+                </Box>
+            ))}
+        </Box>
+    );
+}
+
 function ReasoningGraph({ steps, complete }: { steps: IReasoningStep[]; complete: boolean }) {
     const { nodes, edges } = useMemo(() => buildGraph(steps, complete), [steps, complete]);
     const [fullscreen, setFullscreen] = useState(false);
@@ -263,6 +338,7 @@ function ReasoningGraph({ steps, complete }: { steps: IReasoningStep[]; complete
                             scrollToStep(nodeId);
                         }}
                     />
+                    <GraphLegend />
                     <IconButton
                         aria-label="Close full screen graph"
                         onClick={() => setFullscreen(false)}
@@ -276,9 +352,134 @@ function ReasoningGraph({ steps, complete }: { steps: IReasoningStep[]; complete
     );
 }
 
+const ROLE_COLORS: Record<string, string> = {
+    system: '#c4b5fd',
+    user: '#93c5fd',
+    assistant: '#86efac',
+    tool: '#fcd34d',
+};
+
+const sectionLabelSx = {
+    fontSize: '0.66rem',
+    fontWeight: 700,
+    textTransform: 'uppercase',
+    letterSpacing: '0.08em',
+    opacity: 0.55,
+    mb: 0.5,
+};
+
+const preSx = {
+    m: 0,
+    p: 1,
+    borderRadius: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.3)',
+    fontSize: '0.7rem',
+    lineHeight: 1.45,
+    overflow: 'auto',
+    maxHeight: 320,
+    fontFamily: 'monospace',
+    color: '#e2e8f0',
+    whiteSpace: 'pre-wrap',
+    wordBreak: 'break-word',
+};
+
+function LlmMessageBlock({ role, content }: { role: string; content: unknown }) {
+    const color = ROLE_COLORS[role] ?? '#a0aec0';
+    return (
+        <Box
+            sx={{
+                border: '1px solid rgba(255, 255, 255, 0.08)',
+                borderLeft: `3px solid ${color}`,
+                borderRadius: 1,
+                p: 1,
+                backgroundColor: 'rgba(255, 255, 255, 0.02)',
+            }}
+        >
+            <Typography sx={{ ...sectionLabelSx, color, opacity: 1, mb: 0.5 }}>{role}</Typography>
+            <Box component="pre" sx={preSx}>
+                {typeof content === 'string' ? content : formatJson(content)}
+            </Box>
+        </Box>
+    );
+}
+
+function LlmCallsDialog({ calls, open, onClose }: { calls: ILlmCall[]; open: boolean; onClose: () => void }) {
+    return (
+        <Dialog
+            open={open}
+            onClose={onClose}
+            maxWidth="md"
+            fullWidth
+            PaperProps={{ sx: { backgroundColor: '#14161c', backgroundImage: 'none' } }}
+        >
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, p: 2, pb: 1 }}>
+                <Bot size={16} />
+                <Typography sx={{ fontSize: '0.85rem', fontWeight: 700 }}>
+                    LLM calls ({calls.length})
+                </Typography>
+                <Box sx={{ flex: 1 }} />
+                <IconButton size="small" aria-label="Close LLM calls" onClick={onClose} sx={{ color: 'text.secondary' }}>
+                    <X size={16} />
+                </IconButton>
+            </Box>
+            <Divider sx={{ borderColor: 'rgba(255, 255, 255, 0.08)' }} />
+            <Box sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 2, overflow: 'auto' }}>
+                {calls.map((call, i) => (
+                    <Box key={i} sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                            <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: 'text.secondary' }}>
+                                Call #{i + 1}
+                            </Typography>
+                            {!!call.elapsed_time && (
+                                <Typography sx={{ fontSize: '0.65rem', opacity: 0.55, color: 'text.secondary' }}>
+                                    {formatElapsed(call.elapsed_time)}
+                                </Typography>
+                            )}
+                            {call.error && (
+                                <Chip
+                                    label="error"
+                                    size="small"
+                                    sx={{
+                                        height: 18,
+                                        fontSize: '0.62rem',
+                                        backgroundColor: 'rgba(252, 165, 165, 0.15)',
+                                        color: '#fca5a5',
+                                    }}
+                                />
+                            )}
+                        </Box>
+                        {call.messages?.map((m, j) => <LlmMessageBlock key={j} role={m.role} content={m.content} />)}
+                        {!!call.messages?.length && (call.response != null || !!call.tool_calls?.length) && (
+                            <Divider sx={{ borderColor: 'rgba(255, 255, 255, 0.08)' }}>
+                                <Typography sx={{ ...sectionLabelSx, mb: 0 }}>response</Typography>
+                            </Divider>
+                        )}
+                        {call.response != null && <LlmMessageBlock role="assistant" content={call.response} />}
+                        {call.tool_calls && call.tool_calls.length > 0 && (
+                            <Box>
+                                <Typography sx={sectionLabelSx}>Tool calls</Typography>
+                                <Box component="pre" sx={preSx}>
+                                    {formatJson(call.tool_calls)}
+                                </Box>
+                            </Box>
+                        )}
+                        {call.error && (
+                            <Box component="pre" sx={{ ...preSx, color: '#fca5a5' }}>
+                                {call.error}
+                            </Box>
+                        )}
+                        {i < calls.length - 1 && <Divider sx={{ borderColor: 'rgba(255, 255, 255, 0.08)' }} />}
+                    </Box>
+                ))}
+            </Box>
+        </Dialog>
+    );
+}
+
 function StepCard({ step, index }: { step: IReasoningStep; index: number }) {
     const meta = PHASE_META[step.phase] ?? { label: step.phase, Icon: Brain, color: '#a0aec0' };
     const Icon = meta.Icon;
+    const [callsOpen, setCallsOpen] = useState(false);
 
     return (
         <Box
@@ -317,12 +518,30 @@ function StepCard({ step, index }: { step: IReasoningStep; index: number }) {
                         color: 'text.secondary',
                     }}
                 />
+                {!!step.llm_calls?.length && (
+                    <Chip
+                        icon={<Bot size={11} />}
+                        label={`${step.llm_calls.length} LLM call${step.llm_calls.length === 1 ? '' : 's'}`}
+                        size="small"
+                        onClick={() => setCallsOpen(true)}
+                        sx={{
+                            height: 18,
+                            fontSize: '0.62rem',
+                            backgroundColor: 'rgba(196, 181, 253, 0.12)',
+                            color: '#c4b5fd',
+                            '& .MuiChip-icon': { color: '#c4b5fd', ml: 0.5 },
+                        }}
+                    />
+                )}
                 {!!step.elapsed_time && (
                     <Typography sx={{ fontSize: '0.65rem', opacity: 0.55, color: 'text.secondary' }}>
                         {formatElapsed(step.elapsed_time)}
                     </Typography>
                 )}
             </Box>
+            {!!step.llm_calls?.length && (
+                <LlmCallsDialog calls={step.llm_calls} open={callsOpen} onClose={() => setCallsOpen(false)} />
+            )}
 
             {step.content && (
                 <Typography

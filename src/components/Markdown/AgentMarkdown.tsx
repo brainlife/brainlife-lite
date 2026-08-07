@@ -1,6 +1,5 @@
-import { Box, IconButton, Tooltip, Typography } from '@mui/material';
-import { Pin } from 'lucide-react';
-import { Fragment, createContext, useContext, useEffect, useState } from 'react';
+import { Box, Tooltip, Typography } from '@mui/material';
+import { Fragment, createContext, useContext, useEffect, useMemo, useState } from 'react';
 import ReactMarkdown, { defaultUrlTransform } from 'react-markdown';
 import type { Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -69,37 +68,42 @@ function SourceCard({ source }: { source: IProvenanceSource }) {
                     ))}
                 </Box>
             )}
-            <Typography
-                variant="caption"
-                component="pre"
-                sx={{
-                    m: 0,
-                    p: 1,
-                    fontFamily: 'monospace',
-                    whiteSpace: 'pre-wrap',
-                    wordBreak: 'break-word',
-                    maxHeight: 160,
-                    overflow: 'auto',
-                    bgcolor: 'rgba(0, 0, 0, 0.25)',
-                    border: '1px solid',
-                    borderColor: 'rgba(255, 255, 255, 0.12)',
-                    borderRadius: 1,
-                }}
-            >
-                {source.excerpt}
-            </Typography>
+            <details>
+                <Typography
+                    component="summary"
+                    variant="caption"
+                    sx={{ cursor: 'pointer', color: 'grey.400', userSelect: 'none' }}
+                >
+                    Excerpt
+                </Typography>
+                <Typography
+                    variant="caption"
+                    component="pre"
+                    className="sleek-scrollbar"
+                    sx={{
+                        m: 0,
+                        mt: 0.5,
+                        p: 1,
+                        fontFamily: 'monospace',
+                        whiteSpace: 'pre-wrap',
+                        wordBreak: 'break-word',
+                        maxHeight: 160,
+                        overflow: 'auto',
+                        bgcolor: 'rgba(0, 0, 0, 0.25)',
+                        border: '1px solid',
+                        borderColor: 'rgba(255, 255, 255, 0.12)',
+                        borderRadius: 1,
+                    }}
+                >
+                    {source.excerpt}
+                </Typography>
+            </details>
         </Box>
     );
 }
 
-function classList(className: unknown): string[] {
-    if (Array.isArray(className)) return className as string[];
-    if (typeof className === 'string') return className.split(' ');
-    return [];
-}
-
-// seg keys the highlight (all pieces of a segment light up together); pid keys the tooltip
-// (a segment split across several spans must open only one popup, at the piece under the mouse).
+// seg keys the highlight (all pieces of a segment highlight together); pid keys the popup
+// (a segment split across several spans must open only one popup, at the piece that was clicked).
 interface IProvSel {
     seg: number;
     pid: number;
@@ -107,9 +111,9 @@ interface IProvSel {
 
 interface IProvState {
     sourceById: Map<string, IProvenanceSource>;
-    hovered: IProvSel | null;
+    hovered: number | null;
     pinned: IProvSel | null;
-    setHovered: (sel: IProvSel | null) => void;
+    setHovered: (seg: number | null) => void;
     setPinned: (sel: IProvSel | null) => void;
 }
 
@@ -120,22 +124,20 @@ const ProvContext = createContext<IProvState | null>(null);
 // change — replaying open animations and letting the popper measure a detached anchor (0,0).
 function ProvSpan({ className, children }: React.ComponentProps<'span'>) {
     const ctx = useContext(ProvContext);
-    const classes = classList(className);
+    const classes = (className ?? '').split(' ');
     if (!ctx || !classes.includes('prov')) {
-        return <span className={typeof className === 'string' ? className : undefined}>{children}</span>;
+        return <span className={className}>{children}</span>;
     }
     const { sourceById, hovered, pinned, setHovered, setPinned } = ctx;
     const sources = classes
         .filter((c) => c.startsWith('ev-'))
         .map((c) => sourceById.get(c.slice(3)))
         .filter((s): s is IProvenanceSource => Boolean(s));
-    const segClass = classes.find((c) => c.startsWith('seg-'));
-    const segId = segClass ? Number(segClass.slice(4)) : -1;
-    const pidClass = classes.find((c) => c.startsWith('pid-'));
-    const pid = pidClass ? Number(pidClass.slice(4)) : -1;
-    // while a popup is pinned, hover elsewhere is inert until the pin is dismissed
-    const active = pinned ? pinned.seg === segId : hovered?.seg === segId;
-    const open = pinned ? pinned.pid === pid : hovered?.pid === pid;
+    const num = (prefix: string) => Number(classes.find((c) => c.startsWith(prefix))?.slice(prefix.length) ?? -1);
+    const segId = num('seg-');
+    const pid = num('pid-');
+    const highlighted = hovered === segId || pinned?.seg === segId;
+    const open = pinned?.pid === pid;
     return (
         <Tooltip
             arrow
@@ -154,27 +156,7 @@ function ProvSpan({ className, children }: React.ComponentProps<'span'>) {
                 arrow: { sx: { color: 'primary.main' } },
             }}
             title={
-                <Box sx={{ position: 'relative' }}>
-                    {pinned?.pid === pid && (
-                        <Tooltip title="Unpin" placement="bottom">
-                            <IconButton
-                                size="small"
-                                aria-label="Unpin"
-                                onClick={() => setPinned(null)}
-                                sx={{
-                                    position: 'absolute',
-                                    mt: 1.5,
-                                    mr: 1.5,
-                                    top: 0,
-                                    right: 0,
-                                    color: 'inherit',
-                                    opacity: 0.7,
-                                }}
-                            >
-                                <Pin size={14} />
-                            </IconButton>
-                        </Tooltip>
-                    )}
+                <Box>
                     {sources.map((s) => (
                         <SourceCard key={s.id} source={s} />
                     ))}
@@ -183,16 +165,14 @@ function ProvSpan({ className, children }: React.ComponentProps<'span'>) {
         >
             <Box
                 component="span"
-                onMouseEnter={() => {
-                    if (!pinned) setHovered({ seg: segId, pid });
-                }}
+                onMouseEnter={() => setHovered(segId)}
                 onMouseLeave={() => setHovered(null)}
                 onClick={() => setPinned({ seg: segId, pid })}
                 sx={{
+                    cursor: 'pointer',
                     borderRadius: '3px',
-                    cursor: 'help',
                     transition: 'background-color 120ms ease',
-                    backgroundColor: active ? 'rgba(99, 179, 237, 0.25)' : 'transparent',
+                    backgroundColor: highlighted ? 'rgba(99, 179, 237, 0.25)' : 'transparent',
                 }}
             >
                 {children}
@@ -202,52 +182,65 @@ function ProvSpan({ className, children }: React.ComponentProps<'span'>) {
 }
 
 function AgentMarkdown({ markdown = '', onLinkClick, provenance }: AgentMarkdownProps) {
-    const [hovered, setHovered] = useState<IProvSel | null>(null);
+    const [hovered, setHovered] = useState<number | null>(null);
     const [pinned, setPinned] = useState<IProvSel | null>(null);
 
     useEffect(() => {
         if (pinned === null) return;
-        const onDocMouseDown = (e: MouseEvent) => {
-            // ponytail: only one popup is open at a time, so a class check beats per-popup refs
-            if ((e.target as Element | null)?.closest?.('.MuiTooltip-popper')) return;
+        const inPopper = (t: EventTarget | null) => (t as Element | null)?.closest?.('.MuiTooltip-popper');
+        const dismiss = (e: Event) => {
+            if (inPopper(e.target)) return; // clicking or scrolling the popup itself keeps it open
             setPinned(null);
         };
-        document.addEventListener('mousedown', onDocMouseDown);
-        return () => document.removeEventListener('mousedown', onDocMouseDown);
-    }, [pinned]);
-    const sourceById = provenance ? new Map(provenance.sources.map((s) => [s.id, s])) : null;
-    const remarkPlugins: PluggableList = provenance
-        ? [remarkGfm, [remarkProvenance, buildRanges(markdown, provenance.segments)]]
-        : [remarkGfm];
-
-    const components: Components = {
-        table: ({ children, ...rest }) => (
-            <div className={`${styles.tableScroll} sleek-scrollbar`}>
-                <table {...rest}>{children}</table>
-            </div>
-        ),
-    };
-
-    if (sourceById) {
-        components.span = ProvSpan;
-    }
-
-    if (onLinkClick) {
-        components.a = ({ href, children, ...rest }) => {
-            if (href && href.startsWith('panel://')) {
-                return (
-                    <code className={styles.panelLink} onClick={(e) => onLinkClick(href, e)}>
-                        {children}
-                    </code>
-                );
-            }
-            return (
-                <a {...rest} href={href} onClick={(e) => onLinkClick(href || '', e)}>
-                    {children}
-                </a>
-            );
+        document.addEventListener('mousedown', dismiss);
+        document.addEventListener('scroll', dismiss, true);
+        return () => {
+            document.removeEventListener('mousedown', dismiss);
+            document.removeEventListener('scroll', dismiss, true);
         };
-    }
+    }, [pinned]);
+    const sourceById = useMemo(
+        () => (provenance ? new Map(provenance.sources.map((s) => [s.id, s])) : null),
+        [provenance]
+    );
+    const remarkPlugins: PluggableList = useMemo(
+        () => (provenance ? [remarkGfm, [remarkProvenance, buildRanges(markdown, provenance.segments)]] : [remarkGfm]),
+        [markdown, provenance]
+    );
+
+    // Memoized so renderer identities survive hover/pin re-renders: a new component type per render
+    // makes React remount that subtree, replaying the open animation of any tooltip anchored inside.
+    const components: Components = useMemo(() => {
+        const c: Components = {
+            table: ({ children, ...rest }) => (
+                <div className={`${styles.tableScroll} sleek-scrollbar`}>
+                    <table {...rest}>{children}</table>
+                </div>
+            ),
+        };
+
+        if (sourceById) {
+            c.span = ProvSpan;
+        }
+
+        if (onLinkClick) {
+            c.a = ({ href, children, ...rest }) => {
+                if (href && href.startsWith('panel://')) {
+                    return (
+                        <code className={styles.panelLink} onClick={(e) => onLinkClick(href, e)}>
+                            {children}
+                        </code>
+                    );
+                }
+                return (
+                    <a {...rest} href={href} onClick={(e) => onLinkClick(href || '', e)}>
+                        {children}
+                    </a>
+                );
+            };
+        }
+        return c;
+    }, [sourceById, onLinkClick]);
 
     const md = (
         <ReactMarkdown

@@ -70,6 +70,7 @@ function AppLayout() {
                           ? `${SIDEBAR_WIDTH}px`
                           : `${SIDEBAR_WIDTH_SMALL}px`,
                     transition: '300ms ease-in-out',
+                    containerType: 'inline-size',
                 }}
             >
                 <AppRoutes />

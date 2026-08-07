@@ -1,14 +1,18 @@
+import axiosInstance from '@/axios.config';
 import useWebSocket, { IWebSocketController } from '@/hooks/useWebSocket';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
+    EInputType,
     EMessageType,
     EReactPhase,
     IClientTool,
+    IForm,
     IMessage,
     IPanel,
     IReasoningMessageContent,
     IReasoningStep,
+    ITaskStatus,
     IToolCall,
     TContext,
 } from '../contexts/AssistantContext.types';
@@ -72,7 +76,11 @@ export function aggregateReasoningHistory(history: IMessage[]): IMessage[] {
                 active = content.complete ? null : aggregate;
             }
         } else {
-            active = null;
+            if (active) {
+                // any non-reasoning message ends the reasoning turn
+                (active.content as IReasoningMessageContent).complete = true;
+                active = null;
+            }
             result.push(msg);
         }
     }
@@ -80,9 +88,53 @@ export function aggregateReasoningHistory(history: IMessage[]): IMessage[] {
     return result;
 }
 
-const PANEL_TOOLS = new Set(['ui_add_panel', 'ui_update_panel', 'ui_remove_panel', 'ui_clear_panels']);
+function completeTrailingReasoning(messages: IMessage[]): IMessage[] {
+    return [
+        ...messages.map((m) => {
+            if (m.type === EMessageType.REASONING) {
+                const content = m.content as IReasoningMessageContent;
+                return { ...m, content: { ...content, complete: true } };
+            }
+            return m;
+        }),
+    ];
+}
+
+const PANEL_TOOLS = new Set([
+    'ui_add_panel',
+    'ui_update_panel',
+    'ui_remove_panel',
+    'ui_clear_panels',
+    'ui_open_project',
+    'ui_open_dataset',
+    'ui_open_pipeline',
+]);
+
+const PROJECT_TABS = new Set(['overview', 'data', 'processing', 'processing/pipeline', 'processing/processes']);
+
+// Navigation tools drive a single fixed-id 'ROUTE' panel rendering the app inside a MemoryRouter
+export const NAVIGATE_TOOLS: Record<string, (args: Record<string, any>) => string | null> = {
+    ui_open_project: (a) =>
+        a.projectId ? `/projects/${a.projectId}/${PROJECT_TABS.has(a.tab) ? a.tab : 'overview'}` : null,
+    ui_open_dataset: (a) =>
+        a.projectId ? `/projects/${a.projectId}/data${a.datasetId ? `/${a.datasetId}` : ''}` : null,
+    ui_open_pipeline: (a) => (a.projectId ? `/projects/${a.projectId}/processing/pipeline` : null),
+};
+
+const NAVIGATOR_PANEL_ID = 'navigator';
 
 function applyPanelTool(panels: IPanel[], tool: string, args: Record<string, any>): IPanel[] {
+    const toRoute = NAVIGATE_TOOLS[tool];
+    if (toRoute) {
+        const route = toRoute(args);
+        if (!route) return panels; // ponytail: bad args = no-op; agent still gets a success ack
+        // title = route: free orientation display in the panel Card header
+        const panel: IPanel = { id: NAVIGATOR_PANEL_ID, title: route, type: 'ROUTE', content: { route } };
+        // update in place so repeat navigations don't reorder the panel stack
+        return panels.some((p) => p.id === panel.id)
+            ? panels.map((p) => (p.id === panel.id ? panel : p))
+            : [...panels, panel];
+    }
     switch (tool) {
         case 'ui_add_panel': {
             const panel = args as IPanel;
@@ -119,12 +171,42 @@ export function replayPanels(history: IMessage[]): IPanel[] {
     return panels;
 }
 
-const PLATFORM_TOOLS: Record<string, Record<string, () => IMessage | IToolCall | null>> = {
+const DANDI_TOKEN_TOOL = 'set_dandi_token';
+const DANDI_TOKEN_TOOLS = new Set([DANDI_TOKEN_TOOL, 'dandi-set_token']);
+
+function buildDandiTokenForm(tool: string, tool_call_id: string | null): IMessage {
+    const id = uuidv4();
+    const form: IForm = {
+        id,
+        submitLabel: 'Save token',
+        clientTool: { tool, tool_call_id },
+        fields: [
+            {
+                id: 'token',
+                type: EInputType.TEXT_INPUT,
+                label: 'DANDI API token',
+                required: true,
+                secret: true,
+                placeholder: 'Paste your DANDI API token',
+            },
+        ],
+    };
+    return { id, type: EMessageType.FORM, author: 'AGENT', content: form, sentAt: new Date() };
+}
+
+const PLATFORM_TOOLS: Record<string, Record<string, (tool_call_id: string | null) => IMessage | IToolCall | null>> = {
     brainlife: {
         get_client_credential: () => {
             const token = localStorage.getItem('jwt');
             if (!token) return null;
             return { tool: 'brainlife-set_token', arguments: { token }, tool_call_id: null };
+        },
+    },
+    dandi: {
+        get_client_credential: (tool_call_id) => {
+            const token = localStorage.getItem('dandi_token');
+            if (!token) return buildDandiTokenForm('dandi-set_token', tool_call_id);
+            return { tool: 'dandi-set_token', arguments: { token }, tool_call_id: null };
         },
     },
 };
@@ -138,6 +220,7 @@ function useAssistant() {
     const [ticket, setTicket] = useState<string | undefined>(undefined);
     const [messages, setMessages] = useState<IMessage[]>([]);
     const [panels, setPanels] = useState<IPanel[]>([]);
+    const [taskStatuses, setTaskStatuses] = useState<ITaskStatus[]>([]);
 
     const [pendingToolCalls, setPendingToolCalls] = useState<(IMessage | IToolCall)[]>([]);
     const [focusedPanel, setFocusedPanel] = useState<{ id: string; nonce: number } | null>(null);
@@ -183,6 +266,7 @@ function useAssistant() {
         pendingMessages.current = [];
         setMessages([]);
         setPanels([]);
+        setTaskStatuses([]);
         setFocusedPanel(null);
         setContext(undefined);
         setSessionId(undefined);
@@ -199,6 +283,7 @@ function useAssistant() {
             pendingMessages.current = [];
             setMessages([]);
             setPanels([]);
+            setTaskStatuses([]);
             setFocusedPanel(null);
             setContext(undefined);
             setSessionId(undefined);
@@ -214,6 +299,7 @@ function useAssistant() {
                 setSessionId(session.id);
                 setContext(session.context);
                 setMessages(aggregateReasoningHistory(session.history));
+                setTaskStatuses(session.pending_jobs ?? []);
             } catch (error) {
                 console.error(error);
             }
@@ -227,7 +313,6 @@ function useAssistant() {
     const loadSessionRef = useRef(loadSession);
     loadSessionRef.current = loadSession;
     useEffect(() => {
-        // ponytail: deps limited to urlSessionId — depending on loadSession/sessionId would
         // re-fire mid-load and reload the previous session
         if (urlSessionId && urlSessionId !== sessionIdRef.current) {
             loadSessionRef.current(urlSessionId);
@@ -271,70 +356,116 @@ function useAssistant() {
             };
             ws.sendMessage(JSON.stringify({ sessionId, message: subscribeMessage }));
 
-            const capabilitiesMessage: IMessage = {
-                type: EMessageType.CLIENT_CAPABILITIES,
-                id: uuidv4(),
-                author: auth.payload.id,
-                content: {
-                    platform: 'brainlife',
-                    tools: [
-                        {
-                            name: 'ui_add_panel',
-                            description:
-                                'Add or replace a panel in the browser UI. Use this to display content alongside the chat.',
-                            arguments: {
-                                id: {
-                                    type: 'string',
-                                    description: 'Unique panel identifier. Reusing an existing ID replaces that panel.',
-                                },
-                                type: {
-                                    type: 'string',
-                                    enum: ['PLOT', 'VISUALIZATION', 'TEXT'],
-                                    description: 'Panel content type.',
-                                },
-                                title: { type: 'string', description: '(optional) Panel header title.' },
-                                content: {
-                                    type: 'object',
+            ws.sendMessage(
+                JSON.stringify({
+                    sessionId,
+                    message: {
+                        type: EMessageType.CLIENT_CAPABILITIES,
+                        id: uuidv4(),
+                        author: auth.payload.id,
+                        content: {
+                            platform: 'brainlife',
+                            tools: [
+                                {
+                                    name: 'ui_add_panel',
                                     description:
-                                        'Panel content. For PLOT: { type: "LINE"|"BAR", data: [{x, y}], title?, xLabel?, yLabel? }. For VISUALIZATION: { url: string }. For TEXT: markdown string.',
+                                        'Add or replace a panel in the browser UI. Use this to display content alongside the chat.',
+                                    arguments: {
+                                        id: {
+                                            type: 'string',
+                                            description:
+                                                'Unique panel identifier. Reusing an existing ID replaces that panel.',
+                                        },
+                                        type: {
+                                            type: 'string',
+                                            enum: ['PLOT', 'VISUALIZATION', 'TEXT'],
+                                            description: 'Panel content type.',
+                                        },
+                                        title: { type: 'string', description: '(optional) Panel header title.' },
+                                        content: {
+                                            type: 'object',
+                                            description:
+                                                'Panel content. For PLOT: { type: "LINE"|"BAR", data: [{x, y}], title?, xLabel?, yLabel? }. For VISUALIZATION: { url: string }. For TEXT: markdown string.',
+                                        },
+                                        metadata: {
+                                            type: 'object',
+                                            description:
+                                                '(optional) Additional metadata for the panel. Used by the assistant to understand the panel context.',
+                                        },
+                                    },
                                 },
-                                metadata: {
-                                    type: 'object',
+                                {
+                                    name: 'ui_update_panel',
+                                    description: 'Update the title or content of an existing panel.',
+                                    arguments: {
+                                        id: { type: 'string', description: 'ID of the panel to update.' },
+                                        title: { type: 'string', description: '(optional) New title.' },
+                                        content: {
+                                            type: 'object',
+                                            description:
+                                                '(optional) Panel content. For PLOT: { type: "LINE"|"BAR", data: [{x, y}], title?, xLabel?, yLabel? }. For VISUALIZATION: { url: string }. For TEXT: markdown string.',
+                                        },
+                                    },
+                                },
+                                {
+                                    name: 'ui_remove_panel',
+                                    description: 'Remove a specific panel from the browser UI.',
+                                    arguments: {
+                                        id: { type: 'string', description: 'ID of the panel to remove.' },
+                                    },
+                                },
+                                {
+                                    name: 'ui_clear_panels',
+                                    description: 'Remove all panels from the browser UI.',
+                                    arguments: {},
+                                },
+                                {
+                                    name: 'ui_open_project',
                                     description:
-                                        '(optional) Additional metadata for the panel. Used by the assistant to understand the panel context.',
+                                        'Open a project page in the app navigator panel beside the chat, so the user can see it. Repeat calls navigate the same panel.',
+                                    arguments: {
+                                        projectId: { type: 'string', description: 'Project ID.' },
+                                        tab: {
+                                            type: 'string',
+                                            enum: [
+                                                'overview',
+                                                'data',
+                                                'processing',
+                                                'processing/pipeline',
+                                                'processing/processes',
+                                            ],
+                                            description: '(optional) Project section to open. Defaults to overview.',
+                                        },
+                                    },
                                 },
-                            },
-                        },
-                        {
-                            name: 'ui_update_panel',
-                            description: 'Update the title or content of an existing panel.',
-                            arguments: {
-                                id: { type: 'string', description: 'ID of the panel to update.' },
-                                title: { type: 'string', description: '(optional) New title.' },
-                                content: {
-                                    type: 'object',
+                                {
+                                    name: 'ui_open_dataset',
                                     description:
-                                        '(optional) Panel content. For PLOT: { type: "LINE"|"BAR", data: [{x, y}], title?, xLabel?, yLabel? }. For VISUALIZATION: { url: string }. For TEXT: markdown string.',
+                                        "Open a project's data browser in the navigator panel. Pass datasetId to open that dataset's detail modal on top of it.",
+                                    arguments: {
+                                        projectId: {
+                                            type: 'string',
+                                            description: 'Project ID that owns the datasets.',
+                                        },
+                                        datasetId: {
+                                            type: 'string',
+                                            description: 'Dataset ID to open its detail modal.',
+                                        },
+                                    },
                                 },
-                            },
+                                {
+                                    name: 'ui_open_pipeline',
+                                    description: "Open a project's pipeline builder in the navigator panel.",
+                                    arguments: {
+                                        projectId: { type: 'string', description: 'Project ID.' },
+                                    },
+                                },
+                            ],
                         },
-                        {
-                            name: 'ui_remove_panel',
-                            description: 'Remove a specific panel from the browser UI.',
-                            arguments: {
-                                id: { type: 'string', description: 'ID of the panel to remove.' },
-                            },
-                        },
-                        {
-                            name: 'ui_clear_panels',
-                            description: 'Remove all panels from the browser UI.',
-                            arguments: {},
-                        },
-                    ],
-                },
-                sentAt: new Date(),
-            };
-            ws.sendMessage(JSON.stringify({ sessionId, message: capabilitiesMessage }));
+                        sentAt: new Date(),
+                    },
+                })
+            );
 
             const queued = pendingMessages.current;
             pendingMessages.current = [];
@@ -367,22 +498,40 @@ function useAssistant() {
                 // Handle panel manipulation tools
                 if (clientTool.platform === 'brainlife' && PANEL_TOOLS.has(clientTool.tool)) {
                     setPanels((prev) => applyPanelTool(prev, clientTool.tool, clientTool.arguments ?? {}));
+                    // navigate tools with bad args (e.g. missing projectId) change nothing —
+                    // tell the agent so it retries instead of narrating a panel nobody sees
+                    const failedNavigation =
+                        clientTool.tool in NAVIGATE_TOOLS &&
+                        !NAVIGATE_TOOLS[clientTool.tool](clientTool.arguments ?? {});
                     setPendingToolCalls((prev) => [
                         ...prev,
                         {
                             tool: 'noop',
-                            arguments: { success: 'true' },
+                            arguments: failedNavigation
+                                ? { success: 'false', error: 'Invalid arguments: projectId is required.' }
+                                : { success: 'true' },
                             tool_call_id: clientTool.tool_call_id,
                         },
                     ]);
                     break;
                 }
 
+                if (clientTool.tool === DANDI_TOKEN_TOOL) {
+                    setMessages((prev) => [
+                        ...completeTrailingReasoning(prev),
+                        buildDandiTokenForm(DANDI_TOKEN_TOOL, clientTool.tool_call_id),
+                    ]);
+                    break;
+                }
+
                 const toolFn = PLATFORM_TOOLS[clientTool.platform]?.[clientTool.tool];
                 if (toolFn) {
-                    const toolCall = toolFn();
-                    if (toolCall) {
-                        setPendingToolCalls((prev) => [...prev, toolCall]);
+                    const result = toolFn(clientTool.tool_call_id);
+                    if (!result) break;
+                    if ('type' in result) {
+                        setMessages((prev) => [...prev, result]);
+                    } else {
+                        setPendingToolCalls((prev) => [...prev, result]);
                     }
                 }
                 break;
@@ -424,14 +573,21 @@ function useAssistant() {
                 });
                 break;
             }
+            case EMessageType.TASK_STATUS: {
+                const status = message.content as ITaskStatus;
+                setTaskStatuses((prev) => {
+                    const i = prev.findIndex((t) => t.job_id === status.job_id);
+                    return i >= 0 ? prev.map((t, j) => (j === i ? status : t)) : [...prev, status];
+                });
+                break;
+            }
             case EMessageType.PROVENANCE:
                 setMessages((prev) => attachProvenance(prev, message));
                 break;
             case EMessageType.TEXT:
+            case EMessageType.FORM:
             case EMessageType.PLOT:
-                setMessages((prev) => {
-                    return [...prev.filter((m) => m.id !== message.id), message];
-                });
+                setMessages((prev) => [...completeTrailingReasoning(prev.filter((m) => m.id !== message.id)), message]);
                 break;
             default:
                 console.warn('Unknown message type', message.type);
@@ -468,6 +624,11 @@ function useAssistant() {
     const sendMessage = useCallback(
         (type: EMessageType, content: any) => {
             if (!auth.payload.id) return;
+
+            // TODO improve how to get this info
+            if (type === EMessageType.TOOL_CALL && DANDI_TOKEN_TOOLS.has(content?.tool) && content.arguments?.token) {
+                localStorage.setItem('dandi_token', content.arguments.token);
+            }
 
             const message: IMessage = {
                 type,
@@ -509,6 +670,26 @@ function useAssistant() {
         setPanels((prev) => prev.filter((p) => p.id !== id));
     }, []);
 
+    const dismissTaskStatus = useCallback((jobId: string) => {
+        setTaskStatuses((prev) => prev.filter((t) => t.job_id !== jobId));
+    }, []);
+
+    // not optimistic: a 404 means the job already finalized and its real status is on the way
+    const cancelTask = useCallback(
+        (jobId: string) => {
+            if (!sessionId) return;
+            axiosInstance
+                .delete(`${import.meta.env.VITE_ASSISTANT_API_URL}/sessions/${sessionId}/jobs/${jobId}`)
+                .then(() =>
+                    setTaskStatuses((prev) =>
+                        prev.map((t) => (t.job_id === jobId ? { ...t, status: 'cancelled' as const } : t))
+                    )
+                )
+                .catch(console.error);
+        },
+        [sessionId]
+    );
+
     const addPanel = useCallback((panel: IPanel) => {
         setPanels((prev) => [...prev.filter((p) => p.id !== panel.id), panel]);
     }, []);
@@ -525,6 +706,21 @@ function useAssistant() {
         setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, ...patch } : m)));
     }, []);
 
+    // optimistic: message marked immediately, POST is fire-and-forget
+    const sendFeedback = useCallback(
+        (messageId: string, feedback: 'up' | 'down') => {
+            if (!sessionId) return;
+            updateMessage(messageId, { feedback });
+            axiosInstance
+                .post(
+                    `${import.meta.env.VITE_ASSISTANT_API_URL}/sessions/${sessionId}/messages/${messageId}/feedback`,
+                    { feedback }
+                )
+                .catch(console.error);
+        },
+        [sessionId, updateMessage]
+    );
+
     return {
         isConnected,
         isLoading,
@@ -532,6 +728,7 @@ function useAssistant() {
         sessionsLoading,
         currentSessionId: sessionId,
         sendMessage,
+        sendFeedback,
         injectMessage,
         updateMessage,
         addPanel,
@@ -540,6 +737,9 @@ function useAssistant() {
         messages,
         panels,
         removePanel,
+        taskStatuses,
+        dismissTaskStatus,
+        cancelTask,
         startNewChat,
         loadSession,
         deleteSession,

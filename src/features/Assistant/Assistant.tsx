@@ -3,10 +3,12 @@ import { Box, CircularProgress, IconButton, TextField, Tooltip, Typography } fro
 import { CirclePlus, History, Send, Share2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import ChatContent from './components/ChatContent';
+import FormPrompt from './components/FormPrompt';
 import PanelArea from './components/PanelArea';
 import SessionModal from './components/SessionModal';
+import TaskStatusBar from './components/TaskStatusBar';
 import { useAssistantContext } from './contexts/AssistantContext';
-import { EMessageType, IPanel, IPlanStep } from './contexts/AssistantContext.types';
+import { EMessageType, IForm, IFormResponse, IPanel, IPlanStep } from './contexts/AssistantContext.types';
 import { useSnackbar } from 'notistack';
 
 type DemoStep = IPlanStep & { status: string };
@@ -246,6 +248,9 @@ function Assistant() {
         messages,
         panels,
         removePanel,
+        taskStatuses,
+        dismissTaskStatus,
+        cancelTask,
         isLoading,
         injectMessage,
         updateMessage,
@@ -304,14 +309,46 @@ function Assistant() {
         };
     }, []);
 
+    // A trailing unanswered agent FORM suspends the turn: render it above the
+    // input and block the text channel until it is submitted (§5.5).
+    const lastMessage = messages[messages.length - 1];
+    const activeForm =
+        lastMessage && lastMessage.type === EMessageType.FORM && !(lastMessage.content as IForm)?.response
+            ? lastMessage
+            : null;
+
     const handleSubmit = (e: React.FormEvent<HTMLFormElement> | React.KeyboardEvent<HTMLDivElement>) => {
         e.preventDefault();
+        if (activeForm) return;
         if (userMessage.trim() === '') return;
         sendMessage(EMessageType.TEXT, userMessage);
         setUserMessage('');
     };
 
+    const handleFormSubmit = (responses: IFormResponse[]) => {
+        if (!activeForm) return;
+        const form = activeForm.content as IForm;
+        const reference = form.id ?? activeForm.id;
+        if (form.clientTool) {
+            const token = responses.find((r) => r.id === 'token')?.value;
+            sendMessage(EMessageType.TOOL_CALL, {
+                tool: form.clientTool.tool,
+                arguments: { token: String(token ?? '') },
+                tool_call_id: form.clientTool.tool_call_id,
+            });
+        } else {
+            sendMessage(EMessageType.FORM_RESPONSE, { reference, responses });
+        }
+        // fold the response in locally (as the server does on GET /sessions/{id})
+        // so the prompt closes and the answered summary shows in the chat
+        updateMessage(activeForm.id, { content: { ...form, response: { content: { reference, responses } } } });
+    };
+
     const handleShare = async () => {
+        if (!currentSessionId || messages.length === 0) {
+            enqueueSnackbar('Start a conversation to share it', { variant: 'info' });
+            return;
+        }
         try {
             const token = await shareSession();
             if (!token) throw new Error('No share token in response');
@@ -344,7 +381,11 @@ function Assistant() {
         }
     }, [messages]);
 
-    const loadingNextMessage = messages.length > 0 && messages[messages.length - 1].author !== 'AGENT';
+    // a just-answered form is also a "waiting on the agent" state
+    const loadingNextMessage =
+        messages.length > 0 &&
+        (lastMessage.author !== 'AGENT' ||
+            (lastMessage.type === EMessageType.FORM && !!(lastMessage.content as IForm)?.response));
 
     // const demoStartedRef = useRef(false);
     // useEffect(() => {
@@ -572,19 +613,16 @@ function Assistant() {
                         }}
                     >
                         <Tooltip title="Share conversation" placement="bottom">
-                            <span>
-                                <IconButton
-                                    size="small"
-                                    onClick={handleShare}
-                                    disabled={!currentSessionId || messages.length === 0}
-                                    sx={{
-                                        color: isDark ? 'rgba(255,255,255,0.5)' : 'text.secondary',
-                                        '&:hover': { color: isDark ? 'rgba(255,255,255,0.9)' : 'text.primary' },
-                                    }}
-                                >
-                                    <Share2 size={18} />
-                                </IconButton>
-                            </span>
+                            <IconButton
+                                size="small"
+                                onClick={handleShare}
+                                sx={{
+                                    color: isDark ? 'rgba(255,255,255,0.5)' : 'text.secondary',
+                                    '&:hover': { color: isDark ? 'rgba(255,255,255,0.9)' : 'text.primary' },
+                                }}
+                            >
+                                <Share2 size={18} />
+                            </IconButton>
                         </Tooltip>
                         <Tooltip title="Conversations" placement="bottom">
                             <IconButton
@@ -632,10 +670,21 @@ function Assistant() {
                     </Box>
 
                     {/* Input */}
-                    <Box sx={{ display: 'flex', flexDirection: 'column', px: '2rem', mb: 4 }}>
+                    <Box sx={{ display: 'flex', flexDirection: 'column', px: '2rem', mb: 4, position: 'relative' }}>
+                        <TaskStatusBar tasks={taskStatuses} onDismiss={dismissTaskStatus} onCancel={cancelTask} />
+                        {activeForm && (
+                            <Box sx={{ position: 'absolute', bottom: '100%', left: '2rem', right: '2rem', zIndex: 2 }}>
+                                <FormPrompt
+                                    key={activeForm.id}
+                                    form={activeForm.content as IForm}
+                                    onSubmit={handleFormSubmit}
+                                />
+                            </Box>
+                        )}
                         <form onSubmit={handleSubmit}>
                             <TextField
                                 fullWidth
+                                disabled={!!activeForm}
                                 value={userMessage}
                                 onChange={(e) => setUserMessage(e.target.value)}
                                 onKeyDown={(e) => {
@@ -666,7 +715,9 @@ function Assistant() {
                                     },
                                 }}
                                 size="medium"
-                                placeholder="Type your message here..."
+                                placeholder={
+                                    activeForm ? 'Answer the form above to continue...' : 'Type your message here...'
+                                }
                                 className="sleek-scrollbar"
                                 multiline
                                 maxRows={4}

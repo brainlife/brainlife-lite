@@ -4,6 +4,7 @@ import { Box, Card, CardContent, Collapse, IconButton, Tooltip, Typography } fro
 import { ChevronDown, GripHorizontal, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { IPanel, IReasoningMessageContent, TPlotMessageContent } from '../contexts/AssistantContext.types';
+import NavigatorPanel from './NavigatorPanel';
 import ReasoningPanel from './ReasoningPanel';
 
 function PanelContent({ panel }: { panel: IPanel }) {
@@ -58,6 +59,14 @@ function PanelContent({ panel }: { panel: IPanel }) {
         return <ReasoningPanel content={panel.content as IReasoningMessageContent} />;
     }
 
+    if (panel.type === 'ROUTE') {
+        const route = panel.content?.route;
+        // Guard: MemoryRouter throws on non-string entries, and with no app-level
+        // ErrorBoundary a malformed agent call would white-screen the whole SPA.
+        if (typeof route !== 'string') return null;
+        return <NavigatorPanel route={route} />;
+    }
+
     return null;
 }
 
@@ -69,6 +78,8 @@ interface PanelProps {
 
 function Panel({ panel, onClose, focusedPanel }: PanelProps) {
     const [height, setHeight] = useState(300);
+    // ROUTE fills the panel area edge-to-edge: no margins, grows to the available height
+    const fill = panel.type === 'ROUTE';
     const isDragging = useRef(false);
     const startY = useRef(0);
     const startHeight = useRef(0);
@@ -147,13 +158,12 @@ function Panel({ panel, onClose, focusedPanel }: PanelProps) {
             ref={cardRef}
             elevation={2}
             sx={{
-                mb: 2,
-                mt: 4,
+                ...(fill
+                    ? { flex: collapsed ? '0 0 auto' : '1 1 auto', minHeight: collapsed ? 0 : 320, borderRadius: 0 }
+                    : { mb: 2, mt: 4, mx: 2, borderRadius: 2, flexShrink: 0 }),
                 overflow: 'hidden',
-                borderRadius: 2,
                 display: 'flex',
                 flexDirection: 'column',
-                flexShrink: 0,
                 outline: glow ? '3px solid' : '3px solid transparent',
                 outlineColor: glow ? 'primary.main' : 'transparent',
                 boxShadow: glow
@@ -207,13 +217,31 @@ function Panel({ panel, onClose, focusedPanel }: PanelProps) {
                 </IconButton>
             </Box>
 
-            <Collapse in={!collapsed} timeout={220} unmountOnExit={false}>
+            <Collapse
+                in={!collapsed}
+                timeout={220}
+                unmountOnExit={false}
+                sx={
+                    fill
+                        ? {
+                              // the flexed height is definite, so the 100% chain below reaches the content
+                              flex: collapsed ? '0 0 auto' : 1,
+                              minHeight: 0,
+                              '& .MuiCollapse-wrapper, & .MuiCollapse-wrapperInner': { height: '100%' },
+                          }
+                        : undefined
+                }
+            >
                 {/* Content */}
                 <CardContent
                     sx={{
                         p: 0,
                         pb: '0px !important',
-                        ...(panel.type === 'TEXT' || panel.type === 'REASONING' ? { height: 'auto' } : { height }),
+                        ...(panel.type === 'TEXT' || panel.type === 'REASONING'
+                            ? { height: 'auto' }
+                            : fill
+                              ? { height: '100%' }
+                              : { height }),
                         overflow: 'auto',
                         flexShrink: 0,
                     }}
@@ -221,8 +249,8 @@ function Panel({ panel, onClose, focusedPanel }: PanelProps) {
                     <PanelContent panel={panel} />
                 </CardContent>
 
-                {/* Resize handle (hidden for content-sized TEXT/REASONING panels) */}
-                {panel.type !== 'TEXT' && panel.type !== 'REASONING' && (
+                {/* Resize handle (hidden for content-sized TEXT/REASONING and auto-filling ROUTE panels) */}
+                {panel.type !== 'TEXT' && panel.type !== 'REASONING' && !fill && (
                     <Box
                         onMouseDown={handleResizeMouseDown}
                         sx={{
