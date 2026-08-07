@@ -13,13 +13,11 @@ type FlowchartPipelineAppNodeAction = {
 
 export default function FlowchartPipelineAppNodeActions({
     selected,
-    nodeId,
     ruleId,
     appName,
     onEdit,
 }: {
     selected: boolean;
-    nodeId: string;
     ruleId: string;
     appName?: string;
     onEdit: () => void;
@@ -33,10 +31,7 @@ export default function FlowchartPipelineAppNodeActions({
             label: 'View details',
             icon: <Info size={18} />,
             onClick: () => {
-                selectRule({
-                    nodeId,
-                    ruleId,
-                });
+                selectRule(ruleId);
             },
         },
         {

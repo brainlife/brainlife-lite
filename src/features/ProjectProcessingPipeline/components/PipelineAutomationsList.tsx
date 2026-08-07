@@ -10,13 +10,15 @@ import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { Fragment, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { useReactFlow } from 'reactflow';
 import { useNodeSelection } from '../contexts/NodeSelectionContext';
-import { canvasNodeIdForRule } from '../hooks/usePipelineGraph.canvas';
+import { getCanvasNodeRuleId } from '../hooks/usePipelineGraph.defs';
+import { focusSelectedNode } from '../hooks/usePipelineGraphFocus';
+import { IGraphViewSettings } from '../hooks/usePipelineViewSettings';
 import type { PipelineGraph, PipelineGraphGroup, PipelineGraphNode } from '../pipeline.types';
 import EditAutomationGroupDialog from './EditAutomationGroupDialog';
 import PipelineAutomationsListGroup from './PipelineAutomationsListGroup';
 import PipelineAutomationsListItem, { type PipelineGroupOption } from './PipelineAutomationsListItem';
-import { IGraphViewSettings } from '../hooks/usePipelineViewSettings';
 
 const EXPANDED_WIDTH = 300;
 const COLLAPSED_WIDTH = 40;
@@ -29,13 +31,16 @@ type FilteredListEntry =
 function PipelineAutomationsList({
     graph,
     graphViewSettings,
+    toggleGroupExpanded,
 }: {
     graph: PipelineGraph;
     graphViewSettings: IGraphViewSettings;
+    toggleGroupExpanded: (groupId: string, options?: { expand?: boolean }) => void;
 }) {
     const { projectId } = useParams<{ projectId: string }>();
     const { enqueueSnackbar } = useSnackbar();
-    const { selectedRule, selectRule } = useNodeSelection();
+    const { selectedRule, focusRule } = useNodeSelection();
+    const { getNode, setCenter } = useReactFlow();
     const { mutate: updatePipelines, isPending: updatePipelinesIsPending } = useUpdateProjectPipelines();
 
     const [search, setSearch] = useState('');
@@ -122,11 +127,14 @@ function PipelineAutomationsList({
         });
     };
 
-    const handleSelectNode = (node: PipelineGraphNode) => {
-        selectRule({
-            nodeId: canvasNodeIdForRule(graph, node),
-            ruleId: node.ruleId,
-        });
+    const handleSelectNode = (selectedNode: PipelineGraphNode) => {
+        if (selectedNode.groupId) {
+            toggleGroupExpanded(selectedNode.groupId, { expand: true });
+        }
+        // Sets focusedRuleId so usePipelineGraphFocus centers once layout adds the node
+        focusRule(selectedNode.ruleId);
+        // If the node is already on the canvas (group already expanded), center immediately
+        focusSelectedNode(getCanvasNodeRuleId(selectedNode), getNode, setCenter);
     };
 
     const handleReorderGroup = (itemIndex: number, direction: 'up' | 'down') => {

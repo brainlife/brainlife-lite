@@ -1,4 +1,3 @@
-import { IEdgeData } from '@/components/Flowchart/Flowchart.types';
 import { projectQueries } from '@/hooks/projectQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';
 import useUpdateProjectPipelines from '@/hooks/useUpdateProjectPipelines';
@@ -7,7 +6,7 @@ import { Box, Button, CircularProgress, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { useSnackbar } from 'notistack';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Edge, Node, ReactFlowProvider } from 'reactflow';
 import AddRuleModal from './components/AddRuleModal';
@@ -19,6 +18,7 @@ import RuleInspectModal from './components/RuleInspectModal';
 import { NodeSelectionProvider, useNodeSelection } from './contexts/NodeSelectionContext';
 import usePipelineGraph from './hooks/usePipelineGraph';
 import usePipelineViewSettings from './hooks/usePipelineViewSettings';
+import type { IPipelineEdgeData } from './pipeline.types';
 
 function ProjectProcessingPipelineContent() {
     const { projectId } = useParams<{ projectId: string }>();
@@ -37,10 +37,14 @@ function ProjectProcessingPipelineContent() {
     const [addRuleModalIsOpen, setAddRuleModalIsOpen] = useState(false);
     const [createGroupDialogIsOpen, setCreateGroupDialogIsOpen] = useState(false);
 
-    const { graph, layoutedNodes, layoutedEdges } = usePipelineGraph(rules, project?.pipelines, graphViewSettings);
+    const { graph, layoutedNodes, layoutedEdges, toggleGroupExpanded } = usePipelineGraph(
+        rules,
+        project?.pipelines,
+        graphViewSettings
+    );
 
     const [nodes, setNodes] = useState<Node[]>([]);
-    const [edges, setEdges] = useState<Edge<IEdgeData>[]>([]);
+    const [edges, setEdges] = useState<Edge<IPipelineEdgeData>[]>([]);
 
     const containerRef = useRef<HTMLDivElement>(null);
     const [offsetTop, setOffsetTop] = useState(0);
@@ -60,14 +64,6 @@ function ProjectProcessingPipelineContent() {
         setNodes(layoutedNodes);
         setEdges(layoutedEdges);
     }, [layoutedNodes, layoutedEdges]);
-
-    const nodesForFlowchart = useMemo(() => {
-        const selectedNodeId = selectedRule?.nodeId ?? null;
-        return nodes.map((node) => {
-            const selected = selectedNodeId !== null && node.id === selectedNodeId;
-            return node.selected === selected ? node : { ...node, selected };
-        });
-    }, [nodes, selectedRule?.nodeId]);
 
     const viewportHeight = offsetTop > 0 ? `calc(100vh - ${offsetTop}px)` : `calc(100vh - ${220 + 16}px)`;
 
@@ -110,81 +106,85 @@ function ProjectProcessingPipelineContent() {
     }
 
     return (
-        <Box
-            ref={containerRef}
-            sx={{
-                width: '100%',
-                display: 'flex',
-                height: viewportHeight,
-                overflow: 'hidden',
-            }}
-        >
-            <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-                <Box
-                    sx={{
-                        px: 2,
-                        py: 1,
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        gap: 2,
-                        flexShrink: 0,
-                    }}
-                >
-                    <Typography variant="h6" sx={{ flexShrink: 0 }}>
-                        Pipeline
-                    </Typography>
-                    <Box sx={{ display: 'flex', gap: 1 }}>
-                        <AddRuleModal isOpen={addRuleModalIsOpen} onClose={() => setAddRuleModalIsOpen(false)} />
-                        <Button size="small" onClick={() => setAddRuleModalIsOpen(true)} disableElevation>
-                            <Plus size={16} style={{ marginRight: 8 }} />
-                            Automation
-                        </Button>
-                        <Button size="small" onClick={() => setCreateGroupDialogIsOpen(true)} disableElevation>
-                            <Plus size={16} style={{ marginRight: 8 }} />
-                            Automation Group
-                        </Button>
-                        <CreateAutomationGroupDialog
-                            isOpen={createGroupDialogIsOpen}
-                            isSubmitting={updatePipelinesIsPending}
-                            onClose={() => setCreateGroupDialogIsOpen(false)}
-                            onSubmit={handleCreateAutomationGroup}
-                        />
-                        <PipelineViewSettings
-                            graphViewSettings={graphViewSettings}
-                            onGraphViewSettingsChange={setGraphViewSettings}
-                        />
+        <ReactFlowProvider>
+            <Box
+                ref={containerRef}
+                sx={{
+                    width: '100%',
+                    display: 'flex',
+                    height: viewportHeight,
+                    overflow: 'hidden',
+                }}
+            >
+                <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+                    <Box
+                        sx={{
+                            px: 2,
+                            py: 1,
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            gap: 2,
+                            flexShrink: 0,
+                        }}
+                    >
+                        <Typography variant="h6" sx={{ flexShrink: 0 }}>
+                            Pipeline
+                        </Typography>
+                        <Box sx={{ display: 'flex', gap: 1 }}>
+                            <AddRuleModal isOpen={addRuleModalIsOpen} onClose={() => setAddRuleModalIsOpen(false)} />
+                            <Button size="small" onClick={() => setAddRuleModalIsOpen(true)} disableElevation>
+                                <Plus size={16} style={{ marginRight: 8 }} />
+                                Automation
+                            </Button>
+                            <Button size="small" onClick={() => setCreateGroupDialogIsOpen(true)} disableElevation>
+                                <Plus size={16} style={{ marginRight: 8 }} />
+                                Automation Group
+                            </Button>
+                            <CreateAutomationGroupDialog
+                                isOpen={createGroupDialogIsOpen}
+                                isSubmitting={updatePipelinesIsPending}
+                                onClose={() => setCreateGroupDialogIsOpen(false)}
+                                onSubmit={handleCreateAutomationGroup}
+                            />
+                            <PipelineViewSettings
+                                graphViewSettings={graphViewSettings}
+                                onGraphViewSettingsChange={setGraphViewSettings}
+                            />
+                        </Box>
                     </Box>
-                </Box>
 
-                <Box
-                    sx={{
-                        flex: 1,
-                        borderTop: '1px solid',
-                        borderColor: 'divider',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        minHeight: 0,
-                        overflow: 'hidden',
-                    }}
-                >
-                    <ReactFlowProvider>
+                    <Box
+                        sx={{
+                            flex: 1,
+                            borderTop: '1px solid',
+                            borderColor: 'divider',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            minHeight: 0,
+                            overflow: 'hidden',
+                        }}
+                    >
                         <Box sx={{ height: '100%', width: '100%', minHeight: 0 }}>
                             <PipelineFlowchart
-                                nodes={nodesForFlowchart}
+                                nodes={nodes}
                                 edges={edges}
                                 onNodesChange={setNodes}
                                 onEdgesChange={setEdges}
                             />
                         </Box>
-                    </ReactFlowProvider>
+                    </Box>
                 </Box>
+
+                <PipelineAutomationsList
+                    toggleGroupExpanded={toggleGroupExpanded}
+                    graph={graph}
+                    graphViewSettings={graphViewSettings}
+                />
+
+                <RuleInspectModal ruleId={selectedRule?.ruleId} isOpen={!!selectedRule} onClose={clearSelection} />
             </Box>
-
-            <PipelineAutomationsList graph={graph} graphViewSettings={graphViewSettings} />
-
-            <RuleInspectModal ruleId={selectedRule?.ruleId} isOpen={!!selectedRule} onClose={clearSelection} />
-        </Box>
+        </ReactFlowProvider>
     );
 }
 

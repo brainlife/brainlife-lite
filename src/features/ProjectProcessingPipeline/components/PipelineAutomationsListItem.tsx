@@ -68,7 +68,7 @@ function PipelineAutomationsListItem({
     const { projectId } = useParams<{ projectId: string }>();
     const navigate = useNavigate();
     const { enqueueSnackbar } = useSnackbar();
-    const { selectedRule, close: closeSelection } = useNodeSelection();
+    const { selectedRule, clearSelection } = useNodeSelection();
     const { mutate: deleteRule, isPending: deleteRuleIsPending } = useDeleteRuleById();
     const { mutate: updatePipelines, isPending: updatePipelinesIsPending } = useUpdateProjectPipelines();
 
@@ -143,7 +143,7 @@ function PipelineAutomationsListItem({
                 onSuccess: () => {
                     enqueueSnackbar({ variant: 'success', message: 'Automation deleted' });
                     setDeleteDialogOpen(false);
-                    if (selectedRule?.ruleId === node.ruleId) closeSelection();
+                    if (selectedRule?.ruleId === node.ruleId) clearSelection();
                 },
                 onError: () => {
                     enqueueSnackbar({ variant: 'error', message: 'There was an error' });
@@ -231,7 +231,7 @@ function PipelineAutomationsListItem({
                         }}
                         sx={{ mt: 0.25, flexShrink: 0 }}
                     >
-                        <EllipsisVertical size={18} />
+                        <EllipsisVertical size={14} />
                     </IconButton>
                 </Tooltip>
             </ListItemButton>
@@ -262,7 +262,7 @@ function PipelineAutomationsListItem({
                         disabled={updatePipelinesIsPending}
                     >
                         <ArrowLeftRight size={16} style={{ marginRight: 8 }} />
-                        Move to Rule group
+                        Switch Group
                     </MenuItem>
                     <MenuItem onClick={() => handleReorder('up')} disabled={!canMoveUp || updatePipelinesIsPending}>
                         <ArrowUp size={16} style={{ marginRight: 8 }} />

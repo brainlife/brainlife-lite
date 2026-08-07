@@ -1,9 +1,9 @@
 import AvatarBrainlife from '@/components/AvatarBrainlife';
-import { IPipelineAppNodeData, IPipelineNodeHandle } from '@/components/Flowchart/Flowchart.types';
 import FlowchartPipelineAppNodeActions from '@/components/Flowchart/FlowchartPipelineAppNodeActions';
 import FlowchartPipelineAppNodeIO from '@/components/Flowchart/FlowchartPipelineAppNodeIO';
 import EditRuleModal from '@/features/ProjectProcessingPipeline/components/EditRuleModal';
 import { APP_NODE_HEIGHT, APP_NODE_WIDTH } from '@/features/ProjectProcessingPipeline/hooks/usePipelineGraph.defs';
+import type { IPipelineAppNodeData, IPipelineNodeHandle } from '@/features/ProjectProcessingPipeline/pipeline.types';
 import { appQueries } from '@/hooks/appQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';
 import { IRule } from '@/models/Pipeline.model';
@@ -232,7 +232,6 @@ function PipelineFlowchartAppNode(props: NodeProps<IPipelineAppNodeData>) {
 
             <FlowchartPipelineAppNodeActions
                 selected={selected}
-                nodeId={id}
                 ruleId={data.ruleId}
                 appName={app?.name}
                 onEdit={() => setEditRuleModalOpen(true)}

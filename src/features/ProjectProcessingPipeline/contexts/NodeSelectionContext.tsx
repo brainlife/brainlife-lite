@@ -1,56 +1,66 @@
-import { createContext, PropsWithChildren, useCallback, useContext, useMemo } from 'react';
+import { createContext, PropsWithChildren, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 export type TPipelineRuleSelection = {
-    type: 'automation';
-    nodeId: string;
     ruleId: string;
 } | null;
 
 type NodeSelectionContextValue = {
+    /** URL selection — opens the inspect modal and focuses the rule */
     selectedRule: TPipelineRuleSelection;
-    selectRule: (selection: { nodeId: string; ruleId: string }) => void;
+    /** Writes `?ruleId=` — modal + canvas focus both follow the URL */
+    selectRule: (ruleId: string) => void;
+    /** Clears `?ruleId=` (closes the modal; list/canvas focus is separate) */
     clearSelection: () => void;
-    /** @deprecated use selectRule — kept for gradual rename from openRulePanel */
-    openRulePanel: (selection: TPipelineRuleSelection) => void;
-    /** @deprecated use clearSelection */
-    close: () => void;
+    /**
+     * Canvas/list focus. Mirrors URL `ruleId` when selected; otherwise set by
+     * `focusRule` for list navigation without opening the modal.
+     */
+    focusedRuleId: string | null;
+    /** Centers the graph without writing the URL / opening the modal */
+    focusRule: (ruleId: string) => void;
 };
 
 const NodeSelectionContext = createContext<NodeSelectionContextValue | null>(null);
 
 function selectionFromSearchParams(searchParams: URLSearchParams): TPipelineRuleSelection {
-    const type = searchParams.get('type');
-    const nodeId = searchParams.get('nodeId');
     const ruleId = searchParams.get('ruleId');
-
-    if (type !== 'automation' || !nodeId || !ruleId) return null;
-
-    return {
-        type: 'automation',
-        nodeId,
-        ruleId,
-    };
+    if (!ruleId) return null;
+    return { ruleId };
 }
 
 export function NodeSelectionProvider({ children }: PropsWithChildren) {
     const [searchParams, setSearchParams] = useSearchParams();
     const selectedRule = useMemo(() => selectionFromSearchParams(searchParams), [searchParams]);
+    const [focusedRuleId, setFocusedRuleId] = useState<string | null>(null);
+
+    // URL is the source of truth for selection → keep canvas/list focus in sync
+    useEffect(() => {
+        if (selectedRule?.ruleId) {
+            setFocusedRuleId(selectedRule.ruleId);
+        }
+    }, [selectedRule?.ruleId]);
 
     const selectRule = useCallback(
-        (selection: { nodeId: string; ruleId: string }) => {
+        (ruleId: string) => {
             setSearchParams((prev) => {
-                if (
-                    prev.get('type') === 'automation' &&
-                    prev.get('nodeId') === selection.nodeId &&
-                    prev.get('ruleId') === selection.ruleId
-                ) {
-                    return prev;
-                }
+                if (prev.get('ruleId') === ruleId) return prev;
                 const next = new URLSearchParams(prev);
-                next.set('type', 'automation');
-                next.set('nodeId', selection.nodeId);
-                next.set('ruleId', selection.ruleId);
+                next.set('ruleId', ruleId);
+                return next;
+            });
+        },
+        [setSearchParams]
+    );
+
+    const focusRule = useCallback(
+        (ruleId: string) => {
+            setFocusedRuleId(ruleId);
+            // Don't leave the inspect modal open on a different rule
+            setSearchParams((prev) => {
+                if (!prev.get('ruleId')) return prev;
+                const next = new URLSearchParams(prev);
+                next.delete('ruleId');
                 return next;
             });
         },
@@ -59,21 +69,9 @@ export function NodeSelectionProvider({ children }: PropsWithChildren) {
 
     const clearSelection = useCallback(() => {
         setSearchParams((prev) => {
-            if (
-                prev.get('type') !== 'automation' &&
-                !prev.get('nodeId') &&
-                !prev.get('ruleId') &&
-                !prev.get('datatypeId') &&
-                !prev.get('datatypeTags')
-            ) {
-                return prev;
-            }
+            if (!prev.get('ruleId')) return prev;
             const next = new URLSearchParams(prev);
-            next.delete('type');
-            next.delete('nodeId');
             next.delete('ruleId');
-            next.delete('datatypeId');
-            next.delete('datatypeTags');
             return next;
         });
     }, [setSearchParams]);
@@ -83,16 +81,10 @@ export function NodeSelectionProvider({ children }: PropsWithChildren) {
             selectedRule,
             selectRule,
             clearSelection,
-            openRulePanel: (selection: TPipelineRuleSelection) => {
-                if (!selection) {
-                    clearSelection();
-                    return;
-                }
-                selectRule({ nodeId: selection.nodeId, ruleId: selection.ruleId });
-            },
-            close: clearSelection,
+            focusedRuleId,
+            focusRule,
         }),
-        [selectedRule, selectRule, clearSelection]
+        [selectedRule, selectRule, clearSelection, focusedRuleId, focusRule]
     );
 
     return <NodeSelectionContext.Provider value={value}>{children}</NodeSelectionContext.Provider>;

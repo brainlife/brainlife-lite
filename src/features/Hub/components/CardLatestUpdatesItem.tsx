@@ -16,7 +16,7 @@ function CardLatestUpdatesItem({ update }: { update: IRecentUpdate }) {
 
     const handleRuleClick = (projectId: string | undefined, ruleId: string | undefined) => {
         if (!projectId || !ruleId) return;
-        navigate(`/projects/${projectId}/processing/pipeline?type=automation&nodeId=${ruleId}&ruleId=${ruleId}`);
+        navigate(`/projects/${projectId}/processing/pipeline?ruleId=${ruleId}`);
     };
 
     if (update.children && update.children.length > 0) {

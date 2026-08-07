@@ -1,6 +1,6 @@
-import { IEdgeData } from '@/components/Flowchart/Flowchart.types';
 import { Chip, Tooltip } from '@mui/material';
 import { BaseEdge, EdgeLabelRenderer, type EdgeProps } from 'reactflow';
+import type { IPipelineEdgeData } from '../pipeline.types';
 import { buildOrthogonalPoints, buildRoundedOrthogonalPath, pointAlongPolyline } from './PipelineEdge.helpers';
 
 /** Corner radius for orthogonal routes — large enough to read as smooth at pipeline zoom */
@@ -30,7 +30,16 @@ function EdgeStatusChip({ edgeColor, label, title }: { edgeColor: string; label:
 }
 
 /** Pipeline edges. Uses ELK orthogonal bend points so routes stay clear of nodes. */
-function PipelineEdge({ id, sourceX, sourceY, targetX, targetY, style = {}, markerEnd, data }: EdgeProps<IEdgeData>) {
+function PipelineEdge({
+    id,
+    sourceX,
+    sourceY,
+    targetX,
+    targetY,
+    style = {},
+    markerEnd,
+    data,
+}: EdgeProps<IPipelineEdgeData>) {
     const bendPoints = data?.bendPoints ?? [];
     const pathPoints = buildOrthogonalPoints(sourceX, sourceY, targetX, targetY, bendPoints);
     const edgePath = buildRoundedOrthogonalPath(pathPoints, EDGE_CORNER_RADIUS);

@@ -259,7 +259,7 @@ export function buildPipelineGraph(allRules: IRule[], pipelines?: IProjectPipeli
 
     for (const sourceRule of liveRules) {
         for (const targetRule of liveRules) {
-            if (sourceRule._id === targetRule._id) continue;
+            if (sourceRule._id === targetRule._id) continue; // no self loops
             const ioLinks = findIoLinksBetweenRules(sourceRule, targetRule);
             if (ioLinks.length === 0) continue;
 

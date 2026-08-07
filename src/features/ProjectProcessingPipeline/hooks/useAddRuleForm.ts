@@ -173,7 +173,7 @@ function useAddRuleForm({ onClose }: { onClose: () => void }) {
                         }
                         queryClient.invalidateQueries({ queryKey: projectQueries.detail(projectId).queryKey });
                         if (res?._id) {
-                            selectRule({ nodeId: res._id, ruleId: res._id });
+                            selectRule(res._id);
                         }
                         resetFormState();
                         onClose();

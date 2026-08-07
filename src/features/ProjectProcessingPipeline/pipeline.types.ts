@@ -6,6 +6,25 @@ export type PipelineNode = {
     groupName?: string;
 };
 
+export type PipelineGraphNode = PipelineNode & {
+    ruleId: string;
+};
+
+export type PipelineCanvasAppNode = PipelineNode & {
+    /** Automations merged into this node; first entry is the representative for lookups */
+    ruleIds: string[];
+};
+
+export type PipelineGraphGroup = {
+    id: string;
+    name: string;
+    ruleIds: string[];
+    /** Index in `project.pipelines.items` for a top-level pipeline group. */
+    pipelineItemIndex?: number;
+    /** Optional group accent color from `project.pipelines` */
+    color?: string;
+};
+
 export type PipelineCanvasGroupNode = {
     /** Canvas node id (`grp_<groupId>`) */
     id: string;
@@ -17,13 +36,51 @@ export type PipelineCanvasGroupNode = {
     color?: string;
 };
 
-export type PipelineGraphNode = PipelineNode & {
-    ruleId: string;
+/** Per-edge connection point placed by ELK on the west (target) or east (source) side */
+export type IPipelineNodeHandle = {
+    id: string;
+    type: 'source' | 'target';
+    /** Distance from top of the node box to the handle center (px) */
+    top: number;
 };
 
-export type PipelineCanvasAppNode = PipelineNode & {
-    /** Automations merged into this node; first entry is the representative for lookups */
-    ruleIds: string[];
+export type IPipelineAppNodeData = {
+    ruleId: string;
+    /** All rules merged into this node (same app within one rule group); first entry is `ruleId` */
+    ruleIds?: string[];
+    appId: string;
+    /** True when at least one merged rule is active (from the pipeline graph) */
+    active?: boolean;
+    /** One handle per incident edge; positions come from ELK port layout */
+    handles?: IPipelineNodeHandle[];
+};
+
+export type IPipelineGroupNodeData = {
+    groupId: string;
+    groupName: string;
+    ruleCount: number;
+    activeCount: number;
+    expanded: boolean;
+    /** Optional accent color from `project.pipelines` */
+    color?: string;
+    /** One handle per incident inter-group edge; positions come from ELK port layout */
+    handles?: IPipelineNodeHandle[];
+    onToggleExpanded?: () => void;
+};
+
+export type IPipelineEdgeData = {
+    sourceId: string;
+    targetId: string;
+    /** Participating endpoint rules that are active */
+    activeRuleCount?: number;
+    /** Unique rules on either endpoint that contribute at least one connection */
+    ruleCount?: number;
+    /** Connections that can carry data (archived, not ignored, both rules active) */
+    liveConnectionCount?: number;
+    /** All datatype-compatible connections (including blocked ones) */
+    connectionCount?: number;
+    /** ELK orthogonal bend points (graph coordinates); endpoints come from React Flow handles */
+    bendPoints?: { x: number; y: number }[];
 };
 
 /**
@@ -66,28 +123,18 @@ export type PipelineEdgeStats = {
     connectionCount: number;
 };
 
-export type PipelineGraphGroup = {
-    id: string;
-    name: string;
-    ruleIds: string[];
-    /** Index in `project.pipelines.items` for a top-level pipeline group. */
-    pipelineItemIndex?: number;
-    /** Optional group accent color from `project.pipelines` */
-    color?: string;
-};
-
 export type PipelineCanvasGraph = {
     /**
      * App-merged nodes: nested inside an expanded group, or free-floating at the
      * root when ungrouped (`groupId` omitted).
      */
-    ruleNodes: PipelineCanvasAppNode[];
+    canvasNodes: PipelineCanvasAppNode[];
     /** Groups rendered as a single collapsed node */
     collapsedGroupNodes: PipelineCanvasGroupNode[];
-    /** Groups rendered as containers around their rule nodes */
-    expandedGroupNodes: PipelineGraphGroup[];
+    /** Groups rendered as expanded containers around their app nodes */
+    expandedGroupNodes: PipelineCanvasGroupNode[];
     /** Edges between canvas nodes (`app_…` ids or `grp_…` ids) */
-    edges: PipelineGraphEdge[];
+    canvasEdges: PipelineGraphEdge[];
 };
 
 /**

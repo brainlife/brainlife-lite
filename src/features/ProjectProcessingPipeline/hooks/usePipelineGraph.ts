@@ -1,10 +1,9 @@
-import { IEdgeData } from '@/components/Flowchart/Flowchart.types';
 import { IProjectPipeline, IRule } from '@/models/Pipeline.model';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Edge, Node } from 'reactflow';
-import type { PipelineGraph } from '../pipeline.types';
+import type { IPipelineEdgeData, PipelineGraph } from '../pipeline.types';
 import { buildPipelineGraph } from './usePipelineGraph.graph';
-import { pipelineGraphToReactFlow } from './usePipelineGraph.canvas';
+import { pipelineGraphToCanvas } from './usePipelineGraph.canvas';
 import { applyViewSettings, IGraphViewSettings } from './usePipelineViewSettings';
 
 function usePipelineGraph(
@@ -15,11 +14,11 @@ function usePipelineGraph(
     /** Full pipeline graph — used by the automations list (not affected by view settings). */
     graph: PipelineGraph;
     layoutedNodes: Node[];
-    layoutedEdges: Edge<IEdgeData>[];
+    layoutedEdges: Edge<IPipelineEdgeData>[];
     rulesById: Map<string, IRule>;
     isLayouting: boolean;
     expandedGroupIds: ReadonlySet<string>;
-    toggleGroupExpanded: (groupId: string) => void;
+    toggleGroupExpanded: (groupId: string, options?: { expand?: boolean }) => void;
 } {
     const rulesById = useMemo(() => {
         const map = new Map<string, IRule>();
@@ -39,11 +38,17 @@ function usePipelineGraph(
 
     const canvasGraph = useMemo(() => applyViewSettings(graph, graphViewSettings), [graph, graphViewSettings]);
 
-    // Collapsed by default when multiple groups; a single group is expanded by default
+    // Collapsed by default; auto-expand sole groups and any group with a single rule
     const [expandedGroupIds, setExpandedGroupIds] = useState<ReadonlySet<string>>(() => new Set());
 
-    const toggleGroupExpanded = useCallback((groupId: string) => {
+    const toggleGroupExpanded = useCallback((groupId: string, options?: { expand?: boolean }) => {
         setExpandedGroupIds((previous) => {
+            if (options?.expand) {
+                if (previous.has(groupId)) return previous;
+                const next = new Set(previous);
+                next.add(groupId);
+                return next;
+            }
             const next = new Set(previous);
             if (next.has(groupId)) {
                 next.delete(groupId);
@@ -54,7 +59,7 @@ function usePipelineGraph(
         });
     }, []);
 
-    // Drop expand state for groups that no longer exist; expand when only one non-empty group remains
+    // Drop expand state for groups that no longer exist; auto-expand sole / single-rule groups
     useEffect(() => {
         const liveGroupIds = new Set(canvasGraph.groups.map((group) => group.id));
         const expandableGroups = canvasGraph.groups.filter((group) => group.ruleIds.length > 0);
@@ -66,6 +71,9 @@ function usePipelineGraph(
             if (expandableGroups.length === 1) {
                 next.add(expandableGroups[0].id);
             }
+            expandableGroups.forEach((group) => {
+                if (group.ruleIds.length === 1) next.add(group.id);
+            });
             if (next.size === previous.size && [...next].every((groupId) => previous.has(groupId))) {
                 return previous;
             }
@@ -74,14 +82,14 @@ function usePipelineGraph(
     }, [canvasGraph.groups]);
 
     const [layoutedNodes, setLayoutedNodes] = useState<Node[]>([]);
-    const [layoutedEdges, setLayoutedEdges] = useState<Edge<IEdgeData>[]>([]);
+    const [layoutedEdges, setLayoutedEdges] = useState<Edge<IPipelineEdgeData>[]>([]);
     const [isLayouting, setIsLayouting] = useState(false);
 
     useEffect(() => {
         let cancelled = false;
         setIsLayouting(true);
 
-        pipelineGraphToReactFlow(canvasGraph, rulesById, expandedGroupIds, {
+        pipelineGraphToCanvas(canvasGraph, rulesById, expandedGroupIds, {
             onToggleGroupExpanded: toggleGroupExpanded,
         })
             .then(({ nodes, edges }) => {

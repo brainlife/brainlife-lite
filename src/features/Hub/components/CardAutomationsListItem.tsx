@@ -133,7 +133,7 @@ function CardAutomationsListItem({ status }: { status: IAutomationRuleStatus }) 
                                     <Box>
                                         <Link
                                             component={RouterLink}
-                                            to={`/projects/${rule.projectId}/processing/pipeline?type=automation&nodeId=${rule.ruleId}&ruleId=${rule.ruleId}`}
+                                            to={`/projects/${rule.projectId}/processing/pipeline?ruleId=${rule.ruleId}`}
                                             underline="hover"
                                             variant="body2"
                                             fontWeight="bold"
@@ -174,7 +174,7 @@ function CardAutomationsListItem({ status }: { status: IAutomationRuleStatus }) 
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
                     <Link
                         component={RouterLink}
-                        to={`/projects/${status.projectId}/processing/pipeline?type=automation&nodeId=${status.ruleId}&ruleId=${status.ruleId}`}
+                        to={`/projects/${status.projectId}/processing/pipeline?ruleId=${status.ruleId}`}
                         underline="hover"
                         variant="body1"
                         fontWeight="bold"

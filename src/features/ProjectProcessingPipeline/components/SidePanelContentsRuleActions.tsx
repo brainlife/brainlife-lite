@@ -15,7 +15,7 @@ function FlowchartSideMenuRuleActionsMui({ rule }: { rule: IRule | undefined }) 
     const [confirmationModalIsOpen, setConfirmationModalIsOpen] = useState(false);
     const [editModalIsOpen, setEditModalIsOpen] = useState(false);
     const { enqueueSnackbar } = useSnackbar();
-    const { close } = useNodeSelection();
+    const { clearSelection } = useNodeSelection();
 
     const handleDeleteRule = () => {
         if (!rule?._id) return;
@@ -32,7 +32,7 @@ function FlowchartSideMenuRuleActionsMui({ rule }: { rule: IRule | undefined }) 
                         message: 'Automation deleted',
                     });
                     setConfirmationModalIsOpen(false);
-                    close();
+                    clearSelection();
                 },
                 onError: () => {
                     enqueueSnackbar({

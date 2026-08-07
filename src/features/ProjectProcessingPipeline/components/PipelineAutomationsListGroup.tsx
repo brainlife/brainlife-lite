@@ -65,7 +65,7 @@ function PipelineAutomationsListGroup({
                     <Tooltip title={group.name}>
                         <Typography
                             component="span"
-                            variant="caption"
+                            variant="body2"
                             noWrap
                             sx={{ fontWeight: 600, color: 'text.secondary' }}
                         >
@@ -83,7 +83,7 @@ function PipelineAutomationsListGroup({
                         </Tooltip>
                     )}
                 </Box>
-                {canEditGroup && group.pipelineItemIndex != null && (
+                {canEditGroup && (
                     <Box sx={{ display: 'flex', alignItems: 'center', mr: -0.5 }}>
                         <Tooltip title="Move group up">
                             <span>
@@ -121,25 +121,34 @@ function PipelineAutomationsListGroup({
                     </Box>
                 )}
             </ListSubheader>
-            {nodes.length === 0 && group.ruleIds.length === 0 ? (
-                <Typography variant="body2" color="text.secondary" sx={{ px: 2, py: 1 }}>
-                    No automations in this group
-                </Typography>
-            ) : (
-                nodes.map((node) => (
-                    <PipelineAutomationsListItem
-                        key={node.ruleId}
-                        node={node}
-                        selected={selectedRuleId === node.ruleId}
-                        rule={ruleById.get(node.ruleId)}
-                        pipeline={pipeline}
-                        pipelineGroupOptions={pipelineGroupOptions}
-                        groupPipelineItemIndex={group.pipelineItemIndex}
-                        graphViewSettings={graphViewSettings}
-                        onSelect={() => onSelectNode(node)}
-                    />
-                ))
-            )}
+            <Box
+                sx={{
+                    ml: 2,
+                    mb: 1,
+                    borderLeft: 4,
+                    borderColor: group.color || 'divider',
+                }}
+            >
+                {nodes.length === 0 && group.ruleIds.length === 0 ? (
+                    <Typography variant="body2" color="text.secondary" sx={{ pl: 1, pb: 1, fontSize: 12 }}>
+                        No automations in this group
+                    </Typography>
+                ) : (
+                    nodes.map((node) => (
+                        <PipelineAutomationsListItem
+                            key={node.ruleId}
+                            node={node}
+                            selected={selectedRuleId === node.ruleId}
+                            rule={ruleById.get(node.ruleId)}
+                            pipeline={pipeline}
+                            pipelineGroupOptions={pipelineGroupOptions}
+                            groupPipelineItemIndex={group.pipelineItemIndex}
+                            graphViewSettings={graphViewSettings}
+                            onSelect={() => onSelectNode(node)}
+                        />
+                    ))
+                )}
+            </Box>
         </Box>
     );
 }

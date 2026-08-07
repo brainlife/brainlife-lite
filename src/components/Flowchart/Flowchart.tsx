@@ -55,7 +55,6 @@ function Flowchart({ children = <></> }: PropsWithChildren) {
                 nodesDraggable={true}
                 selectionOnDrag={false}
                 selectNodesOnDrag={false}
-                className="react-flow-nodes"
                 fitView
                 minZoom={0.05}
                 maxZoom={4}
