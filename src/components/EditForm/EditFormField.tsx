@@ -34,7 +34,7 @@ export function EditFormField({
     return (
         <Box
             sx={{
-                py: dense ? 0.45 : 0.75,
+                py: dense ? 1 : 1.25,
                 borderBottom: showDivider ? '1px solid' : 0,
                 borderColor: 'divider',
                 '&:last-of-type': {
@@ -91,15 +91,13 @@ export function EditFormCheckboxField({
     const checkboxId = useId();
 
     return (
-        <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, mb: 0.75 }}>
-            <Box sx={{ flexShrink: 0, display: 'flex', alignItems: 'flex-start' }}>
-                <Checkbox
-                    id={checkboxId}
-                    checked={checked}
-                    disabled={disabled}
-                    onChange={(event) => onChange(event.target.checked)}
-                />
-            </Box>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.25 }}>
+            <Checkbox
+                id={checkboxId}
+                checked={checked}
+                disabled={disabled}
+                onChange={(event) => onChange(event.target.checked)}
+            />
             <Box
                 component="label"
                 htmlFor={checkboxId}
@@ -111,14 +109,14 @@ export function EditFormCheckboxField({
                     opacity: disabled ? 0.5 : 1,
                 }}
             >
-                <Typography variant="body2" sx={{ fontSize: '0.8rem', fontWeight: 500, lineHeight: 1.4 }}>
+                <Typography variant="body2" lineHeight={1.4}>
                     {label}
                 </Typography>
                 {description && (
                     <Typography
                         variant="caption"
                         color="text.secondary"
-                        sx={{ display: 'block', lineHeight: 1.45, mt: 0.25, fontSize: '0.72rem', maxWidth: '72ch' }}
+                        sx={{ display: 'block', lineHeight: 1.45, mt: 0.25 }}
                     >
                         {description}
                     </Typography>

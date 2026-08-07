@@ -56,9 +56,7 @@ function AvatarProfile({
 
     if (isLoading) {
         if (variant === 'dense') {
-            return (
-                <Skeleton variant="rounded" width={showName ? 88 : 28} height={24} sx={{ borderRadius: '16px' }} />
-            );
+            return <Skeleton variant="rounded" width={showName ? 88 : 28} height={24} sx={{ borderRadius: '16px' }} />;
         }
 
         return (

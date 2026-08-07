@@ -25,8 +25,8 @@ function EditFormSection({
         >
             <Box
                 sx={{
-                    px: 1.5,
-                    py: 0.875,
+                    px: 4,
+                    py: 1.5,
                     borderBottom: '1px solid',
                     borderColor: '#eef1f6',
                     bgcolor: '#fafbfd',
@@ -35,8 +35,8 @@ function EditFormSection({
                 <Typography
                     variant="subtitle2"
                     sx={{
-                        fontSize: '0.84rem',
-                        fontWeight: 700,
+                        fontSize: '1.2rem',
+                        fontWeight: 500,
                         letterSpacing: '0.02em',
                         textTransform: 'none',
                         color: '#1d2d42',
@@ -50,7 +50,7 @@ function EditFormSection({
                     sx={{
                         mt: 0.25,
                         color: '#6b7a90',
-                        fontSize: '0.73rem',
+                        fontSize: '0.8rem',
                         lineHeight: 1.45,
                         maxWidth: '78ch',
                     }}
@@ -58,7 +58,7 @@ function EditFormSection({
                     {description}
                 </Typography>
             </Box>
-            <Box sx={{ px: 1.5, py: 0.5 }}>
+            <Box sx={{ px: 4, py: 1.5 }}>
                 <Stack spacing={spacing} sx={{ maxWidth: { xs: '100%', xl: 900 } }}>
                     {children}
                 </Stack>

@@ -72,9 +72,6 @@ function AppSettings() {
                 ]}
                 sx={{ mb: 2 }}
             />
-            <Typography variant="h6" color="primary" sx={{ mb: 3 }}>
-                {app.name}
-            </Typography>
 
             <EditFormContainer
                 nav={

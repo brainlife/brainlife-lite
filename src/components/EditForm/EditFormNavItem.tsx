@@ -32,7 +32,7 @@ function EditFormNavItem({
     onClick,
     indent = false,
 }: {
-    label: string;
+    label: string | ReactNode;
     icon?: ReactNode;
     isActive: boolean;
     onClick: () => void;
@@ -77,19 +77,22 @@ function EditFormNavItem({
                 )}
             </Box>
             <Box sx={{ minWidth: 0 }}>
-                <Typography
-                    variant="body2"
-                    sx={{
-                        fontSize: indent ? '0.78rem' : '0.8rem',
-                        lineHeight: 1.2,
-                        fontWeight: 'inherit',
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                    }}
-                >
-                    {label}
-                </Typography>
+                {typeof label === 'string' ? (
+                    <Typography
+                        variant="body2"
+                        sx={{
+                            fontSize: '0.8rem',
+                            lineHeight: 1.2,
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                        }}
+                    >
+                        {label}
+                    </Typography>
+                ) : (
+                    label
+                )}
             </Box>
         </ListItemButton>
     );

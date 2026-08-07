@@ -1,5 +1,5 @@
-import EditFormNavItem, { editFormNavItemSx } from '@/components/EditForm/EditFormNavItem';
-import { Box, Collapse, Divider, ListItemButton, Typography } from '@mui/material';
+import EditFormNavItem from '@/components/EditForm/EditFormNavItem';
+import { Box, Collapse, Divider, Typography } from '@mui/material';
 import { ArrowDownToLine, ArrowUpFromLine, ChevronDown, ChevronRight, GitBranch, Settings2, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -45,26 +45,25 @@ function AppSettingsNav({
                 onClick={() => onSectionChange('configurations')}
             />
             <Divider />
-            <ListItemButton
-                onClick={() => setAppGroupExpanded((expanded) => !expanded)}
-                sx={{
-                    ...editFormNavItemSx,
-                    color: 'text.secondary',
-                    fontWeight: 400,
-                    bgcolor: 'transparent',
-                    '&:hover': { bgcolor: 'action.hover' },
-                }}
-            >
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
-                    {appGroupExpanded ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
-                    <Box component="span" sx={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
-                        <GitBranch size={NAV_ICON_SIZE} />
+            <EditFormNavItem
+                label={
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        <Typography variant="body1" sx={{ fontSize: '0.8rem', lineHeight: 1.4 }}>
+                            App
+                        </Typography>
+                        <Box sx={{ marginLeft: 'auto' }}>
+                            {appGroupExpanded ? (
+                                <ChevronDown size={NAV_ICON_SIZE} />
+                            ) : (
+                                <ChevronRight size={NAV_ICON_SIZE} />
+                            )}
+                        </Box>
                     </Box>
-                    <Typography variant="body1" sx={{ fontSize: '1.125rem', lineHeight: 1.4 }}>
-                        App
-                    </Typography>
-                </Box>
-            </ListItemButton>
+                }
+                icon={<GitBranch size={NAV_ICON_SIZE} />}
+                isActive={activeSection === 'inputs' || activeSection === 'outputs'}
+                onClick={() => setAppGroupExpanded((expanded) => !expanded)}
+            />
             <Collapse in={appGroupExpanded} timeout="auto" unmountOnExit>
                 <EditFormNavItem
                     label={`Inputs (${numInputs})`}

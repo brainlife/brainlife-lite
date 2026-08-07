@@ -10,10 +10,12 @@ function SelectDatatype({
     value,
     onChange,
     size = 'small',
+    error = false,
 }: {
     value: IDataType | string | undefined;
     onChange: (datatype: IDataType | null) => void;
     size?: 'small' | 'medium';
+    error?: boolean;
 }) {
     const { data: datatypesMap, isLoading } = useQuery(datatypeQueries.datatypeMap());
 
@@ -53,7 +55,7 @@ function SelectDatatype({
                     </Box>
                 );
             }}
-            renderInput={(params) => <TextField {...params} placeholder="Select datatype" />}
+            renderInput={(params) => <TextField {...params} error={!!error} placeholder="Select datatype" />}
         />
     );
 }

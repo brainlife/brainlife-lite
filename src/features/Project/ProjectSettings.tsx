@@ -77,9 +77,6 @@ function ProjectSettings() {
                 accent="projects"
                 sx={{ mb: 2 }}
             />
-            <Typography variant="h6" sx={{ mb: 3, color: 'section.projects' }}>
-                {editForm.draft.name || 'Untitled project'}
-            </Typography>
 
             <EditFormContainer
                 nav={
