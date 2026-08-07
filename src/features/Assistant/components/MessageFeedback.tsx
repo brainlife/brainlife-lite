@@ -1,6 +1,6 @@
 import ThumbDownOutlinedIcon from '@mui/icons-material/ThumbDownOutlined';
 import ThumbUpOutlinedIcon from '@mui/icons-material/ThumbUpOutlined';
-import { Box, IconButton } from '@mui/material';
+import { Box, IconButton, Typography } from '@mui/material';
 import { IMessage } from '../contexts/AssistantContext.types';
 import { useAssistantContext } from '../contexts/AssistantContext';
 
@@ -14,6 +14,9 @@ function MessageFeedback({ message }: { message: IMessage }) {
 
     return (
         <Box sx={{ mt: 1 }}>
+            <Typography variant="caption" color="textSecondary" sx={{ marginRight: 1 }}>
+                How did <em>skai</em> do?
+            </Typography>
             <IconButton
                 size="small"
                 aria-label="Good response"

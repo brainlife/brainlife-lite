@@ -1,10 +1,13 @@
 import { createContext, useContext, useMemo } from 'react';
 import useAssistant from '../hooks/useAssistant';
-import { EMessageType, IChatSessionSummary, IMessage, IPanel } from './AssistantContext.types';
+import { EMessageType, IChatSessionSummary, IMessage, IPanel, ITaskStatus } from './AssistantContext.types';
 
 export interface IAssistantContext {
     messages: IMessage[];
     panels: IPanel[];
+    taskStatuses: ITaskStatus[];
+    dismissTaskStatus: (jobId: string) => void;
+    cancelTask: (jobId: string) => void;
     isLoading: boolean;
     sessions: IChatSessionSummary[];
     sessionsLoading: boolean;
@@ -41,6 +44,9 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
         messages,
         panels,
         removePanel,
+        taskStatuses,
+        dismissTaskStatus,
+        cancelTask,
         startNewChat,
         loadSession,
         deleteSession,
@@ -56,6 +62,9 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
                 currentSessionId,
                 messages,
                 panels,
+                taskStatuses,
+                dismissTaskStatus,
+                cancelTask,
                 focusedPanel,
                 sendMessage,
                 sendFeedback,
@@ -80,6 +89,9 @@ const asyncNoop = async () => {};
 const readOnlyContext: IAssistantContext = {
     messages: [],
     panels: [],
+    taskStatuses: [],
+    dismissTaskStatus: noop,
+    cancelTask: noop,
     isLoading: false,
     sessions: [],
     sessionsLoading: false,
