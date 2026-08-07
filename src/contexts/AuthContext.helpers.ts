@@ -36,8 +36,26 @@ export const initialAuth: IAuth = {
     },
 };
 
+const POST_LOGIN_SEARCH_KEY = 'postLoginSearchParams';
+
+export const stashPostLoginSearch = () => {
+    const search = window.location.search;
+    if (!search) return;
+    sessionStorage.setItem(POST_LOGIN_SEARCH_KEY, search);
+};
+
+export const restorePostLoginSearch = () => {
+    const search = sessionStorage.getItem(POST_LOGIN_SEARCH_KEY);
+    if (search === null) return;
+    sessionStorage.removeItem(POST_LOGIN_SEARCH_KEY);
+    const newUrl = `${window.location.protocol}//${window.location.host}${window.location.pathname}${search}${window.location.hash}`;
+    history.replaceState(null, '', newUrl);
+};
+
 export const redirectToBrainlifeLogin = () => {
-    const redirectURL = window.location.href;
+    // Auth appends `?jwt=…` to the callback, so omit search from the URL we send.
+    stashPostLoginSearch();
+    const redirectURL = `${window.location.origin}${window.location.pathname}`;
     window.location.href = `https://brainlife.io/auth/#!/signin?app=connects&callback=${encodeURIComponent(redirectURL)}`;
 };
 
@@ -78,14 +96,14 @@ export const resolveInitialAuth = (redirectToLogin: () => void = redirectToBrain
     }
 
     const doExpirationCheck = true;
-    const url = new URL(window.location.href);
     const jwtFromLocalStorage = localStorage.getItem('jwt');
-    const jwtFromURL = url.searchParams.get('jwt');
+    const jwtFromURL = new URLSearchParams(window.location.search).get('jwt');
 
     if (jwtFromURL) {
         const auth = tryParseJWT(jwtFromURL, doExpirationCheck);
         stripJwtFromUrl();
         if (auth) {
+            restorePostLoginSearch();
             resolvedInitialAuth = auth;
             return auth;
         }
