@@ -112,13 +112,16 @@ const PANEL_TOOLS = new Set([
 
 const PROJECT_TABS = new Set(['overview', 'data', 'processing', 'processing/pipeline', 'processing/processes']);
 
+// Agents pass project *names* here when unchecked; only a real ObjectId routes anywhere useful
+const isObjectId = (s: unknown): s is string => typeof s === 'string' && /^[0-9a-f]{24}$/i.test(s);
+
 // Navigation tools drive a single fixed-id 'ROUTE' panel rendering the app inside a MemoryRouter
 export const NAVIGATE_TOOLS: Record<string, (args: Record<string, any>) => string | null> = {
     ui_open_project: (a) =>
-        a.projectId ? `/projects/${a.projectId}/${PROJECT_TABS.has(a.tab) ? a.tab : 'overview'}` : null,
+        isObjectId(a.projectId) ? `/projects/${a.projectId}/${PROJECT_TABS.has(a.tab) ? a.tab : 'overview'}` : null,
     ui_open_dataset: (a) =>
-        a.projectId ? `/projects/${a.projectId}/data${a.datasetId ? `/${a.datasetId}` : ''}` : null,
-    ui_open_pipeline: (a) => (a.projectId ? `/projects/${a.projectId}/processing/pipeline` : null),
+        isObjectId(a.projectId) && isObjectId(a.datasetId) ? `/projects/${a.projectId}/data/${a.datasetId}` : null,
+    ui_open_pipeline: (a) => (isObjectId(a.projectId) ? `/projects/${a.projectId}/processing/pipeline` : null),
 };
 
 const NAVIGATOR_PANEL_ID = 'navigator';
@@ -127,7 +130,7 @@ function applyPanelTool(panels: IPanel[], tool: string, args: Record<string, any
     const toRoute = NAVIGATE_TOOLS[tool];
     if (toRoute) {
         const route = toRoute(args);
-        if (!route) return panels; // ponytail: bad args = no-op; agent still gets a success ack
+        if (!route) return panels; // bad args = no-op; the CLIENT_TOOL handler reports the failure back to the agent
         // title = route: free orientation display in the panel Card header
         const panel: IPanel = { id: NAVIGATOR_PANEL_ID, title: route, type: 'ROUTE', content: { route } };
         // update in place so repeat navigations don't reorder the panel stack
@@ -424,7 +427,11 @@ function useAssistant() {
                                     description:
                                         'Open a project page in the app navigator panel beside the chat, so the user can see it. Repeat calls navigate the same panel.',
                                     arguments: {
-                                        projectId: { type: 'string', description: 'Project ID.' },
+                                        projectId: {
+                                            type: 'string',
+                                            description:
+                                                'Project ID: a 24-hex MongoDB ObjectId. NOT the project name — resolve names with brainlife-search_projects first.',
+                                        },
                                         tab: {
                                             type: 'string',
                                             enum: [
@@ -445,11 +452,12 @@ function useAssistant() {
                                     arguments: {
                                         projectId: {
                                             type: 'string',
-                                            description: 'Project ID that owns the datasets.',
+                                            description:
+                                                'Project ID that owns the datasets: a 24-hex MongoDB ObjectId. NOT the project name — resolve names with brainlife-search_projects first.',
                                         },
                                         datasetId: {
                                             type: 'string',
-                                            description: 'Dataset ID to open its detail modal.',
+                                            description: 'Dataset ID (MongoDB ObjectId) to open its detail modal.',
                                         },
                                     },
                                 },
@@ -457,7 +465,11 @@ function useAssistant() {
                                     name: 'ui_open_pipeline',
                                     description: "Open a project's pipeline builder in the navigator panel.",
                                     arguments: {
-                                        projectId: { type: 'string', description: 'Project ID.' },
+                                        projectId: {
+                                            type: 'string',
+                                            description:
+                                                'Project ID: a 24-hex MongoDB ObjectId. NOT the project name — resolve names with brainlife-search_projects first.',
+                                        },
                                     },
                                 },
                             ],
@@ -508,7 +520,10 @@ function useAssistant() {
                         {
                             tool: 'noop',
                             arguments: failedNavigation
-                                ? { success: 'false', error: 'Invalid arguments: projectId is required.' }
+                                ? {
+                                      success: 'false',
+                                      error: 'Invalid projectId: must be a 24-hex MongoDB ObjectId, not a project name. Resolve the name to an ID with brainlife-search_projects first, then retry.',
+                                  }
                                 : { success: 'true' },
                             tool_call_id: clientTool.tool_call_id,
                         },
