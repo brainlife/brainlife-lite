@@ -53,7 +53,7 @@ function TaskStatusBar({
                                     sx={{
                                         fontSize: '0.76rem',
                                         fontWeight: 600,
-                                        color: 'text.primary',
+                                        color: 'rgba(255, 255, 255, 0.92)',
                                         overflow: 'hidden',
                                         textOverflow: 'ellipsis',
                                         whiteSpace: 'nowrap',
@@ -65,7 +65,9 @@ function TaskStatusBar({
                                     {meta.label}
                                 </Typography>
                                 {task.status === 'pending' && task.check_attempts > 0 && (
-                                    <Typography sx={{ fontSize: '0.64rem', color: 'text.secondary', opacity: 0.7 }}>
+                                    <Typography
+                                        sx={{ fontSize: '0.64rem', color: 'rgba(255, 255, 255, 0.6)', opacity: 0.7 }}
+                                    >
                                         check #{task.check_attempts}
                                     </Typography>
                                 )}
@@ -73,7 +75,7 @@ function TaskStatusBar({
                             <Typography
                                 sx={{
                                     fontSize: '0.64rem',
-                                    color: 'text.secondary',
+                                    color: 'rgba(255, 255, 255, 0.6)',
                                     opacity: 0.7,
                                     fontFamily: 'monospace',
                                     overflow: 'hidden',
@@ -84,6 +86,20 @@ function TaskStatusBar({
                                 {task.tool_name}
                                 {task.kind ? ` · ${task.kind}` : ''}
                             </Typography>
+                            {task.status_text && (
+                                <Typography
+                                    sx={{
+                                        fontSize: '0.68rem',
+                                        color: 'rgba(255, 255, 255, 0.6)',
+                                        overflow: 'hidden',
+                                        textOverflow: 'ellipsis',
+                                        whiteSpace: 'nowrap',
+                                        mt: 0.25,
+                                    }}
+                                >
+                                    {task.status_text}
+                                </Typography>
+                            )}
                             {task.status === 'failed' && task.error && (
                                 <Typography
                                     sx={{
@@ -104,7 +120,7 @@ function TaskStatusBar({
                                 aria-label={`Cancel ${task.label}`}
                                 title="Cancel"
                                 onClick={() => onCancel(task.job_id)}
-                                sx={{ color: 'text.secondary', p: 0.25 }}
+                                sx={{ color: 'rgba(255, 255, 255, 0.6)', p: 0.25 }}
                             >
                                 <Ban size={13} />
                             </IconButton>
@@ -113,7 +129,7 @@ function TaskStatusBar({
                                 size="small"
                                 aria-label={`Dismiss ${task.label}`}
                                 onClick={() => onDismiss(task.job_id)}
-                                sx={{ color: 'text.secondary', p: 0.25 }}
+                                sx={{ color: 'rgba(255, 255, 255, 0.6)', p: 0.25 }}
                             >
                                 <X size={13} />
                             </IconButton>

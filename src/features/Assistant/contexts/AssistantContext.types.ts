@@ -62,6 +62,7 @@ export interface ITaskStatus {
     tool_name: string;
     kind: string;
     status: 'pending' | 'completed' | 'failed' | 'cancelled';
+    status_text?: string | null;
     check_attempts: number;
     error?: string | null;
 }
