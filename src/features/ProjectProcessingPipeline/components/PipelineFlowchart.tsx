@@ -16,9 +16,9 @@ import ReactFlow, {
     useReactFlow,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
-import { useNodeSelection } from '../contexts/NodeSelectionContext';
+import usePipelineModalNavigation from '../hooks/usePipelineModalNavigation';
+import { focusSelectedNode } from '../hooks/usePipelineGraph.canvas';
 import { PIPELINE_EDGE_TYPE } from '../hooks/usePipelineGraph.defs';
-import usePipelineGraphFocus from '../hooks/usePipelineGraphFocus';
 import usePipelineGraphHover from '../hooks/usePipelineGraphHover';
 import type { IPipelineAppNodeData, IPipelineEdgeData } from '../pipeline.types';
 import PipelineEdge from './PipelineEdge';
@@ -41,22 +41,42 @@ type PipelineFlowchartProps = PropsWithChildren<{
 }>;
 
 function PipelineFlowchart({ children = <></>, nodes, edges, onNodesChange, onEdgesChange }: PipelineFlowchartProps) {
-    const { fitView } = useReactFlow();
-    const { selectedRule, selectRule, clearSelection, focusedRuleId } = useNodeSelection();
+    const { fitView, getNode, setCenter } = useReactFlow();
+    const { selection, open, close } = usePipelineModalNavigation();
     const { displayNodes, displayEdges, onNodeMouseEnter, onNodeMouseLeave } = usePipelineGraphHover(nodes, edges);
-    usePipelineGraphFocus(nodes);
 
     // Refit whenever the set of visible nodes changes (initial load, group switch).
-    // Skip while a rule is focused — otherwise this undoes URL/list setCenter.
+    // Skip when a node is focused — otherwise this runs instead of focusSelectedNode. HOWEVER do not set
+    // selection as a dependency, otherwise everytime its value changes it will cause fitView to run
     const topologySignature = useMemo(() => nodes.map((node) => node.id).join('|'), [nodes]);
     useEffect(() => {
-        if (nodes.length === 0 || focusedRuleId) return;
+        if (nodes.length === 0) return;
+        if (selection) return;
         const timeoutId = window.setTimeout(() => {
             fitView({ duration: 500 });
         }, 100);
         return () => window.clearTimeout(timeoutId);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [fitView, topologySignature, focusedRuleId]);
+    }, [fitView, topologySignature]);
+
+    const focusedCanvasNodeId = useMemo(() => {
+        if (!selection) return null;
+        const match = nodes.find((node) => {
+            if (node.type !== FlowchartNodeType.PipelineAppNode) return false;
+            const data = node.data as IPipelineAppNodeData;
+            return data.ruleIds.includes(selection.ruleId);
+        });
+        return match?.id ?? null;
+    }, [nodes, selection]);
+    useEffect(() => {
+        if (focusedCanvasNodeId) {
+            if (!focusSelectedNode(focusedCanvasNodeId, getNode, setCenter)) {
+                window.setTimeout(() => {
+                    focusSelectedNode(focusedCanvasNodeId, getNode, setCenter);
+                }, 1000);
+            }
+        }
+    }, [focusedCanvasNodeId, getNode, setCenter]);
 
     const handleNodesChange = useCallback(
         (changes: NodeChange[]) => {
@@ -74,19 +94,21 @@ function PipelineFlowchart({ children = <></>, nodes, edges, onNodesChange, onEd
 
     // URL is the source of truth. Write it only from explicit clicks — not from
     // onSelectionChange, which React Flow also fires when the inspect dialog
-    // steals/restores focus and would reopen the modal after clearSelection.
+    // steals/restores focus and would reopen the modal after close.
     const handleNodeClick = useCallback(
         (_event: React.MouseEvent, node: Node) => {
             if (node.type !== FlowchartNodeType.PipelineAppNode) return;
             const appNodeData = node.data as IPipelineAppNodeData;
-            selectRule(appNodeData.ruleId);
+            const anchorRuleId = appNodeData.ruleIds[0];
+            if (!anchorRuleId) return;
+            open(anchorRuleId, 'list');
         },
-        [selectRule]
+        [open]
     );
 
     const handlePaneClick = useCallback(() => {
-        if (selectedRule) clearSelection();
-    }, [clearSelection, selectedRule]);
+        if (selection) close();
+    }, [close, selection]);
 
     return (
         <Box width="100%" height="100%">
@@ -108,7 +130,9 @@ function PipelineFlowchart({ children = <></>, nodes, edges, onNodesChange, onEd
                 edgeTypes={edgeTypes}
                 nodes={displayNodes}
                 edges={displayEdges}
-                onError={() => {}}
+                onError={(code, message) => {
+                    console.error(`[ReactFlow ${code}] ${message}`);
+                }}
                 panOnDrag={[0]}
             >
                 <Box>{children}</Box>

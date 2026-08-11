@@ -85,12 +85,7 @@ function PipelineEdge({
                 >
                     <EdgeStatusChip
                         edgeColor={edgeColor}
-                        label={`${activeRuleCount}/${ruleCount} active`}
-                        title={`${activeRuleCount} of ${ruleCount} participating automation${ruleCount === 1 ? '' : 's'} are active`}
-                    />
-                    <EdgeStatusChip
-                        edgeColor={edgeColor}
-                        label={`${liveConnectionCount}/${connectionCount} live`}
+                        label={`${liveConnectionCount}/${connectionCount} connections live`}
                         title={`${liveConnectionCount} of ${connectionCount} datatype connection${connectionCount === 1 ? '' : 's'} can carry data`}
                     />
                 </div>

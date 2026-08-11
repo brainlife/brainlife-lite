@@ -1,7 +1,7 @@
 import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
 import { Box, Chip, Divider, Tooltip, Typography } from '@mui/material';
 import { BookCheck, HelpCircle, ShieldCheck, XIcon } from 'lucide-react';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { legacyBrainlifeStringToColor } from './DatatypeChakra';
 import DatatypeChip from './DatatypeChips';
 
@@ -15,6 +15,7 @@ export interface IDatatypeNext {
     supportsGroupAnalysis?: boolean;
     ignored?: boolean;
     optional?: boolean;
+    datatypeTagsPassInputId?: string;
     onDeleteDatatypeTag?: (tag: string) => void;
     onDeleteAnnotation?: (annotation: string) => void;
 }
@@ -48,7 +49,7 @@ function countFullyFittingItems(itemWidths: number[], availableWidth: number, ov
 
 function DatatypeNext({
     name,
-    datatypeTags = [],
+    datatypeTags: initialDatatypeTags = [],
     annotations = [],
     useShortName = false,
     size = 'sm',
@@ -56,6 +57,7 @@ function DatatypeNext({
     supportsGroupAnalysis = false,
     ignored = false,
     optional = false,
+    datatypeTagsPassInputId = undefined,
     onDeleteDatatypeTag,
     onDeleteAnnotation,
 }: IDatatypeNext) {
@@ -66,6 +68,15 @@ function DatatypeNext({
     const iconSize = nameStyle.fontSize;
     const showAnnotationsPrefix = size === 'lg' || size === 'xl';
     const hasAnnotations = annotations.length > 0;
+
+    const datatypeTags = useMemo(() => {
+        const datatypeTags = [...initialDatatypeTags];
+        if (datatypeTagsPassInputId) {
+            datatypeTags.push(`+${datatypeTagsPassInputId} Datatype Tags`);
+        }
+        return datatypeTags;
+    }, [initialDatatypeTags, datatypeTagsPassInputId]);
+
     const hasTags = datatypeTags.length > 0;
 
     const rootRef = useRef<HTMLDivElement>(null);

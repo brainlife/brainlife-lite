@@ -19,7 +19,7 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { ChevronDown, XIcon } from 'lucide-react';
 import SidePanelContentsRuleActions from './SidePanelContentsRuleActions';
-import SidePanelContentsRuleInputsOutputs from './SidePanelContentsRuleInputsOutputs';
+import RuleInputsOutputs from './RuleInputsOutputs';
 import SidePanelContentsRuleSummary from './SidePanelContentsRuleSummary';
 
 function RuleInspectModal({
@@ -96,7 +96,7 @@ function RuleInspectModal({
                                     <Typography variant="body2">Inputs & Outputs</Typography>
                                 </AccordionSummary>
                                 <AccordionDetails>
-                                    <SidePanelContentsRuleInputsOutputs rule={rule} app={app ?? undefined} />
+                                    <RuleInputsOutputs rule={rule} app={app ?? undefined} />
                                 </AccordionDetails>
                             </Accordion>
                             <Accordion disableGutters sx={{ minHeight: '0' }} elevation={2}>

@@ -1,6 +1,5 @@
 import AvatarBrainlife from '@/components/AvatarBrainlife';
 import ConfirmationDialog from '@/components/ConfirmationDialog';
-import { ProcessesTableLocalStorage } from '@/features/ProjectProcessingProcesses/hooks/useProcessesTableStateLocalStorage.utils';
 import { RuleWithApp } from '@/hooks/ruleQueries';
 import useDeleteRuleById from '@/hooks/useDeleteRuleById';
 import useUpdateProjectPipelines from '@/hooks/useUpdateProjectPipelines';
@@ -11,7 +10,6 @@ import {
     type MoveRuleTarget,
     type PipelineReorderTarget,
 } from '@/hooks/useUpdateProjectPipelines.helpers';
-import { IApp } from '@/models/App.model';
 import { IProjectPipeline } from '@/models/Pipeline.model';
 import {
     Box,
@@ -26,13 +24,22 @@ import {
     Tooltip,
     Typography,
 } from '@mui/material';
-import { ArrowDown, ArrowLeftRight, ArrowUp, EllipsisVertical, EyeOff, ListIcon, Pencil, Trash2 } from 'lucide-react';
+import {
+    ArrowDown,
+    ArrowLeftRight,
+    ArrowUp,
+    EllipsisVertical,
+    EyeOff,
+    ListIcon,
+    Pencil,
+    Search,
+    Trash2,
+} from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { useNodeSelection } from '../contexts/NodeSelectionContext';
+import { useParams } from 'react-router-dom';
+import usePipelineModalNavigation from '../hooks/usePipelineModalNavigation';
 import type { PipelineGraphNode } from '../pipeline.types';
-import EditRuleModal from './EditRuleModal';
 import { IGraphViewSettings } from '../hooks/usePipelineViewSettings';
 
 export type PipelineGroupOption = {
@@ -50,7 +57,8 @@ function PipelineAutomationsListItem({
     pipelineGroupOptions,
     groupPipelineItemIndex,
     graphViewSettings,
-    onSelect,
+    onFocus,
+    onOpen,
 }: {
     node: PipelineGraphNode;
     selected: boolean;
@@ -61,20 +69,21 @@ function PipelineAutomationsListItem({
     groupPipelineItemIndex?: number;
     /** When false, inactive automations are hidden on the canvas */
     graphViewSettings: IGraphViewSettings;
-    onSelect: () => void;
+    /** Centers the canvas on this rule without opening the summary modal */
+    onFocus: () => void;
+    /** Opens the modal for this rule (`?ruleId=` + `page`) */
+    onOpen: () => void;
 }) {
     const appName = rule?.app?.name;
     const isNotGrouped = groupPipelineItemIndex == null;
     const { projectId } = useParams<{ projectId: string }>();
-    const navigate = useNavigate();
     const { enqueueSnackbar } = useSnackbar();
-    const { selectedRule, clearSelection } = useNodeSelection();
+    const { selection, close, open } = usePipelineModalNavigation();
     const { mutate: deleteRule, isPending: deleteRuleIsPending } = useDeleteRuleById();
     const { mutate: updatePipelines, isPending: updatePipelinesIsPending } = useUpdateProjectPipelines();
 
     const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
     const [moveMenuAnchor, setMoveMenuAnchor] = useState<HTMLElement | null>(null);
-    const [editModalOpen, setEditModalOpen] = useState(false);
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
     const isHiddenOnCanvas = !graphViewSettings.showInactiveAutomations && !node.active;
@@ -108,14 +117,13 @@ function PipelineAutomationsListItem({
         );
     };
 
-    const handleViewProcesses = () => {
-        if (!projectId) return;
-        const ruleAppName = rule?.app && typeof rule.app === 'object' ? (rule.app as IApp).name : undefined;
-        ProcessesTableLocalStorage.updateColumnFilters(
-            projectId,
-            ruleAppName ? [{ id: 'App', value: ruleAppName }] : []
-        );
-        navigate(`/projects/${projectId}/processing/processes`);
+    const handleViewRule = () => {
+        onOpen();
+        closeMenus();
+    };
+
+    const handleEditRule = () => {
+        open(node.ruleId, 'edit');
         closeMenus();
     };
 
@@ -143,7 +151,7 @@ function PipelineAutomationsListItem({
                 onSuccess: () => {
                     enqueueSnackbar({ variant: 'success', message: 'Automation deleted' });
                     setDeleteDialogOpen(false);
-                    if (selectedRule?.ruleId === node.ruleId) clearSelection();
+                    if (selection?.ruleId === node.ruleId) close();
                 },
                 onError: () => {
                     enqueueSnackbar({ variant: 'error', message: 'There was an error' });
@@ -156,7 +164,7 @@ function PipelineAutomationsListItem({
         <ListItem disablePadding>
             <ListItemButton
                 selected={selected}
-                onClick={onSelect}
+                onClick={onOpen}
                 sx={{
                     py: 1.5,
                     px: 2,
@@ -204,36 +212,44 @@ function PipelineAutomationsListItem({
                     }
                 />
 
-                {isHiddenOnCanvas && (
-                    <Tooltip title="Currently Hidden">
-                        <Box
-                            component="span"
-                            sx={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                mt: 0.5,
-                                color: 'text.disabled',
-                                flexShrink: 0,
-                            }}
-                        >
-                            <EyeOff size={16} />
-                        </Box>
-                    </Tooltip>
-                )}
+                <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                    {isHiddenOnCanvas && (
+                        <Tooltip title="Currently Hidden">
+                            {/* Just using IconButton component for styling consistency. This is not actually a button and clicking it serves no purpose. */}
+                            <IconButton size="small" sx={{ flexShrink: 0 }} disabled>
+                                <EyeOff size={16} />
+                            </IconButton>
+                        </Tooltip>
+                    )}
 
-                <Tooltip title="Automation settings">
-                    <IconButton
-                        size="small"
-                        aria-label="Automation settings"
-                        onClick={(event) => {
-                            event.stopPropagation();
-                            setMenuAnchor(event.currentTarget);
-                        }}
-                        sx={{ mt: 0.25, flexShrink: 0 }}
-                    >
-                        <EllipsisVertical size={14} />
-                    </IconButton>
-                </Tooltip>
+                    <Tooltip title="Focus on canvas">
+                        <IconButton
+                            size="small"
+                            aria-label="Focus on canvas"
+                            onClick={(event) => {
+                                event.stopPropagation();
+                                onFocus();
+                            }}
+                            sx={{ flexShrink: 0 }}
+                        >
+                            <Search size={14} />
+                        </IconButton>
+                    </Tooltip>
+
+                    <Tooltip title="Automation settings">
+                        <IconButton
+                            size="small"
+                            aria-label="Automation settings"
+                            onClick={(event) => {
+                                event.stopPropagation();
+                                setMenuAnchor(event.currentTarget);
+                            }}
+                            sx={{ flexShrink: 0 }}
+                        >
+                            <EllipsisVertical size={14} />
+                        </IconButton>
+                    </Tooltip>
+                </Box>
             </ListItemButton>
 
             {menuAnchor && (
@@ -244,16 +260,11 @@ function PipelineAutomationsListItem({
                     anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
                     transformOrigin={{ vertical: 'top', horizontal: 'right' }}
                 >
-                    <MenuItem onClick={handleViewProcesses}>
+                    <MenuItem onClick={handleViewRule}>
                         <ListIcon size={16} style={{ marginRight: 8 }} />
-                        View Processes
+                        View Automation
                     </MenuItem>
-                    <MenuItem
-                        onClick={() => {
-                            setEditModalOpen(true);
-                            closeMenus();
-                        }}
-                    >
+                    <MenuItem onClick={handleEditRule}>
                         <Pencil size={16} style={{ marginRight: 8 }} />
                         Edit
                     </MenuItem>
@@ -310,8 +321,6 @@ function PipelineAutomationsListItem({
                     </MenuItem>
                 </Menu>
             )}
-
-            {editModalOpen && <EditRuleModal isOpen onClose={() => setEditModalOpen(false)} rule={rule} />}
 
             {deleteDialogOpen && (
                 <ConfirmationDialog

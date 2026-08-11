@@ -11,7 +11,7 @@ export type PipelineGraphNode = PipelineNode & {
 };
 
 export type PipelineCanvasAppNode = PipelineNode & {
-    /** Automations merged into this node; first entry is the representative for lookups */
+    /** Automations merged into this canvas node (same app within one group / ungrouped) */
     ruleIds: string[];
 };
 
@@ -45,10 +45,11 @@ export type IPipelineNodeHandle = {
 };
 
 export type IPipelineAppNodeData = {
-    ruleId: string;
-    /** All rules merged into this node (same app within one rule group); first entry is `ruleId` */
-    ruleIds?: string[];
+    /** Automations merged into this canvas node (same app within one group / ungrouped) */
+    ruleIds: string[];
     appId: string;
+    /** Present when the node is nested under a pipeline group */
+    groupId?: string;
     /** True when at least one merged rule is active (from the pipeline graph) */
     active?: boolean;
     /** One handle per incident edge; positions come from ELK port layout */

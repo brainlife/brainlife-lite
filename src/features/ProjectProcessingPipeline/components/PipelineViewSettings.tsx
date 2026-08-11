@@ -8,6 +8,7 @@ import {
     Menu,
     MenuItem,
     Select,
+    Tooltip,
     Typography,
 } from '@mui/material';
 import { Settings2 } from 'lucide-react';
@@ -77,24 +78,28 @@ function PipelineViewSettings({
                 </MenuItem>
 
                 <Box sx={{ px: 2, pt: 1.5, pb: 0.5 }}>
+                    {/* TODO: Implement group by */}
                     <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
                         Group by
                     </Typography>
-                    <FormControl size="small" fullWidth>
-                        <Select
-                            value={groupBy}
-                            onChange={(event) => setGroupBy(event.target.value as PipelineGroupBy)}
-                            // Keep the settings menu open while choosing an option
-                            MenuProps={{ disablePortal: true }}
-                            onClick={(event) => event.stopPropagation()}
-                        >
-                            {GROUP_BY_OPTIONS.map((option) => (
-                                <MenuItem key={option.value} value={option.value}>
-                                    {option.label}
-                                </MenuItem>
-                            ))}
-                        </Select>
-                    </FormControl>
+                    <Tooltip title="Not yet implemented: please come back later">
+                        <FormControl size="small" fullWidth>
+                            <Select
+                                value={groupBy}
+                                disabled
+                                onChange={(event) => setGroupBy(event.target.value as PipelineGroupBy)}
+                                // Keep the settings menu open while choosing an option
+                                MenuProps={{ disablePortal: true }}
+                                onClick={(event) => event.stopPropagation()}
+                            >
+                                {GROUP_BY_OPTIONS.map((option) => (
+                                    <MenuItem key={option.value} value={option.value}>
+                                        {option.label}
+                                    </MenuItem>
+                                ))}
+                            </Select>
+                        </FormControl>
+                    </Tooltip>
                 </Box>
             </Menu>
         </>

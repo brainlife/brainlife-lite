@@ -11,16 +11,16 @@ import { useParams } from 'react-router-dom';
 import { Edge, Node, ReactFlowProvider } from 'reactflow';
 import AddRuleModal from './components/AddRuleModal';
 import CreateAutomationGroupDialog from './components/CreateAutomationGroupDialog';
+import PipelineAppNodeModal from './components/PipelineAppNodeModal';
 import PipelineAutomationsList from './components/PipelineAutomationsList';
 import PipelineFlowchart from './components/PipelineFlowchart';
 import PipelineViewSettings from './components/PipelineViewSettings';
-import RuleInspectModal from './components/RuleInspectModal';
-import { NodeSelectionProvider, useNodeSelection } from './contexts/NodeSelectionContext';
 import usePipelineGraph from './hooks/usePipelineGraph';
+import usePipelineModalNavigation from './hooks/usePipelineModalNavigation';
 import usePipelineViewSettings from './hooks/usePipelineViewSettings';
 import type { IPipelineEdgeData } from './pipeline.types';
 
-function ProjectProcessingPipelineContent() {
+function ProjectProcessingPipeline() {
     const { projectId } = useParams<{ projectId: string }>();
     const { enqueueSnackbar } = useSnackbar();
     const { data: project } = useQuery(projectQueries.detail(projectId));
@@ -32,7 +32,7 @@ function ProjectProcessingPipelineContent() {
     const { mutate: updatePipelines, isPending: updatePipelinesIsPending } = useUpdateProjectPipelines();
 
     const { graphViewSettings, setGraphViewSettings } = usePipelineViewSettings();
-    const { selectedRule, clearSelection } = useNodeSelection();
+    const { selection, close } = usePipelineModalNavigation();
 
     const [addRuleModalIsOpen, setAddRuleModalIsOpen] = useState(false);
     const [createGroupDialogIsOpen, setCreateGroupDialogIsOpen] = useState(false);
@@ -182,17 +182,9 @@ function ProjectProcessingPipelineContent() {
                     graphViewSettings={graphViewSettings}
                 />
 
-                <RuleInspectModal ruleId={selectedRule?.ruleId} isOpen={!!selectedRule} onClose={clearSelection} />
+                <PipelineAppNodeModal isOpen={!!selection} onClose={close} nodes={nodes} />
             </Box>
         </ReactFlowProvider>
-    );
-}
-
-function ProjectProcessingPipeline() {
-    return (
-        <NodeSelectionProvider>
-            <ProjectProcessingPipelineContent />
-        </NodeSelectionProvider>
     );
 }
 

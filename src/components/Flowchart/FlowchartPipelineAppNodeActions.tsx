@@ -1,9 +1,8 @@
-import { useNodeSelection } from '@/features/ProjectProcessingPipeline/contexts/NodeSelectionContext';
-import { ProcessesTableLocalStorage } from '@/features/ProjectProcessingProcesses/hooks/useProcessesTableStateLocalStorage.utils';
+import useProcessingScope from '@/features/ProjectProcessing/hooks/useProcessingScope';
+import usePipelineModalNavigation from '@/features/ProjectProcessingPipeline/hooks/usePipelineModalNavigation';
 import { IconButton, Stack, Tooltip } from '@mui/material';
-import { Cog, Info, Pencil } from 'lucide-react';
+import { Info, List, Pencil } from 'lucide-react';
 import { ReactNode } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
 
 type FlowchartPipelineAppNodeAction = {
     label: string;
@@ -11,43 +10,37 @@ type FlowchartPipelineAppNodeAction = {
     onClick: () => void;
 };
 
-export default function FlowchartPipelineAppNodeActions({
-    selected,
-    ruleId,
-    appName,
-    onEdit,
-}: {
-    selected: boolean;
-    ruleId: string;
-    appName?: string;
-    onEdit: () => void;
-}) {
-    const { projectId } = useParams<{ projectId: string }>();
-    const navigate = useNavigate();
-    const { selectRule } = useNodeSelection();
+export default function FlowchartPipelineAppNodeActions({ ruleIds, appName }: { ruleIds: string[]; appName?: string }) {
+    const { open } = usePipelineModalNavigation();
+    const { navigateWithScope } = useProcessingScope();
+    const anchorRuleId = ruleIds[0];
 
     const actions: FlowchartPipelineAppNodeAction[] = [
         {
             label: 'View details',
             icon: <Info size={18} />,
             onClick: () => {
-                selectRule(ruleId);
+                if (!anchorRuleId) return;
+                open(anchorRuleId, 'list');
             },
         },
         {
             label: 'View processes',
-            icon: <Cog size={18} />,
+            icon: <List size={18} />,
             onClick: () => {
-                if (!projectId) return;
-                ProcessesTableLocalStorage.updateColumnFilters(projectId, [{ id: 'App', value: appName }]);
-                navigate(`/projects/${projectId}/processing/processes`);
+                if (!appName) return;
+                navigateWithScope('processes', { app: appName });
             },
         },
-        {
-            label: 'Edit',
-            icon: <Pencil size={18} />,
-            onClick: onEdit,
-        },
+        ...(ruleIds.length === 1 && anchorRuleId
+            ? [
+                  {
+                      label: 'Edit',
+                      icon: <Pencil size={18} />,
+                      onClick: () => open(anchorRuleId, 'edit'),
+                  },
+              ]
+            : []),
     ];
 
     return (
@@ -65,8 +58,6 @@ export default function FlowchartPipelineAppNodeActions({
                 transform: 'translateX(-50%)',
                 zIndex: 20,
                 pt: 1,
-                opacity: selected ? 1 : 0,
-                pointerEvents: selected ? 'auto' : 'none',
                 transition: 'opacity 140ms ease',
                 '.pipeline-app-node-root:hover &': {
                     opacity: 1,

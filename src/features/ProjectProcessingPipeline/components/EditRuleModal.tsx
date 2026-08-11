@@ -48,7 +48,7 @@ function EditRuleModal({ isOpen, onClose, rule }: { isOpen: boolean; onClose: ()
         <Dialog open={isOpen} onClose={handleClose} fullScreen slots={{ transition: Transition }}>
             <DialogTitle sx={{ padding: '1rem 4rem 0.5rem 4rem' }}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Typography variant="h6">Edit Automation: {data?.name}</Typography>
+                    <Typography variant="h6">Editing: {data?.name ?? 'Untitled automation'}</Typography>
                     <IconButton onClick={handleClose} color="error">
                         <XIcon size={24} />
                     </IconButton>

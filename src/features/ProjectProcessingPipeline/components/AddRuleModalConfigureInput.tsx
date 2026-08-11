@@ -124,7 +124,9 @@ function AddRuleModalConfigureInput({
                     )}
                 </Box>
                 <Box>
-                    <Typography variant="body2">{input.desc}</Typography>
+                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                        {input.desc}
+                    </Typography>
                 </Box>
             </Box>
 

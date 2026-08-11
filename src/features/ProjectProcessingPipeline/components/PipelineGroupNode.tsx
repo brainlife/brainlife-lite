@@ -5,7 +5,7 @@ import { Handle, NodeProps, Position, useUpdateNodeInternals } from 'reactflow';
 import { GROUP_NODE_HEIGHT, GROUP_NODE_WIDTH } from '../hooks/usePipelineGraph.defs';
 import type { IPipelineGroupNodeData, IPipelineNodeHandle } from '../pipeline.types';
 
-const HANDLE_SIZE = 14;
+const HANDLE_SIZE = 15;
 
 /** Blue-grey default when the group has no color — readable for dashed border + fill. */
 export const DEFAULT_GROUP_FILL = '#546e7a';
@@ -18,26 +18,35 @@ export function resolveGroupColor(color: string | undefined): string {
 function renderHandles(handles: IPipelineNodeHandle[]) {
     return handles.map((handle) => {
         const isTarget = handle.type === 'target';
+        const HALF_HANDLE_SIZE = HANDLE_SIZE / 2;
         return (
-            <Handle
+            <Box
                 key={handle.id}
-                id={handle.id}
-                type={handle.type}
-                position={isTarget ? Position.Left : Position.Right}
-                style={{
-                    top: handle.top,
-                    left: isTarget ? 0 : 'auto',
-                    right: isTarget ? 'auto' : 0,
-                    transform: isTarget ? 'translate(-50%, -50%)' : 'translate(50%, -50%)',
+                sx={{
+                    position: 'absolute',
+                    top: handle.top - (HALF_HANDLE_SIZE + 4),
+                    transform: isTarget ? 'translateX(-50%)' : 'translateX(50%)',
+                    left: isTarget ? 2 : 'auto',
+                    right: isTarget ? 'auto' : 2,
                     width: HANDLE_SIZE,
                     height: HANDLE_SIZE,
-                    minWidth: HANDLE_SIZE,
-                    minHeight: HANDLE_SIZE,
                     zIndex: 10,
-                    backgroundColor: 'var(--mui-palette-primary-main)',
-                    border: '2px solid var(--mui-palette-background-paper)',
                 }}
-            />
+            >
+                <Handle
+                    id={handle.id}
+                    type={handle.type}
+                    position={isTarget ? Position.Left : Position.Right}
+                    style={{
+                        width: '100%',
+                        height: '100%',
+                        background: 'white',
+                        border: '3px solid',
+                        borderColor: 'black',
+                        boxSizing: 'border-box',
+                    }}
+                />
+            </Box>
         );
     });
 }
@@ -71,12 +80,11 @@ const groupNameBaseSx = {
 function PipelineGroupNode({ id, data }: NodeProps<IPipelineGroupNodeData>) {
     const theme = useTheme();
     const updateNodeInternals = useUpdateNodeInternals();
-    const { expanded, groupName, activeCount, ruleCount, color, onToggleExpanded, handles: dataHandles } = data;
-    const handles = dataHandles ?? [];
+    const { expanded, groupName, activeCount, ruleCount, color, onToggleExpanded, handles } = data;
 
     useEffect(() => {
         updateNodeInternals(id);
-    }, [id, updateNodeInternals, dataHandles]);
+    }, [id, updateNodeInternals, expanded]);
 
     const isInactive = activeCount === 0;
     const hasCustomColor = Boolean(color && color !== 'inherit');
@@ -147,7 +155,7 @@ function PipelineGroupNode({ id, data }: NodeProps<IPipelineGroupNodeData>) {
                       }),
             }}
         >
-            {renderHandles(handles)}
+            {renderHandles(handles ?? [])}
 
             {expanded ? (
                 <Box

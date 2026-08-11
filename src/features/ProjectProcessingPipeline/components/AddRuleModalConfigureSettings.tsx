@@ -32,7 +32,7 @@ function AddRuleModalConfigureSettings({
 
     return (
         <Box>
-            <Box sx={{ width: ['100%', '50%'] }}>
+            <Box sx={{ width: ['100%', '75%'] }}>
                 {(values?.appConfigs ?? []).map((config, index) => {
                     const error = errors?.appConfigs?.[index] as string | undefined;
 
@@ -53,7 +53,7 @@ function AddRuleModalConfigureSettings({
                 })}
             </Box>
 
-            <Box sx={{ my: 4, width: ['100%', '50%'] }}>
+            <Box sx={{ my: 4, width: ['100%', '75%'] }}>
                 <Accordion variant="outlined">
                     <AccordionSummary expandIcon={<ExpandMoreIcon size={20} />}>
                         <Typography

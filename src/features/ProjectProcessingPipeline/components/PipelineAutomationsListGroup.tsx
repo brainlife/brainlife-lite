@@ -3,32 +3,35 @@ import { canReorderPipelineItem } from '@/hooks/useUpdateProjectPipelines.helper
 import { IProjectPipeline } from '@/models/Pipeline.model';
 import { Box, IconButton, ListSubheader, Tooltip, Typography } from '@mui/material';
 import { ArrowDown, ArrowUp, EyeOff, Pencil } from 'lucide-react';
+import type { PipelineModalSelection } from '../hooks/usePipelineModalNavigation';
+import { IGraphViewSettings } from '../hooks/usePipelineViewSettings';
 import type { PipelineGraphGroup, PipelineGraphNode } from '../pipeline.types';
 import PipelineAutomationsListItem, { type PipelineGroupOption } from './PipelineAutomationsListItem';
-import { IGraphViewSettings } from '../hooks/usePipelineViewSettings';
 
 function PipelineAutomationsListGroup({
     group,
     nodes,
-    selectedRuleId,
     ruleById,
     pipeline,
     pipelineGroupOptions,
     graphViewSettings,
     updatePipelinesIsPending,
-    onSelectNode,
+    selection,
+    onFocusNode,
+    onOpenNode,
     onEditGroup,
     onReorderGroup,
 }: {
     group: PipelineGraphGroup;
     nodes: PipelineGraphNode[];
-    selectedRuleId: string | undefined;
     ruleById: Map<string, RuleWithApp>;
+    selection: PipelineModalSelection;
     pipeline: IProjectPipeline | undefined;
     pipelineGroupOptions: PipelineGroupOption[];
     graphViewSettings: IGraphViewSettings;
     updatePipelinesIsPending: boolean;
-    onSelectNode: (node: PipelineGraphNode) => void;
+    onFocusNode: (node: PipelineGraphNode) => void;
+    onOpenNode: (node: PipelineGraphNode) => void;
     onEditGroup: (group: PipelineGraphGroup) => void;
     onReorderGroup: (itemIndex: number, direction: 'up' | 'down') => void;
 }) {
@@ -138,13 +141,14 @@ function PipelineAutomationsListGroup({
                         <PipelineAutomationsListItem
                             key={node.ruleId}
                             node={node}
-                            selected={selectedRuleId === node.ruleId}
+                            selected={selection?.ruleId === node.ruleId}
                             rule={ruleById.get(node.ruleId)}
                             pipeline={pipeline}
                             pipelineGroupOptions={pipelineGroupOptions}
                             groupPipelineItemIndex={group.pipelineItemIndex}
                             graphViewSettings={graphViewSettings}
-                            onSelect={() => onSelectNode(node)}
+                            onFocus={() => onFocusNode(node)}
+                            onOpen={() => onOpenNode(node)}
                         />
                     ))
                 )}

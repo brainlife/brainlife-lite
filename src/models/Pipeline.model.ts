@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { IApp } from './App.model';
+import { IApp, IAppWithInputOutputDatatypes } from './App.model';
 import { ETaskStatus } from './Instance.model';
 
 export interface IProjectPipelineGroupItem {
@@ -25,6 +25,10 @@ export interface IProjectPipeline {
     color?: string;
     items?: (IProjectPipelineGroup | IProjectPipelineGroupItem)[];
 }
+
+export type IRuleWithPopulatedAppAndInputOutputDatatypes = Omit<IRule, 'app'> & {
+    app: IAppWithInputOutputDatatypes;
+};
 
 export interface IRule {
     active?: boolean;

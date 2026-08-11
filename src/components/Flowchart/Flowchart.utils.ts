@@ -1,4 +1,3 @@
-import type { IPipelineAppNodeData } from '@/features/ProjectProcessingPipeline/pipeline.types';
 import { IDataType } from '@/models/App.model';
 import { getId } from '@/utils/common';
 import { createDatatypeIdentifier } from '@/utils/Datatype.helpers';
@@ -9,7 +8,6 @@ import {
     DATATYPE_NODE_PADDING,
     DATATYPE_NODE_WIDTH,
     ENodeType,
-    FlowchartNodeType,
     IEdgeData,
 } from './Flowchart.types';
 
@@ -32,25 +30,6 @@ export const getHeight = (type: ENodeType) => {
             return DATATYPE_NODE_HEIGHT;
     }
 };
-
-export function constructPipelineAppNode(ruleId: string, appId: string, nodeIdsSet: Set<string>) {
-    // set app as node
-    if (!appId || typeof appId !== 'string') return;
-    if (nodeIdsSet.has(ruleId)) return undefined;
-    const node: Node<IPipelineAppNodeData> = {
-        id: ruleId,
-        type: FlowchartNodeType.PipelineAppNode,
-        data: {
-            ruleId: ruleId,
-            appId: appId,
-        },
-        position: { x: 0, y: 0 },
-        width: DATATYPE_NODE_WIDTH * 2 + DATATYPE_NODE_PADDING,
-        height: getHeight(ENodeType.TASK_OR_RULE),
-    };
-    nodeIdsSet.add(node.id);
-    return node;
-}
 
 export function constructInputEdge(
     taskOrRuleId: string,

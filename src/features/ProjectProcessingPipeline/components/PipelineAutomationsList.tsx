@@ -11,9 +11,9 @@ import { useSnackbar } from 'notistack';
 import { Fragment, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useReactFlow } from 'reactflow';
-import { useNodeSelection } from '../contexts/NodeSelectionContext';
+import usePipelineModalNavigation from '../hooks/usePipelineModalNavigation';
+import { focusSelectedNode } from '../hooks/usePipelineGraph.canvas';
 import { getCanvasNodeRuleId } from '../hooks/usePipelineGraph.defs';
-import { focusSelectedNode } from '../hooks/usePipelineGraphFocus';
 import { IGraphViewSettings } from '../hooks/usePipelineViewSettings';
 import type { PipelineGraph, PipelineGraphGroup, PipelineGraphNode } from '../pipeline.types';
 import EditAutomationGroupDialog from './EditAutomationGroupDialog';
@@ -39,8 +39,8 @@ function PipelineAutomationsList({
 }) {
     const { projectId } = useParams<{ projectId: string }>();
     const { enqueueSnackbar } = useSnackbar();
-    const { selectedRule, focusRule } = useNodeSelection();
     const { getNode, setCenter } = useReactFlow();
+    const { selection, open } = usePipelineModalNavigation();
     const { mutate: updatePipelines, isPending: updatePipelinesIsPending } = useUpdateProjectPipelines();
 
     const [search, setSearch] = useState('');
@@ -127,14 +127,22 @@ function PipelineAutomationsList({
         });
     };
 
-    const handleSelectNode = (selectedNode: PipelineGraphNode) => {
+    const handleFocusNode = (selectedNode: PipelineGraphNode) => {
         if (selectedNode.groupId) {
             toggleGroupExpanded(selectedNode.groupId, { expand: true });
         }
-        // Sets focusedRuleId so usePipelineGraphFocus centers once layout adds the node
-        focusRule(selectedNode.ruleId);
         // If the node is already on the canvas (group already expanded), center immediately
-        focusSelectedNode(getCanvasNodeRuleId(selectedNode), getNode, setCenter);
+        // Use setTimeout to interrupt PipelineFlowchart's fitView useEffect call, called on topology change
+        setTimeout(() => {
+            focusSelectedNode(getCanvasNodeRuleId(selectedNode), getNode, setCenter);
+        }, 200);
+    };
+
+    const handleOpenNode = (selectedNode: PipelineGraphNode) => {
+        if (selectedNode.groupId) {
+            toggleGroupExpanded(selectedNode.groupId, { expand: true });
+        }
+        open(selectedNode.ruleId, 'summary');
     };
 
     const handleReorderGroup = (itemIndex: number, direction: 'up' | 'down') => {
@@ -242,12 +250,13 @@ function PipelineAutomationsList({
                                 <Box>
                                     <PipelineAutomationsListItem
                                         node={entry.node}
-                                        selected={selectedRule?.ruleId === entry.ruleId}
+                                        selected={selection?.ruleId === entry.ruleId}
                                         rule={ruleById.get(entry.ruleId)}
                                         pipeline={project?.pipelines}
                                         pipelineGroupOptions={pipelineGroupOptions}
                                         graphViewSettings={graphViewSettings}
-                                        onSelect={() => handleSelectNode(entry.node)}
+                                        onFocus={() => handleFocusNode(entry.node)}
+                                        onOpen={() => handleOpenNode(entry.node)}
                                     />
                                 </Box>
                             </Fragment>
@@ -260,13 +269,14 @@ function PipelineAutomationsList({
                             <PipelineAutomationsListGroup
                                 group={entry.group}
                                 nodes={entry.nodes}
-                                selectedRuleId={selectedRule?.ruleId}
                                 ruleById={ruleById}
+                                selection={selection}
                                 pipeline={project?.pipelines}
                                 pipelineGroupOptions={pipelineGroupOptions}
                                 graphViewSettings={graphViewSettings}
                                 updatePipelinesIsPending={updatePipelinesIsPending}
-                                onSelectNode={handleSelectNode}
+                                onFocusNode={handleFocusNode}
+                                onOpenNode={handleOpenNode}
                                 onEditGroup={setEditingGroup}
                                 onReorderGroup={handleReorderGroup}
                             />

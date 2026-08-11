@@ -3,6 +3,7 @@ import {
     NeedsActionItem,
     NeedsActionMissingInput,
 } from '@/features/ProjectProcessingSummary/hooks/useProcessingSummaryNeedsAction';
+import { buildPipelineModalSearch } from '@/features/ProjectProcessingPipeline/hooks/usePipelineModalNavigation';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { getId } from '@/utils/common';
 import { Box, Button, Chip, Divider, Stack, Typography } from '@mui/material';
@@ -82,7 +83,10 @@ function SummaryNeedsActionMissing({ item }: { item: NeedsActionItem }) {
                     size="small"
                     color="inherit"
                     sx={{ color: 'text.secondary' }}
-                    onClick={() => navigate(`/projects/${projectId}/processing/pipeline?ruleId=${ruleId}`)}
+                    onClick={() => {
+                        if (!projectId || !ruleId) return;
+                        navigate(`/projects/${projectId}/processing/pipeline${buildPipelineModalSearch(ruleId)}`);
+                    }}
                 >
                     Open in Pipeline
                 </Button>

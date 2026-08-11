@@ -1,17 +1,18 @@
 import AvatarBrainlife from '@/components/AvatarBrainlife';
 import FlowchartPipelineAppNodeActions from '@/components/Flowchart/FlowchartPipelineAppNodeActions';
 import FlowchartPipelineAppNodeIO from '@/components/Flowchart/FlowchartPipelineAppNodeIO';
-import EditRuleModal from '@/features/ProjectProcessingPipeline/components/EditRuleModal';
 import { APP_NODE_HEIGHT, APP_NODE_WIDTH } from '@/features/ProjectProcessingPipeline/hooks/usePipelineGraph.defs';
 import type { IPipelineAppNodeData, IPipelineNodeHandle } from '@/features/ProjectProcessingPipeline/pipeline.types';
 import { appQueries } from '@/hooks/appQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';
-import { IRule } from '@/models/Pipeline.model';
+import { IRuleWithPopulatedAppAndInputOutputDatatypes } from '@/models/Pipeline.model';
 import { Box, Chip, Icon, Skeleton, Stack, SxProps, Theme, Typography } from '@mui/material';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { AlertTriangle } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect } from 'react';
 import { Handle, NodeProps, Position, useUpdateNodeInternals } from 'reactflow';
+
+const HANDLE_SIZE = 15;
 
 const containerSx = {
     width: APP_NODE_WIDTH,
@@ -27,11 +28,14 @@ const cardFooterText: SxProps<Theme> = {
 };
 
 const cardBaseSx = {
-    width: 1,
-    height: 1,
+    width: APP_NODE_WIDTH,
+    height: APP_NODE_HEIGHT,
+    position: 'relative',
+    boxSizing: 'border-box',
     borderRadius: 3,
     cursor: 'pointer',
-    overflow: 'hidden',
+    // visible so handles can sit on / outside the border; clip content in an inner stack instead
+    overflow: 'visible',
     transition: 'border-color 120ms ease, box-shadow 120ms ease, opacity 120ms ease',
 } as const;
 
@@ -43,15 +47,15 @@ const activeStyling: SxProps<Theme> = {
     opacity: 1,
     filter: 'none',
     '&:hover': {
-        borderColor: 'primary.main',
-        boxShadow: '0 6px 18px rgba(0, 0, 0, 0.14)',
+        borderColor: 'blue.900',
+        bgcolor: 'grey.50',
     },
 };
 
 const inactiveStyling: SxProps<Theme> = {
     ...cardBaseSx,
     bgcolor: 'grey.50',
-    border: '1px dashed',
+    border: '3px dashed',
     borderColor: 'grey.400',
     opacity: 0.45,
     filter: 'grayscale(0.35)',
@@ -62,18 +66,20 @@ const inactiveStyling: SxProps<Theme> = {
 };
 
 function PipelineFlowchartAppNode(props: NodeProps<IPipelineAppNodeData>) {
-    const { id, data, selected } = props;
+    const { id, data } = props;
     const { data: app, isLoading, isError } = useQuery(appQueries.detail(data.appId));
     const updateNodeInternals = useUpdateNodeInternals();
     // A node can represent several rules (same app deduplicated within a rule group)
-    const ruleIds = useMemo(() => (data.ruleIds?.length ? data.ruleIds : [data.ruleId]), [data.ruleIds, data.ruleId]);
+    const ruleIds = data.ruleIds;
     const ruleResults = useQueries({ queries: ruleIds.map((ruleId) => ruleQueries.detail(ruleId)) });
-    const rules = ruleResults.map((result) => result.data).filter((loadedRule): loadedRule is IRule => !!loadedRule);
+    const rules = ruleResults
+        .map((result) => result.data)
+        .filter((loadedRule): loadedRule is IRuleWithPopulatedAppAndInputOutputDatatypes => !!loadedRule);
     const rule = ruleResults[0]?.data ?? undefined;
     const ruleIsLoading = ruleResults.some((result) => result.isLoading);
     // Prefer live rule queries once loaded; fall back to graph-baked active flag
-    const anyRuleActive = rules.length > 0 ? rules.some((loadedRule) => loadedRule.active) : !!data.active;
-    const [editRuleModalOpen, setEditRuleModalOpen] = useState(false);
+    const numActiveRules = rules.length > 0 ? rules.filter((loadedRule) => loadedRule.active).length : 0;
+    const anyRuleActive = numActiveRules > 0;
 
     const handles = data.handles ?? [];
 
@@ -84,32 +90,35 @@ function PipelineFlowchartAppNode(props: NodeProps<IPipelineAppNodeData>) {
     const renderHandles = (nodeHandles: IPipelineNodeHandle[]) =>
         nodeHandles.map((handle) => {
             const isTarget = handle.type === 'target';
-            const handleSize = anyRuleActive ? 11 : 8;
-            // Card uses border-box; center handles on the border stroke (not the outer box edge).
-            // Also fully override RF defaults (left/right: -4px, translateY-only).
-            const cardBorderWidth = anyRuleActive ? 3 : 1;
-            const edgeInset = cardBorderWidth / 2;
+            const HALF_HANDLE_SIZE = HANDLE_SIZE / 2;
             return (
-                <Handle
+                <Box
                     key={handle.id}
-                    id={handle.id}
-                    type={handle.type}
-                    position={isTarget ? Position.Left : Position.Right}
-                    style={{
-                        top: handle.top,
-                        left: isTarget ? edgeInset : 'auto',
-                        right: isTarget ? 'auto' : edgeInset,
-                        transform: isTarget ? 'translate(-50%, -50%)' : 'translate(50%, -50%)',
+                    sx={{
+                        position: 'absolute',
+                        top: handle.top - (HALF_HANDLE_SIZE + 3),
+                        transform: isTarget ? 'translateX(-50%)' : 'translateX(50%)',
+                        left: isTarget ? 2.5 : 'auto',
+                        right: isTarget ? 'auto' : 2.5,
+                        width: HANDLE_SIZE,
+                        height: HANDLE_SIZE,
                         zIndex: 999,
-                        width: handleSize,
-                        height: handleSize,
-                        minWidth: handleSize,
-                        minHeight: handleSize,
-                        background: '#fff',
-                        border: `${anyRuleActive ? 3 : 2}px solid ${anyRuleActive ? '#1a1a1a' : '#bdbdbd'}`,
-                        boxSizing: 'border-box',
                     }}
-                />
+                >
+                    <Handle
+                        id={handle.id}
+                        type={handle.type}
+                        position={isTarget ? Position.Left : Position.Right}
+                        style={{
+                            width: '100%',
+                            height: '100%',
+                            background: 'white',
+                            border: '3px solid',
+                            borderColor: anyRuleActive ? '#1a1a1a' : 'lightgray',
+                            boxSizing: 'border-box',
+                        }}
+                    />
+                </Box>
             );
         });
 
@@ -118,7 +127,6 @@ function PipelineFlowchartAppNode(props: NodeProps<IPipelineAppNodeData>) {
             <Box sx={containerSx}>
                 {renderHandles(handles)}
                 <Stack
-                    className="pipeline-app-node-container"
                     alignItems="center"
                     justifyContent="center"
                     spacing={1}
@@ -158,9 +166,8 @@ function PipelineFlowchartAppNode(props: NodeProps<IPipelineAppNodeData>) {
 
     return (
         <Box className="pipeline-app-node-root" sx={containerSx}>
-            {renderHandles(handles)}
-            <EditRuleModal rule={rule} isOpen={editRuleModalOpen} onClose={() => setEditRuleModalOpen(false)} />
-            <Stack className="pipeline-app-node-container" sx={anyRuleActive ? activeStyling : inactiveStyling}>
+            <Stack sx={anyRuleActive ? activeStyling : inactiveStyling}>
+                {renderHandles(handles)}
                 <Stack
                     flex={1}
                     alignItems="center"
@@ -169,6 +176,8 @@ function PipelineFlowchartAppNode(props: NodeProps<IPipelineAppNodeData>) {
                     px={1}
                     py={1.5}
                     minHeight={0}
+                    overflow="hidden"
+                    borderRadius="inherit"
                 >
                     <AvatarBrainlife
                         {...app}
@@ -210,6 +219,7 @@ function PipelineFlowchartAppNode(props: NodeProps<IPipelineAppNodeData>) {
                     borderTop={1}
                     borderColor={anyRuleActive ? 'grey.300' : 'divider'}
                     bgcolor={anyRuleActive ? 'grey.50' : 'transparent'}
+                    sx={{ borderBottomLeftRadius: 12, borderBottomRightRadius: 12 }}
                 >
                     {ruleIds.length > 1 ? (
                         <Chip label={`${ruleIds.length} automations`} size="small" color="primary" />
@@ -225,17 +235,12 @@ function PipelineFlowchartAppNode(props: NodeProps<IPipelineAppNodeData>) {
                             color: anyRuleActive ? 'success.dark' : 'text.disabled',
                         }}
                     >
-                        {anyRuleActive ? 'Active' : 'Inactive'}
+                        {anyRuleActive ? `${numActiveRules}/${ruleIds.length} active` : 'Inactive'}
                     </Typography>
                 </Stack>
             </Stack>
 
-            <FlowchartPipelineAppNodeActions
-                selected={selected}
-                ruleId={data.ruleId}
-                appName={app?.name}
-                onEdit={() => setEditRuleModalOpen(true)}
-            />
+            <FlowchartPipelineAppNodeActions ruleIds={ruleIds} appName={app?.name} />
         </Box>
     );
 }

@@ -1,7 +1,7 @@
 import { FlowchartNodeType } from '@/components/Flowchart/Flowchart.types';
 import { IRule } from '@/models/Pipeline.model';
 import type { ElkNode } from 'elkjs/lib/elk.bundled.js';
-import { Edge, Node, Position } from 'reactflow';
+import { Edge, Node, Position, type SetCenter } from 'reactflow';
 import type {
     IPipelineAppNodeData,
     IPipelineEdgeData,
@@ -274,11 +274,10 @@ function buildAppNodeData(
     if (!rule.app || typeof rule.app === 'string') {
         throw new Error('app is undefined');
     }
-    const primaryRuleId = graphNode.ruleIds[0];
     return {
-        ruleId: primaryRuleId,
         ruleIds: graphNode.ruleIds,
         appId: graphNode.appId,
+        groupId: graphNode.groupId,
         active: graphNode.active,
         handles,
     };
@@ -454,4 +453,54 @@ export async function pipelineGraphToCanvas(
     const nodes = getCanvasNodes(canvasGraph, layoutedElkGraph, rulesById, onToggleGroupExpanded);
     const edges = getCanvasEdges(edgesWithoutCycles, layoutedElkGraph);
     return { nodes, edges };
+}
+
+/**
+ * Absolute flow coordinates (top-left) for a canvas node. Nested nodes store
+ * parent-relative `position`; prefer RF's `positionAbsolute` when present.
+ */
+export function getNodeAbsolutePosition(
+    nodeId: string,
+    getNode: (id: string) => Node | undefined
+): { x: number; y: number } | null {
+    const node = getNode(nodeId);
+    if (!node) return null;
+
+    if (node.positionAbsolute) {
+        return { x: node.positionAbsolute.x, y: node.positionAbsolute.y };
+    }
+
+    let x = node.position.x;
+    let y = node.position.y;
+    let parentId: string | undefined = node.parentId;
+    while (parentId) {
+        const parent = getNode(parentId);
+        if (!parent) break;
+        x += parent.position.x;
+        y += parent.position.y;
+        parentId = parent.parentId;
+    }
+    return { x, y };
+}
+
+/**
+ * Centers the viewport on a canvas node.
+ * @returns false if the node is not in the React Flow instance yet
+ */
+export function focusSelectedNode(
+    nodeId: string,
+    getNode: (id: string) => Node | undefined,
+    setCenter: SetCenter
+): boolean {
+    const absolutePosition = getNodeAbsolutePosition(nodeId, getNode);
+    if (!absolutePosition) return false;
+
+    const node = getNode(nodeId);
+    const width = node?.width ?? APP_NODE_WIDTH;
+    const height = node?.height ?? APP_NODE_HEIGHT;
+    setCenter(absolutePosition.x + width / 2, absolutePosition.y + height / 2, {
+        zoom: 0.6,
+        duration: 500,
+    });
+    return true;
 }

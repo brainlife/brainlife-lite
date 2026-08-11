@@ -6,7 +6,7 @@ import { Edit2, TrashIcon } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { useState } from 'react';
 import ConfirmationDialog from '../../../components/ConfirmationDialog';
-import { useNodeSelection } from '../contexts/NodeSelectionContext';
+import usePipelineModalNavigation from '../hooks/usePipelineModalNavigation';
 import EditRuleModal from './EditRuleModal';
 
 function FlowchartSideMenuRuleActionsMui({ rule }: { rule: IRule | undefined }) {
@@ -15,7 +15,7 @@ function FlowchartSideMenuRuleActionsMui({ rule }: { rule: IRule | undefined }) 
     const [confirmationModalIsOpen, setConfirmationModalIsOpen] = useState(false);
     const [editModalIsOpen, setEditModalIsOpen] = useState(false);
     const { enqueueSnackbar } = useSnackbar();
-    const { clearSelection } = useNodeSelection();
+    const { close } = usePipelineModalNavigation();
 
     const handleDeleteRule = () => {
         if (!rule?._id) return;
@@ -32,7 +32,7 @@ function FlowchartSideMenuRuleActionsMui({ rule }: { rule: IRule | undefined }) 
                         message: 'Automation deleted',
                     });
                     setConfirmationModalIsOpen(false);
-                    clearSelection();
+                    close();
                 },
                 onError: () => {
                     enqueueSnackbar({
