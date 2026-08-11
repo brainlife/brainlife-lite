@@ -37,7 +37,15 @@ export default defineConfig({
     projects: [
         {
             name: 'chromium',
-            use: { ...devices['Desktop Chrome'], storageState: './tests/setup/storageState.json' },
+            use: {
+                ...devices['Desktop Chrome'],
+                storageState: './tests/setup/storageState.json',
+                // ponytail: chrome channel = H.264/AAC codecs for the .mp4 test videos; bundled chromium only plays webm
+                channel: 'chrome',
+                launchOptions: {
+                    args: ['--autoplay-policy=no-user-gesture-required'],
+                },
+            },
         },
 
         {

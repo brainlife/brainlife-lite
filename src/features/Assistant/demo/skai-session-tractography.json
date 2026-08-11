@@ -1,0 +1,458 @@
+{
+    "id": "tractography",
+    "history": [
+        {
+            "type": "TEXT",
+            "id": "1a2b3c4d-0001-4a5b-8c6d-tractdemo0001",
+            "author": "5d6472c466c97c00e5e7eb42",
+            "content": "I have anatomical and diffusion MRI only in my project MyStudy, I'd like to perform tractography and compute connectivity matrix",
+            "sentAt": "2026-08-11T14:20:05.120Z"
+        },
+        {
+            "type": "REASONING",
+            "id": "1a2b3c4d-0002-4a5b-8c6d-tractdemo0002",
+            "author": "AGENT",
+            "sentAt": "2026-08-11T14:20:07.348Z",
+            "content": {
+                "complete": true,
+                "steps": [
+                    {
+                        "id": "1a2b3c4d-0002-4a5b-8c6d-tractstep0001",
+                        "phase": "planning",
+                        "content": "  [PENDING] Step 1: Use the run-app skill to perform tractography and compute a connectivity matrix from the anatomical and diffusion MRI data in project MyStudy",
+                        "tool_name": null,
+                        "tool_arguments": null,
+                        "tool_result": null,
+                        "considered_tools": null,
+                        "iteration": 0,
+                        "start_time": 1786457407.412331,
+                        "elapsed_time": 1.284401
+                    },
+                    {
+                        "id": "1a2b3c4d-0002-4a5b-8c6d-tractstep0002",
+                        "phase": "thought",
+                        "content": "The project MyStudy should contain the anatomical (T1w) and diffusion MRI datasets needed for this analysis. To perform tractography and compute the connectivity matrix I first need the project ID, then the dataset IDs for the anatomical and diffusion data, and finally the right Brainlife apps to run on them.",
+                        "tool_name": null,
+                        "tool_arguments": null,
+                        "tool_result": null,
+                        "considered_tools": null,
+                        "iteration": 0,
+                        "start_time": 1786457408.734512,
+                        "elapsed_time": 2.108843
+                    },
+                    {
+                        "id": "1a2b3c4d-0002-4a5b-8c6d-tractstep0003",
+                        "phase": "tool_consideration",
+                        "content": "First use brainlife-search_projects to find the project ID for 'MyStudy', then open the project page for the user with ui_open_project so they can follow along. Use brainlife-search_datasets to gather the anatomical and diffusion MRI dataset IDs, brainlife-list_apps to identify apps for tractography and for connectivity matrix computation, and brainlife-run_app to execute them. The connectivity matrix app must consume the tractography output, so it should be submitted as a dependent task that waits for the tractography to finish.",
+                        "tool_name": null,
+                        "tool_arguments": null,
+                        "tool_result": null,
+                        "considered_tools": null,
+                        "iteration": 0,
+                        "start_time": 1786457410.891233,
+                        "elapsed_time": 2.671204
+                    },
+                    {
+                        "id": "1a2b3c4d-0002-4a5b-8c6d-tractstep0004",
+                        "phase": "action",
+                        "content": "Calling brainlife-search_projects",
+                        "tool_name": "brainlife-search_projects",
+                        "tool_arguments": { "query": "MyStudy", "limit": 1 },
+                        "tool_result": null,
+                        "considered_tools": null,
+                        "iteration": 0,
+                        "start_time": 1786457413.610877,
+                        "elapsed_time": 1.412095
+                    },
+                    {
+                        "id": "1a2b3c4d-0002-4a5b-8c6d-tractstep0005",
+                        "phase": "observation",
+                        "content": "The tool 'brainlife-search_projects' returned: {\n  \"query\": \"MyStudy\",\n  \"count\": 1,\n  \"projects\": [\n    {\n      \"id\": \"6a7adb862ee82cf68a7660de\",\n      \"name\": \"MyStudy\",\n      \"description\": \"Anatomical and diffusion MRI acquisitions for tractography and structural connectivity analysis.\",\n      \"group\": 18234,\n      \"admins\": [\"512\"],\n      \"members\": [],\n      \"guests\": [],\n      \"stats\": {\n        \"datasets\": 3,\n        \"participants\": 1,\n        \"size\": 1216753664\n      }\n    }\n  ]\n}",
+                        "tool_name": "brainlife-search_projects",
+                        "tool_arguments": null,
+                        "tool_result": null,
+                        "considered_tools": null,
+                        "iteration": 0,
+                        "start_time": 1786457415.048112,
+                        "elapsed_time": 0.734281
+                    },
+                    {
+                        "id": "1a2b3c4d-0002-4a5b-8c6d-tractstep0006",
+                        "phase": "thought",
+                        "content": "Found the project: MyStudy (ID 6a7adb862ee82cf68a7660de) with 3 stored datasets. I will open the project page for you so you can follow the work, then list its datasets to identify the anatomical and diffusion MRI inputs.",
+                        "tool_name": null,
+                        "tool_arguments": null,
+                        "tool_result": null,
+                        "considered_tools": null,
+                        "iteration": 1,
+                        "start_time": 1786457415.812349,
+                        "elapsed_time": 1.938002
+                    },
+                    {
+                        "id": "1a2b3c4d-0002-4a5b-8c6d-tractstep0007",
+                        "phase": "action",
+                        "content": "Calling ui_open_project",
+                        "tool_name": "ui_open_project",
+                        "tool_arguments": { "projectId": "6a7adb862ee82cf68a7660de", "tab": "overview" },
+                        "tool_result": null,
+                        "considered_tools": null,
+                        "iteration": 1,
+                        "start_time": 1786457417.790456,
+                        "elapsed_time": 0.512338
+                    },
+                    {
+                        "id": "1a2b3c4d-0002-4a5b-8c6d-tractstep0008",
+                        "phase": "observation",
+                        "content": "The tool 'ui_open_project' returned: Tool 'ui_open_project' executed successfully on the client.",
+                        "tool_name": "ui_open_project",
+                        "tool_arguments": null,
+                        "tool_result": null,
+                        "considered_tools": null,
+                        "iteration": 1,
+                        "start_time": 1786457418.322810,
+                        "elapsed_time": 0.201772
+                    },
+                    {
+                        "id": "1a2b3c4d-0002-4a5b-8c6d-tractstep0009",
+                        "phase": "action",
+                        "content": "Calling brainlife-search_datasets",
+                        "tool_name": "brainlife-search_datasets",
+                        "tool_arguments": { "project_id": "6a7adb862ee82cf68a7660de", "limit": 20 },
+                        "tool_result": null,
+                        "considered_tools": null,
+                        "iteration": 1,
+                        "start_time": 1786457418.601218,
+                        "elapsed_time": 1.109834
+                    },
+                    {
+                        "id": "1a2b3c4d-0002-4a5b-8c6d-tractstep0010",
+                        "phase": "observation",
+                        "content": "The tool 'brainlife-search_datasets' returned: {\n  \"count\": 3,\n  \"datasets\": [\n    {\n      \"id\": \"6a7adba52ee82cf68a766358\",\n      \"project_id\": \"6a7adb862ee82cf68a7660de\",\n      \"datatype\": \"58c33bcee13a50849b25879a\",\n      \"description\": \"/T1w/T1w_acpc_dc_restore_1.25.nii.gz\",\n      \"size\": 13306368,\n      \"status\": \"stored\",\n      \"tags\": [\"sub-01\"],\n      \"datatype_tags\": [\"acpc_aligned\"]\n    },\n    {\n      \"id\": \"6a7adbaf2ee82cf68a76635e\",\n      \"project_id\": \"6a7adb862ee82cf68a7660de\",\n      \"datatype\": \"594c0325fa1d2e5a1f0bea54\",\n      \"description\": \"/T2w/T2w_acpc_dc_restore_1.25.nii.gz\",\n      \"size\": 12845056,\n      \"status\": \"stored\",\n      \"tags\": [\"sub-01\"],\n      \"datatype_tags\": [\"acpc_aligned\"]\n    },\n    {\n      \"id\": \"6a7adbb12ee82cf68a766364\",\n      \"project_id\": \"6a7adb862ee82cf68a7660de\",\n      \"datatype\": \"58c33c5fe13a50849b25879b\",\n      \"description\": \"/T1w/Diffusion/data.nii.gz (with bvecs/bvals)\",\n      \"size\": 1203447296,\n      \"status\": \"stored\",\n      \"tags\": [\"sub-01\"],\n      \"datatype_tags\": [\"preprocessed\"]\n    }\n  ]\n}",
+                        "tool_name": "brainlife-search_datasets",
+                        "tool_arguments": null,
+                        "tool_result": null,
+                        "considered_tools": null,
+                        "iteration": 1,
+                        "start_time": 1786457419.734005,
+                        "elapsed_time": 0.882119
+                    },
+                    {
+                        "id": "1a2b3c4d-0002-4a5b-8c6d-tractstep0011",
+                        "phase": "thought",
+                        "content": "MyStudy holds exactly what is needed: an ACPC-aligned T1w anatomical image, a T2w image, and a preprocessed diffusion dataset with bvecs/bvals. The T1w and diffusion datasets are the inputs for anatomically constrained tractography. Next I need to find the apps for tractography and for connectivity matrix computation.",
+                        "tool_name": null,
+                        "tool_arguments": null,
+                        "tool_result": null,
+                        "considered_tools": null,
+                        "iteration": 2,
+                        "start_time": 1786457420.671332,
+                        "elapsed_time": 2.311458
+                    },
+                    {
+                        "id": "1a2b3c4d-0002-4a5b-8c6d-tractstep0012",
+                        "phase": "action",
+                        "content": "Calling brainlife-list_apps",
+                        "tool_name": "brainlife-list_apps",
+                        "tool_arguments": { "name": "tractography", "limit": 5 },
+                        "tool_result": null,
+                        "considered_tools": null,
+                        "iteration": 2,
+                        "start_time": 1786457423.048221,
+                        "elapsed_time": 1.204474
+                    },
+                    {
+                        "id": "1a2b3c4d-0002-4a5b-8c6d-tractstep0013",
+                        "phase": "observation",
+                        "content": "The tool 'brainlife-list_apps' returned: {\n  \"count\": 2,\n  \"apps\": [\n    {\n      \"id\": \"5e9db4c5f1745d5768f68d19\",\n      \"name\": \"Whole Brain Tractography\",\n      \"description\": \"Runs mrtrix3 ACT (Anatomically Constrained Tractography) using either single- or multi-shell diffusion-weighted MRI data.\",\n      \"github\": \"brainlife/app-mrtrix3-act\",\n      \"github_branch\": \"1.4\",\n      \"tags\": [\"tracking\", \"tractography\"],\n      \"inputs\": [\n        {\"field\": \"dwi\", \"datatype\": \"58c33c5fe13a50849b25879b\", \"datatype_tags\": [\"preprocessed\"], \"optional\": false},\n        {\"field\": \"anat\", \"datatype\": \"58c33bcee13a50849b25879a\", \"datatype_tags\": [], \"optional\": false}\n      ],\n      \"outputs\": [\n        {\"field\": \"track\", \"datatype\": \"5907d922436ee50ffde9c549\"}\n      ]\n    },\n    {\n      \"id\": \"5c350f24836af601cc858601\",\n      \"name\": \"Tractography quality check\",\n      \"description\": \"Compute many statistics from your input tractogram and any (optionally input) associated classification structure.\",\n      \"github\": \"brainlife/app-tractographyQualityCheck\",\n      \"github_branch\": \"master\",\n      \"inputs\": [\n        {\"field\": \"wbfg\", \"datatype\": \"5907d922436ee50ffde9c549\", \"optional\": false}\n      ]\n    }\n  ]\n}",
+                        "tool_name": "brainlife-list_apps",
+                        "tool_arguments": null,
+                        "tool_result": null,
+                        "considered_tools": null,
+                        "iteration": 2,
+                        "start_time": 1786457424.312950,
+                        "elapsed_time": 0.913406
+                    },
+                    {
+                        "id": "1a2b3c4d-0002-4a5b-8c6d-tractstep0014",
+                        "phase": "action",
+                        "content": "Calling brainlife-list_apps",
+                        "tool_name": "brainlife-list_apps",
+                        "tool_arguments": { "name": "connectivity matrix", "limit": 5 },
+                        "tool_result": null,
+                        "considered_tools": null,
+                        "iteration": 2,
+                        "start_time": 1786457425.371882,
+                        "elapsed_time": 1.108341
+                    },
+                    {
+                        "id": "1a2b3c4d-0002-4a5b-8c6d-tractstep0015",
+                        "phase": "observation",
+                        "content": "The tool 'brainlife-list_apps' returned: {\n  \"count\": 1,\n  \"apps\": [\n    {\n      \"id\": \"6a0f03d63a6b01e36dea4343\",\n      \"name\": \"Connectivity Matrix Computation\",\n      \"description\": \"Computes a single-subject structural connectivity matrix from a whole-brain tractogram (.tck) and an anatomical T1w image, using an atlas-based cortical parcellation.\",\n      \"github\": \"gamorosino/app-connectivity-matrix\",\n      \"github_branch\": \"v0.17\",\n      \"tags\": [\"connectivity\", \"network\"],\n      \"inputs\": [\n        {\"field\": \"track\", \"datatype\": \"5907d922436ee50ffde9c549\", \"datatype_tags\": [], \"optional\": false},\n        {\"field\": \"anat\", \"datatype\": \"58c33bcee13a50849b25879a\", \"datatype_tags\": [], \"optional\": false}\n      ],\n      \"outputs\": [\n        {\"field\": \"conmat\", \"datatype\": \"5cd80a3b8f7bd7bcb8b8438e\"},\n        {\"field\": \"figures\", \"datatype\": \"5967b79ac5b8e70027cbcb56\"}\n      ]\n    }\n  ]\n}",
+                        "tool_name": "brainlife-list_apps",
+                        "tool_arguments": null,
+                        "tool_result": null,
+                        "considered_tools": null,
+                        "iteration": 2,
+                        "start_time": 1786457426.502773,
+                        "elapsed_time": 0.845190
+                    },
+                    {
+                        "id": "1a2b3c4d-0002-4a5b-8c6d-tractstep0016",
+                        "phase": "thought",
+                        "content": "Both apps line up: Whole Brain Tractography takes the preprocessed diffusion data plus the T1w anatomy and produces a tractogram (track/tck), and Connectivity Matrix Computation takes that tractogram plus the T1w anatomy. I will submit the tractography first, using the diffusion dataset as 'dwi' and the T1w dataset as 'anat'.",
+                        "tool_name": null,
+                        "tool_arguments": null,
+                        "tool_result": null,
+                        "considered_tools": null,
+                        "iteration": 3,
+                        "start_time": 1786457427.401556,
+                        "elapsed_time": 2.207614
+                    },
+                    {
+                        "id": "1a2b3c4d-0002-4a5b-8c6d-tractstep0017",
+                        "phase": "action",
+                        "content": "Calling brainlife-run_app",
+                        "tool_name": "brainlife-run_app",
+                        "tool_arguments": {
+                            "app_id": "5e9db4c5f1745d5768f68d19",
+                            "project_id": "6a7adb862ee82cf68a7660de",
+                            "inputs": {
+                                "dwi": "6a7adbb12ee82cf68a766364",
+                                "anat": "6a7adba52ee82cf68a766358"
+                            },
+                            "config": {},
+                            "tags": ["tractography"]
+                        },
+                        "tool_result": null,
+                        "considered_tools": null,
+                        "iteration": 3,
+                        "start_time": 1786457429.671008,
+                        "elapsed_time": 2.518345
+                    },
+                    {
+                        "id": "1a2b3c4d-0002-4a5b-8c6d-tractstep0018",
+                        "phase": "observation",
+                        "content": "The tool 'brainlife-run_app' returned: App 5e9db4c5f1745d5768f68d19 submitted as task 6a9b01e4951a9d1f7811e001 ('Whole Brain Tractography').",
+                        "tool_name": "brainlife-run_app",
+                        "tool_arguments": null,
+                        "tool_result": null,
+                        "considered_tools": null,
+                        "iteration": 3,
+                        "start_time": 1786457432.234561,
+                        "elapsed_time": 0.427719
+                    }
+                ]
+            }
+        },
+        {
+            "type": "TASK_STATUS",
+            "id": "1a2b3c4d-0003-4a5b-8c6d-tractdemo0003",
+            "author": "AGENT",
+            "sentAt": "2026-08-11T14:20:33.870Z",
+            "content": {
+                "job_id": "6a9b01e4951a9d1f7811e001",
+                "label": "Whole Brain Tractography",
+                "tool_name": "brainlife-run_app",
+                "kind": "task",
+                "status": "pending",
+                "status_text": "Waiting in the queue on the processing cluster",
+                "check_attempts": 0
+            }
+        },
+        {
+            "type": "REASONING",
+            "id": "1a2b3c4d-0004-4a5b-8c6d-tractdemo0004",
+            "author": "AGENT",
+            "sentAt": "2026-08-11T14:20:35.114Z",
+            "content": {
+                "complete": true,
+                "steps": [
+                    {
+                        "id": "1a2b3c4d-0004-4a5b-8c6d-tractstep0019",
+                        "phase": "thought",
+                        "content": "The tractography task is submitted and now tracked in the task bar. To compute the connectivity matrix without waiting here, I can submit the Connectivity Matrix Computation app as a dependent task whose 'track' input is bound to the tractography output — it will stay queued until the tractogram exists. Let me confirm the app's exact input fields first.",
+                        "tool_name": null,
+                        "tool_arguments": null,
+                        "tool_result": null,
+                        "considered_tools": null,
+                        "iteration": 4,
+                        "start_time": 1786457435.109882,
+                        "elapsed_time": 2.313457
+                    },
+                    {
+                        "id": "1a2b3c4d-0004-4a5b-8c6d-tractstep0020",
+                        "phase": "action",
+                        "content": "Calling brainlife-get_app",
+                        "tool_name": "brainlife-get_app",
+                        "tool_arguments": { "app_id": "6a0f03d63a6b01e36dea4343" },
+                        "tool_result": null,
+                        "considered_tools": null,
+                        "iteration": 4,
+                        "start_time": 1786457437.512609,
+                        "elapsed_time": 1.088123
+                    },
+                    {
+                        "id": "1a2b3c4d-0004-4a5b-8c6d-tractstep0021",
+                        "phase": "observation",
+                        "content": "The tool 'brainlife-get_app' returned: {\n  \"id\": \"6a0f03d63a6b01e36dea4343\",\n  \"name\": \"Connectivity Matrix Computation\",\n  \"description\": \"Computes a single-subject structural connectivity matrix from a whole-brain tractogram (.tck) and an anatomical T1w image, using an atlas-based cortical parcellation.\",\n  \"github\": \"gamorosino/app-connectivity-matrix\",\n  \"github_branch\": \"v0.17\",\n  \"inputs\": [\n    {\"id\": \"69ca2f0934e13335187cfbbe\", \"field\": \"track\", \"datatype\": \"5907d922436ee50ffde9c549\", \"datatype_tags\": [], \"optional\": false, \"multi\": false},\n    {\"id\": \"6a0f03d63a6b01e36dea4346\", \"field\": \"anat\", \"datatype\": \"58c33bcee13a50849b25879a\", \"datatype_tags\": [], \"optional\": false, \"multi\": false}\n  ],\n  \"outputs\": [\n    {\"id\": \"69ca2f0934e13335187cfbc0\", \"field\": \"conmat\", \"datatype\": \"5cd80a3b8f7bd7bcb8b8438e\"},\n    {\"id\": \"69ca2f0934e13335187cfbc1\", \"field\": \"figures\", \"datatype\": \"5967b79ac5b8e70027cbcb56\"}\n  ],\n  \"config_schema\": {\n    \"atlas\": {\"type\": \"string\", \"default\": \"aparc\", \"description\": \"Cortical parcellation atlas used to define network nodes\"}\n  }\n}",
+                        "tool_name": "brainlife-get_app",
+                        "tool_arguments": null,
+                        "tool_result": null,
+                        "considered_tools": null,
+                        "iteration": 4,
+                        "start_time": 1786457438.671224,
+                        "elapsed_time": 0.756032
+                    },
+                    {
+                        "id": "1a2b3c4d-0004-4a5b-8c6d-tractstep0022",
+                        "phase": "thought",
+                        "content": "The app takes 'track' (neuro/track/tck) and 'anat' (neuro/anat/t1w). I will bind 'track' to the pending output of task 6a9b01e4951a9d1f7811e001 and 'anat' to the T1w dataset, declaring the tractography task as a dependency so this run waits for it to finish before starting.",
+                        "tool_name": null,
+                        "tool_arguments": null,
+                        "tool_result": null,
+                        "considered_tools": null,
+                        "iteration": 5,
+                        "start_time": 1786457439.502118,
+                        "elapsed_time": 2.104561
+                    },
+                    {
+                        "id": "1a2b3c4d-0004-4a5b-8c6d-tractstep0023",
+                        "phase": "action",
+                        "content": "Calling brainlife-run_app",
+                        "tool_name": "brainlife-run_app",
+                        "tool_arguments": {
+                            "app_id": "6a0f03d63a6b01e36dea4343",
+                            "project_id": "6a7adb862ee82cf68a7660de",
+                            "inputs": {
+                                "track": "task:6a9b01e4951a9d1f7811e001/track",
+                                "anat": "6a7adba52ee82cf68a766358"
+                            },
+                            "deps": ["6a9b01e4951a9d1f7811e001"],
+                            "config": { "atlas": "aparc" },
+                            "tags": ["connectivity"]
+                        },
+                        "tool_result": null,
+                        "considered_tools": null,
+                        "iteration": 5,
+                        "start_time": 1786457441.712530,
+                        "elapsed_time": 2.377908
+                    },
+                    {
+                        "id": "1a2b3c4d-0004-4a5b-8c6d-tractstep0024",
+                        "phase": "observation",
+                        "content": "The tool 'brainlife-run_app' returned: App 6a0f03d63a6b01e36dea4343 submitted as task 6a9b02f2951a9d1f7811e002 ('Connectivity Matrix Computation'). Task depends on 6a9b01e4951a9d1f7811e001 and will start automatically once it completes.",
+                        "tool_name": "brainlife-run_app",
+                        "tool_arguments": null,
+                        "tool_result": null,
+                        "considered_tools": null,
+                        "iteration": 5,
+                        "start_time": 1786457444.190441,
+                        "elapsed_time": 0.401226
+                    },
+                    {
+                        "id": "1a2b3c4d-0004-4a5b-8c6d-tractstep0025",
+                        "phase": "final_answer",
+                        "content": "Both tasks are submitted in MyStudy: Whole Brain Tractography is running on the diffusion and T1w data, and Connectivity Matrix Computation is queued as a dependent task that starts automatically on its tractogram output. Progress for both is visible in the task bar and on the project page.",
+                        "tool_name": null,
+                        "tool_arguments": null,
+                        "tool_result": null,
+                        "considered_tools": null,
+                        "iteration": 6,
+                        "start_time": 1786457444.702613,
+                        "elapsed_time": 1.913442
+                    }
+                ]
+            }
+        },
+        {
+            "type": "TASK_STATUS",
+            "id": "1a2b3c4d-0005-4a5b-8c6d-tractdemo0005",
+            "author": "AGENT",
+            "sentAt": "2026-08-11T14:20:44.910Z",
+            "content": {
+                "job_id": "6a9b02f2951a9d1f7811e002",
+                "label": "Connectivity Matrix Computation",
+                "tool_name": "brainlife-run_app",
+                "kind": "task",
+                "status": "pending",
+                "status_text": "Waiting for Whole Brain Tractography to finish",
+                "check_attempts": 0
+            }
+        },
+        {
+            "type": "TEXT",
+            "id": "1a2b3c4d-0006-4a5b-8c6d-tractdemo0006",
+            "author": "AGENT",
+            "sentAt": "2026-08-11T14:20:47.221Z",
+            "content": "Your project **MyStudy** has everything needed, and both steps are now underway:\n\n1. **Whole Brain Tractography** (`brainlife/app-mrtrix3-act`) was submitted with your diffusion MRI (`/T1w/Diffusion/data.nii.gz`) as `dwi` and your T1w anatomy (`/T1w/T1w_acpc_dc_restore_1.25.nii.gz`) as `anat`. It runs mrtrix3 Anatomically Constrained Tractography and produces a whole-brain tractogram (`track/tck`).\n2. **Connectivity Matrix Computation** was submitted as a *dependent* task: its `track` input is bound to the tractography output, so it waits for the first task to finish and then starts automatically, combining the tractogram with your T1w anatomy (aparc atlas) to build the structural connectivity matrix.\n\nI opened MyStudy in the side panel so you can follow both jobs there, and the task bar above the chat tracks their live status — no action needed from you. When the second task completes, the connectivity matrix and its figures will be archived back into MyStudy."
+        },
+        {
+            "type": "TASK_STATUS",
+            "id": "1a2b3c4d-0007-4a5b-8c6d-tractdemo0007",
+            "author": "AGENT",
+            "sentAt": "2026-08-11T14:21:32.404Z",
+            "content": {
+                "job_id": "6a9b01e4951a9d1f7811e001",
+                "label": "Whole Brain Tractography",
+                "tool_name": "brainlife-run_app",
+                "kind": "task",
+                "status": "pending",
+                "status_text": "Running mrtrix3 ACT — generating streamlines",
+                "check_attempts": 1
+            }
+        },
+        {
+            "type": "TASK_STATUS",
+            "id": "1a2b3c4d-0008-4a5b-8c6d-tractdemo0008",
+            "author": "AGENT",
+            "sentAt": "2026-08-11T14:22:18.667Z",
+            "content": {
+                "job_id": "6a9b01e4951a9d1f7811e001",
+                "label": "Whole Brain Tractography",
+                "tool_name": "brainlife-run_app",
+                "kind": "task",
+                "status": "completed",
+                "status_text": "Finished — tractogram (track/tck) archived to MyStudy",
+                "check_attempts": 2
+            }
+        },
+        {
+            "type": "TASK_STATUS",
+            "id": "1a2b3c4d-0009-4a5b-8c6d-tractdemo0009",
+            "author": "AGENT",
+            "sentAt": "2026-08-11T14:22:20.108Z",
+            "content": {
+                "job_id": "6a9b02f2951a9d1f7811e002",
+                "label": "Connectivity Matrix Computation",
+                "tool_name": "brainlife-run_app",
+                "kind": "task",
+                "status": "pending",
+                "status_text": "Dependency met — computing the structural connectivity matrix",
+                "check_attempts": 1
+            }
+        },
+        {
+            "type": "TASK_STATUS",
+            "id": "1a2b3c4d-0010-4a5b-8c6d-tractdemo0010",
+            "author": "AGENT",
+            "sentAt": "2026-08-11T14:23:02.559Z",
+            "content": {
+                "job_id": "6a9b02f2951a9d1f7811e002",
+                "label": "Connectivity Matrix Computation",
+                "tool_name": "brainlife-run_app",
+                "kind": "task",
+                "status": "completed",
+                "status_text": "Finished — connectivity matrix and figures archived to MyStudy",
+                "check_attempts": 2
+            }
+        }
+    ],
+    "panels": [
+        {
+            "id": "navigator",
+            "title": "/projects/6a7adb862ee82cf68a7660de/overview",
+            "type": "ROUTE",
+            "content": { "route": "/projects/6a7adb862ee82cf68a7660de/overview" }
+        }
+    ]
+}

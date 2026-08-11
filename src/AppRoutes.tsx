@@ -17,6 +17,7 @@ import AppPage from './features/Apps/AppPage';
 import AppSettings from './features/Apps/AppSettings';
 import AppsPage from './features/Apps/AppsPage';
 import Assistant from './features/Assistant/Assistant';
+import ReplayConversation from './features/Assistant/ReplayConversation';
 import SharedConversation from './features/Assistant/SharedConversation';
 import { AssistantProvider } from './features/Assistant/contexts/AssistantContext';
 import BossDBDetailPage from './features/BossDB/BossDBDetailPage';
@@ -172,6 +173,15 @@ function AppRoutes() {
                 }
             />
             <Route path="/skai/shared/:shareToken" element={<SharedConversation />} />
+            <Route
+                path="/skai/replay/:replayId?"
+                element={
+                    <>
+                        <ScrollLock />
+                        <ReplayConversation />
+                    </>
+                }
+            />
             <Route path="/projects" element={<ProjectsPage />} />
             <Route
                 path="/projects/:projectId/settings"

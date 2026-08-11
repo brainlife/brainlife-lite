@@ -42,7 +42,7 @@ function PanelContent({ panel }: { panel: IPanel }) {
                 height="100%"
                 title={panel.title || 'Visualization'}
                 style={{ border: 'none', display: 'block' }}
-                allow="accelerometer; gyroscope; magnetometer"
+                allow="autoplay; accelerometer; gyroscope; magnetometer"
             />
         );
     }

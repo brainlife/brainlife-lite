@@ -1,6 +1,6 @@
 import Skai from '@/assets/skai.svg?react';
 import { Box, CircularProgress, IconButton, TextField, Tooltip, Typography } from '@mui/material';
-import { CirclePlus, History, Send, Share2 } from 'lucide-react';
+import { CirclePlus, Download, History, Send, Share2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import ChatContent from './components/ChatContent';
 import FormPrompt from './components/FormPrompt';
@@ -8,237 +8,11 @@ import PanelArea from './components/PanelArea';
 import SessionModal from './components/SessionModal';
 import TaskStatusBar from './components/TaskStatusBar';
 import { useAssistantContext } from './contexts/AssistantContext';
-import { EMessageType, IForm, IFormResponse, IPanel, IPlanStep } from './contexts/AssistantContext.types';
+import { EMessageType, IForm, IFormResponse } from './contexts/AssistantContext.types';
 import { useSnackbar } from 'notistack';
 
-type DemoStep = IPlanStep & { status: string };
-
-type DemoTurn = {
-    user: string;
-    plan: DemoStep[];
-    draftingStatus: string;
-    agent: string;
-    panels: IPanel[];
-};
-
-const demoConversation: DemoTurn[] = [
-    {
-        user: "A family member has Alzheimer's and is taking Donepezil. I would like to understand which proteins this drug acts on",
-        plan: [
-            {
-                label: 'Look up Donepezil pharmacology',
-                status: 'Searching pharmacology references',
-                calls: [
-                    { server: 'drugbank', tool: 'get_drug', args: { query: 'donepezil' } },
-                    { server: 'pubmed', tool: 'search', args: { query: 'donepezil pharmacology review' } },
-                ],
-            },
-            {
-                label: 'Identify primary molecular targets',
-                status: 'Querying target databases',
-                calls: [{ server: 'uniprot', tool: 'get_entry', args: { id: 'P22303' } }],
-            },
-            {
-                label: 'Summarize mechanism of action',
-                status: 'Synthesizing summary',
-                calls: [],
-            },
-        ],
-        draftingStatus: 'Drafting response',
-        panels: [
-            {
-                id: 'donepezil-targets-table',
-                type: 'TEXT',
-                title: 'Donepezil — protein targets',
-                content: [
-                    '| Target | UniProt | Ki (nM) | Role |',
-                    '| --- | --- | --- | --- |',
-                    '| AChE | `P22303` | 6.7 | Primary inhibition |',
-                    '| BChE | `P06276` | 7400 | Secondary inhibition |',
-                    '',
-                    '*Lower Ki indicates stronger binding affinity.*',
-                ].join('\n'),
-            },
-            {
-                id: 'donepezil-affinity-plot',
-                type: 'PLOT',
-                title: 'Binding affinity (pKi)',
-                content: {
-                    type: 'BAR',
-                    data: [
-                        { x: 'AChE', y: 8.17 },
-                        { x: 'BChE', y: 5.13 },
-                    ],
-                    title: 'Donepezil pKi by target',
-                    xLabel: 'Target enzyme',
-                    yLabel: 'pKi (higher = stronger)',
-                },
-            },
-        ],
-        agent: [
-            '**Donepezil** is a reversible cholinesterase inhibitor. It acts on two related enzymes [Donepezil — protein targets](panel://donepezil-targets-table):',
-            '',
-            '### Primary target',
-            '- **Acetylcholinesterase (AChE)** — UniProt `P22303`',
-            '  - Binds both the *peripheral anionic site* and the *catalytic active site*',
-            '  - Prevents hydrolysis of acetylcholine in the synaptic cleft',
-            '',
-            '### Secondary target',
-            '- **Butyrylcholinesterase (BChE)** — UniProt `P06276`',
-            '  - Lower-affinity inhibition; contributes a smaller share of the overall effect',
-            '',
-            "The difference in affinity between AChE and BChE is substantial [Binding affinity (pKi)](panel://donepezil-affinity-plot). By raising synaptic acetylcholine, donepezil increases cholinergic tone in regions where ACh signaling has been depleted by neurodegeneration — the basis for its modest symptomatic benefit in Alzheimer's disease.",
-        ].join('\n'),
-    },
-    {
-        user: 'Where in the brain the drug works?',
-        plan: [
-            {
-                label: 'Map cholinergic projection systems',
-                status: 'Mapping projection systems',
-                calls: [{ server: 'brain-atlas', tool: 'projections', args: { neurotransmitter: 'acetylcholine' } }],
-            },
-            {
-                label: 'Locate basal forebrain nuclei',
-                status: 'Locating basal forebrain nuclei',
-                calls: [
-                    { server: 'allen-atlas', tool: 'region_lookup', args: { name: 'nucleus basalis of Meynert' } },
-                    { server: 'allen-atlas', tool: 'region_lookup', args: { name: 'medial septal nucleus' } },
-                ],
-            },
-            {
-                label: 'Identify cortical and hippocampal targets',
-                status: 'Tracing cortical targets',
-                calls: [{ server: 'allen-atlas', tool: 'projection_targets', args: { source: 'NBM' } }],
-            },
-        ],
-        draftingStatus: 'Composing answer',
-        panels: [
-            {
-                id: 'brain-region-table',
-                type: 'TEXT',
-                title: 'Cholinergic source → target regions',
-                content: [
-                    '| Source nucleus | Main targets | Function supported |',
-                    '| --- | --- | --- |',
-                    '| Nucleus basalis of Meynert | Neocortex (frontal, parietal, temporal) | Attention, executive function |',
-                    '| Medial septal nucleus | Hippocampus | Memory consolidation |',
-                    '| Diagonal band of Broca | Hippocampus, olfactory bulb | Memory, olfactory processing |',
-                ].join('\n'),
-            },
-            {
-                id: 'cholinergic-loss-plot',
-                type: 'PLOT',
-                title: "Cholinergic neuron loss in Alzheimer's",
-                content: {
-                    type: 'BAR',
-                    data: [
-                        { x: 'NBM', y: 75 },
-                        { x: 'Medial septum', y: 45 },
-                        { x: 'Diagonal band', y: 38 },
-                        { x: 'Striatum', y: 12 },
-                    ],
-                    title: 'Approx. neuron loss by region (%)',
-                    xLabel: 'Region',
-                    yLabel: 'Loss vs. age-matched controls (%)',
-                },
-            },
-        ],
-        agent: [
-            "Donepezil acts throughout the CNS, but its **therapeutic relevance in Alzheimer's disease** is concentrated in the cholinergic projection systems originating in the **basal forebrain** [Cholinergic source → target regions](panel://brain-region-table).",
-            '',
-            '### Source nuclei (basal forebrain)',
-            '- **Nucleus basalis of Meynert (NBM)** — principal cortical projection source',
-            '- **Medial septal nucleus** — projects to the hippocampus',
-            '- **Diagonal band of Broca** — projects to the hippocampus and olfactory bulb',
-            '',
-            '### Target regions',
-            '- **Hippocampus** — memory consolidation',
-            '- **Entorhinal cortex** — gateway between cortex and hippocampus',
-            '- **Neocortex** (frontal, parietal, temporal) — attention and executive function',
-            '',
-            "These circuits are among the **earliest and most severely affected** by cholinergic neuron loss in Alzheimer's [Cholinergic neuron loss in Alzheimer's](panel://cholinergic-loss-plot), which is why boosting acetylcholine here can transiently improve *memory* and *attention*.",
-        ].join('\n'),
-    },
-    {
-        user: "Can you find a DANDI dataset related to Alzheimer's and show me a sample?",
-        plan: [
-            {
-                label: 'Search DANDI archive for Alzheimer-related dandisets',
-                status: 'Searching DANDI archive',
-                calls: [
-                    { server: 'dandi', tool: 'search', args: { query: "Alzheimer's disease" } },
-                    { server: 'dandi', tool: 'search', args: { query: 'amyloid plaque imaging' } },
-                ],
-            },
-            {
-                label: 'Inspect the most relevant dandiset',
-                status: 'Fetching dandiset metadata',
-                calls: [{ server: 'dandi', tool: 'get_dandiset', args: { id: '000026' } }],
-            },
-            {
-                label: 'Locate a Zarr-backed imaging asset',
-                status: 'Listing assets',
-                calls: [
-                    {
-                        server: 'dandi',
-                        tool: 'list_assets',
-                        args: { dandiset: '000026', file_type: 'application/x-zarr' },
-                    },
-                ],
-            },
-            {
-                label: 'Build a Neuroglancer view of the volume',
-                status: 'Preparing visualization',
-                calls: [
-                    {
-                        server: 'neuroglancer',
-                        tool: 'build_state',
-                        args: { source: 's3://dandiarchive/zarr/1cd1a161-ca2c-4121-b97a-eeb98f00ce01' },
-                    },
-                ],
-            },
-        ],
-        draftingStatus: 'Composing summary',
-        panels: [
-            {
-                id: 'dandi-alzheimer-summary',
-                type: 'TEXT',
-                title: 'DANDI:000026 — overview',
-                content: [
-                    '| Field | Value |',
-                    '| --- | --- |',
-                    '| Dandiset | `DANDI:000026` |',
-                    '| Title | Light-sheet microscopy of mouse brain |',
-                    '| Species | *Mus musculus* (mouse model) |',
-                    '| Modality | Light-sheet fluorescence microscopy |',
-                    '| File type | OME-Zarr volumetric image |',
-                    '| Relevance | Amyloid-plaque distribution in cortical layers |',
-                ].join('\n'),
-            },
-            {
-                id: 'dandi-alzheimer-viz',
-                type: 'VISUALIZATION',
-                title: 'Neuroglancer — DANDI:000026 sample asset',
-                content: {
-                    url: 'https://neuroglancer-demo.appspot.com/#!%7B%22dimensions%22:%7B%22x%22:%5B0.000010072%2C%22m%22%5D%2C%22y%22:%5B0.000010072%2C%22m%22%5D%2C%22z%22:%5B0.000010072%2C%22m%22%5D%7D%2C%22position%22:%5B2258.29296875%2C2033.53515625%2C2606.5%5D%2C%22crossSectionScale%22:1%2C%22projectionScale%22:8192%2C%22layers%22:%5B%7B%22type%22:%22image%22%2C%22source%22:%22https://dandiarchive.s3.amazonaws.com/zarr/1cd1a161-ca2c-4121-b97a-eeb98f00ce01%22%2C%22tab%22:%22source%22%2C%22name%22:%22d9923f19-e072-4b3e-a124-09a3016232fb%22%7D%5D%2C%22selectedLayer%22:%7B%22layer%22:%22d9923f19-e072-4b3e-a124-09a3016232fb%22%7D%2C%22layout%22:%22xy%22%7D',
-                },
-            },
-        ],
-        agent: [
-            'I searched the **DANDI archive** for Alzheimer-relevant imaging datasets and pulled the metadata for the best match.',
-            '',
-            '### What I found',
-            '- **DANDI:000026** — a light-sheet microscopy volume of mouse brain tissue stored as OME-Zarr [DANDI:000026 — overview](panel://dandi-alzheimer-summary)',
-            '- The asset is well-suited for inspecting amyloid-plaque distribution across cortical layers',
-            '- Native resolution ~10 µm isotropic, large enough to navigate region by region [Neuroglancer — DANDI:000026 sample asset](panel://dandi-alzheimer-viz)',
-            '',
-            'From here you can correlate the imaged regions with the **basal forebrain → cortex** circuitry discussed earlier and look for plaque density patterns in the affected projection targets.',
-        ].join('\n'),
-    },
-];
-
-function Assistant() {
+// inputRef: lets the replay page type into the real input box (see ReplayConversation)
+function Assistant({ inputRef }: { inputRef?: React.MutableRefObject<((text: string) => void) | null> }) {
     const { enqueueSnackbar } = useSnackbar();
     const {
         sendMessage,
@@ -252,9 +26,7 @@ function Assistant() {
         dismissTaskStatus,
         cancelTask,
         isLoading,
-        injectMessage,
         updateMessage,
-        addPanel,
         focusedPanel,
         sessions,
         sessionsLoading,
@@ -264,6 +36,10 @@ function Assistant() {
     const [userMessage, setUserMessage] = useState('');
     const [isDark, setIsDark] = useState(false);
     const [modalOpen, setModalOpen] = useState(false);
+
+    useEffect(() => {
+        if (inputRef) inputRef.current = setUserMessage;
+    }, [inputRef]);
 
     useEffect(() => {
         if (isLoading) return;
@@ -365,6 +141,21 @@ function Assistant() {
         }
     };
 
+    const handleDownloadSession = () => {
+        if (messages.length === 0) {
+            enqueueSnackbar('Start a conversation to download it', { variant: 'info' });
+            return;
+        }
+        // panels included: real sessions record panel calls inside reasoning steps in a
+        // lossy form, so the live panel state is the reliable source for replay
+        const json = JSON.stringify({ id: currentSessionId, history: messages, panels }, null, 4);
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+        a.download = `skai-session-${currentSessionId ?? 'session'}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+    };
+
     const handleNewChat = async () => {
         try {
             await startNewChat();
@@ -387,165 +178,6 @@ function Assistant() {
         (lastMessage.author !== 'AGENT' ||
             (lastMessage.type === EMessageType.FORM && !!(lastMessage.content as IForm)?.response));
 
-    // const demoStartedRef = useRef(false);
-    // useEffect(() => {
-    //     if (isLoading) return;
-    //     if (demoStartedRef.current) return;
-    //     demoStartedRef.current = true;
-
-    //     let cancelled = false;
-    //     const timers: ReturnType<typeof setTimeout>[] = [];
-    //     const intervals: ReturnType<typeof setInterval>[] = [];
-
-    //     const sleep = (ms: number) =>
-    //         new Promise<void>((resolve) => {
-    //             const t = setTimeout(resolve, ms);
-    //             timers.push(t);
-    //         });
-
-    //     const typeText = (text: string) =>
-    //         new Promise<void>((resolve) => {
-    //             let i = 0;
-    //             const id = setInterval(() => {
-    //                 if (cancelled) {
-    //                     clearInterval(id);
-    //                     resolve();
-    //                     return;
-    //                 }
-    //                 i += 1;
-    //                 setUserMessage(text.slice(0, i));
-    //                 if (i >= text.length) {
-    //                     clearInterval(id);
-    //                     resolve();
-    //                 }
-    //             }, 35);
-    //             intervals.push(id);
-    //         });
-
-    //     (async () => {
-    //         await sleep(1000);
-    //         for (const { user, plan, draftingStatus, agent, panels: turnPanels } of demoConversation) {
-    //             if (cancelled) return;
-    //             await typeText(user);
-    //             if (cancelled) return;
-    //             await sleep(400);
-    //             injectMessage({
-    //                 id: uuidv4(),
-    //                 type: EMessageType.TEXT,
-    //                 author: 'USER',
-    //                 content: user,
-    //                 sentAt: new Date(),
-    //             });
-    //             setUserMessage('');
-
-    //             // Buffering pause — global loadingNextMessage spinner is visible here
-    //             await sleep(1100);
-    //             if (cancelled) return;
-
-    //             // Drop the plan box with the first step in progress, no calls revealed yet
-    //             const planSteps: IPlanStep[] = plan.map(({ label, calls }) => ({ label, calls }));
-    //             const planId = uuidv4();
-    //             injectMessage({
-    //                 id: planId,
-    //                 type: EMessageType.PLAN,
-    //                 author: 'AGENT',
-    //                 content: {
-    //                     steps: planSteps,
-    //                     doneCount: 0,
-    //                     currentStepCalls: 0,
-    //                     status: plan[0].status,
-    //                     complete: false,
-    //                 },
-    //                 sentAt: new Date(),
-    //             });
-
-    //             for (let i = 0; i < plan.length; i += 1) {
-    //                 // Reveal each MCP call for this step one at a time
-    //                 for (let c = 1; c <= plan[i].calls.length; c += 1) {
-    //                     await sleep(750);
-    //                     if (cancelled) return;
-    //                     updateMessage(planId, {
-    //                         content: {
-    //                             steps: planSteps,
-    //                             doneCount: i,
-    //                             currentStepCalls: c,
-    //                             status: plan[i].status,
-    //                             complete: false,
-    //                         },
-    //                     });
-    //                 }
-
-    //                 // Pause after the calls before marking the step done
-    //                 await sleep(plan[i].calls.length === 0 ? 1500 : 850);
-    //                 if (cancelled) return;
-
-    //                 const nextStep = i + 1 < plan.length ? plan[i + 1] : undefined;
-    //                 updateMessage(planId, {
-    //                     content: {
-    //                         steps: planSteps,
-    //                         doneCount: i + 1,
-    //                         currentStepCalls: 0,
-    //                         status: nextStep ? nextStep.status : draftingStatus,
-    //                         complete: false,
-    //                     },
-    //                 });
-    //             }
-
-    //             // Hold the drafting status before the answer starts streaming
-    //             await sleep(1200);
-    //             if (cancelled) return;
-
-    //             // Mark the plan complete (hides the status line) and start the answer message
-    //             updateMessage(planId, {
-    //                 content: {
-    //                     steps: planSteps,
-    //                     doneCount: planSteps.length,
-    //                     currentStepCalls: 0,
-    //                     status: undefined,
-    //                     complete: true,
-    //                 },
-    //             });
-
-    //             const answerId = uuidv4();
-    //             injectMessage({
-    //                 id: answerId,
-    //                 type: EMessageType.TEXT,
-    //                 author: 'AGENT',
-    //                 content: '',
-    //                 sentAt: new Date(),
-    //             });
-
-    //             // Stream the answer word-by-word, dropping panels in at evenly spaced moments
-    //             const tokens = agent.split(/(\s+)/);
-    //             const panelDropIndices = turnPanels.map((_, idx) =>
-    //                 Math.floor(((idx + 1) / (turnPanels.length + 1)) * tokens.length)
-    //             );
-    //             let body = '';
-    //             for (let t = 0; t < tokens.length; t += 1) {
-    //                 if (cancelled) return;
-    //                 body += tokens[t];
-    //                 updateMessage(answerId, { content: body });
-    //                 const panelIdx = panelDropIndices.indexOf(t);
-    //                 if (panelIdx !== -1) {
-    //                     addPanel(turnPanels[panelIdx]);
-    //                 }
-    //                 await sleep(75);
-    //             }
-
-    //             // Make sure any panels not yet shown (e.g., due to rounding) still land
-    //             turnPanels.forEach((p) => addPanel(p));
-
-    //             await sleep(1400);
-    //         }
-    //     })();
-
-    //     return () => {
-    //         cancelled = true;
-    //         timers.forEach(clearTimeout);
-    //         intervals.forEach(clearInterval);
-    //         demoStartedRef.current = false;
-    //     };
-    // }, [isLoading, injectMessage, updateMessage, addPanel]);
     const hasPanels = panels.length > 0;
 
     if (isLoading && messages.length === 0) {
@@ -622,6 +254,18 @@ function Assistant() {
                                 }}
                             >
                                 <Share2 size={18} />
+                            </IconButton>
+                        </Tooltip>
+                        <Tooltip title="Download session as JSON" placement="bottom">
+                            <IconButton
+                                size="small"
+                                onClick={handleDownloadSession}
+                                sx={{
+                                    color: isDark ? 'rgba(255,255,255,0.5)' : 'text.secondary',
+                                    '&:hover': { color: isDark ? 'rgba(255,255,255,0.9)' : 'text.primary' },
+                                }}
+                            >
+                                <Download size={18} />
                             </IconButton>
                         </Tooltip>
                         <Tooltip title="Conversations" placement="bottom">
