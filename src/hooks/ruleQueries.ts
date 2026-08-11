@@ -77,6 +77,7 @@ export const ruleQueries = {
 
                 return res.data.rules?.[0] ?? null;
             },
+            refetchOnMount: false,
             enabled: !!ruleId,
         });
     },
@@ -86,19 +87,20 @@ export const ruleQueries = {
             queryOptions({
                 queryKey: [...ruleQueries.by.root(), ...ruleIds],
                 queryFn: async () => {
-                    const res = await axiosInstance.get<{ count: number; rules: IRule[] }>(
-                        `${import.meta.env.VITE_WAREHOUSE_API_URL}rule`,
-                        {
-                            params: {
-                                find: JSON.stringify({ _id: { $in: ruleIds } }),
-                                populate: 'app',
-                                limit: 0,
-                            },
-                        }
-                    );
+                    const res = await axiosInstance.get<{
+                        count: number;
+                        rules: IRuleWithPopulatedAppAndInputOutputDatatypes[];
+                    }>(`${import.meta.env.VITE_WAREHOUSE_API_URL}rule`, {
+                        params: {
+                            find: JSON.stringify({ _id: { $in: ruleIds } }),
+                            populate: 'app',
+                            limit: 0,
+                        },
+                    });
                     return res.data.rules ?? [];
                 },
                 enabled: ruleIds.length > 0,
+                refetchOnMount: false,
             }),
     },
 };
