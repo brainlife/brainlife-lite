@@ -5,7 +5,6 @@ import { APP_NODE_HEIGHT, APP_NODE_WIDTH } from '@/features/ProjectProcessingPip
 import type { IPipelineAppNodeData, IPipelineNodeHandle } from '@/features/ProjectProcessingPipeline/pipeline.types';
 import { appQueries } from '@/hooks/appQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';
-import { IApp } from '@/models/App.model';
 import { Box, Chip, Icon, Skeleton, Stack, SxProps, Theme, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle } from 'lucide-react';
