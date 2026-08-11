@@ -1,4 +1,4 @@
-import { Box, Checkbox, Divider, Stack, Typography } from '@mui/material';
+import { Box, Checkbox, Stack, Typography } from '@mui/material';
 import { ReactNode, useId } from 'react';
 
 export const EDIT_FORM_MAX_WIDTH = 900;
@@ -32,15 +32,25 @@ export function EditFormField({
     children,
 }: EditFormFieldProps) {
     return (
-        <Box sx={{ mb: dense ? 1 : 4, py: dense ? 0.5 : 1 }}>
-            <Stack spacing={dense ? 0.5 : 1.25}>
+        <Box
+            sx={{
+                py: dense ? 1 : 1.25,
+                borderBottom: showDivider ? '1px solid' : 0,
+                borderColor: 'divider',
+                '&:last-of-type': {
+                    borderBottom: 0,
+                },
+            }}
+        >
+            <Stack spacing={dense ? 0.5 : 0.875}>
                 <Typography
-                    variant={dense ? 'caption' : 'body1'}
-                    fontWeight={600}
+                    variant={dense ? 'caption' : 'subtitle2'}
+                    fontWeight={dense ? 600 : 650}
                     color={disabled ? 'text.disabled' : 'text.primary'}
                     sx={{
-                        lineHeight: dense ? undefined : 'normal',
-                        ...(dense && { textTransform: 'uppercase', letterSpacing: 0.4 }),
+                        lineHeight: dense ? 1.2 : 1.25,
+                        ...(dense && { textTransform: 'uppercase', letterSpacing: 0.4, fontSize: '0.72rem' }),
+                        ...(!dense && { fontSize: '0.84rem', letterSpacing: '0.01em' }),
                     }}
                 >
                     {label}
@@ -54,12 +64,11 @@ export function EditFormField({
                     <Typography
                         variant={dense ? 'caption' : 'body2'}
                         color="text.secondary"
-                        sx={{ lineHeight: dense ? 1.45 : 'normal' }}
+                        sx={{ lineHeight: 1.45, fontSize: dense ? '0.72rem' : '0.73rem', maxWidth: '72ch' }}
                     >
                         {helperText}
                     </Typography>
                 )}
-                {showDivider && <Divider />}
                 {dense ? children : <Box>{children}</Box>}
             </Stack>
         </Box>

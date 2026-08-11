@@ -7,6 +7,7 @@ import {
     FormControlLabel,
     Radio,
     RadioGroup,
+    TableContainer,
     Stack,
     Table,
     TableBody,
@@ -30,6 +31,8 @@ const PERMISSION_COLUMNS = [
     'View participant info',
     'Update project publications',
 ];
+
+const ROLE_COLUMNS = ROLE_PERMISSIONS.map((row) => row.role);
 
 function ProjectSettingsAccess({ editForm }: { editForm: ProjectEditFormApi }) {
     const { draft, updateField, addUser, removeUser } = editForm;
@@ -98,39 +101,153 @@ function ProjectSettingsAccess({ editForm }: { editForm: ProjectEditFormApi }) {
                 helperText="Assign admins, members, and guests. The project owner cannot be removed from admins."
                 showDivider
             >
-                <Box sx={{ overflowX: 'auto', my: 3 }}>
-                    <Table size="small" sx={{ tableLayout: 'fixed', bgcolor: 'grey.50' }}>
-                        <TableHead>
-                            <TableRow>
-                                <TableCell>Role</TableCell>
-                                {PERMISSION_COLUMNS.map((column) => (
-                                    <TableCell key={column} sx={{ fontSize: '11px', verticalAlign: 'bottom' }}>
-                                        {column}
+                <Box
+                    sx={{
+                        mt: 0.75,
+                        mb: 2.25,
+                        border: '1px solid',
+                        borderColor: '#e3e8ef',
+                        borderRadius: 2,
+                        overflow: 'hidden',
+                        bgcolor: '#fff',
+                    }}
+                >
+                    <TableContainer>
+                        <Table
+                            size="small"
+                            sx={{
+                                tableLayout: 'fixed',
+                                '& .MuiTableCell-root': {
+                                    borderColor: '#edf1f5',
+                                },
+                            }}
+                        >
+                            <TableHead>
+                                <TableRow sx={{ bgcolor: '#f8fafc' }}>
+                                    <TableCell
+                                        sx={{
+                                            width: 220,
+                                            minWidth: 220,
+                                            maxWidth: 220,
+                                            py: 0.9,
+                                            px: 1.1,
+                                            verticalAlign: 'bottom',
+                                            textAlign: 'left',
+                                        }}
+                                    >
+                                        <Typography
+                                            variant="caption"
+                                            sx={{
+                                                display: 'block',
+                                                fontSize: '0.7rem',
+                                                fontWeight: 700,
+                                                color: '#3f536b',
+                                                lineHeight: 1.2,
+                                                textAlign: 'left',
+                                            }}
+                                        >
+                                            Permission
+                                        </Typography>
                                     </TableCell>
-                                ))}
-                            </TableRow>
-                        </TableHead>
-                        <TableBody>
-                            {ROLE_PERMISSIONS.map((row) => (
-                                <TableRow key={row.role}>
-                                    <TableCell sx={{ fontWeight: 'bold' }}>{row.role}</TableCell>
-                                    {row.permissions.map((allowed, index) => (
-                                        <TableCell key={`${row.role}-${index}`}>
+                                    {ROLE_COLUMNS.map((column) => (
+                                        <TableCell
+                                            key={column}
+                                            sx={{
+                                                width: 120,
+                                                minWidth: 120,
+                                                maxWidth: 120,
+                                                py: 0.9,
+                                                px: 1.1,
+                                                verticalAlign: 'bottom',
+                                                textAlign: 'center',
+                                            }}
+                                        >
                                             <Typography
                                                 variant="caption"
-                                                color={allowed ? 'success.main' : 'text.disabled'}
+                                                sx={{
+                                                    display: 'block',
+                                                    fontSize: '0.7rem',
+                                                    fontWeight: 700,
+                                                    color: '#3f536b',
+                                                    lineHeight: 1.25,
+                                                    textAlign: 'center',
+                                                    whiteSpace: 'normal',
+                                                    overflowWrap: 'anywhere',
+                                                }}
                                             >
-                                                {allowed ? 'Yes' : 'No'}
+                                                {column}
                                             </Typography>
                                         </TableCell>
                                     ))}
                                 </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
+                            </TableHead>
+                            <TableBody>
+                                {PERMISSION_COLUMNS.map((permissionLabel, permissionIndex) => (
+                                    <TableRow
+                                        key={permissionLabel}
+                                        sx={{
+                                            bgcolor: permissionIndex % 2 === 0 ? '#fff' : '#fbfcfe',
+                                            '&:last-child .MuiTableCell-root': { borderBottom: 0 },
+                                        }}
+                                    >
+                                        <TableCell sx={{ px: 1.1, py: 0.95, textAlign: 'center' }}>
+                                            <Typography
+                                                variant="body2"
+                                                sx={{
+                                                    display: 'block',
+                                                    fontSize: '0.78rem',
+                                                    fontWeight: 700,
+                                                    color: '#1d2d42',
+                                                    lineHeight: 1.25,
+                                                    textAlign: 'left',
+                                                }}
+                                            >
+                                                {permissionLabel}
+                                            </Typography>
+                                        </TableCell>
+                                        {ROLE_PERMISSIONS.map((roleRow, index) => {
+                                            const allowed = roleRow.permissions[permissionIndex];
+
+                                            return (
+                                                <TableCell
+                                                    key={`${roleRow.role}-${index}`}
+                                                    sx={{
+                                                        px: 1.1,
+                                                        py: 0.95,
+                                                        textAlign: 'center',
+                                                        verticalAlign: 'middle',
+                                                    }}
+                                                >
+                                                    <Typography
+                                                        variant="caption"
+                                                        sx={{
+                                                            display: 'inline-flex',
+                                                            alignItems: 'center',
+                                                            justifyContent: 'center',
+                                                            minWidth: 34,
+                                                            px: 0.8,
+                                                            py: 0.3,
+                                                            borderRadius: 999,
+                                                            bgcolor: allowed ? '#e8f5ee' : '#f3f5f8',
+                                                            color: allowed ? '#0f7a3b' : '#7b8794',
+                                                            fontSize: '0.68rem',
+                                                            fontWeight: 700,
+                                                            lineHeight: 1,
+                                                        }}
+                                                    >
+                                                        {allowed ? 'Yes' : 'No'}
+                                                    </Typography>
+                                                </TableCell>
+                                            );
+                                        })}
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    </TableContainer>
                 </Box>
 
-                <Stack spacing={3}>
+                <Stack spacing={3} sx={{ mt: 0.5 }}>
                     <ProjectUsersEditor
                         role="admins"
                         userIds={draft.admins || []}
