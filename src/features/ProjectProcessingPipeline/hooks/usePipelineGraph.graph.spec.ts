@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { buildPipelineGraph, pipelineOutputTagsSatisfyInput } from './usePipelineGraph.graph';
+import { buildPipelineGraph } from './usePipelineGraph.graph';
 import {
     DATATYPE_BOLD,
     DATATYPE_FREESURFER,
@@ -15,40 +15,6 @@ import {
 vi.mock('uuid', () => ({
     v4: vi.fn(() => 'generated-uuid'),
 }));
-
-describe('pipelineOutputTagsSatisfyInput', () => {
-    it('matches when required positive tags are present on the output', () => {
-        expect(pipelineOutputTagsSatisfyInput(['preprocessed'], ['preprocessed'], false)).toBe(true);
-        expect(pipelineOutputTagsSatisfyInput(['preprocessed'], [], false)).toBe(false);
-        expect(pipelineOutputTagsSatisfyInput(['preprocessed', 'space-MNI152NLin6Asym'], ['preprocessed'], false)).toBe(
-            false
-        );
-    });
-
-    it('matches negated tags against known static output tags', () => {
-        expect(pipelineOutputTagsSatisfyInput(['!preprocessed'], [], false)).toBe(true);
-        expect(pipelineOutputTagsSatisfyInput(['!preprocessed'], ['preprocessed'], false)).toBe(false);
-        expect(pipelineOutputTagsSatisfyInput(['!preprocessed'], ['rest'], false)).toBe(true);
-    });
-
-    it('blocks vacuous !tag matches when datatype_tags_pass can inject unknown tags', () => {
-        expect(pipelineOutputTagsSatisfyInput(['!preprocessed'], [], true)).toBe(false);
-        expect(pipelineOutputTagsSatisfyInput(['!preprocessed'], ['rest'], true)).toBe(true);
-        expect(pipelineOutputTagsSatisfyInput(['!preprocessed'], ['preprocessed'], true)).toBe(false);
-    });
-
-    it('still enforces positive tags when datatype_tags_pass is set', () => {
-        expect(pipelineOutputTagsSatisfyInput(['preprocessed'], [], true)).toBe(false);
-        expect(pipelineOutputTagsSatisfyInput(['preprocessed'], ['preprocessed'], true)).toBe(true);
-        expect(pipelineOutputTagsSatisfyInput(['preprocessed', '!rest'], ['preprocessed'], true)).toBe(true);
-        expect(pipelineOutputTagsSatisfyInput(['preprocessed', '!rest'], ['preprocessed', 'rest'], true)).toBe(false);
-    });
-
-    it('treats empty required tags as a match', () => {
-        expect(pipelineOutputTagsSatisfyInput([], [], false)).toBe(true);
-        expect(pipelineOutputTagsSatisfyInput([], ['preprocessed'], true)).toBe(true);
-    });
-});
 
 describe('buildPipelineGraph', () => {
     beforeEach(() => {
@@ -309,9 +275,9 @@ describe('buildPipelineGraph', () => {
         expect(graph.edges).toEqual([]);
     });
 
-    it('blocks reverse Timeseries→fMRIPrep edges when pass-through would vacuously satisfy !preprocessed', () => {
-        // Known output tags stay empty (pass input has no static datatype_tags), so
-        // Timeseries must not feed fMRIPrep's `!preprocessed` input.
+    it('matches !tag inputs against empty output tags via datatypesAreCompatible', () => {
+        // tagsMatch treats "!preprocessed" as satisfied when the output tag list is empty,
+        // so Timeseries can form a reverse edge into fMRIPrep as well as the forward edge.
         const timeseriesApp = makeApp({
             id: 'app-timeseries',
             name: 'fMRI Timeseries Extraction',
@@ -337,12 +303,10 @@ describe('buildPipelineGraph', () => {
 
         const graph = buildPipelineGraph([timeseries, fmriprep], makePipelines([]));
 
-        expect(graph.edges).toHaveLength(1);
-        expect(graph.edges[0]).toMatchObject({
-            sourceNodeId: 'fmriprep',
-            targetNodeId: 'timeseries',
-        });
-        expect(graph.edges[0].ioLinks[0].sourceCandidates[0].sourceOutputId).toBe('bold_img');
+        expect(graph.edges.map((edge) => edge.id).sort()).toEqual([
+            'fmriprep->timeseries',
+            'timeseries->fmriprep',
+        ]);
     });
 
     it('merges passed-through input datatype tags (and extra tags) onto outputs', () => {

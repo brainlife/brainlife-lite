@@ -245,6 +245,7 @@ export const projectQueries = {
             queryKey: [...projectQueries.details(), projectId],
             queryFn: () => getProjectByIdHelper(projectId),
             enabled: !!projectId,
+            refetchOnMount: false,
         });
     },
     byIds: {
@@ -263,6 +264,7 @@ export const projectQueries = {
                     );
                     return res.data.projects ?? [];
                 },
+                refetchOnMount: false,
                 enabled: ids.length > 0,
             }),
     },
@@ -285,6 +287,7 @@ export const projectQueries = {
                     return res.data.projects ?? [];
                 },
                 enabled: groupIds.length > 0,
+                refetchOnMount: false,
             }),
     },
 };

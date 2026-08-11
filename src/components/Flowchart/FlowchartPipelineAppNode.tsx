@@ -5,9 +5,9 @@ import { APP_NODE_HEIGHT, APP_NODE_WIDTH } from '@/features/ProjectProcessingPip
 import type { IPipelineAppNodeData, IPipelineNodeHandle } from '@/features/ProjectProcessingPipeline/pipeline.types';
 import { appQueries } from '@/hooks/appQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';
-import { IRuleWithPopulatedAppAndInputOutputDatatypes } from '@/models/Pipeline.model';
+import { IApp } from '@/models/App.model';
 import { Box, Chip, Icon, Skeleton, Stack, SxProps, Theme, Typography } from '@mui/material';
-import { useQueries, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle } from 'lucide-react';
 import { useEffect } from 'react';
 import { Handle, NodeProps, Position, useUpdateNodeInternals } from 'reactflow';
@@ -71,21 +71,17 @@ function PipelineFlowchartAppNode(props: NodeProps<IPipelineAppNodeData>) {
     const updateNodeInternals = useUpdateNodeInternals();
     // A node can represent several rules (same app deduplicated within a rule group)
     const ruleIds = data.ruleIds;
-    const ruleResults = useQueries({ queries: ruleIds.map((ruleId) => ruleQueries.detail(ruleId)) });
-    const rules = ruleResults
-        .map((result) => result.data)
-        .filter((loadedRule): loadedRule is IRuleWithPopulatedAppAndInputOutputDatatypes => !!loadedRule);
-    const rule = ruleResults[0]?.data ?? undefined;
-    const ruleIsLoading = ruleResults.some((result) => result.isLoading);
+    const rules = useQuery(ruleQueries.by.ids(ruleIds));
+    const ruleIsLoading = rules.isLoading;
     // Prefer live rule queries once loaded; fall back to graph-baked active flag
-    const numActiveRules = rules.length > 0 ? rules.filter((loadedRule) => loadedRule.active).length : 0;
+    const numActiveRules = (rules.data ?? []).filter((rule) => rule.active).length;
     const anyRuleActive = numActiveRules > 0;
 
     const handles = data.handles ?? [];
 
     useEffect(() => {
         updateNodeInternals(id);
-    }, [id, updateNodeInternals, app, data.handles, anyRuleActive]);
+    }, [id, updateNodeInternals]);
 
     const renderHandles = (nodeHandles: IPipelineNodeHandle[]) =>
         nodeHandles.map((handle) => {
@@ -150,7 +146,7 @@ function PipelineFlowchartAppNode(props: NodeProps<IPipelineAppNodeData>) {
         );
     }
 
-    if (isLoading || !rule || ruleIsLoading) {
+    if (isLoading || ruleIsLoading) {
         return (
             <Box sx={containerSx}>
                 {renderHandles(handles)}
