@@ -47,7 +47,7 @@ function PipelineFlowchart({ children = <></>, nodes, edges, onNodesChange, onEd
 
     // Refit whenever the set of visible nodes changes (initial load, group switch).
     // Skip when a node is focused — otherwise this runs instead of focusSelectedNode. HOWEVER do not set
-    // selection as a dependency, otherwise everytime its value changes it will cause fitView to run
+    // selection as a dependency, otherwise every time its value changes it will cause fitView to run
     const topologySignature = useMemo(() => nodes.map((node) => node.id).join('|'), [nodes]);
     useEffect(() => {
         if (nodes.length === 0) return;
