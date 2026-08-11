@@ -2,6 +2,7 @@ import AgentMarkdown from '@/components/Markdown/AgentMarkdown';
 import { Box, Typography } from '@mui/material';
 import { IMessage } from '../contexts/AssistantContext.types';
 import { useAssistantContext } from '../contexts/AssistantContext';
+import MessageFeedback from './MessageFeedback';
 
 const PANEL_LINK_PREFIX = 'panel://';
 
@@ -23,6 +24,7 @@ function TextMessage({ message }: { message: IMessage }) {
                     onLinkClick={handleLinkClick}
                     provenance={typeof message.provenance === 'object' ? message.provenance : undefined}
                 />
+                <MessageFeedback message={message} />
             </Box>
         );
     }

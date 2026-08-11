@@ -6,8 +6,14 @@ import type { DataTableCellContext } from '../hooks/useDataTableState';
 import { useQuery } from '@tanstack/react-query';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
 
-export function DataTableAction({ row }: DataTableCellContext) {
+export function DataTableAction({ row, table }: DataTableCellContext) {
     const { data: datatypeMap } = useQuery(datatypeQueries.datatypeMap());
+
+    const availableDatasets: IDataset[] = table.options.data.map((item) => ({
+        ...item,
+        datatype: datatypeMap?.get(item.datatype)?.datatype ?? undefined,
+    }));
+
     const dataset: IDataset = {
         ...row.original,
         datatype: datatypeMap?.get(row.original.datatype)?.datatype ?? undefined,
@@ -22,6 +28,8 @@ export function DataTableAction({ row }: DataTableCellContext) {
             <VisualizeDatatypeButton
                 disableElevation
                 dataset={dataset}
+                availableDatasets={availableDatasets}
+                openInModal
                 variant="contained"
                 sx={{ fontSize: '9px', padding: '2px 4px' }}
             >

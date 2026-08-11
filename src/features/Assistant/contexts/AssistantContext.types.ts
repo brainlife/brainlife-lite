@@ -1,5 +1,7 @@
 export enum EMessageType {
     TEXT = 'TEXT',
+    FORM = 'FORM',
+    FORM_RESPONSE = 'FORM_RESPONSE',
     PROVENANCE = 'PROVENANCE',
     PLOT = 'PLOT',
     VISUALIZATION = 'VISUALIZATION',
@@ -9,6 +11,7 @@ export enum EMessageType {
     MESSAGE_DEFER = 'MESSAGE_DEFER',
     CONTEXT = 'CONTEXT',
     SUBSCRIBE = 'SUBSCRIBE',
+    TASK_STATUS = 'TASK_STATUS',
 
     CLIENT_TOOL = 'CLIENT_TOOL',
     CLIENT_CAPABILITIES = 'CLIENT_CAPABILITIES',
@@ -24,6 +27,16 @@ export enum EReactPhase {
     FINAL_ANSWER = 'final_answer',
 }
 
+export interface ILlmCall {
+    messages: { role: string; content: unknown }[];
+    tools: unknown[] | null;
+    response: string | null;
+    tool_calls: unknown[] | null;
+    error: string | null;
+    start_time: number;
+    elapsed_time: number;
+}
+
 export interface IReasoningStep {
     id?: string;
     phase: EReactPhase;
@@ -32,6 +45,7 @@ export interface IReasoningStep {
     tool_arguments: Record<string, unknown> | null;
     tool_result: Record<string, unknown> | null;
     considered_tools: { name: string; reason: string }[] | null;
+    llm_calls?: ILlmCall[] | null;
     iteration: number;
     start_time: number;
     elapsed_time: number;
@@ -40,6 +54,16 @@ export interface IReasoningStep {
 export interface IReasoningMessageContent {
     steps: IReasoningStep[];
     complete: boolean;
+}
+
+export interface ITaskStatus {
+    job_id: string;
+    label: string;
+    tool_name: string;
+    kind: string;
+    status: 'pending' | 'completed' | 'failed' | 'cancelled';
+    check_attempts: number;
+    error?: string | null;
 }
 
 export interface IMcpCall {
@@ -82,6 +106,56 @@ export interface IProvenanceContent {
     cited_ids: string[];
 }
 
+export enum EInputType {
+    TEXT = 'TEXT', // static label, not editable
+    TEXT_INPUT = 'TEXT_INPUT',
+    NUMERIC_INPUT = 'NUMERIC_INPUT',
+    BOOLEAN_INPUT = 'BOOLEAN_INPUT',
+    ENUM_INPUT = 'ENUM_INPUT',
+    PLATFORM_SELECT = 'PLATFORM_SELECT',
+    TOOL_SELECT = 'TOOL_SELECT',
+}
+
+export type TFormValue = string | number | boolean | null;
+
+export interface IFormInputProperties {
+    id: string;
+    type: EInputType;
+    label: string;
+    required?: boolean;
+    disabled?: boolean;
+    defaultValue?: TFormValue;
+    placeholder?: string;
+    min?: number;
+    max?: number;
+    minLength?: number;
+    maxLength?: number;
+    options?: { id: string; option: string }[];
+    multiple?: boolean;
+    // masks the input (password field) and hides the value in the answered bubble
+    secret?: boolean;
+}
+
+export interface IFormResponse {
+    id: string;
+    value: TFormValue;
+}
+
+export interface IFormResponses {
+    reference: string; // id of the FORM message
+    responses: IFormResponse[];
+}
+
+export interface IForm {
+    id?: string;
+    fields?: IFormInputProperties[];
+    submitLabel?: string;
+    // folded-in FORM_RESPONSE (server-side on GET /sessions/{id}, locally on submit)
+    response?: { content: IFormResponses };
+    // set on client-injected forms: submit replies with a TOOL_CALL instead of a FORM_RESPONSE
+    clientTool?: { tool: string; tool_call_id: string | null };
+}
+
 export interface IMessage {
     id: string;
     type: EMessageType;
@@ -91,6 +165,7 @@ export interface IMessage {
     provenance?: IProvenanceContent;
     // uuid matching the target message's provenance field
     link?: string;
+    feedback?: 'up' | 'down' | null;
 }
 
 export interface IClientTool {
@@ -100,7 +175,7 @@ export interface IClientTool {
     arguments?: Record<string, any>;
 }
 
-export type TPanelType = 'PLOT' | 'VISUALIZATION' | 'TEXT' | 'REASONING';
+export type TPanelType = 'PLOT' | 'VISUALIZATION' | 'TEXT' | 'REASONING' | 'ROUTE';
 
 export interface IPanel {
     id: string;
@@ -140,6 +215,8 @@ export interface IChatSession {
     user: string;
     history: IMessage[];
     context: TContext;
+    // jobs still linked to the session (superset of ITaskStatus on the wire)
+    pending_jobs?: ITaskStatus[];
     createdAt?: string;
     updatedAt?: string;
 }

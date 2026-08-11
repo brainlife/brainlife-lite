@@ -1,9 +1,10 @@
+import DatasetModal from '@/components/DatasetModal/DatasetModal';
 import { projectQueries } from '@/hooks/projectQueries';
 import { externalDatasetsManager } from '@/utils/externalDatasets';
 import { Box } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import DandiDatasetBrowser from './components/DandiDatasetBrowser';
 import DataTable from './components/DataTable';
 import ExternalDatasetS3Browser from './components/ExternalDatasetS3Browser';
@@ -11,7 +12,8 @@ import ExternalDatasetS3Browser from './components/ExternalDatasetS3Browser';
 const noopSelectItems = () => {};
 
 function ProjectData() {
-    const { projectId } = useParams<{ projectId: string }>();
+    const { projectId, datasetId } = useParams<{ projectId: string; datasetId: string }>();
+    const navigate = useNavigate();
     const { data: project } = useQuery(projectQueries.detail(projectId));
 
     // Check if this project has BossDB or DANDI datasets that should be displayed with S3 browser
@@ -81,6 +83,11 @@ function ProjectData() {
 
     return (
         <Box>
+            <DatasetModal
+                open={!!datasetId}
+                datasetId={datasetId}
+                onClose={() => navigate(`/projects/${projectId}/data`)}
+            />
             <DataTable onSelectItems={noopSelectItems} showHeaderActions />
         </Box>
     );

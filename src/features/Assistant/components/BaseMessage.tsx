@@ -1,6 +1,7 @@
 import { Box } from '@mui/material';
 import { ReactNode } from 'react';
 import { EMessageType, IMessage } from '../contexts/AssistantContext.types';
+import FormMessage from './FormMessage';
 import PlanMessage from './PlanMessage';
 import PlotMessage from './PlotMessage';
 import ReasoningMessage from './ReasoningMessage';
@@ -15,6 +16,8 @@ function BaseMessage({ message }: { message: IMessage }) {
         MessageElement = <PlotMessage message={message} />;
     } else if (message.type === EMessageType.VISUALIZATION) {
         MessageElement = <VisualizationMessage message={message} />;
+    } else if (message.type === EMessageType.FORM) {
+        MessageElement = <FormMessage message={message} />;
     } else if (message.type === EMessageType.PLAN) {
         MessageElement = <PlanMessage message={message} />;
     } else if (message.type === EMessageType.REASONING) {

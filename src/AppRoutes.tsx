@@ -49,6 +49,7 @@ import ResourcesPage from './features/Resources/ResourcesPage';
 import ResourcePage from './features/Resources/ResourcePage';
 import ResourceSettings from './features/Resources/ResourceSettings';
 import ProjectProcessingSummary from './features/ProjectProcessingSummary/ProjectProcessingSummary';
+import ScrollLock from './components/ScrollLock';
 
 function LegacyPublicationEditRedirect() {
     const { publicationId } = useParams<{ publicationId: string }>();
@@ -174,6 +175,7 @@ function AppRoutes() {
                 path="/skai/:sessionId?"
                 element={
                     <AuthRouteGuard>
+                        <ScrollLock />
                         <AssistantProvider>
                             <Assistant />
                         </AssistantProvider>
@@ -223,7 +225,7 @@ function AppRoutes() {
                     />,
                     <Route
                         key="data"
-                        path="data"
+                        path="data/:datasetId?"
                         element={
                             <AuthRouteGuard>
                                 <ProjectRouteGuard

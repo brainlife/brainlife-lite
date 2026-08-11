@@ -14,7 +14,7 @@ function PanelArea({ panels, onClosePanel, focusedPanel }: PanelAreaProps) {
             sx={{
                 height: '100%',
                 overflow: 'auto',
-                p: 2,
+                // no padding here: ROUTE panels are full-bleed; other panels carry their own margins
                 display: 'flex',
                 flexDirection: 'column',
             }}
