@@ -1,6 +1,7 @@
 import { Tooltip } from '@mui/material';
 import { XIcon } from 'lucide-react';
 import { BaseEdge, EdgeLabelRenderer, getBezierPath, type EdgeProps } from 'reactflow';
+import { IEdgeData } from './Flowchart.types';
 
 function XEdge({
     sourceX,
@@ -11,7 +12,8 @@ function XEdge({
     targetPosition,
     style = {},
     markerEnd,
-}: EdgeProps) {
+    data,
+}: EdgeProps<IEdgeData>) {
     const [edgePath, labelX, labelY] = getBezierPath({
         sourceX,
         sourceY,
@@ -20,6 +22,9 @@ function XEdge({
         targetY,
         targetPosition,
     });
+
+    const tooltip = data?.tooltip ?? 'This output will not be stored';
+    const iconColor = data?.inactive ? '#9e9e9e' : 'var(--mui-palette-secondary-dark)';
 
     return (
         <>
@@ -34,10 +39,11 @@ function XEdge({
                         backgroundColor: 'white',
                         borderRadius: '50%',
                         padding: '0.5rem',
+                        opacity: data?.inactive ? 0.75 : 1,
                     }}
                 >
-                    <Tooltip title="This output will not be stored" placement="top">
-                        <XIcon size={60} color="var(--mui-palette-secondary-dark)" />
+                    <Tooltip title={tooltip} placement="top">
+                        <XIcon size={60} color={iconColor} />
                     </Tooltip>
                 </div>
             </EdgeLabelRenderer>

@@ -41,11 +41,15 @@ export function useCreateProjectWithDatasets() {
             return projectResponse.data;
         },
         onSuccess: (newProject: IProject) => {
-            const queryKey = projectQueries.list.userProjects(auth.payload.sub?.toString()).queryKey;
+            const userSub = auth.payload.sub?.toString();
+            const queryKey = projectQueries.list.userProjects(userSub).queryKey;
             const queryData = queryClient.getQueryData<IProject[]>(queryKey);
             if (queryData) {
                 queryClient.setQueryData(queryKey, [...queryData, newProject]);
             }
+            queryClient.invalidateQueries({
+                queryKey: [...projectQueries.list.root(), 'myprojects-paginated', userSub ?? ''],
+            });
 
             toast({
                 title: 'Project Created',

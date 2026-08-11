@@ -36,7 +36,7 @@ function ResourceProjectListItem({ project }: { project: IProject }) {
                 '&:hover': { borderColor: 'section.resources' },
             }}
         >
-            <ListItemButton component={RouterLink} to={`/projects/${project._id}/overview`} sx={{ py: 1, px: 1.5 }}>
+            <ListItemButton component={RouterLink} to={`/projects/${project._id}`} sx={{ py: 1, px: 1.5 }}>
                 <ListItemIcon sx={{ minWidth: 44 }}>
                     <Avatar
                         variant="rounded"

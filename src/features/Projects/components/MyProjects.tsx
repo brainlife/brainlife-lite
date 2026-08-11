@@ -2,9 +2,10 @@ import AppRoutesStyles from '@/AppRoutes.styles';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import InputDebounced from '@/components/InputDebounced';
 import { Alert, Box, InputAdornment, Link, Stack, Typography } from '@mui/material';
-import { Crown, Search, Shield, UserRound, Users } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { Link as ReactRouterLink } from 'react-router-dom';
-import useSearchMyProjects, { EMPTY_MY_PROJECTS_FILTERS } from '../hooks/useSearchMyProjects';
+import PaginationBar from '@/components/PaginationBar';
+import useSearchMyProjects from '../hooks/useSearchMyProjects';
 import MyProjectsFilters from './MyProjectsFilters';
 import ProjectSection from './ProjectSection';
 import ProjectsLoadingSkeleton from './ProjectsLoadingSkeleton';
@@ -15,14 +16,18 @@ function MyProjects() {
         setFilters,
         clearFilters,
         filterOptions,
-        iOwnProjects,
-        adminProjects: ownedProjects,
-        memberOfProjects,
-        guestOfProjects,
-        filteredProjects,
+        projects,
         filteredCount,
         totalCount,
+        pageIndex,
+        pageSize,
+        pageCount,
+        pageSizeOptions,
+        setPage,
+        setPageSize,
+        filtersActive,
         isLoading,
+        isFetching,
         isError,
         isLoadingApps,
         isLoadingDatatypes,
@@ -30,14 +35,6 @@ function MyProjects() {
         isLoadingResources,
         hasNoProjects,
     } = useSearchMyProjects();
-
-    const filtersActive =
-        filters.search.trim().length > 0 ||
-        filters.apps.length > 0 ||
-        filters.datatypes.length > 0 ||
-        filters.users.length > 0 ||
-        filters.resources.length > 0 ||
-        filters.access !== EMPTY_MY_PROJECTS_FILTERS.access;
 
     if (isError) {
         return (
@@ -115,7 +112,7 @@ function MyProjects() {
                         value={filters.search}
                         onDebouncedChange={(search) => setFilters({ ...filters, search })}
                         placeholder="Search by name or description..."
-                        sx={{ mb: 3 }}
+                        sx={{ mb: 1 }}
                         slotProps={{
                             input: {
                                 startAdornment: (
@@ -127,6 +124,16 @@ function MyProjects() {
                         }}
                     />
 
+                    <PaginationBar
+                        pageIndex={pageIndex}
+                        pageCount={pageCount}
+                        pageSize={pageSize}
+                        pageSizeOptions={pageSizeOptions}
+                        isFetching={isFetching}
+                        onPageChange={setPage}
+                        onPageSizeChange={setPageSize}
+                    />
+
                     {isLoading && <ProjectsLoadingSkeleton />}
 
                     {!isLoading && filteredCount === 0 && (
@@ -134,44 +141,29 @@ function MyProjects() {
                     )}
 
                     {!isLoading && filteredCount > 0 && (
-                        <>
+                        <Box sx={{ opacity: isFetching ? 0.6 : 1, transition: 'opacity 0.15s ease' }}>
                             <ProjectSection
-                                title="Projects you own"
-                                icon={<Crown size={18} />}
-                                projects={iOwnProjects}
-                                filteredProjects={filteredProjects.iOwn}
+                                projects={projects}
+                                filteredProjects={projects}
                                 searchTerm={filters.search}
                                 filtersActive={filtersActive}
-                                emptyMessage="You do not own any projects."
+                                emptyMessage="You are not part of any projects yet."
                             />
-                            <ProjectSection
-                                title="Projects you are an admin of"
-                                icon={<Shield size={18} />}
-                                projects={ownedProjects}
-                                filteredProjects={filteredProjects.owned}
-                                searchTerm={filters.search}
-                                filtersActive={filtersActive}
-                                emptyMessage="You are not an admin of any projects."
+                        </Box>
+                    )}
+
+                    {!isLoading && filteredCount > 0 && (
+                        <Box sx={{ mt: 2 }}>
+                            <PaginationBar
+                                pageIndex={pageIndex}
+                                pageCount={pageCount}
+                                pageSize={pageSize}
+                                pageSizeOptions={pageSizeOptions}
+                                isFetching={isFetching}
+                                onPageChange={setPage}
+                                onPageSizeChange={setPageSize}
                             />
-                            <ProjectSection
-                                title="Projects you are a member of"
-                                icon={<Users size={18} />}
-                                projects={memberOfProjects}
-                                filteredProjects={filteredProjects.memberOf}
-                                searchTerm={filters.search}
-                                filtersActive={filtersActive}
-                                emptyMessage="You are not a member of any projects."
-                            />
-                            <ProjectSection
-                                title="Projects you are a guest of"
-                                icon={<UserRound size={18} />}
-                                projects={guestOfProjects}
-                                filteredProjects={filteredProjects.guestOf}
-                                searchTerm={filters.search}
-                                filtersActive={filtersActive}
-                                emptyMessage="You are not a guest of any projects."
-                            />
-                        </>
+                        </Box>
                     )}
                 </Box>
             </Box>

@@ -31,13 +31,37 @@ export function getColorForTaskStatus(taskStatus: ETaskStatus | undefined) {
         case ETaskStatus.FAILED:
             return 'red';
         case ETaskStatus.REQUESTED:
-            return 'var(--mui-palette-info-main)';
+            return 'darkblue';
         case ETaskStatus.AMBIGUOUS:
-            return 'var(--mui-palette-warning-dark)';
+            return 'darkyellow';
         case ETaskStatus.STOPPED:
             return 'orange';
         default:
             return 'gray';
+    }
+}
+
+/** Chart-friendly colors (hex / CSS color names) for donut and pie segments. */
+export function getChartColorForTaskStatus(taskStatus: ETaskStatus | undefined) {
+    switch (taskStatus) {
+        case ETaskStatus.REQUESTED:
+            return '#50bfff';
+        case ETaskStatus.RUNNING:
+        case ETaskStatus.RUNNING_SYNC:
+            return '#007bff';
+        case ETaskStatus.WAITING:
+        case ETaskStatus.STOP_REQUESTED:
+            return 'lightgray';
+        case ETaskStatus.FAILED:
+            return '#dc3545';
+        case ETaskStatus.FINISHED:
+        case ETaskStatus.OK:
+            return '#28a745';
+        case ETaskStatus.STOPPED:
+            return 'gray';
+        case ETaskStatus.UNKNOWN:
+        default:
+            return '#c2c2c2';
     }
 }
 
@@ -78,10 +102,15 @@ function useTaskStatusColor(taskStatus: ETaskStatus | undefined) {
         return getColorForTaskStatus(taskStatus);
     }, [taskStatus]);
 
+    const chartColor = useMemo(() => {
+        return getChartColorForTaskStatus(taskStatus);
+    }, [taskStatus]);
+
     return {
         muiPaletteColor,
         pastelColor,
         color,
+        chartColor,
     };
 }
 

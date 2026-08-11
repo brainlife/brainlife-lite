@@ -23,19 +23,24 @@ function SidenavMain({ sidenavExpanded }: { sidenavExpanded: boolean }) {
 
     const sidenavSections = useMemo(() => {
         const isAuthenticated = !!auth.jwt;
+        const isBrainlifeAdmin = auth.payload.scopes?.warehouse?.includes('admin') ?? false;
+
+        const canAccessItem = (item: { requiresAuth?: boolean; requiresAdmin?: boolean }) => {
+            if (item.requiresAuth && !isAuthenticated) return false;
+            if (item.requiresAdmin && !isBrainlifeAdmin) return false;
+            return true;
+        };
 
         return SIDENAV_SECTIONS.filter((section) => !section.requiresAuth || isAuthenticated)
             .map((section) => ({
                 ...section,
-                items: section.items
-                    .filter((item) => !item.requiresAuth || isAuthenticated)
-                    .map((item) => ({
-                        ...item,
-                        children: item.children?.filter((child) => !child.requiresAuth || isAuthenticated),
-                    })),
+                items: section.items.filter(canAccessItem).map((item) => ({
+                    ...item,
+                    children: item.children?.filter(canAccessItem),
+                })),
             }))
             .filter((section) => section.items.length > 0);
-    }, [auth.jwt]);
+    }, [auth.jwt, auth.payload.scopes?.warehouse]);
 
     return (
         <Box sx={{ pb: 1 }}>

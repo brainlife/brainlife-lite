@@ -14,7 +14,7 @@ const sortConsideredResources = (data: IResourceBestResponse): IResourceBestResp
     considered: [...(data.considered ?? [])].sort((a, b) => (b.score ?? 0) - (a.score ?? 0)),
 });
 
-type IResourceTask = Pick<
+export type IResourceTask = Pick<
     ITask,
     | 'create_date'
     | 'finish_date'

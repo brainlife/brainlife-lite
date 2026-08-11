@@ -1,5 +1,6 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { instanceQueries } from '@/hooks/instanceQueries';
+import { PRIMARY_SERVICES_ONLY_QUERY_FILTER } from '@/hooks/instanceTasksCompositeQueries';
 import { projectQueries } from '@/hooks/projectQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';
 import { taskQueries } from '@/hooks/taskQueries';
@@ -195,12 +196,7 @@ export function useRecentTaskUpdates() {
                     instance_id: { $in: instanceIds },
                     status: { $ne: ETaskStatus.REMOVED },
                     service: {
-                        $nin: [
-                            EBrainlifeServiceName.BRAINLIFEAPPSTAGE,
-                            EBrainlifeServiceName.BRAINLIFEAPPARCHIVE,
-                            EBrainlifeServiceName.BRAINLIFEAPPARCHIVESECONDARY,
-                        ],
-                        $not: { $regex: `^${EBrainlifeServiceName.STARTSWITHVALIDATORSTR}` },
+                        ...PRIMARY_SERVICES_ONLY_QUERY_FILTER,
                     },
                     $or: [
                         { status: ETaskStatus.FAILED, fail_date: { $gte: thirtyDaysAgoISOString } },

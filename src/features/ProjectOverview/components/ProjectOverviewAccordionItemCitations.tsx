@@ -1,4 +1,4 @@
-import AvatarApp from '@/components/AvatarApp';
+import AvatarBrainlife from '@/components/AvatarBrainlife';
 import CopyButton from '@/components/CopyButton/CopyButton';
 import CopyButtonCitation from '@/components/CopyButton/CopyButtonCitation';
 import ProjectOverviewAccordionItemCitationsList from '@/features/ProjectOverview/components/ProjectOverviewAccordionItemCitationsList';
@@ -26,7 +26,13 @@ function CitationsApps() {
                 name: app.name || 'Untitled app',
                 href: `/apps/${app._id}`,
                 avatar: (
-                    <AvatarApp avatar={app.avatar} appId={app._id} variant="rounded" sx={{ width: 36, height: 36 }} />
+                    <AvatarBrainlife
+                        {...app}
+                        avatarProps={{
+                            sx: { width: 36, height: 36 },
+                            variant: 'rounded',
+                        }}
+                    />
                 ),
                 desc: app.desc,
                 copyAction: <CopyButtonCitation doi={app.doi} />,

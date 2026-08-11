@@ -1,0 +1,191 @@
+import { projectQueries } from '@/hooks/projectQueries';
+import { ruleQueries } from '@/hooks/ruleQueries';
+import useUpdateProjectPipelines from '@/hooks/useUpdateProjectPipelines';
+import { addAutomationGroup } from '@/hooks/useUpdateProjectPipelines.helpers';
+import { Box, Button, CircularProgress, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
+import { Plus } from 'lucide-react';
+import { useSnackbar } from 'notistack';
+import { useEffect, useRef, useState } from 'react';
+import { useParams } from 'react-router-dom';
+import { Edge, Node, ReactFlowProvider } from 'reactflow';
+import AddRuleModal from './components/AddRuleModal';
+import CreateAutomationGroupDialog from './components/CreateAutomationGroupDialog';
+import PipelineAppNodeModal from './components/PipelineAppNodeModal';
+import PipelineAutomationsList from './components/PipelineAutomationsList';
+import PipelineFlowchart from './components/PipelineFlowchart';
+import PipelineViewSettings from './components/PipelineViewSettings';
+import usePipelineGraph from './hooks/usePipelineGraph';
+import usePipelineModalNavigation from './hooks/usePipelineModalNavigation';
+import usePipelineViewSettings from './hooks/usePipelineViewSettings';
+import type { IPipelineEdgeData } from './pipeline.types';
+
+function ProjectProcessingPipeline() {
+    const { projectId } = useParams<{ projectId: string }>();
+    const { enqueueSnackbar } = useSnackbar();
+    const { data: project } = useQuery(projectQueries.detail(projectId));
+    const {
+        data: rules,
+        isLoading: getRulesIsLoading,
+        isError: getRulesIsError,
+    } = useQuery(ruleQueries.projects.id(projectId));
+    const { mutate: updatePipelines, isPending: updatePipelinesIsPending } = useUpdateProjectPipelines();
+
+    const { graphViewSettings, setGraphViewSettings } = usePipelineViewSettings();
+    const { selection, close } = usePipelineModalNavigation();
+
+    const [addRuleModalIsOpen, setAddRuleModalIsOpen] = useState(false);
+    const [createGroupDialogIsOpen, setCreateGroupDialogIsOpen] = useState(false);
+
+    const { graph, layoutedNodes, layoutedEdges, toggleGroupExpanded } = usePipelineGraph(
+        rules,
+        project?.pipelines,
+        graphViewSettings
+    );
+
+    const [nodes, setNodes] = useState<Node[]>([]);
+    const [edges, setEdges] = useState<Edge<IPipelineEdgeData>[]>([]);
+
+    const containerRef = useRef<HTMLDivElement>(null);
+    const [offsetTop, setOffsetTop] = useState(0);
+
+    useEffect(() => {
+        const updateOffset = () => {
+            if (containerRef.current) {
+                setOffsetTop(containerRef.current.getBoundingClientRect().top);
+            }
+        };
+        updateOffset();
+        window.addEventListener('resize', updateOffset);
+        return () => window.removeEventListener('resize', updateOffset);
+    }, [getRulesIsLoading, getRulesIsError]);
+
+    useEffect(() => {
+        setNodes(layoutedNodes);
+        setEdges(layoutedEdges);
+    }, [layoutedNodes, layoutedEdges]);
+
+    const viewportHeight = offsetTop > 0 ? `calc(100vh - ${offsetTop}px)` : `calc(100vh - ${220 + 16}px)`;
+
+    const handleCreateAutomationGroup = (name: string) => {
+        if (!projectId) return;
+        updatePipelines(
+            { projectId, pipeline: addAutomationGroup(project?.pipelines, name) },
+            {
+                onSuccess: () => {
+                    enqueueSnackbar({
+                        variant: 'success',
+                        message: 'Automation group created',
+                    });
+                    setCreateGroupDialogIsOpen(false);
+                },
+                onError: () => {
+                    enqueueSnackbar({
+                        variant: 'error',
+                        message: 'There was an error creating the automation group',
+                    });
+                },
+            }
+        );
+    };
+
+    if (getRulesIsLoading) {
+        return (
+            <Box ref={containerRef} sx={{ width: '100%', height: viewportHeight }}>
+                <CircularProgress />
+            </Box>
+        );
+    }
+
+    if (getRulesIsError) {
+        return (
+            <Typography color="error" fontSize="sm">
+                There was an error loading the pipeline
+            </Typography>
+        );
+    }
+
+    return (
+        <ReactFlowProvider>
+            <Box
+                ref={containerRef}
+                sx={{
+                    width: '100%',
+                    display: 'flex',
+                    height: viewportHeight,
+                    overflow: 'hidden',
+                }}
+            >
+                <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+                    <Box
+                        sx={{
+                            px: 2,
+                            py: 1,
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            gap: 2,
+                            flexShrink: 0,
+                        }}
+                    >
+                        <Typography variant="h6" sx={{ flexShrink: 0 }}>
+                            Pipeline
+                        </Typography>
+                        <Box sx={{ display: 'flex', gap: 1 }}>
+                            <AddRuleModal isOpen={addRuleModalIsOpen} onClose={() => setAddRuleModalIsOpen(false)} />
+                            <Button size="small" onClick={() => setAddRuleModalIsOpen(true)} disableElevation>
+                                <Plus size={16} style={{ marginRight: 8 }} />
+                                Automation
+                            </Button>
+                            <Button size="small" onClick={() => setCreateGroupDialogIsOpen(true)} disableElevation>
+                                <Plus size={16} style={{ marginRight: 8 }} />
+                                Automation Group
+                            </Button>
+                            <CreateAutomationGroupDialog
+                                isOpen={createGroupDialogIsOpen}
+                                isSubmitting={updatePipelinesIsPending}
+                                onClose={() => setCreateGroupDialogIsOpen(false)}
+                                onSubmit={handleCreateAutomationGroup}
+                            />
+                            <PipelineViewSettings
+                                graphViewSettings={graphViewSettings}
+                                onGraphViewSettingsChange={setGraphViewSettings}
+                            />
+                        </Box>
+                    </Box>
+
+                    <Box
+                        sx={{
+                            flex: 1,
+                            borderTop: '1px solid',
+                            borderColor: 'divider',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            minHeight: 0,
+                            overflow: 'hidden',
+                        }}
+                    >
+                        <Box sx={{ height: '100%', width: '100%', minHeight: 0 }}>
+                            <PipelineFlowchart
+                                nodes={nodes}
+                                edges={edges}
+                                onNodesChange={setNodes}
+                                onEdgesChange={setEdges}
+                            />
+                        </Box>
+                    </Box>
+                </Box>
+
+                <PipelineAutomationsList
+                    toggleGroupExpanded={toggleGroupExpanded}
+                    graph={graph}
+                    graphViewSettings={graphViewSettings}
+                />
+
+                <PipelineAppNodeModal isOpen={!!selection} onClose={close} nodes={nodes} />
+            </Box>
+        </ReactFlowProvider>
+    );
+}
+
+export default ProjectProcessingPipeline;

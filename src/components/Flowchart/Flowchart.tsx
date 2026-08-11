@@ -7,7 +7,6 @@ import { Box } from '@mui/material';
 import React, { PropsWithChildren, useEffect } from 'react';
 import ReactFlow, { Background, BackgroundVariant, MiniMap, useReactFlow } from 'reactflow';
 import 'reactflow/dist/style.css';
-import FlowchartPipelineDatatypeNode from './FlowchartPipelineDatatypeNode';
 import useFlowchartSelection from './hooks/useFlowchartSelection';
 import { useOnEdgesChange, useOnNodesChange } from './store/Flowchart.store.actions';
 import { useGetFlowchartEdges, useGetFlowchartNodes } from './store/Flowchart.store.getters';
@@ -18,7 +17,6 @@ export const nodeTypes = {
     [FlowchartNodeType.PlaygroundTaskNode]: FlowchartPlaygroundTaskNode,
     [FlowchartNodeType.PipelineAppNode]: PipelineFlowchartAppNode,
     [FlowchartNodeType.PlaygroundDatatypeNode]: FlowchartPlaygroundDatatypeNode,
-    [FlowchartNodeType.PipelineDatatypeNode]: FlowchartPipelineDatatypeNode,
 };
 
 export const edgeTypes = {
@@ -57,7 +55,6 @@ function Flowchart({ children = <></> }: PropsWithChildren) {
                 nodesDraggable={true}
                 selectionOnDrag={false}
                 selectNodesOnDrag={false}
-                className="react-flow-nodes"
                 fitView
                 minZoom={0.05}
                 maxZoom={4}

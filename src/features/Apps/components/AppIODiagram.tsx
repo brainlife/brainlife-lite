@@ -1,4 +1,4 @@
-import AvatarApp from '@/components/AvatarApp';
+import AvatarBrainlife from '@/components/AvatarBrainlife';
 import Datatype from '@/components/Datatype';
 import { IApp, IDataType } from '@/models/App.model';
 import { Box, Paper, Stack, Typography } from '@mui/material';
@@ -33,7 +33,7 @@ function IOColumn({ title, children }: { title: string; children: ReactNode }) {
                 flexDirection: 'column',
             }}
         >
-            <Typography variant="body2" color="primary" fontWeight="bold" sx={{ mb: { xs: 0.5, md: 0.75 } }}>
+            <Typography variant="body2" color="primary" fontWeight="bold" sx={{ mb: { xs: 1, md: 1.5 } }}>
                 {title}
             </Typography>
             {children}
@@ -59,7 +59,13 @@ function AppNode({ app }: { app: IApp }) {
                 borderColor: 'primary.main',
             }}
         >
-            <AvatarApp avatar={app.avatar} appId={app._id} variant="rounded" sx={{ width: 35, height: 35, mb: 0.5 }} />
+            <AvatarBrainlife
+                {...app}
+                avatarProps={{
+                    sx: { width: 35, height: 35, mb: 0.5 },
+                    variant: 'rounded',
+                }}
+            />
             <Typography
                 variant="caption"
                 fontWeight="bold"
@@ -97,18 +103,26 @@ function AppIODiagram({ app }: { app: IApp }) {
                         No inputs
                     </Typography>
                 ) : (
-                    <Stack spacing={0.75} sx={{ minWidth: 0 }}>
+                    <Stack spacing={1} sx={{ minWidth: 0 }}>
                         {app.inputs.map((input) => (
-                            <Datatype
-                                key={input.id || input._id}
-                                size="md"
-                                optional={input.optional}
-                                name={(input.datatype as IDataType)?.name || ''}
-                                datatypeTags={input.datatype_tags ?? []}
-                                useShortName
-                                displayMode="multi-line"
-                                annotations={[]}
-                            />
+                            <Box key={input.id || input._id} sx={{ display: 'flex', flexDirection: 'column' }}>
+                                <Typography
+                                    variant="caption"
+                                    color="text.secondary"
+                                    style={{ lineHeight: '0.5', paddingLeft: '2px' }}
+                                >
+                                    <b>{input.id}</b>
+                                </Typography>
+                                <Datatype
+                                    size="md"
+                                    optional={input.optional}
+                                    name={(input.datatype as IDataType)?.name || ''}
+                                    datatypeTags={input.datatype_tags ?? []}
+                                    useShortName
+                                    displayMode="multi-line"
+                                    annotations={[]}
+                                />
+                            </Box>
                         ))}
                     </Stack>
                 )}
@@ -124,17 +138,25 @@ function AppIODiagram({ app }: { app: IApp }) {
                 ) : (
                     <Stack spacing={0.75} sx={{ minWidth: 0 }}>
                         {app.outputs.map((output) => (
-                            <Datatype
-                                key={output.id || output._id}
-                                size="md"
-                                optional={output.optional}
-                                name={(output.datatype as IDataType)?.name || ''}
-                                datatypeTags={output.datatype_tags ?? []}
-                                datatypesPass={output.datatype_tags_pass || undefined}
-                                useShortName
-                                displayMode="multi-line"
-                                annotations={[]}
-                            />
+                            <Box key={output.id || output._id} sx={{ display: 'flex', flexDirection: 'column' }}>
+                                <Typography
+                                    variant="caption"
+                                    color="text.secondary"
+                                    style={{ lineHeight: '0.5', paddingLeft: '2px' }}
+                                >
+                                    <b>{output.id}</b>
+                                </Typography>
+                                <Datatype
+                                    size="md"
+                                    optional={output.optional}
+                                    name={(output.datatype as IDataType)?.name || ''}
+                                    datatypeTags={output.datatype_tags ?? []}
+                                    datatypesPass={output.datatype_tags_pass || undefined}
+                                    useShortName
+                                    displayMode="multi-line"
+                                    annotations={[]}
+                                />
+                            </Box>
                         ))}
                     </Stack>
                 )}

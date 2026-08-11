@@ -14,6 +14,17 @@ vi.mock('@/hooks/datatypeQueries', () => ({
     },
 }));
 
+vi.mock('@/contexts/AuthContext', () => ({
+    useAuth: () => ({ auth: { payload: { sub: 2 } } }),
+}));
+
+// ApexCharts needs ResizeObserver / DOM APIs that jsdom lacks
+vi.mock('@/components/DonutChart', () => ({
+    __esModule: true,
+    default: () => null,
+    buildStatusSegments: () => [],
+}));
+
 const project = projectsAdminsApiResponse.projects[0];
 
 function TestWrapper({ children }: PropsWithChildren) {
@@ -70,5 +81,18 @@ describe('ProjectsPageListItem', () => {
         expect(screen.getByText('2 data agreements')).toBeInTheDocument();
         expect(screen.getByText('Public resources')).toBeInTheDocument();
         expect(screen.getByText('Group 5')).toBeInTheDocument();
+    });
+
+    it('should show owner membership when the current user owns the project', () => {
+        render(<ProjectsPageListItem {...project} />, { wrapper: TestWrapper });
+        expect(screen.getByText('Owner')).toBeInTheDocument();
+    });
+
+    it('should show admin membership when the current user is an admin but not the owner', () => {
+        render(<ProjectsPageListItem {...project} user_id="99" admins={['2']} members={[]} guests={[]} />, {
+            wrapper: TestWrapper,
+        });
+        expect(screen.getByText('Admin')).toBeInTheDocument();
+        expect(screen.queryByText('Owner')).not.toBeInTheDocument();
     });
 });

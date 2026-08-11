@@ -1,4 +1,4 @@
-import AvatarApp from '@/components/AvatarApp';
+import AvatarBrainlife from '@/components/AvatarBrainlife';
 import ExpandableText from '@/components/ExpandableText';
 import { IApp } from '@/models/App.model';
 import { Box, Chip, Link, Typography } from '@mui/material';
@@ -22,14 +22,11 @@ function AppPageHeader({ app }: { app: IApp }) {
                     boxShadow: 2,
                 }}
             >
-                <AvatarApp
-                    avatar={app.avatar}
-                    appId={app._id}
-                    alt={app.name}
-                    variant="square"
-                    sx={{
-                        width: { xs: 96, sm: 112, md: 120 },
-                        height: { xs: 96, sm: 112, md: 120 },
+                <AvatarBrainlife
+                    {...app}
+                    avatarProps={{
+                        sx: { width: { xs: 96, sm: 112, md: 120 }, height: { xs: 96, sm: 112, md: 120 } },
+                        variant: 'square',
                     }}
                 />
             </Box>

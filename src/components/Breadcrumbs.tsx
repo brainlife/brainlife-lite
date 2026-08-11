@@ -34,7 +34,10 @@ function Breadcrumbs({
                         <Typography
                             key={index}
                             sx={{
-                                maxWidth: '200px',
+                                maxWidth: {
+                                    xs: '150px',
+                                    lg: '400px',
+                                },
                                 overflow: 'hidden',
                                 textWrap: 'nowrap',
                                 textOverflow: 'ellipsis',

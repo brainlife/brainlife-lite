@@ -5,7 +5,7 @@ import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
 import { IApp, IDataType } from '@/models/App.model';
 import { Box, Button, FormControl, InputLabel, MenuItem, Paper, Select, Stack, Typography } from '@mui/material';
 import { X } from 'lucide-react';
-import { ProjectSortBy, ProjectSortDirection } from '../hooks/useSearchMyProjects';
+import { ProjectSortBy, ProjectSortDirection } from '@/hooks/projectQueries';
 import { IPublicProjectsFilters } from '../hooks/useSearchPublicProjects';
 
 type PublicProjectsFilterOptions = {
@@ -44,8 +44,6 @@ function PublicProjectsFilters({
         filters.apps.length > 0 ||
         filters.datatypes.length > 0 ||
         filters.users.length > 0;
-
-    console.log({ users: filterOptions.users });
 
     return (
         <Paper
@@ -135,7 +133,9 @@ function PublicProjectsFilters({
                 )}
 
                 <Typography variant="body2" color="text.secondary">
-                    Showing {filteredCount} of {totalCount} projects
+                    {filteredCount === totalCount
+                        ? `${filteredCount} project${filteredCount === 1 ? '' : 's'}`
+                        : `Showing ${filteredCount} of ${totalCount} projects`}
                 </Typography>
             </Stack>
         </Paper>

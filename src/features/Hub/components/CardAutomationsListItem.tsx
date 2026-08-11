@@ -1,6 +1,7 @@
 import { Accordion, AccordionSummary, Typography, AccordionDetails, Box, Link, Paper } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
 import { ChevronDown } from 'lucide-react';
+import { buildPipelineModalSearch } from '@/features/ProjectProcessingPipeline/hooks/usePipelineModalNavigation';
 import { IAutomationRuleStatus } from '../hooks/useAutomationStatus';
 import { PieChart } from '@mui/x-charts/PieChart';
 import { useMemo } from 'react';
@@ -133,7 +134,7 @@ function CardAutomationsListItem({ status }: { status: IAutomationRuleStatus }) 
                                     <Box>
                                         <Link
                                             component={RouterLink}
-                                            to={`/projects/${rule.projectId}/processing/pipeline?type=automation&nodeId=${rule.ruleId}&ruleId=${rule.ruleId}`}
+                                            to={`/projects/${rule.projectId}/processing/pipeline${buildPipelineModalSearch(rule.ruleId || '')}`}
                                             underline="hover"
                                             variant="body2"
                                             fontWeight="bold"
@@ -174,7 +175,7 @@ function CardAutomationsListItem({ status }: { status: IAutomationRuleStatus }) 
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
                     <Link
                         component={RouterLink}
-                        to={`/projects/${status.projectId}/processing/pipeline?type=automation&nodeId=${status.ruleId}&ruleId=${status.ruleId}`}
+                        to={`/projects/${status.projectId}/processing/pipeline${buildPipelineModalSearch(status.ruleId || '')}`}
                         underline="hover"
                         variant="body1"
                         fontWeight="bold"

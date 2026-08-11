@@ -1,6 +1,6 @@
 import Datatype from '@/components/Datatype';
-import SidePanelTaskResultOutput from '@/features/ProjectProcesses/components/SidePanelTaskResultOutput';
-import SidePanelTaskSetup from '@/features/ProjectProcesses/components/SidePanelTaskSetup';
+import SidePanelTaskResultOutput from '@/features/ProjectProcessingProcesses/components/SidePanelTaskResultOutput';
+import SidePanelTaskSetup from '@/features/ProjectProcessingProcesses/components/SidePanelTaskSetup';
 import { taskQueries } from '@/hooks/taskQueries';
 import useGetDataTypeById from '@/hooks/useGetDataTypeById';
 import useGetTasks from '@/hooks/useGetTasks';

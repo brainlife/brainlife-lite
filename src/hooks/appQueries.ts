@@ -1,6 +1,6 @@
 import axiosInstance from '@/axios.config';
 import { IProv } from '@/hooks/useGetDatasetProvenance';
-import { IApp, IBrainlifeLiteApp } from '@/models/App.model';
+import { IApp, IAppWithInputOutputDatatypes, IBrainlifeLiteApp } from '@/models/App.model';
 import { getId } from '@/utils/common';
 import { queryOptions } from '@tanstack/react-query';
 
@@ -24,7 +24,7 @@ export interface IAppExampleProv extends IProv {
 
 export const getAppByIdHelper = async (appId: string | undefined) => {
     if (!appId) return null;
-    const res = await axiosInstance.get<{ count: number; apps: IApp[] }>(
+    const res = await axiosInstance.get<{ count: number; apps: IAppWithInputOutputDatatypes[] }>(
         `${import.meta.env.VITE_WAREHOUSE_API_URL}app?`,
         {
             params: {

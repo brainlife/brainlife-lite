@@ -1,19 +1,10 @@
+import { EditFormCheckboxField, EditFormField } from '@/components/EditForm/EditFormField';
+import SelectGithubBranch from '@/components/SelectGithubBranch';
+import SelectPreferredResource from '@/components/SelectPreferredResource';
 import { IApp } from '@/models/App.model';
-import {
-    Box,
-    Checkbox,
-    FormControl,
-    FormControlLabel,
-    FormHelperText,
-    MenuItem,
-    Select,
-    TextField,
-    Typography,
-} from '@mui/material';
+import { FormHelperText, MenuItem, TextField } from '@mui/material';
 import { ChangeEvent } from 'react';
 import { IConfigureAppConfig } from './AddAppModal.types';
-import SelectPreferredResource from '../../../components/SelectPreferredResource';
-import SelectGithubBranch from '@/components/SelectGithubBranch';
 
 function ModalFormControlComponent({
     config,
@@ -29,9 +20,11 @@ function ModalFormControlComponent({
     selectedApp?: IApp;
 }) {
     const { config: appConfig, configKey, value } = config;
+    const isRequired = !appConfig.optional;
+    const helperText = appConfig.desc || undefined;
 
-    const handleUpdateBoolean = (event: ChangeEvent<HTMLInputElement>) => {
-        onUpdateAppConfig(configKey, event.target.checked);
+    const handleUpdateBoolean = (checked: boolean) => {
+        onUpdateAppConfig(configKey, checked);
     };
 
     const handleUpdateNumOrString = (event: ChangeEvent<HTMLInputElement>) => {
@@ -46,152 +39,147 @@ function ModalFormControlComponent({
         onUpdateAppConfig(configKey, resourceId);
     };
 
+    const errorHelper =
+        isInvalid && errorMessage ? (
+            <FormHelperText error sx={{ mx: 0, mt: 0.5 }}>
+                {errorMessage}
+            </FormHelperText>
+        ) : null;
+
     switch (appConfig.type) {
         case 'preferred-resource':
             return (
-                <SelectPreferredResource
-                    onSelectResource={handleUpdateSelected}
-                    selectedResourceId={value as string}
-                    appRepo={selectedApp?.github || ''}
-                />
+                <EditFormField label="Preferred Resource" helperText={helperText} showDivider>
+                    <SelectPreferredResource
+                        onSelectResource={handleUpdateSelected}
+                        selectedResourceId={value as string}
+                        appRepo={selectedApp?.github || ''}
+                        hideLabel
+                    />
+                    {errorHelper}
+                </EditFormField>
             );
         case 'github-branch':
             return (
-                <SelectGithubBranch
-                    onSelectGithubBranch={handleUpdateSelected}
-                    selectedGithubBranch={value as string}
-                    appRepo={selectedApp?.github || ''}
-                />
+                <EditFormField label="GitHub Branch" helperText={helperText} showDivider>
+                    <SelectGithubBranch
+                        onSelectGithubBranch={handleUpdateSelected}
+                        selectedGithubBranch={value as string}
+                        appRepo={selectedApp?.github || ''}
+                        hideLabel
+                    />
+                    {errorHelper}
+                </EditFormField>
             );
         case 'boolean':
             return (
-                <Box sx={{ my: 2 }}>
-                    <FormControl
+                <EditFormField label={configKey} required={isRequired} helperText={helperText} showDivider>
+                    <EditFormCheckboxField
+                        label={value ? 'Enabled' : 'Disabled'}
+                        checked={Boolean(value)}
+                        onChange={handleUpdateBoolean}
                         disabled={appConfig.readonly}
-                        error={isInvalid}
-                        sx={{ display: 'flex', flexDirection: 'column' }}
-                        fullWidth
-                    >
-                        <Typography variant="subtitle2" color="primary">
-                            {config.configKey}
-                            {!appConfig.optional && <span style={{ color: 'red', marginLeft: '2px' }}>*</span>}
-                        </Typography>
-                        <Box sx={{ display: 'flex', alignItems: 'flex-start' }}>
-                            <FormControlLabel
-                                control={
-                                    <Checkbox
-                                        sx={{ marginRight: '1rem' }}
-                                        checked={value as boolean}
-                                        onChange={handleUpdateBoolean}
-                                        size="medium"
-                                    />
-                                }
-                                label={
-                                    <Typography variant="body2" color="text.secondary">
-                                        {appConfig.desc || ''}
-                                    </Typography>
-                                }
-                            />
-                        </Box>
-                        {isInvalid && errorMessage && <FormHelperText error>{errorMessage}</FormHelperText>}
-                    </FormControl>
-                </Box>
+                    />
+                    {errorHelper}
+                </EditFormField>
             );
         case 'enum':
             return (
-                <Box sx={{ my: 2 }}>
-                    <FormControl disabled={appConfig.readonly} error={isInvalid} size="small" fullWidth>
-                        <Typography variant="body2" gutterBottom>
-                            {config.configKey}
-                            {!appConfig.optional && <span style={{ color: 'red' }}>*</span>}
-                        </Typography>
-                        <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                            {appConfig.desc || ''}
-                        </Typography>
-                        <Select
-                            value={value as string}
-                            error={isInvalid}
-                            onChange={(e) => {
-                                onUpdateAppConfig(configKey, e.target.value);
-                            }}
-                            size="small"
-                        >
-                            {(appConfig.options || []).map(({ desc, label, value }) => (
-                                <MenuItem key={value} value={value}>
-                                    {label}
-                                    {desc ? ` - ${desc}` : ''}
-                                </MenuItem>
-                            ))}
-                        </Select>
-                        {isInvalid && errorMessage && <FormHelperText error>{errorMessage}</FormHelperText>}
-                    </FormControl>
-                </Box>
+                <EditFormField
+                    label={configKey}
+                    required={isRequired}
+                    helperText={helperText}
+                    disabled={appConfig.readonly}
+                    showDivider
+                >
+                    <TextField
+                        select
+                        fullWidth
+                        size="medium"
+                        value={(value as string) ?? ''}
+                        error={isInvalid}
+                        disabled={appConfig.readonly}
+                        onChange={(event) => onUpdateAppConfig(configKey, event.target.value)}
+                    >
+                        {(appConfig.options || []).map(({ desc, label, value: optionValue }) => (
+                            <MenuItem key={optionValue} value={optionValue}>
+                                {label}
+                                {desc ? ` - ${desc}` : ''}
+                            </MenuItem>
+                        ))}
+                    </TextField>
+                    {errorHelper}
+                </EditFormField>
             );
         case 'number':
             return (
-                <Box sx={{ my: 2 }}>
-                    <FormControl disabled={appConfig.readonly} error={isInvalid} size="small" fullWidth>
-                        <Typography variant="subtitle2" color="primary" sx={{ mb: 1 }}>
-                            {config.configKey}
-                            {!appConfig.optional && <span style={{ color: 'red' }}>*</span>}
-                        </Typography>
-                        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                            {appConfig.desc}
-                        </Typography>
-                        <TextField
-                            type="number"
-                            value={value as number}
-                            onChange={handleUpdateNumOrString}
-                            size="small"
-                            error={isInvalid}
-                            placeholder={appConfig.placeholder || 'numerical value'}
-                            inputProps={{
+                <EditFormField
+                    label={configKey}
+                    required={isRequired}
+                    helperText={helperText}
+                    disabled={appConfig.readonly}
+                    showDivider
+                >
+                    <TextField
+                        fullWidth
+                        type="number"
+                        size="medium"
+                        value={value as number}
+                        onChange={handleUpdateNumOrString}
+                        error={isInvalid}
+                        disabled={appConfig.readonly}
+                        placeholder={appConfig.placeholder || 'numerical value'}
+                        slotProps={{
+                            htmlInput: {
                                 min: appConfig.min,
                                 max: appConfig.max,
-                            }}
-                        />
-                        {isInvalid && errorMessage && <FormHelperText error>{errorMessage}</FormHelperText>}
-                    </FormControl>
-                </Box>
+                            },
+                        }}
+                    />
+                    {errorHelper}
+                </EditFormField>
             );
         case 'string':
         default:
             return (
-                <Box sx={{ my: 2 }}>
-                    <FormControl disabled={appConfig.readonly} error={isInvalid} size="small" fullWidth>
-                        <Typography variant="subtitle2" color="primary" sx={{ mb: 1 }}>
-                            {config.configKey}
-                            {!appConfig.optional && <span style={{ color: 'red' }}>*</span>}
-                        </Typography>
-                        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                            {appConfig.desc}
-                        </Typography>
-                        {appConfig.multiline ? (
-                            <TextField
-                                multiline
-                                value={value as string}
-                                onChange={handleUpdateTextarea}
-                                error={isInvalid}
-                                size="small"
-                                placeholder={appConfig.placeholder || 'string value'}
-                                rows={3}
-                            />
-                        ) : (
-                            <TextField
-                                value={value as string}
-                                onChange={handleUpdateNumOrString}
-                                size="small"
-                                error={isInvalid}
-                                placeholder={appConfig.placeholder || 'string value'}
-                                inputProps={{
+                <EditFormField
+                    label={configKey}
+                    required={isRequired}
+                    helperText={helperText}
+                    disabled={appConfig.readonly}
+                    showDivider
+                >
+                    {appConfig.multiline ? (
+                        <TextField
+                            fullWidth
+                            multiline
+                            minRows={3}
+                            size="medium"
+                            value={(value as string) ?? ''}
+                            onChange={handleUpdateTextarea}
+                            error={isInvalid}
+                            disabled={appConfig.readonly}
+                            placeholder={appConfig.placeholder || 'string value'}
+                        />
+                    ) : (
+                        <TextField
+                            fullWidth
+                            size="medium"
+                            value={(value as string) ?? ''}
+                            onChange={handleUpdateNumOrString}
+                            error={isInvalid}
+                            disabled={appConfig.readonly}
+                            placeholder={appConfig.placeholder || 'string value'}
+                            slotProps={{
+                                htmlInput: {
                                     minLength: appConfig.min,
                                     maxLength: appConfig.max,
-                                }}
-                            />
-                        )}
-                        {isInvalid && errorMessage && <FormHelperText error>{errorMessage}</FormHelperText>}
-                    </FormControl>
-                </Box>
+                                },
+                            }}
+                        />
+                    )}
+                    {errorHelper}
+                </EditFormField>
             );
     }
 }

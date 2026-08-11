@@ -2,9 +2,10 @@ import aws from '@/assets/aws.png';
 import logo from '@/assets/logo.svg';
 import { redirectToBrainlifeLogin } from '@/contexts/AuthContext.helpers';
 import { useAuth } from '@/contexts/AuthContext';
+import { clearSwitchUserJwt, exitSwitchUser, isSwitchUserActive } from '@/features/Admin/switchUser.helpers';
 import { userQueries } from '@/hooks/userQueries';
 import { Avatar, Box, Skeleton, Typography } from '@mui/material';
-import { LogIn, LogOut, Plus, X } from 'lucide-react';
+import { LogIn, LogOut, Plus, Undo2, X } from 'lucide-react';
 import { useState } from 'react';
 import NewProjectModal from '../NewProjectModal';
 import SidenavListButton from './SidenavListButton';
@@ -15,9 +16,17 @@ function SidenavFooter({ sidenavExpanded }: { sidenavExpanded: boolean }) {
     const { auth } = useAuth();
     const { data, isLoading, isError } = useQuery(userQueries.detail(auth.payload?.sub?.toString()));
     const [isOpen, setIsOpen] = useState(false);
+    const [isSwitchUserSession] = useState(() => isSwitchUserActive());
+
     const handleLogout = () => {
         localStorage.removeItem('jwt');
+        clearSwitchUserJwt();
         window.location.href = '/projects';
+    };
+
+    const handleExitSwitchUser = () => {
+        if (!exitSwitchUser()) return;
+        window.location.href = '/';
     };
 
     const handleLogin = () => {
@@ -59,9 +68,18 @@ function SidenavFooter({ sidenavExpanded }: { sidenavExpanded: boolean }) {
             />
             {auth.payload.sub ? (
                 <SidenavListItemPopupMenu
-                    name={data?.fullname || ''}
+                    name={`${data?.fullname ?? ''} ${isSwitchUserSession ? ' (Impersonating)' : ''}`}
                     sidenavExpanded={sidenavExpanded}
                     children={[
+                        ...(isSwitchUserSession
+                            ? [
+                                  {
+                                      onClick: handleExitSwitchUser,
+                                      name: 'Exit switch user',
+                                      icon: <Undo2 />,
+                                  },
+                              ]
+                            : []),
                         {
                             onClick: handleLogout,
                             name: 'Logout',

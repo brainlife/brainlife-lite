@@ -108,7 +108,7 @@ function useProjectEdit(project: IProject | undefined): ProjectEditFormApi | nul
 
     const handleCancel = useCallback(() => {
         if (!project) return;
-        navigate(`/projects/${project._id}/overview`);
+        navigate(`/projects/${project._id}`);
     }, [navigate, project]);
 
     const handleSubmit = useCallback(() => {

@@ -10,6 +10,7 @@ function PageSection({
     action,
     children,
     accent = 'projects',
+    showDivider = true,
 }: {
     title: string;
     description?: string;
@@ -17,6 +18,7 @@ function PageSection({
     action?: ReactNode;
     children: ReactNode;
     accent?: SectionAccent;
+    showDivider?: boolean;
 }) {
     return (
         <Paper
@@ -40,32 +42,36 @@ function PageSection({
                 }}
             >
                 <Box sx={{ display: 'flex', alignItems: 'flex-start', minWidth: 0 }}>
-                    <Icon
-                        sx={{
-                            mr: 1,
-                            bgcolor: 'secondary.light',
-                            color: (theme) => theme.palette.section[accent],
-                            p: 0.5,
-                            borderRadius: 1,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                        }}
-                    >
-                        {icon}
-                    </Icon>
-                    <Stack>
-                        <Typography variant="h6" sx={{ color: (theme) => theme.palette.section[accent] }}>
-                            {title}
-                        </Typography>
-                        <Typography variant="body2" color="text.secondary">
-                            {description}
-                        </Typography>
-                    </Stack>
+                    {icon && (
+                        <Icon
+                            sx={{
+                                mr: 1,
+                                bgcolor: 'secondary.light',
+                                color: (theme) => theme.palette.section[accent],
+                                p: 0.5,
+                                borderRadius: 1,
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                            }}
+                        >
+                            {icon}
+                        </Icon>
+                    )}
+                    {title && (
+                        <Stack>
+                            <Typography variant="h6" sx={{ color: (theme) => theme.palette.section[accent] }}>
+                                {title}
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary">
+                                {description}
+                            </Typography>
+                        </Stack>
+                    )}
                 </Box>
                 {action ? <Box sx={{ flexShrink: 0 }}>{action}</Box> : null}
             </Box>
-            <Divider sx={{ mb: 2 }} />
+            {showDivider && <Divider sx={{ mb: 2 }} />}
             <Box sx={{ minWidth: 0 }}>{children}</Box>
         </Paper>
     );
