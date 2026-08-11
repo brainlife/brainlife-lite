@@ -96,7 +96,7 @@ function ProjectResourcesEditor({ projectGroupId }: { projectGroupId: number }) 
     };
 
     return (
-        <Stack spacing={2}>
+        <Stack spacing={1.5}>
             <Autocomplete
                 value={selectorValue}
                 options={selectableResources}
@@ -116,16 +116,30 @@ function ProjectResourcesEditor({ projectGroupId }: { projectGroupId: number }) 
                         {...params}
                         placeholder="Add a resource that can process this project"
                         helperText="Select a resource you own or administer. Changes are saved immediately."
+                        size="medium"
                     />
                 )}
             />
 
             {selectedResources.length === 0 ? (
-                <Typography variant="body2" color="text.secondary">
-                    No private resources are enabled for this project yet.
-                </Typography>
+                <Box
+                    sx={{
+                        p: 1.25,
+                        border: '1px dashed',
+                        borderColor: '#d7dee8',
+                        borderRadius: 2,
+                        bgcolor: '#fafbfd',
+                    }}
+                >
+                    <Typography variant="body2" sx={{ fontWeight: 600, color: '#1d2d42' }}>
+                        No private resources enabled yet
+                    </Typography>
+                    <Typography variant="caption" sx={{ display: 'block', mt: 0.25, color: 'text.secondary' }}>
+                        Add a resource above to let it run jobs for this project.
+                    </Typography>
+                </Box>
             ) : (
-                <List disablePadding>
+                <List disablePadding sx={{ display: 'grid', gap: 1 }}>
                     {selectedResources.map((resource) => {
                         const canRemove = canAdministerResource(resource, userId, isAmarettiAdmin);
 
@@ -133,11 +147,13 @@ function ProjectResourcesEditor({ projectGroupId }: { projectGroupId: number }) 
                             <ListItem
                                 key={resource._id}
                                 sx={{
-                                    mb: 1,
                                     border: '1px solid',
-                                    borderColor: 'divider',
-                                    borderRadius: 1,
+                                    borderColor: '#e3e8ef',
+                                    borderRadius: 2,
                                     pr: canRemove ? 1 : 2,
+                                    py: 0.5,
+                                    bgcolor: '#fff',
+                                    boxShadow: '0 1px 2px rgba(15, 23, 42, 0.04)',
                                 }}
                                 secondaryAction={
                                     canRemove ? (
@@ -172,9 +188,15 @@ function ProjectResourcesEditor({ projectGroupId }: { projectGroupId: number }) 
                                 <ListItemText
                                     primary={resource.name || 'Untitled resource'}
                                     secondary={
-                                        resource.active === false ? (
-                                            <Chip size="small" label="Inactive" sx={{ mt: 0.5, height: 20 }} />
-                                        ) : undefined
+                                        <Box sx={{ mt: 0.5 }}>
+                                            {resource.active === false ? (
+                                                <Chip size="small" label="Inactive" sx={{ height: 20 }} />
+                                            ) : (
+                                                <Typography variant="caption" color="text.secondary">
+                                                    Active and available for jobs
+                                                </Typography>
+                                            )}
+                                        </Box>
                                     }
                                     slotProps={{
                                         primary: { variant: 'body2', fontWeight: 600 },

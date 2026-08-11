@@ -56,9 +56,7 @@ function AvatarProfile({
 
     if (isLoading) {
         if (variant === 'dense') {
-            return (
-                <Skeleton variant="rounded" width={showName ? 88 : 28} height={24} sx={{ borderRadius: '16px' }} />
-            );
+            return <Skeleton variant="rounded" width={showName ? 88 : 28} height={24} sx={{ borderRadius: '16px' }} />;
         }
 
         return (
@@ -127,8 +125,18 @@ function AvatarProfile({
                     clickable={!!user.email}
                     sx={{
                         height: 20,
+                        maxWidth: '100%',
+                        minWidth: 0,
+                        overflow: 'hidden',
                         '& .MuiChip-avatar': { width: 14, height: 14, ml: 0.5, mr: '0px' },
-                        '& .MuiChip-label': { fontSize: '11px', px: 0.75 },
+                        '& .MuiChip-label': {
+                            fontSize: '11px',
+                            px: 0.75,
+                            minWidth: 0,
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                        },
                     }}
                 />
             </Tooltip>
@@ -150,12 +158,14 @@ function AvatarProfile({
                     <Typography
                         variant="caption"
                         sx={{
+                            width: '100%',
                             fontSize: '10px',
                             lineHeight: 'normal',
-                            maxWidth: '50px',
+                            maxWidth: '72px',
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
                             whiteSpace: 'nowrap',
+                            textAlign: 'center',
                         }}
                     >
                         {resolvedDisplayName}

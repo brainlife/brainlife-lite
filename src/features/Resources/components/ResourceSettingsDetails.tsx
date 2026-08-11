@@ -4,7 +4,7 @@ import EditFormSection from '@/components/EditForm/EditFormSection';
 import { useAuth } from '@/contexts/AuthContext';
 import useDeleteResource from '@/hooks/useDeleteResource';
 import { IResource } from '@/models/Resource.model';
-import { Box, Button, Checkbox, FormControlLabel, Radio, RadioGroup, TextField } from '@mui/material';
+import { Box, Button, FormControlLabel, Radio, RadioGroup, TextField } from '@mui/material';
 import { Trash2 } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { useState } from 'react';
@@ -67,26 +67,6 @@ function ResourceSettingsDetails({
             title="Details"
             description="Resource type, name, and the projects that can use this resource."
         >
-            <EditFormField label="Active" helperText="Check or uncheck to enable/disable this resource." showDivider>
-                <FormControlLabel
-                    control={
-                        <Checkbox
-                            checked={!!draft.active}
-                            onChange={(event) => onUpdateField('active', event.target.checked)}
-                        />
-                    }
-                    label={draft.active ? 'This resource is currently active' : 'This resource is currently inactive'}
-                    sx={{ ml: 0 }}
-                />
-            </EditFormField>
-
-            <EditFormField label="Resource Type" helperText="Cannot be changed after creation." required showDivider>
-                <RadioGroup value={draft.resource_type ?? 'ssh'}>
-                    <FormControlLabel value="ssh" control={<Radio disabled />} label="SSH (traditional HPC)" />
-                    <FormControlLabel value="aws_batch" control={<Radio disabled />} label="AWS Batch" />
-                </RadioGroup>
-            </EditFormField>
-
             <EditFormField label="Resource Details" required showDivider>
                 <TextField
                     fullWidth
@@ -109,6 +89,21 @@ function ResourceSettingsDetails({
                     onChange={(event) => onUpdateConfig({ desc: event.target.value })}
                     placeholder="Describe this resource"
                 />
+            </EditFormField>
+
+            <EditFormField label="Active" helperText="Check or uncheck to enable/disable this resource." showDivider>
+                <EditFormCheckboxField
+                    label={draft.active ? 'This resource is currently active' : 'This resource is currently inactive'}
+                    checked={!!draft.active}
+                    onChange={(checked) => onUpdateField('active', checked)}
+                />
+            </EditFormField>
+
+            <EditFormField label="Resource Type" helperText="Cannot be changed after creation." required showDivider>
+                <RadioGroup value={draft.resource_type ?? 'ssh'}>
+                    <FormControlLabel value="ssh" control={<Radio disabled />} label="SSH (traditional HPC)" />
+                    <FormControlLabel value="aws_batch" control={<Radio disabled />} label="AWS Batch" />
+                </RadioGroup>
             </EditFormField>
 
             <EditFormField
