@@ -2,7 +2,7 @@ import { IApp } from '@/models/App.model';
 import { IProjectPipeline, IProjectPipelineGroup, IProjectPipelineGroupItem, IRule } from '@/models/Pipeline.model';
 import { isCanvasSafeGroupId } from '@/hooks/useUpdateProjectPipelines.helpers';
 import { getId } from '@/utils/common';
-import { datatypesAreCompatible, tagsMatch } from '@/utils/Datatype.helpers';
+import { tagsMatch } from '@/utils/Datatype.helpers';
 import { v4 as uuid } from 'uuid';
 import type {
     PipelineGraph,
@@ -41,23 +41,56 @@ function getRuleInputDatatypeTags(rule: IRule, inputId: string): string[] {
 function getRuleOutputDatatypeTags(
     rule: IRule,
     outputId: string | undefined
-): { tags: string[]; datatypeTagsPass?: string } {
+): { datatypeTags: string[]; datatypeTagsPass?: string } {
     const app = rule.app as IApp;
     const output = app.outputs.find((item) => item.id === outputId);
-    const tags = [...(output?.datatype_tags || [])];
+    const datatypeTags = [...(output?.datatype_tags || [])];
     const datatypeTagsPass = output?.datatype_tags_pass || undefined;
-    if (!datatypeTagsPass) return { tags };
+    if (!datatypeTagsPass) return { datatypeTags: datatypeTags };
 
     const passInputId = app.inputs.find((item) => item.id === datatypeTagsPass);
-    if (!passInputId?.id) return { tags };
+    if (!passInputId?.id) return { datatypeTags: datatypeTags };
     const inputDatatypeTags = getRuleInputDatatypeTags(rule, passInputId.id);
     const passTags = inputDatatypeTags ?? [];
     if (passTags.length > 0) {
         passTags.forEach((tag) => {
-            if (!tags.includes(tag)) tags.push(tag);
+            if (!datatypeTags.includes(tag)) datatypeTags.push(tag);
         });
     }
-    return { tags, datatypeTagsPass };
+    return { datatypeTags, datatypeTagsPass };
+}
+
+/**
+ * Whether a source output's known datatype tags can satisfy a target input's tag
+ * requirements for drawing a pipeline edge.
+ *
+ * When the output uses `datatype_tags_pass`, its tag inventory is incomplete
+ * (runtime may pass more dataset tags). An empty known tag list therefore cannot
+ * satisfy a negation (`!tag`) — absence from nothing is not proof. Once there is
+ * at least one known tag, fall back to normal `tagsMatch` (positive tags must
+ * appear; negations check absence among those known tags).
+ * An input with no tag requirements still matches (datatype id is enough).
+ *
+ * Put in place for cases like fMRI Timeseries Extraction (`output_regress` with
+ * `datatype_tags_pass`) falsely matching fMRIPrep's `!preprocessed` fmri input,
+ * forming a reverse edge that DFS cycle-breaking sometimes kept while dropping
+ * the real producer→consumer edge.
+ */
+export function pipelineOutputTagsSatisfyInput(
+    inputDatatypeTags: string[],
+    outputDatatypeTags: string[],
+    hasDatatypeTagsPass: boolean
+): boolean {
+    if (!hasDatatypeTagsPass) {
+        return tagsMatch(inputDatatypeTags, outputDatatypeTags, false);
+    }
+
+    const inputRequiresNegation = inputDatatypeTags.some((tag) => tag[0] === '!');
+    if (inputRequiresNegation && outputDatatypeTags.length === 0) {
+        return false;
+    }
+
+    return tagsMatch(inputDatatypeTags, outputDatatypeTags, false);
 }
 
 /**
@@ -192,14 +225,12 @@ function findIoLinksBetweenRules(sourceRule: IRule, targetRule: IRule): Pipeline
             const outputDatatypeId = getId(output.datatype);
             if (!outputDatatypeId) return;
 
-            const { tags: outputTags, datatypeTagsPass } = getRuleOutputDatatypeTags(sourceRule, output.id);
-            if (
-                !datatypesAreCompatible(
-                    { datatype: input.datatype, datatypeTags: inputDatatypeTags },
-                    { datatype: output.datatype, datatypeTags: outputTags },
-                    false
-                )
-            ) {
+            const { datatypeTags: outputDatatypeTags, datatypeTagsPass } = getRuleOutputDatatypeTags(
+                sourceRule,
+                output.id
+            );
+            if (outputDatatypeId !== inputDatatypeId) return;
+            if (!pipelineOutputTagsSatisfyInput(inputDatatypeTags, outputDatatypeTags, !!datatypeTagsPass)) {
                 return;
             }
 
@@ -211,7 +242,7 @@ function findIoLinksBetweenRules(sourceRule: IRule, targetRule: IRule): Pipeline
 
             sourceCandidates.push({
                 sourceOutputId: output.id as string,
-                datatypeTags: outputTags,
+                datatypeTags: outputDatatypeTags,
                 shouldArchive: !!sourceRule.archive?.[output.id]?.do,
                 ...(datatypeTagsPass ? { datatypeTagsPass } : {}),
             });
@@ -235,7 +266,14 @@ function findIoLinksBetweenRules(sourceRule: IRule, targetRule: IRule): Pipeline
 }
 
 export function buildPipelineGraph(allRules: IRule[], pipelines?: IProjectPipeline): PipelineGraph {
-    const liveRules = allRules.filter((rule) => !rule.removed && rule._id);
+    // Oldest first so edge/cycle-break order follows how users typically add rules
+    const liveRules = allRules
+        .filter((rule) => !rule.removed && rule._id)
+        .sort((a, b) => {
+            const aTime = a.create_date ? Date.parse(a.create_date) : 0;
+            const bTime = b.create_date ? Date.parse(b.create_date) : 0;
+            return aTime - bTime;
+        });
     const { groups, ruleIdToGroups } = organizeRulesIntoGroups(pipelines, liveRules);
 
     const nodes: PipelineGraphNode[] = liveRules.map((rule) => {

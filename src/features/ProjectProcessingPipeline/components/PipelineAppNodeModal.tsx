@@ -147,13 +147,14 @@ function AutomationListItem({
                 <Link
                     component="button"
                     type="button"
+                    color="blue.700"
                     underline="always"
                     variant="h6"
                     onClick={onSelect}
                     sx={{
                         textAlign: 'left',
                         cursor: 'pointer',
-                        '&:hover': { color: 'blue.700' },
+                        '&:hover': { color: 'blue.800' },
                     }}
                 >
                     {rule.name || 'Untitled automation'}

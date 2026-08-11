@@ -1,16 +1,23 @@
 import ConfirmationDialog from '@/components/ConfirmationDialog';
 import { getLogStatusGroupsForRuleLog } from '@/components/Flowchart/utils/utils';
 import useProcessingScope from '@/features/ProjectProcessing/hooks/useProcessingScope';
+import type { PipelineGroupOption } from '@/features/ProjectProcessingPipeline/components/PipelineAutomationsListItem';
+import { projectQueries } from '@/hooks/projectQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';
 import useDeleteRuleById from '@/hooks/useDeleteRuleById';
 import useGetRuleLogByRuleId from '@/hooks/useGetRuleLog';
 import { getPastelColorForTaskStatus } from '@/hooks/useTaskStatusColor';
+import useUpdateProjectPipelines from '@/hooks/useUpdateProjectPipelines';
+import { moveRuleInPipeline, type MoveRuleTarget } from '@/hooks/useUpdateProjectPipelines.helpers';
 import { IApp } from '@/models/App.model';
 import { ETaskStatus } from '@/models/Instance.model';
+import { IProjectPipelineGroup } from '@/models/Pipeline.model';
 import {
     Alert,
     Box,
     Button,
+    Menu,
+    MenuItem,
     Skeleton,
     Tab,
     Table,
@@ -22,9 +29,10 @@ import {
     Typography,
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, ListIcon } from 'lucide-react';
+import { ArrowLeft, ArrowLeftRight, ListIcon, Pencil } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { useMemo, useState } from 'react';
+import { useParams } from 'react-router-dom';
 import usePipelineModalNavigation from '../hooks/usePipelineModalNavigation';
 import SidePanelContentsRuleSummaryWaitingRow from './SidePanelContentsRuleSummaryWaitingRow';
 
@@ -39,14 +47,18 @@ function PipelineAppNodeModalSummary({
     onBack: () => void;
     onEdit: () => void;
 }) {
+    const { projectId } = useParams<{ projectId: string }>();
     const { data: rule, isLoading: ruleIsLoading } = useQuery(ruleQueries.detail(ruleId));
+    const { data: project } = useQuery(projectQueries.detail(projectId));
     const { navigateWithScope } = useProcessingScope();
     const { close } = usePipelineModalNavigation();
     const { data: ruleLog, isLoading, isError } = useGetRuleLogByRuleId(ruleId);
     const { mutate: deleteRule, isPending: deleteRuleIsPending } = useDeleteRuleById();
+    const { mutate: updatePipelines, isPending: updatePipelinesIsPending } = useUpdateProjectPipelines();
     const { enqueueSnackbar } = useSnackbar();
     const [activeTab, setActiveTab] = useState<SummaryTab>('waiting');
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+    const [moveMenuAnchor, setMoveMenuAnchor] = useState<HTMLElement | null>(null);
 
     const { waitingGroups, completeGroups, ambiguousGroups, processingGroups, failedGroups } = useMemo(() => {
         return getLogStatusGroupsForRuleLog(ruleLog);
@@ -60,6 +72,32 @@ function PipelineAppNodeModalSummary({
         complete: completeGroups.length,
     };
 
+    const pipelineGroupOptions = useMemo((): PipelineGroupOption[] => {
+        return (project?.pipelines?.items || []).flatMap((item, itemIndex) => {
+            if (item.type !== 'group') return [];
+            const group = item as IProjectPipelineGroup;
+            return [
+                {
+                    itemIndex,
+                    id: group.id,
+                    name: group.name || `Group ${itemIndex + 1}`,
+                },
+            ];
+        });
+    }, [project?.pipelines?.items]);
+
+    const currentGroupId = useMemo(() => {
+        if (!ruleId || !project?.pipelines?.items) return undefined;
+        for (const item of project.pipelines.items) {
+            if (item.type !== 'group') continue;
+            const group = item as IProjectPipelineGroup;
+            if ((group.items || []).some((groupItem) => groupItem.ruleId === ruleId)) {
+                return group.id;
+            }
+        }
+        return undefined;
+    }, [project?.pipelines?.items, ruleId]);
+
     const goToProcesses = (options?: { type?: string; id?: string }) => {
         if (!rule) return;
         const appName = (rule.app as IApp)?.name;
@@ -70,6 +108,22 @@ function PipelineAppNodeModalSummary({
                 ...(rule._id ? { ruleId: rule._id } : {}),
             },
             options?.type && options.id ? { type: options.type, id: options.id } : undefined
+        );
+    };
+
+    const handleMoveToGroup = (target: MoveRuleTarget) => {
+        if (!projectId || !project?.pipelines || !ruleId) return;
+        updatePipelines(
+            { projectId, pipeline: moveRuleInPipeline(project.pipelines, ruleId, target) },
+            {
+                onSuccess: () => {
+                    enqueueSnackbar({ variant: 'success', message: 'Automation moved' });
+                    setMoveMenuAnchor(null);
+                },
+                onError: () => {
+                    enqueueSnackbar({ variant: 'error', message: 'There was an error moving the automation' });
+                },
+            }
         );
     };
 
@@ -154,14 +208,48 @@ function PipelineAppNodeModalSummary({
                     >
                         Processes
                     </Button>
-                    <Button size="small" onClick={onEdit}>
+                    <Button size="small" startIcon={<Pencil size={14} />} onClick={onEdit}>
                         Edit
+                    </Button>
+                    <Button
+                        size="small"
+                        startIcon={<ArrowLeftRight size={14} />}
+                        disabled={updatePipelinesIsPending}
+                        onClick={(event) => setMoveMenuAnchor(event.currentTarget)}
+                    >
+                        Switch group
                     </Button>
                     <Button size="small" color="error" onClick={() => setDeleteDialogOpen(true)}>
                         Delete
                     </Button>
                 </Box>
             </Box>
+
+            {moveMenuAnchor && (
+                <Menu
+                    anchorEl={moveMenuAnchor}
+                    open
+                    onClose={() => setMoveMenuAnchor(null)}
+                    anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+                    transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+                >
+                    {pipelineGroupOptions.map((group) => (
+                        <MenuItem
+                            key={`${group.itemIndex}:${group.id || group.name}`}
+                            disabled={updatePipelinesIsPending || group.id === currentGroupId}
+                            onClick={() => handleMoveToGroup({ type: 'group', itemIndex: group.itemIndex })}
+                        >
+                            {group.name}
+                        </MenuItem>
+                    ))}
+                    <MenuItem
+                        disabled={updatePipelinesIsPending || !currentGroupId}
+                        onClick={() => handleMoveToGroup({ type: 'ungrouped' })}
+                    >
+                        Not grouped
+                    </MenuItem>
+                </Menu>
+            )}
 
             {!rule.active && (
                 <Alert severity="warning" sx={{ mb: 1.5 }}>

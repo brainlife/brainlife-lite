@@ -72,7 +72,7 @@ function DatatypeNext({
     const datatypeTags = useMemo(() => {
         const datatypeTags = [...initialDatatypeTags];
         if (datatypeTagsPassInputId) {
-            datatypeTags.push(`+${datatypeTagsPassInputId} Datatype Tags`);
+            datatypeTags.push(`+${datatypeTagsPassInputId} datatype tags`);
         }
         return datatypeTags;
     }, [initialDatatypeTags, datatypeTagsPassInputId]);

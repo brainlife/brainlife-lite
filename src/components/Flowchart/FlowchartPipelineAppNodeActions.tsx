@@ -1,19 +1,72 @@
 import useProcessingScope from '@/features/ProjectProcessing/hooks/useProcessingScope';
+import type { PipelineGroupOption } from '@/features/ProjectProcessingPipeline/components/PipelineAutomationsListItem';
 import usePipelineModalNavigation from '@/features/ProjectProcessingPipeline/hooks/usePipelineModalNavigation';
-import { IconButton, Stack, Tooltip } from '@mui/material';
-import { Info, List, Pencil } from 'lucide-react';
-import { ReactNode } from 'react';
+import { projectQueries } from '@/hooks/projectQueries';
+import useUpdateProjectPipelines from '@/hooks/useUpdateProjectPipelines';
+import { moveRuleInPipeline, type MoveRuleTarget } from '@/hooks/useUpdateProjectPipelines.helpers';
+import { IProjectPipelineGroup } from '@/models/Pipeline.model';
+import { IconButton, Menu, MenuItem, Stack, Tooltip } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
+import { ArrowLeftRight, Info, List, Pencil } from 'lucide-react';
+import { useSnackbar } from 'notistack';
+import { ReactNode, useMemo, useState } from 'react';
+import { useParams } from 'react-router-dom';
 
 type FlowchartPipelineAppNodeAction = {
     label: string;
     icon: ReactNode;
-    onClick: () => void;
+    onClick: (event: React.MouseEvent<HTMLElement>) => void;
 };
 
-export default function FlowchartPipelineAppNodeActions({ ruleIds, appName }: { ruleIds: string[]; appName?: string }) {
+export default function FlowchartPipelineAppNodeActions({
+    ruleIds,
+    groupId,
+    appName,
+}: {
+    ruleIds: string[];
+    groupId?: string;
+    appName?: string;
+}) {
+    const { projectId } = useParams<{ projectId: string }>();
+    const { enqueueSnackbar } = useSnackbar();
     const { open } = usePipelineModalNavigation();
     const { navigateWithScope } = useProcessingScope();
+    const { data: project } = useQuery(projectQueries.detail(projectId));
+    const { mutate: updatePipelines, isPending: updatePipelinesIsPending } = useUpdateProjectPipelines();
+    const [moveMenuAnchor, setMoveMenuAnchor] = useState<HTMLElement | null>(null);
+
     const anchorRuleId = ruleIds[0];
+    const isSingleAutomation = ruleIds.length === 1 && !!anchorRuleId;
+
+    const pipelineGroupOptions = useMemo((): PipelineGroupOption[] => {
+        return (project?.pipelines?.items || []).flatMap((item, itemIndex) => {
+            if (item.type !== 'group') return [];
+            const group = item as IProjectPipelineGroup;
+            return [
+                {
+                    itemIndex,
+                    id: group.id,
+                    name: group.name || `Group ${itemIndex + 1}`,
+                },
+            ];
+        });
+    }, [project?.pipelines?.items]);
+
+    const handleMoveToGroup = (target: MoveRuleTarget) => {
+        if (!projectId || !project?.pipelines || !anchorRuleId) return;
+        updatePipelines(
+            { projectId, pipeline: moveRuleInPipeline(project.pipelines, anchorRuleId, target) },
+            {
+                onSuccess: () => {
+                    enqueueSnackbar({ variant: 'success', message: 'Automation moved' });
+                    setMoveMenuAnchor(null);
+                },
+                onError: () => {
+                    enqueueSnackbar({ variant: 'error', message: 'There was an error moving the automation' });
+                },
+            }
+        );
+    };
 
     const actions: FlowchartPipelineAppNodeAction[] = [
         {
@@ -32,12 +85,17 @@ export default function FlowchartPipelineAppNodeActions({ ruleIds, appName }: { 
                 navigateWithScope('processes', { app: appName });
             },
         },
-        ...(ruleIds.length === 1 && anchorRuleId
+        ...(isSingleAutomation
             ? [
                   {
                       label: 'Edit',
                       icon: <Pencil size={18} />,
                       onClick: () => open(anchorRuleId, 'edit'),
+                  },
+                  {
+                      label: 'Switch group',
+                      icon: <ArrowLeftRight size={18} />,
+                      onClick: (event: React.MouseEvent<HTMLElement>) => setMoveMenuAnchor(event.currentTarget),
                   },
               ]
             : []),
@@ -84,9 +142,10 @@ export default function FlowchartPipelineAppNodeActions({ ruleIds, appName }: { 
                         <IconButton
                             size="small"
                             aria-label={action.label}
+                            disabled={action.label === 'Switch group' && updatePipelinesIsPending}
                             onClick={(event) => {
                                 event.stopPropagation();
-                                action.onClick();
+                                action.onClick(event);
                             }}
                             sx={{
                                 color: 'text.secondary',
@@ -98,6 +157,32 @@ export default function FlowchartPipelineAppNodeActions({ ruleIds, appName }: { 
                     </Tooltip>
                 ))}
             </Stack>
+
+            {moveMenuAnchor && (
+                <Menu
+                    anchorEl={moveMenuAnchor}
+                    open
+                    onClose={() => setMoveMenuAnchor(null)}
+                    anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+                    transformOrigin={{ vertical: 'top', horizontal: 'center' }}
+                >
+                    {pipelineGroupOptions.map((group) => (
+                        <MenuItem
+                            key={`${group.itemIndex}:${group.id || group.name}`}
+                            disabled={updatePipelinesIsPending || group.id === groupId}
+                            onClick={() => handleMoveToGroup({ type: 'group', itemIndex: group.itemIndex })}
+                        >
+                            {group.name}
+                        </MenuItem>
+                    ))}
+                    <MenuItem
+                        disabled={updatePipelinesIsPending || !groupId}
+                        onClick={() => handleMoveToGroup({ type: 'ungrouped' })}
+                    >
+                        Not grouped
+                    </MenuItem>
+                </Menu>
+            )}
         </Stack>
     );
 }

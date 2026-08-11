@@ -50,6 +50,7 @@ function AddRuleModalConfigureOutput({
                             optional={output.optional}
                             ignored={!value.includeOutput}
                             datatypeTags={output.datatype_tags ?? []}
+                            datatypeTagsPassInputId={output.datatype_tags_pass ?? ''}
                             annotations={value.outputTagsToAdd}
                             onDeleteAnnotation={(tag) => {
                                 updateValue({

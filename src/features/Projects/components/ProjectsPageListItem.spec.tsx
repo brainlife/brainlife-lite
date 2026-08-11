@@ -18,6 +18,13 @@ vi.mock('@/contexts/AuthContext', () => ({
     useAuth: () => ({ auth: { payload: { sub: 2 } } }),
 }));
 
+// ApexCharts needs ResizeObserver / DOM APIs that jsdom lacks
+vi.mock('@/components/DonutChart', () => ({
+    __esModule: true,
+    default: () => null,
+    buildStatusSegments: () => [],
+}));
+
 const project = projectsAdminsApiResponse.projects[0];
 
 function TestWrapper({ children }: PropsWithChildren) {

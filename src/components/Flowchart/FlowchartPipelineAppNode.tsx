@@ -240,7 +240,7 @@ function PipelineFlowchartAppNode(props: NodeProps<IPipelineAppNodeData>) {
                 </Stack>
             </Stack>
 
-            <FlowchartPipelineAppNodeActions ruleIds={ruleIds} appName={app?.name} />
+            <FlowchartPipelineAppNodeActions ruleIds={ruleIds} groupId={data.groupId} appName={app?.name} />
         </Box>
     );
 }
