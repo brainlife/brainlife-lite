@@ -1,7 +1,7 @@
 import { Accordion, AccordionSummary, Typography, AccordionDetails, Box, Link, Paper } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
 import { ChevronDown } from 'lucide-react';
-import { buildPipelineModalSearch } from '@/features/ProjectProcessingPipeline/hooks/usePipelineModalNavigation';
+import { buildPipelineModalSearch } from '@/features/ProjectProcessing/hooks/useProjectProcessingNavigation';
 import { IAutomationRuleStatus } from '../hooks/useAutomationStatus';
 import { PieChart } from '@mui/x-charts/PieChart';
 import { useMemo } from 'react';

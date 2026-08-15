@@ -2,9 +2,9 @@ import DisplayTaskConfigs from '@/components/DisplayTaskConfigs';
 import ExpandableText from '@/components/ExpandableText';
 import { FlowchartNodeType } from '@/components/Flowchart/Flowchart.types';
 import AvatarBrainlife from '@/components/AvatarBrainlife';
-import usePipelineModalNavigation, {
+import useProjectProcessingNavigation, {
     type PipelineModalPage,
-} from '@/features/ProjectProcessingPipeline/hooks/usePipelineModalNavigation';
+} from '@/features/ProjectProcessing/hooks/useProjectProcessingNavigation';
 import type { IPipelineAppNodeData } from '@/features/ProjectProcessingPipeline/pipeline.types';
 import { appQueries } from '@/hooks/appQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';
@@ -198,7 +198,7 @@ function AutomationListItem({
 }
 
 function PipelineAppNodeModal({ isOpen, onClose, nodes }: { isOpen: boolean; onClose: () => void; nodes: Node[] }) {
-    const { open, setPage, selection } = usePipelineModalNavigation();
+    const { open, setPage, selection } = useProjectProcessingNavigation();
     const page: PipelineModalPage = selection?.page ?? 'list';
     const selectedRuleId = selection?.ruleId;
 

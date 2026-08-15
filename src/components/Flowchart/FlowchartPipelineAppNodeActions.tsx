@@ -1,6 +1,7 @@
-import useProcessingScope from '@/features/ProjectProcessing/hooks/useProcessingScope';
+import useProjectProcessingNavigation, {
+    buildProcessesPath,
+} from '@/features/ProjectProcessing/hooks/useProjectProcessingNavigation';
 import type { PipelineGroupOption } from '@/features/ProjectProcessingPipeline/components/PipelineAutomationsListItem';
-import usePipelineModalNavigation from '@/features/ProjectProcessingPipeline/hooks/usePipelineModalNavigation';
 import { projectQueries } from '@/hooks/projectQueries';
 import useUpdateProjectPipelines from '@/hooks/useUpdateProjectPipelines';
 import { moveRuleInPipeline, type MoveRuleTarget } from '@/hooks/useUpdateProjectPipelines.helpers';
@@ -10,7 +11,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ArrowLeftRight, Info, List, Pencil } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { ReactNode, useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 
 type FlowchartPipelineAppNodeAction = {
     label: string;
@@ -28,9 +29,9 @@ export default function FlowchartPipelineAppNodeActions({
     appName?: string;
 }) {
     const { projectId } = useParams<{ projectId: string }>();
+    const navigate = useNavigate();
     const { enqueueSnackbar } = useSnackbar();
-    const { open } = usePipelineModalNavigation();
-    const { navigateWithScope } = useProcessingScope();
+    const { open } = useProjectProcessingNavigation();
     const { data: project } = useQuery(projectQueries.detail(projectId));
     const { mutate: updatePipelines, isPending: updatePipelinesIsPending } = useUpdateProjectPipelines();
     const [moveMenuAnchor, setMoveMenuAnchor] = useState<HTMLElement | null>(null);
@@ -81,8 +82,8 @@ export default function FlowchartPipelineAppNodeActions({
             label: 'View processes',
             icon: <List size={18} />,
             onClick: () => {
-                if (!appName) return;
-                navigateWithScope('processes', { app: appName });
+                if (!projectId || !appName) return;
+                navigate(buildProcessesPath(projectId, { app: appName }));
             },
         },
         ...(isSingleAutomation

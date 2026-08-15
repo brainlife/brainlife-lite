@@ -38,7 +38,7 @@ import {
 import { useSnackbar } from 'notistack';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import usePipelineModalNavigation from '../hooks/usePipelineModalNavigation';
+import useProjectProcessingNavigation from '@/features/ProjectProcessing/hooks/useProjectProcessingNavigation';
 import type { PipelineGraphNode } from '../pipeline.types';
 import { IGraphViewSettings } from '../hooks/usePipelineViewSettings';
 
@@ -78,7 +78,7 @@ function PipelineAutomationsListItem({
     const isNotGrouped = groupPipelineItemIndex == null;
     const { projectId } = useParams<{ projectId: string }>();
     const { enqueueSnackbar } = useSnackbar();
-    const { selection, close, open } = usePipelineModalNavigation();
+    const { selection, close, open } = useProjectProcessingNavigation();
     const { mutate: deleteRule, isPending: deleteRuleIsPending } = useDeleteRuleById();
     const { mutate: updatePipelines, isPending: updatePipelinesIsPending } = useUpdateProjectPipelines();
 

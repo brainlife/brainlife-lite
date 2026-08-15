@@ -1,25 +1,21 @@
-import ResolveAmbiguousCasesTaskPrompt from '@/features/ProjectProcessingSummary/components/ResolveAmbiguousCasesTaskPrompt';
 import { instanceTasksCompositeQueries } from '@/hooks/instanceTasksCompositeQueries';
 import { projectQueries } from '@/hooks/projectQueries';
-import { IInstance, ITask } from '@/models/Instance.model';
+import { IInstance } from '@/models/Instance.model';
 import { isAutomation } from '@/utils/instance.helpers';
 import { Box, Button, IconButton, Stepper, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { Table } from '@tanstack/react-table';
 import { Bot, Shapes, XIcon } from 'lucide-react';
 import { memo, useEffect, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import SidePanelTask from './SidePanelTask';
 import { TProcessesSelectionType } from '../hooks/useProcessesSidePanelState';
+import SidePanelTask from './SidePanelTask';
 
 function SidePanelContents({
     selectedItem,
     onCloseSidePanel,
-    table,
 }: {
     selectedItem: TProcessesSelectionType | undefined;
     onCloseSidePanel: () => void;
-    table: Table<ITask>;
 }) {
     const navigate = useNavigate();
 
@@ -27,56 +23,34 @@ function SidePanelContents({
     const { data } = useQuery(projectQueries.detail(projectId));
     const { data: instancesTasks, isLoading } = useQuery(instanceTasksCompositeQueries.group.id(data?.group_id));
 
-    const selected = useMemo(() => {
-        if (!selectedItem || isLoading) return undefined;
-
-        try {
-            if (selectedItem.type === 'pipeline') {
-                return table.getRow(selectedItem.id).original;
-            } else if (selectedItem.type === 'playground') {
-                return instancesTasks?.find((x) => x.instance._id === selectedItem.id)?.instance;
-            } else if (selectedItem.type === 'ambiguous') {
-                return table.getRow(selectedItem.id).original; // this is our "fake" task
-            }
-        } catch {
-            return undefined;
-        }
-    }, [instancesTasks, isLoading, selectedItem, table]);
-
-    // Get appTasks for selected pipeline task or playground
     const instanceTasks = useMemo(() => {
-        const pipelineInstanceTasks = instancesTasks?.filter((x) => isAutomation(x.instance)) ?? [];
-        const playgroundInstanceTasks = instancesTasks?.filter((x) => !isAutomation(x.instance)) ?? [];
+        if (!selectedItem || isLoading || !instancesTasks) return undefined;
 
-        let instanceTasks;
-        if (selectedItem?.type === 'pipeline') {
-            instanceTasks = pipelineInstanceTasks.find(
-                (instanceTasks) => instanceTasks.instance._id === (selected as ITask)?.instance_id
-            );
-        } else if (selectedItem?.type === 'playground') {
-            instanceTasks = playgroundInstanceTasks.find(
-                (instanceTasks) => instanceTasks.instance._id === (selected as IInstance)?._id
-            );
+        const pipelineInstanceTasks = instancesTasks.filter((x) => isAutomation(x.instance));
+        const playgroundInstanceTasks = instancesTasks.filter((x) => !isAutomation(x.instance));
+
+        if (selectedItem.type === 'pipeline') {
+            const byInstanceId = pipelineInstanceTasks.find((entry) => entry.instance._id === selectedItem.id);
+            if (byInstanceId) return byInstanceId;
+
+            // Deep links from rule summary historically used a task id
+            return pipelineInstanceTasks.find((entry) => entry.tasks.some((task) => task._id === selectedItem.id));
         }
-        return instanceTasks;
-    }, [instancesTasks, selected, selectedItem?.type]);
 
-    // If either the instance is deleted, or a task is deleted and is the only one in the instance,
-    // we want to close the side panel as there is nothing to show anymore. The table row corresponding
-    // to this SidePanelContent will no longer exist
+        return playgroundInstanceTasks.find((entry) => entry.instance._id === selectedItem.id);
+    }, [instancesTasks, isLoading, selectedItem]);
+
     useEffect(() => {
-        if (!instancesTasks || isLoading) return;
-        if (selectedItem?.type === 'pipeline' && instanceTasks === undefined) {
+        if (!instancesTasks || isLoading || !selectedItem) return;
+        if (instanceTasks === undefined) {
             onCloseSidePanel();
         }
-    }, [instanceTasks, instancesTasks, isLoading, onCloseSidePanel, selectedItem?.type]);
+    }, [instanceTasks, instancesTasks, isLoading, onCloseSidePanel, selectedItem]);
 
-    const ruleSubject = instanceTasks?.instance?.config?.rule_subject;
-    const ruleSession = instanceTasks?.instance?.config?.rule_session;
-    const selectedProcessName =
-        selectedItem?.type === 'playground'
-            ? (selected as IInstance | undefined)?.name || (selected as IInstance | undefined)?.desc || 'Process'
-            : undefined;
+    const selectedInstance = instanceTasks?.instance as IInstance | undefined;
+    const ruleSubject = selectedInstance?.config?.rule_subject;
+    const ruleSession = selectedInstance?.config?.rule_session;
+    const selectedProcessName = selectedInstance?.name || selectedInstance?.desc || 'Process';
 
     return (
         <Box sx={{ paddingX: '1rem', width: '100%', height: '100%', overflowY: 'auto' }}>
@@ -86,11 +60,6 @@ function SidePanelContents({
                         <Typography variant="h6" sx={{ display: 'flex', alignItems: 'center' }} color="primary">
                             <Shapes style={{ marginRight: '8px' }} size={20} />
                             {selectedProcessName}
-                        </Typography>
-                    ) : selectedItem?.type === 'ambiguous' ? (
-                        <Typography variant="h6" sx={{ display: 'flex', alignItems: 'center' }} color="primary">
-                            <Bot style={{ marginRight: '8px' }} size={20} />
-                            Resolve Ambiguous Case
                         </Typography>
                     ) : (
                         (ruleSubject || ruleSession) && (
@@ -122,11 +91,7 @@ function SidePanelContents({
                     </IconButton>
                 </Box>
             </Box>
-            {selectedItem?.type === 'ambiguous' ? (
-                <Box sx={{ padding: '0rem 1rem' }}>
-                    <ResolveAmbiguousCasesTaskPrompt task={selected as ITask} onClose={onCloseSidePanel} />
-                </Box>
-            ) : (instanceTasks?.tasks.length ?? 0) === 0 ? (
+            {(instanceTasks?.tasks.length ?? 0) === 0 ? (
                 <Typography variant="body1" color="warning">
                     No tasks
                 </Typography>
@@ -140,15 +105,9 @@ function SidePanelContents({
                         '.MuiStepConnector-root, .MuiStepContent-root': { marginLeft: '14px' },
                     }}
                 >
-                    {(instanceTasks?.tasks ?? []).map((appTask, index) => {
-                        return (
-                            <SidePanelTask
-                                key={appTask?._id || index}
-                                isSelected={selected?._id === appTask?._id} // if a playground is selected, this will just be false
-                                appTask={appTask}
-                            />
-                        );
-                    })}
+                    {(instanceTasks?.tasks ?? []).map((appTask, index) => (
+                        <SidePanelTask key={appTask?._id || index} isSelected={false} appTask={appTask} />
+                    ))}
                 </Stepper>
             )}
         </Box>

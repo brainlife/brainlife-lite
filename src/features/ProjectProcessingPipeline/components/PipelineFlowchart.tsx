@@ -16,7 +16,7 @@ import ReactFlow, {
     useReactFlow,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
-import usePipelineModalNavigation from '../hooks/usePipelineModalNavigation';
+import useProjectProcessingNavigation from '@/features/ProjectProcessing/hooks/useProjectProcessingNavigation';
 import { focusSelectedNode } from '../hooks/usePipelineGraph.canvas';
 import { PIPELINE_EDGE_TYPE } from '../hooks/usePipelineGraph.defs';
 import usePipelineGraphHover from '../hooks/usePipelineGraphHover';
@@ -42,7 +42,7 @@ type PipelineFlowchartProps = PropsWithChildren<{
 
 function PipelineFlowchart({ children = <></>, nodes, edges, onNodesChange, onEdgesChange }: PipelineFlowchartProps) {
     const { fitView, getNode, setCenter } = useReactFlow();
-    const { selection, open, close } = usePipelineModalNavigation();
+    const { selection, open, close } = useProjectProcessingNavigation();
     const { displayNodes, displayEdges, onNodeMouseEnter, onNodeMouseLeave } = usePipelineGraphHover(nodes, edges);
 
     // Refit whenever the set of visible nodes changes (initial load, group switch).

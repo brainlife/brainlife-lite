@@ -4,7 +4,7 @@ import { IRecentUpdate } from '../hooks/useRecentTaskUpdates';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronDown } from 'lucide-react';
-import { buildPipelineModalSearch } from '@/features/ProjectProcessingPipeline/hooks/usePipelineModalNavigation';
+import { buildPipelineModalSearch } from '@/features/ProjectProcessing/hooks/useProjectProcessingNavigation';
 
 function CardLatestUpdatesItem({ update }: { update: IRecentUpdate }) {
     const [isExpanded, setIsExpanded] = useState(true);

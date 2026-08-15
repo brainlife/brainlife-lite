@@ -1,10 +1,10 @@
-import { ITask } from '@/models/Instance.model';
 import { TableBody } from '@mui/material';
 import { Table as TanstackTable } from '@tanstack/react-table';
+import { ProcessesTableRow } from '../processesTable.types';
 import ProcessesTableBodyRow from './ProcessesTableBodyRow';
 
 interface ProcessesTableBodyProps {
-    table: TanstackTable<ITask>;
+    table: TanstackTable<ProcessesTableRow>;
 }
 
 function ProcessesTableBody({ table }: ProcessesTableBodyProps) {

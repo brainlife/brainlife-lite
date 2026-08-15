@@ -1,9 +1,10 @@
-import { ColumnFiltersState, SortingState } from '@tanstack/react-table';
+import { ProcessesTableFiltersState } from '../processesTable.types';
+import { SortingState } from '@tanstack/react-table';
 
 export const LOCAL_STORAGE_KEY_PREFIX_PROCESSES = 'project-processes-table-state-';
 
 export interface ProcessesTableState {
-    columnFilters: ColumnFiltersState;
+    filters: ProcessesTableFiltersState;
     sorting: SortingState;
 }
 
@@ -31,14 +32,19 @@ const getLocalStorageData = (projectId: string): ProcessesTableState => {
             return getDefaultTableState();
         }
 
-        const parsedData = JSON.parse(storedData) as ProcessesTableState;
+        const parsedData = JSON.parse(storedData) as Partial<ProcessesTableState> & {
+            columnFilters?: unknown;
+        };
 
-        // Validate the structure
-        if (!parsedData.columnFilters || !parsedData.sorting) {
+        // Migrate / tolerate older shape that used tanstack columnFilters
+        if (!parsedData.sorting) {
             return getDefaultTableState();
         }
 
-        return parsedData;
+        return {
+            sorting: parsedData.sorting,
+            filters: parsedData.filters ?? {},
+        };
     } catch (error) {
         console.warn('Failed to parse localStorage data for processes table:', error);
         return getDefaultTableState();
@@ -65,23 +71,14 @@ const updateLocalStorageData = (projectId: string, state: Partial<ProcessesTable
     }
 };
 
-/**
- * Updates only the column filters in localStorage
- */
-const updateColumnFilters = (projectId: string, columnFilters: ColumnFiltersState): void => {
-    updateLocalStorageData(projectId, { columnFilters });
+const updateFilters = (projectId: string, filters: ProcessesTableFiltersState): void => {
+    updateLocalStorageData(projectId, { filters });
 };
 
-/**
- * Updates only the sorting state in localStorage
- */
 const updateSorting = (projectId: string, sorting: SortingState): void => {
     updateLocalStorageData(projectId, { sorting });
 };
 
-/**
- * Clears localStorage data for a specific project
- */
 const clearLocalStorageData = (projectId: string): void => {
     if (!projectId) {
         console.warn('Cannot clear localStorage without projectId');
@@ -96,12 +93,9 @@ const clearLocalStorageData = (projectId: string): void => {
     }
 };
 
-/**
- * Returns the default table state
- */
 const getDefaultTableState = (): ProcessesTableState => {
     return {
-        columnFilters: [],
+        filters: {},
         sorting: [],
     };
 };
@@ -109,7 +103,7 @@ const getDefaultTableState = (): ProcessesTableState => {
 export const ProcessesTableLocalStorage = {
     getData: getLocalStorageData,
     update: updateLocalStorageData,
-    updateColumnFilters,
+    updateFilters,
     updateSorting,
     clear: clearLocalStorageData,
     getDefaultState: getDefaultTableState,

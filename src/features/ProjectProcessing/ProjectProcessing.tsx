@@ -4,7 +4,6 @@ import { useQuery } from '@tanstack/react-query';
 import { Bot, InfoIcon, ListIcon } from 'lucide-react';
 import { MouseEvent, useMemo } from 'react';
 import { Link, Outlet, matchPath, useLocation, useNavigate, useParams } from 'react-router-dom';
-import ProcessingScope from './components/ProcessingScope';
 
 function ProjectProcessing() {
     const { projectId } = useParams<{ projectId: string }>();
@@ -51,7 +50,6 @@ function ProjectProcessing() {
                         Processes
                     </ToggleButton>
                 </ToggleButtonGroup>
-                <ProcessingScope />
             </Box>
             {getDatasetsIsLoading ? (
                 <Box mt={2}>

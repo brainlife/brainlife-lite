@@ -1,3 +1,4 @@
+import { ProcessesTableFiltersState } from '@/features/ProjectProcessingProcesses/processesTable.types';
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
@@ -8,20 +9,62 @@ export type PipelineModalSelection = {
     page: PipelineModalPage;
 } | null;
 
+export const PROCESSES_FILTER_PARAM_KEYS = ['status', 'subjectSession', 'ruleId', 'app', 'resource'] as const;
+
 function isPipelineModalPage(value: string | null): value is PipelineModalPage {
     return value === 'list' || value === 'summary' || value === 'edit';
 }
 
-/** External deep links: `?ruleId=&page=summary` */
+/** Deep link into the pipeline app-node modal: `?ruleId=&page=summary` */
 export function buildPipelineModalSearch(ruleId: string, page: PipelineModalPage = 'summary'): string {
     return `?${new URLSearchParams({ ruleId, page }).toString()}`;
 }
 
+export function parseProcessesFiltersFromSearchParams(searchParams: URLSearchParams): ProcessesTableFiltersState {
+    const filters: ProcessesTableFiltersState = {};
+    for (const key of PROCESSES_FILTER_PARAM_KEYS) {
+        const value = searchParams.get(key);
+        if (value) filters[key] = value;
+    }
+    return filters;
+}
+
+export function applyProcessesFiltersToSearchParams(
+    prev: URLSearchParams,
+    filters: ProcessesTableFiltersState
+): URLSearchParams {
+    const next = new URLSearchParams(prev);
+    for (const key of PROCESSES_FILTER_PARAM_KEYS) {
+        next.delete(key);
+    }
+    for (const key of PROCESSES_FILTER_PARAM_KEYS) {
+        const value = filters[key];
+        if (value) next.set(key, value);
+    }
+    return next;
+}
+
+/** Path to Processes with filter query params applied. */
+export function buildProcessesPath(
+    projectId: string,
+    filters: ProcessesTableFiltersState = {},
+    extraParams?: Record<string, string>
+): string {
+    const params = applyProcessesFiltersToSearchParams(new URLSearchParams(), filters);
+    if (extraParams) {
+        for (const [key, value] of Object.entries(extraParams)) {
+            if (value) params.set(key, value);
+        }
+    }
+    const search = params.toString();
+    return `/projects/${projectId}/processing/processes${search ? `?${search}` : ''}`;
+}
+
 /**
- * URL state for the pipeline app-node modal (`?ruleId=` + `page=list|summary|edit`).
- * Bare `ruleId` without `page` is left alone for processing-scope filters.
+ * Shared URL state for Project Processing children
+ * (pipeline modal: `?ruleId=` + `page=…`; processes filters: status/app/resource/…).
  */
-function usePipelineModalNavigation() {
+function useProjectProcessingNavigation() {
     const [searchParams, setSearchParams] = useSearchParams();
 
     const selection = useMemo((): PipelineModalSelection => {
@@ -70,4 +113,4 @@ function usePipelineModalNavigation() {
     return { selection, open, setPage, close };
 }
 
-export default usePipelineModalNavigation;
+export default useProjectProcessingNavigation;

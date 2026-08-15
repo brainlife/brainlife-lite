@@ -11,7 +11,7 @@ import { useSnackbar } from 'notistack';
 import { Fragment, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useReactFlow } from 'reactflow';
-import usePipelineModalNavigation from '../hooks/usePipelineModalNavigation';
+import useProjectProcessingNavigation from '@/features/ProjectProcessing/hooks/useProjectProcessingNavigation';
 import { focusSelectedNode } from '../hooks/usePipelineGraph.canvas';
 import { getCanvasNodeRuleId } from '../hooks/usePipelineGraph.defs';
 import { IGraphViewSettings } from '../hooks/usePipelineViewSettings';
@@ -40,7 +40,7 @@ function PipelineAutomationsList({
     const { projectId } = useParams<{ projectId: string }>();
     const { enqueueSnackbar } = useSnackbar();
     const { getNode, setCenter } = useReactFlow();
-    const { selection, open } = usePipelineModalNavigation();
+    const { selection, open } = useProjectProcessingNavigation();
     const { mutate: updatePipelines, isPending: updatePipelinesIsPending } = useUpdateProjectPipelines();
 
     const [search, setSearch] = useState('');

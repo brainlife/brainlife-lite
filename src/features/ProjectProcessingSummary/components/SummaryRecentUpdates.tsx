@@ -1,5 +1,5 @@
 import AvatarBrainlife from '@/components/AvatarBrainlife';
-import { buildPipelineModalSearch } from '@/features/ProjectProcessingPipeline/hooks/usePipelineModalNavigation';
+import { buildPipelineModalSearch } from '@/features/ProjectProcessing/hooks/useProjectProcessingNavigation';
 import { RuleWithApp } from '@/hooks/ruleQueries';
 import { IApp } from '@/models/App.model';
 import { ListItemButton, Stack, Typography } from '@mui/material';

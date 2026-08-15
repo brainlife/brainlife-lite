@@ -1,5 +1,5 @@
 import { getLogStatusGroupsForRuleLog } from '@/components/Flowchart/utils/utils';
-import { ProcessesTableLocalStorage } from '@/features/ProjectProcessingProcesses/hooks/useProcessesTableStateLocalStorage.utils';
+import { buildProcessesPath } from '@/features/ProjectProcessing/hooks/useProjectProcessingNavigation';
 import { ruleQueries } from '@/hooks/ruleQueries';
 import useGetRuleLogByRuleId, { IRuleLogGroup } from '@/hooks/useGetRuleLog';
 import { getPastelColorForTaskStatus } from '@/hooks/useTaskStatusColor';
@@ -97,10 +97,11 @@ function SidePanelContentsRuleSummary({ ruleId }: { ruleId: string | undefined }
                     color="primary"
                     onClick={() => {
                         if (!projectId) return;
-                        ProcessesTableLocalStorage.updateColumnFilters(projectId, [
-                            { id: 'App', value: (rule.app as IApp)?.name },
-                        ]);
-                        navigate(`/projects/${projectId}/processing/processes`);
+                        navigate(
+                            buildProcessesPath(projectId, {
+                                app: (rule.app as IApp)?.name,
+                            })
+                        );
                     }}
                     startIcon={<Cog size={16} />}
                 >
@@ -191,12 +192,12 @@ function SidePanelContentsRuleSummary({ ruleId }: { ruleId: string | undefined }
                                                 key={group.subSesId}
                                                 onClick={() => {
                                                     if (!projectId) return;
-                                                    ProcessesTableLocalStorage.clear(projectId);
-                                                    ProcessesTableLocalStorage.updateColumnFilters(projectId, [
-                                                        { id: 'App', value: (rule.app as IApp)?.name },
-                                                    ]);
                                                     navigate(
-                                                        `/projects/${projectId}/processing/processes?type=pipeline&id=${group.taskId}`
+                                                        buildProcessesPath(
+                                                            projectId,
+                                                            { app: (rule.app as IApp)?.name },
+                                                            { type: 'pipeline', id: group.taskId }
+                                                        )
                                                     );
                                                 }}
                                                 sx={{
@@ -212,13 +213,9 @@ function SidePanelContentsRuleSummary({ ruleId }: { ruleId: string | undefined }
                                             <TableRow
                                                 key={group.subSesId}
                                                 onClick={() => {
-                                                    if (!projectId) return;
-                                                    ProcessesTableLocalStorage.clear(projectId);
-                                                    ProcessesTableLocalStorage.updateColumnFilters(projectId, [
-                                                        { id: 'App', value: (rule.app as IApp)?.name },
-                                                    ]);
+                                                    if (!projectId || !ruleId) return;
                                                     navigate(
-                                                        `/projects/${projectId}/processing/processes?type=ambiguous&id=${group.subSesId}`
+                                                        `/projects/${projectId}/processing?resolveRuleId=${ruleId}`
                                                     );
                                                 }}
                                                 sx={{
@@ -273,12 +270,12 @@ function SidePanelContentsRuleSummary({ ruleId }: { ruleId: string | undefined }
                                                 key={group.subSesId}
                                                 onClick={() => {
                                                     if (!projectId) return;
-                                                    ProcessesTableLocalStorage.clear(projectId);
-                                                    ProcessesTableLocalStorage.updateColumnFilters(projectId, [
-                                                        { id: 'App', value: (rule.app as IApp)?.name },
-                                                    ]);
                                                     navigate(
-                                                        `/projects/${projectId}/processing/processes?type=pipeline&id=${group.taskId}`
+                                                        buildProcessesPath(
+                                                            projectId,
+                                                            { app: (rule.app as IApp)?.name },
+                                                            { type: 'pipeline', id: group.taskId }
+                                                        )
                                                     );
                                                 }}
                                                 sx={{
@@ -332,12 +329,12 @@ function SidePanelContentsRuleSummary({ ruleId }: { ruleId: string | undefined }
                                                 key={group.subSesId}
                                                 onClick={() => {
                                                     if (!projectId) return;
-                                                    ProcessesTableLocalStorage.clear(projectId);
-                                                    ProcessesTableLocalStorage.updateColumnFilters(projectId, [
-                                                        { id: 'App', value: (rule.app as IApp)?.name },
-                                                    ]);
                                                     navigate(
-                                                        `/projects/${projectId}/processing/processes?type=pipeline&id=${group.taskId}`
+                                                        buildProcessesPath(
+                                                            projectId,
+                                                            { app: (rule.app as IApp)?.name },
+                                                            { type: 'pipeline', id: group.taskId }
+                                                        )
                                                     );
                                                 }}
                                                 sx={{

@@ -1,4 +1,4 @@
-import { ProcessesTableLocalStorage } from '@/features/ProjectProcessingProcesses/hooks/useProcessesTableStateLocalStorage.utils';
+import { buildProcessesPath } from '@/features/ProjectProcessing/hooks/useProjectProcessingNavigation';
 import { getMuiPaletteColorForTaskStatus } from '@/hooks/useTaskStatusColor';
 import { ETaskStatus } from '@/models/Instance.model';
 import { Badge, Box, IconButton, Tooltip } from '@mui/material';
@@ -18,14 +18,12 @@ function StatusButtons({
 
     const handleStatusClick = (status: ETaskStatus, e: React.MouseEvent) => {
         e.stopPropagation(); // Prevent parent click handlers
-        ProcessesTableLocalStorage.clear(projectId);
-        const filters = [];
-        if (ruleName) {
-            filters.push({ id: 'App', value: ruleName });
-        }
-        filters.push({ id: 'Status', value: status });
-        ProcessesTableLocalStorage.updateColumnFilters(projectId, filters);
-        navigate(`/projects/${projectId}/processing/processes`);
+        navigate(
+            buildProcessesPath(projectId, {
+                ...(ruleName ? { app: ruleName } : {}),
+                status,
+            })
+        );
     };
 
     return (

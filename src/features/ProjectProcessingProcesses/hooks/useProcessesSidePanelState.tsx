@@ -1,10 +1,9 @@
 import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ETaskStatus } from '@/models/Instance.model';
 
 export type TProcessesSelectionType = {
-    type: 'playground' | 'pipeline' | 'ambiguous';
-    id: string; // id is playgroundId, taskId, or the group for the ambiguous case
+    type: 'playground' | 'pipeline';
+    id: string; // instance id
 } | null;
 
 function useProcessesSidePanelState() {
@@ -37,14 +36,11 @@ function useProcessesSidePanelState() {
         const type = searchParams.get('type');
         const id = searchParams.get('id');
         if (type === null || id === null) return undefined;
-        if (type !== 'playground' && type !== 'pipeline' && type !== 'ambiguous') return undefined;
+        if (type !== 'playground' && type !== 'pipeline') return undefined;
         return { type, id };
     }, [searchParams]);
 
-    const size = useMemo(() => {
-        const type = searchParams.get('type');
-        return type === ETaskStatus.AMBIGUOUS ? 1 : 0;
-    }, [searchParams]);
+    const size = 0;
 
     return { open, close, selectedItem, size };
 }

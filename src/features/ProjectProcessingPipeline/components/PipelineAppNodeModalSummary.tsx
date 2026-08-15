@@ -1,6 +1,8 @@
 import ConfirmationDialog from '@/components/ConfirmationDialog';
 import { getLogStatusGroupsForRuleLog } from '@/components/Flowchart/utils/utils';
-import useProcessingScope from '@/features/ProjectProcessing/hooks/useProcessingScope';
+import useProjectProcessingNavigation, {
+    buildProcessesPath,
+} from '@/features/ProjectProcessing/hooks/useProjectProcessingNavigation';
 import type { PipelineGroupOption } from '@/features/ProjectProcessingPipeline/components/PipelineAutomationsListItem';
 import { projectQueries } from '@/hooks/projectQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';
@@ -32,8 +34,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, ArrowLeftRight, ListIcon, Pencil } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
-import usePipelineModalNavigation from '../hooks/usePipelineModalNavigation';
+import { useNavigate, useParams } from 'react-router-dom';
 import SidePanelContentsRuleSummaryWaitingRow from './SidePanelContentsRuleSummaryWaitingRow';
 
 type SummaryTab = 'waiting' | 'attention' | 'processing' | 'complete';
@@ -48,10 +49,10 @@ function PipelineAppNodeModalSummary({
     onEdit: () => void;
 }) {
     const { projectId } = useParams<{ projectId: string }>();
+    const navigate = useNavigate();
     const { data: rule, isLoading: ruleIsLoading } = useQuery(ruleQueries.detail(ruleId));
     const { data: project } = useQuery(projectQueries.detail(projectId));
-    const { navigateWithScope } = useProcessingScope();
-    const { close } = usePipelineModalNavigation();
+    const { close } = useProjectProcessingNavigation();
     const { data: ruleLog, isLoading, isError } = useGetRuleLogByRuleId(ruleId);
     const { mutate: deleteRule, isPending: deleteRuleIsPending } = useDeleteRuleById();
     const { mutate: updatePipelines, isPending: updatePipelinesIsPending } = useUpdateProjectPipelines();
@@ -99,15 +100,17 @@ function PipelineAppNodeModalSummary({
     }, [project?.pipelines?.items, ruleId]);
 
     const goToProcesses = (options?: { type?: string; id?: string }) => {
-        if (!rule) return;
+        if (!projectId || !rule) return;
         const appName = (rule.app as IApp)?.name;
-        navigateWithScope(
-            'processes',
-            {
-                ...(appName ? { app: appName } : {}),
-                ...(rule._id ? { ruleId: rule._id } : {}),
-            },
-            options?.type && options.id ? { type: options.type, id: options.id } : undefined
+        navigate(
+            buildProcessesPath(
+                projectId,
+                {
+                    ...(appName ? { app: appName } : {}),
+                    ...(rule._id ? { ruleId: rule._id } : {}),
+                },
+                options?.type && options.id ? { type: options.type, id: options.id } : undefined
+            )
         );
     };
 
