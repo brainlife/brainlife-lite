@@ -22,10 +22,6 @@ function ProjectProcessingProcesses() {
     const { pageIndex, pageSize } = table.getState().pagination;
     const isSidePanelOpen = !!selectedItem;
 
-    if (isLoading) {
-        return <ProcessesTableSkeleton cols={table.getAllColumns().length} />;
-    }
-
     return (
         <Box
             sx={{
@@ -50,20 +46,32 @@ function ProjectProcessingProcesses() {
                     onClear={onClearFilters}
                 />
 
-                <TablePagination
-                    component="div"
-                    count={filteredCount}
-                    page={pageIndex}
-                    onPageChange={(_event, nextPage) => table.setPageIndex(nextPage)}
-                    rowsPerPage={pageSize}
-                    onRowsPerPageChange={(event) => {
-                        table.setPageSize(Number(event.target.value));
+                <Box
+                    sx={{
+                        display: 'flex',
+                        borderBottom: 1,
+                        borderColor: 'divider',
                     }}
-                    rowsPerPageOptions={[25, 50, 100]}
-                    sx={{ borderBottom: 1, borderColor: 'divider', flexShrink: 0 }}
-                />
+                >
+                    <TablePagination
+                        component="div"
+                        count={filteredCount}
+                        page={pageIndex}
+                        onPageChange={(_event, nextPage) => table.setPageIndex(nextPage)}
+                        rowsPerPage={pageSize}
+                        onRowsPerPageChange={(event) => {
+                            table.setPageSize(Number(event.target.value));
+                        }}
+                        rowsPerPageOptions={[500, 1000, 3000]}
+                        sx={{ marginRight: 'auto' }}
+                    />
+                </Box>
 
-                <ProcessesTable table={table} />
+                {isLoading ? (
+                    <ProcessesTableSkeleton cols={table.getAllColumns().length} />
+                ) : (
+                    <ProcessesTable table={table} />
+                )}
             </Box>
 
             <Box

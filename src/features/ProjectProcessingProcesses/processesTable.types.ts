@@ -17,11 +17,11 @@ export type ProcessesTableRow = {
     resourceNames: string[];
 };
 
-/** Filter UI state — later mapped to Amaretti/Warehouse HTTP query params. */
+/** Filter UI state mapped to Amaretti instance/task find params. */
 export type ProcessesTableFiltersState = {
     status?: string;
-    subjectSession?: string;
-    ruleId?: string;
+    subject?: string;
+    session?: string;
     app?: string;
     resource?: string;
 };

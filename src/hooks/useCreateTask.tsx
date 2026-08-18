@@ -2,7 +2,8 @@ import axiosInstance from '@/axios.config';
 import { ITask } from '@/models/Instance.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { instanceTasksCompositeQueries } from './instanceTasksCompositeQueries';
+import { instanceQueries } from './instanceQueries';
+import { taskQueries } from './taskQueries';
 
 function useCreateTask() {
     const queryClient = useQueryClient();
@@ -16,31 +17,14 @@ function useCreateTask() {
         },
         onSuccess: (res) => {
             const resTask = res.task;
-
-            if (!resTask._group_id) return;
-
-            const cached = queryClient.getQueryData(
-                instanceTasksCompositeQueries.groupLegacy.filters(resTask._group_id, 'playground').queryKey
-            );
-            if (!cached) return;
-
-            const foundInstanceIndex = cached.findIndex(
-                (instanceTasks) => instanceTasks.instance._id === resTask?.instance_id
-            );
-            if (foundInstanceIndex < 0) return;
-
-            const updatedTasks: ITask[] = [...cached[foundInstanceIndex].tasks, { ...resTask }];
-
-            const update = [...cached];
-            update[foundInstanceIndex] = {
-                ...update[foundInstanceIndex],
-                tasks: updatedTasks,
-            };
-
-            queryClient.setQueryData(
-                instanceTasksCompositeQueries.groupLegacy.filters(resTask._group_id, 'playground').queryKey,
-                update
-            );
+            if (resTask._id) {
+                queryClient.setQueryData(taskQueries.detail(resTask._id).queryKey, resTask);
+            }
+            if (resTask.instance_id) {
+                queryClient.invalidateQueries({ queryKey: taskQueries.byInstanceId.root() });
+            }
+            queryClient.invalidateQueries({ queryKey: instanceQueries.project.root() });
+            queryClient.invalidateQueries({ queryKey: taskQueries.filters() });
         },
     });
 }

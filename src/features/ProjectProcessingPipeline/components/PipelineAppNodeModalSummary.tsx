@@ -107,7 +107,6 @@ function PipelineAppNodeModalSummary({
                 projectId,
                 {
                     ...(appName ? { app: appName } : {}),
-                    ...(rule._id ? { ruleId: rule._id } : {}),
                 },
                 options?.type && options.id ? { type: options.type, id: options.id } : undefined
             )

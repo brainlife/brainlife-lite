@@ -9,7 +9,8 @@ export type PipelineModalSelection = {
     page: PipelineModalPage;
 } | null;
 
-export const PROCESSES_FILTER_PARAM_KEYS = ['status', 'subjectSession', 'ruleId', 'app', 'resource'] as const;
+export const PROCESSES_FILTER_PARAM_KEYS = ['status', 'subject', 'session', 'app', 'resource'] as const;
+const LEGACY_PROCESSES_FILTER_PARAM_KEYS = ['subjectSession', 'ruleId'] as const;
 
 function isPipelineModalPage(value: string | null): value is PipelineModalPage {
     return value === 'list' || value === 'summary' || value === 'edit';
@@ -37,6 +38,9 @@ export function applyProcessesFiltersToSearchParams(
     for (const key of PROCESSES_FILTER_PARAM_KEYS) {
         next.delete(key);
     }
+    for (const key of LEGACY_PROCESSES_FILTER_PARAM_KEYS) {
+        next.delete(key);
+    }
     for (const key of PROCESSES_FILTER_PARAM_KEYS) {
         const value = filters[key];
         if (value) next.set(key, value);
@@ -50,19 +54,30 @@ export function buildProcessesPath(
     filters: ProcessesTableFiltersState = {},
     extraParams?: Record<string, string>
 ): string {
-    const params = applyProcessesFiltersToSearchParams(new URLSearchParams(), filters);
+    const params = new URLSearchParams();
+
+    // Apply filter params
+    for (const key of PROCESSES_FILTER_PARAM_KEYS) {
+        const value = filters[key as keyof ProcessesTableFiltersState];
+        if (value) {
+            params.set(key, value);
+        }
+    }
+
+    // Apply extra params
     if (extraParams) {
         for (const [key, value] of Object.entries(extraParams)) {
             if (value) params.set(key, value);
         }
     }
+
     const search = params.toString();
     return `/projects/${projectId}/processing/processes${search ? `?${search}` : ''}`;
 }
 
 /**
  * Shared URL state for Project Processing children
- * (pipeline modal: `?ruleId=` + `page=…`; processes filters: status/app/resource/…).
+ * (pipeline modal: `?ruleId=` + `page=…`; processes filters: status/subject/session/app/resource).
  */
 function useProjectProcessingNavigation() {
     const [searchParams, setSearchParams] = useSearchParams();

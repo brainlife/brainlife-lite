@@ -1,6 +1,6 @@
 import ConfirmationDialog from '@/components/ConfirmationDialog';
 import { SidePanelProvider } from '@/components/SidePanelProvider';
-import { instanceTasksCompositeQueries } from '@/hooks/instanceTasksCompositeQueries';
+import { instanceQueries } from '@/hooks/instanceQueries';
 import useDeleteInstance from '@/hooks/useDeleteInstance';
 import { Box, Button, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
@@ -19,11 +19,7 @@ function ProjectPlayground() {
     const [confirmationDialogIsOpen, setConfirmationDialogIsOpen] = useState(false);
     const { selectedItem, size } = usePlaygroundSidePanelState();
 
-    const { data: instanceTasks, isLoading: instanceIsLoading } = useQuery(
-        instanceTasksCompositeQueries.instance.allTasks(processId)
-    );
-
-    const instance = instanceTasks?.instance;
+    const { data: instance, isLoading: instanceIsLoading } = useQuery(instanceQueries.byId(processId));
 
     const pageRef = useRef<HTMLDivElement>(null);
     const [offsetTopPage, setOffsetTopPage] = useState(0);

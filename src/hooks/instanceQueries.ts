@@ -1,11 +1,18 @@
 import axiosInstance from '@/axios.config';
 import { IInstance } from '@/models/Instance.model';
-import { queryOptions } from '@tanstack/react-query';
-import { IQueryFilters } from './taskQueries';
+import { keepPreviousData, queryOptions } from '@tanstack/react-query';
+import { IQueryFilters, toAmarettiListParams } from './taskQueries';
 
 const SERVICES_TO_EXCLUDE = ['ga-launchers', 'brainlife.download'];
 
-function buildProjectInstancesFind(groupId: number) {
+export type ProjectInstancesPageParams = {
+    skip: number;
+    limit: number;
+    sort?: string;
+    find?: Record<string, unknown>;
+};
+
+export function buildProjectInstancesFind(groupId: number) {
     return {
         group_id: groupId,
         'config.brainlife': true,
@@ -24,11 +31,7 @@ export const instanceQueries = {
                 const res = await axiosInstance.get<{ instances: IInstance[] }>(
                     `${import.meta.env.VITE_AMARETTI_API_URL}instance`,
                     {
-                        params: {
-                            find: JSON.stringify(filters.find),
-                            sort: filters.sort,
-                            limit: filters.limit,
-                        },
+                        params: toAmarettiListParams(filters),
                     }
                 );
                 return res.data.instances ?? [];
@@ -43,15 +46,31 @@ export const instanceQueries = {
                 const res = await axiosInstance.get<{ instances: IInstance[] }>(
                     `${import.meta.env.VITE_AMARETTI_API_URL}instance`,
                     {
-                        params: {
-                            find: JSON.stringify(filters.find),
-                            sort: filters.sort,
+                        params: toAmarettiListParams({
+                            ...filters,
                             limit: 1,
-                        },
+                        }),
                     }
                 );
                 return res.data.instances?.[0] ?? null;
             },
+        }),
+    byId: (instanceId: string | undefined) =>
+        queryOptions({
+            queryKey: [...instanceQueries.details(), 'byId', instanceId],
+            queryFn: async () => {
+                const res = await axiosInstance.get<{ instances: IInstance[] }>(
+                    `${import.meta.env.VITE_AMARETTI_API_URL}instance`,
+                    {
+                        params: toAmarettiListParams({
+                            find: { _id: instanceId },
+                            limit: 1,
+                        }),
+                    }
+                );
+                return res.data.instances?.[0] ?? null;
+            },
+            enabled: !!instanceId,
         }),
     project: {
         root: () => [...instanceQueries.all(), 'project'],
@@ -75,6 +94,29 @@ export const instanceQueries = {
                     );
                     return res.data.instances ?? [];
                 },
+                enabled: groupId != null,
+            }),
+        paginated: (groupId: number | undefined, params: ProjectInstancesPageParams) =>
+            queryOptions({
+                queryKey: [...instanceQueries.project.root(), 'paginated', groupId, params],
+                queryFn: async () => {
+                    const res = await axiosInstance.get<{ instances: IInstance[] }>(
+                        `${import.meta.env.VITE_AMARETTI_API_URL}instance`,
+                        {
+                            params: toAmarettiListParams({
+                                find: {
+                                    ...buildProjectInstancesFind(groupId as number),
+                                    ...params.find,
+                                },
+                                skip: params.skip,
+                                limit: params.limit,
+                                sort: params.sort,
+                            }),
+                        }
+                    );
+                    return { instances: res.data.instances ?? [] };
+                },
+                placeholderData: keepPreviousData,
                 enabled: groupId != null,
             }),
         /** Lightweight check for whether the project has at least one instance. */

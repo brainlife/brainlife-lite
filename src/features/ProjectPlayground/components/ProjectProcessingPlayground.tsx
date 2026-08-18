@@ -7,7 +7,8 @@ import {
 } from '@/components/Flowchart/store/Flowchart.store.setters';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { datasetQueries } from '@/hooks/datasetQueries';
-import { instanceTasksCompositeQueries } from '@/hooks/instanceTasksCompositeQueries';
+import { instanceQueries } from '@/hooks/instanceQueries';
+import { taskQueries } from '@/hooks/taskQueries';
 import { Box, Button, Card, CardContent, Skeleton, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { PlusIcon, Shapes } from 'lucide-react';
@@ -23,12 +24,17 @@ function ProjectProcessingPlayground() {
     const [addAppModalIsOpen, setAddAppModalIsOpen] = useState(false);
 
     const {
-        data: instanceTasks,
-        isLoading,
-        isError,
-    } = useQuery(instanceTasksCompositeQueries.instance.allTasks(processId));
-
-    const instance = instanceTasks?.instance;
+        data: instance,
+        isLoading: instanceIsLoading,
+        isError: instanceIsError,
+    } = useQuery(instanceQueries.byId(processId));
+    const {
+        data: tasks,
+        isLoading: tasksIsLoading,
+        isError: tasksIsError,
+    } = useQuery(taskQueries.byInstanceId.allTasks(processId));
+    const isLoading = instanceIsLoading || tasksIsLoading;
+    const isError = instanceIsError || tasksIsError;
     const { data: datatypes, isLoading: getAllDatatypesIsLoading } = useQuery(datatypeQueries.list());
 
     const setTaskInstanceObjs = useSetInstancesTasksObj();
@@ -40,11 +46,11 @@ function ProjectProcessingPlayground() {
         isError: getDatasetsIsError,
     } = useQuery(datasetQueries.project.id(projectId, undefined));
     useEffect(() => {
-        if (!instanceTasks || !instanceTasks.instance || !instanceTasks.tasks || !datatypes) return;
-        setTaskInstanceObjs({ instance: instanceTasks.instance, tasks: instanceTasks.tasks });
+        if (!instance || !tasks || !datatypes) return;
+        setTaskInstanceObjs({ instance, tasks });
         setDatatypes(datatypes);
         createGraphFromState(new URLSearchParams());
-    }, [instanceTasks, setTaskInstanceObjs, createGraphFromState, datatypes, setDatatypes]);
+    }, [instance, tasks, setTaskInstanceObjs, createGraphFromState, datatypes, setDatatypes]);
 
     const clearStore = useClearStore();
     useEffect(() => {

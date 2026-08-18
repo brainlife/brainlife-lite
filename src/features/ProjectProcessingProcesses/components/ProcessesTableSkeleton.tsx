@@ -11,7 +11,7 @@ import {
 
 function ProcessesTableSkeleton({ cols }: { cols: number }) {
     return (
-        <TableContainer sx={{ marginTop: '4rem' }} component={Paper} elevation={0}>
+        <TableContainer component={Paper} elevation={0} sx={{ width: '100%' }}>
             <MuiTable size="small">
                 <TableHead>
                     <TableRow>

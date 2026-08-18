@@ -1,6 +1,5 @@
 import { IInstance } from '@/models/Instance.model';
 import { instanceQueries } from '@/hooks/instanceQueries';
-import { instanceTasksCompositeQueries } from '@/hooks/instanceTasksCompositeQueries';
 import { projectQueries } from './projectQueries';
 import useCreateInstance from './useCreateInstance';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -29,15 +28,9 @@ function useCreatePlayground(projectId: string | undefined) {
 
             return { instance };
         },
-        onSuccess: (result) => {
+        onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: projectQueries.detail(projectId).queryKey });
             queryClient.invalidateQueries({ queryKey: instanceQueries.project.root() });
-            queryClient.invalidateQueries({ queryKey: instanceTasksCompositeQueries.all() });
-            if (result.instance._id) {
-                queryClient.invalidateQueries({
-                    queryKey: instanceTasksCompositeQueries.instance.root(),
-                });
-            }
         },
     });
 }

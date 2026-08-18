@@ -1,4 +1,4 @@
-import { IInstanceAndTasks } from '@/hooks/instanceTasksCompositeQueries';
+import { IInstanceAndTasks } from '@/models/Instance.model';
 import { IDataType } from '@/models/App.model';
 import { IDataset } from '@/models/Dataset.model';
 import { ITask } from '@/models/Instance.model';

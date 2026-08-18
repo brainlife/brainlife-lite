@@ -1,11 +1,9 @@
-import { instanceTasksCompositeQueries } from '@/hooks/instanceTasksCompositeQueries';
-import { projectQueries } from '@/hooks/projectQueries';
-import { IInstance } from '@/models/Instance.model';
-import { isAutomation } from '@/utils/instance.helpers';
+import { instanceQueries } from '@/hooks/instanceQueries';
+import { taskQueries } from '@/hooks/taskQueries';
 import { Box, Button, IconButton, Stepper, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Bot, Shapes, XIcon } from 'lucide-react';
-import { memo, useEffect, useMemo } from 'react';
+import { memo, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { TProcessesSelectionType } from '../hooks/useProcessesSidePanelState';
 import SidePanelTask from './SidePanelTask';
@@ -18,36 +16,47 @@ function SidePanelContents({
     onCloseSidePanel: () => void;
 }) {
     const navigate = useNavigate();
-
     const { projectId } = useParams<{ projectId: string }>();
-    const { data } = useQuery(projectQueries.detail(projectId));
-    const { data: instancesTasks, isLoading } = useQuery(instanceTasksCompositeQueries.group.id(data?.group_id));
 
-    const instanceTasks = useMemo(() => {
-        if (!selectedItem || isLoading || !instancesTasks) return undefined;
+    const selectedId = selectedItem?.id;
+    const {
+        data: instance,
+        isLoading: instanceLoading,
+        isFetched: instanceFetched,
+    } = useQuery(instanceQueries.byId(selectedId));
 
-        const pipelineInstanceTasks = instancesTasks.filter((x) => isAutomation(x.instance));
-        const playgroundInstanceTasks = instancesTasks.filter((x) => !isAutomation(x.instance));
+    const shouldResolveAsTask = Boolean(selectedId && instanceFetched && !instance);
+    const { data: taskById, isLoading: taskLoading, isFetched: taskFetched } = useQuery({
+        ...taskQueries.detail(selectedId),
+        enabled: shouldResolveAsTask,
+    });
 
-        if (selectedItem.type === 'pipeline') {
-            const byInstanceId = pipelineInstanceTasks.find((entry) => entry.instance._id === selectedItem.id);
-            if (byInstanceId) return byInstanceId;
+    const fallbackInstanceId = taskById?.instance_id;
+    const { data: fallbackInstance, isLoading: fallbackInstanceLoading } = useQuery({
+        ...instanceQueries.byId(fallbackInstanceId),
+        enabled: shouldResolveAsTask && !!fallbackInstanceId,
+    });
 
-            // Deep links from rule summary historically used a task id
-            return pipelineInstanceTasks.find((entry) => entry.tasks.some((task) => task._id === selectedItem.id));
-        }
+    const selectedInstance = instance ?? fallbackInstance;
+    const instanceIdForTasks = instance ? selectedId : fallbackInstanceId;
+    const { data: appTasks = [], isLoading: appTasksLoading } = useQuery(
+        taskQueries.byInstanceId.appTasks(instanceIdForTasks)
+    );
 
-        return playgroundInstanceTasks.find((entry) => entry.instance._id === selectedItem.id);
-    }, [instancesTasks, isLoading, selectedItem]);
+    const isResolvingSelection = instanceLoading || (shouldResolveAsTask && (taskLoading || fallbackInstanceLoading));
+    const isLoading = isResolvingSelection || (!!instanceIdForTasks && appTasksLoading);
+    const selectionMissing =
+        !isResolvingSelection &&
+        !!selectedItem &&
+        !selectedInstance &&
+        (!shouldResolveAsTask || taskFetched);
 
     useEffect(() => {
-        if (!instancesTasks || isLoading || !selectedItem) return;
-        if (instanceTasks === undefined) {
+        if (selectionMissing) {
             onCloseSidePanel();
         }
-    }, [instanceTasks, instancesTasks, isLoading, onCloseSidePanel, selectedItem]);
+    }, [onCloseSidePanel, selectionMissing]);
 
-    const selectedInstance = instanceTasks?.instance as IInstance | undefined;
     const ruleSubject = selectedInstance?.config?.rule_subject;
     const ruleSession = selectedInstance?.config?.rule_session;
     const selectedProcessName = selectedInstance?.name || selectedInstance?.desc || 'Process';
@@ -78,8 +87,11 @@ function SidePanelContents({
                             size="small"
                             disableElevation
                             onClick={() => {
+                                if (!instanceIdForTasks) return;
                                 onCloseSidePanel();
-                                navigate(`/projects/${projectId}/processing/processes/${selectedItem.id}/playground`);
+                                navigate(
+                                    `/projects/${projectId}/processing/processes/${instanceIdForTasks}/playground`
+                                );
                             }}
                             sx={{ marginRight: '8px' }}
                         >
@@ -91,7 +103,7 @@ function SidePanelContents({
                     </IconButton>
                 </Box>
             </Box>
-            {(instanceTasks?.tasks.length ?? 0) === 0 ? (
+            {isLoading ? null : appTasks.length === 0 ? (
                 <Typography variant="body1" color="warning">
                     No tasks
                 </Typography>
@@ -105,7 +117,7 @@ function SidePanelContents({
                         '.MuiStepConnector-root, .MuiStepContent-root': { marginLeft: '14px' },
                     }}
                 >
-                    {(instanceTasks?.tasks ?? []).map((appTask, index) => (
+                    {appTasks.map((appTask, index) => (
                         <SidePanelTask key={appTask?._id || index} isSelected={false} appTask={appTask} />
                     ))}
                 </Stepper>

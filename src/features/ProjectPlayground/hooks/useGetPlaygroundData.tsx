@@ -1,6 +1,6 @@
 import { datasetQueries } from '@/hooks/datasetQueries';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
-import { instanceTasksCompositeQueries } from '@/hooks/instanceTasksCompositeQueries';
+import { taskQueries } from '@/hooks/taskQueries';
 import { IDataType } from '@/models/App.model';
 import { EBrainlifeServiceName, ETaskStatus, ITask } from '@/models/Instance.model';
 import { isSecondaryTaskServiceName } from '@/utils/Task.helpers';
@@ -27,8 +27,8 @@ export interface IPlaygroundData {
 
 function useGetPlaygroundData(instanceId: string | undefined) {
     const { projectId } = useParams<{ projectId: string }>();
-    const { data: instanceTasks, isLoading: getInstanceTasksIsLoading } = useQuery(
-        instanceTasksCompositeQueries.instance.allTasks(instanceId)
+    const { data: tasks, isLoading: getInstanceTasksIsLoading } = useQuery(
+        taskQueries.byInstanceId.allTasks(instanceId)
     );
     const { data: datasets, isLoading: getDatasetIsLoading } = useQuery(
         datasetQueries.project.id(projectId, undefined)
@@ -40,7 +40,7 @@ function useGetPlaygroundData(instanceId: string | undefined) {
             getInstanceTasksIsLoading ||
             getDatasetIsLoading ||
             getDatatypesMapIsLoading ||
-            !instanceTasks ||
+            !tasks ||
             !datasets ||
             !datatypesMap
         )
@@ -54,7 +54,7 @@ function useGetPlaygroundData(instanceId: string | undefined) {
         const secondaryTasks: ITask[] = [];
         const primaryTasks: ITask[] = [];
 
-        instanceTasks.tasks.forEach((task) => {
+        tasks.forEach((task) => {
             if (task.status === ETaskStatus.REMOVED || task.status === ETaskStatus.REMOVE_REQUESTED) return;
 
             // A task will spawn a secondary task and set its task_id as the follow_task_id in the spawned task
@@ -144,7 +144,7 @@ function useGetPlaygroundData(instanceId: string | undefined) {
         getDatasetIsLoading,
         getDatatypesMapIsLoading,
         getInstanceTasksIsLoading,
-        instanceTasks,
+        tasks,
     ]);
 
     return { data, isLoading: getInstanceTasksIsLoading || getDatasetIsLoading || getDatatypesMapIsLoading };

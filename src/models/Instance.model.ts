@@ -178,7 +178,7 @@ export interface ITask {
 
 export interface IInstance {
     _id?: string;
-    status?: 'running' | 'empty';
+    status?: 'empty' | 'running' | 'requested' | 'failed' | 'finished' | 'stopped' | 'stop_requested' | 'removed';
     create_date?: string;
     update_date?: string;
     name?: string;
@@ -188,7 +188,12 @@ export interface IInstance {
         rule_session?: string;
         brainlife?: boolean;
         counts?: {
+            requested?: number;
+            running?: number;
+            failed?: number;
             finished?: number;
+            stopped?: number;
+            removed?: number;
         };
         summary?: {
             tid?: number;
@@ -203,4 +208,9 @@ export interface IInstance {
     group_id?: number;
     __v?: number;
     _status_changed?: boolean;
+}
+
+export interface IInstanceAndTasks {
+    instance: IInstance;
+    tasks: ITask[];
 }

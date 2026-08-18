@@ -1,11 +1,40 @@
 import axiosInstance from '@/axios.config';
-import { ITask } from '@/models/Instance.model';
+import { EBrainlifeServiceName, ETaskStatus, ITask } from '@/models/Instance.model';
 import { queryOptions } from '@tanstack/react-query';
 
 export interface IQueryFilters {
     find?: Record<string, any>;
     sort?: string;
     limit?: number;
+    skip?: number;
+    select?: string;
+    populate?: string;
+}
+
+/**
+ * Amaretti defaults omitted/`0` limit to 100. Use this when we need a full match set
+ * (e.g. one instance's tasks, or instance-id lookup for filters).
+ */
+export const AMARETTI_UNBOUNDED_LIMIT = 10000;
+
+export const PRIMARY_SERVICES_ONLY_QUERY_FILTER = {
+    $nin: [
+        EBrainlifeServiceName.BRAINLIFEAPPSTAGE,
+        EBrainlifeServiceName.BRAINLIFEAPPARCHIVE,
+        EBrainlifeServiceName.BRAINLIFEAPPARCHIVESECONDARY,
+    ],
+    $not: { $regex: `^${EBrainlifeServiceName.STARTSWITHVALIDATORSTR}` },
+};
+
+export function toAmarettiListParams(filters: IQueryFilters) {
+    return {
+        ...(filters.find != null ? { find: JSON.stringify(filters.find) } : {}),
+        ...(filters.sort != null ? { sort: filters.sort } : {}),
+        ...(filters.limit != null ? { limit: filters.limit } : {}),
+        ...(filters.skip != null ? { skip: filters.skip } : {}),
+        ...(filters.select != null ? { select: filters.select } : {}),
+        ...(filters.populate != null ? { populate: filters.populate } : {}),
+    };
 }
 
 export const taskQueries = {
@@ -21,17 +50,66 @@ export const taskQueries = {
                 const res = await axiosInstance.get<{ tasks: ITask[] }>(
                     `${import.meta.env.VITE_AMARETTI_API_URL}task`,
                     {
-                        params: {
-                            find: JSON.stringify(filters.find),
-                            sort: filters.sort,
-                            limit: filters.limit,
-                        },
+                        params: toAmarettiListParams(filters),
                     }
                 );
                 return res?.data?.tasks ?? [];
             },
             enabled: enabled ?? true,
         });
+    },
+    byInstanceId: {
+        root: () => [...taskQueries.all(), 'byInstanceId'],
+        /** Primary app tasks for a single instance (excludes stage/archive/validator services). */
+        appTasks: (instanceId: string | undefined) =>
+            queryOptions({
+                queryKey: [...taskQueries.byInstanceId.root(), 'appTasks', instanceId],
+                queryFn: async () => {
+                    const res = await axiosInstance.get<{ tasks: ITask[] }>(
+                        `${import.meta.env.VITE_AMARETTI_API_URL}task`,
+                        {
+                            params: toAmarettiListParams({
+                                find: {
+                                    instance_id: instanceId,
+                                    status: { $ne: ETaskStatus.REMOVED },
+                                    service: {
+                                        ...PRIMARY_SERVICES_ONLY_QUERY_FILTER,
+                                    },
+                                },
+                                populate: 'resource',
+                                sort: 'create_date',
+                                limit: AMARETTI_UNBOUNDED_LIMIT,
+                            }),
+                        }
+                    );
+                    return res?.data?.tasks ?? [];
+                },
+                enabled: !!instanceId,
+            }),
+        /** All non-removed tasks for a single instance. Prefer appTasks unless secondaries are needed (playground). */
+        allTasks: (instanceId: string | undefined) =>
+            queryOptions({
+                queryKey: [...taskQueries.byInstanceId.root(), 'allTasks', instanceId],
+                queryFn: async () => {
+                    const res = await axiosInstance.get<{ tasks: ITask[] }>(
+                        `${import.meta.env.VITE_AMARETTI_API_URL}task`,
+                        {
+                            params: toAmarettiListParams({
+                                find: {
+                                    instance_id: instanceId,
+                                    status: { $ne: ETaskStatus.REMOVED },
+                                },
+                                populate: 'resource',
+                                sort: 'create_date',
+                                limit: AMARETTI_UNBOUNDED_LIMIT,
+                            }),
+                        }
+                    );
+                    return res?.data?.tasks ?? [];
+                },
+                enabled: !!instanceId,
+                refetchInterval: 30000,
+            }),
     },
     list: {
         root: () => [...taskQueries.all(), 'list'],

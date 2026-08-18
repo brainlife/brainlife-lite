@@ -255,6 +255,27 @@ export const datasetQueries = {
                 refetchOnWindowFocus: false,
                 enabled: !!projectId,
             }),
+        distinct: (projectId: string | undefined, field: string) =>
+            queryOptions({
+                queryKey: [...datasetQueries.project.root(), 'distinct', projectId, field],
+                queryFn: async () => {
+                    const res = await axiosInstance.get<Array<string | number | null>>(
+                        `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/distinct`,
+                        {
+                            params: {
+                                find: JSON.stringify(buildProjectDatasetsFind(projectId as string, undefined)),
+                                distinct: field,
+                            },
+                        }
+                    );
+
+                    return (res.data ?? [])
+                        .map((value) => (value == null ? '' : String(value).trim()))
+                        .filter((value) => value.length > 0);
+                },
+                refetchOnWindowFocus: false,
+                enabled: !!projectId,
+            }),
     },
     /**
      * Count datasets matching an app-input selection (tags, subject/session filters).

@@ -1,4 +1,4 @@
-import { IInstanceAndTasks } from '@/hooks/instanceTasksCompositeQueries';
+import { IInstanceAndTasks } from '@/models/Instance.model';
 import { EBrainlifeServiceName, ITask, ITaskInput, ITaskOutput } from '@/models/Instance.model';
 import { createDatatypeIdentifier } from '@/utils/Datatype.helpers';
 import { getId } from '@/utils/common';

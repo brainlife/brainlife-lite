@@ -42,7 +42,7 @@ const getLocalStorageData = (projectId: string): ProcessesTableState => {
         }
 
         return {
-            sorting: parsedData.sorting,
+            sorting: parsedData.sorting.length > 0 ? parsedData.sorting : getDefaultTableState().sorting,
             filters: parsedData.filters ?? {},
         };
     } catch (error) {
@@ -96,7 +96,7 @@ const clearLocalStorageData = (projectId: string): void => {
 const getDefaultTableState = (): ProcessesTableState => {
     return {
         filters: {},
-        sorting: [],
+        sorting: [{ id: 'Last Updated', desc: true }],
     };
 };
 

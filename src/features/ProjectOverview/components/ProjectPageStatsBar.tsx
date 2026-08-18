@@ -1,6 +1,6 @@
 import { IProject } from '@/models/Project.model';
 import { Box, Chip } from '@mui/material';
-import { Calendar, Folder, Hash, Server } from 'lucide-react';
+import { BrainCog, Calendar, Folder, Hash, PersonStanding, Server } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';
 import { ReactElement } from 'react';
 
@@ -13,28 +13,26 @@ function ProjectPageStatsBar({ project }: { project: IProject }) {
         onClick?: () => void;
     }[] = [];
 
-    if (project.create_date) {
-        chips.push({
-            key: 'created',
-            label: `Created: ${new Date(project.create_date).toLocaleDateString()}`,
-            icon: <Calendar size={14} />,
-        });
-    }
+    const subjectCount = project.stats?.datasets?.subject_count || 0;
+    chips.push({
+        key: 'subjects',
+        label: `Subjects: ${subjectCount.toLocaleString()}`,
+        icon: <PersonStanding size={14} />,
+    });
+
+    const dataObjectCount = project.stats?.datasets?.count || 0;
+    const datasetSize = project.stats?.datasets?.size;
+    chips.push({
+        key: 'data-objects',
+        label: `Data Objects: ${dataObjectCount.toLocaleString()} (${prettyBytes(datasetSize ?? 0)})`,
+        icon: <BrainCog size={14} />,
+    });
 
     if (project.group_id) {
         chips.push({
             key: 'group',
             label: `Group ID: ${project.group_id}`,
             icon: <Hash size={14} />,
-        });
-    }
-
-    const datasetSize = project.stats?.datasets?.size;
-    if (datasetSize) {
-        chips.push({
-            key: 'size',
-            label: `Total: ${prettyBytes(datasetSize)}`,
-            icon: <Folder size={14} />,
         });
     }
 
@@ -47,6 +45,14 @@ function ProjectPageStatsBar({ project }: { project: IProject }) {
         label: `CPU Hours: ${Math.round(totalWalltimeMs / (3600 * 1000)).toLocaleString()}`,
         icon: <Server size={14} />,
     });
+
+    if (project.create_date) {
+        chips.push({
+            key: 'created',
+            label: `Created: ${new Date(project.create_date).toLocaleDateString()}`,
+            icon: <Calendar size={14} />,
+        });
+    }
 
     return (
         <>

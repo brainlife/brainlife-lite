@@ -2,19 +2,18 @@ import {
     applyProcessesFiltersToSearchParams,
     parseProcessesFiltersFromSearchParams,
 } from '@/features/ProjectProcessing/hooks/useProjectProcessingNavigation';
-import { instanceTasksCompositeQueries } from '@/hooks/instanceTasksCompositeQueries';
+import { datasetQueries } from '@/hooks/datasetQueries';
+import { instanceQueries } from '@/hooks/instanceQueries';
+import { projectQueries } from '@/hooks/projectQueries';
 import { resourceQueries } from '@/hooks/resourceQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';
-import { ETaskStatus } from '@/models/Instance.model';
-import { isAutomation } from '@/utils/instance.helpers';
+import { PRIMARY_SERVICES_ONLY_QUERY_FILTER, taskQueries } from '@/hooks/taskQueries';
+import { ETaskStatus, ITask } from '@/models/Instance.model';
 import { useQuery } from '@tanstack/react-query';
 import {
     createColumnHelper,
     getCoreRowModel,
-    getFilteredRowModel,
     getGroupedRowModel,
-    getPaginationRowModel,
-    getSortedRowModel,
     GroupingState,
     PaginationState,
     RowSelectionState,
@@ -26,59 +25,42 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import ProcessesTableCell from '../components/ProcessesTableCell';
 import ProcessesTableHeader from '../components/ProcessesTableHeader';
 import { ProcessesTableSelectCell, ProcessesTableSelectHeader } from '../components/ProcessesTableSelect';
+import {
+    buildProcessesInstanceFind,
+    buildProcessesTableRow,
+    buildDistinctFilterOptions,
+    buildProcessesTaskInstanceIdFind,
+    PROCESSES_TASK_INSTANCE_ID_QUERY,
+    processesTableNeedsTaskInstanceIdQuery,
+    processesTableSortToAmaretti,
+    statusOptionsFromProjectStats,
+    uniqueInstanceIdsFromTasks,
+} from '../processesTable.query';
 import { EMPTY_PROCESSES_TABLE_FILTERS, ProcessesTableFiltersState, ProcessesTableRow } from '../processesTable.types';
 import { ProcessesTableLocalStorage } from './useProcessesTableStateLocalStorage.utils';
 
 const columnHelper = createColumnHelper<ProcessesTableRow>();
 const DEFAULT_GROUPING: GroupingState = ['Subject / Session'];
 
-function applyProcessesFilters(rows: ProcessesTableRow[], filters: ProcessesTableFiltersState): ProcessesTableRow[] {
-    return rows.filter((row) => {
-        if (filters.status && row.instance.status !== filters.status) return false;
-        if (filters.subjectSession && row.subjectSession !== filters.subjectSession) return false;
-        if (filters.app && !row.appNames.includes(filters.app)) return false;
-        if (filters.ruleId && !row.ruleIds.includes(filters.ruleId)) return false;
-        if (filters.resource && !row.resourceNames.includes(filters.resource)) return false;
-        return true;
-    });
-}
+const DEFAULT_PAGE_SIZE = 1000;
+const DEFAULT_SORTING: SortingState = [{ id: 'Last Updated', desc: true }];
 
 function useProcessesTableState(projectId: string | undefined, group_id: number | undefined) {
     const { projectId: routeProjectId } = useParams<{ projectId: string }>();
     const resolvedProjectId = projectId ?? routeProjectId;
     const [searchParams, setSearchParams] = useSearchParams();
 
-    const { data: instancesTasks, isLoading: getAppTasksIsLoading } = useQuery(
-        instanceTasksCompositeQueries.group.id(group_id)
-    );
+    const { data: project } = useQuery(projectQueries.detail(resolvedProjectId));
     const { data: rules = [], isLoading: isLoadingRules } = useQuery(ruleQueries.projects.id(resolvedProjectId));
+    const { data: datasetSubjects = [] } = useQuery(datasetQueries.project.distinct(resolvedProjectId, 'meta.subject'));
+    const { data: datasetSessions = [] } = useQuery(datasetQueries.project.distinct(resolvedProjectId, 'meta.session'));
 
-    const pipelineInstanceTasks = useMemo(() => {
-        return instancesTasks?.filter((x) => isAutomation(x.instance)) ?? [];
-    }, [instancesTasks]);
-
-    const taskResourceIds = useMemo(() => {
-        const ids: string[] = [];
-        for (const { tasks } of pipelineInstanceTasks) {
-            for (const task of tasks) {
-                if (task.resource_id) ids.push(task.resource_id);
-            }
-        }
-        return ids;
-    }, [pipelineInstanceTasks]);
-
-    const { data: resources, isLoading: getResourcesIsLoading } = useQuery(
-        resourceQueries.resource.byIds(taskResourceIds)
-    );
-
-    const isLoading = getResourcesIsLoading || getAppTasksIsLoading || isLoadingRules;
-
-    const [sorting, setSorting] = useState<SortingState>([]);
+    const [sorting, setSorting] = useState<SortingState>(DEFAULT_SORTING);
     const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
     const [grouping] = useState<GroupingState>(DEFAULT_GROUPING);
     const [pagination, setPagination] = useState<PaginationState>({
         pageIndex: 0,
-        pageSize: 50,
+        pageSize: DEFAULT_PAGE_SIZE,
     });
 
     const filters = useMemo(() => parseProcessesFiltersFromSearchParams(searchParams), [searchParams]);
@@ -92,7 +74,116 @@ function useProcessesTableState(projectId: string | undefined, group_id: number 
 
     useEffect(() => {
         setPagination((prev) => ({ ...prev, pageIndex: 0 }));
-    }, [filtersKey]);
+        setRowSelection({});
+    }, [filtersKey, sorting]);
+
+    const resourceIdForFilter = useMemo(() => {
+        if (!filters.resource) return undefined;
+        const match = (project?.stats?.resources ?? []).find((resource) => resource.name === filters.resource);
+        return match?.resource_id ?? match?._id;
+    }, [filters.resource, project?.stats?.resources]);
+
+    const needsTaskInstanceIdQuery = processesTableNeedsTaskInstanceIdQuery(filters);
+    const resourceFilterUnresolved = Boolean(filters.resource && !resourceIdForFilter);
+    const subjectOptions = useMemo(
+        () => buildDistinctFilterOptions(datasetSubjects, filters.subject),
+        [datasetSubjects, filters.subject]
+    );
+    const sessionOptions = useMemo(
+        () => buildDistinctFilterOptions(datasetSessions, filters.session),
+        [datasetSessions, filters.session]
+    );
+
+    const { data: matchingTasks = [], isLoading: matchingTasksLoading } = useQuery(
+        taskQueries.filter(
+            {
+                find:
+                    group_id != null
+                        ? buildProcessesTaskInstanceIdFind(group_id, filters, resourceIdForFilter)
+                        : undefined,
+                ...PROCESSES_TASK_INSTANCE_ID_QUERY,
+            },
+            group_id != null && needsTaskInstanceIdQuery && !resourceFilterUnresolved
+        )
+    );
+
+    const instanceIdsFromTasks = useMemo(() => uniqueInstanceIdsFromTasks(matchingTasks), [matchingTasks]);
+    const skipInstanceQuery =
+        group_id == null || (needsTaskInstanceIdQuery && matchingTasksLoading) || resourceFilterUnresolved;
+
+    const sort = processesTableSortToAmaretti(sorting);
+    const skip = pagination.pageIndex * pagination.pageSize;
+
+    const {
+        data: instancesPage,
+        isLoading: instancesLoading,
+        isPlaceholderData,
+    } = useQuery({
+        ...instanceQueries.project.paginated(group_id, {
+            skip,
+            limit: pagination.pageSize,
+            sort,
+            find: buildProcessesInstanceFind(
+                filters,
+                needsTaskInstanceIdQuery ? instanceIdsFromTasks : undefined,
+                datasetSubjects,
+                datasetSessions
+            ),
+        }),
+        enabled: !skipInstanceQuery,
+    });
+
+    const instances = resourceFilterUnresolved ? [] : instancesPage?.instances ?? [];
+    const pageInstanceIds = useMemo(
+        () => instances.map((instance) => instance._id).filter((id): id is string => !!id),
+        [instances]
+    );
+
+    const { data: pageTasks = [], isLoading: pageTasksLoading } = useQuery(
+        taskQueries.filter(
+            {
+                find: {
+                    instance_id: { $in: pageInstanceIds },
+                    status: { $ne: ETaskStatus.REMOVED },
+                    service: { ...PRIMARY_SERVICES_ONLY_QUERY_FILTER },
+                },
+                populate: 'resource',
+                sort: 'create_date',
+                limit: PROCESSES_TASK_INSTANCE_ID_QUERY.limit,
+            },
+            pageInstanceIds.length > 0
+        )
+    );
+
+    const tasksByInstanceId = useMemo(() => {
+        const map = new Map<string, ITask[]>();
+        for (const task of pageTasks) {
+            if (!task.instance_id) continue;
+            const tasks = map.get(task.instance_id) ?? [];
+            tasks.push(task);
+            map.set(task.instance_id, tasks);
+        }
+        return map;
+    }, [pageTasks]);
+
+    const taskResourceIds = useMemo(() => {
+        const ids = new Set<string>();
+        for (const task of pageTasks) {
+            if (task.resource_id) ids.add(task.resource_id);
+        }
+        return Array.from(ids);
+    }, [pageTasks]);
+
+    const { data: resources, isLoading: getResourcesIsLoading } = useQuery(
+        resourceQueries.resource.byIds(taskResourceIds)
+    );
+
+    const isLoading =
+        isLoadingRules ||
+        (needsTaskInstanceIdQuery && matchingTasksLoading) ||
+        instancesLoading ||
+        (pageInstanceIds.length > 0 && pageTasksLoading) ||
+        (taskResourceIds.length > 0 && getResourcesIsLoading);
 
     const rulesById = useMemo(() => {
         const map = new Map<string, string>();
@@ -111,66 +202,57 @@ function useProcessesTableState(projectId: string | undefined, group_id: number 
         return map;
     }, [resources]);
 
-    const allRows: ProcessesTableRow[] = useMemo(() => {
-        if (isLoading) return [];
+    const rows: ProcessesTableRow[] = useMemo(() => {
+        if (isLoading && !isPlaceholderData) return [];
 
-        return pipelineInstanceTasks.map(({ instance, tasks }) => {
-            const subject = instance.config?.rule_subject ?? '';
-            const session = instance.config?.rule_session;
-            const subjectSession = `${subject}${session ? ` / ${session}` : ''}`;
-
-            const apps = tasks
-                .filter((task) => !!task.name)
-                .map((task) => ({
-                    name: task.name as string,
-                    status: (task.status as ETaskStatus | undefined) ?? ETaskStatus.UNKNOWN,
-                }));
-            const appNames = uniqueNonEmpty(apps.map((app) => app.name));
-            const ruleIds = uniqueNonEmpty(tasks.map((task) => task.config?._rule?.id));
-            const ruleLabels = ruleIds.map((ruleId) => rulesById.get(ruleId) ?? ruleId);
-            const resourceIds = uniqueNonEmpty(tasks.map((task) => task.resource_id));
-            const resourceNames = resourceIds.map((resourceId) => resourceNameById.get(resourceId) ?? resourceId);
-
-            return {
+        return instances.map((instance) =>
+            buildProcessesTableRow(
                 instance,
-                subjectSession,
-                apps,
-                appNames,
-                ruleIds,
-                ruleLabels,
-                resourceIds,
-                resourceNames,
-            };
-        });
-    }, [isLoading, pipelineInstanceTasks, resourceNameById, rulesById]);
-
-    const filteredRows = useMemo(() => applyProcessesFilters(allRows, filters), [allRows, filters]);
+                tasksByInstanceId.get(instance._id ?? '') ?? [],
+                rulesById,
+                resourceNameById
+            )
+        );
+    }, [instances, isLoading, isPlaceholderData, resourceNameById, rulesById, tasksByInstanceId]);
 
     const filterOptions = useMemo(() => {
-        const statuses = new Set<string>();
-        const subjectSessions = new Set<string>();
-        const apps = new Set<string>();
-        const rulesOptions = new Map<string, string>();
-        const resourceOptions = new Set<string>();
+        const resourceNames = (project?.stats?.resources ?? [])
+            .map((resource) => resource.name)
+            .filter((name): name is string => !!name);
 
-        for (const row of allRows) {
-            if (row.instance.status) statuses.add(row.instance.status);
-            if (row.subjectSession) subjectSessions.add(row.subjectSession);
-            row.appNames.forEach((name) => apps.add(name));
-            row.ruleIds.forEach((ruleId, index) => {
-                rulesOptions.set(ruleId, row.ruleLabels[index] ?? ruleId);
+        const statuses = statusOptionsFromProjectStats(project?.stats?.instances, filters.status);
+
+        // Extract unique service names from instances' config.summary
+        const appServices = new Set<string>();
+        instances.forEach((instance) => {
+            (instance.config?.summary ?? []).forEach((summary) => {
+                if (summary.service) {
+                    appServices.add(summary.service);
+                }
             });
-            row.resourceNames.forEach((name) => resourceOptions.add(name));
-        }
+        });
+        if (filters.app) appServices.add(filters.app);
+
+        const resourceOptions = new Set<string>(resourceNames);
+        if (filters.resource) resourceOptions.add(filters.resource);
 
         return {
-            statuses: Array.from(statuses).sort(),
-            subjectSessions: Array.from(subjectSessions).sort(),
-            apps: Array.from(apps).sort(),
-            rules: Array.from(rulesOptions.entries()).map(([id, label]) => ({ id, label })),
+            statuses,
+            subjects: subjectOptions,
+            sessions: sessionOptions,
+            apps: Array.from(appServices).sort(),
             resources: Array.from(resourceOptions).sort(),
         };
-    }, [allRows]);
+    }, [
+        filters.app,
+        filters.resource,
+        filters.status,
+        instances,
+        project?.stats?.instances,
+        project?.stats?.resources,
+        sessionOptions,
+        subjectOptions,
+    ]);
 
     const columns = useMemo(() => {
         return [
@@ -208,21 +290,21 @@ function useProcessesTableState(projectId: string | undefined, group_id: number 
                 cell: ProcessesTableCell,
                 header: ProcessesTableHeader,
                 size: 220,
-                enableSorting: true,
+                enableSorting: false,
             }),
             columnHelper.accessor((row) => row.ruleLabels.join(', '), {
                 id: 'Rule',
                 cell: ProcessesTableCell,
                 header: ProcessesTableHeader,
                 size: 200,
-                enableSorting: true,
+                enableSorting: false,
             }),
             columnHelper.accessor((row) => row.resourceNames.join(', '), {
                 id: 'Resource',
                 cell: ProcessesTableCell,
                 header: ProcessesTableHeader,
                 size: 200,
-                enableSorting: true,
+                enableSorting: false,
             }),
             columnHelper.accessor((row) => row.instance.create_date, {
                 id: 'Start Date',
@@ -241,23 +323,25 @@ function useProcessesTableState(projectId: string | undefined, group_id: number 
         ];
     }, []);
 
+    const hasNextPage = instances.length === pagination.pageSize;
+    const filteredCount = resourceFilterUnresolved ? 0 : skip + instances.length + (hasNextPage ? 1 : 0);
+
     const table = useReactTable({
-        data: filteredRows,
+        data: rows,
         columns,
         onSortingChange: setSorting,
         onRowSelectionChange: setRowSelection,
         onPaginationChange: setPagination,
         getCoreRowModel: getCoreRowModel(),
-        getSortedRowModel: getSortedRowModel(),
-        getFilteredRowModel: getFilteredRowModel(),
         getGroupedRowModel: getGroupedRowModel(),
-        getPaginationRowModel: getPaginationRowModel(),
         enableRowSelection: true,
         enableMultiRowSelection: true,
         enableSubRowSelection: false,
         groupedColumnMode: false,
-        // Filters are applied outside the table so we can later swap this for HTTP queries.
         manualFiltering: true,
+        manualPagination: true,
+        manualSorting: true,
+        rowCount: filteredCount,
         state: {
             sorting,
             rowSelection,
@@ -268,10 +352,7 @@ function useProcessesTableState(projectId: string | undefined, group_id: number 
     });
 
     const handleFiltersChange = (next: ProcessesTableFiltersState) => {
-        setSearchParams(
-            (prev) => applyProcessesFiltersToSearchParams(prev, next),
-            { replace: true }
-        );
+        setSearchParams((prev) => applyProcessesFiltersToSearchParams(prev, next), { replace: true });
     };
 
     const handleClearFilters = () => {
@@ -280,18 +361,14 @@ function useProcessesTableState(projectId: string | undefined, group_id: number 
 
     return {
         table,
-        isLoading,
+        isLoading: isLoading && !isPlaceholderData,
         filters,
         filterOptions,
         onFiltersChange: handleFiltersChange,
         onClearFilters: handleClearFilters,
-        totalCount: allRows.length,
-        filteredCount: filteredRows.length,
+        totalCount: filteredCount,
+        filteredCount,
     };
-}
-
-function uniqueNonEmpty(values: Array<string | undefined | null>): string[] {
-    return Array.from(new Set(values.filter((value): value is string => !!value)));
 }
 
 export default useProcessesTableState;

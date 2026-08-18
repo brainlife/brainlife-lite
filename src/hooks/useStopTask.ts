@@ -2,7 +2,7 @@ import axiosInstance from '@/axios.config';
 import { ITask } from '@/models/Instance.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { instanceTasksCompositeQueries } from './instanceTasksCompositeQueries';
+import { taskQueries } from './taskQueries';
 
 function useStopTask() {
     const queryClient = useQueryClient();
@@ -15,35 +15,12 @@ function useStopTask() {
         },
         onSuccess: (args) => {
             const resTask = args.task;
-
-            if (!resTask._group_id) return;
-
-            const queryKey = instanceTasksCompositeQueries.group.id(resTask._group_id).queryKey;
-            const cached = queryClient.getQueryData(queryKey);
-
-            if (!cached) return;
-
-            const foundInstanceIndex = cached.findIndex(
-                (instanceTasks) => instanceTasks.instance._id === resTask?.instance_id
-            );
-            if (foundInstanceIndex < 0) return;
-
-            const foundTaskIndex = cached[foundInstanceIndex].tasks.findIndex((t) => t._id === resTask._id);
-            if (foundTaskIndex < 0) return;
-
-            const updatedTasks = [...cached[foundInstanceIndex].tasks];
-            updatedTasks[foundTaskIndex] = {
-                ...updatedTasks[foundTaskIndex],
-                ...resTask,
-            };
-
-            const update = [...cached];
-            update[foundInstanceIndex] = {
-                ...update[foundInstanceIndex],
-                tasks: updatedTasks,
-            };
-
-            queryClient.setQueryData(queryKey, { ...update });
+            if (resTask._id) {
+                queryClient.setQueryData(taskQueries.detail(resTask._id).queryKey, resTask);
+            }
+            if (!resTask.instance_id) return;
+            queryClient.invalidateQueries({ queryKey: taskQueries.byInstanceId.root() });
+            queryClient.invalidateQueries({ queryKey: taskQueries.filters() });
         },
     });
 }

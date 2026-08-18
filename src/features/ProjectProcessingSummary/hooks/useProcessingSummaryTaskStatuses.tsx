@@ -1,5 +1,5 @@
 import { appQueries } from '@/hooks/appQueries';
-import { PRIMARY_SERVICES_ONLY_QUERY_FILTER } from '@/hooks/instanceTasksCompositeQueries';
+import { PRIMARY_SERVICES_ONLY_QUERY_FILTER } from '@/hooks/taskQueries';
 import { taskQueries } from '@/hooks/taskQueries';
 import { IApp } from '@/models/App.model';
 import { ETaskStatus, ITask } from '@/models/Instance.model';

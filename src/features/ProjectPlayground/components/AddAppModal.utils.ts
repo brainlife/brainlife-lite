@@ -1,4 +1,4 @@
-import { IInstanceAndTasks } from '@/hooks/instanceTasksCompositeQueries';
+import { IInstanceAndTasks } from '@/models/Instance.model';
 import { IApp, IAppConfig, IDataType } from '@/models/App.model';
 import { ITask, ITaskConfig, ITaskInput, ITaskOutput } from '@/models/Instance.model';
 import { IPlaygroundData } from '../hooks/useGetPlaygroundData';

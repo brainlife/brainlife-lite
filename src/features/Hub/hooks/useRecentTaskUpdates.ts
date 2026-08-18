@@ -1,6 +1,6 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { instanceQueries } from '@/hooks/instanceQueries';
-import { PRIMARY_SERVICES_ONLY_QUERY_FILTER } from '@/hooks/instanceTasksCompositeQueries';
+import { PRIMARY_SERVICES_ONLY_QUERY_FILTER } from '@/hooks/taskQueries';
 import { projectQueries } from '@/hooks/projectQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';
 import { taskQueries } from '@/hooks/taskQueries';
