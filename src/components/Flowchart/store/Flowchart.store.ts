@@ -2,7 +2,7 @@ import { IInstanceAndTasks } from '@/hooks/instanceTasksCompositeQueries';
 import { IDataType } from '@/models/App.model';
 import { IDataset } from '@/models/Dataset.model';
 import { ITask } from '@/models/Instance.model';
-import { IProjectPipelinePlayground, IRule } from '@/models/Pipeline.model';
+import { IRule } from '@/models/Pipeline.model';
 import * as dagre from '@dagrejs/dagre';
 import {
     applyEdgeChanges,
@@ -18,7 +18,6 @@ import {
 import { create } from 'zustand';
 import { DATATYPE_NODE_WIDTH, IEdgeData, INodeData } from '../Flowchart.types';
 import { getHeight, getLayoutedElements, getWidth } from '../Flowchart.utils';
-import { constructPipelineNodes } from '../FlowchartPipeline.utils';
 import { constructPlaygroundNodesAndEdges } from '../FlowchartPlayground.utils';
 
 export interface IFlowchartStore {
@@ -33,7 +32,6 @@ export interface IFlowchartStore {
     meta: {
         setCenter: SetCenter | undefined;
     };
-    playground: IProjectPipelinePlayground | undefined;
 }
 
 export interface IFlowchartStoreActions {
@@ -46,15 +44,12 @@ export interface IFlowchartStoreActions {
     onEdgesChange: OnEdgesChange;
     setRules: (rule: IRule[]) => void;
     addOrUpdateStoreRule: (rule: IRule) => void;
-    // removeNode: (task: ITask) => void;
     removeStoreTaskByTaskId: (taskId: string) => void;
     addOrUpdateStoreTask: (task: ITask) => void;
-    // initFlowchartNodesAndEdges: () => void;
     createGraphFromState: (searchParams: URLSearchParams) => void;
     clearStore: () => void;
     setMeta: (setCenter: SetCenter) => void;
     focusNode: (nodeId: string) => void;
-    setPlayground: (playground: IProjectPipelinePlayground) => void;
 }
 
 export const useFlowchartStore = create<IFlowchartStore & IFlowchartStoreActions>()((set, get) => {
@@ -70,7 +65,6 @@ export const useFlowchartStore = create<IFlowchartStore & IFlowchartStoreActions
             setCenter: undefined,
             fitView: undefined,
         },
-        playground: undefined,
         clearStore: () => {
             set({
                 dagreGraph: undefined,
@@ -80,14 +74,7 @@ export const useFlowchartStore = create<IFlowchartStore & IFlowchartStoreActions
                 flowchartNodes: [],
                 flowchartEdges: [],
                 datatypes: new Map<string, IDataType>(),
-                playground: undefined,
             });
-        },
-        setPlayground(playground) {
-            set((state) => ({
-                ...state,
-                playground,
-            }));
         },
         setMeta: (setCenter: SetCenter) => {
             set((state) => ({
@@ -243,25 +230,13 @@ export const useFlowchartStore = create<IFlowchartStore & IFlowchartStoreActions
 
                 let nodes: Node[] = [];
                 let edges: Edge<IEdgeData>[] = [];
-                if (state.playground) {
-                    if (!state.playgroundInstanceTasks) throw new Error('playgroundInstanceTasks is undefined');
-                    // With the playground, we want to create the nodes based on the TASKS, not the apps.
+                if (state.playgroundInstanceTasks) {
                     const { nodes: playgroundNodes, edges: playgroundEdges } = constructPlaygroundNodesAndEdges(
                         dagreGraph,
                         state.playgroundInstanceTasks
                     );
                     nodes = playgroundNodes;
                     edges = playgroundEdges;
-                } else {
-                    // With the pipeline, we want to build the nodes based on the APPS, as we do not know
-                    // ahead of time what tasks exist or what data is being selected.
-                    // We also may need to deal with the ambiguous case of multiple valid datatype candidates for a rule
-                    const { nodes: pipelineNodes, edges: pipelineEdges } = constructPipelineNodes(
-                        dagreGraph,
-                        state.rules
-                    );
-                    nodes = pipelineNodes;
-                    edges = pipelineEdges;
                 }
 
                 // createGraphFromState is called repeatedly which can remove the visual selection state of the node.

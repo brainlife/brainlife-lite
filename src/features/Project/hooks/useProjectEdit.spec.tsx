@@ -270,7 +270,7 @@ describe('useProjectEdit', () => {
                 getApi(hook).handleCancel();
             });
 
-            expect(mockNavigate).toHaveBeenCalledWith('/projects/project-1/overview');
+            expect(mockNavigate).toHaveBeenCalledWith('/projects/project-1');
         });
     });
 

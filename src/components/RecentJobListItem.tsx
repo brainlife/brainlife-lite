@@ -61,7 +61,7 @@ function RecentJobListItem({
                 <Typography variant="body2" color="text.secondary">
                     Project:{' '}
                     {project ? (
-                        <Link component={RouterLink} to={`/projects/${project.id}/overview`} variant="body2">
+                        <Link component={RouterLink} to={`/projects/${project.id}`} variant="body2">
                             {project.name}
                         </Link>
                     ) : (

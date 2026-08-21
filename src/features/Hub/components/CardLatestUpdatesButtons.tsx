@@ -1,4 +1,4 @@
-import { ProcessesTableLocalStorage } from '@/features/ProjectProcesses/hooks/useProcessesTableStateLocalStorage.utils';
+import { ProcessesTableLocalStorage } from '@/features/ProjectProcessingProcesses/hooks/useProcessesTableStateLocalStorage.utils';
 import { getMuiPaletteColorForTaskStatus } from '@/hooks/useTaskStatusColor';
 import { ETaskStatus } from '@/models/Instance.model';
 import { Badge, Box, IconButton, Tooltip } from '@mui/material';

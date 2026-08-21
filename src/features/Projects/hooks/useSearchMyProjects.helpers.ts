@@ -1,12 +1,13 @@
 import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
 import { getUserLabel } from '@/components/selectors/UserSelector';
 import { isPublicResource } from '@/features/Resources/ResourcesPage.helpers';
+import { ProjectAccessFilter } from '@/hooks/projectQueries';
 import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
 import { IApp, IDataType } from '@/models/App.model';
 import { IProject } from '@/models/Project.model';
 import { IResource } from '@/models/Resource.model';
 import { getId } from '@/utils/common';
-import { IMyProjectsFilters, ProjectAccessFilter } from './useSearchMyProjects';
+import { IMyProjectsFilters } from './useSearchMyProjects';
 
 export function getProjectAppIds(project: IProject): string[] {
     const appIds = new Set<string>();

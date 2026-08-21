@@ -1,5 +1,5 @@
 import { appQueries } from '@/hooks/appQueries';
-import AvatarApp from '@/components/AvatarApp';
+import AvatarBrainlife from '@/components/AvatarBrainlife';
 import { Autocomplete, Box, TextField, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState, useEffect } from 'react';
@@ -64,7 +64,12 @@ function AppDeprecatedBySearch({
                             sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
                             {...optionProps}
                         >
-                            <AvatarApp avatar={option.avatar} appId={option._id} sx={{ width: 24, height: 24 }} />
+                            <AvatarBrainlife
+                                {...option}
+                                avatarProps={{
+                                    sx: { width: 24, height: 24 },
+                                }}
+                            />
                             <Typography variant="body2">{option.name}</Typography>
                         </Box>
                     );
@@ -79,7 +84,12 @@ function AppDeprecatedBySearch({
             />
             {selectedApp && (
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 1 }}>
-                    <AvatarApp avatar={selectedApp.avatar} appId={selectedApp._id} sx={{ width: 28, height: 28 }} />
+                    <AvatarBrainlife
+                        {...selectedApp}
+                        avatarProps={{
+                            sx: { width: 28, height: 28 },
+                        }}
+                    />
                     <Typography variant="body2">{selectedApp.name}</Typography>
                 </Box>
             )}

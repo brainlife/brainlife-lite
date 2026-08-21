@@ -1,5 +1,6 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react';
 import { IAuth, initialAuth, redirectToBrainlifeLogin, resolveInitialAuth, tryParseJWT } from './AuthContext.helpers';
+import { clearSwitchUserJwt } from '@/features/Admin/switchUser.helpers';
 
 interface IAuthContext {
     auth: IAuth;
@@ -14,6 +15,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const clearAuth = useCallback(() => {
         localStorage.removeItem('jwt');
+        clearSwitchUserJwt();
         setAuth(initialAuth);
     }, []);
 

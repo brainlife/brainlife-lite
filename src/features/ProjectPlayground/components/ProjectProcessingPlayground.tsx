@@ -3,52 +3,37 @@ import { useClearStore, useCreateGraphFromState } from '@/components/Flowchart/s
 import {
     useSetDatatypes,
     useSetInstancesTasksObj,
-    useSetPlayground,
     useSetProjectDatasets,
 } from '@/components/Flowchart/store/Flowchart.store.setters';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { datasetQueries } from '@/hooks/datasetQueries';
 import { instanceTasksCompositeQueries } from '@/hooks/instanceTasksCompositeQueries';
-import { projectQueries } from '@/hooks/projectQueries';
-import { IProjectPipeline } from '@/models/Pipeline.model';
 import { Box, Button, Card, CardContent, Skeleton, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { PlusIcon, Shapes } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { ReactFlowProvider } from 'reactflow';
 import AddAppModal from './AddAppModal';
 import AddDataModal from './AddDataModal';
-import EditPlaygroundName from './EditPlaygroundName';
 
 function ProjectProcessingPlayground() {
-    const { playgroundId, projectId } = useParams<{ playgroundId: string; projectId: string }>();
-    const {
-        data: project,
-        isLoading: getProjectIsLoading,
-        isError: getProjectIsError,
-    } = useQuery(projectQueries.detail(projectId));
+    const { processId, projectId } = useParams<{ processId: string; projectId: string }>();
     const [addDataModalIsOpen, setAddDataModalIsOpen] = useState(false);
     const [addAppModalIsOpen, setAddAppModalIsOpen] = useState(false);
-    // const [exportToPipelineModalIsOpen, setExportToPipelineModalIsOpen] = useState(false);
 
-    const playground = useMemo(() => {
-        if (!playgroundId) return;
-        return (project?.pipelines?.playgroundConfig?.playgrounds || []).find(
-            (playground) => playground._id === playgroundId
-        );
-    }, [project?.pipelines?.playgroundConfig?.playgrounds, playgroundId]);
     const {
         data: instanceTasks,
         isLoading,
         isError,
-    } = useQuery(instanceTasksCompositeQueries.instance.allTasks(playground?.instanceId));
+    } = useQuery(instanceTasksCompositeQueries.instance.allTasks(processId));
+
+    const instance = instanceTasks?.instance;
     const { data: datatypes, isLoading: getAllDatatypesIsLoading } = useQuery(datatypeQueries.list());
 
     const setTaskInstanceObjs = useSetInstancesTasksObj();
     const createGraphFromState = useCreateGraphFromState();
     const setDatatypes = useSetDatatypes();
-    const setPlayground = useSetPlayground();
     const {
         data: datasets,
         isLoading: getDatasetsIsLoading,
@@ -56,11 +41,10 @@ function ProjectProcessingPlayground() {
     } = useQuery(datasetQueries.project.id(projectId, undefined));
     useEffect(() => {
         if (!instanceTasks || !instanceTasks.instance || !instanceTasks.tasks || !datatypes) return;
-        if (playground) setPlayground(playground);
         setTaskInstanceObjs({ instance: instanceTasks.instance, tasks: instanceTasks.tasks });
         setDatatypes(datatypes);
         createGraphFromState(new URLSearchParams());
-    }, [instanceTasks, setTaskInstanceObjs, createGraphFromState, datatypes, setDatatypes, setPlayground, playground]);
+    }, [instanceTasks, setTaskInstanceObjs, createGraphFromState, datatypes, setDatatypes]);
 
     const clearStore = useClearStore();
     useEffect(() => {
@@ -78,25 +62,19 @@ function ProjectProcessingPlayground() {
         setAddAppModalIsOpen(false);
     }, []);
 
-    if (getProjectIsError) {
-        return (
-            <Box>
-                <Typography color="error">There was an error</Typography>
-            </Box>
-        );
-    }
-
-    if (getProjectIsLoading || isLoading || getDatasetsIsLoading || getAllDatatypesIsLoading) {
+    if (isLoading || getDatasetsIsLoading || getAllDatatypesIsLoading) {
         return <Skeleton sx={{ transform: 'none', transformOrigin: '0 0' }} height="calc(100vh - 200px)" />;
     }
 
-    if (!playground || isError || getDatasetsIsError) {
+    if (!instance || isError || getDatasetsIsError) {
         return (
             <Box>
-                <Typography color="warning">No playground exists with this ID</Typography>
+                <Typography color="warning">No process exists with this ID</Typography>
             </Box>
         );
     }
+
+    const processName = instance.name || instance.desc || 'Process';
 
     return (
         <Card sx={{ borderTop: '4px solid', borderColor: 'primary.light' }}>
@@ -124,13 +102,12 @@ function ProjectProcessingPlayground() {
                                 }}
                             >
                                 <Box sx={{ width: '350px', marginBottom: '0.5rem' }}>
-                                    <EditPlaygroundName
-                                        playground={playground}
-                                        pipeline={project?.pipelines as IProjectPipeline}
-                                    />
+                                    <Typography variant="subtitle1" fontWeight="medium">
+                                        {processName}
+                                    </Typography>
                                 </Box>
                                 <AddDataModal
-                                    instanceId={playground.instanceId || ''}
+                                    instanceId={instance._id || ''}
                                     isOpen={addDataModalIsOpen}
                                     onClose={() => setAddDataModalIsOpen(false)}
                                 />
@@ -163,43 +140,6 @@ function ProjectProcessingPlayground() {
                                     <PlusIcon style={{ marginRight: '4px' }} />
                                     App
                                 </Button>
-                                {/* {exportToPipelineModalIsOpen && (
-                            // we only want the code to execute in ExportToPipelineModal if the modal is open so we
-                            // prevent it from rendering unless the modal is open
-                            <ExportToPipelineModal
-                                playground={playground}
-                                isOpen={exportToPipelineModalIsOpen}
-                                handleClose={() => setExportToPipelineModalIsOpen(false)}
-                            />
-                        )} */}
-                                {/* <Badge>
-                            <Button
-                                onClick={() => setExportToPipelineModalIsOpen(true)}
-                                colorScheme="secondary"
-                                position="absolute"
-                                top="6.2rem"
-                                zIndex={5}
-                                right="2"
-                                w="160px"
-                                size="sm"
-                                display="flex"
-                                leftIcon={<FileCog />}
-                            >
-                                Generate Pipeline
-                                <Box
-                                    position="absolute"
-                                    top="-12px"
-                                    zIndex={99}
-                                    fontSize="10px"
-                                    bgColor="secondary.700"
-                                    padding="1"
-                                    borderRadius="4px"
-                                    right={0}
-                                >
-                                    experimental
-                                </Box>
-                            </Button>
-                        </Badge> */}
                             </Box>
                         </Flowchart>
                     </Box>

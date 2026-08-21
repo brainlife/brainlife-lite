@@ -1,10 +1,15 @@
 .react-flow {
-    .react-flow__node-PlaygroundTaskNode.selected,
-    .react-flow__node-PipelineAppNode.selected {
-        & .playground-task-node-container,
-        & .pipeline-app-node-container {
+    .react-flow__node-PlaygroundTaskNode.selected {
+        & .playground-task-node-container {
             outline: 40px solid;
             outline-color: var(--mui-palette-grey-300);
+        }
+    }
+
+    .react-flow__node-PipelineAppNode.selected {
+        & .pipeline-app-node-container {
+            outline: 1px solid #1a1a1a;
+            outline-offset: 2px;
         }
     }
 
@@ -39,13 +44,7 @@
 }
 
 .pipeline-app-node-container {
-    background-color: var(--mui-palette-primary-main);
-    color: white;
     white-space: wrap;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
 }
 
 .pipeline-datatype-node-container {

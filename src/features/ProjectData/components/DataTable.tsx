@@ -13,7 +13,7 @@ import {
 } from '@mui/material';
 import { RowData } from '@tanstack/react-table';
 import { useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import useDataTableState, { type DataTableRow } from '../hooks/useDataTableState';
 import useDatasetPagination from '../hooks/useDatasetPagination';
 import DataTableBody from './DataTableBody';
@@ -47,7 +47,9 @@ function DataTable({
     tableContainerProps?: React.ComponentProps<typeof TableContainer>;
 }) {
     const { projectId } = useParams<{ projectId: string }>();
-    const pagination = useDatasetPagination(projectId);
+    const [searchParams] = useSearchParams();
+    const subjectId = searchParams.get('subject') ?? undefined;
+    const pagination = useDatasetPagination(projectId, { subjectId });
     const { count, pageCount, pageIndex, pageSize, setPage, setPageSize } = pagination;
 
     const { table, isLoading, isFetching } = useDataTableState({

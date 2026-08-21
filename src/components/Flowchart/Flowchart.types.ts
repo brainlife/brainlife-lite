@@ -1,4 +1,4 @@
-import { ITask, ITaskConfig, ITaskInput, ITaskOutput } from '@/models/Instance.model';
+import { ITask, ITaskInput, ITaskOutput } from '@/models/Instance.model';
 
 export const DATATYPE_NODE_HEIGHT = 100;
 export const DATATYPE_NODE_WIDTH = 100;
@@ -9,6 +9,7 @@ export const ZOOM_THRESHOLD = 0.6;
 export enum FlowchartNodeType {
     PlaygroundTaskNode = 'PlaygroundTaskNode',
     PipelineAppNode = 'PipelineAppNode',
+    PipelineGroupNode = 'PipelineGroupNode',
     PlaygroundDatatypeNode = 'PlaygroundDatatypeNode',
     PipelineDatatypeNode = 'PipelineDatatypeNode',
     Edge = 'Edge',
@@ -29,22 +30,10 @@ export type IPlaygroundTaskNodeData = INodeData & {
     task: ITask;
 };
 
-export type IPipelineAppNodeData = INodeData & {
-    ruleId: string;
-    appId: string;
-    config: ITaskConfig;
-};
-
 export type IPlaygroundDatatypeNodeData = INodeData & {
     config: ITaskInput | ITaskOutput;
     taskId: string;
     isOutput: boolean;
-};
-
-export type IPipelineDatatypeNodeData = INodeData & {
-    datatypeId: string;
-    datatypeTags: string[];
-    datatypeTagsPass: string | undefined;
 };
 
 export interface IEdgeData {
@@ -53,4 +42,5 @@ export interface IEdgeData {
     targetId: string;
     targetNodeType: ENodeType;
     nodeType: ENodeType;
+    tooltip?: string;
 }

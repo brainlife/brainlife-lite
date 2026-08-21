@@ -39,8 +39,20 @@ function usePlaygroundSidePanelState() {
     );
 
     const close = useCallback(() => {
-        setSearchParams({});
-    }, [setSearchParams]);
+        const panelKeys = ['type', 'nodeId', 'taskId', 'inputOrOutputId'] as const;
+        if (!panelKeys.some((key) => searchParams.has(key))) return;
+
+        setSearchParams(
+            (prev) => {
+                const next = new URLSearchParams(prev);
+                for (const key of panelKeys) {
+                    next.delete(key);
+                }
+                return next;
+            },
+            { replace: true }
+        );
+    }, [searchParams, setSearchParams]);
 
     const selectedTaskItem: TPlaygroundTaskSelectionType | undefined = useMemo(() => {
         const type = searchParams.get('type');

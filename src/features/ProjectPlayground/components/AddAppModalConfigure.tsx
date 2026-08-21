@@ -4,7 +4,7 @@ import {
     useCreateGraphFromState,
     useFocusNode,
 } from '@/components/Flowchart/store/Flowchart.store.actions';
-import { useGetInstanceTasksObj, useGetPlayground } from '@/components/Flowchart/store/Flowchart.store.getters';
+import { useGetInstanceTasksObj } from '@/components/Flowchart/store/Flowchart.store.getters';
 import { projectQueries } from '@/hooks/projectQueries';
 import useCreateTask from '@/hooks/useCreateTask';
 import { IApp } from '@/models/App.model';
@@ -57,7 +57,6 @@ function AddAppModalConfigure({
     currentStep: TAppWizardStep;
 }) {
     const focusNode = useFocusNode();
-    const playground = useGetPlayground();
     const { projectId } = useParams<{ projectId: string }>();
     const addOrUpdateStoreTask = useAddOrUpdateStoreTask();
     const createGraphFromState = useCreateGraphFromState();
@@ -65,16 +64,18 @@ function AddAppModalConfigure({
     const { data: project } = useQuery(projectQueries.detail(projectId));
     const isInitialized = useRef(false);
     const instanceTasks = useGetInstanceTasksObj(); // as this is in the playground, we only expect to use the first one
+    const processName = instanceTasks?.instance.name || instanceTasks?.instance.desc || 'Process';
+    const processId = instanceTasks?.instance._id;
     const [initialInputsConfig, setInitialInputsConfig] = useState<IAddAppModalConfigureInput[]>([]);
     const [initialAppConfig, setInitialAppConfig] = useState<IConfigureAppConfig[]>([]);
     const [initialOutputsConfig] = useState<IAddAppModalConfigureOutput>({
         notes: '',
         archive: false,
-        archiveDesc: `${playground?.name} - (Playground ID: ${playground?._id})`,
+        archiveDesc: processName,
         annotations: [],
     });
     const { mutate, isPending } = useCreateTask();
-    const { data: playgroundData, isLoading: isLoadingPlaygroundData } = useGetPlaygroundData(playground?.instanceId);
+    const { data: playgroundData, isLoading: isLoadingPlaygroundData } = useGetPlaygroundData(processId);
 
     useEffect(() => {
         if (isLoadingPlaygroundData || !playgroundData || !instanceTasks?.tasks || !selectedApp) return;

@@ -1,3 +1,4 @@
+import { getChartColorForTaskStatus } from '@/hooks/useTaskStatusColor';
 import { ETaskStatus } from '@/models/Instance.model';
 import { ApexOptions } from 'apexcharts';
 import { useEffect, useState } from 'react';
@@ -9,55 +10,49 @@ export interface IDonutChartSegment {
     color: string; // hexcolor
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const dataLabelFormatter = (_val: string | number | number[], opts?: any): string | number => {
-    if (!opts?.w?.config?.series && !opts?.seriesIndex) return 0;
-    return opts.w.config.series[opts.seriesIndex];
-};
-
-export const buildStatusSegements = (taskStatuses: ETaskStatus[]) => {
+export const buildStatusSegments = (taskStatuses: ETaskStatus[]) => {
     const statusesObj: {
         [key in ETaskStatus]?: IDonutChartSegment;
     } = {
         [ETaskStatus.REQUESTED]: {
             label: 'Requested',
             value: 0,
-            color: '#50bfff',
+            color: getChartColorForTaskStatus(ETaskStatus.REQUESTED),
         },
         [ETaskStatus.RUNNING]: {
             label: 'Running',
             value: 0,
-            color: '#007bff',
+            color: getChartColorForTaskStatus(ETaskStatus.RUNNING),
         },
         [ETaskStatus.WAITING]: {
             label: 'Waiting',
             value: 0,
-            color: 'lightgray',
+            color: getChartColorForTaskStatus(ETaskStatus.WAITING),
         },
         [ETaskStatus.FAILED]: {
             label: 'Failed',
             value: 0,
-            color: '#dc3545',
+            color: getChartColorForTaskStatus(ETaskStatus.FAILED),
         },
         [ETaskStatus.FINISHED]: {
             label: 'Finished',
             value: 0,
-            color: '#28a745',
+            color: getChartColorForTaskStatus(ETaskStatus.FINISHED),
         },
         [ETaskStatus.STOP_REQUESTED]: {
             label: 'Stop Requested',
             value: 0,
-            color: 'lightgray',
+            color: getChartColorForTaskStatus(ETaskStatus.STOP_REQUESTED),
         },
         [ETaskStatus.STOPPED]: {
             label: 'Stopped',
             value: 0,
-            color: 'gray',
+            color: getChartColorForTaskStatus(ETaskStatus.STOPPED),
         },
         [ETaskStatus.UNKNOWN]: {
             label: 'Unknown',
             value: 0,
-            color: '#c2c2c2',
+            color: getChartColorForTaskStatus(ETaskStatus.UNKNOWN),
         },
     };
 
@@ -74,8 +69,8 @@ export const buildStatusSegements = (taskStatuses: ETaskStatus[]) => {
 
 function DonutChart({
     segments,
-    height = '120px',
-    width = '120px',
+    height,
+    width,
     fontSize = '12px',
 }: {
     segments: IDonutChartSegment[];
@@ -107,36 +102,52 @@ function DonutChart({
                     },
                 },
                 dataLabels: {
-                    formatter: dataLabelFormatter,
-                    style: {
-                        fontSize: fontSize,
-                    },
+                    enabled: false,
                 },
                 chart: {
                     type: 'donut',
+                    parentHeightOffset: 0,
+                    sparkline: {
+                        enabled: true,
+                    },
+                    toolbar: {
+                        show: false,
+                    },
+                },
+                plotOptions: {
+                    pie: {
+                        expandOnClick: false,
+                        offsetX: 0,
+                        offsetY: 0,
+                        donut: {
+                            size: '80%',
+                        },
+                    },
                 },
                 legend: {
                     show: false,
                 },
-                responsive: [
-                    {
-                        breakpoint: 480,
+                grid: {
+                    padding: {
+                        top: 0,
+                        right: 0,
+                        bottom: 0,
+                        left: 0,
                     },
-                ],
+                },
             },
         });
     }, [fontSize, segments]);
 
     return (
-        <div id="chart" style={{ zIndex: 999 }}>
-            <ReactApexChart
-                options={chartState.options}
-                series={chartState.series}
-                type="donut"
-                height={height}
-                width={width}
-            />
-        </div>
+        <ReactApexChart
+            options={chartState.options}
+            series={chartState.series}
+            type="donut"
+            height={height}
+            width={width}
+            style={{ zIndex: 999 }}
+        />
     );
 }
 

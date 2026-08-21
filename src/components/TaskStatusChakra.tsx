@@ -22,7 +22,6 @@ import { useQuery } from '@tanstack/react-query';
 import { AlertCircle, CheckCircle, Hourglass, PauseCircle, PauseOctagon, RotateCw, TrashIcon } from 'lucide-react';
 import { useMemo } from 'react';
 import { useReactFlow } from 'reactflow';
-import { IFlowchartTask } from './Flowchart/Flowchart.types';
 import { useCreateGraphFromState, useRemoveStoreTaskByTaskId } from './Flowchart/store/Flowchart.store.actions';
 
 export const calculateRemain = (task?: ITask, app?: IApp) => {
@@ -31,7 +30,7 @@ export const calculateRemain = (task?: ITask, app?: IApp) => {
     const runtime = new Date().getTime() - new Date(task?.start_date || '').getTime();
     const newRemain = runtime / (runtimeMean + runtimeSTD / 3);
     const roundedRemain = Math.round(newRemain * 100);
-    return roundedRemain < 0 ? 0 : roundedRemain;
+    return Math.min(100, Math.max(0, roundedRemain));
 };
 
 export const getTaskStatusColorsAndIcon = (status: ETaskStatus, iconSize: string) => {
@@ -103,7 +102,7 @@ function TaskStatusChakra({
     showActions = false,
     showDetails = false,
 }: {
-    task: ITask | IFlowchartTask | undefined;
+    task: ITask | undefined;
     size?: 'xs' | 'sm' | 'md' | 'lg';
     showDetails?: boolean;
     showActions?: boolean;

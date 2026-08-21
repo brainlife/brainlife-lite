@@ -53,7 +53,7 @@ function ProjectSettings() {
                 <Breadcrumbs
                     breadcrumbs={[
                         { name: 'Projects', path: '/projects' },
-                        { name: project.name, path: `/projects/${project._id}/overview` },
+                        { name: project.name, path: `/projects/${project._id}` },
                         { name: 'Settings' },
                     ]}
                     accent="projects"
@@ -71,15 +71,12 @@ function ProjectSettings() {
             <Breadcrumbs
                 breadcrumbs={[
                     { name: 'Projects', path: '/projects?scope=mine' },
-                    { name: project.name, path: `/projects/${project._id}/overview` },
+                    { name: project.name, path: `/projects/${project._id}` },
                     { name: 'Edit' },
                 ]}
                 accent="projects"
                 sx={{ mb: 2 }}
             />
-            <Typography variant="h6" sx={{ mb: 3, color: 'section.projects' }}>
-                {editForm.draft.name || 'Untitled project'}
-            </Typography>
 
             <EditFormContainer
                 nav={

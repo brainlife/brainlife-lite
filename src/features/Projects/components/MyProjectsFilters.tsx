@@ -7,13 +7,8 @@ import { IApp, IDataType } from '@/models/App.model';
 import { IResource } from '@/models/Resource.model';
 import { Box, Button, FormControl, InputLabel, MenuItem, Paper, Select, Stack, Typography } from '@mui/material';
 import { X } from 'lucide-react';
-import {
-    EMPTY_MY_PROJECTS_FILTERS,
-    IMyProjectsFilters,
-    ProjectAccessFilter,
-    ProjectSortBy,
-    ProjectSortDirection,
-} from '../hooks/useSearchMyProjects';
+import { ProjectAccessFilter, ProjectSortBy, ProjectSortDirection } from '@/hooks/projectQueries';
+import { EMPTY_MY_PROJECTS_FILTERS, IMyProjectsFilters } from '../hooks/useSearchMyProjects';
 
 type MyProjectsFilterOptions = {
     apps: IApp[];
@@ -174,7 +169,9 @@ function MyProjectsFilters({
                 )}
 
                 <Typography variant="body2" color="text.secondary">
-                    Showing {filteredCount} of {totalCount} projects
+                    {filteredCount === totalCount
+                        ? `${filteredCount} project${filteredCount === 1 ? '' : 's'}`
+                        : `Showing ${filteredCount} of ${totalCount} projects`}
                 </Typography>
             </Stack>
         </Paper>

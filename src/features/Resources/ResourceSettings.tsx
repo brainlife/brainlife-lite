@@ -72,10 +72,6 @@ function ResourceSettings() {
                 accent="resources"
                 sx={{ mb: 2 }}
             />
-            <Typography variant="h6" color="primary" sx={{ mb: 3 }}>
-                {editForm.draft.name || 'Untitled resource'}
-            </Typography>
-
             <EditFormContainer
                 nav={
                     <ResourceSettingsNav

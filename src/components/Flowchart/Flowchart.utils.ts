@@ -1,5 +1,4 @@
 import { IDataType } from '@/models/App.model';
-import { ITaskConfig } from '@/models/Instance.model';
 import { getId } from '@/utils/common';
 import { createDatatypeIdentifier } from '@/utils/Datatype.helpers';
 import * as dagre from '@dagrejs/dagre';
@@ -9,9 +8,7 @@ import {
     DATATYPE_NODE_PADDING,
     DATATYPE_NODE_WIDTH,
     ENodeType,
-    FlowchartNodeType,
     IEdgeData,
-    IPipelineAppNodeData,
 } from './Flowchart.types';
 
 export const getWidth = (type: ENodeType) => {
@@ -33,32 +30,6 @@ export const getHeight = (type: ENodeType) => {
             return DATATYPE_NODE_HEIGHT;
     }
 };
-
-export function constructPipelineAppNode(
-    ruleId: string,
-    appId: string,
-    taskConfigs: ITaskConfig,
-    nodeIdsSet: Set<string>
-) {
-    // set app as node
-    if (!appId || typeof appId !== 'string') return;
-    if (nodeIdsSet.has(ruleId)) return undefined;
-    const node: Node<IPipelineAppNodeData> = {
-        id: ruleId,
-        type: FlowchartNodeType.PipelineAppNode,
-        data: {
-            ruleId: ruleId,
-            appId: appId,
-            config: taskConfigs,
-            nodeType: ENodeType.TASK_OR_RULE,
-        },
-        position: { x: 0, y: 0 },
-        width: DATATYPE_NODE_WIDTH * 2 + DATATYPE_NODE_PADDING,
-        height: getHeight(ENodeType.TASK_OR_RULE),
-    };
-    nodeIdsSet.add(node.id);
-    return node;
-}
 
 export function constructInputEdge(
     taskOrRuleId: string,

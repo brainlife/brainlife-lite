@@ -140,9 +140,10 @@ export function updateRuleWithInputs(
             rule.input_selection[inputId] = taskInput.input_selection ? false : 'ignore';
         }
 
-        // we do not want to use this for now
         if (rule.input_project_override) {
-            rule.input_project_override[inputId] = null;
+            rule.input_project_override[inputId] = taskInput.input_project_override
+                ? taskInput.input_project_override
+                : null;
         }
     });
 

@@ -1,65 +1,32 @@
+import AvatarBrainlife from '@/components/AvatarBrainlife';
 import ExpandableText from '@/components/ExpandableText';
 import { IProject } from '@/models/Project.model';
-import { Avatar, Box, Chip, Typography } from '@mui/material';
-import { FolderKanban, Globe, Lock } from 'lucide-react';
+import { Box, Chip, Typography } from '@mui/material';
+import { Globe, Lock } from 'lucide-react';
+import ProjectPageStatsBar from './ProjectPageStatsBar';
 
 function ProjectPageHeader({ project }: { project: IProject }) {
     const isPrivate = project.access === 'private';
 
     return (
         <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2 }}>
-            <Box
-                sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    mr: { xs: 2, md: 3 },
-                    borderRadius: 2,
-                    overflow: 'hidden',
-                    border: '2px solid',
-                    borderColor: 'divider',
-                    bgcolor: 'background.paper',
-                    boxShadow: 2,
-                    flexShrink: 0,
+            <AvatarBrainlife
+                {...project}
+                avatarProps={{
+                    sx: {
+                        width: { xs: 70, md: 90 },
+                        height: { xs: 70, md: 90 },
+                        mr: 1,
+                        backgroundColor: 'background.paper',
+                        p: 1,
+                        borderRadius: 2,
+                        boxShadow: 1,
+                    },
+                    variant: 'rounded',
                 }}
-            >
-                {project.avatar ? (
-                    <Box
-                        component="img"
-                        src={project.avatar}
-                        alt={project.name}
-                        sx={{
-                            width: { xs: 96, sm: 112, md: 120 },
-                            height: { xs: 96, sm: 112, md: 120 },
-                            objectFit: 'cover',
-                        }}
-                    />
-                ) : (
-                    <Avatar
-                        variant="square"
-                        sx={{
-                            width: { xs: 96, sm: 112, md: 120 },
-                            height: { xs: 96, sm: 112, md: 120 },
-                            bgcolor: 'secondary.light',
-                            color: 'section.projects',
-                            borderRadius: 0,
-                        }}
-                    >
-                        <FolderKanban size={48} strokeWidth={1.75} />
-                    </Avatar>
-                )}
-            </Box>
-
-            <Box sx={{ minWidth: 0, flex: 1 }}>
-                <Typography
-                    variant="h5"
-                    gutterBottom
-                    fontWeight="bold"
-                    sx={{ color: 'section.projects', display: 'block' }}
-                >
-                    {project.name}
-                </Typography>
-                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, my: 1 }}>
+            />
+            <Box sx={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column' }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                     {isPrivate ? (
                         <Chip
                             size="small"
@@ -78,11 +45,16 @@ function ProjectPageHeader({ project }: { project: IProject }) {
                             sx={{ borderRadius: '4px' }}
                         />
                     )}
+                    <Typography variant="h6" fontWeight="bold" sx={{ color: 'section.projects', display: 'block' }}>
+                        {project.name}
+                    </Typography>
                 </Box>
-
-                <ExpandableText variant="body2" color="text.secondary">
+                <ExpandableText variant="body2" sx={{ color: 'text.secondary', display: 'block' }}>
                     {project.desc}
                 </ExpandableText>
+                <Box sx={{ mt: 2 }}>
+                    <ProjectPageStatsBar project={project} />
+                </Box>
             </Box>
         </Box>
     );

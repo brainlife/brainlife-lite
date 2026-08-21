@@ -15,23 +15,49 @@ function ProjectUsersEditor({
     onAddUser: (userSub: string) => void;
     onRemoveUser: (userSub: string) => void;
 }) {
+    const placeholderByRole: Record<ProjectUserRole, string> = {
+        admins: 'add admins...',
+        members: 'add members...',
+        guests: 'add guests...',
+    };
+
     return (
         <Box>
-            <Typography variant="subtitle2" fontWeight="bold" sx={{ textTransform: 'capitalize', mb: 1 }}>
-                {role}
-            </Typography>
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
+                <Typography
+                    variant="subtitle2"
+                    sx={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        px: 1,
+                        py: 0.35,
+                        borderRadius: 999,
+                        bgcolor: '#edf4fb',
+                        color: '#194d7d',
+                        textTransform: 'capitalize',
+                        fontSize: '0.78rem',
+                        fontWeight: 700,
+                        lineHeight: 1,
+                    }}
+                >
+                    {role}
+                </Typography>
+                <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.72rem' }}>
+                    {userIds.length} selected
+                </Typography>
+            </Box>
             {userIds.length > 0 && (
                 <Box
                     sx={{
                         display: 'flex',
                         flexWrap: 'wrap',
-                        gap: 1,
-                        mb: 2,
-                        p: 1.5,
-                        borderRadius: 1,
+                        gap: 0.75,
+                        mb: 1.5,
+                        p: 1.25,
+                        borderRadius: 1.5,
                         border: '1px solid',
-                        borderColor: 'divider',
-                        bgcolor: 'grey.50',
+                        borderColor: '#e3e8ef',
+                        bgcolor: '#fafbfd',
                     }}
                 >
                     {userIds.map((userId) => (
@@ -40,18 +66,25 @@ function ProjectUsersEditor({
                             sx={{
                                 display: 'flex',
                                 alignItems: 'center',
-                                gap: 0.5,
-                                px: 1,
-                                py: 0.5,
-                                borderRadius: 1,
+                                minWidth: 0,
+                                maxWidth: '100%',
+                                gap: 0.6,
+                                px: 0.9,
+                                py: 0.45,
+                                borderRadius: 999,
                                 bgcolor: 'background.paper',
                                 border: '1px solid',
-                                borderColor: 'divider',
+                                borderColor: '#e3e8ef',
+                                boxShadow: '0 1px 1px rgba(15, 23, 42, 0.03)',
+                                overflow: 'hidden',
                             }}
                         >
-                            <AvatarProfileProjectUser userId={userId} displayName="default" />
+                            <Box sx={{ minWidth: 0, maxWidth: '100%' }}>
+                                <AvatarProfileProjectUser userId={userId} displayName="default" variant="dense" />
+                            </Box>
                             <IconButton
                                 size="small"
+                                sx={{ color: 'text.secondary', flexShrink: 0 }}
                                 onClick={() => onRemoveUser(userId)}
                                 aria-label={`remove ${role}`}
                             >
@@ -61,12 +94,15 @@ function ProjectUsersEditor({
                     ))}
                 </Box>
             )}
-            <AutocompleteSelectUsersFromServer
-                size="medium"
-                onSelectUser={(user) => {
-                    if (user.sub) onAddUser(user.sub.toString());
-                }}
-            />
+            <Box sx={{ width: '100%' }}>
+                <AutocompleteSelectUsersFromServer
+                    size="medium"
+                    placeholder={placeholderByRole[role]}
+                    onSelectUser={(user) => {
+                        if (user.sub) onAddUser(user.sub.toString());
+                    }}
+                />
+            </Box>
         </Box>
     );
 }

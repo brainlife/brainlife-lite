@@ -121,20 +121,13 @@ function AppSettingsOutputCard({
                 />
             </EditFormField>
 
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mb: 2 }}>
-                <Typography
-                    variant="body2"
-                    fontWeight={600}
-                    color="text.secondary"
-                    sx={{ textTransform: 'uppercase', letterSpacing: 0.4 }}
-                >
-                    Datatype
-                </Typography>
-                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', lineHeight: 1.45 }}>
-                    Type of data for this app output. Add datatype tags to constrain valid output datasets to datatypes
-                    that also have those tags. Prefix tags with ! to exclude datasets with those tags.
-                </Typography>
-
+            <EditFormField
+                label="Datatype"
+                dense
+                required
+                helperText="Type of data for this app output. Add datatype tags to constrain valid output datasets to datatypes
+                    that also have those tags. Prefix tags with ! to exclude datasets with those tags."
+            >
                 <Stack
                     direction={{ xs: 'column', md: 'row' }}
                     spacing={1}
@@ -142,7 +135,7 @@ function AppSettingsOutputCard({
                     sx={{ gap: { md: 1 } }}
                 >
                     <Box sx={{ flex: 1, minWidth: 0 }}>
-                        <SelectDatatype value={output.datatype} onChange={onDatatypeChange} />
+                        <SelectDatatype value={output.datatype} onChange={onDatatypeChange} error={!output.datatype} />
                     </Box>
                     {datatype && (
                         <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -154,7 +147,7 @@ function AppSettingsOutputCard({
                         </Box>
                     )}
                 </Stack>
-            </Box>
+            </EditFormField>
 
             {datatype && (
                 <EditFormField

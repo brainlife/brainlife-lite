@@ -294,6 +294,7 @@ function CardProjects() {
                                                         icon={<LockIcon size={12} />}
                                                         label={selectedProject.listed ? 'Private · Listed' : 'Private'}
                                                         size="small"
+                                                        sx={{ p: 1 }}
                                                         variant="outlined"
                                                     />
                                                 ) : (
@@ -301,6 +302,7 @@ function CardProjects() {
                                                         icon={<Globe size={12} />}
                                                         label="Public"
                                                         size="small"
+                                                        sx={{ p: 1 }}
                                                         color="primary"
                                                         variant="outlined"
                                                     />
@@ -314,6 +316,7 @@ function CardProjects() {
                                                                 : `${agreementCount} data agreements`
                                                         }
                                                         size="small"
+                                                        sx={{ p: 1 }}
                                                         color="warning"
                                                         variant="outlined"
                                                     />
@@ -326,6 +329,7 @@ function CardProjects() {
                                                             : 'No public resources'
                                                     }
                                                     size="small"
+                                                    sx={{ p: 1 }}
                                                     color={canUsePublicResources ? 'success' : 'default'}
                                                     variant="outlined"
                                                 />
@@ -339,7 +343,7 @@ function CardProjects() {
                                             sx={{
                                                 cursor: 'pointer',
                                                 color: 'primary.main',
-                                                textDecoration: 'none',
+                                                textDecoration: 'underline',
                                                 wordBreak: 'break-word',
                                                 ':hover': { textDecoration: 'underline' },
                                             }}

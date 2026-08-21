@@ -12,6 +12,7 @@ import {
     LayoutGrid,
     Server,
     Shapes,
+    Shield,
 } from 'lucide-react';
 import { SkaiIcon } from '../SkaiIcon';
 
@@ -31,6 +32,7 @@ export interface ISidenavNavLink {
     matchScope?: ProjectListScope;
     disabled?: boolean;
     requiresAuth?: boolean;
+    requiresAdmin?: boolean;
     buttonProps?: ButtonOwnProps;
     action?: {
         path: string;
@@ -92,6 +94,14 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
                 icon: <Shapes size={NAV_ICON_SIZE} />,
                 matchPath: '/datatypes',
                 matchScope: 'mine',
+            },
+            {
+                name: 'Admin',
+                path: '/admin',
+                icon: <Shield size={NAV_ICON_SIZE} />,
+                matchPath: '/admin',
+                requiresAuth: true,
+                requiresAdmin: true,
             },
         ],
     },
