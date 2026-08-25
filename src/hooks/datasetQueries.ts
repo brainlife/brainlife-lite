@@ -37,7 +37,7 @@ const PROJECT_DATASETS_POPULATE_WITH_DATATYPE_AND_UIs = [
 ];
 
 const PROJECT_DATASETS_SELECT =
-    'create_date datatype datatype_tags prov task desc size tags meta.subject meta.session meta.run status removed project storage';
+    'create_date datatype datatype_tags prov task desc size tags meta.subject meta.session meta.run status removed project storage storage_config.provider';
 
 const PROJECT_DATASETS_SORT = 'meta.subject meta.session -create_date';
 

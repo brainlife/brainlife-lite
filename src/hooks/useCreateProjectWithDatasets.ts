@@ -17,7 +17,7 @@ export function useCreateProjectWithDatasets() {
     const { auth } = useAuth();
 
     return useMutation({
-        mutationFn: async ({ projectData, datasets, createGroupIfNeeded }: CreateProjectWithDatasetsParams) => {
+        mutationFn: async ({ projectData, createGroupIfNeeded }: CreateProjectWithDatasetsParams) => {
             let groupId = projectData.group_id;
 
             if (createGroupIfNeeded) {
@@ -31,14 +31,14 @@ export function useCreateProjectWithDatasets() {
             const projectWithDatasets: ICreateProjectRequest = {
                 ...projectData,
                 group_id: groupId,
-                datasets,
             };
 
             const projectResponse = await axiosInstance.post<IProject>(
                 `${import.meta.env.VITE_WAREHOUSE_API_URL}project`,
                 projectWithDatasets
             );
-            return projectResponse.data;
+            const project = projectResponse.data;
+            return project;
         },
         onSuccess: (newProject: IProject) => {
             const queryKey = projectQueries.list.userProjects(auth.payload.sub?.toString()).queryKey;

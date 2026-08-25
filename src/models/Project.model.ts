@@ -73,7 +73,7 @@ export interface IImportedDLDataset {
 
 // Project creation interfaces
 export interface IProjectDataset {
-    type: 'dandi' | 'bossdb';
+    type: 'dandi' | 'ember' | 'bossdb';
     id: string;
     metadata: {
         name?: string;

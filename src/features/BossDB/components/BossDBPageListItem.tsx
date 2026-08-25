@@ -14,16 +14,11 @@ import {
     MenuItem,
     Button,
     useToast,
-    useDisclosure,
 } from '@chakra-ui/react';
 import { Link as ChakraLink } from '@chakra-ui/react';
 import { Link as ReactRouterLink } from 'react-router-dom';
 import { memo } from 'react';
 import { ChevronDownIcon, ExternalLinkIcon, DownloadIcon } from '@chakra-ui/icons';
-import { FolderPlus } from 'lucide-react';
-import { CreateProjectModal } from '@/components/CreateProjectModal';
-import { IProjectDataset } from '@/models/Project.model';
-import { useAuth } from '@/contexts/AuthContext';
 
 interface BossDBPageListItemProps extends IBossDBCollection {}
 
@@ -43,23 +38,6 @@ function BossDBPageListItem(props: BossDBPageListItemProps) {
         links,
     } = props;
     const toast = useToast();
-    const { auth } = useAuth();
-    const { isOpen: isCreateProjectOpen, onOpen: onCreateProjectOpen, onClose: onCreateProjectClose } = useDisclosure();
-
-    // Create dataset object for project creation
-    // For now, start at bucket root and let user navigate to their dataset
-    const projectDataset: IProjectDataset = {
-        type: 'bossdb',
-        id: '', // Empty string means start at bucket root
-        metadata: {
-            name,
-            description: blurb,
-            species,
-            dataTypes,
-            publications,
-            originalId: id.toString(), // Keep original ID for reference
-        },
-    };
 
     const handleVisualize = () => {
         // Find Neuroglancer link in the dataset's links
@@ -86,24 +64,6 @@ function BossDBPageListItem(props: BossDBPageListItemProps) {
             });
         }
     };
-    const handleProjectCreation = (e: React.MouseEvent) => {
-        e.stopPropagation();
-
-        // Check if user is authenticated
-        if (!auth.jwt || !auth.payload.sub) {
-            toast({
-                title: 'Authentication Required',
-                description: 'Please log in to create a new project',
-                status: 'warning',
-                duration: 5000,
-                isClosable: true,
-            });
-            return;
-        }
-
-        onCreateProjectOpen();
-    };
-
     const handleDownload = () => {
         toast({
             title: 'Download Dataset',
@@ -208,8 +168,12 @@ function BossDBPageListItem(props: BossDBPageListItemProps) {
                                     <MenuItem icon={<ExternalLinkIcon />} onClick={handleVisualize}>
                                         Visualize in Neuroglancer
                                     </MenuItem>
-                                    <MenuItem icon={<FolderPlus size={16} />} onClick={handleProjectCreation}>
-                                        Create Project w/ Dataset
+                                    <MenuItem
+                                        icon={<ExternalLinkIcon />}
+                                        as={ReactRouterLink}
+                                        to={`/public-datasets/bossdb/${id}`}
+                                    >
+                                        Explore Dataset
                                     </MenuItem>
                                     <MenuItem icon={<DownloadIcon />} onClick={handleDownload}>
                                         Download Dataset
@@ -220,13 +184,6 @@ function BossDBPageListItem(props: BossDBPageListItemProps) {
                     </VStack>
                 </Box>
             </CardBody>
-
-            {/* Project Creation Modal */}
-            <CreateProjectModal
-                isOpen={isCreateProjectOpen}
-                onClose={onCreateProjectClose}
-                initialDatasets={[projectDataset]}
-            />
         </Card>
     );
 }

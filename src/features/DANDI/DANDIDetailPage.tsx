@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
+import axiosInstance from '@/axios.config';
 import AppRoutesStyles from '@/AppRoutes.styles';
 import BreadcrumbsChakra from '@/components/BreadcrumbsChakra';
 import { dandiQueries } from '@/hooks/DandiQueries';
@@ -34,7 +35,6 @@ import {
     Tr,
     Th,
     Td,
-    TableContainer,
     Input,
     Select,
     Code,
@@ -49,6 +49,14 @@ import {
     TabPanel,
     UnorderedList,
     ListItem,
+    Checkbox,
+    Accordion,
+    AccordionItem,
+    AccordionButton,
+    AccordionPanel,
+    AccordionIcon,
+    FormControl,
+    FormLabel,
 } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
 import { useParams, useSearchParams } from 'react-router-dom';
@@ -56,9 +64,10 @@ import { ChevronDownIcon, ExternalLinkIcon, DownloadIcon } from '@chakra-ui/icon
 import { FolderPlus } from 'lucide-react';
 import { CreateProjectModal } from '@/components/CreateProjectModal';
 import { IProjectDataset } from '@/models/Project.model';
-import { IDandiVersionDetails } from '@/models/Dandi.model';
 import { useAuth } from '@/contexts/AuthContext';
 import dandiLogo from './img/dandi_logo.svg';
+import { projectQueries } from '@/hooks/projectQueries';
+import { IProject } from '@/models/Project.model';
 
 // Helper function to extract file type from path
 const getFileTypeFromPath = (path: string): string => {
@@ -84,12 +93,10 @@ const getFileTypeFromPath = (path: string): string => {
 };
 
 interface VisualizableAsset {
+    assetId?: string;
     path: string;
     fileType: string;
-}
-
-interface ManifestFile {
-    path?: string;
+    size?: number;
 }
 
 function DANDIDetailPage() {
@@ -106,6 +113,10 @@ function DANDIDetailPage() {
     const [visualizableAssets, setVisualizableAssets] = useState<VisualizableAsset[]>([]);
     const [isLoadingAssets, setIsLoadingAssets] = useState(false);
     const [selectedExploreVersion, setSelectedExploreVersion] = useState<string>('');
+    const [selectedAssetPaths, setSelectedAssetPaths] = useState<Set<string>>(new Set());
+    const [isAddToProjectOpen, setIsAddToProjectOpen] = useState(false);
+    const [targetProjectId, setTargetProjectId] = useState('');
+    const [isRegisteringAssets, setIsRegisteringAssets] = useState(false);
 
     // Search filters
     const [searchTerm, setSearchTerm] = useState('');
@@ -123,6 +134,30 @@ function DANDIDetailPage() {
 
     // Get unique file types for the filter dropdown
     const uniqueFileTypes = [...new Set(visualizableAssets.map((asset) => asset.fileType))].sort();
+    const selectedNwbAssets = visualizableAssets.filter(
+        (asset) => asset.fileType === 'nwb' && asset.assetId && selectedAssetPaths.has(asset.path)
+    );
+    const groupedAssets = useMemo(() => {
+        const groups = new Map<string, VisualizableAsset[]>();
+        filteredAssets.forEach((asset) => {
+            const subject = asset.path.match(/(?:^|\/)sub-([^/_]+)/)?.[1] || 'Other files';
+            const list = groups.get(subject) || [];
+            list.push(asset);
+            groups.set(subject, list);
+        });
+        return [...groups.entries()].sort(([left], [right]) => left.localeCompare(right));
+    }, [filteredAssets]);
+
+    const { data: projectGroups } = useQuery(projectQueries.list.userProjects(auth.payload.sub?.toString()));
+    const writableProjects = useMemo(
+        () =>
+            projectGroups
+                ? [...projectGroups.iOwn, ...projectGroups.adminOf, ...projectGroups.memberOf].filter(
+                      (project, index, all) => all.findIndex((candidate) => candidate._id === project._id) === index
+                  )
+                : [],
+        [projectGroups]
+    );
 
     // Fetch version details — prefer published version, fall back to draft
     const publishedVersionData = data?.most_recent_published_version;
@@ -143,83 +178,32 @@ function DANDIDetailPage() {
         async (version: string) => {
             setIsLoadingAssets(true);
             setVisualizableAssets([]);
+            setSelectedAssetPaths(new Set());
 
             try {
-                // Fetch version details to get the manifest location
-                const response = await fetch(
-                    `https://api.dandiarchive.org/api/dandisets/${identifier}/versions/${version}/`
-                );
-                if (!response.ok) {
-                    throw new Error(`Failed to fetch version details: ${response.statusText}`);
-                }
-                const details: IDandiVersionDetails = await response.json();
-                const manifestLocation = details.manifestLocation;
-
                 const files: VisualizableAsset[] = [];
+                let nextUrl: string | null =
+                    `https://api.dandiarchive.org/api/dandisets/${identifier}/versions/${version}/assets/?page_size=1000`;
 
-                // Draft versions have manifestLocation pointing to the assets API endpoint, not a YAML file
-                const hasRealManifest =
-                    manifestLocation && manifestLocation.length > 0 && manifestLocation[0].endsWith('.yaml');
+                while (nextUrl) {
+                    const assetsResponse: Response = await fetch(nextUrl);
+                    if (!assetsResponse.ok) throw new Error(`Failed to fetch assets: ${assetsResponse.statusText}`);
+                    const assetsData: {
+                        results: { asset_id?: string; path?: string; size?: number }[];
+                        next: string | null;
+                    } = await assetsResponse.json();
 
-                if (hasRealManifest) {
-                    // Published versions: parse the manifest file
-                    const manifestResponse = await fetch(manifestLocation[0]);
-                    if (!manifestResponse.ok) {
-                        throw new Error(`Failed to fetch manifest: ${manifestResponse.statusText}`);
-                    }
-
-                    const manifestText = await manifestResponse.text();
-                    const manifestLines = manifestText.split('\n');
-
-                    let currentFile: ManifestFile = {};
-
-                    for (const line of manifestLines) {
-                        const trimmed = line.trim();
-
-                        if (trimmed.startsWith('path:')) {
-                            if (currentFile.path) {
-                                files.push({
-                                    path: currentFile.path,
-                                    fileType: getFileTypeFromPath(currentFile.path),
-                                });
-                            }
-                            const pathValue = trimmed.replace('path:', '').trim();
-                            currentFile = { path: pathValue };
+                    for (const asset of assetsData.results) {
+                        if (asset.path) {
+                            files.push({
+                                assetId: asset.asset_id,
+                                path: asset.path,
+                                fileType: getFileTypeFromPath(asset.path),
+                                size: asset.size,
+                            });
                         }
                     }
-
-                    if (currentFile.path) {
-                        files.push({
-                            path: currentFile.path,
-                            fileType: getFileTypeFromPath(currentFile.path),
-                        });
-                    }
-                } else {
-                    // Draft versions: use the assets listing API
-                    let nextUrl: string | null =
-                        `https://api.dandiarchive.org/api/dandisets/${identifier}/versions/${version}/assets/?page_size=1000`;
-
-                    while (nextUrl) {
-                        const assetsResponse: Response = await fetch(nextUrl);
-                        if (!assetsResponse.ok) {
-                            throw new Error(`Failed to fetch assets: ${assetsResponse.statusText}`);
-                        }
-                        const assetsData: {
-                            results: { path?: string }[];
-                            next: string | null;
-                        } = await assetsResponse.json();
-
-                        for (const asset of assetsData.results) {
-                            if (asset.path) {
-                                files.push({
-                                    path: asset.path,
-                                    fileType: getFileTypeFromPath(asset.path),
-                                });
-                            }
-                        }
-
-                        nextUrl = assetsData.next;
-                    }
+                    nextUrl = assetsData.next;
                 }
 
                 const visualizableFiles = files.filter(
@@ -312,20 +296,35 @@ function DANDIDetailPage() {
         onDownloadOpen,
     ]);
 
-    const handleCreateProject = () => {
-        // Check if user is authenticated
-        if (!auth.jwt || !auth.payload.sub) {
+    const registerSelectedAssets = async (project: IProject, version = selectedExploreVersion) => {
+        if (!identifier || selectedNwbAssets.length === 0) return;
+        setIsRegisteringAssets(true);
+        try {
+            await axiosInstance.post(`${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/external/dandi`, {
+                project: project._id,
+                dandiset: identifier,
+                version,
+                assets: selectedNwbAssets.map((asset) => ({ asset_id: asset.assetId, path: asset.path })),
+            });
             toast({
-                title: 'Authentication Required',
-                description: 'Please log in to create a new project',
-                status: 'warning',
+                title: 'Assets added to Project Data',
+                description: `${selectedNwbAssets.length} NWB asset${selectedNwbAssets.length === 1 ? '' : 's'} added to ${project.name}.`,
+                status: 'success',
                 duration: 5000,
                 isClosable: true,
             });
-            return;
+            setIsAddToProjectOpen(false);
+        } catch {
+            toast({
+                title: 'Unable to add assets',
+                description: 'The selected DANDI assets could not be registered with this project.',
+                status: 'error',
+                duration: 5000,
+                isClosable: true,
+            });
+        } finally {
+            setIsRegisteringAssets(false);
         }
-
-        onCreateProjectOpen();
     };
 
     const handleDownload = () => {
@@ -351,7 +350,10 @@ function DANDIDetailPage() {
                 <Box margin={AppRoutesStyles.margin} w="100%">
                     <BreadcrumbsChakra
                         mt="4"
-                        breadcrumbItems={[{ name: 'DANDI Archive', path: '/public-datasets/dandi' }, { name: 'Dataset Details' }]}
+                        breadcrumbItems={[
+                            { name: 'DANDI Archive', path: '/public-datasets/dandi' },
+                            { name: 'Dataset Details' },
+                        ]}
                     />
                     <Text color="error">
                         There was an error loading the DANDI dataset details. Please go back and try again.
@@ -375,7 +377,10 @@ function DANDIDetailPage() {
                 <Box w="100%">
                     <BreadcrumbsChakra
                         mt="4"
-                        breadcrumbItems={[{ name: 'DANDI Archive', path: '/public-datasets/dandi' }, { name: 'Loading...' }]}
+                        breadcrumbItems={[
+                            { name: 'DANDI Archive', path: '/public-datasets/dandi' },
+                            { name: 'Loading...' },
+                        ]}
                     />
                     <Box w="100%" mt="6">
                         <VStack spacing="4" align="start">
@@ -484,9 +489,6 @@ function DANDIDetailPage() {
                                             <MenuList>
                                                 <MenuItem icon={<ExternalLinkIcon />} onClick={handleVisualize}>
                                                     Explore Dataset
-                                                </MenuItem>
-                                                <MenuItem icon={<FolderPlus size={16} />} onClick={handleCreateProject}>
-                                                    Create Project w/ Dataset
                                                 </MenuItem>
                                                 <MenuItem icon={<DownloadIcon />} onClick={handleDownload}>
                                                     Download Dataset
@@ -679,7 +681,16 @@ function DANDIDetailPage() {
             <CreateProjectModal
                 isOpen={isCreateProjectOpen}
                 onClose={onCreateProjectClose}
-                initialDatasets={[projectDataset]}
+                initialDatasets={[
+                    {
+                        ...projectDataset,
+                        metadata: { ...projectDataset.metadata, dandiVersion: selectedExploreVersion },
+                    },
+                ]}
+                lockDatasetVersions
+                onCreated={(project, datasets) =>
+                    registerSelectedAssets(project, datasets[0]?.metadata.dandiVersion || selectedExploreVersion)
+                }
             />
 
             {/* Download Instructions Modal */}
@@ -981,7 +992,7 @@ for asset in dandiset.get_assets():
             {/* Visualization Assets Modal */}
             <Modal isOpen={isVisualizationOpen} onClose={onVisualizationClose} size="6xl">
                 <ModalOverlay />
-                <ModalContent maxW="90vw">
+                <ModalContent maxW="1000px" width="calc(100vw - 48px)">
                     <ModalHeader>Explore Assets</ModalHeader>
                     <ModalCloseButton />
                     <ModalBody>
@@ -1022,37 +1033,76 @@ for asset in dandiset.get_assets():
 
                             {/* Search filters */}
                             {visualizableAssets.length > 0 && (
-                                <HStack spacing={4} width="100%">
-                                    <Box flex={1}>
-                                        <Text fontSize="sm" mb={1} fontWeight="medium">
-                                            Search by filename:
-                                        </Text>
-                                        <Input
-                                            placeholder="Search files by name..."
-                                            value={searchTerm}
-                                            onChange={(e) => setSearchTerm(e.target.value)}
-                                            size="sm"
-                                        />
-                                    </Box>
-                                    <Box>
-                                        <Text fontSize="sm" mb={1} fontWeight="medium">
-                                            Filter by type:
-                                        </Text>
-                                        <Select
-                                            placeholder="All types"
-                                            value={selectedFileType}
-                                            onChange={(e) => setSelectedFileType(e.target.value)}
-                                            size="sm"
-                                            width="150px"
+                                <VStack spacing={3} width="100%" align="stretch">
+                                    <HStack spacing={4} width="100%">
+                                        <Box flex={1}>
+                                            <Text fontSize="sm" mb={1} fontWeight="medium">
+                                                Search assets
+                                            </Text>
+                                            <Input
+                                                placeholder="Search subjects, sessions, or filenames..."
+                                                value={searchTerm}
+                                                onChange={(e) => setSearchTerm(e.target.value)}
+                                                size="sm"
+                                            />
+                                        </Box>
+                                        <Box>
+                                            <Text fontSize="sm" mb={1} fontWeight="medium">
+                                                File type
+                                            </Text>
+                                            <Select
+                                                placeholder="All types"
+                                                value={selectedFileType}
+                                                onChange={(e) => setSelectedFileType(e.target.value)}
+                                                size="sm"
+                                                width="150px"
+                                            >
+                                                {uniqueFileTypes.map((fileType) => (
+                                                    <option key={fileType} value={fileType}>
+                                                        {fileType}
+                                                    </option>
+                                                ))}
+                                            </Select>
+                                        </Box>
+                                    </HStack>
+                                    <HStack justify="space-between" p={2} bg="gray.50" borderRadius="md">
+                                        <Checkbox
+                                            isChecked={
+                                                filteredAssets.filter(
+                                                    (asset) => asset.fileType === 'nwb' && asset.assetId
+                                                ).length > 0 &&
+                                                filteredAssets
+                                                    .filter((asset) => asset.fileType === 'nwb' && asset.assetId)
+                                                    .every((asset) => selectedAssetPaths.has(asset.path))
+                                            }
+                                            isIndeterminate={
+                                                filteredAssets.some((asset) => selectedAssetPaths.has(asset.path)) &&
+                                                !filteredAssets
+                                                    .filter((asset) => asset.fileType === 'nwb' && asset.assetId)
+                                                    .every((asset) => selectedAssetPaths.has(asset.path))
+                                            }
+                                            onChange={(event) => {
+                                                const selectable = filteredAssets.filter(
+                                                    (asset) => asset.fileType === 'nwb' && asset.assetId
+                                                );
+                                                setSelectedAssetPaths((current) => {
+                                                    const next = new Set(current);
+                                                    selectable.forEach((asset) =>
+                                                        event.target.checked
+                                                            ? next.add(asset.path)
+                                                            : next.delete(asset.path)
+                                                    );
+                                                    return next;
+                                                });
+                                            }}
                                         >
-                                            {uniqueFileTypes.map((fileType) => (
-                                                <option key={fileType} value={fileType}>
-                                                    {fileType}
-                                                </option>
-                                            ))}
-                                        </Select>
-                                    </Box>
-                                </HStack>
+                                            Select all visible NWB assets
+                                        </Checkbox>
+                                        <Text fontSize="sm" color="gray.600">
+                                            {selectedNwbAssets.length} selected
+                                        </Text>
+                                    </HStack>
+                                </VStack>
                             )}
 
                             {isLoadingAssets ? (
@@ -1060,43 +1110,122 @@ for asset in dandiset.get_assets():
                                     <Text>Loading assets...</Text>
                                 </Box>
                             ) : (
-                                <TableContainer maxHeight="400px" overflowY="auto" width="100%">
-                                    <Table variant="simple">
-                                        <Thead>
-                                            <Tr>
-                                                <Th>File Path</Th>
-                                                <Th width="100px">Type</Th>
-                                            </Tr>
-                                        </Thead>
-                                        <Tbody>
-                                            {filteredAssets.map((asset, index) => (
-                                                <Tr key={index}>
-                                                    <Td>
-                                                        <Text fontSize="sm" fontFamily="mono" wordBreak="break-all">
-                                                            {asset.path}
+                                <Box maxHeight="430px" overflowY="auto" width="100%" borderWidth="1px">
+                                    <Accordion allowMultiple defaultIndex={groupedAssets.map((_, index) => index)}>
+                                        {groupedAssets.map(([subject, assets]) => (
+                                            <AccordionItem key={subject}>
+                                                <AccordionButton bg="gray.50" py={2} px={3} _hover={{ bg: 'gray.100' }}>
+                                                    <Box flex="1" textAlign="left">
+                                                        <Text fontWeight="semibold">{subject}</Text>
+                                                        <Text fontSize="xs" color="gray.600">
+                                                            {assets.length} asset{assets.length === 1 ? '' : 's'}
                                                         </Text>
-                                                    </Td>
-                                                    <Td>
-                                                        <Badge
-                                                            colorScheme={
-                                                                asset.fileType === 'nwb'
-                                                                    ? 'purple'
-                                                                    : asset.fileType === 'zarr'
-                                                                      ? 'green'
-                                                                      : asset.fileType === 'nii.gz' ||
-                                                                          asset.fileType === 'nii'
-                                                                        ? 'blue'
-                                                                        : 'gray'
-                                                            }
-                                                        >
-                                                            {asset.fileType}
-                                                        </Badge>
-                                                    </Td>
-                                                </Tr>
-                                            ))}
-                                        </Tbody>
-                                    </Table>
-                                </TableContainer>
+                                                    </Box>
+                                                    <AccordionIcon />
+                                                </AccordionButton>
+                                                <AccordionPanel p={0}>
+                                                    <Table size="sm" width="100%" sx={{ tableLayout: 'fixed' }}>
+                                                        <Thead>
+                                                            <Tr>
+                                                                <Th width="44px" px={2} py={2} />
+                                                                <Th width="170px" px={4} py={2}>
+                                                                    Session
+                                                                </Th>
+                                                                <Th width="112px" px={3} py={2}>
+                                                                    Type
+                                                                </Th>
+                                                                <Th px={4} py={2}>
+                                                                    Asset
+                                                                </Th>
+                                                            </Tr>
+                                                        </Thead>
+                                                        <Tbody>
+                                                            {assets.map((asset) => {
+                                                                const subject =
+                                                                    asset.path.match(/(?:^|\/)sub-([^/_]+)/)?.[1] || '';
+                                                                const fullSession =
+                                                                    asset.path.match(/(?:^|[_/])ses-([^_/]+)/)?.[1] ||
+                                                                    '—';
+                                                                const session =
+                                                                    subject && fullSession.startsWith(`${subject}-`)
+                                                                        ? fullSession.slice(subject.length + 1)
+                                                                        : fullSession;
+                                                                const filename =
+                                                                    asset.path.split('/').pop() || asset.path;
+                                                                const assetLabel = filename.replace(
+                                                                    /^sub-[^_]+_ses-[^_]+_/,
+                                                                    ''
+                                                                );
+                                                                const selectable =
+                                                                    asset.fileType === 'nwb' && !!asset.assetId;
+                                                                return (
+                                                                    <Tr key={asset.path}>
+                                                                        <Td px={2} py={1.5}>
+                                                                            <Checkbox
+                                                                                isChecked={selectedAssetPaths.has(
+                                                                                    asset.path
+                                                                                )}
+                                                                                isDisabled={!selectable}
+                                                                                aria-label={`Select ${filename}`}
+                                                                                onChange={() =>
+                                                                                    setSelectedAssetPaths((current) => {
+                                                                                        const next = new Set(current);
+                                                                                        next.has(asset.path)
+                                                                                            ? next.delete(asset.path)
+                                                                                            : next.add(asset.path);
+                                                                                        return next;
+                                                                                    })
+                                                                                }
+                                                                            />
+                                                                        </Td>
+                                                                        <Td width="170px" px={4} py={1.5}>
+                                                                            <Text
+                                                                                fontSize="sm"
+                                                                                noOfLines={1}
+                                                                                title={session}
+                                                                            >
+                                                                                {session}
+                                                                            </Text>
+                                                                        </Td>
+                                                                        <Td px={3} py={1.5}>
+                                                                            <Badge
+                                                                                colorScheme={
+                                                                                    asset.fileType === 'nwb'
+                                                                                        ? 'purple'
+                                                                                        : asset.fileType === 'zarr'
+                                                                                          ? 'green'
+                                                                                          : 'blue'
+                                                                                }
+                                                                            >
+                                                                                {asset.fileType}
+                                                                            </Badge>
+                                                                        </Td>
+                                                                        <Td px={4} py={1.5}>
+                                                                            <Text
+                                                                                fontSize="sm"
+                                                                                title={asset.path}
+                                                                                sx={{
+                                                                                    direction: 'rtl',
+                                                                                    textAlign: 'left',
+                                                                                    unicodeBidi: 'plaintext',
+                                                                                    whiteSpace: 'nowrap',
+                                                                                    overflow: 'hidden',
+                                                                                    textOverflow: 'ellipsis',
+                                                                                }}
+                                                                            >
+                                                                                {assetLabel || filename}
+                                                                            </Text>
+                                                                        </Td>
+                                                                    </Tr>
+                                                                );
+                                                            })}
+                                                        </Tbody>
+                                                    </Table>
+                                                </AccordionPanel>
+                                            </AccordionItem>
+                                        ))}
+                                    </Accordion>
+                                </Box>
                             )}
 
                             {visualizableAssets.length === 0 && !isLoadingAssets && (
@@ -1117,7 +1246,97 @@ for asset in dandiset.get_assets():
                     </ModalBody>
 
                     <ModalFooter>
-                        <Button onClick={onVisualizationClose}>Close</Button>
+                        <HStack>
+                            <Button onClick={onVisualizationClose}>Close</Button>
+                            <Button
+                                colorScheme="blue"
+                                leftIcon={<FolderPlus size={16} />}
+                                isDisabled={selectedNwbAssets.length === 0}
+                                onClick={() => {
+                                    if (!auth.jwt || !auth.payload.sub) {
+                                        toast({
+                                            title: 'Authentication Required',
+                                            description: 'Please log in to add assets to a project.',
+                                            status: 'warning',
+                                            duration: 5000,
+                                            isClosable: true,
+                                        });
+                                        return;
+                                    }
+                                    setIsAddToProjectOpen(true);
+                                }}
+                            >
+                                Add {selectedNwbAssets.length || ''} to Project Data
+                            </Button>
+                        </HStack>
+                    </ModalFooter>
+                </ModalContent>
+            </Modal>
+
+            <Modal isOpen={isAddToProjectOpen} onClose={() => setIsAddToProjectOpen(false)} size="lg">
+                <ModalOverlay />
+                <ModalContent>
+                    <ModalHeader>Add DANDI assets to Project Data</ModalHeader>
+                    <ModalCloseButton />
+                    <ModalBody>
+                        <VStack spacing={4} align="stretch">
+                            <Alert status="info">
+                                <AlertIcon />
+                                <Text fontSize="sm">
+                                    {selectedNwbAssets.length} selected NWB asset
+                                    {selectedNwbAssets.length === 1 ? '' : 's'} will be registered as virtual neuro/nwb
+                                    datasets. The asset bytes remain in DANDI.
+                                </Text>
+                            </Alert>
+                            <FormControl>
+                                <FormLabel>Existing project</FormLabel>
+                                <Select
+                                    placeholder="Choose a project"
+                                    value={targetProjectId}
+                                    onChange={(event) => setTargetProjectId(event.target.value)}
+                                >
+                                    {writableProjects.map((project) => (
+                                        <option key={project._id} value={project._id}>
+                                            {project.name}
+                                        </option>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                            {writableProjects.length === 0 && (
+                                <Text fontSize="sm" color="gray.600">
+                                    No writable projects were found. Create a new project to continue.
+                                </Text>
+                            )}
+                        </VStack>
+                    </ModalBody>
+                    <ModalFooter justifyContent="space-between">
+                        <Button
+                            variant="outline"
+                            leftIcon={<FolderPlus size={16} />}
+                            onClick={() => {
+                                setIsAddToProjectOpen(false);
+                                onVisualizationClose();
+                                onCreateProjectOpen();
+                            }}
+                        >
+                            Create new project
+                        </Button>
+                        <HStack>
+                            <Button onClick={() => setIsAddToProjectOpen(false)}>Cancel</Button>
+                            <Button
+                                colorScheme="blue"
+                                isLoading={isRegisteringAssets}
+                                isDisabled={!targetProjectId}
+                                onClick={() => {
+                                    const project = writableProjects.find(
+                                        (candidate) => candidate._id === targetProjectId
+                                    );
+                                    if (project) registerSelectedAssets(project);
+                                }}
+                            >
+                                Add to project
+                            </Button>
+                        </HStack>
                     </ModalFooter>
                 </ModalContent>
             </Modal>

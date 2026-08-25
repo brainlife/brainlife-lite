@@ -26,7 +26,7 @@ import {
 } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
 import { useCreateProjectWithDatasets, CreateProjectWithDatasetsParams } from '@/hooks/useCreateProjectWithDatasets';
-import { IProjectDataset, ICreateGroupRequest } from '@/models/Project.model';
+import { IProject, IProjectDataset, ICreateGroupRequest } from '@/models/Project.model';
 import { useAuth } from '@/contexts/AuthContext';
 import { externalDatasetsManager } from '@/utils/externalDatasets';
 import { dandiQueries } from '@/hooks/DandiQueries';
@@ -36,13 +36,21 @@ interface CreateProjectModalProps {
     isOpen: boolean;
     onClose: () => void;
     initialDatasets?: IProjectDataset[];
+    onCreated?: (project: IProject, datasets: IProjectDataset[]) => void | Promise<void>;
+    lockDatasetVersions?: boolean;
 }
 
-export function CreateProjectModal({ isOpen, onClose, initialDatasets = [] }: CreateProjectModalProps) {
+export function CreateProjectModal({
+    isOpen,
+    onClose,
+    initialDatasets = [],
+    onCreated,
+    lockDatasetVersions = false,
+}: CreateProjectModalProps) {
     const [projectName, setProjectName] = useState('');
     const [projectDesc, setProjectDesc] = useState('');
     const [projectAccess, setProjectAccess] = useState<'public' | 'private'>('private');
-    const [datasets] = useState<IProjectDataset[]>(initialDatasets);
+    const datasets = initialDatasets;
     const [selectedVersions, setSelectedVersions] = useState<Record<string, string>>({});
 
     const { auth } = useAuth();
@@ -105,7 +113,7 @@ export function CreateProjectModal({ isOpen, onClose, initialDatasets = [] }: Cr
         };
 
         createProjectMutation.mutate(params, {
-            onSuccess: (newProject) => {
+            onSuccess: async (newProject) => {
                 // Store external datasets in local storage since the backend doesn't support them yet
                 if (finalDatasets && finalDatasets.length > 0) {
                     externalDatasetsManager.setProjectDatasets(newProject._id, finalDatasets);
@@ -116,6 +124,8 @@ export function CreateProjectModal({ isOpen, onClose, initialDatasets = [] }: Cr
                 setProjectName('');
                 setProjectDesc('');
                 setProjectAccess('private');
+
+                await onCreated?.(newProject, finalDatasets);
 
                 // Navigate to the project's data tab
                 navigate(`/projects/${newProject._id}/data`);
@@ -215,6 +225,7 @@ export function CreateProjectModal({ isOpen, onClose, initialDatasets = [] }: Cr
                                                                 ) : (
                                                                     <Select
                                                                         size="sm"
+                                                                        isDisabled={lockDatasetVersions}
                                                                         value={
                                                                             selectedVersions[
                                                                                 dataset.metadata.originalId

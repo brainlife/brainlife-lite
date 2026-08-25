@@ -1,4 +1,4 @@
-import { Badge, Box, Card, CardBody, Heading, Icon, Text, Image } from '@chakra-ui/react';
+import { Badge, Box, Button, Card, CardBody, Heading, Icon, Text, Image } from '@chakra-ui/react';
 import { IEmberDataset } from '@/models/Ember.model';
 import { Database, Calendar, FileText } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';
@@ -101,6 +101,18 @@ function EMBERPageListItem(dataset: IEmberDataset) {
                             <Calendar style={{ marginRight: '4px', width: '18px', height: '18px' }} /> Modified:{' '}
                             {formatDate(modified)}
                         </Text>
+                        <Button
+                            mt="2"
+                            size="sm"
+                            variant="outline"
+                            colorScheme="blue"
+                            onClick={(event) => {
+                                event.stopPropagation();
+                                navigate(`/public-datasets/ember/${identifier}`);
+                            }}
+                        >
+                            Explore Dataset
+                        </Button>
                     </Box>
                 </Box>
             </CardBody>

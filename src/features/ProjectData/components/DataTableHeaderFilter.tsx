@@ -9,11 +9,11 @@ import type { DataTableInstance, DataTableColumn } from '../hooks/useDataTableSt
 function DataTableHeaderFilter({ table, column }: { table: DataTableInstance; column: DataTableColumn }) {
     return (
         <TableHeaderFilter column={column}>
-            {column.id === 'Subject / Session' ? (
+            {column.id === 'Subject' || column.id === 'Session' ? (
                 <TableHeaderFilterAutocomplete column={column} />
             ) : column.id === 'Datatype' ? (
                 <DataTableHeaderFilterDatatypes column={column} />
-            ) : column.id === 'Description' ? (
+            ) : column.id === 'Description / Asset' ? (
                 <TableHeaderFilterText column={column} />
             ) : column.id === 'Created' ? (
                 <TableHeaderFilterDate column={column} />

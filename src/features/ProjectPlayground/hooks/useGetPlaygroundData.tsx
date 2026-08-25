@@ -2,7 +2,7 @@ import { datasetQueries } from '@/hooks/datasetQueries';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { instanceTasksCompositeQueries } from '@/hooks/instanceTasksCompositeQueries';
 import { IDataType } from '@/models/App.model';
-import { EBrainlifeServiceName, ETaskStatus, ITask } from '@/models/Instance.model';
+import { EBrainlifeServiceName, ETaskStatus, ITask, ITaskOutputSource } from '@/models/Instance.model';
 import { isSecondaryTaskServiceName } from '@/utils/Task.helpers';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
@@ -23,6 +23,7 @@ export interface IPlaygroundData {
     dtaTaskId?: string;
     secondaryTaskId?: string;
     taskId?: string;
+    source?: ITaskOutputSource;
 }
 
 function useGetPlaygroundData(instanceId: string | undefined) {
@@ -133,6 +134,7 @@ function useGetPlaygroundData(instanceId: string | undefined) {
                     secondaryTaskId: undefined,
                     taskId: primaryTask?._id,
                     datatype: datatypesMap.get(output.datatype)?.datatype,
+                    source: output.source,
                 });
             });
         });

@@ -102,6 +102,12 @@ function buildPrimaryAndDependantPathsForAppSubmission(
             isError: true,
         };
     }
+    if (taskOutput?.source?.type === 'remote') {
+        if (!taskOutput.source.url) {
+            return { path: 'remote input is missing a resolved URL', subdirs: [], isError: true };
+        }
+        return { path: taskOutput.source.url, subdirs: [], isError: false };
+    }
     const taskOutputSubdir = taskOutput?.subdir;
     let baseFilePath = `../${taskId}`;
     if (taskOutputSubdir) {
@@ -132,7 +138,7 @@ export function buildConfigAndDepsConfigForAppSubmission(
     instanceTasks: IInstanceAndTasks | undefined
 ): { taskConfig: ITaskConfig; depsConfig: ITask['deps_config'] } {
     const configToBuild: { [key: string]: string[] | string | number | boolean | undefined | null } = {};
-    const dependantsConfigToBuild: { task: string; subdirs?: string[] }[] = []; // list of dependent task Ids and their subdirectories
+    const dependantsConfigToBuild: { task: string; subdirs?: string[]; mode?: 'filesystem' | 'reference' }[] = [];
 
     appConfig.forEach(({ config, configKey, value }) => {
         if (configKey === 'preferredResource' || configKey === 'githubBranch') return;
@@ -167,7 +173,10 @@ export function buildConfigAndDepsConfigForAppSubmission(
                 // find existing dependent config or initialize new list
                 let dependantConfig = dependantsConfigToBuild.find((depConfig) => depConfig.task === selectedTaskId);
                 if (!dependantConfig) {
-                    dependantConfig = { task: selectedTaskId };
+                    dependantConfig = {
+                        task: selectedTaskId,
+                        mode: selectedTaskOutput?.source?.type === 'remote' ? 'reference' : 'filesystem',
+                    };
                     dependantsConfigToBuild.push(dependantConfig);
                 }
 
@@ -234,6 +243,7 @@ export function buildInputsAndMetaForAppSubmission(
                     .map((config) => config.configKey),
                 project: selectedTaskOutput?.project,
                 dataset_id: selectedTaskOutput?.dataset_id,
+                source: selectedTaskOutput?.source,
             });
 
             if (!metaObjToBuild.subject) metaObjToBuild.subject = selectedTaskOutput?.meta?.subject as string;

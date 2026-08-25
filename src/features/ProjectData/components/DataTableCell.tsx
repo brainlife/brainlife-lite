@@ -43,7 +43,7 @@ function DataTableCell({ getValue, column, row }: DataTableCellContext) {
                 </Typography>
             );
         }
-    } else if (column.id === 'Subject / Session') {
+    } else if (column.id === 'Subject') {
         if (column.getIsGrouped() && row.depth === 1) {
             return null;
         } else {
@@ -53,6 +53,13 @@ function DataTableCell({ getValue, column, row }: DataTableCellContext) {
                 </Typography>
             );
         }
+    } else if (column.id === 'Session') {
+        if (row.getIsGrouped()) return null;
+        return (
+            <Typography variant="body2" sx={{ fontSize: '12px' }}>
+                {cellValue as string}
+            </Typography>
+        );
     } else {
         return (
             <Tooltip title={cellValue as string} placement="right">

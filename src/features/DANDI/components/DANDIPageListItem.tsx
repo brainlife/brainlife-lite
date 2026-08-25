@@ -12,26 +12,18 @@ import {
     MenuList,
     MenuItem,
     Button,
-    useToast,
-    useDisclosure,
 } from '@chakra-ui/react';
 import { IDandiset } from '@/models/Dandi.model';
-import { Database, Calendar, FileText, FolderPlus } from 'lucide-react';
+import { Database, Calendar, FileText } from 'lucide-react';
 import { ChevronDownIcon, ExternalLinkIcon, DownloadIcon } from '@chakra-ui/icons';
 import prettyBytes from 'pretty-bytes';
 import { memo, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import dandiLogo from '../img/dandi_logo.svg';
-import { CreateProjectModal } from '@/components/CreateProjectModal';
-import { IProjectDataset } from '@/models/Project.model';
-import { useAuth } from '@/contexts/AuthContext';
 
 function DANDIPageListItem(dandiset: IDandiset) {
     const { identifier, contact_person, most_recent_published_version, draft_version, created, modified } = dandiset;
     const navigate = useNavigate();
-    const toast = useToast();
-    const { auth } = useAuth();
-    const { isOpen: isCreateProjectOpen, onOpen: onCreateProjectOpen, onClose: onCreateProjectClose } = useDisclosure();
 
     const handleVisualize = async (e: React.MouseEvent) => {
         e.stopPropagation(); // Prevent card navigation
@@ -39,24 +31,6 @@ function DANDIPageListItem(dandiset: IDandiset) {
         // The detail page will handle the visualization logic
         // The "?visualize=true" query parameter indicates to start visualization
         navigate(`/public-datasets/dandi/${identifier}?visualize=true`);
-    };
-
-    const handleCreateProject = (e: React.MouseEvent) => {
-        e.stopPropagation();
-
-        // Check if user is authenticated
-        if (!auth.jwt || !auth.payload.sub) {
-            toast({
-                title: 'Authentication Required',
-                description: 'Please log in to create a new project',
-                status: 'warning',
-                duration: 5000,
-                isClosable: true,
-            });
-            return;
-        }
-
-        onCreateProjectOpen();
     };
 
     const handleDownload = (e: React.MouseEvent) => {
@@ -69,18 +43,6 @@ function DANDIPageListItem(dandiset: IDandiset) {
 
     const displayVersion = most_recent_published_version || draft_version;
 
-    // Create dataset object for project creation
-    // Use the specific dandiset ID to go directly to that dataset
-    const projectDataset: IProjectDataset = {
-        type: 'dandi',
-        id: `dandisets/${identifier}/`, // Go directly to the selected dataset
-        metadata: {
-            name: displayVersion?.name || `Dataset ${identifier}`,
-            description: contact_person,
-            originalId: identifier, // Keep the original DANDI identifier for reference
-            dandiVersion: displayVersion?.version || 'draft',
-        },
-    };
     const displayName = displayVersion?.name || `Dataset ${identifier}`;
 
     const prettyFileSize = useMemo(() => {
@@ -192,9 +154,6 @@ function DANDIPageListItem(dandiset: IDandiset) {
                                     <MenuItem icon={<ExternalLinkIcon />} onClick={handleVisualize}>
                                         Explore Dataset
                                     </MenuItem>
-                                    <MenuItem icon={<FolderPlus size={16} />} onClick={handleCreateProject}>
-                                        Create Project w/ Dataset
-                                    </MenuItem>
                                     <MenuItem icon={<DownloadIcon />} onClick={handleDownload}>
                                         Download Dataset
                                     </MenuItem>
@@ -204,13 +163,6 @@ function DANDIPageListItem(dandiset: IDandiset) {
                     </Box>
                 </Box>
             </CardBody>
-
-            {/* Project Creation Modal */}
-            <CreateProjectModal
-                isOpen={isCreateProjectOpen}
-                onClose={onCreateProjectClose}
-                initialDatasets={[projectDataset]}
-            />
         </Card>
     );
 }

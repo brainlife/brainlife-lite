@@ -46,6 +46,31 @@ export type DataTableRowInstance = Row<DataTableRow>;
 
 const columnHelper = createColumnHelper<DataTableRow>();
 
+function externalAssetReference(row: DataTableRow) {
+    const isExternal = row.storage === 'external' || Boolean(row.storage_config?.provider);
+    return isExternal ? row.desc || '' : undefined;
+}
+
+function dandiIdentity(row: DataTableRow) {
+    // Parse the description as a fallback for existing virtual datasets that
+    // predate subject/session metadata or do not expose storage_config fields.
+    const reference = row.desc || '';
+    const pathSubject = reference.match(/(?:^|\/)sub-([^/_]+)/)?.[1];
+    const pathSession = reference.match(/(?:^|[_/])ses-([^_/]+)/)?.[1];
+    const subject = row.meta?.subject || pathSubject;
+    const storedSession = row.meta?.session;
+    const session = typeof storedSession === 'string' && storedSession.trim() ? storedSession : pathSession;
+    const conciseSession =
+        typeof subject === 'string' && session?.startsWith(`${subject}-`) ? session.slice(subject.length + 1) : session;
+    return { subject, session: conciseSession };
+}
+
+function datasetDescription(row: DataTableRow) {
+    const reference = externalAssetReference(row);
+    if (reference) return reference.split('/').filter(Boolean).pop() || reference;
+    return row.prov?.task?.name || row.desc || '';
+}
+
 function useDataTableState({
     pagination,
     disabledDatasetIds,
@@ -88,27 +113,31 @@ function useDataTableState({
                 maxSize: 10,
                 cell: DataTableStatusCell,
             }),
-            columnHelper.accessor(
-                ({ meta }) => {
-                    const sessionString = meta?.session ? ` / ${meta?.session}` : '';
-                    return `${meta?.subject || ''}${sessionString}`;
-                },
-                {
-                    id: 'Subject / Session',
-                    size: 15,
-                    minSize: 15,
-                    maxSize: 15,
-                    cell: DataTableCell,
-                    header: DataTableHeader,
-                    enableGrouping: true,
-                    enableSorting: true,
-                }
-            ),
-            columnHelper.accessor((val) => val.prov?.task?.name ?? '', {
-                id: 'Description',
-                size: 10,
-                minSize: 10,
-                maxSize: 10,
+            columnHelper.accessor((row) => dandiIdentity(row).subject ?? row.meta?.subject ?? '', {
+                id: 'Subject',
+                size: 13,
+                minSize: 13,
+                maxSize: 13,
+                cell: DataTableCell,
+                header: DataTableHeader,
+                enableGrouping: true,
+                enableSorting: true,
+            }),
+            columnHelper.accessor((row) => dandiIdentity(row).session ?? row.meta?.session ?? '', {
+                id: 'Session',
+                size: 11,
+                minSize: 11,
+                maxSize: 11,
+                cell: DataTableCell,
+                header: DataTableHeader,
+                enableGrouping: false,
+                enableSorting: true,
+            }),
+            columnHelper.accessor(datasetDescription, {
+                id: 'Description / Asset',
+                size: 25,
+                minSize: 25,
+                maxSize: 25,
                 cell: DataTableCell,
                 header: DataTableHeader,
                 enableGrouping: false,
