@@ -1,9 +1,12 @@
 import axiosInstance from '@/axios.config';
 import { ITask } from '@/models/Instance.model';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError, AxiosResponse } from 'axios';
+import { instanceQueries } from './instanceQueries';
+import { taskQueries } from './taskQueries';
 
 function useStageData() {
+    const queryClient = useQueryClient();
     return useMutation<
         AxiosResponse<{ message: string; task: ITask }>,
         AxiosError,
@@ -18,6 +21,12 @@ function useStageData() {
                     dataset_ids: datasetIds,
                 }
             );
+        },
+        onSuccess: (_res, { instanceId }) => {
+            queryClient.invalidateQueries({ queryKey: taskQueries.byInstanceId.root() });
+            queryClient.invalidateQueries({ queryKey: taskQueries.project.root() });
+            queryClient.invalidateQueries({ queryKey: instanceQueries.byId(instanceId).queryKey });
+            queryClient.invalidateQueries({ queryKey: instanceQueries.project.root() });
         },
     });
 }

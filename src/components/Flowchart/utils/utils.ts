@@ -1,13 +1,12 @@
-import { IRuleLogGroupWithId } from '@/features/ProjectProcessingPipeline/components/SidePanelContentsRuleSummary';
-import { IRuleLog } from '@/hooks/useGetRuleLog';
+import { IRuleLog, IRuleLogGroup } from '@/hooks/useGetRuleLog';
 import { ETaskStatus } from '@/models/Instance.model';
 
 export const getLogStatusGroupsForRuleLog = (ruleLog: IRuleLog | null | undefined) => {
-    const waitingGroups: IRuleLogGroupWithId[] = [];
-    const completeGroups: IRuleLogGroupWithId[] = [];
-    const ambiguousGroups: IRuleLogGroupWithId[] = [];
-    const processingGroups: IRuleLogGroupWithId[] = [];
-    const failedGroups: IRuleLogGroupWithId[] = [];
+    const waitingGroups: IRuleLogGroup[] = [];
+    const completeGroups: IRuleLogGroup[] = [];
+    const ambiguousGroups: IRuleLogGroup[] = [];
+    const processingGroups: IRuleLogGroup[] = [];
+    const failedGroups: IRuleLogGroup[] = [];
 
     Object.entries(ruleLog?.groups || {}).forEach(([groupId, group]) => {
         switch (group.state) {

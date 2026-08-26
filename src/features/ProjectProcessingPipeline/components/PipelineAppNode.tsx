@@ -1,5 +1,5 @@
 import AvatarBrainlife from '@/components/AvatarBrainlife';
-import FlowchartPipelineAppNodeActions from '@/components/Flowchart/FlowchartPipelineAppNodeActions';
+import PipelineAppNodeActions from '@/features/ProjectProcessingPipeline/components/PipelineAppNodeActions';
 import FlowchartPipelineAppNodeIO from '@/components/Flowchart/FlowchartPipelineAppNodeIO';
 import { APP_NODE_HEIGHT, APP_NODE_WIDTH } from '@/features/ProjectProcessingPipeline/hooks/usePipelineGraph.defs';
 import type { IPipelineAppNodeData, IPipelineNodeHandle } from '@/features/ProjectProcessingPipeline/pipeline.types';
@@ -64,7 +64,7 @@ const inactiveStyling: SxProps<Theme> = {
     },
 };
 
-function PipelineFlowchartAppNode(props: NodeProps<IPipelineAppNodeData>) {
+function PipelineAppNode(props: NodeProps<IPipelineAppNodeData>) {
     const { id, data } = props;
     const { data: app, isLoading, isError } = useQuery(appQueries.detail(data.appId));
     const updateNodeInternals = useUpdateNodeInternals();
@@ -235,9 +235,9 @@ function PipelineFlowchartAppNode(props: NodeProps<IPipelineAppNodeData>) {
                 </Stack>
             </Stack>
 
-            <FlowchartPipelineAppNodeActions ruleIds={ruleIds} groupId={data.groupId} appName={app?.name} />
+            <PipelineAppNodeActions ruleIds={ruleIds} groupId={data.groupId} appGithub={app?.github} />
         </Box>
     );
 }
 
-export default PipelineFlowchartAppNode;
+export default PipelineAppNode;

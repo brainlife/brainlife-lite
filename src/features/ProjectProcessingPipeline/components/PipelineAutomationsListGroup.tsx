@@ -3,7 +3,7 @@ import { canReorderPipelineItem } from '@/hooks/useUpdateProjectPipelines.helper
 import { IProjectPipeline } from '@/models/Pipeline.model';
 import { Box, IconButton, ListSubheader, Tooltip, Typography } from '@mui/material';
 import { ArrowDown, ArrowUp, EyeOff, Pencil } from 'lucide-react';
-import type { PipelineModalSelection } from '@/features/ProjectProcessing/hooks/useProjectProcessingNavigation';
+import type { PipelineModalSelection } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext.helpers';
 import { IGraphViewSettings } from '../hooks/usePipelineViewSettings';
 import type { PipelineGraphGroup, PipelineGraphNode } from '../pipeline.types';
 import PipelineAutomationsListItem, { type PipelineGroupOption } from './PipelineAutomationsListItem';
@@ -16,7 +16,7 @@ function PipelineAutomationsListGroup({
     pipelineGroupOptions,
     graphViewSettings,
     updatePipelinesIsPending,
-    selection,
+    pipelineModal,
     onFocusNode,
     onOpenNode,
     onEditGroup,
@@ -25,7 +25,7 @@ function PipelineAutomationsListGroup({
     group: PipelineGraphGroup;
     nodes: PipelineGraphNode[];
     ruleById: Map<string, RuleWithApp>;
-    selection: PipelineModalSelection;
+    pipelineModal: PipelineModalSelection | null;
     pipeline: IProjectPipeline | undefined;
     pipelineGroupOptions: PipelineGroupOption[];
     graphViewSettings: IGraphViewSettings;
@@ -141,7 +141,7 @@ function PipelineAutomationsListGroup({
                         <PipelineAutomationsListItem
                             key={node.ruleId}
                             node={node}
-                            selected={selection?.ruleId === node.ruleId}
+                            selected={pipelineModal?.ruleId === node.ruleId}
                             rule={ruleById.get(node.ruleId)}
                             pipeline={pipeline}
                             pipelineGroupOptions={pipelineGroupOptions}

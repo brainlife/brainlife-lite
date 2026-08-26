@@ -1,41 +1,25 @@
 import ConfirmationDialog from '@/components/ConfirmationDialog';
 import { getLogStatusGroupsForRuleLog } from '@/components/Flowchart/utils/utils';
-import useProjectProcessingNavigation, {
-    buildProcessesPath,
-} from '@/features/ProjectProcessing/hooks/useProjectProcessingNavigation';
+import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
 import type { PipelineGroupOption } from '@/features/ProjectProcessingPipeline/components/PipelineAutomationsListItem';
 import { projectQueries } from '@/hooks/projectQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';
 import useDeleteRuleById from '@/hooks/useDeleteRuleById';
 import useGetRuleLogByRuleId from '@/hooks/useGetRuleLog';
-import { getPastelColorForTaskStatus } from '@/hooks/useTaskStatusColor';
 import useUpdateProjectPipelines from '@/hooks/useUpdateProjectPipelines';
 import { moveRuleInPipeline, type MoveRuleTarget } from '@/hooks/useUpdateProjectPipelines.helpers';
 import { IApp } from '@/models/App.model';
-import { ETaskStatus } from '@/models/Instance.model';
 import { IProjectPipelineGroup } from '@/models/Pipeline.model';
-import {
-    Alert,
-    Box,
-    Button,
-    Menu,
-    MenuItem,
-    Skeleton,
-    Tab,
-    Table,
-    TableBody,
-    TableCell,
-    TableContainer,
-    TableRow,
-    Tabs,
-    Typography,
-} from '@mui/material';
+import { Alert, Box, Button, Menu, MenuItem, Skeleton, Tab, Tabs, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, ArrowLeftRight, ListIcon, Pencil } from 'lucide-react';
+import { ArrowLeft, ArrowLeftRight, ListIcon, Pencil, Trash } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import SidePanelContentsRuleSummaryWaitingRow from './SidePanelContentsRuleSummaryWaitingRow';
+import { useParams } from 'react-router-dom';
+import PipelineAppNodeModalSummaryAttention from './PipelineAppNodeModalSummaryAttention';
+import PipelineAppNodeModalSummaryFinished from './PipelineAppNodeModalSummaryFinished';
+import PipelineAppNodeModalSummaryProcessing from './PipelineAppNodeModalSummaryProcessing';
+import PipelineAppNodeModalSummaryWaiting from './PipelineAppNodeModalSummaryWaiting';
 
 type SummaryTab = 'waiting' | 'attention' | 'processing' | 'complete';
 
@@ -49,13 +33,12 @@ function PipelineAppNodeModalSummary({
     onEdit: () => void;
 }) {
     const { projectId } = useParams<{ projectId: string }>();
-    const navigate = useNavigate();
     const { data: rule, isLoading: ruleIsLoading } = useQuery(ruleQueries.detail(ruleId));
     const { data: project } = useQuery(projectQueries.detail(projectId));
-    const { close } = useProjectProcessingNavigation();
     const { data: ruleLog, isLoading, isError } = useGetRuleLogByRuleId(ruleId);
     const { mutate: deleteRule, isPending: deleteRuleIsPending } = useDeleteRuleById();
     const { mutate: updatePipelines, isPending: updatePipelinesIsPending } = useUpdateProjectPipelines();
+    const { closePipelineModal, goToProcesses } = useProjectProcessingNavigation();
     const { enqueueSnackbar } = useSnackbar();
     const [activeTab, setActiveTab] = useState<SummaryTab>('waiting');
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -99,18 +82,13 @@ function PipelineAppNodeModalSummary({
         return undefined;
     }, [project?.pipelines?.items, ruleId]);
 
-    const goToProcesses = (options?: { type?: string; id?: string }) => {
-        if (!projectId || !rule) return;
-        const appName = (rule.app as IApp)?.name;
-        navigate(
-            buildProcessesPath(
-                projectId,
-                {
-                    ...(appName ? { app: appName } : {}),
-                },
-                options?.type && options.id ? { type: options.type, id: options.id } : undefined
-            )
-        );
+    const goToRuleProcesses = (options?: { selectedInstance?: string | null }) => {
+        if (!rule) return;
+        const github = (rule.app as IApp)?.github;
+        goToProcesses({
+            filters: { ...(github ? { app: github } : {}) },
+            ...(options?.selectedInstance ? { selectedInstance: options.selectedInstance } : {}),
+        });
     };
 
     const handleMoveToGroup = (target: MoveRuleTarget) => {
@@ -140,7 +118,7 @@ function PipelineAppNodeModalSummary({
                 onSuccess: () => {
                     enqueueSnackbar({ variant: 'success', message: 'Automation deleted' });
                     setDeleteDialogOpen(false);
-                    close();
+                    closePipelineModal();
                 },
                 onError: () => {
                     enqueueSnackbar({ variant: 'error', message: 'There was an error' });
@@ -200,28 +178,45 @@ function PipelineAppNodeModalSummary({
                 <Button size="small" startIcon={<ArrowLeft size={16} />} onClick={onBack}>
                     All automations
                 </Button>
-                <Box>
+                <Box sx={{ display: 'flex', gap: 1 }}>
                     <Button
                         size="small"
                         disableElevation
+                        variant="outlined"
+                        sx={{ fontSize: '10px' }}
                         color="primary"
-                        onClick={() => goToProcesses()}
+                        onClick={() => goToRuleProcesses()}
                         startIcon={<ListIcon size={14} />}
                     >
                         Processes
                     </Button>
-                    <Button size="small" startIcon={<Pencil size={14} />} onClick={onEdit}>
+                    <Button
+                        size="small"
+                        variant="outlined"
+                        sx={{ fontSize: '10px' }}
+                        startIcon={<Pencil size={14} />}
+                        onClick={onEdit}
+                    >
                         Edit
                     </Button>
                     <Button
                         size="small"
+                        variant="outlined"
+                        sx={{ fontSize: '10px' }}
                         startIcon={<ArrowLeftRight size={14} />}
                         disabled={updatePipelinesIsPending}
                         onClick={(event) => setMoveMenuAnchor(event.currentTarget)}
                     >
                         Switch group
                     </Button>
-                    <Button size="small" color="error" onClick={() => setDeleteDialogOpen(true)}>
+                    <Button
+                        size="small"
+                        variant="outlined"
+                        sx={{ fontSize: '10px' }}
+                        color="error"
+                        onClick={() => setDeleteDialogOpen(true)}
+                        startIcon={<Trash size={14} />}
+                    >
                         Delete
                     </Button>
                 </Box>
@@ -291,158 +286,29 @@ function PipelineAppNodeModalSummary({
                     </Tabs>
 
                     {activeTab === 'waiting' && (
-                        <Box>
-                            <Typography variant="body2" color="text.secondary" mb={1.5}>
-                                Inputs that are required in order to process the data with this app. (Note: If the input
-                                data are coming from another app that is currently processing, this app will
-                                automatically run once that app has completed successfully.)
-                            </Typography>
-                            <TableContainer sx={{ maxHeight: 320, overflowY: 'auto' }}>
-                                <Table size="small">
-                                    <TableBody>
-                                        {waitingGroups.map((group) => (
-                                            <SidePanelContentsRuleSummaryWaitingRow
-                                                key={group.subSesId}
-                                                group={group}
-                                                rule={rule}
-                                            />
-                                        ))}
-                                        {waitingGroups.length === 0 && (
-                                            <TableRow>
-                                                <TableCell sx={{ py: 1, px: 0 }}>
-                                                    <Typography variant="body2" color="text.secondary">
-                                                        No subjects
-                                                    </Typography>
-                                                </TableCell>
-                                            </TableRow>
-                                        )}
-                                    </TableBody>
-                                </Table>
-                            </TableContainer>
-                        </Box>
+                        <PipelineAppNodeModalSummaryWaiting groups={waitingGroups} rule={rule} />
                     )}
 
                     {activeTab === 'attention' && (
-                        <Box>
-                            <Typography variant="body2" color="text.secondary" mb={1.5}>
-                                Apps that have failed, or issues that need to be addressed in order to continue
-                                processing.
-                            </Typography>
-                            <TableContainer sx={{ maxHeight: 320, overflowY: 'auto' }}>
-                                <Table size="small">
-                                    <TableBody>
-                                        {failedGroups.map((group) => (
-                                            <TableRow
-                                                key={group.subSesId}
-                                                onClick={() => goToProcesses({ type: 'pipeline', id: group.taskId })}
-                                                sx={{
-                                                    backgroundColor: getPastelColorForTaskStatus(ETaskStatus.FAILED),
-                                                    cursor: 'pointer',
-                                                    '&:hover': { filter: 'brightness(0.8)' },
-                                                }}
-                                            >
-                                                <TableCell>{group.subSesId}</TableCell>
-                                            </TableRow>
-                                        ))}
-                                        {ambiguousGroups.map((group) => (
-                                            <TableRow
-                                                key={group.subSesId}
-                                                onClick={() => goToProcesses({ type: 'ambiguous', id: group.subSesId })}
-                                                sx={{
-                                                    backgroundColor: getPastelColorForTaskStatus(ETaskStatus.AMBIGUOUS),
-                                                    cursor: 'pointer',
-                                                    '&:hover': { filter: 'brightness(0.8)' },
-                                                }}
-                                            >
-                                                <TableCell>{group.subSesId}</TableCell>
-                                            </TableRow>
-                                        ))}
-                                        {attentionGroupsCount === 0 && (
-                                            <TableRow>
-                                                <TableCell sx={{ py: 1, px: 0 }}>
-                                                    <Typography variant="body2" color="text.secondary">
-                                                        No subjects
-                                                    </Typography>
-                                                </TableCell>
-                                            </TableRow>
-                                        )}
-                                    </TableBody>
-                                </Table>
-                            </TableContainer>
-                        </Box>
+                        <PipelineAppNodeModalSummaryAttention
+                            failedGroups={failedGroups}
+                            ambiguousGroups={ambiguousGroups}
+                            appService={rule?.app?.github}
+                        />
                     )}
 
                     {activeTab === 'processing' && (
-                        <Box>
-                            <Typography variant="body2" color="text.secondary" mb={1.5}>
-                                Data that is currently being processed or is ready to be processed. If the resource is
-                                stuck, check that resources have been assigned to the app and project.
-                            </Typography>
-                            <TableContainer sx={{ maxHeight: 320, overflowY: 'auto' }}>
-                                <Table size="small">
-                                    <TableBody>
-                                        {processingGroups.map((group) => (
-                                            <TableRow
-                                                key={group.subSesId}
-                                                onClick={() => goToProcesses({ type: 'pipeline', id: group.taskId })}
-                                                sx={{
-                                                    backgroundColor: getPastelColorForTaskStatus(ETaskStatus.REQUESTED),
-                                                    cursor: 'pointer',
-                                                    '&:hover': { filter: 'brightness(0.8)' },
-                                                }}
-                                            >
-                                                <TableCell>{group.subSesId}</TableCell>
-                                            </TableRow>
-                                        ))}
-                                        {processingGroups.length === 0 && (
-                                            <TableRow>
-                                                <TableCell sx={{ py: 1, px: 0 }}>
-                                                    <Typography variant="body2" color="text.secondary">
-                                                        No subjects
-                                                    </Typography>
-                                                </TableCell>
-                                            </TableRow>
-                                        )}
-                                    </TableBody>
-                                </Table>
-                            </TableContainer>
-                        </Box>
+                        <PipelineAppNodeModalSummaryProcessing
+                            groups={processingGroups}
+                            onGoToProcesses={goToRuleProcesses}
+                        />
                     )}
 
                     {activeTab === 'complete' && (
-                        <Box>
-                            <Typography variant="body2" color="text.secondary" mb={1.5}>
-                                Finished processes
-                            </Typography>
-                            <TableContainer sx={{ maxHeight: 320, overflowY: 'auto' }}>
-                                <Table size="small">
-                                    <TableBody>
-                                        {completeGroups.map((group) => (
-                                            <TableRow
-                                                key={group.subSesId}
-                                                onClick={() => goToProcesses({ type: 'pipeline', id: group.taskId })}
-                                                sx={{
-                                                    backgroundColor: getPastelColorForTaskStatus(ETaskStatus.FINISHED),
-                                                    cursor: 'pointer',
-                                                    '&:hover': { filter: 'brightness(0.8)' },
-                                                }}
-                                            >
-                                                <TableCell>{group.subSesId}</TableCell>
-                                            </TableRow>
-                                        ))}
-                                        {completeGroups.length === 0 && (
-                                            <TableRow>
-                                                <TableCell sx={{ py: 1, px: 0 }}>
-                                                    <Typography variant="body2" color="text.secondary">
-                                                        No subjects
-                                                    </Typography>
-                                                </TableCell>
-                                            </TableRow>
-                                        )}
-                                    </TableBody>
-                                </Table>
-                            </TableContainer>
-                        </Box>
+                        <PipelineAppNodeModalSummaryFinished
+                            groups={completeGroups}
+                            onGoToProcesses={goToRuleProcesses}
+                        />
                     )}
                 </>
             )}

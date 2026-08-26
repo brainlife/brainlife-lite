@@ -13,7 +13,9 @@ import { useMemo } from 'react';
 import Product from '@/components/Product';
 import useGetProductByTaskId from '@/hooks/useGetProductByTaskId';
 import { ChevronDown } from 'lucide-react';
-import useGetSecondaryTasksFromInstanceId from '../hooks/useGetSecondaryTasksFromInstanceId';
+import { useQuery } from '@tanstack/react-query';
+import { taskQueries } from '@/hooks/taskQueries';
+import { getSecondaryTasksForAppTask } from '@/utils/Task.helpers';
 
 function SidePanelTaskResults({ appTask }: { appTask: ITask }) {
     const outputs = useMemo(() => {
@@ -21,7 +23,14 @@ function SidePanelTaskResults({ appTask }: { appTask: ITask }) {
     }, [appTask.config?._outputs]);
 
     const { data, isLoading, isError } = useGetProductByTaskId(appTask._id);
-    const { data: secondaryTasks, isLoading: getSecondaryTasksIsLoading } = useGetSecondaryTasksFromInstanceId(appTask);
+    // Amaretti overwrites top-level `$or` with access control, so secondaries are filtered client-side.
+    const { data: instanceTasks, isLoading: getSecondaryTasksIsLoading } = useQuery(
+        taskQueries.byInstanceId.allTasks(appTask.instance_id)
+    );
+    const secondaryTasks = useMemo(
+        () => (instanceTasks ? getSecondaryTasksForAppTask(appTask, instanceTasks) : []),
+        [appTask, instanceTasks]
+    );
 
     if (getSecondaryTasksIsLoading) {
         return (
@@ -74,11 +83,7 @@ function SidePanelTaskResults({ appTask }: { appTask: ITask }) {
 
             {outputs.map((output) => (
                 <Box sx={{ marginBottom: '1rem' }} key={output.id}>
-                    <SidePanelTaskResultOutput
-                        secondaryTasks={secondaryTasks ?? []}
-                        output={output}
-                        appTask={appTask}
-                    />
+                    <SidePanelTaskResultOutput secondaryTasks={secondaryTasks} output={output} appTask={appTask} />
                 </Box>
             ))}
         </Box>

@@ -38,7 +38,7 @@ import {
 import { useSnackbar } from 'notistack';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import useProjectProcessingNavigation from '@/features/ProjectProcessing/hooks/useProjectProcessingNavigation';
+import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
 import type { PipelineGraphNode } from '../pipeline.types';
 import { IGraphViewSettings } from '../hooks/usePipelineViewSettings';
 
@@ -71,14 +71,14 @@ function PipelineAutomationsListItem({
     graphViewSettings: IGraphViewSettings;
     /** Centers the canvas on this rule without opening the summary modal */
     onFocus: () => void;
-    /** Opens the modal for this rule (`?ruleId=` + `page`) */
+    /** Opens the modal for this rule (`?ruleId=` + `view`) */
     onOpen: () => void;
 }) {
     const appName = rule?.app?.name;
     const isNotGrouped = groupPipelineItemIndex == null;
     const { projectId } = useParams<{ projectId: string }>();
     const { enqueueSnackbar } = useSnackbar();
-    const { selection, close, open } = useProjectProcessingNavigation();
+    const { pipelineModal, closePipelineModal, openPipelineModal } = useProjectProcessingNavigation();
     const { mutate: deleteRule, isPending: deleteRuleIsPending } = useDeleteRuleById();
     const { mutate: updatePipelines, isPending: updatePipelinesIsPending } = useUpdateProjectPipelines();
 
@@ -123,7 +123,7 @@ function PipelineAutomationsListItem({
     };
 
     const handleEditRule = () => {
-        open(node.ruleId, 'edit');
+        openPipelineModal(node.ruleId, 'edit');
         closeMenus();
     };
 
@@ -151,7 +151,7 @@ function PipelineAutomationsListItem({
                 onSuccess: () => {
                     enqueueSnackbar({ variant: 'success', message: 'Automation deleted' });
                     setDeleteDialogOpen(false);
-                    if (selection?.ruleId === node.ruleId) close();
+                    if (pipelineModal?.ruleId === node.ruleId) closePipelineModal();
                 },
                 onError: () => {
                     enqueueSnackbar({ variant: 'error', message: 'There was an error' });

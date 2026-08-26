@@ -1,21 +1,13 @@
 import axiosInstance from '@/axios.config';
+import { IQueryFilters, toAPIRequestParams } from '@/utils/common';
 import { EBrainlifeServiceName, ETaskStatus, ITask } from '@/models/Instance.model';
 import { queryOptions } from '@tanstack/react-query';
-
-export interface IQueryFilters {
-    find?: Record<string, any>;
-    sort?: string;
-    limit?: number;
-    skip?: number;
-    select?: string;
-    populate?: string;
-}
 
 /**
  * Amaretti defaults omitted/`0` limit to 100. Use this when we need a full match set
  * (e.g. one instance's tasks, or instance-id lookup for filters).
  */
-export const AMARETTI_UNBOUNDED_LIMIT = 10000;
+export const AMARETTI_UNBOUNDED_LIMIT = 40000;
 
 export const PRIMARY_SERVICES_ONLY_QUERY_FILTER = {
     $nin: [
@@ -26,31 +18,24 @@ export const PRIMARY_SERVICES_ONLY_QUERY_FILTER = {
     $not: { $regex: `^${EBrainlifeServiceName.STARTSWITHVALIDATORSTR}` },
 };
 
-export function toAmarettiListParams(filters: IQueryFilters) {
-    return {
-        ...(filters.find != null ? { find: JSON.stringify(filters.find) } : {}),
-        ...(filters.sort != null ? { sort: filters.sort } : {}),
-        ...(filters.limit != null ? { limit: filters.limit } : {}),
-        ...(filters.skip != null ? { skip: filters.skip } : {}),
-        ...(filters.select != null ? { select: filters.select } : {}),
-        ...(filters.populate != null ? { populate: filters.populate } : {}),
-    };
-}
+export type ProcessingSummaryStatusTask = Pick<ITask, '_id' | 'status' | 'service'> & {
+    config?: Pick<NonNullable<ITask['config']>, '_app'>;
+};
 
 export const taskQueries = {
     all: () => ['tasks'],
     filters: () => [...taskQueries.all(), 'filters'],
-    filter: (filters: IQueryFilters, enabled?: boolean) => {
+    filter: <TTask extends ITask = ITask>(filters: IQueryFilters, enabled?: boolean) => {
         return queryOptions({
             // No matter the order of the properties in the filters object, the query key will be the same
             // as the query keys are hashed deterministically
             // https://tanstack.com/query/v4/docs/framework/react/guides/query-keys
             queryKey: [...taskQueries.filters(), filters],
-            queryFn: async () => {
-                const res = await axiosInstance.get<{ tasks: ITask[] }>(
+            queryFn: async (): Promise<TTask[]> => {
+                const res = await axiosInstance.get<{ tasks: TTask[] }>(
                     `${import.meta.env.VITE_AMARETTI_API_URL}task`,
                     {
-                        params: toAmarettiListParams(filters),
+                        params: toAPIRequestParams(filters),
                     }
                 );
                 return res?.data?.tasks ?? [];
@@ -58,6 +43,23 @@ export const taskQueries = {
             enabled: enabled ?? true,
         });
     },
+    byIds: (taskIds: string[]) =>
+        queryOptions({
+            queryKey: [...taskQueries.all(), 'byIds', taskIds],
+            queryFn: async () => {
+                const res = await axiosInstance.get<{ tasks: ITask[] }>(
+                    `${import.meta.env.VITE_AMARETTI_API_URL}task`,
+                    {
+                        params: toAPIRequestParams({
+                            find: { _id: { $in: taskIds } },
+                            limit: AMARETTI_UNBOUNDED_LIMIT,
+                        }),
+                    }
+                );
+                return res?.data?.tasks ?? [];
+            },
+            enabled: taskIds.length > 0,
+        }),
     byInstanceId: {
         root: () => [...taskQueries.all(), 'byInstanceId'],
         /** Primary app tasks for a single instance (excludes stage/archive/validator services). */
@@ -68,18 +70,44 @@ export const taskQueries = {
                     const res = await axiosInstance.get<{ tasks: ITask[] }>(
                         `${import.meta.env.VITE_AMARETTI_API_URL}task`,
                         {
-                            params: toAmarettiListParams({
-                                find: {
-                                    instance_id: instanceId,
-                                    status: { $ne: ETaskStatus.REMOVED },
-                                    service: {
-                                        ...PRIMARY_SERVICES_ONLY_QUERY_FILTER,
+                            params: {
+                                ...toAPIRequestParams({
+                                    find: {
+                                        instance_id: instanceId,
+                                        status: { $ne: ETaskStatus.REMOVED },
+                                        service: { ...PRIMARY_SERVICES_ONLY_QUERY_FILTER },
                                     },
-                                },
+                                    sort: 'create_date',
+                                    // if we have more than 10,000 tasks for an instance, something went seriously wrong. Theoretically, we should never hit this
+                                    limit: AMARETTI_UNBOUNDED_LIMIT,
+                                }),
                                 populate: 'resource',
-                                sort: 'create_date',
-                                limit: AMARETTI_UNBOUNDED_LIMIT,
-                            }),
+                            },
+                        }
+                    );
+                    return res?.data?.tasks ?? [];
+                },
+                enabled: !!instanceId,
+            }),
+        stagingTasks: (instanceId: string | undefined) =>
+            queryOptions({
+                queryKey: [...taskQueries.byInstanceId.root(), 'stagingTasks', instanceId],
+                queryFn: async () => {
+                    const res = await axiosInstance.get<{ tasks: ITask[] }>(
+                        `${import.meta.env.VITE_AMARETTI_API_URL}task`,
+                        {
+                            params: {
+                                ...toAPIRequestParams({
+                                    find: {
+                                        instance_id: instanceId,
+                                        status: { $ne: ETaskStatus.REMOVED },
+                                        service: EBrainlifeServiceName.BRAINLIFEAPPSTAGE,
+                                    },
+                                    sort: 'create_date',
+                                    limit: AMARETTI_UNBOUNDED_LIMIT,
+                                }),
+                                populate: 'resource',
+                            },
                         }
                     );
                     return res?.data?.tasks ?? [];
@@ -94,21 +122,53 @@ export const taskQueries = {
                     const res = await axiosInstance.get<{ tasks: ITask[] }>(
                         `${import.meta.env.VITE_AMARETTI_API_URL}task`,
                         {
-                            params: toAmarettiListParams({
-                                find: {
-                                    instance_id: instanceId,
-                                    status: { $ne: ETaskStatus.REMOVED },
-                                },
+                            params: {
+                                ...toAPIRequestParams({
+                                    find: {
+                                        instance_id: instanceId,
+                                    },
+                                    sort: 'create_date',
+                                    limit: AMARETTI_UNBOUNDED_LIMIT,
+                                }),
                                 populate: 'resource',
-                                sort: 'create_date',
-                                limit: AMARETTI_UNBOUNDED_LIMIT,
-                            }),
+                            },
                         }
                     );
                     return res?.data?.tasks ?? [];
                 },
                 enabled: !!instanceId,
                 refetchInterval: 30000,
+            }),
+    },
+    project: {
+        root: () => [...taskQueries.all(), 'project'],
+        /** Primary app tasks for a group in failed/finished/running, projected for the processing summary. */
+        summaryStatuses: (groupId: number | undefined) =>
+            queryOptions({
+                queryKey: [...taskQueries.project.root(), 'summaryStatuses', groupId],
+                queryFn: async (): Promise<ProcessingSummaryStatusTask[]> => {
+                    const res = await axiosInstance.get<{ tasks: ProcessingSummaryStatusTask[] }>(
+                        `${import.meta.env.VITE_AMARETTI_API_URL}task`,
+                        {
+                            params: {
+                                ...toAPIRequestParams({
+                                    find: {
+                                        _group_id: groupId,
+                                        status: {
+                                            $in: [ETaskStatus.FAILED, ETaskStatus.FINISHED, ETaskStatus.RUNNING],
+                                        },
+                                        service: { ...PRIMARY_SERVICES_ONLY_QUERY_FILTER },
+                                    },
+                                    sort: '-update_date',
+                                    limit: AMARETTI_UNBOUNDED_LIMIT,
+                                }),
+                                select: '_id status service config._app',
+                            },
+                        }
+                    );
+                    return res.data.tasks ?? [];
+                },
+                enabled: groupId != null,
             }),
     },
     list: {

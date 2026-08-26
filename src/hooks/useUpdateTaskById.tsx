@@ -16,6 +16,7 @@ function useUpdateTaskById() {
             queryClient.setQueryData(taskQueries.detail(res._id).queryKey, res);
             if (!res.instance_id) return;
             queryClient.invalidateQueries({ queryKey: taskQueries.byInstanceId.root() });
+            queryClient.invalidateQueries({ queryKey: taskQueries.project.root() });
             queryClient.invalidateQueries({ queryKey: taskQueries.filters() });
         },
     });

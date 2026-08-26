@@ -20,6 +20,7 @@ function useStopTask() {
             }
             if (!resTask.instance_id) return;
             queryClient.invalidateQueries({ queryKey: taskQueries.byInstanceId.root() });
+            queryClient.invalidateQueries({ queryKey: taskQueries.project.root() });
             queryClient.invalidateQueries({ queryKey: taskQueries.filters() });
         },
     });

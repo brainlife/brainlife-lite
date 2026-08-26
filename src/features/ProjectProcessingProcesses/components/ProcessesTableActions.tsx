@@ -1,4 +1,5 @@
 import ConfirmationDialog from '@/components/ConfirmationDialog';
+import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
 import { instanceQueries } from '@/hooks/instanceQueries';
 import useDeleteInstance from '@/hooks/useDeleteInstance';
 import { Box, Button } from '@mui/material';
@@ -9,8 +10,9 @@ import { useSnackbar } from 'notistack';
 import { useState } from 'react';
 import { ProcessesTableRow } from '../processesTable.types';
 
-function ProcessesTableActions({ table }: { table: Table<ProcessesTableRow> }) {
+function ProcessesTableDelete({ table }: { table: Table<ProcessesTableRow> }) {
     const queryClient = useQueryClient();
+    const { processesSidePanelInstance, closeProcessesSidePanel } = useProjectProcessingNavigation();
     const { mutateAsync: deleteInstance } = useDeleteInstance();
     const [isOpen, setIsOpen] = useState(false);
     const { enqueueSnackbar } = useSnackbar();
@@ -30,6 +32,10 @@ function ProcessesTableActions({ table }: { table: Table<ProcessesTableRow> }) {
 
             queryClient.invalidateQueries({ queryKey: instanceQueries.project.root() });
 
+            if (processesSidePanelInstance && instanceIds.includes(processesSidePanelInstance)) {
+                closeProcessesSidePanel();
+            }
+
             enqueueSnackbar({
                 message: `Successfully requested deletion of ${instanceIds.length} process${instanceIds.length > 1 ? 'es' : ''}`,
                 variant: 'success',
@@ -47,7 +53,7 @@ function ProcessesTableActions({ table }: { table: Table<ProcessesTableRow> }) {
     };
 
     return (
-        <Box>
+        <Box sx={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
             <ConfirmationDialog
                 isOpen={isOpen}
                 onClose={handleDeleteInstances}
@@ -61,7 +67,6 @@ function ProcessesTableActions({ table }: { table: Table<ProcessesTableRow> }) {
                         fontSize: '10px',
                         padding: '3px 6px',
                         whiteSpace: 'nowrap',
-                        marginRight: '4px',
                     }}
                     size="small"
                     variant="contained"
@@ -76,4 +81,4 @@ function ProcessesTableActions({ table }: { table: Table<ProcessesTableRow> }) {
     );
 }
 
-export default ProcessesTableActions;
+export default ProcessesTableDelete;

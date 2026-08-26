@@ -1,5 +1,6 @@
 import axiosInstance from '@/axios.config';
 import { IProject } from '@/models/Project.model';
+import { escapeRegExp } from '@/utils/common';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 
 export type IProjectLite = Pick<IProject, 'name' | 'group_id' | '_id' | 'access'>;
@@ -24,10 +25,6 @@ export type UserProjectsListParams = {
         groupIds: number[];
     };
 };
-
-function escapeRegExp(value: string) {
-    return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
 
 export function buildUserProjectsFind(userSub: string, params: UserProjectsListParams): Record<string, unknown> {
     const clauses: Record<string, unknown>[] = [

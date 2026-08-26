@@ -1,13 +1,14 @@
 import ConfirmationDialog from '@/components/ConfirmationDialog';
 import { SidePanelProvider } from '@/components/SidePanelProvider';
+import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
 import { instanceQueries } from '@/hooks/instanceQueries';
 import useDeleteInstance from '@/hooks/useDeleteInstance';
 import { Box, Button, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronLeft, Trash } from 'lucide-react';
+import { Trash } from 'lucide-react';
 import { enqueueSnackbar } from 'notistack';
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import ProjectProcessingPlayground from './components/ProjectProcessingPlayground';
 import SidePanelContents from './components/SidePanelContents';
 import usePlaygroundSidePanelState from './hooks/usePlaygroundSidePanelState';
@@ -15,7 +16,7 @@ import usePlaygroundSidePanelState from './hooks/usePlaygroundSidePanelState';
 function ProjectPlayground() {
     const { projectId, processId } = useParams<{ projectId: string; processId: string }>();
     const { mutate: deleteInstance, isPending: deleteInstanceIsPending } = useDeleteInstance();
-    const navigate = useNavigate();
+    const { goToSummary } = useProjectProcessingNavigation();
     const [confirmationDialogIsOpen, setConfirmationDialogIsOpen] = useState(false);
     const { selectedItem, size } = usePlaygroundSidePanelState();
 
@@ -43,7 +44,7 @@ function ProjectPlayground() {
                         variant: 'success',
                         message: 'Process deleted',
                     });
-                    navigate('/projects/' + projectId + '/processing');
+                    goToSummary();
                 },
                 onError: () => {
                     enqueueSnackbar({
@@ -62,9 +63,6 @@ function ProjectPlayground() {
         return (
             <Box my={2}>
                 <Typography color="warning">Could not find process</Typography>
-                <Typography>
-                    <Link to={'/projects/' + projectId + '/processing'}>Click here</Link> to go back to Processes
-                </Typography>
             </Box>
         );
     }
@@ -73,15 +71,6 @@ function ProjectPlayground() {
         <Box sx={{ display: 'flex' }} ref={pageRef}>
             <Box sx={{ flexGrow: 1 }}>
                 <Box style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }} my={1}>
-                    <Button
-                        onClick={() => navigate(`/projects/${projectId}/processing/processes/${processId}`)}
-                        variant="text"
-                        color="primary"
-                        size="small"
-                    >
-                        <ChevronLeft />
-                        Back to Process
-                    </Button>
                     <Box>
                         <ConfirmationDialog
                             isLoading={deleteInstanceIsPending}

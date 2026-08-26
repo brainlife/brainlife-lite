@@ -2,7 +2,7 @@ import ArchiveOutputButton from '@/components/ArchiveOutputButton';
 import BaseConfigTable, { IConfigRow } from '@/components/BaseConfigTable/BaseConfigTable';
 import DatasetModal from '@/components/DatasetModal/DatasetModal';
 import useModalState from '@/components/DatasetModal/usModalState';
-import Datatype from '@/components/Datatype';
+import DatatypeNext from '@/components/DatatypeNext';
 import DownloadOutputButton from '@/components/DownloadOutputButton';
 import OutputStatusIcon from '@/components/OutputStatusIcon';
 import TaskStatus from '@/components/TaskStatus';
@@ -21,8 +21,8 @@ import {
 import { ChevronDown, Download, Eye } from 'lucide-react';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
-import useTasksForOutput from '../hooks/useTasksForOutput';
 import DisplayValidatorResult from '../../../components/DisplayValidatorResult';
+import useTasksForOutput from '../hooks/useTasksForOutput';
 
 function SidePanelTaskResultOutput({
     output,
@@ -102,7 +102,14 @@ function SidePanelTaskResultOutput({
                 expandIcon={<ChevronDown />}
                 component="div"
             >
-                <Box sx={{ display: 'flex', alignItems: 'center', flexGrow: 1 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', flexGrow: 1, justifyContent: 'space-between' }}>
+                    <DatatypeNext
+                        name={data?.name || ''}
+                        datatypeTags={output.datatype_tags || []}
+                        annotations={output.tags || []}
+                        size="md"
+                        useShortName
+                    />
                     <Box sx={{ marginRight: '4px', display: 'flex', alignItems: 'center' }}>
                         <OutputStatusIcon
                             datasetStatus={dataset?.status} // technically the archive task should always exist if the dataset exists, but we pass the dataset status just in case
@@ -117,13 +124,6 @@ function SidePanelTaskResultOutput({
                             archiveStatus={dataset ? ETaskStatus.FINISHED : archiveTask?.status}
                         />
                     </Box>
-                    <Datatype
-                        name={data?.name || ''}
-                        datatypeTags={output.datatype_tags || []}
-                        displayMode="single-line-ellipses"
-                        annotations={output.tags || []}
-                        useShortName
-                    />
                 </Box>
             </AccordionSummary>
             <AccordionDetails>

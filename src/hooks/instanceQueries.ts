@@ -1,7 +1,8 @@
 import axiosInstance from '@/axios.config';
 import { IInstance } from '@/models/Instance.model';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
-import { IQueryFilters, toAmarettiListParams } from './taskQueries';
+import { IQueryFilters, toAPIRequestParams } from '@/utils/common';
+import { AMARETTI_UNBOUNDED_LIMIT } from './taskQueries';
 
 const SERVICES_TO_EXCLUDE = ['ga-launchers', 'brainlife.download'];
 
@@ -12,12 +13,13 @@ export type ProjectInstancesPageParams = {
     find?: Record<string, unknown>;
 };
 
-export function buildProjectInstancesFind(groupId: number) {
+export function buildProjectInstancesBaseFind(groupId: number) {
     return {
         group_id: groupId,
         'config.brainlife': true,
         status: { $ne: 'removed' },
         'config.removing': { $exists: false },
+        name: { $nin: [...SERVICES_TO_EXCLUDE, `upload.${groupId}`] },
     };
 }
 
@@ -31,7 +33,7 @@ export const instanceQueries = {
                 const res = await axiosInstance.get<{ instances: IInstance[] }>(
                     `${import.meta.env.VITE_AMARETTI_API_URL}instance`,
                     {
-                        params: toAmarettiListParams(filters),
+                        params: toAPIRequestParams(filters),
                     }
                 );
                 return res.data.instances ?? [];
@@ -46,7 +48,7 @@ export const instanceQueries = {
                 const res = await axiosInstance.get<{ instances: IInstance[] }>(
                     `${import.meta.env.VITE_AMARETTI_API_URL}instance`,
                     {
-                        params: toAmarettiListParams({
+                        params: toAPIRequestParams({
                             ...filters,
                             limit: 1,
                         }),
@@ -62,7 +64,7 @@ export const instanceQueries = {
                 const res = await axiosInstance.get<{ instances: IInstance[] }>(
                     `${import.meta.env.VITE_AMARETTI_API_URL}instance`,
                     {
-                        params: toAmarettiListParams({
+                        params: toAPIRequestParams({
                             find: { _id: instanceId },
                             limit: 1,
                         }),
@@ -84,11 +86,11 @@ export const instanceQueries = {
                         {
                             params: {
                                 find: JSON.stringify({
-                                    ...buildProjectInstancesFind(groupId as number),
+                                    ...buildProjectInstancesBaseFind(groupId as number),
                                     'config.rule_subject': { $exists: false },
                                     name: { $nin: SERVICES_TO_EXCLUDE }, // analysis notebooks
                                 }),
-                                limit: 0,
+                                limit: AMARETTI_UNBOUNDED_LIMIT,
                             },
                         }
                     );
@@ -103,9 +105,9 @@ export const instanceQueries = {
                     const res = await axiosInstance.get<{ instances: IInstance[] }>(
                         `${import.meta.env.VITE_AMARETTI_API_URL}instance`,
                         {
-                            params: toAmarettiListParams({
+                            params: toAPIRequestParams({
                                 find: {
-                                    ...buildProjectInstancesFind(groupId as number),
+                                    ...buildProjectInstancesBaseFind(groupId as number),
                                     ...params.find,
                                 },
                                 skip: params.skip,
@@ -124,13 +126,15 @@ export const instanceQueries = {
             queryOptions({
                 queryKey: [...instanceQueries.project.root(), 'hasOne', groupId],
                 queryFn: async () => {
-                    const res = await axiosInstance.get<{ instances: IInstance[] }>(
+                    const res = await axiosInstance.get<{ instances: Pick<IInstance, '_id'>[] }>(
                         `${import.meta.env.VITE_AMARETTI_API_URL}instance`,
                         {
                             params: {
-                                find: JSON.stringify(buildProjectInstancesFind(groupId as number)),
+                                ...toAPIRequestParams({
+                                    find: buildProjectInstancesBaseFind(groupId as number),
+                                    limit: 1,
+                                }),
                                 select: '_id',
-                                limit: 1,
                             },
                         }
                     );
@@ -138,6 +142,26 @@ export const instanceQueries = {
                     return (res.data.instances?.length ?? 0) > 0;
                 },
                 refetchOnWindowFocus: false,
+                enabled: groupId != null,
+            }),
+        descriptions: (groupId: number | undefined) =>
+            queryOptions({
+                queryKey: [...instanceQueries.project.root(), 'descriptions', groupId],
+                queryFn: async () => {
+                    const res = await axiosInstance.get<{ instances: Pick<IInstance, 'desc' | '_id'>[] }>(
+                        `${import.meta.env.VITE_AMARETTI_API_URL}instance`,
+                        {
+                            params: {
+                                ...toAPIRequestParams({
+                                    find: buildProjectInstancesBaseFind(groupId as number),
+                                    limit: AMARETTI_UNBOUNDED_LIMIT,
+                                }),
+                                select: 'desc',
+                            },
+                        }
+                    );
+                    return res.data.instances ?? [];
+                },
                 enabled: groupId != null,
             }),
     },

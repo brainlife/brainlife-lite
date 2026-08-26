@@ -1,14 +1,12 @@
 import AvatarBrainlife from '@/components/AvatarBrainlife';
-import { buildPipelineModalSearch } from '@/features/ProjectProcessing/hooks/useProjectProcessingNavigation';
+import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
 import { RuleWithApp } from '@/hooks/ruleQueries';
 import { IApp } from '@/models/App.model';
 import { ListItemButton, Stack, Typography } from '@mui/material';
 import { useMemo } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
 
 function SummaryRecentUpdates({ rules }: { rules: RuleWithApp[] }) {
-    const { projectId } = useParams<{ projectId: string }>();
-    const navigate = useNavigate();
+    const { goToPipeline } = useProjectProcessingNavigation();
 
     const recentRules = useMemo(() => {
         return [...rules]
@@ -39,8 +37,8 @@ function SummaryRecentUpdates({ rules }: { rules: RuleWithApp[] }) {
                         key={rule._id}
                         sx={{ px: 0.5, gap: 1.25, borderRadius: 1 }}
                         onClick={() => {
-                            if (!projectId || !rule._id) return;
-                            navigate(`/projects/${projectId}/processing/pipeline${buildPipelineModalSearch(rule._id)}`);
+                            if (!rule._id) return;
+                            goToPipeline({ ruleId: rule._id, view: 'summary' });
                         }}
                     >
                         <AvatarBrainlife

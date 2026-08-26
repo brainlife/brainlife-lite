@@ -9,6 +9,7 @@ export interface ILog {
 }
 
 export interface IRuleLogGroup {
+    subSesId?: string;
     state?: 'ambiguous' | 'processing' | 'waiting' | 'failed' | 'toomanytasks' | 'archived' | 'submitted';
     logs?: ILog[];
     unfulfilledOutputIds?: string[];

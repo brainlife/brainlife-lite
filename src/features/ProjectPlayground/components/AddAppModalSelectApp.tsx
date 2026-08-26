@@ -16,9 +16,7 @@ function AddAppModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void
     const [selectedApp, setSelectedApp] = useState<IApp>();
 
     const { projectId } = useParams<{ projectId: string }>();
-    const { data: projectDatasets, isLoading: getDatasetIsLoading } = useQuery(
-        datasetQueries.project.id(projectId, undefined)
-    );
+    const { data: projectHasData, isLoading: hasOneIsLoading } = useQuery(datasetQueries.project.hasOne(projectId));
     const { data: apps, isLoading: getAppsIsLoading } = useQuery(appQueries.list());
     const { mutateAsync, isPending } = useGetAppByIdImperative();
     const instanceTasks = useGetInstanceTasksObj();
@@ -26,8 +24,6 @@ function AddAppModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void
     const { data: playgroundData, isLoading: getPlaygroundDataIsLoading } = useGetPlaygroundData(
         instanceTasks?.instance._id
     );
-
-    const projectHasData = projectDatasets?.datasets && projectDatasets?.datasets.length > 0;
 
     const getDatatypeIdFromInput = (input: IApp['inputs'][0]) => {
         if (typeof input.datatype === 'string') {
@@ -40,7 +36,7 @@ function AddAppModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void
     const disabledAppIds = useMemo(() => {
         const disabledAppIds = new Set<string>();
 
-        if (!apps || !projectDatasets) return disabledAppIds;
+        if (!apps || !projectHasData) return disabledAppIds;
 
         const dataMap = new Map<string, string[]>();
         playgroundData.forEach((data) => {
@@ -84,7 +80,7 @@ function AddAppModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void
         }
 
         return disabledAppIds;
-    }, [apps, playgroundData, projectDatasets]);
+    }, [apps, playgroundData, projectHasData]);
 
     const handleSelectApp = async () => {
         const app = await mutateAsync(selectedApp?._id);
@@ -96,7 +92,7 @@ function AddAppModalSelectApp({ onNext, onClose }: { onNext: (app: IApp) => void
         <>
             <DialogContent sx={{ padding: '0 4rem', flex: 1, display: 'flex', flexDirection: 'column' }}>
                 <Box sx={{ flex: 1, width: '100%' }}>
-                    {getDatasetIsLoading || getAppsIsLoading || getPlaygroundDataIsLoading ? (
+                    {hasOneIsLoading || getAppsIsLoading || getPlaygroundDataIsLoading ? (
                         <Skeleton
                             sx={{ transformOrigin: '0 0', transform: 'none', mt: '4rem' }}
                             width="100%"

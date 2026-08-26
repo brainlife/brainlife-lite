@@ -12,6 +12,14 @@ export const isSecondaryTaskServiceName = (taskServiceName: string) => {
     );
 };
 
+export const isPrimaryTaskServiceName = (taskServiceName: string) => {
+    return (
+        !isSecondaryTaskServiceName(taskServiceName) &&
+        !isValidatorService(taskServiceName) &&
+        taskServiceName !== EBrainlifeServiceName.BRAINLIFEAPPSTAGE
+    );
+};
+
 export const getInputTasksForAppTask = <T extends ITask>(appTask: T, tasks: T[]): T[] => {
     const appTaskInputs = appTask.config?._inputs || [];
     return tasks.filter((task) => appTaskInputs.some((input) => input.task_id === task._id));

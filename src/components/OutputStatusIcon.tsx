@@ -85,14 +85,14 @@ function OutputStatusIcon({
     return (
         <Tooltip title={tooltipText} placement="top">
             <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                {<RunIcon size={22} color={runStatusColor} style={{ marginRight: '14px' }} />}
-                <Box sx={{ display: 'flex', flexDirection: 'column', position: 'absolute', left: '32px' }}>
+                <RunIcon size={18} color={runStatusColor} style={{ marginRight: '14px' }} />
+                <Box sx={{ display: 'flex', flexDirection: 'column', position: 'absolute', right: '38px' }}>
                     <Box>
                         {archiveStatus === ETaskStatus.RUNNING ? (
-                            <CircularProgress size={10} />
+                            <CircularProgress size={8} />
                         ) : (
                             <Database
-                                size={12}
+                                size={10}
                                 color={archiveStatusColor}
                                 style={{
                                     visibility: shouldArchive || isArchived || archiveFailed ? 'visible' : 'hidden',
@@ -102,10 +102,10 @@ function OutputStatusIcon({
                     </Box>
                     <Box>
                         {validateStatus === ETaskStatus.RUNNING ? (
-                            <CircularProgress size={10} />
+                            <CircularProgress size={8} />
                         ) : (
                             <ValidateIcon
-                                size={12}
+                                size={10}
                                 color={validateStatusColor}
                                 style={{
                                     visibility: shouldValidate || isValidated || validateFailed ? 'visible' : 'hidden',

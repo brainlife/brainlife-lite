@@ -24,6 +24,7 @@ function useCreateTask() {
                 queryClient.invalidateQueries({ queryKey: taskQueries.byInstanceId.root() });
             }
             queryClient.invalidateQueries({ queryKey: instanceQueries.project.root() });
+            queryClient.invalidateQueries({ queryKey: taskQueries.project.root() });
             queryClient.invalidateQueries({ queryKey: taskQueries.filters() });
         },
     });

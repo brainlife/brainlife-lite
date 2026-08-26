@@ -1,7 +1,6 @@
 import { NeedsActionItem } from '@/features/ProjectProcessingSummary/hooks/useProcessingSummaryNeedsAction';
-import { buildPipelineModalSearch } from '@/features/ProjectProcessing/hooks/useProjectProcessingNavigation';
+import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
 import { Box, Button, Chip, Divider, Stack, Typography } from '@mui/material';
-import { useNavigate, useParams } from 'react-router-dom';
 
 function SummaryNeedsActionAmbiguous({
     item,
@@ -10,8 +9,7 @@ function SummaryNeedsActionAmbiguous({
     item: NeedsActionItem;
     onResolve: (ruleId: string, inputId: string) => void;
 }) {
-    const { projectId } = useParams<{ projectId: string }>();
-    const navigate = useNavigate();
+    const { goToPipeline } = useProjectProcessingNavigation();
     const ruleId = item.rule?._id ?? '';
 
     return (
@@ -57,8 +55,8 @@ function SummaryNeedsActionAmbiguous({
                     color="inherit"
                     sx={{ color: 'text.secondary' }}
                     onClick={() => {
-                        if (!projectId || !ruleId) return;
-                        navigate(`/projects/${projectId}/processing/pipeline${buildPipelineModalSearch(ruleId)}`);
+                        if (!ruleId) return;
+                        goToPipeline({ ruleId, view: 'summary' });
                     }}
                 >
                     Open in Pipeline

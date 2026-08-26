@@ -1,55 +1,24 @@
 import TaskStatusIcon from '@/components/TaskStatusIcon';
+import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
 import { getChartColorForTaskStatus, getPastelColorForTaskStatus } from '@/hooks/useTaskStatusColor';
 import { ETaskStatus } from '@/models/Instance.model';
 import { isAutomation } from '@/utils/instance.helpers';
-import { Box, Chip, Tooltip, Typography } from '@mui/material';
+import { isPrimaryTaskServiceName } from '@/utils/Task.helpers';
+import { Box, Chip, Tooltip } from '@mui/material';
 import { CellContext } from '@tanstack/react-table';
 import { Bot } from 'lucide-react';
-import { ProcessesTableAppPreview, ProcessesTableRow } from '../processesTable.types';
-
-const APP_STATUS_PRIORITY: ETaskStatus[] = [
-    ETaskStatus.FAILED,
-    ETaskStatus.RUNNING,
-    ETaskStatus.RUNNING_SYNC,
-    ETaskStatus.REQUESTED,
-    ETaskStatus.STOP_REQUESTED,
-    ETaskStatus.STOPPED,
-    ETaskStatus.WAITING,
-    ETaskStatus.FINISHED,
-    ETaskStatus.OK,
-    ETaskStatus.UNKNOWN,
-];
-
-function pickWorseAppStatus(current: ETaskStatus | undefined, next: ETaskStatus): ETaskStatus {
-    if (!current) return next;
-    const currentRank = APP_STATUS_PRIORITY.indexOf(current);
-    const nextRank = APP_STATUS_PRIORITY.indexOf(next);
-    const safeCurrent = currentRank === -1 ? APP_STATUS_PRIORITY.length : currentRank;
-    const safeNext = nextRank === -1 ? APP_STATUS_PRIORITY.length : nextRank;
-    return safeNext < safeCurrent ? next : current;
-}
-
-function collectGroupedAppPreviews(subRows: { original: ProcessesTableRow }[]): ProcessesTableAppPreview[] {
-    const byName = new Map<string, ETaskStatus>();
-    for (const subRow of subRows) {
-        for (const app of subRow.original.apps) {
-            byName.set(app.name, pickWorseAppStatus(byName.get(app.name), app.status));
-        }
-    }
-    return Array.from(byName.entries()).map(([name, status]) => ({ name, status }));
-}
+import { MouseEvent } from 'react';
+import { ProcessesTableRow } from '../processesTable.types';
 
 function ProcessesTableCell({ getValue, column, cell }: CellContext<ProcessesTableRow, unknown>) {
+    const { processesSidePanelInstance, openProcessesSidePanel, toggleProcessesSelectedTask } =
+        useProjectProcessingNavigation();
     const cellValue = getValue();
-    const isGrouped = cell.row.getIsGrouped();
 
     if (column.id === 'automation') {
-        const showBot = isGrouped
-            ? cell.row.subRows.some((subRow) => isAutomation(subRow.original.instance))
-            : isAutomation(cell.row.original.instance);
+        const showBot = isAutomation(cell.row.original.instance);
 
         if (!showBot) return null;
-
         return (
             <Tooltip title="This process was created from your automation">
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -60,20 +29,6 @@ function ProcessesTableCell({ getValue, column, cell }: CellContext<ProcessesTab
     }
 
     if (column.id === 'Status') {
-        if (isGrouped) {
-            const leafStatuses = cell.row.subRows.map(
-                (subRow) => (subRow.original.instance.status as ETaskStatus | undefined) ?? ETaskStatus.UNKNOWN
-            );
-            const uniqueStatuses = Array.from(new Set(leafStatuses));
-            return (
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                    {uniqueStatuses.map((status) => (
-                        <TaskStatusIcon key={status} status={status} />
-                    ))}
-                </Box>
-            );
-        }
-
         return (
             <Box>
                 <TaskStatusIcon status={cellValue as ETaskStatus} />
@@ -82,70 +37,61 @@ function ProcessesTableCell({ getValue, column, cell }: CellContext<ProcessesTab
     }
 
     if (column.id === 'Start Date' || column.id === 'Last Updated') {
-        if (isGrouped) {
-            const dates = cell.row.subRows
-                .map((subRow) =>
-                    column.id === 'Start Date'
-                        ? subRow.original.instance.create_date
-                        : subRow.original.instance.update_date
-                )
-                .filter((date): date is string => !!date)
-                .map((date) => new Date(date).getTime());
-
-            if (dates.length === 0) return null;
-            const aggregate = column.id === 'Start Date' ? Math.min(...dates) : Math.max(...dates);
-            return <Box sx={{ whiteSpace: 'nowrap' }}>{new Date(aggregate).toLocaleString()}</Box>;
-        }
-
         if (!cellValue) return null;
         const formattedDate = new Date(cellValue as string).toLocaleString();
         return <Box sx={{ whiteSpace: 'nowrap' }}>{formattedDate}</Box>;
     }
 
-    if (column.id === 'App' && isGrouped) {
-        const apps = collectGroupedAppPreviews(cell.row.subRows);
+    if (column.id === 'App') {
+        const apps = cell.row.original.apps;
+        const instanceId = cell.row.original.instance._id;
+        const filteredServices = apps.filter((service) => isPrimaryTaskServiceName(service.service));
+
+        const handleAppChipClick = (event: MouseEvent, taskId: string | undefined) => {
+            event.stopPropagation();
+            if (!instanceId) return;
+
+            if (processesSidePanelInstance === instanceId) {
+                if (taskId) toggleProcessesSelectedTask(taskId, true);
+                return;
+            }
+
+            openProcessesSidePanel(instanceId, taskId ? [taskId] : undefined);
+        };
 
         return (
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, alignItems: 'center' }}>
-                {apps.map((app) => (
-                    <Tooltip key={app.name} title={app.name} placement="top">
+                {filteredServices.map((service, index) => (
+                    <Tooltip key={service.taskId ?? index} title={service.name} placement="top">
                         <Chip
+                            clickable
                             size="small"
-                            label={app.name}
+                            label={service.name}
+                            onClick={(event) => handleAppChipClick(event, service.taskId)}
                             sx={{
                                 borderRadius: '4px',
                                 height: 20,
-                                maxWidth: 88,
-                                bgcolor: getPastelColorForTaskStatus(app.status),
+                                maxWidth: 70,
+                                width: 70,
+                                bgcolor: getPastelColorForTaskStatus(service.status),
                                 border: '1px solid',
-                                borderColor: getChartColorForTaskStatus(app.status),
+                                borderColor: getChartColorForTaskStatus(service.status),
                                 '& .MuiChip-label': {
-                                    px: 0.75,
-                                    fontSize: 11,
-                                    lineHeight: 1.2,
+                                    px: 0.5,
+                                    fontSize: 10,
+                                    whiteSpace: 'nowrap',
                                     overflow: 'hidden',
                                     textOverflow: 'ellipsis',
-                                    whiteSpace: 'nowrap',
+                                },
+                                '&:hover': {
+                                    bgcolor: getPastelColorForTaskStatus(service.status),
+                                    borderColor: getChartColorForTaskStatus(service.status),
+                                    filter: 'brightness(0.9)',
                                 },
                             }}
                         />
                     </Tooltip>
                 ))}
-            </Box>
-        );
-    }
-
-    if (column.id === 'Subject / Session') {
-        const instanceCount = isGrouped ? cell.row.subRows.length : 0;
-
-        return (
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                <Typography variant="body2">{(cellValue as string) || ''}</Typography>
-                {instanceCount > 1 && (
-                    <Typography variant="caption" color="text.secondary">
-                        ({instanceCount})
-                    </Typography>
-                )}
             </Box>
         );
     }

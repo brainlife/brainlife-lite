@@ -1,6 +1,7 @@
-import useGetTasks from '@/hooks/useGetTasks';
+import { taskQueries } from '@/hooks/taskQueries';
 import { ETaskStatus, ITask } from '@/models/Instance.model';
 import { Box, Skeleton, Step, StepContent, StepProps } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import SidePanelTaskResults from './SidePanelTaskResults';
 import SidePanelTaskRun from './SidePanelTaskRun';
@@ -14,24 +15,23 @@ export enum ESidePanelTaskView {
     RESULTS = 'RESULTS',
 }
 
-function SidePanelTask({
+function SidePanelAppTask({
     isSelected,
+    onSelect,
     appTask,
     ...stepProps
 }: {
     isSelected: boolean;
+    onSelect: (selected: boolean) => void;
     appTask: ITask;
-} & StepProps) {
-    const [expanded, setExpanded] = useState(isSelected);
-    const { data: inputTasks, isLoading } = useGetTasks({
-        find: {
-            _id: { $in: (appTask.config?._inputs ?? []).map((input) => input?.task_id ?? '') },
-        },
-    });
-
-    useEffect(() => {
-        setExpanded(isSelected);
-    }, [isSelected]);
+} & Omit<StepProps, 'onSelect'>) {
+    const { data: inputTasks, isLoading } = useQuery(
+        taskQueries.filter({
+            find: {
+                _id: { $in: (appTask.config?._inputs ?? []).map((input) => input?.task_id ?? '') },
+            },
+        })
+    );
 
     const appRunStepEnabled = useMemo(() => {
         if (isLoading) return false;
@@ -63,10 +63,10 @@ function SidePanelTask({
 
     if (isLoading) {
         return (
-            <Step expanded={expanded} active={false} className="MuiActive" disabled={false} {...stepProps}>
+            <Step expanded={isSelected} active={false} className="MuiActive" disabled={false} {...stepProps}>
                 <TaskStepHeader
-                    expanded={expanded}
-                    setExpanded={setExpanded}
+                    expanded={isSelected}
+                    setExpanded={onSelect}
                     name={appTask.name}
                     status={appTask.status || ETaskStatus.UNKNOWN}
                 />
@@ -85,10 +85,10 @@ function SidePanelTask({
     }
 
     return (
-        <Step expanded={expanded} active={false} className="MuiActive" disabled={false} {...stepProps}>
+        <Step expanded={isSelected} active={false} className="MuiActive" disabled={false} {...stepProps}>
             <TaskStepHeader
-                expanded={expanded}
-                setExpanded={setExpanded}
+                expanded={isSelected}
+                setExpanded={onSelect}
                 name={appTask.name}
                 status={appTask.status || ETaskStatus.UNKNOWN}
             />
@@ -118,4 +118,4 @@ function SidePanelTask({
     );
 }
 
-export default SidePanelTask;
+export default SidePanelAppTask;

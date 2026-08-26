@@ -1,5 +1,5 @@
 import { FlowchartNodeType } from '@/components/Flowchart/Flowchart.types';
-import PipelineFlowchartAppNode from '@/components/Flowchart/FlowchartPipelineAppNode';
+import PipelineAppNode from '@/features/ProjectProcessingPipeline/components/PipelineAppNode';
 import FlowchartPlaygroundTaskNode from '@/components/Flowchart/FlowchartPlaygroundTaskNode';
 import FlowchartPlaygroundDatatypeNode from '@/components/Flowchart/FlowchartPlaygroundDatatypeNode';
 import '@components/Flowchart/Flowchart.styles.css';
@@ -15,7 +15,7 @@ import XEdge from './XEdge';
 
 export const nodeTypes = {
     [FlowchartNodeType.PlaygroundTaskNode]: FlowchartPlaygroundTaskNode,
-    [FlowchartNodeType.PipelineAppNode]: PipelineFlowchartAppNode,
+    [FlowchartNodeType.PipelineAppNode]: PipelineAppNode,
     [FlowchartNodeType.PlaygroundDatatypeNode]: FlowchartPlaygroundDatatypeNode,
 };
 

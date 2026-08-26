@@ -1,13 +1,12 @@
 import { Paper, Table as MuiTable, TableCell, TableContainer, TableHead, TableRow } from '@mui/material';
 import { flexRender, Table as TanstackTable } from '@tanstack/react-table';
-import useProcessesSidePanelState from '../hooks/useProcessesSidePanelState';
+import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
 import { isProcessesTableColumnVisible, ProcessesTableRow } from '../processesTable.types';
 import ProcessesTableBody from './ProcessesTableBody';
 
 function ProcessesTable({ table }: { table: TanstackTable<ProcessesTableRow> }) {
-    const { selectedItem } = useProcessesSidePanelState();
-    const isGrouped = table.getState().grouping.length > 0;
-    const isSidePanelOpen = Boolean(selectedItem);
+    const { processesSidePanelInstance } = useProjectProcessingNavigation();
+    const isSidePanelOpen = !!processesSidePanelInstance;
 
     return (
         <TableContainer
@@ -20,12 +19,7 @@ function ProcessesTable({ table }: { table: TanstackTable<ProcessesTableRow> }) 
                     {table.getHeaderGroups().map((headerGroup) => (
                         <TableRow key={headerGroup.id}>
                             {headerGroup.headers.map((header) => {
-                                if (
-                                    !isProcessesTableColumnVisible(header.column.id, {
-                                        isGrouped,
-                                        isSidePanelOpen,
-                                    })
-                                ) {
+                                if (!isProcessesTableColumnVisible(header.column.id, { isSidePanelOpen })) {
                                     return null;
                                 }
 
@@ -35,7 +29,7 @@ function ProcessesTable({ table }: { table: TanstackTable<ProcessesTableRow> }) 
                                         sx={{
                                             padding: '4px 8px',
                                             position: 'sticky',
-                                            bgcolor: 'white',
+                                            backgroundColor: 'grey.100',
                                             zIndex: header.column.id === 'select' ? 11 : 10,
                                             top: 0,
                                             left: header.column.id === 'select' ? 0 : undefined,

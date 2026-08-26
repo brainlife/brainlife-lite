@@ -1,11 +1,10 @@
 import { Box, Button, Card, CardActions, CardContent, CardHeader, Icon, Typography } from '@mui/material';
 import { Bot, Cog } from 'lucide-react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
 import NewCustomProcessButton from '../../ProjectProcessingPipeline/components/NewCustomProcessButton';
 
 function InitialPrompt() {
-    const { projectId } = useParams<{ projectId: string }>();
-    const navigate = useNavigate();
+    const { goToPipeline } = useProjectProcessingNavigation();
 
     return (
         <Box>
@@ -83,7 +82,7 @@ function InitialPrompt() {
                             fullWidth
                             disableElevation
                             size="small"
-                            onClick={() => navigate(`/projects/${projectId}/processing/pipeline`)}
+                            onClick={() => goToPipeline()}
                         >
                             Get started
                         </Button>

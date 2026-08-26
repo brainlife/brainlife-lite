@@ -2,9 +2,10 @@ import DisplayTaskConfigs from '@/components/DisplayTaskConfigs';
 import ExpandableText from '@/components/ExpandableText';
 import { FlowchartNodeType } from '@/components/Flowchart/Flowchart.types';
 import AvatarBrainlife from '@/components/AvatarBrainlife';
-import useProjectProcessingNavigation, {
-    type PipelineModalPage,
-} from '@/features/ProjectProcessing/hooks/useProjectProcessingNavigation';
+import {
+    useProjectProcessingNavigation,
+    type PipelineModalView,
+} from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
 import type { IPipelineAppNodeData } from '@/features/ProjectProcessingPipeline/pipeline.types';
 import { appQueries } from '@/hooks/appQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';
@@ -198,18 +199,18 @@ function AutomationListItem({
 }
 
 function PipelineAppNodeModal({ isOpen, onClose, nodes }: { isOpen: boolean; onClose: () => void; nodes: Node[] }) {
-    const { open, setPage, selection } = useProjectProcessingNavigation();
-    const page: PipelineModalPage = selection?.page ?? 'list';
-    const selectedRuleId = selection?.ruleId;
+    const { openPipelineModal, setPipelineModalView, pipelineModal } = useProjectProcessingNavigation();
+    const modalView: PipelineModalView = pipelineModal?.view ?? 'list';
+    const selectedRuleId = pipelineModal?.ruleId;
 
     const appNodeData = useMemo(() => {
-        if (!selection) return null;
+        if (!pipelineModal) return null;
         const match = nodes.find((node) => {
             if (node.type !== FlowchartNodeType.PipelineAppNode) return false;
-            return (node.data as IPipelineAppNodeData).ruleIds.includes(selection.ruleId);
+            return (node.data as IPipelineAppNodeData).ruleIds.includes(pipelineModal.ruleId);
         });
         return match ? (match.data as IPipelineAppNodeData) : null;
-    }, [nodes, selection]);
+    }, [nodes, pipelineModal]);
 
     const ruleIds = useMemo(() => {
         if (appNodeData?.ruleIds?.length) return appNodeData.ruleIds;
@@ -272,18 +273,18 @@ function PipelineAppNodeModal({ isOpen, onClose, nodes }: { isOpen: boolean; onC
                                 )}
                             </Typography>
                             <Box>
-                                {page === 'list' ? (
+                                {modalView === 'list' ? (
                                     <ExpandableText
                                         variant="body2"
                                         sx={{ margin: '0.5rem 0 0', color: 'text.secondary' }}
                                     >
                                         {app?.desc_override || app?.desc || 'No description'}
                                     </ExpandableText>
-                                ) : page === 'summary' ? (
+                                ) : modalView === 'summary' ? (
                                     <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
                                         {selectedRule?.name || 'Untitled Automation'}
                                     </Typography>
-                                ) : page === 'edit' ? (
+                                ) : modalView === 'edit' ? (
                                     <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
                                         Editing: {selectedRule?.name || 'Untitled automation'}
                                     </Typography>
@@ -312,15 +313,19 @@ function PipelineAppNodeModal({ isOpen, onClose, nodes }: { isOpen: boolean; onC
                     <Skeleton width="100%" height={320} sx={{ transform: 'none' }} />
                 ) : isError ? (
                     <Typography color="error">There was an error loading the automation</Typography>
-                ) : page === 'summary' ? (
+                ) : modalView === 'summary' ? (
                     <PipelineAppNodeModalSummary
                         ruleId={selectedRuleId}
-                        onBack={() => setPage('list')}
-                        onEdit={() => setPage('edit')}
+                        onBack={() => setPipelineModalView('list')}
+                        onEdit={() => setPipelineModalView('edit')}
                     />
-                ) : page === 'edit' && selectedRule && app ? (
-                    <PipelineModalRuleEdit rule={selectedRule} app={app} onBack={() => setPage('summary')} />
-                ) : page === 'edit' ? (
+                ) : modalView === 'edit' && selectedRule && app ? (
+                    <PipelineModalRuleEdit
+                        rule={selectedRule}
+                        app={app}
+                        onBack={() => setPipelineModalView('summary')}
+                    />
+                ) : modalView === 'edit' ? (
                     <Typography color="error">Unable to load automation for editing</Typography>
                 ) : (
                     <Stack spacing={2}>
@@ -333,7 +338,7 @@ function PipelineAppNodeModal({ isOpen, onClose, nodes }: { isOpen: boolean; onC
                                     app={app}
                                     onSelect={() => {
                                         if (!rule._id) return;
-                                        open(rule._id, 'summary');
+                                        openPipelineModal(rule._id, 'summary');
                                     }}
                                 />
                             ))}

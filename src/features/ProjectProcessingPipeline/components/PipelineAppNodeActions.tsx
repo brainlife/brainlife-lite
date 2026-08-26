@@ -1,6 +1,4 @@
-import useProjectProcessingNavigation, {
-    buildProcessesPath,
-} from '@/features/ProjectProcessing/hooks/useProjectProcessingNavigation';
+import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
 import type { PipelineGroupOption } from '@/features/ProjectProcessingPipeline/components/PipelineAutomationsListItem';
 import { projectQueries } from '@/hooks/projectQueries';
 import useUpdateProjectPipelines from '@/hooks/useUpdateProjectPipelines';
@@ -11,7 +9,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ArrowLeftRight, Info, List, Pencil } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { ReactNode, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 
 type FlowchartPipelineAppNodeAction = {
     label: string;
@@ -19,19 +17,18 @@ type FlowchartPipelineAppNodeAction = {
     onClick: (event: React.MouseEvent<HTMLElement>) => void;
 };
 
-export default function FlowchartPipelineAppNodeActions({
+export default function PipelineAppNodeActions({
     ruleIds,
     groupId,
-    appName,
+    appGithub,
 }: {
     ruleIds: string[];
     groupId?: string;
-    appName?: string;
+    appGithub?: string;
 }) {
     const { projectId } = useParams<{ projectId: string }>();
-    const navigate = useNavigate();
     const { enqueueSnackbar } = useSnackbar();
-    const { open } = useProjectProcessingNavigation();
+    const { openPipelineModal, goToProcesses } = useProjectProcessingNavigation();
     const { data: project } = useQuery(projectQueries.detail(projectId));
     const { mutate: updatePipelines, isPending: updatePipelinesIsPending } = useUpdateProjectPipelines();
     const [moveMenuAnchor, setMoveMenuAnchor] = useState<HTMLElement | null>(null);
@@ -75,15 +72,15 @@ export default function FlowchartPipelineAppNodeActions({
             icon: <Info size={18} />,
             onClick: () => {
                 if (!anchorRuleId) return;
-                open(anchorRuleId, 'list');
+                openPipelineModal(anchorRuleId, isSingleAutomation ? 'summary' : 'list');
             },
         },
         {
             label: 'View processes',
             icon: <List size={18} />,
             onClick: () => {
-                if (!projectId || !appName) return;
-                navigate(buildProcessesPath(projectId, { app: appName }));
+                if (!appGithub) return;
+                goToProcesses({ filters: { app: appGithub } });
             },
         },
         ...(isSingleAutomation
@@ -91,7 +88,7 @@ export default function FlowchartPipelineAppNodeActions({
                   {
                       label: 'Edit',
                       icon: <Pencil size={18} />,
-                      onClick: () => open(anchorRuleId, 'edit'),
+                      onClick: () => openPipelineModal(anchorRuleId, 'edit'),
                   },
                   {
                       label: 'Switch group',

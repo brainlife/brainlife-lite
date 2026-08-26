@@ -1,84 +1,15 @@
+import DebouncedFreeSoloFilter from '@/components/DebouncedFreeSoloFilter';
 import TaskStatusIcon from '@/components/TaskStatusIcon';
+import {
+    ProcessesTableFilterOptions,
+    ProcessesTableFiltersState,
+} from '@/features/ProjectProcessingProcesses/processesTable.types';
+import { appQueries } from '@/hooks/appQueries';
+import { IApp } from '@/models/App.model';
 import { ETaskStatus } from '@/models/Instance.model';
 import { Autocomplete, Box, Button, TextField, Tooltip, Typography } from '@mui/material';
-import { useEffect, useRef, useState } from 'react';
-import { filterDistinctOptions, ProcessesTableStatusOption } from '../processesTable.query';
-import { ProcessesTableFiltersState } from '../processesTable.types';
-
-export type ProcessesTableFilterOptions = {
-    statuses: ProcessesTableStatusOption[];
-    subjects: string[];
-    sessions: string[];
-    apps: string[];
-    resources: string[];
-};
-
-const FILTER_DEBOUNCE_MS = 400;
-
-function DebouncedFreeSoloFilter({
-    label,
-    options,
-    value,
-    onCommit,
-}: {
-    label: string;
-    options: string[];
-    value?: string;
-    onCommit: (value: string | undefined) => void;
-}) {
-    const [inputValue, setInputValue] = useState(value ?? '');
-    const lastEmitted = useRef(value ?? '');
-    const onCommitRef = useRef(onCommit);
-    onCommitRef.current = onCommit;
-
-    useEffect(() => {
-        setInputValue(value ?? '');
-        lastEmitted.current = value ?? '';
-    }, [value]);
-
-    const emit = (nextValue: string) => {
-        const next = nextValue.trim();
-        if (next === lastEmitted.current) return;
-        lastEmitted.current = next;
-        onCommitRef.current(next || undefined);
-    };
-
-    useEffect(() => {
-        const timeout = setTimeout(() => {
-            emit(inputValue);
-        }, FILTER_DEBOUNCE_MS);
-        return () => clearTimeout(timeout);
-        // emit is stable over refs
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [inputValue]);
-
-    return (
-        <Autocomplete
-            freeSolo
-            autoHighlight
-            size="small"
-            options={options}
-            value={value ?? null}
-            inputValue={inputValue}
-            onInputChange={(_event, nextInput, reason) => {
-                if (reason === 'reset') return;
-                setInputValue(nextInput);
-                if (reason === 'clear') emit('');
-            }}
-            onChange={(_event, nextValue) => {
-                const next = typeof nextValue === 'string' ? nextValue.trim() : '';
-                setInputValue(next);
-                emit(next);
-            }}
-            filterOptions={(availableOptions, state) => filterDistinctOptions(availableOptions, state.inputValue)}
-            renderInput={(params) => <TextField {...params} label={label} />}
-            sx={{
-                width: 140,
-                flexShrink: 0,
-            }}
-        />
-    );
-}
+import { useQuery } from '@tanstack/react-query';
+import { useMemo, useRef } from 'react';
 
 function ProcessesTableFilters({
     filters,
@@ -97,11 +28,41 @@ function ProcessesTableFilters({
     filtersRef.current = filters;
     onChangeRef.current = onChange;
 
+    const { data: apps, isLoading } = useQuery(appQueries.byGithubServices.services(options.apps));
+    const githubToApp = useMemo(() => {
+        const map = new Map<string, IApp>();
+        for (const app of apps ?? []) {
+            if (app.github) {
+                map.set(app.github, app);
+            }
+        }
+        return map;
+    }, [apps]);
+    const appFilterOptions = useMemo(() => {
+        const seen = new Set<string>();
+        const uniqueOptions: { _id?: string; github: string; name: string }[] = [];
+
+        for (const github of options.apps) {
+            const app = githubToApp.get(github);
+            const option = {
+                _id: app?._id,
+                github,
+                name: app?.name ?? github,
+            };
+            const key = `${option._id ?? ''}\0${option.github}\0${option.name}`;
+            if (seen.has(key)) continue;
+            seen.add(key);
+            uniqueOptions.push(option);
+        }
+
+        return uniqueOptions;
+    }, [githubToApp, options.apps]);
+
     const update = (partial: Partial<ProcessesTableFiltersState>) => {
         onChange({ ...filters, ...partial });
     };
 
-    const commitField = (field: 'subject' | 'session', value: string | undefined) => {
+    const commitField = (field: 'process', value: string | undefined) => {
         onChangeRef.current({ ...filtersRef.current, [field]: value });
     };
 
@@ -122,6 +83,34 @@ function ProcessesTableFilters({
                 minWidth: 0,
             }}
         >
+            <DebouncedFreeSoloFilter
+                label="Process"
+                options={options.names}
+                value={filters.process}
+                onCommit={(process) => commitField('process', process)}
+                sx={filterSx}
+            />
+
+            <Autocomplete
+                size="small"
+                loading={isLoading}
+                options={appFilterOptions}
+                getOptionLabel={(option) => option.name}
+                isOptionEqualToValue={(option, value) => option.github === value.github}
+                value={appFilterOptions.find((option) => option.github === filters.app) ?? null}
+                onChange={(_event, value) => update({ app: value?.github })}
+                filterOptions={(availableOptions, { inputValue }) => {
+                    const query = inputValue.trim().toLowerCase();
+                    if (!query) return availableOptions;
+                    return availableOptions.filter(
+                        (option) =>
+                            option.name.toLowerCase().includes(query) || option.github.toLowerCase().includes(query)
+                    );
+                }}
+                renderInput={(params) => <TextField {...params} label="App" />}
+                sx={filterSx}
+            />
+
             <Autocomplete
                 size="small"
                 options={options.statuses}
@@ -149,44 +138,12 @@ function ProcessesTableFilters({
                 sx={filterSx}
             />
 
-            <Box
-                sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 0.5,
-                    flexShrink: 0,
-                }}
-            >
-                <DebouncedFreeSoloFilter
-                    label="Subject"
-                    options={options.subjects}
-                    value={filters.subject}
-                    onCommit={(subject) => commitField('subject', subject)}
-                />
-
-                <DebouncedFreeSoloFilter
-                    label="Session"
-                    options={options.sessions}
-                    value={filters.session}
-                    onCommit={(session) => commitField('session', session)}
-                />
-            </Box>
-
-            <Autocomplete
-                size="small"
-                options={options.apps}
-                value={filters.app ?? null}
-                onChange={(_event, value) => update({ app: value ?? undefined })}
-                renderInput={(params) => <TextField {...params} label="App" />}
-                sx={filterSx}
-            />
-
             <Tooltip title="This feature is not available yet">
                 <Autocomplete
                     size="small"
-                    options={options.resources}
-                    value={filters.resource ?? null}
-                    onChange={(_event, value) => update({ resource: value ?? undefined })}
+                    options={[]}
+                    value={null}
+                    onChange={() => {}}
                     renderInput={(params) => <TextField {...params} label="Resource" />}
                     sx={filterSx}
                     disabled

@@ -106,7 +106,7 @@ function useTasksForOutput(appTask: ITask | undefined, output: ITaskOutput, seco
             archiveFailed:
                 (foundDirectChildArchiveTask && foundDirectChildArchiveTask.status === ETaskStatus.FAILED) ||
                 (foundArchivedDataset?.status && foundArchivedDataset.status === EDatasetStatus.FAILED),
-            shouldArchive: !!output.id && rule?.archive?.[output.id].do === true,
+            shouldArchive: !!output.id && rule?.archive?.[output.id]?.do,
         };
     }, [appTask?._id, datatype?.validator, output.id, projectDatasets?.datasets, rule?.archive, secondaryTasks]);
 

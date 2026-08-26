@@ -1,16 +1,11 @@
-import { buildProcessesPath } from '@/features/ProjectProcessing/hooks/useProjectProcessingNavigation';
 import { ResourceInUseGroup } from '@/features/ProjectProcessingSummary/hooks/useProcessingSummaryResources';
 import { getMuiPaletteColorForTaskStatus } from '@/hooks/useTaskStatusColor';
 import { ETaskStatus } from '@/models/Instance.model';
 import { Box, Chip, Stack, Typography } from '@mui/material';
 import { Cloud } from 'lucide-react';
 import { useMemo } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
 
 function ResourceStatusLinks({ group }: { group: ResourceInUseGroup }) {
-    const { projectId } = useParams<{ projectId: string }>();
-    const navigate = useNavigate();
-
     const statusCounts = useMemo(() => {
         const counts = new Map<ETaskStatus, number>();
         for (const task of group.tasks) {
@@ -40,15 +35,6 @@ function ResourceStatusLinks({ group }: { group: ResourceInUseGroup }) {
                     variant="outlined"
                     label={`${status}: ${count}`}
                     sx={{ textTransform: 'capitalize' }}
-                    onClick={() => {
-                        if (!projectId) return;
-                        navigate(
-                            buildProcessesPath(projectId, {
-                                resource: group.resourceName,
-                                status,
-                            })
-                        );
-                    }}
                 />
             ))}
         </Stack>

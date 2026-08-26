@@ -148,4 +148,21 @@ export const appQueries = {
                 enabled: appIds.length > 0 || retrieveAll,
             }),
     },
+    byGithubServices: {
+        root: () => [...appQueries.all(), 'byGithubServices'],
+        services: (githubServices: string[]) =>
+            queryOptions({
+                queryKey: [...appQueries.byGithubServices.root(), ...githubServices.sort()],
+                queryFn: async () => {
+                    const response = await axiosInstance.get<{ count: number; apps: IApp[] }>(
+                        `${import.meta.env.VITE_WAREHOUSE_API_URL}app?`,
+                        {
+                            params: { find: JSON.stringify({ github: { $in: githubServices } }) },
+                        }
+                    );
+                    return response.data.apps ?? [];
+                },
+                enabled: githubServices.length > 0,
+            }),
+    },
 };

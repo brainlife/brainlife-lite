@@ -1,7 +1,7 @@
 import PageSection from '@/components/PageSection';
 import AvatarBrainlife from '@/components/AvatarBrainlife';
 import InitialPrompt from '@/features/ProjectProcessing/components/InitialPrompt';
-import { buildProcessesPath } from '@/features/ProjectProcessing/hooks/useProjectProcessingNavigation';
+import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
 import SummaryNeedsAction from '@/features/ProjectProcessingSummary/components/SummaryNeedsAction';
 import SummaryRecentUpdates from '@/features/ProjectProcessingSummary/components/SummaryRecentUpdates';
 import SummaryResourcesInUse from '@/features/ProjectProcessingSummary/components/SummaryResourcesInUse';
@@ -16,11 +16,11 @@ import { Box, Chip, CircularProgress, Grid, ListItemButton, Stack, Typography } 
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle, Bot, CheckCircle2, CircleX, History, ListIcon, Server } from 'lucide-react';
 import { useMemo } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 
 function ProjectProcessingSummary() {
     const { projectId } = useParams<{ projectId: string }>();
-    const navigate = useNavigate();
+    const { goToPipeline, goToProcesses } = useProjectProcessingNavigation();
     const { data: project, isLoading: projectLoading } = useQuery(projectQueries.detail(projectId));
     const { resourcesInUse, isLoading: resourcesLoading } = useProcessingSummaryResources(project);
     const { needsActionItems, isLoading: needsActionLoading } = useProcessingSummaryNeedsAction(projectId);
@@ -45,9 +45,8 @@ function ProjectProcessingSummary() {
         return (rules ?? []).filter((rule) => !rule.removed);
     }, [rules]);
 
-    const goToProcesses = (filters: { status?: ETaskStatus; app?: string }) => {
-        if (!projectId) return;
-        navigate(buildProcessesPath(projectId, filters));
+    const goToProcessesWithStatus = (filters: { status?: ETaskStatus; app?: string }) => {
+        goToProcesses({ filters });
     };
 
     if (
@@ -98,7 +97,7 @@ function ProjectProcessingSummary() {
                     icon={<ListIcon size={14} />}
                     label={`Running: ${runningTasks.length}`}
                     color={runningTasks.length > 0 ? 'info' : 'default'}
-                    onClick={() => goToProcesses({ status: ETaskStatus.RUNNING })}
+                    onClick={() => goToProcessesWithStatus({ status: ETaskStatus.RUNNING })}
                     sx={{
                         borderRadius: '14px',
                         height: 'auto',
@@ -113,7 +112,7 @@ function ProjectProcessingSummary() {
                     icon={<ListIcon size={14} />}
                     color={failedTasks.length > 0 ? 'error' : 'default'}
                     label={`Failed: ${failedTasks.length}`}
-                    onClick={() => goToProcesses({ status: ETaskStatus.FAILED })}
+                    onClick={() => goToProcessesWithStatus({ status: ETaskStatus.FAILED })}
                     sx={{ borderRadius: '14px', height: 'auto', py: 0.5, px: 1 }}
                 />
                 <Chip
@@ -123,7 +122,7 @@ function ProjectProcessingSummary() {
                     color={completedTasks.length > 0 ? 'success' : 'default'}
                     icon={<ListIcon size={14} />}
                     label={`Completed: ${completedTasks.length}`}
-                    onClick={() => goToProcesses({ status: ETaskStatus.FINISHED })}
+                    onClick={() => goToProcessesWithStatus({ status: ETaskStatus.FINISHED })}
                     sx={{
                         borderRadius: '14px',
                         height: 'auto',
@@ -138,7 +137,7 @@ function ProjectProcessingSummary() {
                     variant={activeRules.length > 0 ? 'filled' : 'outlined'}
                     icon={<Bot size={14} />}
                     label={`Active automations: ${activeRules.length}`}
-                    onClick={() => navigate(`/projects/${projectId}/processing/pipeline`)}
+                    onClick={() => goToPipeline()}
                     sx={{ borderRadius: '14px', height: 'auto', py: 0.5, px: 1 }}
                 />
             </Box>
@@ -170,8 +169,10 @@ function ProjectProcessingSummary() {
                                         sx={{ px: 0.5, gap: 1.25, borderRadius: 1 }}
                                         onClick={() =>
                                             goToProcesses({
-                                                app: group.appName,
-                                                status: ETaskStatus.FAILED,
+                                                filters: {
+                                                    app: group.service,
+                                                    status: ETaskStatus.FAILED,
+                                                },
                                             })
                                         }
                                     >
@@ -211,8 +212,10 @@ function ProjectProcessingSummary() {
                                         sx={{ px: 0.5, gap: 1.25, borderRadius: 1 }}
                                         onClick={() =>
                                             goToProcesses({
-                                                app: group.appName,
-                                                status: ETaskStatus.FINISHED,
+                                                filters: {
+                                                    app: group.service,
+                                                    status: ETaskStatus.FINISHED,
+                                                },
                                             })
                                         }
                                     >

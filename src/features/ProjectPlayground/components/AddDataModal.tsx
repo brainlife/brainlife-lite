@@ -1,4 +1,3 @@
-import { useGetInstanceTasksObj } from '@/components/Flowchart/store/Flowchart.store.getters';
 import TableSkeleton from '@/components/TableSkeleton';
 import DataTable from '@/features/ProjectData/components/DataTable';
 import { datasetQueries } from '@/hooks/datasetQueries';
@@ -19,11 +18,11 @@ import { TransitionProps } from '@mui/material/transitions';
 import { useQuery } from '@tanstack/react-query';
 import { XIcon } from 'lucide-react';
 import { useSnackbar } from 'notistack';
-import { forwardRef, useMemo, useState } from 'react';
+import { forwardRef, useState } from 'react';
 import { Link as RouterLink, useParams } from 'react-router-dom';
 import useStageData from '../../../hooks/useStageData';
-import { EDatasetStatus } from '@/models/Dataset.model';
 import { DataTableRow } from '@/features/ProjectData/hooks/useDataTableState';
+import DatasetModal from '@/components/DatasetModal/DatasetModal';
 
 const Transition = forwardRef(function Transition(
     props: TransitionProps & {
@@ -36,43 +35,15 @@ const Transition = forwardRef(function Transition(
 
 function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isOpen: boolean; onClose: () => void }) {
     const { projectId } = useParams<{ projectId: string }>();
-    const {
-        data: dataset,
-        isLoading: getDatasetIsLoading,
-        isRefetching,
-    } = useQuery(datasetQueries.project.id(projectId, undefined));
     const { enqueueSnackbar } = useSnackbar();
     const { mutateAsync, isPending } = useStageData();
     const [selectedRows, setSelectedRows] = useState<DataTableRow[]>([]);
-    const instanceTasks = useGetInstanceTasksObj();
-    const { data: datasets } = useQuery(datasetQueries.project.id(projectId, undefined));
-
-    const disabledDatasetIds = useMemo(() => {
-        const disabledDatasetIds = new Set<string>();
-
-        instanceTasks?.tasks.forEach((task) => {
-            task.config?._inputs?.forEach((input) => {
-                if (input.dataset_id) {
-                    disabledDatasetIds.add(input.dataset_id);
-                }
-            });
-            task.config?._outputs?.forEach((output) => {
-                if (output.dataset_id) {
-                    disabledDatasetIds.add(output.dataset_id);
-                }
-            });
-        });
-
-        datasets?.datasets?.forEach((dataset) => {
-            if (dataset.status === EDatasetStatus.FAILED && dataset._id) {
-                disabledDatasetIds.add(dataset._id);
-            }
-        });
-
-        return disabledDatasetIds;
-    }, [instanceTasks, datasets]);
-
-    const isLoading = getDatasetIsLoading || isRefetching;
+    const [openedDatasetModal, setOpenedDatasetModal] = useState<string | undefined>(undefined);
+    const {
+        data: projectHasData,
+        isLoading: hasOneIsLoading,
+        isRefetching: hasOneIsRefetching,
+    } = useQuery(datasetQueries.project.hasOne(projectId));
 
     // we want one task per dataset so that users dont get confused when they delete a staging task and
     // accidentally remove multiple datasets
@@ -102,7 +73,9 @@ function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isO
             });
     };
 
-    const projectHasData = dataset?.datasets && dataset?.datasets.length > 0;
+    const handleRowClick = (row: DataTableRow) => {
+        setOpenedDatasetModal(row?._id);
+    };
 
     return (
         <Dialog open={isOpen} onClose={onClose} fullScreen slots={{ transition: Transition }}>
@@ -133,16 +106,23 @@ function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isO
 
             <DialogContent sx={{ padding: '0 4rem', flex: 1, display: 'flex', flexDirection: 'column' }}>
                 <Box sx={{ flex: 1, width: '100%' }}>
-                    {isLoading ? (
+                    {hasOneIsLoading || hasOneIsRefetching ? (
                         <TableSkeleton />
                     ) : projectHasData ? (
-                        <DataTable
-                            tableContainerProps={{
-                                sx: { height: `calc(100vh - 290px)` },
-                            }}
-                            onSelectItems={setSelectedRows}
-                            disabledDatasetIds={disabledDatasetIds}
-                        />
+                        <>
+                            <DatasetModal
+                                open={!!openedDatasetModal}
+                                onClose={() => setOpenedDatasetModal(undefined)}
+                                datasetId={openedDatasetModal}
+                            />
+                            <DataTable
+                                onRowClick={handleRowClick}
+                                tableContainerProps={{
+                                    sx: { height: `calc(100vh - 290px)` },
+                                }}
+                                onSelectItems={setSelectedRows}
+                            />
+                        </>
                     ) : (
                         <Box sx={{ fontSize: '0.875rem' }}>
                             <Typography component="span" color="warning.main" sx={{ display: 'inline' }}>

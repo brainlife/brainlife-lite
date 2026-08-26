@@ -1,29 +1,15 @@
-import { Box, Checkbox, Tooltip } from '@mui/material';
+import { Box, Checkbox } from '@mui/material';
 import { ChangeEvent, useCallback } from 'react';
 import type { DataTableCellContext, DataTableHeaderContext } from '../hooks/useDataTableState';
 
-export function DataTableSelectCell({ row, table }: DataTableCellContext) {
-    const disableDatasetIds = table.options.meta?.disabledDatasetIds;
-
+export function DataTableSelectCell({ row }: DataTableCellContext) {
     const updateSelected = useCallback(
         (e: ChangeEvent<HTMLInputElement>) => {
             e.stopPropagation();
-            if (disableDatasetIds) {
-                row.subRows.forEach((subrow) => {
-                    if (subrow?.original._id && !disableDatasetIds.has(subrow.original._id)) {
-                        subrow.toggleSelected(!subrow.getIsSelected());
-                    }
-                });
-            } else {
-                row.subRows.forEach((subrow) => subrow.toggleSelected(e.target.checked));
-            }
+            row.subRows.forEach((subrow) => subrow.toggleSelected(e.target.checked));
         },
-        [row.subRows, disableDatasetIds]
+        [row.subRows]
     );
-
-    // this is just for disable styling, the actual logic is already implemented via enableRowSelection
-    const disabledDatasetIdsExists = disableDatasetIds && disableDatasetIds.size > 0;
-    const shouldDisable = disabledDatasetIdsExists && !!row.original._id && disableDatasetIds.has(row.original._id);
 
     if (row.getIsGrouped() && row.depth === 0) {
         const isChecked = row.subRows.every((row) => row.getIsSelected());
@@ -40,24 +26,18 @@ export function DataTableSelectCell({ row, table }: DataTableCellContext) {
                 />
             </Box>
         );
-    } else {
-        return (
-            <Tooltip
-                title={shouldDisable ? 'This data failed to store, or is already in the pipeline' : ''}
-                placement="right"
-            >
-                <Box onClick={(e) => e.stopPropagation()}>
-                    <Checkbox
-                        size="small"
-                        disabled={shouldDisable}
-                        checked={row.getIsSelected()}
-                        onChange={row.getToggleSelectedHandler()}
-                        sx={{ padding: '2px' }}
-                    />
-                </Box>
-            </Tooltip>
-        );
     }
+
+    return (
+        <Box onClick={(e) => e.stopPropagation()}>
+            <Checkbox
+                size="small"
+                checked={row.getIsSelected()}
+                onChange={row.getToggleSelectedHandler()}
+                sx={{ padding: '2px' }}
+            />
+        </Box>
+    );
 }
 
 export function DataTableSelectHeader({ table }: DataTableHeaderContext) {

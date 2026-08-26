@@ -20,8 +20,3 @@ export const getDatasetAppTaskId = (dataset: IDataset | undefined) => {
         return dataset?.prov?.task_id;
     }
 };
-
-export function formatSubjectSession(subject?: string, session?: string): string | undefined {
-    if (!subject) return undefined;
-    return `${subject}${session ? `/${session}` : ''}`;
-}

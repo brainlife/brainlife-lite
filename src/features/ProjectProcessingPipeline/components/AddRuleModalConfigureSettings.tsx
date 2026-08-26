@@ -53,7 +53,7 @@ function AddRuleModalConfigureSettings({
                 })}
             </Box>
 
-            <Box sx={{ my: 4, width: ['100%', '75%'] }}>
+            <Box sx={{ my: 4, width: '100%' }}>
                 <Accordion variant="outlined">
                     <AccordionSummary expandIcon={<ExpandMoreIcon size={20} />}>
                         <Typography

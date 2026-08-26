@@ -2,7 +2,8 @@ import axiosInstance from '@/axios.config';
 import { ITask } from '@/models/Instance.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { IQueryFilters, taskQueries, toAmarettiListParams } from './taskQueries';
+import { IQueryFilters, toAPIRequestParams } from '@/utils/common';
+import { taskQueries } from './taskQueries';
 
 function useGetTasksImperative() {
     const queryClient = useQueryClient();
@@ -10,7 +11,7 @@ function useGetTasksImperative() {
     return useMutation<ITask[], AxiosError, IQueryFilters, [string, string | undefined]>({
         mutationFn: async (params) => {
             const res = await axiosInstance.get<{ tasks: ITask[] }>(`${import.meta.env.VITE_AMARETTI_API_URL}task`, {
-                params: toAmarettiListParams(params),
+                params: toAPIRequestParams(params),
             });
             return res?.data?.tasks ?? [];
         },

@@ -4,23 +4,35 @@ import { Box, TablePagination } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
 import ProcessesTable from './components/ProcessesTable';
+import ProcessesTableDelete from './components/ProcessesTableActions';
 import ProcessesTableFilters from './components/ProcessesTableFilters';
 import ProcessesTableSkeleton from './components/ProcessesTableSkeleton';
 import SidePanelContents from './components/SidePanelContents';
-import useProcessesSidePanelState from './hooks/useProcessesSidePanelState';
+import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import NewCustomProcessButton from '@/features/ProjectProcessingPipeline/components/NewCustomProcessButton';
 import useProcessesTableState from './hooks/useProcessesTableState';
+import { useProcessesTableFilters } from './hooks/useProcessesTableFilters';
+import { WrenchIcon } from 'lucide-react';
 
 export const LOCAL_STORAGE_KEY_PREFIX = 'project-processes-selected-row-';
 
 function ProjectProcessingProcesses() {
     const { projectId } = useParams<{ projectId: string }>();
+    if (!projectId) throw new Error('Project ID is required');
+
     const { data } = useQuery(projectQueries.detail(projectId));
-    const { table, isLoading, filters, filterOptions, onFiltersChange, onClearFilters, filteredCount } =
-        useProcessesTableState(projectId, data?.group_id);
-    const { close, selectedItem, size } = useProcessesSidePanelState();
+    const { filters, filterOptions, updateFilter, clearFilters } = useProcessesTableFilters(projectId);
+    const { table, isLoading, filteredCount } = useProcessesTableState(
+        projectId,
+        data?.group_id,
+        filters,
+        updateFilter,
+        clearFilters
+    );
+    const { closeProcessesSidePanel, processesSidePanelInstance } = useProjectProcessingNavigation();
 
     const { pageIndex, pageSize } = table.getState().pagination;
-    const isSidePanelOpen = !!selectedItem;
+    const isSidePanelOpen = !!processesSidePanelInstance;
 
     return (
         <Box
@@ -39,20 +51,24 @@ function ProjectProcessingProcesses() {
                     overflow: 'hidden',
                 }}
             >
-                <ProcessesTableFilters
-                    filters={filters}
-                    options={filterOptions}
-                    onChange={onFiltersChange}
-                    onClear={onClearFilters}
-                />
+                <Box sx={{ pr: isSidePanelOpen ? 1 : 0 }}>
+                    <ProcessesTableFilters
+                        filters={filters}
+                        options={filterOptions}
+                        onChange={updateFilter}
+                        onClear={clearFilters}
+                    />
+                </Box>
 
                 <Box
                     sx={{
                         display: 'flex',
+                        alignItems: 'center',
                         borderBottom: 1,
                         borderColor: 'divider',
                     }}
                 >
+                    <ProcessesTableDelete table={table} />
                     <TablePagination
                         component="div"
                         count={filteredCount}
@@ -65,6 +81,15 @@ function ProjectProcessingProcesses() {
                         rowsPerPageOptions={[500, 1000, 3000]}
                         sx={{ marginRight: 'auto' }}
                     />
+                    <NewCustomProcessButton
+                        size="small"
+                        variant="contained"
+                        disableElevation
+                        sx={{ flexShrink: 0, mr: 1 }}
+                    >
+                        <WrenchIcon size={14} style={{ marginRight: '4px' }} />
+                        New Custom Process
+                    </NewCustomProcessButton>
                 </Box>
 
                 {isLoading ? (
@@ -83,8 +108,11 @@ function ProjectProcessingProcesses() {
                     alignSelf: 'flex-start',
                 }}
             >
-                <SidePanelProvider open={isSidePanelOpen} size={size}>
-                    <SidePanelContents selectedItem={selectedItem} onCloseSidePanel={close} />
+                <SidePanelProvider open={isSidePanelOpen} size={0}>
+                    <SidePanelContents
+                        selectedInstanceId={processesSidePanelInstance ?? undefined}
+                        onCloseSidePanel={closeProcessesSidePanel}
+                    />
                 </SidePanelProvider>
             </Box>
         </Box>

@@ -1,4 +1,4 @@
-import { buildProcessesPath } from '@/features/ProjectProcessing/hooks/useProjectProcessingNavigation';
+import { buildProcessesPath } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext.helpers';
 import { getMuiPaletteColorForTaskStatus } from '@/hooks/useTaskStatusColor';
 import { ETaskStatus } from '@/models/Instance.model';
 import { Badge, Box, IconButton, Tooltip } from '@mui/material';

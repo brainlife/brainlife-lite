@@ -16,6 +16,7 @@ function useDeleteInstance() {
             queryClient.removeQueries({ queryKey: taskQueries.byInstanceId.appTasks(instanceId).queryKey });
             queryClient.removeQueries({ queryKey: taskQueries.byInstanceId.allTasks(instanceId).queryKey });
             queryClient.invalidateQueries({ queryKey: instanceQueries.project.root() });
+            queryClient.invalidateQueries({ queryKey: taskQueries.project.root() });
             queryClient.invalidateQueries({ queryKey: taskQueries.filters() });
         },
         mutationKey: ['instance'],

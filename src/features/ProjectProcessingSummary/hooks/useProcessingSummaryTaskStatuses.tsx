@@ -1,8 +1,7 @@
 import { appQueries } from '@/hooks/appQueries';
-import { PRIMARY_SERVICES_ONLY_QUERY_FILTER } from '@/hooks/taskQueries';
-import { taskQueries } from '@/hooks/taskQueries';
+import { ProcessingSummaryStatusTask, taskQueries } from '@/hooks/taskQueries';
 import { IApp } from '@/models/App.model';
-import { ETaskStatus, ITask } from '@/models/Instance.model';
+import { ETaskStatus } from '@/models/Instance.model';
 import { getId } from '@/utils/common';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
@@ -11,10 +10,10 @@ export type TasksByApp = {
     appName: string;
     service: string;
     app?: IApp;
-    tasks: ITask[];
+    tasks: ProcessingSummaryStatusTask[];
 };
 
-function hydrateTasksWithApp(tasks: ITask[], appById: Map<string, IApp>): TasksByApp[] {
+function hydrateTasksWithApp(tasks: ProcessingSummaryStatusTask[], appById: Map<string, IApp>): TasksByApp[] {
     const byAppKey = new Map<string, TasksByApp>();
     for (const task of tasks) {
         const appId = getId(task.config?._app);
@@ -30,20 +29,7 @@ function hydrateTasksWithApp(tasks: ITask[], appById: Map<string, IApp>): TasksB
 }
 
 function useProcessingSummaryTaskStatuses(groupId: number | undefined) {
-    const { data: statusTasks = [], isLoading: tasksLoading } = useQuery(
-        taskQueries.filter(
-            {
-                find: {
-                    _group_id: groupId,
-                    status: { $in: [ETaskStatus.FAILED, ETaskStatus.FINISHED, ETaskStatus.RUNNING] },
-                    service: { ...PRIMARY_SERVICES_ONLY_QUERY_FILTER },
-                },
-                sort: '-update_date',
-                limit: 0,
-            },
-            groupId != null
-        )
-    );
+    const { data: statusTasks = [], isLoading: tasksLoading } = useQuery(taskQueries.project.summaryStatuses(groupId));
 
     const failedTasks = useMemo(() => statusTasks.filter((task) => task.status === ETaskStatus.FAILED), [statusTasks]);
     const completedTasks = useMemo(
