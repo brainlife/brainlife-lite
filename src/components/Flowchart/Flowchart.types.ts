@@ -11,6 +11,8 @@ export enum FlowchartNodeType {
     PipelineAppNode = 'PipelineAppNode',
     PipelineGroupNode = 'PipelineGroupNode',
     PlaygroundDatatypeNode = 'PlaygroundDatatypeNode',
+    ProcessEditorAppNode = 'ProcessEditorAppNode',
+    ProcessEditorDataNode = 'ProcessEditorDataNode',
     PipelineDatatypeNode = 'PipelineDatatypeNode',
     Edge = 'Edge',
 }

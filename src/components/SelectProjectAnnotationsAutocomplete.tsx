@@ -1,5 +1,14 @@
 import useGetAnnotationsInProject from '@/hooks/useGetAllDatasetTagsInProject';
-import { Autocomplete, AutocompleteProps, Box, createFilterOptions, TextField, Typography } from '@mui/material';
+import {
+    Autocomplete,
+    AutocompleteProps,
+    Box,
+    createFilterOptions,
+    SxProps,
+    TextField,
+    Typography,
+    Theme,
+} from '@mui/material';
 import { XIcon } from 'lucide-react';
 import { useMemo } from 'react';
 
@@ -53,12 +62,14 @@ function SelectProjectAnnotationsAutocomplete({
     annotations,
     placeholder = '',
     isLoading = false,
+    sx,
 }: {
     projectId: string | undefined;
     placeholder?: string;
     onChange: (annotations: string[]) => void;
     annotations: string[];
     isLoading?: boolean;
+    sx?: SxProps<Theme>;
 }) {
     const { data, isLoading: isLoadingAnnotations } = useGetAnnotationsInProject(projectId);
 
@@ -123,6 +134,7 @@ function SelectProjectAnnotationsAutocomplete({
                     sx={{ padding: 0 }}
                 />
             )}
+            sx={sx}
         />
     );
 }

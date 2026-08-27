@@ -1,5 +1,9 @@
-import { IApp, IAppConfig } from '@/models/App.model';
+import { IApp } from '@/models/App.model';
 import { IPlaygroundData } from '../hooks/useGetPlaygroundData';
+
+import type { IConfigureAppConfig } from '@/components/ModalFormControlComponent';
+
+export type { IConfigureAppConfig };
 
 export interface IAddAppModalConfigureInput {
     input: IApp['inputs'][0];
@@ -11,12 +15,6 @@ export interface IAddAppModalConfigureOutput {
     archive: boolean;
     archiveDesc: string;
     annotations: string[];
-}
-
-export interface IConfigureAppConfig {
-    configKey: string;
-    config: IAppConfig;
-    value: string | boolean | number | undefined | null;
 }
 
 export interface IAddAppModalConfigureState {

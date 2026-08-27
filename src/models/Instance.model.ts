@@ -104,6 +104,7 @@ export type ITaskConfig = { [key: string]: unknown } & {
         project?: string;
         storage?: string;
         storage_config?: { [key: string]: string };
+        dataset_id?: string;
     }[]; // i believe this property only appears for app stage tasks
     _inputs?: ITaskInput[];
     _outputs?: ITaskOutput[];

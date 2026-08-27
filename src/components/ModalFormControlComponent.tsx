@@ -1,10 +1,15 @@
 import { EditFormCheckboxField, EditFormField } from '@/components/EditForm/EditFormField';
 import SelectGithubBranch from '@/components/SelectGithubBranch';
 import SelectPreferredResource from '@/components/SelectPreferredResource';
-import { IApp } from '@/models/App.model';
+import { IApp, IAppConfig } from '@/models/App.model';
 import { FormHelperText, MenuItem, TextField } from '@mui/material';
 import { ChangeEvent } from 'react';
-import { IConfigureAppConfig } from './AddAppModal.types';
+
+export interface IConfigureAppConfig {
+    configKey: string;
+    config: IAppConfig;
+    value: string | boolean | number | undefined | null;
+}
 
 function ModalFormControlComponent({
     config,
@@ -95,7 +100,8 @@ function ModalFormControlComponent({
                     <TextField
                         select
                         fullWidth
-                        size="medium"
+                        size="small"
+                        sx={{ backgroundColor: 'background.paper' }}
                         value={(value as string) ?? ''}
                         error={isInvalid}
                         disabled={appConfig.readonly}
@@ -123,7 +129,8 @@ function ModalFormControlComponent({
                     <TextField
                         fullWidth
                         type="number"
-                        size="medium"
+                        size="small"
+                        sx={{ backgroundColor: 'background.paper' }}
                         value={value as number}
                         onChange={handleUpdateNumOrString}
                         error={isInvalid}
@@ -154,7 +161,7 @@ function ModalFormControlComponent({
                             fullWidth
                             multiline
                             minRows={3}
-                            size="medium"
+                            size="small"
                             value={(value as string) ?? ''}
                             onChange={handleUpdateTextarea}
                             error={isInvalid}
@@ -164,7 +171,8 @@ function ModalFormControlComponent({
                     ) : (
                         <TextField
                             fullWidth
-                            size="medium"
+                            size="small"
+                            sx={{ backgroundColor: 'background.paper' }}
                             value={(value as string) ?? ''}
                             onChange={handleUpdateNumOrString}
                             error={isInvalid}

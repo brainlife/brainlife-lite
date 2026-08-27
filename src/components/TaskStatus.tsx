@@ -39,9 +39,7 @@ function TaskStatus({ task }: { task: ITask }) {
                 <Box sx={{ display: 'flex', marginRight: '8px' }}>
                     {shouldShowRerunButton && <ButtonRerunTask taskId={task._id} />}
                     {shouldShowStopButton && <ButtonStopTask taskId={task._id} />}
-                    {shouldShowRemoveButton && (
-                        <ButtonDeleteTask taskId={task._id} instanceId={task.instance_id} sx={{ marginLeft: '4px' }} />
-                    )}
+                    {shouldShowRemoveButton && <ButtonDeleteTask taskId={task._id} sx={{ marginLeft: '4px' }} />}
                 </Box>
             }
         >

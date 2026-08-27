@@ -3,6 +3,7 @@ import TaskStatus from '@/components/TaskStatus';
 import { ITask } from '@/models/Instance.model';
 import { Box } from '@mui/material';
 import SidePanelRunConfigs from './SidePanelTaskRunConfigs';
+import SidePanelTaskRunHistory from './SidePanelTaskRunHistory';
 import SidePanelTaskRunLogs from './SidePanelTaskRunLogs';
 
 function SidePanelTaskRun({ appTask }: { appTask: ITask }) {
@@ -17,8 +18,9 @@ function SidePanelTaskRun({ appTask }: { appTask: ITask }) {
             </Box>
 
             <Box sx={{ marginBottom: '1rem' }}>
-                <SidePanelRunConfigs appTask={appTask} />
-                <SidePanelTaskRunLogs appTask={appTask} />
+                <SidePanelRunConfigs task={appTask} />
+                <SidePanelTaskRunLogs task={appTask} />
+                <SidePanelTaskRunHistory task={appTask} />
             </Box>
         </Box>
     );

@@ -43,7 +43,7 @@ export const DatasetStatusToColor = {
 export interface IDataset {
     archive_task_id?: string;
     create_date?: string;
-    datatype?: IDataType;
+    datatype?: string | IDataType;
     datatype_tags?: string[];
     desc?: string;
     download_count?: number;

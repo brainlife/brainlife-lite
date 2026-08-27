@@ -15,9 +15,9 @@ import { useQuery } from '@tanstack/react-query';
 import { ChevronDown } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
-function SidePanelTaskRunLogs({ appTask }: { appTask: ITask }) {
+function SidePanelTaskRunLogs({ task }: { task: ITask }) {
     const [advanced, setAdvanced] = useState(false);
-    const { data } = useQuery(taskFileQueries.list(appTask._id, ''));
+    const { data } = useQuery(taskFileQueries.list(task._id, ''));
 
     const defaultLogFile = useMemo(() => {
         if (!data || data.length === 0) return null;
@@ -31,67 +31,61 @@ function SidePanelTaskRunLogs({ appTask }: { appTask: ITask }) {
     }, [data]);
 
     return (
-        <Box>
-            <Accordion
-                disableGutters
-                sx={{ minHeight: '0', borderTopLeftRadius: '0px !important', borderTopRightRadius: '0px !important' }}
-                variant="outlined"
+        <Accordion disableGutters sx={{ minHeight: '0px', borderBottom: 'none' }} variant="outlined">
+            <AccordionSummary
+                sx={{ minHeight: '0px' }}
+                slotProps={{ content: { sx: { marginY: '8px' } } }}
+                expandIcon={<ChevronDown />}
             >
-                <AccordionSummary
-                    sx={{ minHeight: '0px' }}
-                    slotProps={{ content: { sx: { marginY: '8px' } } }}
-                    expandIcon={<ChevronDown />}
+                <Box
+                    sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        width: '100%',
+                    }}
                 >
-                    <Box
-                        sx={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            width: '100%',
-                        }}
-                    >
-                        <Box>
-                            <Typography variant="body2">Logs</Typography>
-                        </Box>
-                        {/* If defaultLogFile is null, then we dont show this because it is advanced by default */}
-                        {defaultLogFile !== null && (
-                            <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                                <FormControlLabel
-                                    control={
-                                        <Switch
-                                            size="small"
-                                            value={advanced}
-                                            onChange={(e) => setAdvanced(e.target.checked)}
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                            }}
-                                        />
-                                    }
-                                    label="Advanced"
-                                    slotProps={{
-                                        typography: {
-                                            variant: 'caption',
-                                            sx: {
-                                                color: advanced ? 'primary.dark' : 'grey',
-                                            },
-                                        },
-                                    }}
-                                />
-                            </Box>
-                        )}
-                    </Box>
-                </AccordionSummary>
-                <AccordionDetails>
                     <Box>
-                        {defaultLogFile === null || advanced ? (
-                            <TaskFiles taskId={appTask._id} />
-                        ) : (
-                            <LogFile taskId={appTask._id} fileName={defaultLogFile?.filename} />
-                        )}
+                        <Typography variant="body2">Logs</Typography>
                     </Box>
-                </AccordionDetails>
-            </Accordion>
-        </Box>
+                    {/* If defaultLogFile is null, then we dont show this because it is advanced by default */}
+                    {defaultLogFile !== null && (
+                        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                            <FormControlLabel
+                                control={
+                                    <Switch
+                                        size="small"
+                                        value={advanced}
+                                        onChange={(e) => setAdvanced(e.target.checked)}
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                        }}
+                                    />
+                                }
+                                label="Advanced"
+                                slotProps={{
+                                    typography: {
+                                        variant: 'caption',
+                                        sx: {
+                                            color: advanced ? 'primary.dark' : 'grey',
+                                        },
+                                    },
+                                }}
+                            />
+                        </Box>
+                    )}
+                </Box>
+            </AccordionSummary>
+            <AccordionDetails>
+                <Box>
+                    {defaultLogFile === null || advanced ? (
+                        <TaskFiles taskId={task._id} />
+                    ) : (
+                        <LogFile taskId={task._id} fileName={defaultLogFile?.filename} />
+                    )}
+                </Box>
+            </AccordionDetails>
+        </Accordion>
     );
 }
 

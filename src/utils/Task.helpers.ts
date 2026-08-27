@@ -4,7 +4,7 @@ export const isValidatorService = (taskServiceName: string) => {
     return taskServiceName.startsWith(EBrainlifeServiceName.STARTSWITHVALIDATORSTR);
 };
 
-export const isSecondaryTaskServiceName = (taskServiceName: string) => {
+export const isSecondaryService = (taskServiceName: string) => {
     return (
         isValidatorService(taskServiceName) ||
         taskServiceName === EBrainlifeServiceName.BRAINLIFEAPPARCHIVE ||
@@ -12,12 +12,16 @@ export const isSecondaryTaskServiceName = (taskServiceName: string) => {
     );
 };
 
-export const isPrimaryTaskServiceName = (taskServiceName: string) => {
+export const isPrimaryService = (taskServiceName: string) => {
     return (
-        !isSecondaryTaskServiceName(taskServiceName) &&
+        !isSecondaryService(taskServiceName) &&
         !isValidatorService(taskServiceName) &&
         taskServiceName !== EBrainlifeServiceName.BRAINLIFEAPPSTAGE
     );
+};
+
+export const isStagingTask = (task: ITask) => {
+    return task.service === EBrainlifeServiceName.BRAINLIFEAPPSTAGE;
 };
 
 export const getInputTasksForAppTask = <T extends ITask>(appTask: T, tasks: T[]): T[] => {
@@ -27,7 +31,7 @@ export const getInputTasksForAppTask = <T extends ITask>(appTask: T, tasks: T[])
 
 export const getSecondaryTasksForAppTask = <T extends ITask>(appTask: T, tasks: T[]): T[] => {
     return tasks.filter((task) => {
-        if (!isSecondaryTaskServiceName(task.service || '')) return false;
+        if (!isSecondaryService(task.service || '')) return false;
 
         if (task.follow_task_id) {
             // validator tasks

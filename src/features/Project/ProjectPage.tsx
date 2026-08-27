@@ -1,6 +1,7 @@
 import AppRoutesStyles from '@/AppRoutes.styles';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import ProjectPageSkeleton from '@/features/Project/components/ProjectPageSkeleton';
+import { buildProcessesPath } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext.helpers';
 import { projectQueries } from '@/hooks/projectQueries';
 import useGetParticipantsByProjectId from '@/hooks/useGetParticipantsByProjectId';
 import useProjectPrivileges from '@/hooks/useProjectPrivileges';
@@ -39,6 +40,9 @@ function ProjectPage() {
 
     const isLeanProject = usesS3Storage(data) && data?.type === 'raw';
 
+    const processInstanceId = matchPath('/projects/:projectId/processing/processes/:instanceId/editor', pathname)
+        ?.params.instanceId;
+
     const breadcrumbs = useMemo(() => {
         let path = '';
         return pathname
@@ -62,12 +66,19 @@ function ProjectPage() {
                     }
                 }
 
+                if (projectId && processInstanceId && segment === processInstanceId) {
+                    return {
+                        name: segment,
+                        path: buildProcessesPath(projectId, {}, processInstanceId),
+                    };
+                }
+
                 return {
                     name: segment,
                     path: path,
                 };
             });
-    }, [data, isAdmin, isMember, pathname]);
+    }, [data, isAdmin, isMember, pathname, processInstanceId, projectId]);
 
     const handleSelectTab = (_event: SyntheticEvent, value: number) => {
         switch (value) {

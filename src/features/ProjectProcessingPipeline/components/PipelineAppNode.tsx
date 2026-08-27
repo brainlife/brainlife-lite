@@ -1,17 +1,16 @@
 import AvatarBrainlife from '@/components/AvatarBrainlife';
 import PipelineAppNodeActions from '@/features/ProjectProcessingPipeline/components/PipelineAppNodeActions';
-import FlowchartPipelineAppNodeIO from '@/components/Flowchart/FlowchartPipelineAppNodeIO';
+import PipelineAppNodeHandles from '@/features/ProjectProcessingPipeline/components/PipelineAppNodeHandles';
+import PipelineAppNodeIO from '@/features/ProjectProcessingPipeline/components/PipelineAppNodeIO';
 import { APP_NODE_HEIGHT, APP_NODE_WIDTH } from '@/features/ProjectProcessingPipeline/hooks/usePipelineGraph.defs';
-import type { IPipelineAppNodeData, IPipelineNodeHandle } from '@/features/ProjectProcessingPipeline/pipeline.types';
+import type { IPipelineAppNodeData } from '@/features/ProjectProcessingPipeline/pipeline.types';
 import { appQueries } from '@/hooks/appQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';
 import { Box, Chip, Icon, Skeleton, Stack, SxProps, Theme, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle } from 'lucide-react';
 import { useEffect } from 'react';
-import { Handle, NodeProps, Position, useUpdateNodeInternals } from 'reactflow';
-
-const HANDLE_SIZE = 15;
+import { NodeProps, useUpdateNodeInternals } from 'reactflow';
 
 const containerSx = {
     width: APP_NODE_WIDTH,
@@ -77,50 +76,16 @@ function PipelineAppNode(props: NodeProps<IPipelineAppNodeData>) {
     const anyRuleActive = numActiveRules > 0;
 
     const handles = data.handles ?? [];
+    const handleBorderColor = anyRuleActive ? '#1a1a1a' : 'lightgray';
 
     useEffect(() => {
         updateNodeInternals(id);
     }, [id, updateNodeInternals]);
 
-    const renderHandles = (nodeHandles: IPipelineNodeHandle[]) =>
-        nodeHandles.map((handle) => {
-            const isTarget = handle.type === 'target';
-            const HALF_HANDLE_SIZE = HANDLE_SIZE / 2;
-            return (
-                <Box
-                    key={handle.id}
-                    sx={{
-                        position: 'absolute',
-                        top: handle.top - (HALF_HANDLE_SIZE + 3),
-                        transform: isTarget ? 'translateX(-50%)' : 'translateX(50%)',
-                        left: isTarget ? 2.5 : 'auto',
-                        right: isTarget ? 'auto' : 2.5,
-                        width: HANDLE_SIZE,
-                        height: HANDLE_SIZE,
-                        zIndex: 999,
-                    }}
-                >
-                    <Handle
-                        id={handle.id}
-                        type={handle.type}
-                        position={isTarget ? Position.Left : Position.Right}
-                        style={{
-                            width: '100%',
-                            height: '100%',
-                            background: 'white',
-                            border: '3px solid',
-                            borderColor: anyRuleActive ? '#1a1a1a' : 'lightgray',
-                            boxSizing: 'border-box',
-                        }}
-                    />
-                </Box>
-            );
-        });
-
     if (isError) {
         return (
             <Box sx={containerSx}>
-                {renderHandles(handles)}
+                <PipelineAppNodeHandles handles={handles} borderColor={handleBorderColor} />
                 <Stack
                     alignItems="center"
                     justifyContent="center"
@@ -148,7 +113,7 @@ function PipelineAppNode(props: NodeProps<IPipelineAppNodeData>) {
     if (isLoading || ruleIsLoading) {
         return (
             <Box sx={containerSx}>
-                {renderHandles(handles)}
+                <PipelineAppNodeHandles handles={handles} borderColor={handleBorderColor} />
                 <Skeleton
                     variant="rounded"
                     width={APP_NODE_WIDTH}
@@ -162,7 +127,7 @@ function PipelineAppNode(props: NodeProps<IPipelineAppNodeData>) {
     return (
         <Box className="pipeline-app-node-root" sx={containerSx}>
             <Stack sx={anyRuleActive ? activeStyling : inactiveStyling}>
-                {renderHandles(handles)}
+                <PipelineAppNodeHandles handles={handles} borderColor={handleBorderColor} />
                 <Stack
                     flex={1}
                     alignItems="center"
@@ -202,7 +167,7 @@ function PipelineAppNode(props: NodeProps<IPipelineAppNodeData>) {
                         {app?.name || ''}
                     </Typography>
 
-                    <FlowchartPipelineAppNodeIO inputs={app?.inputs ?? []} outputs={app?.outputs ?? []} />
+                    <PipelineAppNodeIO inputs={app?.inputs ?? []} outputs={app?.outputs ?? []} />
                 </Stack>
 
                 <Stack

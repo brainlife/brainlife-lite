@@ -5,7 +5,7 @@ import { FormikProps } from 'formik';
 import { ChevronDown as ExpandMoreIcon } from 'lucide-react';
 import { Fragment, useCallback } from 'react';
 import { IRuleModalConfigureState } from './AddRuleModal.types';
-import ModalFormControlComponent from '@/features/ProjectPlayground/components/ModalFormControlComponent';
+import ModalFormControlComponent from '@/components/ModalFormControlComponent';
 
 function AddRuleModalConfigureSettings({
     selectedApp,

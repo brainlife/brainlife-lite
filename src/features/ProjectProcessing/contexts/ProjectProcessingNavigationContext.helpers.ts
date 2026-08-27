@@ -14,12 +14,14 @@ export const PIPELINE_MODAL_PARAM_KEYS = ['ruleId', 'view'] as const;
 export const PROCESSES_FILTER_PARAM_KEYS = ['status', 'process', 'app', 'resource'] as const;
 export const PROCESSES_SIDE_PANEL_INSTANCE_PARAM = 'processesSidePanelInstance';
 export const PROCESSES_SELECTED_TASK_IDS_PARAM = 'selectedTaskIds';
+export const PROCESS_EDITOR_NODE_ID_PARAM = 'processEditorNodeId';
 
 export type ProjectProcessingSearchOptions = {
     pipelineModal?: PipelineModalSelection | null;
     processesFilters?: ProcessesTableFiltersState;
     processesSidePanelInstance?: string | null;
     selectedTaskIds?: string[];
+    processEditorNodeId?: string | null;
 };
 
 function isValidPipelineModalView(value: string | null): value is ProcessingPipelineModalView {
@@ -30,6 +32,7 @@ export function parseProcessingViewFromPathname(pathname: string): ProcessingVie
     if (matchPath('/projects/:projectId/processing/pipeline', pathname)) return 'pipeline';
     if (matchPath('/projects/:projectId/processing/processes', pathname)) return 'processes';
     if (matchPath('/projects/:projectId/processing/processes/:processId/playground', pathname)) return 'processes';
+    if (matchPath('/projects/:projectId/processing/processes/:instanceId/editor', pathname)) return 'processes';
     return 'summary';
 }
 
@@ -57,6 +60,10 @@ export function searchParamsToProcessesSelectedTaskIds(searchParams: URLSearchPa
     const raw = searchParams.get(PROCESSES_SELECTED_TASK_IDS_PARAM);
     if (!raw) return [];
     return uniqueNonEmptyIds(raw.split(','));
+}
+
+export function searchParamsToProcessEditorNodeId(searchParams: URLSearchParams): string | null {
+    return searchParams.get(PROCESS_EDITOR_NODE_ID_PARAM);
 }
 
 function uniqueNonEmptyIds(ids: string[]): string[] {
@@ -145,6 +152,16 @@ export function processesSelectedTaskIdsToSearchParams(
     return next;
 }
 
+export function processEditorNodeIdToSearchParams(prev: URLSearchParams, nodeId: string | null): URLSearchParams {
+    const next = new URLSearchParams(prev);
+    if (!nodeId) {
+        next.delete(PROCESS_EDITOR_NODE_ID_PARAM);
+    } else {
+        next.set(PROCESS_EDITOR_NODE_ID_PARAM, nodeId);
+    }
+    return next;
+}
+
 function buildProjectProcessingSearchParams(options: ProjectProcessingSearchOptions = {}): string {
     const params = new URLSearchParams();
 
@@ -165,6 +182,10 @@ function buildProjectProcessingSearchParams(options: ProjectProcessingSearchOpti
         if (options.selectedTaskIds && options.selectedTaskIds.length > 0) {
             params.set(PROCESSES_SELECTED_TASK_IDS_PARAM, uniqueNonEmptyIds(options.selectedTaskIds).join(','));
         }
+    }
+
+    if (options.processEditorNodeId) {
+        params.set(PROCESS_EDITOR_NODE_ID_PARAM, options.processEditorNodeId);
     }
 
     const search = params.toString();
@@ -217,4 +238,10 @@ export function buildSummaryPath(projectId: string): string {
 
 export function buildProcessPlaygroundPath(projectId: string, instanceId: string): string {
     return `/projects/${projectId}/processing/processes/${instanceId}/playground`;
+}
+
+export function buildProcessEditorPath(projectId: string, instanceId: string, options?: { nodeId?: string }): string {
+    const pathname = `/projects/${projectId}/processing/processes/${instanceId}/editor`;
+    const search = options?.nodeId ? `?${PROCESS_EDITOR_NODE_ID_PARAM}=${encodeURIComponent(options.nodeId)}` : '';
+    return `${pathname}${search}`;
 }

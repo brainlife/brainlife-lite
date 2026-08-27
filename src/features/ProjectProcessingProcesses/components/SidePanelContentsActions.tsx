@@ -1,23 +1,33 @@
 import ConfirmationDialog from '@/components/ConfirmationDialog';
-import AddAppModal from '@/features/ProjectPlayground/components/AddAppModal';
 import AddDataModal from '@/features/ProjectPlayground/components/AddDataModal';
+import ProcessEditorAddAppModal from '@/features/ProjectProcessEditor/components/ProcessEditorAddAppModal';
+import { buildProcessGraph } from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.graph';
+import useProcessEditorSetup from '@/features/ProjectProcessEditor/hooks/useProcessEditorSetup';
+import { ProcessGraphDataNode } from '@/features/ProjectProcessEditor/processEditor.types';
 import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
 import useDeleteInstance from '@/hooks/useDeleteInstance';
 import { IInstance } from '@/models/Instance.model';
 import { Box, Button, Stack } from '@mui/material';
 import { Database, EditIcon, LayoutGrid, PlusIcon, Trash2 } from 'lucide-react';
 import { useSnackbar } from 'notistack';
-import { ReactNode, useState } from 'react';
+import { ReactNode, useMemo, useState } from 'react';
 
 function SidePanelContentsActions({ instance }: { instance: IInstance | undefined }) {
     const instanceId = instance?._id;
-    const { goToProcessPlayground, closeProcessesSidePanel } = useProjectProcessingNavigation();
+    const { goToProcessEditor, closeProcessesSidePanel } = useProjectProcessingNavigation();
     const { enqueueSnackbar } = useSnackbar();
     const { mutate: deleteInstance, isPending: deleteIsPending } = useDeleteInstance();
 
     const [addAppOpen, setAddAppOpen] = useState(false);
     const [addDataOpen, setAddDataOpen] = useState(false);
     const [deleteOpen, setDeleteOpen] = useState(false);
+
+    const { tasks, datasets, datatypesMap, tasksById, isLoading } = useProcessEditorSetup(instanceId);
+    const graph = useMemo(() => buildProcessGraph(tasks, datasets, datatypesMap), [tasks, datasets, datatypesMap]);
+    const dataNodes = useMemo(
+        () => graph.nodes.filter((node): node is ProcessGraphDataNode => node.kind === 'data'),
+        [graph.nodes]
+    );
 
     const actionsDisabled = !instanceId || deleteIsPending;
 
@@ -84,7 +94,7 @@ function SidePanelContentsActions({ instance }: { instance: IInstance | undefine
             icon: <EditIcon size={14} />,
             onClick: () => {
                 if (!instanceId) return;
-                goToProcessPlayground(instanceId);
+                goToProcessEditor(instanceId);
             },
         },
         {
@@ -116,7 +126,15 @@ function SidePanelContentsActions({ instance }: { instance: IInstance | undefine
                 ))}
             </Stack>
 
-            <AddAppModal isOpen={addAppOpen} onClose={() => setAddAppOpen(false)} />
+            {instance && !isLoading && (
+                <ProcessEditorAddAppModal
+                    instance={instance}
+                    isOpen={addAppOpen}
+                    onClose={() => setAddAppOpen(false)}
+                    dataNodes={dataNodes}
+                    tasksById={tasksById}
+                />
+            )}
             <AddDataModal instanceId={instanceId || ''} isOpen={addDataOpen} onClose={() => setAddDataOpen(false)} />
             <ConfirmationDialog
                 isOpen={deleteOpen}

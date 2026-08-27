@@ -14,7 +14,7 @@ function NewCustomProcessButton({
     ...buttonProps
 }: NewCustomProcessButtonProps) {
     const { projectId } = useParams<{ projectId: string }>();
-    const { goToProcessPlayground } = useProjectProcessingNavigation();
+    const { goToProcessEditor } = useProjectProcessingNavigation();
     const { enqueueSnackbar } = useSnackbar();
     const { mutate: createPlayground, isPending } = useCreatePlayground(projectId);
     const [createProcessModalOpen, setCreateProcessModalOpen] = useState(false);
@@ -35,7 +35,7 @@ function NewCustomProcessButton({
                         message: 'Process created',
                     });
                     if (result.instance._id) {
-                        goToProcessPlayground(result.instance._id);
+                        goToProcessEditor(result.instance._id);
                     }
                 },
                 onError: (err) => {

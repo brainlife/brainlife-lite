@@ -14,7 +14,7 @@ import {
     IPlaygroundTaskNodeData,
 } from './Flowchart.types';
 import { constructInputEdge, constructOutputEdge, getHeight } from './Flowchart.utils';
-import { isSecondaryTaskServiceName } from '@/utils/Task.helpers';
+import { isSecondaryService } from '@/utils/Task.helpers';
 
 export function constructPlaygroundDatatypeNode(
     isOutput: boolean,
@@ -81,8 +81,7 @@ export function constructPlaygroundNodesAndEdges(dagreGraph: dagre.graphlib.Grap
     });
 
     instanceTasks.tasks.forEach((task) => {
-        if (isSecondaryTaskServiceName(task.service || '') || task.service === EBrainlifeServiceName.BRAINLIFEAPPSTAGE)
-            return;
+        if (isSecondaryService(task.service || '') || task.service === EBrainlifeServiceName.BRAINLIFEAPPSTAGE) return;
 
         const taskNode = constructPlaygroundAppNode(task, nodesSet);
         if (!taskNode) return;

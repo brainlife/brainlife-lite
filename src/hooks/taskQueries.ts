@@ -114,7 +114,36 @@ export const taskQueries = {
                 },
                 enabled: !!instanceId,
             }),
-        /** All non-removed tasks for a single instance. Prefer appTasks unless secondaries are needed (playground). */
+        /**
+         * All live (non-removed) tasks for a single instance, including staging / validators / archives.
+         * Prefer this over `allTasks` when removed tasks must not be fetched.
+         */
+        liveTasks: (instanceId: string | undefined) =>
+            queryOptions({
+                queryKey: [...taskQueries.byInstanceId.root(), 'liveTasks', instanceId],
+                queryFn: async () => {
+                    const res = await axiosInstance.get<{ tasks: ITask[] }>(
+                        `${import.meta.env.VITE_AMARETTI_API_URL}task`,
+                        {
+                            params: {
+                                ...toAPIRequestParams({
+                                    find: {
+                                        instance_id: instanceId,
+                                        status: { $nin: [ETaskStatus.REMOVED, ETaskStatus.REMOVE_REQUESTED] },
+                                    },
+                                    sort: 'create_date',
+                                    limit: AMARETTI_UNBOUNDED_LIMIT,
+                                }),
+                                populate: 'resource',
+                            },
+                        }
+                    );
+                    return res?.data?.tasks ?? [];
+                },
+                enabled: !!instanceId,
+                refetchInterval: 30000,
+            }),
+        /** All tasks for a single instance, including removed. Prefer liveTasks or appTasks unless secondaries are needed (playground). */
         allTasks: (instanceId: string | undefined) =>
             queryOptions({
                 queryKey: [...taskQueries.byInstanceId.root(), 'allTasks', instanceId],

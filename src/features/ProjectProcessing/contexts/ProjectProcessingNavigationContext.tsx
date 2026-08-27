@@ -1,6 +1,7 @@
 import {
     buildPipelinePath,
     buildProcessesPath,
+    buildProcessEditorPath,
     buildProcessPlaygroundPath,
     buildSummaryPath,
     parseProcessingViewFromPathname,
@@ -16,6 +17,7 @@ import {
     searchParamsToProcessesSelectedTaskIds,
     searchParamsToProcessesSidePanelInstance,
     searchParamsToProcessesTableFiltersState,
+    searchParamsToProcessEditorNodeId,
     PROCESSES_SIDE_PANEL_INSTANCE_PARAM,
     PROCESSES_SELECTED_TASK_IDS_PARAM,
 } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext.helpers';
@@ -36,6 +38,7 @@ export interface ProjectProcessingNavigationContextValue {
     processesFilters: ProcessesTableFiltersState;
     processesSidePanelInstance: string | null;
     processesSelectedTaskIds: string[];
+    processEditorNodeId: string | null;
 
     openPipelineModal: (ruleId: string, view?: ProcessingPipelineModalView) => void;
     setPipelineModalView: (view: ProcessingPipelineModalView) => void;
@@ -57,6 +60,7 @@ export interface ProjectProcessingNavigationContextValue {
         selectedTaskIds?: string[];
     }) => void;
     goToProcessPlayground: (instanceId: string) => void;
+    goToProcessEditor: (instanceId: string, node?: { id: string }) => void;
 }
 
 const ProjectProcessingNavigationContext = createContext<ProjectProcessingNavigationContextValue | null>(null);
@@ -78,6 +82,7 @@ export function ProjectProcessingNavigationProvider({ children }: PropsWithChild
         () => searchParamsToProcessesSelectedTaskIds(searchParams),
         [searchParams]
     );
+    const processEditorNodeId = useMemo(() => searchParamsToProcessEditorNodeId(searchParams), [searchParams]);
 
     /** Pipeline modal related handlers */
 
@@ -226,12 +231,21 @@ export function ProjectProcessingNavigationProvider({ children }: PropsWithChild
         [navigate, projectId]
     );
 
+    const goToProcessEditor = useCallback(
+        (instanceId: string, node?: { id: string }) => {
+            if (!projectId) return;
+            navigate(buildProcessEditorPath(projectId, instanceId, node ? { nodeId: node.id } : undefined));
+        },
+        [navigate, projectId]
+    );
+
     const value: ProjectProcessingNavigationContextValue = {
         currentView,
         pipelineModal,
         processesFilters,
         processesSidePanelInstance,
         processesSelectedTaskIds,
+        processEditorNodeId,
         openPipelineModal,
         setPipelineModalView,
         closePipelineModal,
@@ -245,6 +259,7 @@ export function ProjectProcessingNavigationProvider({ children }: PropsWithChild
         goToPipeline,
         goToProcesses,
         goToProcessPlayground,
+        goToProcessEditor,
     };
 
     return (

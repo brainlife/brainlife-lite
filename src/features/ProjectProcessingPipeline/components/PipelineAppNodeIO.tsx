@@ -51,13 +51,7 @@ function HiddenIoMore({ items }: { items: AppIoItem[] }) {
     );
 }
 
-export default function FlowchartPipelineAppNodeIO({
-    inputs,
-    outputs,
-}: {
-    inputs: IApp['inputs'];
-    outputs: IApp['outputs'];
-}) {
+export default function PipelineAppNodeIO({ inputs, outputs }: { inputs: IApp['inputs']; outputs: IApp['outputs'] }) {
     const visibleInputs = inputs.slice(0, MAX_VISIBLE_IO);
     const visibleOutputs = outputs.slice(0, MAX_VISIBLE_IO);
     const hiddenInputs = inputs.slice(MAX_VISIBLE_IO);

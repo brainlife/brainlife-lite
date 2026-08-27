@@ -3,7 +3,7 @@ import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { taskQueries } from '@/hooks/taskQueries';
 import { IDataType } from '@/models/App.model';
 import { EBrainlifeServiceName, ETaskStatus, ITask } from '@/models/Instance.model';
-import { isSecondaryTaskServiceName } from '@/utils/Task.helpers';
+import { isSecondaryService } from '@/utils/Task.helpers';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
@@ -58,7 +58,7 @@ function useGetPlaygroundData(instanceId: string | undefined) {
             if (task.status === ETaskStatus.REMOVED || task.status === ETaskStatus.REMOVE_REQUESTED) return;
 
             // A task will spawn a secondary task and set its task_id as the follow_task_id in the spawned task
-            if (task.follow_task_id || isSecondaryTaskServiceName(task.service || '')) {
+            if (task.follow_task_id || isSecondaryService(task.service || '')) {
                 secondaryTasks.push(task);
             } else {
                 primaryTasks.push(task);
@@ -138,14 +138,7 @@ function useGetPlaygroundData(instanceId: string | undefined) {
         });
 
         return taskData;
-    }, [
-        datasets,
-        datatypesMap,
-        getDatasetIsLoading,
-        getDatatypesMapIsLoading,
-        getInstanceTasksIsLoading,
-        tasks,
-    ]);
+    }, [datasets, datatypesMap, getDatasetIsLoading, getDatatypesMapIsLoading, getInstanceTasksIsLoading, tasks]);
 
     return { data, isLoading: getInstanceTasksIsLoading || getDatasetIsLoading || getDatatypesMapIsLoading };
 }

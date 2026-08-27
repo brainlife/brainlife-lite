@@ -3,7 +3,7 @@ import { FormikProps } from 'formik';
 import { ChevronDown as ExpandMoreIcon } from 'lucide-react';
 import { Fragment, useCallback } from 'react';
 import { IAddAppModalConfigureState, IConfigureAppConfig } from './AddAppModal.types';
-import ModalFormControlComponent from './ModalFormControlComponent';
+import ModalFormControlComponent from '@/components/ModalFormControlComponent';
 import { IApp } from '@/models/App.model';
 
 function AddAppModalConfigureSettings({

@@ -5,7 +5,7 @@ import { CheckCircle, Database, PauseCircle, ShieldCheck, ShieldX, XCircle } fro
 import { useMemo } from 'react';
 import { EDatasetStatus } from '@/models/Dataset.model';
 
-function OutputStatusIcon({
+function DataStatusIcon({
     datasetStatus,
     shouldArchive,
     shouldValidate,
@@ -41,7 +41,7 @@ function OutputStatusIcon({
         const isValidating = validateStatus === ETaskStatus.RUNNING;
 
         switch (true) {
-            case !shouldValidate && !shouldArchive:
+            case !shouldValidate && !shouldArchive && !isArchived:
                 return 'Data has been generated and is active (if you do not save the data, it will be automatically deleted)';
             case isArchived && isValidated:
                 return 'Data has been validated and saved';
@@ -84,9 +84,18 @@ function OutputStatusIcon({
 
     return (
         <Tooltip title={tooltipText} placement="top">
-            <Box sx={{ display: 'flex', alignItems: 'center' }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', position: 'relative' }}>
                 <RunIcon size={18} color={runStatusColor} style={{ marginRight: '14px' }} />
-                <Box sx={{ display: 'flex', flexDirection: 'column', position: 'absolute', right: '38px' }}>
+                <Box
+                    sx={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        position: 'absolute',
+                        right: 0,
+                        top: '50%',
+                        transform: 'translateY(-50%) translateX(-50%)',
+                    }}
+                >
                     <Box>
                         {archiveStatus === ETaskStatus.RUNNING ? (
                             <CircularProgress size={8} />
@@ -119,4 +128,4 @@ function OutputStatusIcon({
     );
 }
 
-export default OutputStatusIcon;
+export default DataStatusIcon;

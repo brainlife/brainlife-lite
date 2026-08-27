@@ -3,7 +3,7 @@ import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/con
 import { getChartColorForTaskStatus, getPastelColorForTaskStatus } from '@/hooks/useTaskStatusColor';
 import { ETaskStatus } from '@/models/Instance.model';
 import { isAutomation } from '@/utils/instance.helpers';
-import { isPrimaryTaskServiceName } from '@/utils/Task.helpers';
+import { isPrimaryService } from '@/utils/Task.helpers';
 import { Box, Chip, Tooltip } from '@mui/material';
 import { CellContext } from '@tanstack/react-table';
 import { Bot } from 'lucide-react';
@@ -45,7 +45,7 @@ function ProcessesTableCell({ getValue, column, cell }: CellContext<ProcessesTab
     if (column.id === 'App') {
         const apps = cell.row.original.apps;
         const instanceId = cell.row.original.instance._id;
-        const filteredServices = apps.filter((service) => isPrimaryTaskServiceName(service.service));
+        const filteredServices = apps.filter((service) => isPrimaryService(service.service));
 
         const handleAppChipClick = (event: MouseEvent, taskId: string | undefined) => {
             event.stopPropagation();

@@ -9,12 +9,10 @@ import { useQueryClient } from '@tanstack/react-query';
 
 function ButtonDeleteTask({
     taskId,
-    instanceId,
     iconSize = 14,
     ...iconButtonProps
 }: {
     iconSize?: number;
-    instanceId: string | undefined;
     taskId: string | undefined;
 } & IconButtonOwnProps) {
     const queryClient = useQueryClient();

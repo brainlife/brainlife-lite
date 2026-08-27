@@ -127,7 +127,6 @@ function SidePanelContentsDataset({
                                 ? [appTaskOrStagingTask]
                                 : inputTasks ?? []
                         }
-                        defaultExpanded={true}
                     />
                 )}
             </Box>

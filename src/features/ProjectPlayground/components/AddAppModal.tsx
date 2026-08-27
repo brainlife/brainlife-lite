@@ -3,8 +3,8 @@ import { Box, Dialog, DialogTitle, IconButton, Slide, Step, StepLabel, Stepper, 
 import { TransitionProps } from '@mui/material/transitions';
 import { XIcon } from 'lucide-react';
 import { forwardRef, useCallback, useState } from 'react';
-import AddAppModalConfigure from './AddAppModalConfigure';
 import { TAppWizardStep, steps } from './AddAppModal.types';
+import AddAppModalConfigure from './AddAppModalConfigure';
 import AddAppModalSelectApp from './AddAppModalSelectApp';
 
 const Transition = forwardRef(function Transition(
@@ -51,7 +51,7 @@ function AddAppModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
         <Dialog open={isOpen} onClose={handleClose} fullScreen slots={{ transition: Transition }}>
             <DialogTitle sx={{ padding: '1rem 4rem 0.5rem 4rem' }}>
                 <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
-                    <Typography variant="h6">Add App to Playground</Typography>
+                    <Typography variant="h6">Run App on Data</Typography>
                     <IconButton onClick={handleClose} color="error">
                         <XIcon size={20} />
                     </IconButton>
