@@ -144,6 +144,27 @@ export const taskQueries = {
                 },
                 enabled: groupId != null,
             }),
+        groupAnalysis: (groupId: number | undefined, instanceId: string | undefined) =>
+            queryOptions({
+                queryKey: [...taskQueries.project.root(), 'groupAnalysis', groupId, instanceId],
+                queryFn: async (): Promise<ITask[]> => {
+                    const res = await axiosInstance.get<{ tasks: ITask[] }>(
+                        `${import.meta.env.VITE_AMARETTI_API_URL}task`,
+                        {
+                            params: toAPIRequestParams({
+                                find: {
+                                    status: { $ne: ETaskStatus.REMOVED },
+                                    _group_id: groupId,
+                                    instance_id: instanceId,
+                                    service: EBrainlifeServiceName.BRAINLIFEGALAUNCHER,
+                                },
+                            }),
+                        }
+                    );
+                    return res?.data?.tasks ?? [];
+                },
+                enabled: groupId != null && !!instanceId,
+            }),
     },
     list: {
         root: () => [...taskQueries.all(), 'list'],

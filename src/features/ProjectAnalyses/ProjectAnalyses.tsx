@@ -1,9 +1,10 @@
 import { projectQueries } from '@/hooks/projectQueries';
 import { taskQueries } from '@/hooks/taskQueries';
+import { EBrainlifeServiceName, ETaskStatus } from '@/models/Instance.model';
 import { Alert, Box, Button, Paper, Skeleton, Stack, Typography } from '@mui/material';
 import ProjectAnalysesModalNew from '@features/ProjectAnalyses/components/ProjectAnalysesModalNew';
 import ProjectAnalysisListItem from '@features/ProjectAnalyses/components/ProjectAnalysisListItem';
-import useGetOrCreateAnalysisInstance from '@hooks/useGetAnalysisInstance';
+import useGetOrCreateAnalysisInstance from '@/hooks/useGetOrCreateAnalysisInstance';
 import useWebSocket, { IWebSocketMessage } from '@hooks/useWebSocket';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { BrainCog, Plus } from 'lucide-react';
@@ -23,47 +24,42 @@ function ProjectAnalyses() {
         data,
         isLoading: getAnalysesIsLoading,
         isError: getAnalysesIsError,
-    } = useQuery(
-        taskQueries.filter({
-            find: {
-                status: { $ne: 'removed' },
-                instance_id: instance?._id,
-                service: 'brainlife/ga-launcher',
-            },
-        })
-    );
+    } = useQuery(taskQueries.project.groupAnalysis(project?.group_id, instance?._id));
     const [newTaskIsOpen, setNewTaskIsOpen] = useState(false);
 
     const handleMessage = useCallback(
         (e: IWebSocketMessage) => {
-            if (e.dinfo.exchange === `wf.task` && e.msg.service === 'brainlife/ga-launcher') {
-                if (!instance?._id) return;
-                const taskUpdate = e.msg;
+            if (e.dinfo.exchange !== `wf.task` || e.msg.service !== EBrainlifeServiceName.BRAINLIFEGALAUNCHER) return;
+            if (!instance?._id || project?.group_id == null) return;
 
-                const existingCachedTask = queryClient.getQueryData(taskQueries.detail(taskUpdate._id).queryKey);
+            const taskUpdate = e.msg;
 
-                queryClient.setQueryData(taskQueries.detail(taskUpdate._id).queryKey, {
-                    ...existingCachedTask,
-                    ...taskUpdate,
-                });
+            queryClient.setQueryData(taskQueries.detail(taskUpdate._id).queryKey, (existingCachedTask) => ({
+                ...existingCachedTask,
+                ...taskUpdate,
+            }));
 
-                const cachedTasksByInstance = queryClient.getQueryData(
-                    taskQueries.filter({ find: { instance_id: instance._id } }).queryKey
-                );
-                if (!cachedTasksByInstance) return;
+            queryClient.setQueryData(
+                taskQueries.project.groupAnalysis(project.group_id, instance._id).queryKey,
+                (cachedTasks) => {
+                    if (!cachedTasks) return cachedTasks;
 
-                const tasksUpdate = [...cachedTasksByInstance];
-                const indexToUpdate = tasksUpdate.findIndex((task) => task._id === taskUpdate._id);
-                if (indexToUpdate < 0) return;
-                tasksUpdate[indexToUpdate] = { ...taskUpdate };
+                    if (taskUpdate.status === ETaskStatus.REMOVED) {
+                        return cachedTasks.filter((task) => task._id !== taskUpdate._id);
+                    }
 
-                queryClient.setQueryData(
-                    taskQueries.filter({ find: { instance_id: instance._id } }).queryKey,
-                    tasksUpdate
-                );
-            }
+                    const indexToUpdate = cachedTasks.findIndex((task) => task._id === taskUpdate._id);
+                    if (indexToUpdate < 0) {
+                        return [...cachedTasks, taskUpdate];
+                    }
+
+                    const tasksUpdate = [...cachedTasks];
+                    tasksUpdate[indexToUpdate] = { ...cachedTasks[indexToUpdate], ...taskUpdate };
+                    return tasksUpdate;
+                }
+            );
         },
-        [instance?._id, queryClient]
+        [instance?._id, project?.group_id, queryClient]
     );
 
     const handleClose = useCallback((e: CloseEvent | undefined) => {

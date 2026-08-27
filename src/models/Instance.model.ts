@@ -50,6 +50,7 @@ export enum EBrainlifeServiceName {
     BRAINLIFEAPPARCHIVE = 'brainlife/app-archive',
     BRAINLIFEAPPARCHIVESECONDARY = 'brainlife/app-archive-secondary',
     BRAINLIFEAPPSTAGE = 'brainlife/app-stage',
+    BRAINLIFEGALAUNCHER = 'brainlife/ga-launcher',
 }
 
 export enum ETaskStatus {

@@ -13,7 +13,7 @@ import {
 } from '@mui/material';
 import ProjectAnalysesModalNewNotebookListItem from '@features/ProjectAnalyses/components/ProjectAnalysesModalNewNotebookListItem';
 import useCreateTaskById from '@hooks/useCreateAnalysisTaskById';
-import useGetOrCreateAnalysisInstance from '@hooks/useGetAnalysisInstance';
+import useGetOrCreateAnalysisInstance from '@/hooks/useGetOrCreateAnalysisInstance';
 import { IGAArchive, IPublication, IPublicationRelease } from '@models/Publication.model';
 import { useQuery } from '@tanstack/react-query';
 import { useSnackbar } from 'notistack';
@@ -110,6 +110,7 @@ function ProjectAnalysesModalNew({ isOpen, onClose }: { isOpen: boolean; onClose
                     dataset_id: selectedNotebook?.dataset_id,
                 },
                 instanceId: instance?._id,
+                groupId: project?.group_id,
             },
             {
                 onSuccess: () => {

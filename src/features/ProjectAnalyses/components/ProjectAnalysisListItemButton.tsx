@@ -3,9 +3,10 @@ import { ETaskStatus } from '@/models/Instance.model';
 import useRerunTask from '@hooks/useRerunTask';
 import useStopTask from '@hooks/useStopTask';
 import { Box, Button, CircularProgress, Stack } from '@mui/material';
-import { ExternalLink, Play, RotateCcw, Square } from 'lucide-react';
+import { ExternalLink, Play, PlayCircle, PlayIcon, RotateCcw, Square } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { useMemo, useState } from 'react';
+import { RunCircle } from '@mui/icons-material';
 
 function ProjectAnalysisListItemButton({
     status,
@@ -52,9 +53,9 @@ function ProjectAnalysisListItemButton({
             case ETaskStatus.FAILED:
                 return <RotateCcw size={14} />;
             case ETaskStatus.RUNNING:
-                return <ExternalLink size={14} />;
+                return <PlayIcon size={14} />;
             case ETaskStatus.STOPPED:
-                return <Play size={14} />;
+                return null;
             default:
                 return undefined;
         }
