@@ -5,6 +5,10 @@
 .idea
 .DS_Store
 
+# Crash dumps (can be multiple GB)
+core
+core.*
+
 node_modules
 dist
 dist-ssr
