@@ -1,12 +1,11 @@
-import JupyterNotebookModal from '@features/ProjectAnalyses/components/JupyterNotebookModal';
 import { ETaskStatus } from '@/models/Instance.model';
+import JupyterNotebookModal from '@features/ProjectAnalyses/components/JupyterNotebookModal';
 import useRerunTask from '@hooks/useRerunTask';
 import useStopTask from '@hooks/useStopTask';
 import { Box, Button, CircularProgress, Stack } from '@mui/material';
-import { ExternalLink, Play, PlayCircle, PlayIcon, RotateCcw, Square } from 'lucide-react';
+import { PlayIcon, RotateCcw, Square } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { useMemo, useState } from 'react';
-import { RunCircle } from '@mui/icons-material';
 
 function ProjectAnalysisListItemButton({
     status,
