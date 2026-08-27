@@ -1,108 +1,157 @@
+import ConfirmationDialog from '@/components/ConfirmationDialog';
 import { ETaskStatus, ITask } from '@/models/Instance.model';
-import { Badge, Box, Card, CardBody, CardFooter, Heading, IconButton, Text, useToast } from '@chakra-ui/react';
-import ConfirmationModalChakra from '@/components/ConfirmationModalChakra';
 import ProjectAnalysisListItemButton from '@features/ProjectAnalyses/components/ProjectAnalysisListItemButton';
 import ProjectAnalysisListItemModalEdit from '@features/ProjectAnalyses/components/ProjectAnalysisListItemModalEdit';
 import useDeleteTaskById from '@hooks/useDeleteTaskById';
-import { Edit, Trash } from 'lucide-react';
+import { Box, Chip, IconButton, Paper, Stack, Tooltip, Typography } from '@mui/material';
+import { Calendar, Pencil, Trash2 } from 'lucide-react';
+import { useSnackbar } from 'notistack';
 import { useMemo, useState } from 'react';
-import ProjectAnalysisListItemAlert from './ProjectAnalysisListItemAlert';
 
-function ProjectAnalysisListItem({ _id, create_date, name, desc, status, status_msg, instance_id }: ITask) {
-    const toast = useToast();
+function ProjectAnalysisListItem({ _id, create_date, name, desc, status, status_msg }: ITask) {
+    const { enqueueSnackbar } = useSnackbar();
     const [confirmationModalIsOpen, setConfirmationModalIsOpen] = useState(false);
     const [showEditModal, setShowEditModal] = useState(false);
     const { mutate, isPending } = useDeleteTaskById();
 
     const createdString = useMemo(() => {
-        return new Date(create_date || '').toLocaleDateString();
+        const date = new Date(create_date || '');
+        if (Number.isNaN(date.getTime())) return undefined;
+        return date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
     }, [create_date]);
 
     const handleDeleteTask = (ok: boolean) => {
-        if (!ok || !_id || !instance_id) {
+        if (!ok || !_id) {
             setConfirmationModalIsOpen(false);
             return;
         }
 
         mutate(
-            { taskId: _id, instanceId: instance_id },
+            { taskId: _id },
             {
                 onSuccess: () => {
-                    toast({
-                        status: 'success',
-                        title: 'Task deleted',
-                        position: 'top-right',
-                        isClosable: true,
-                    });
+                    enqueueSnackbar({ variant: 'success', message: 'Analysis deleted' });
                     setConfirmationModalIsOpen(false);
                 },
                 onError: () => {
-                    toast({
-                        status: 'error',
-                        title: 'There was an error',
-                        position: 'top-right',
-                        isClosable: true,
-                    });
+                    enqueueSnackbar({ variant: 'error', message: 'There was an error deleting this analysis' });
                 },
             }
         );
     };
 
     return (
-        <Card mb={4} variant="outline">
-            <CardBody>
-                <Box display="flex" justifyContent="space-between" alignItems="center">
-                    <Box display="flex" alignItems="center" mr="4">
-                        <ProjectAnalysisListItemButton
-                            taskId={_id}
-                            status={status as ETaskStatus}
-                            statusMessage={status_msg}
-                        />
-                        <Box>
-                            <Heading size="sm">{name}</Heading>
-                            <Text fontSize="md" color="muted">
+        <Paper
+            elevation={0}
+            sx={{
+                border: '1px solid',
+                borderColor: 'divider',
+                borderRadius: 1,
+                overflow: 'hidden',
+                transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
+                '&:hover': {
+                    borderColor: 'primary.light',
+                    boxShadow: 1,
+                },
+            }}
+        >
+            <Box
+                sx={{
+                    display: 'flex',
+                    alignItems: { xs: 'flex-start', sm: 'center' },
+                    justifyContent: 'space-between',
+                    gap: 2,
+                    p: { xs: 1.5, sm: 2 },
+                    flexDirection: { xs: 'column', sm: 'row' },
+                }}
+            >
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, minWidth: 0, width: '100%' }}>
+                    <ProjectAnalysisListItemButton taskId={_id} status={status as ETaskStatus} />
+                    <Box sx={{ minWidth: 0, flex: 1 }}>
+                        <Typography
+                            variant="subtitle1"
+                            sx={{ fontWeight: 600, lineHeight: 1.3, wordBreak: 'break-word' }}
+                        >
+                            {name}
+                        </Typography>
+                        {desc && (
+                            <Typography
+                                variant="body2"
+                                color="text.secondary"
+                                sx={{
+                                    mt: 0.25,
+                                    lineHeight: 1.55,
+                                    display: '-webkit-box',
+                                    WebkitLineClamp: 2,
+                                    WebkitBoxOrient: 'vertical',
+                                    overflow: 'hidden',
+                                }}
+                            >
                                 {desc}
-                            </Text>
-                            <Badge mt="1" padding={1} colorScheme="primary">
-                                Created: {createdString}
-                            </Badge>
-                        </Box>
-                    </Box>
-                    <Box display="flex">
-                        <ProjectAnalysisListItemModalEdit
-                            isOpen={showEditModal}
-                            taskId={_id}
-                            onClose={() => setShowEditModal(false)}
-                        />
-                        <IconButton
-                            onClick={() => setShowEditModal(true)}
-                            colorScheme="orange"
-                            mr="1"
-                            aria-label="Edit"
+                            </Typography>
+                        )}
+                        {createdString && (
+                            <Chip
+                                size="small"
+                                icon={<Calendar size={12} />}
+                                label={`Created ${createdString}`}
+                                sx={{ mt: 1, height: 22, fontSize: '0.6875rem' }}
+                            />
+                        )}
+                        <Typography
+                            variant="body2"
+                            color="text.secondary"
+                            sx={{
+                                mt: 1,
+                                fontFamily: 'monospace',
+                                fontSize: '0.7rem',
+                                bgcolor: 'grey.50',
+                                p: 1,
+                                borderRadius: 2,
+                            }}
                         >
-                            <Edit />
-                        </IconButton>
-                        <ConfirmationModalChakra
-                            title="Are you sure you want to delete this analysis?"
-                            modalContent={<>This action cannot be undone.</>}
-                            isOpen={confirmationModalIsOpen}
-                            onClose={handleDeleteTask}
-                            isLoading={isPending}
-                        />
-                        <IconButton
-                            onClick={() => setConfirmationModalIsOpen(true)}
-                            colorScheme="red"
-                            aria-label="Delete"
-                        >
-                            <Trash />
-                        </IconButton>
+                            {status_msg}
+                        </Typography>
                     </Box>
                 </Box>
-            </CardBody>
-            <CardFooter p="0" w="100%">
-                <ProjectAnalysisListItemAlert status={status} status_msg={status_msg} />
-            </CardFooter>
-        </Card>
+
+                <Stack
+                    direction="row"
+                    spacing={0.5}
+                    sx={{ flexShrink: 0, alignSelf: { xs: 'flex-end', sm: 'center' } }}
+                >
+                    <ProjectAnalysisListItemModalEdit
+                        isOpen={showEditModal}
+                        taskId={_id}
+                        onClose={() => setShowEditModal(false)}
+                    />
+                    <Tooltip title="Edit">
+                        <IconButton size="small" aria-label="Edit analysis" onClick={() => setShowEditModal(true)}>
+                            <Pencil size={16} />
+                        </IconButton>
+                    </Tooltip>
+                    <ConfirmationDialog
+                        title="Delete this analysis?"
+                        modalContent="This action cannot be undone."
+                        isOpen={confirmationModalIsOpen}
+                        onClose={handleDeleteTask}
+                        isLoading={isPending}
+                        okButtonText="Delete"
+                    />
+                    <Tooltip title="Delete">
+                        <IconButton
+                            size="small"
+                            color="error"
+                            aria-label="Delete analysis"
+                            onClick={() => setConfirmationModalIsOpen(true)}
+                        >
+                            <Trash2 size={16} />
+                        </IconButton>
+                    </Tooltip>
+                </Stack>
+            </Box>
+            {/* <ProjectAnalysisListItemAlert status={status} status_msg={status_msg} /> */}
+        </Paper>
     );
 }
 

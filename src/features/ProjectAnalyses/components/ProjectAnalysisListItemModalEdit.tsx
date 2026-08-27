@@ -1,26 +1,21 @@
-import {
-    Modal,
-    ModalOverlay,
-    ModalContent,
-    ModalHeader,
-    ModalCloseButton,
-    ModalBody,
-    ModalFooter,
-    Button,
-    Skeleton,
-    Text,
-    Box,
-    Input,
-    FormControl,
-    Textarea,
-    Heading,
-    FormErrorMessage,
-    useToast,
-} from '@chakra-ui/react';
-import { useEffect, useState } from 'react';
-import useUpdateTaskById from '@hooks/useUpdateTaskById';
-import { useQuery } from '@tanstack/react-query';
 import { taskQueries } from '@/hooks/taskQueries';
+import useUpdateTaskById from '@hooks/useUpdateTaskById';
+import {
+    Alert,
+    Button,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogTitle,
+    Divider,
+    Skeleton,
+    Stack,
+    TextField,
+    Typography,
+} from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
+import { useSnackbar } from 'notistack';
+import { useEffect, useState } from 'react';
 
 function ProjectAnalysisListItemModalEdit({
     taskId,
@@ -32,7 +27,7 @@ function ProjectAnalysisListItemModalEdit({
     onClose: () => void;
 }) {
     const { data, isLoading, isError } = useQuery(taskQueries.detail(taskId));
-    const toast = useToast();
+    const { enqueueSnackbar } = useSnackbar();
     const { mutate, isPending } = useUpdateTaskById();
     const [name, setName] = useState(data?.name);
     const [description, setDescription] = useState('');
@@ -42,108 +37,108 @@ function ProjectAnalysisListItemModalEdit({
         if (data?.desc) setDescription(data.desc);
     }, [data]);
 
+    const nameIsInvalid = !(name || '').trim();
+
+    const handleClose = () => {
+        if (isPending) return;
+        onClose();
+    };
+
     const handleSave = () => {
-        if (!taskId) return;
+        if (!taskId || nameIsInvalid) return;
         mutate(
             { _id: taskId, name, desc: description },
             {
                 onSuccess: () => {
-                    toast({
-                        status: 'success',
-                        title: 'Analysis updated',
-                        position: 'top-right',
-                        isClosable: true,
-                    });
+                    enqueueSnackbar({ variant: 'success', message: 'Analysis updated' });
                     onClose();
                 },
                 onError: () => {
-                    toast({
-                        status: 'error',
-                        title: 'There was an error',
-                        position: 'top-right',
-                        isClosable: true,
-                    });
+                    enqueueSnackbar({ variant: 'error', message: 'There was an error updating this analysis' });
                 },
             }
         );
     };
 
-    if (isLoading) {
-        return (
-            <Modal isOpen={isOpen} onClose={onClose}>
-                <ModalOverlay />
-                <ModalContent>
-                    <ModalHeader>Edit Analysis Name/Description</ModalHeader>
-                    <ModalBody>
-                        <Skeleton mb="4" height="30px" />
-                        <Skeleton height="30px" />
-                    </ModalBody>
-                </ModalContent>
-            </Modal>
-        );
-    }
-
-    if (isError) {
-        return (
-            <Modal isOpen={isOpen} onClose={onClose}>
-                <ModalOverlay />
-                <ModalContent>
-                    <ModalHeader>Edit Analysis Name/Description</ModalHeader>
-                    <ModalBody>
-                        <Text py="4" color="error">
-                            There was an error
-                        </Text>
-                    </ModalBody>
-                </ModalContent>
-            </Modal>
-        );
-    }
-
     return (
-        <Modal isOpen={isOpen} onClose={onClose} size="md">
-            <ModalOverlay />
-            <ModalContent>
-                <ModalHeader>Edit Analysis Name/Description</ModalHeader>
-                <ModalCloseButton />
-                <ModalBody>
-                    {isError && <Text color="error">There was an error</Text>}
-                    {!isLoading && !isError && (
-                        <Box>
-                            <FormControl isInvalid={!name}>
-                                <Heading size="xs" mb="2">
-                                    Analysis Name <span style={{ color: 'red' }}>*</span>
-                                </Heading>
-                                <Input
-                                    onChange={(e) => setName(e.target.value)}
-                                    value={name}
-                                    placeholder="analysis name..."
-                                />
-                                {<FormErrorMessage>Name cannot be empty</FormErrorMessage>}
-                            </FormControl>
-                            <FormControl mt="4">
-                                <Heading size="xs" mb="2">
-                                    Analysis Description
-                                </Heading>
-                                <Textarea
-                                    onChange={(e) => setDescription(e.target.value)}
-                                    value={description}
-                                    placeholder="analysis description..."
-                                />
-                            </FormControl>
-                        </Box>
-                    )}
-                </ModalBody>
-
-                <ModalFooter display="flex" justifyContent="space-between">
-                    <Button colorScheme="red" isDisabled={isPending} mr={3} onClick={onClose}>
-                        Close
-                    </Button>
-                    <Button colorScheme="blue" isDisabled={!name} isLoading={isPending} onClick={handleSave}>
-                        Save Changes
-                    </Button>
-                </ModalFooter>
-            </ModalContent>
-        </Modal>
+        <Dialog
+            open={isOpen}
+            onClose={handleClose}
+            fullWidth
+            maxWidth="sm"
+            slotProps={{
+                paper: {
+                    elevation: 0,
+                    sx: { borderRadius: 0.5 },
+                },
+            }}
+        >
+            <DialogTitle sx={{ px: 2.5, pt: 2.5, pb: 1 }}>
+                <Typography variant="subtitle1" component="div" sx={{ fontWeight: 600 }}>
+                    Edit analysis
+                </Typography>
+            </DialogTitle>
+            <DialogContent sx={{ px: 2.5, pt: 0, pb: 2.5 }}>
+                {isLoading && (
+                    <Stack spacing={2} sx={{ mt: 1 }}>
+                        <Skeleton variant="rounded" height={40} />
+                        <Skeleton variant="rounded" height={80} />
+                    </Stack>
+                )}
+                {isError && (
+                    <Alert severity="error" sx={{ mt: 1 }}>
+                        There was an error loading this analysis.
+                    </Alert>
+                )}
+                {!isLoading && !isError && (
+                    <Stack spacing={2} sx={{ mt: 1 }}>
+                        <TextField
+                            label="Name"
+                            required
+                            fullWidth
+                            value={name ?? ''}
+                            onChange={(event) => setName(event.target.value)}
+                            error={nameIsInvalid}
+                            helperText={nameIsInvalid ? 'Name cannot be empty' : undefined}
+                            placeholder="Analysis name"
+                            disabled={isPending}
+                        />
+                        <TextField
+                            label="Description"
+                            fullWidth
+                            multiline
+                            minRows={3}
+                            value={description}
+                            onChange={(event) => setDescription(event.target.value)}
+                            placeholder="Analysis description"
+                            disabled={isPending}
+                        />
+                    </Stack>
+                )}
+            </DialogContent>
+            <Divider />
+            <DialogActions sx={{ px: 2.5, py: 1.5, gap: 1, bgcolor: 'grey.50' }}>
+                <Button
+                    size="small"
+                    onClick={handleClose}
+                    disabled={isPending}
+                    color="inherit"
+                    sx={{ color: 'text.secondary' }}
+                >
+                    Cancel
+                </Button>
+                <Button
+                    size="small"
+                    variant="contained"
+                    disableElevation
+                    disabled={nameIsInvalid || isLoading || isError}
+                    loading={isPending}
+                    onClick={handleSave}
+                >
+                    Save
+                </Button>
+            </DialogActions>
+        </Dialog>
     );
 }
 
