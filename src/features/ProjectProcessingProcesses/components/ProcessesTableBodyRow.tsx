@@ -1,50 +1,35 @@
-import { getPastelColorForTaskStatus } from '@/hooks/useTaskStatusColor';
-import { ETaskStatus, ITask } from '@/models/Instance.model';
+import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
 import { TableCell, TableRow } from '@mui/material';
 import { flexRender, Row, Table } from '@tanstack/react-table';
-import { useNavigate, useParams } from 'react-router-dom';
-import useProcessesSidePanelState from '../hooks/useProcessesSidePanelState';
+import { isProcessesTableColumnVisible, ProcessesTableRow } from '../processesTable.types';
 
 interface ProcessesTableRowProps {
-    row: Row<ITask>;
-    table: Table<ITask>;
+    row: Row<ProcessesTableRow>;
+    table: Table<ProcessesTableRow>;
 }
 
 function ProcessesTableBodyRow({ row }: ProcessesTableRowProps) {
-    const { projectId } = useParams<{ projectId: string }>();
-    const navigate = useNavigate();
-    const { selectedItem, open, close } = useProcessesSidePanelState();
+    const { processesSidePanelInstance, toggleProcessesSidePanel } = useProjectProcessingNavigation();
+    const isSidePanelOpen = !!processesSidePanelInstance;
+    const instanceId = row.original.instance._id ?? '';
+    const isSelected = processesSidePanelInstance === instanceId;
+
     return (
         <TableRow
             onClick={() => {
-                if (row.original.status === ETaskStatus.AMBIGUOUS) {
-                    const ruleId = row.original.config?._rule?.id;
-                    if (ruleId && projectId) {
-                        navigate(`/projects/${projectId}/processing?resolveRuleId=${ruleId}`);
-                    }
-                    return;
-                }
-                if (selectedItem?.id === row.id) {
-                    close();
-                } else {
-                    open({
-                        type: 'pipeline',
-                        id: row.original._id ?? '',
-                    });
-                }
+                if (!instanceId) return;
+                toggleProcessesSidePanel(instanceId);
             }}
             sx={{
-                color: 'primary.main',
-                bgcolor: getPastelColorForTaskStatus(row.original.status),
-                filter: selectedItem?.id === row.id ? 'brightness(0.8)' : 'brightness(1)',
+                bgcolor: isSelected ? 'action.selected' : 'transparent',
                 ':hover': {
-                    filter: 'brightness(0.8)',
+                    bgcolor: 'action.hover',
                     cursor: 'pointer',
                 },
             }}
         >
             {row.getVisibleCells().map((cell) => {
-                if (cell.row.getIsGrouped() && ['App', 'Resource'].includes(cell.column.id)) {
+                if (!isProcessesTableColumnVisible(cell.column.id, { isSidePanelOpen })) {
                     return null;
                 }
 
@@ -60,10 +45,7 @@ function ProcessesTableBodyRow({ row }: ProcessesTableRowProps) {
                             padding: '4px 8px',
                             position: cell.column.id === 'select' ? 'sticky' : 'initial',
                             left: cell.column.id === 'select' ? 0 : undefined,
-                            bgcolor:
-                                cell.column.id === 'select'
-                                    ? getPastelColorForTaskStatus(row.original.status)
-                                    : 'inherit',
+                            bgcolor: cell.column.id === 'select' ? 'inherit' : undefined,
                         }}
                     >
                         {flexRender(cell.column.columnDef.cell, cell.getContext())}

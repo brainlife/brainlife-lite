@@ -1,17 +1,14 @@
 import {
     Box,
     FormControl,
-    FormControlLabel,
     MenuItem,
     Pagination,
     Paper,
     Select,
-    Switch,
     Table,
     TableContainer,
     Typography,
 } from '@mui/material';
-import { RowData } from '@tanstack/react-table';
 import { useEffect } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import useDataTableState, { type DataTableRow } from '../hooks/useDataTableState';
@@ -22,14 +19,6 @@ import DataTableHeaderActions from './DataTableHeaderActions';
 import DataTableLoadingSkeleton from './DataTableLoadingSkeleton';
 import InitialPrompt from './InitialPrompt';
 
-// This declare module statement affects all files
-declare module '@tanstack/table-core' {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    interface TableMeta<TData extends RowData> {
-        disabledDatasetIds?: Set<string>; // just for AppsTable and DataTable
-    }
-}
-
 export interface IDataTableNavigation {
     rowsPerPage?: number;
     pageIndex?: number;
@@ -37,13 +26,13 @@ export interface IDataTableNavigation {
 
 function DataTable({
     onSelectItems,
+    onRowClick,
     showHeaderActions = false,
-    disabledDatasetIds,
     tableContainerProps = {},
 }: {
     onSelectItems?: (rows: DataTableRow[]) => void;
+    onRowClick?: (row: DataTableRow) => void;
     showHeaderActions?: boolean;
-    disabledDatasetIds?: Set<string>;
     tableContainerProps?: React.ComponentProps<typeof TableContainer>;
 }) {
     const { projectId } = useParams<{ projectId: string }>();
@@ -54,19 +43,13 @@ function DataTable({
 
     const { table, isLoading, isFetching } = useDataTableState({
         pagination,
-        disabledDatasetIds,
         onSelectItems,
     });
-
-    const isSelectable = table.getAllColumns().some((column) => column.id === 'select');
-    const hasDisabledItems = disabledDatasetIds && disabledDatasetIds.size > 0;
 
     useEffect(() => {
         table.setGrouping(['Subject / Session']);
         table.setSorting([{ id: 'Subject / Session', desc: false }]);
-
-        if (onSelectItems) table.getColumn('select')?.setFilterValue(true);
-    }, [onSelectItems, table]);
+    }, [table]);
 
     const selectedRows = table.getSelectedRowModel().flatRows;
     useEffect(() => {
@@ -74,18 +57,6 @@ function DataTable({
             onSelectItems(selectedRows.map((row) => row.original));
         }
     }, [onSelectItems, selectedRows]);
-
-    const handleToggleShowDisabledColumns = () => {
-        const column = table.getColumn('select');
-        if (column?.getIsFiltered()) {
-            column.setFilterValue(undefined);
-        } else {
-            // its a custom filter value so passing this as an argument should not do anything
-            column!.setFilterValue(true);
-        }
-    };
-
-    const isShowingDisabledRows = isSelectable && table?.getColumn('select')?.getIsFiltered();
 
     if (isLoading) {
         return <DataTableLoadingSkeleton />;
@@ -123,24 +94,6 @@ function DataTable({
                     />
                 </Box>
                 <Box display="flex" alignItems="center">
-                    {isSelectable && hasDisabledItems && (
-                        <Box mr="2">
-                            <FormControlLabel
-                                control={
-                                    <Switch
-                                        checked={!isShowingDisabledRows}
-                                        onChange={handleToggleShowDisabledColumns}
-                                        size="small"
-                                    />
-                                }
-                                label={
-                                    <Typography variant="body2" sx={{ fontSize: '0.875rem' }}>
-                                        Show disabled rows
-                                    </Typography>
-                                }
-                            />
-                        </Box>
-                    )}
                     <FormControl sx={{ display: 'flex', alignItems: 'center' }}>
                         <Select
                             size="small"
@@ -194,7 +147,7 @@ function DataTable({
             >
                 <Table size="small">
                     <DataTableHead table={table} />
-                    <DataTableBody table={table} />
+                    <DataTableBody table={table} onRowClick={onRowClick} />
                 </Table>
             </TableContainer>
             <Box

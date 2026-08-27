@@ -1,7 +1,8 @@
 import axiosInstance from '@/axios.config';
+import { instanceQueries } from './instanceQueries';
+import { taskQueries } from './taskQueries';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { instanceTasksCompositeQueries } from './instanceTasksCompositeQueries';
 
 function useDeleteInstance() {
     const queryClient = useQueryClient();
@@ -10,13 +11,12 @@ function useDeleteInstance() {
             const res = await axiosInstance.delete(`${import.meta.env.VITE_AMARETTI_API_URL}instance/${instanceId}`);
             return res.data;
         },
-        onSuccess: (res, { instanceId }) => {
-            const queryKey = instanceTasksCompositeQueries.instance.appTasks(instanceId).queryKey;
-            const cached = queryClient.getQueryData(queryKey);
-            if (!cached) return;
-
-            queryClient.setQueryData(queryKey, undefined);
-            queryClient.invalidateQueries({ queryKey: instanceTasksCompositeQueries.instance.root() });
+        onSuccess: (_res, { instanceId }) => {
+            queryClient.removeQueries({ queryKey: instanceQueries.byId(instanceId).queryKey });
+            queryClient.removeQueries({ queryKey: taskQueries.byInstanceId.liveTasks(instanceId).queryKey });
+            queryClient.invalidateQueries({ queryKey: instanceQueries.project.root() });
+            queryClient.invalidateQueries({ queryKey: taskQueries.project.root() });
+            queryClient.invalidateQueries({ queryKey: taskQueries.filters() });
         },
         mutationKey: ['instance'],
     });

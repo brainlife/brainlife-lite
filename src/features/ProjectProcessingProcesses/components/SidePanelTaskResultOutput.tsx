@@ -1,57 +1,37 @@
-import ArchiveOutputButton from '@/components/ArchiveOutputButton';
 import BaseConfigTable, { IConfigRow } from '@/components/BaseConfigTable/BaseConfigTable';
-import DatasetModal from '@/components/DatasetModal/DatasetModal';
-import useModalState from '@/components/DatasetModal/usModalState';
-import Datatype from '@/components/Datatype';
-import DownloadOutputButton from '@/components/DownloadOutputButton';
-import OutputStatusIcon from '@/components/OutputStatusIcon';
+import DatatypeNext from '@/components/DatatypeNext';
+import DataStatusIcon from '@/components/DataStatusIcon';
 import TaskStatus from '@/components/TaskStatus';
-import VisualizeDatatypeButton from '@/components/VisualizeDatatypeButton';
-import useGetDataTypeById from '@/hooks/useGetDataTypeById';
-import { ETaskStatus, ITask, ITaskSecondaryArchiveConfig } from '@/models/Instance.model';
-import {
-    Accordion,
-    AccordionDetails,
-    AccordionSummary,
-    Box,
-    Button,
-    CircularProgress,
-    Typography,
-} from '@mui/material';
-import { ChevronDown, Download, Eye } from 'lucide-react';
+import type { ProcessGraphDataNode } from '@/features/ProjectProcessEditor/processEditor.types';
+import { EDatasetStatus } from '@/models/Dataset.model';
+import { ETaskStatus, ITask } from '@/models/Instance.model';
+import { Accordion, AccordionDetails, AccordionSummary, Box, CircularProgress, Typography } from '@mui/material';
+import { ChevronDown } from 'lucide-react';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
-import useTasksForOutput from '../hooks/useTasksForOutput';
 import DisplayValidatorResult from '../../../components/DisplayValidatorResult';
+import SidePanelTaskActions from './SidePanelTaskActions';
 
 function SidePanelTaskResultOutput({
-    output,
-    secondaryTasks,
+    dataNode,
     appTask,
+    tasksById,
 }: {
-    output: Omit<ITaskSecondaryArchiveConfig['requests'][0]['output'], 'files'>;
-    secondaryTasks: ITask[];
-    appTask: ITask | undefined;
+    dataNode: ProcessGraphDataNode;
+    appTask: ITask;
+    tasksById: Map<string, ITask>;
 }) {
-    const { data, isLoading: dataTypeIsLoading } = useGetDataTypeById(output.datatype);
     const { projectId } = useParams<{ projectId: string }>();
-    const { open, isOpen, close } = useModalState();
-
-    const {
-        archiveTask,
-        dataset,
-        validatorTask,
-        shouldArchive,
-        isValidated,
-        shouldValidate,
-        isValidating,
-        validationFailed,
-        archiveFailed,
-        isLoading,
-    } = useTasksForOutput(appTask, output, secondaryTasks);
+    const validatorTask = dataNode.validatorTaskId ? tasksById.get(dataNode.validatorTaskId) : undefined;
+    const archiveTask = dataNode.archiveTaskId ? tasksById.get(dataNode.archiveTaskId) : undefined;
+    const isValidating = dataNode.validatorStatus === ETaskStatus.RUNNING;
+    const isValidated = dataNode.validatorStatus === ETaskStatus.FINISHED;
+    const validationFailed = dataNode.validatorStatus === ETaskStatus.FAILED;
+    const archiveFailed =
+        dataNode.archiveStatus === ETaskStatus.FAILED || dataNode.dataset?.status === EDatasetStatus.FAILED;
 
     const outputMetaRows: IConfigRow[] = useMemo(() => {
-        return Object.entries(output?.meta || {}).map(([key, value]) => {
+        return Object.entries(dataNode.output?.meta || {}).map(([key, value]) => {
             let parsedValue;
             if (Array.isArray(value)) {
                 parsedValue = value.join(', ');
@@ -67,23 +47,7 @@ function SidePanelTaskResultOutput({
                 default: parsedValue,
             };
         });
-    }, [output?.meta]);
-
-    if (dataTypeIsLoading || isLoading) {
-        return (
-            <Box
-                sx={{
-                    border: '1px solid lightgray',
-                    padding: '0.4rem',
-                    borderRadius: '4px',
-                    textAlign: 'center',
-                    marginBottom: '1rem',
-                }}
-            >
-                <CircularProgress size={16} />
-            </Box>
-        );
-    }
+    }, [dataNode.output?.meta]);
 
     return (
         <Accordion
@@ -102,126 +66,40 @@ function SidePanelTaskResultOutput({
                 expandIcon={<ChevronDown />}
                 component="div"
             >
-                <Box sx={{ display: 'flex', alignItems: 'center', flexGrow: 1 }}>
-                    <Box sx={{ marginRight: '4px', display: 'flex', alignItems: 'center' }}>
-                        <OutputStatusIcon
-                            datasetStatus={dataset?.status} // technically the archive task should always exist if the dataset exists, but we pass the dataset status just in case
-                            runStatus={appTask?.status}
-                            shouldArchive={shouldArchive}
-                            shouldValidate={shouldValidate}
-                            validateStatus={
-                                validatorTask?.status === ETaskStatus.REMOVED && isValidated
-                                    ? ETaskStatus.FINISHED
-                                    : validatorTask?.status
-                            }
-                            archiveStatus={dataset ? ETaskStatus.FINISHED : archiveTask?.status}
-                        />
-                    </Box>
-                    <Datatype
-                        name={data?.name || ''}
-                        datatypeTags={output.datatype_tags || []}
-                        displayMode="single-line-ellipses"
-                        annotations={output.tags || []}
+                <Box sx={{ display: 'flex', alignItems: 'center', flexGrow: 1, justifyContent: 'space-between' }}>
+                    <DatatypeNext
+                        name={dataNode.datatype?.name || ''}
+                        datatypeTags={dataNode.datatypeTags}
+                        annotations={dataNode.annotations}
+                        size="md"
                         useShortName
                     />
+                    <Box sx={{ marginRight: '4px', display: 'flex', alignItems: 'center' }}>
+                        <DataStatusIcon
+                            datasetStatus={dataNode.dataset?.status}
+                            runStatus={appTask.status}
+                            shouldArchive={dataNode.shouldArchive}
+                            shouldValidate={dataNode.shouldValidate}
+                            validateStatus={dataNode.validatorStatus}
+                            archiveStatus={dataNode.archiveStatus}
+                        />
+                    </Box>
                 </Box>
             </AccordionSummary>
             <AccordionDetails>
                 <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                    <Box
-                        sx={{
-                            display: 'flex',
-                            justifyContent: 'flex-start',
-                            marginBottom: '1rem',
-                        }}
-                    >
-                        {/* Either a dataset exists which we can then view, or it does not in which case we prompt the user to save */}
-                        {dataset ? (
-                            <>
-                                <DatasetModal open={isOpen} onClose={close} datasetId={dataset?._id} />
-                                <Button
-                                    onClick={open}
-                                    variant="outlined"
-                                    disableElevation
-                                    sx={{
-                                        fontSize: '10px',
-                                        padding: '2px 4px',
-                                        flex: '1 1 0',
-                                        maxWidth: '130px',
-                                        marginRight: '4px',
-                                    }}
-                                >
-                                    Open Dataset
-                                </Button>
-                            </>
-                        ) : (
-                            <span
-                                style={{
-                                    flex: '1 1 10px',
-                                    maxWidth: '130px',
-                                    marginRight: '4px',
-                                    fontSize: '10px',
-                                }}
-                            >
-                                <ArchiveOutputButton
-                                    projectId={projectId}
-                                    // technically validatorTask.config._outputs[0].id should === output.id, but this is
-                                    // in the original brainlife so I'll do this just in case
-                                    outputId={validatorTask ? validatorTask.config?._outputs?.[0]?.id : output.id}
-                                    taskId={validatorTask ? validatorTask._id : appTask?._id}
-                                    desc={validatorTask ? validatorTask.config?._outputs?.[0]?.desc : output.desc}
-                                    variant="contained"
-                                    disableElevation
-                                    disabled={appTask?.status !== ETaskStatus.FINISHED}
-                                    sx={{
-                                        fontSize: '10px',
-                                        padding: '2px 4px',
-                                        width: '100%',
-                                        height: '100%',
-                                    }}
-                                >
-                                    Save
-                                </ArchiveOutputButton>
-                            </span>
-                        )}
-                        <DownloadOutputButton
-                            variant="outlined"
-                            disableElevation
-                            sx={{
-                                fontSize: '10px',
-                                width: '100%',
-                                padding: '2px 4px',
-                                flex: '1 1 0',
-                                maxWidth: '130px',
-                                marginRight: '4px',
+                    <Box sx={{ marginBottom: '1rem' }}>
+                        <SidePanelTaskActions
+                            datasetId={dataNode.datasetId}
+                            task={appTask}
+                            output={dataNode.output}
+                            archive={{
+                                projectId,
+                                outputId: validatorTask ? validatorTask.config?._outputs?.[0]?.id : dataNode.output.id,
+                                taskId: validatorTask ? validatorTask._id : appTask._id,
+                                desc: validatorTask ? validatorTask.config?._outputs?.[0]?.desc : dataNode.output.desc,
                             }}
-                            taskId={appTask?._id}
-                            disabled={appTask?.status !== ETaskStatus.FINISHED}
-                            output={output}
-                        >
-                            <Download size={14} style={{ marginRight: '4px' }} />
-                            Download
-                        </DownloadOutputButton>
-                        <VisualizeDatatypeButton
-                            sx={{
-                                fontSize: '10px',
-                                width: '100%',
-                                padding: '2px 4px',
-                                flex: '1 1 0',
-                                maxWidth: '130px',
-                            }}
-                            variant="outlined"
-                            disabled={appTask?.status !== ETaskStatus.FINISHED}
-                            disableElevation
-                            runConfigs={{
-                                task: appTask,
-                                output: output,
-                            }}
-                        >
-                            <Eye size={14} style={{ marginRight: '4px' }} />
-                            Visualize
-                            <ChevronDown size={14} style={{ marginLeft: '4px' }} />
-                        </VisualizeDatatypeButton>
+                        />
                     </Box>
 
                     {archiveFailed && archiveTask && (
@@ -261,7 +139,7 @@ function SidePanelTaskResultOutput({
                                 </Typography>
                                 <CircularProgress size={14} color="info" sx={{ marginRight: '4px' }} />
                             </Box>
-                        ) : isValidated ? (
+                        ) : isValidated && validatorTask ? (
                             <Accordion
                                 slotProps={{ transition: { unmountOnExit: true } }}
                                 disableGutters
@@ -273,8 +151,8 @@ function SidePanelTaskResultOutput({
                                 </AccordionSummary>
                                 <AccordionDetails>
                                     <DisplayValidatorResult
-                                        outputId={output.id}
-                                        outputDatatype={output.datatype}
+                                        outputId={dataNode.output.id}
+                                        outputDatatype={dataNode.output.datatype}
                                         validatorTask={validatorTask}
                                     />
                                 </AccordionDetails>

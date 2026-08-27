@@ -49,6 +49,7 @@ function useProcessingSummaryNeedsAction(projectId: string | undefined) {
                 for (const ambiguousCase of subSes.ambiguousCases ?? []) {
                     if (!ambiguousCase.inputId) continue;
                     const subsesIds = ambiguousByInput.get(ambiguousCase.inputId) ?? [];
+                    if (!subSes.subSesId) continue;
                     subsesIds.push(subSes.subSesId);
                     ambiguousByInput.set(ambiguousCase.inputId, subsesIds);
                 }
@@ -69,6 +70,7 @@ function useProcessingSummaryNeedsAction(projectId: string | undefined) {
                 const missingInputIds = [...(group.missingDataForInputIds ?? [])].sort();
                 const key = missingInputIds.join('\0');
                 const existing = waitingByMissingInputs.get(key) ?? { missingInputIds, subSesIds: [] };
+                if (!group.subSesId) continue;
                 existing.subSesIds.push(group.subSesId);
                 waitingByMissingInputs.set(key, existing);
             }

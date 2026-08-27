@@ -2,10 +2,27 @@ import AppIODiagram from '@/features/Apps/components/AppIODiagram';
 import { IApp } from '@/models/App.model';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Chip, Typography } from '@mui/material';
 import { ChevronDown } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import AvatarBrainlife from './AvatarBrainlife';
 import ExpandableText from './ExpandableText';
 
-function DisplayAppSummary({ app, defaultExpanded = false }: { app: IApp; defaultExpanded?: boolean }) {
+function DisplayAppSummary({
+    app,
+    defaultExpanded = false,
+    outputAnnotations = [],
+}: {
+    app: IApp;
+    defaultExpanded?: boolean;
+    outputAnnotations?: string[];
+}) {
+    const [ioExpanded, setIoExpanded] = useState(defaultExpanded);
+
+    useEffect(() => {
+        if (outputAnnotations.length > 0) {
+            setIoExpanded(true);
+        }
+    }, [outputAnnotations.length]);
+
     return (
         <Box sx={{ width: '100%' }}>
             <Box sx={{ display: 'flex', marginY: 2 }}>
@@ -39,15 +56,15 @@ function DisplayAppSummary({ app, defaultExpanded = false }: { app: IApp; defaul
                     slotProps={{ transition: { unmountOnExit: true } }}
                     disableGutters
                     sx={{ minHeight: '0px' }}
-                    defaultExpanded={defaultExpanded}
+                    expanded={ioExpanded}
+                    onChange={(_event, expanded) => setIoExpanded(expanded)}
                     variant="outlined"
-                    elevation={2}
                 >
                     <AccordionSummary expandIcon={<ChevronDown />} sx={{ minHeight: '0px' }}>
                         <Typography variant="body2">View App's Inputs and Outputs</Typography>
                     </AccordionSummary>
                     <AccordionDetails>
-                        <AppIODiagram app={app} />
+                        <AppIODiagram app={app} annotations={outputAnnotations} />
                     </AccordionDetails>
                 </Accordion>
             </Box>

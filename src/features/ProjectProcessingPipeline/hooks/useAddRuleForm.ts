@@ -1,5 +1,5 @@
-import { appConfigsAsList } from '@/features/ProjectPlayground/components/AddAppModal.utils';
-import { buildRule } from '@/features/ProjectPlayground/components/ExportToPipelineModal.helpers';
+import { appConfigsAsList } from '@/features/ProjectProcessEditor/components/ProcessEditorAddAppModal.utils';
+import { buildRule } from '@/features/ProjectProcessingPipeline/ProjectProcessingPipeline.helpers';
 import { projectQueries } from '@/hooks/projectQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';
 import useCreatePipelineRule from '@/hooks/useCreatePipelineRule';
@@ -13,7 +13,7 @@ import { useSnackbar } from 'notistack';
 import { useCallback, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { IRuleModalConfigureState, steps, TWizardStep } from '../components/AddRuleModal.types';
-import usePipelineModalNavigation from './usePipelineModalNavigation';
+import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
 
 export const emptyRuleFormValues: IRuleModalConfigureState = {
     appConfigs: [],
@@ -89,7 +89,7 @@ function useAddRuleForm({ onClose }: { onClose: () => void }) {
     const [initialValues, setInitialValues] = useState<IRuleModalConfigureState>(emptyRuleFormValues);
 
     const { mutate, isPending } = useCreatePipelineRule();
-    const { open } = usePipelineModalNavigation();
+    const { openPipelineModal } = useProjectProcessingNavigation();
 
     const currentStepIndex = steps.findIndex((step) => step.key === currentStep);
 
@@ -173,7 +173,7 @@ function useAddRuleForm({ onClose }: { onClose: () => void }) {
                         }
                         queryClient.invalidateQueries({ queryKey: projectQueries.detail(projectId).queryKey });
                         if (res?._id) {
-                            open(res._id, 'summary');
+                            openPipelineModal(res._id, 'summary');
                         }
                         resetFormState();
                         onClose();

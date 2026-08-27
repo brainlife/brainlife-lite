@@ -20,9 +20,9 @@ function AddRuleModalConfigureInputs({ values, setFieldValue }: FormikProps<IRul
     );
 
     return (
-        <Stack spacing={5} sx={{ px: 1 }}>
+        <Stack spacing={5} sx={{ px: 2 }}>
             <Box>
-                <Typography variant="h6" color="primary" sx={{ fontWeight: 600 }}>
+                <Typography variant="body1" color="primary" sx={{ fontWeight: 600 }}>
                     Subject & session filters
                 </Typography>
                 <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
@@ -47,7 +47,7 @@ function AddRuleModalConfigureInputs({ values, setFieldValue }: FormikProps<IRul
             </Box>
 
             <Box>
-                <Typography variant="h6" color="primary" sx={{ fontWeight: 600 }}>
+                <Typography variant="body1" color="primary" sx={{ fontWeight: 600 }}>
                     Configure inputs
                 </Typography>
                 <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>

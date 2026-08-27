@@ -1,5 +1,4 @@
-import { FlowchartNodeType } from '@/components/Flowchart/Flowchart.types';
-import PipelineFlowchartAppNode from '@/components/Flowchart/FlowchartPipelineAppNode';
+import PipelineAppNode from '@/features/ProjectProcessingPipeline/components/PipelineAppNode';
 import '@components/Flowchart/Flowchart.styles.css';
 import { Box } from '@mui/material';
 import { PropsWithChildren, useCallback, useEffect, useMemo } from 'react';
@@ -16,17 +15,17 @@ import ReactFlow, {
     useReactFlow,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
-import usePipelineModalNavigation from '../hooks/usePipelineModalNavigation';
+import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
 import { focusSelectedNode } from '../hooks/usePipelineGraph.canvas';
-import { PIPELINE_EDGE_TYPE } from '../hooks/usePipelineGraph.defs';
+import { PIPELINE_APP_NODE_TYPE, PIPELINE_EDGE_TYPE, PIPELINE_GROUP_NODE_TYPE } from '../hooks/usePipelineGraph.defs';
 import usePipelineGraphHover from '../hooks/usePipelineGraphHover';
 import type { IPipelineAppNodeData, IPipelineEdgeData } from '../pipeline.types';
 import PipelineEdge from './PipelineEdge';
 import PipelineGroupNode from './PipelineGroupNode';
 
 const nodeTypes = {
-    [FlowchartNodeType.PipelineAppNode]: PipelineFlowchartAppNode,
-    [FlowchartNodeType.PipelineGroupNode]: PipelineGroupNode,
+    [PIPELINE_APP_NODE_TYPE]: PipelineAppNode,
+    [PIPELINE_GROUP_NODE_TYPE]: PipelineGroupNode,
 };
 
 const edgeTypes = {
@@ -42,7 +41,7 @@ type PipelineFlowchartProps = PropsWithChildren<{
 
 function PipelineFlowchart({ children = <></>, nodes, edges, onNodesChange, onEdgesChange }: PipelineFlowchartProps) {
     const { fitView, getNode, setCenter } = useReactFlow();
-    const { selection, open, close } = usePipelineModalNavigation();
+    const { pipelineModal, openPipelineModal, closePipelineModal } = useProjectProcessingNavigation();
     const { displayNodes, displayEdges, onNodeMouseEnter, onNodeMouseLeave } = usePipelineGraphHover(nodes, edges);
 
     // Refit whenever the set of visible nodes changes (initial load, group switch).
@@ -51,7 +50,7 @@ function PipelineFlowchart({ children = <></>, nodes, edges, onNodesChange, onEd
     const topologySignature = useMemo(() => nodes.map((node) => node.id).join('|'), [nodes]);
     useEffect(() => {
         if (nodes.length === 0) return;
-        if (selection) return;
+        if (pipelineModal) return;
         const timeoutId = window.setTimeout(() => {
             fitView({ duration: 500 });
         }, 100);
@@ -60,14 +59,14 @@ function PipelineFlowchart({ children = <></>, nodes, edges, onNodesChange, onEd
     }, [fitView, topologySignature]);
 
     const focusedCanvasNodeId = useMemo(() => {
-        if (!selection) return null;
+        if (!pipelineModal) return null;
         const match = nodes.find((node) => {
-            if (node.type !== FlowchartNodeType.PipelineAppNode) return false;
+            if (node.type !== PIPELINE_APP_NODE_TYPE) return false;
             const data = node.data as IPipelineAppNodeData;
-            return data.ruleIds.includes(selection.ruleId);
+            return data.ruleIds.includes(pipelineModal.ruleId);
         });
         return match?.id ?? null;
-    }, [nodes, selection]);
+    }, [nodes, pipelineModal]);
     useEffect(() => {
         if (focusedCanvasNodeId) {
             if (!focusSelectedNode(focusedCanvasNodeId, getNode, setCenter)) {
@@ -97,18 +96,18 @@ function PipelineFlowchart({ children = <></>, nodes, edges, onNodesChange, onEd
     // steals/restores focus and would reopen the modal after close.
     const handleNodeClick = useCallback(
         (_event: React.MouseEvent, node: Node) => {
-            if (node.type !== FlowchartNodeType.PipelineAppNode) return;
+            if (node.type !== PIPELINE_APP_NODE_TYPE) return;
             const appNodeData = node.data as IPipelineAppNodeData;
             const anchorRuleId = appNodeData.ruleIds[0];
             if (!anchorRuleId) return;
-            open(anchorRuleId, 'list');
+            openPipelineModal(anchorRuleId, appNodeData.ruleIds.length === 1 ? 'summary' : 'list');
         },
-        [open]
+        [openPipelineModal]
     );
 
     const handlePaneClick = useCallback(() => {
-        if (selection) close();
-    }, [close, selection]);
+        if (pipelineModal) closePipelineModal();
+    }, [closePipelineModal, pipelineModal]);
 
     return (
         <Box width="100%" height="100%">

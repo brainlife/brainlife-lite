@@ -6,7 +6,7 @@ import { getChartColorForTaskStatus } from '@/hooks/useTaskStatusColor';
 import { IDataType } from '@/models/App.model';
 import { ETaskStatus } from '@/models/Instance.model';
 import { getId } from '@/utils/common';
-import { IProject, IProjectInstance } from '@models/Project.model';
+import { IProject, IProjectInstanceStat } from '@models/Project.model';
 import { Avatar, Box, Chip, Paper, Stack, Tooltip, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -146,7 +146,7 @@ function ProjectsPageListItem(project: IProject) {
     }, [stats?.apps]);
 
     const statuses: IDonutChartSegment[] = useMemo(() => {
-        return (Object.entries(stats?.instances || {}) as [keyof IProjectInstance, number][])
+        return (Object.entries(stats?.instances || {}) as [keyof IProjectInstanceStat, number][])
             .filter(([, value]) => value > 0)
             .map(([key, value]) => ({
                 label: key.charAt(0).toUpperCase() + key.slice(1),

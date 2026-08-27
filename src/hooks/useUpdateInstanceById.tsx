@@ -2,7 +2,7 @@ import axiosInstance from '@/axios.config';
 import { IInstance } from '@/models/Instance.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { instanceTasksCompositeQueries } from './instanceTasksCompositeQueries';
+import { instanceQueries } from './instanceQueries';
 
 function useUpdateInstanceById() {
     const queryClient = useQueryClient();
@@ -16,18 +16,10 @@ function useUpdateInstanceById() {
         },
         mutationKey: ['instance'],
         onSuccess: (res) => {
-            const cached = queryClient.getQueryData(instanceTasksCompositeQueries.group.id(res.group_id).queryKey);
-            if (!cached) return;
-
-            const update = [...cached];
-            const index = update.findIndex((instance) => instance.instance._id === res._id);
-            if (index < 0) return;
-            update[index] = {
-                ...update[index],
-                ...res,
-            };
-
-            queryClient.setQueryData(instanceTasksCompositeQueries.group.id(res.group_id).queryKey, update);
+            if (res._id) {
+                queryClient.setQueryData(instanceQueries.byId(res._id).queryKey, res);
+            }
+            queryClient.invalidateQueries({ queryKey: instanceQueries.project.root() });
         },
     });
 }

@@ -34,7 +34,7 @@ import EMBERPage from './features/EMBER/EMBERPage';
 import Hub from './features/Hub/Hub';
 import ProjectData from './features/ProjectData/ProjectData';
 import ProjectDataS3 from './features/ProjectDataS3/ProjectDataS3';
-import ProjectPlayground from './features/ProjectPlayground/ProjectPlayground';
+import ProjectProcessEditor from './features/ProjectProcessEditor/ProjectProcessEditor';
 import ProjectProcessingProcesses from './features/ProjectProcessingProcesses/ProjectProcessingProcesses';
 import ProjectProcessing from './features/ProjectProcessing/ProjectProcessing';
 import AdminRouteGuard from './guards/AdminRouteGuard';
@@ -274,9 +274,9 @@ function AppRoutes() {
                             <Route key="pipeline" path="pipeline" element={<ProjectProcessingPipeline />} />,
                             <Route key="processes" path="processes" element={<ProjectProcessingProcesses />} />,
                             <Route
-                                key="process-playground"
-                                path="processes/:processId/playground"
-                                element={<ProjectPlayground />}
+                                key="process-editor"
+                                path="processes/:instanceId/editor"
+                                element={<ProjectProcessEditor />}
                             />,
                         ]}
                     />,

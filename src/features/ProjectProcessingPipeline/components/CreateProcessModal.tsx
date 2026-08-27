@@ -12,26 +12,38 @@ import {
     ThemeProvider,
     Typography,
 } from '@mui/material';
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, ReactNode, useEffect, useState } from 'react';
 
 function CreateProcessModal({
     open,
     isLoading,
     onClose,
     onSubmit,
+    title = 'Name this process',
+    submitLabel = 'Create',
+    initialName = '',
+    description,
 }: {
     open: boolean;
     isLoading: boolean;
     onClose: () => void;
     onSubmit: (name: string) => void;
+    title?: string;
+    submitLabel?: string;
+    initialName?: string;
+    description?: ReactNode;
 }) {
-    const [name, setName] = useState('');
+    const [name, setName] = useState(initialName);
     const trimmedName = name.trim();
     const showError = name.length > 0 && trimmedName.length === 0;
 
     useEffect(() => {
-        if (!open) setName('');
-    }, [open]);
+        if (!open) {
+            setName('');
+            return;
+        }
+        setName(initialName);
+    }, [open, initialName]);
 
     const handleClose = () => {
         if (isLoading) return;
@@ -65,20 +77,37 @@ function CreateProcessModal({
                             component="div"
                             sx={{ fontWeight: 600, lineHeight: 1.35, pr: 1 }}
                         >
-                            Name this process
+                            {title}
                         </Typography>
                     </DialogTitle>
 
                     <DialogContent sx={{ px: 2.5, pt: 0, pb: 2.5 }}>
-                        <Typography variant="body2" color="text.secondary" sx={{ mb: 2, lineHeight: 1.55 }}>
-                            Give this process a name so you can find it later. You can stage data and run apps on a
-                            subject/session from the process editor.
-                        </Typography>
+                        {description ?? (
+                            <>
+                                <Typography
+                                    variant="body2"
+                                    color="text.secondary"
+                                    sx={{ lineHeight: 1.55 }}
+                                    gutterBottom
+                                >
+                                    Give this process a name so you can find it later.
+                                </Typography>
+                                <Typography
+                                    variant="body2"
+                                    color="text.secondary"
+                                    sx={{ lineHeight: 1.55 }}
+                                    gutterBottom
+                                >
+                                    Use this custom process to manually stage and run apps. You can do this either via
+                                    the quick actions, or the process editor.
+                                </Typography>
+                            </>
+                        )}
                         <FormControl fullWidth error={showError}>
                             <OutlinedInput
                                 autoFocus
                                 size="small"
-                                placeholder="Process name"
+                                placeholder="Custom Process name"
                                 value={name}
                                 disabled={isLoading}
                                 onChange={(event) => setName(event.target.value)}
@@ -115,7 +144,7 @@ function CreateProcessModal({
                             disabled={!trimmedName}
                             loading={isLoading}
                         >
-                            Create
+                            {submitLabel}
                         </Button>
                     </DialogActions>
                 </form>

@@ -1,37 +1,31 @@
-import { ITask } from '@/models/Instance.model';
-import {
-    Accordion,
-    AccordionDetails,
-    AccordionSummary,
-    Box,
-    CircularProgress,
-    Skeleton,
-    Typography,
-} from '@mui/material';
-import SidePanelTaskResultOutput from './SidePanelTaskResultOutput';
-import { useMemo } from 'react';
 import Product from '@/components/Product';
+import type { ProcessGraph, ProcessGraphDataNode } from '@/features/ProjectProcessEditor/processEditor.types';
 import useGetProductByTaskId from '@/hooks/useGetProductByTaskId';
+import { ITask } from '@/models/Instance.model';
+import { Accordion, AccordionDetails, AccordionSummary, Box, CircularProgress, Typography } from '@mui/material';
 import { ChevronDown } from 'lucide-react';
-import useGetSecondaryTasksFromInstanceId from '../hooks/useGetSecondaryTasksFromInstanceId';
+import { useMemo } from 'react';
+import SidePanelTaskResultOutput from './SidePanelTaskResultOutput';
 
-function SidePanelTaskResults({ appTask }: { appTask: ITask }) {
-    const outputs = useMemo(() => {
-        return appTask.config?._outputs || [];
-    }, [appTask.config?._outputs]);
+function SidePanelTaskResults({
+    appTask,
+    graph,
+    tasksById,
+}: {
+    appTask: ITask;
+    graph: ProcessGraph;
+    tasksById: Map<string, ITask>;
+}) {
+    const outputNodes = useMemo(
+        () =>
+            graph.nodes.filter(
+                (node): node is ProcessGraphDataNode =>
+                    node.kind === 'data' && node.role === 'output' && node.producerTaskId === appTask._id
+            ),
+        [appTask._id, graph.nodes]
+    );
 
     const { data, isLoading, isError } = useGetProductByTaskId(appTask._id);
-    const { data: secondaryTasks, isLoading: getSecondaryTasksIsLoading } = useGetSecondaryTasksFromInstanceId(appTask);
-
-    if (getSecondaryTasksIsLoading) {
-        return (
-            <>
-                <Skeleton width="100%" height="60px" />
-                <Skeleton width="100%" height="60px" />
-                <Skeleton width="100%" height="60px" />
-            </>
-        );
-    }
 
     return (
         <Box>
@@ -72,13 +66,9 @@ function SidePanelTaskResults({ appTask }: { appTask: ITask }) {
                 ) : null}
             </Box>
 
-            {outputs.map((output) => (
-                <Box sx={{ marginBottom: '1rem' }} key={output.id}>
-                    <SidePanelTaskResultOutput
-                        secondaryTasks={secondaryTasks ?? []}
-                        output={output}
-                        appTask={appTask}
-                    />
+            {outputNodes.map((dataNode) => (
+                <Box sx={{ marginBottom: '1rem' }} key={dataNode.id}>
+                    <SidePanelTaskResultOutput dataNode={dataNode} appTask={appTask} tasksById={tasksById} />
                 </Box>
             ))}
         </Box>

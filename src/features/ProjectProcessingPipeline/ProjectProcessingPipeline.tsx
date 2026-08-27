@@ -16,7 +16,7 @@ import PipelineAutomationsList from './components/PipelineAutomationsList';
 import PipelineFlowchart from './components/PipelineFlowchart';
 import PipelineViewSettings from './components/PipelineViewSettings';
 import usePipelineGraph from './hooks/usePipelineGraph';
-import usePipelineModalNavigation from './hooks/usePipelineModalNavigation';
+import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
 import usePipelineViewSettings from './hooks/usePipelineViewSettings';
 import type { IPipelineEdgeData } from './pipeline.types';
 
@@ -32,7 +32,7 @@ function ProjectProcessingPipeline() {
     const { mutate: updatePipelines, isPending: updatePipelinesIsPending } = useUpdateProjectPipelines();
 
     const { graphViewSettings, setGraphViewSettings } = usePipelineViewSettings();
-    const { selection, close } = usePipelineModalNavigation();
+    const { pipelineModal, closePipelineModal } = useProjectProcessingNavigation();
 
     const [addRuleModalIsOpen, setAddRuleModalIsOpen] = useState(false);
     const [createGroupDialogIsOpen, setCreateGroupDialogIsOpen] = useState(false);
@@ -182,7 +182,7 @@ function ProjectProcessingPipeline() {
                     graphViewSettings={graphViewSettings}
                 />
 
-                <PipelineAppNodeModal isOpen={!!selection} onClose={close} nodes={nodes} />
+                <PipelineAppNodeModal isOpen={!!pipelineModal} onClose={closePipelineModal} nodes={nodes} />
             </Box>
         </ReactFlowProvider>
     );

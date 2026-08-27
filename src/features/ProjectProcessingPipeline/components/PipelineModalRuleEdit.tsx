@@ -1,6 +1,6 @@
-import { IConfigureAppConfig } from '@/features/ProjectPlayground/components/AddAppModal.types';
-import { appConfigsAsList } from '@/features/ProjectPlayground/components/AddAppModal.utils';
-import { buildRule } from '@/features/ProjectPlayground/components/ExportToPipelineModal.helpers';
+import type { IConfigureAppConfig } from '@/components/ModalFormControlComponent';
+import { appConfigsAsList } from '@/features/ProjectProcessEditor/components/ProcessEditorAddAppModal.utils';
+import { buildRule } from '@/features/ProjectProcessingPipeline/ProjectProcessingPipeline.helpers';
 import { addRuleValidationFunction } from '@/features/ProjectProcessingPipeline/hooks/useAddRuleForm';
 import { ruleQueries } from '@/hooks/ruleQueries';
 import useUpdateRuleById from '@/hooks/useUpdateRuleById';
@@ -231,8 +231,8 @@ function PipelineModalRuleEdit({ rule, app, onBack }: { rule: IRule; app: IApp; 
                 onSubmit={handleSubmit}
             >
                 {(formikProps) => (
-                    <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: 0, flex: 1 }}>
-                        <Box sx={{ overflow: 'auto', px: 8, py: 4, maxHeight: '55vh' }}>
+                    <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: 0, flex: 1, bgcolor: 'grey.50' }}>
+                        <Box sx={{ overflow: 'auto', px: 2, py: 4, maxHeight: '55vh' }}>
                             {currentStep === TWizardStep.CONFIGURE_SETTINGS ? (
                                 <AddRuleModalConfigureSettings {...formikProps} selectedApp={app} />
                             ) : currentStep === TWizardStep.CONFIGURE_INPUTS ? (

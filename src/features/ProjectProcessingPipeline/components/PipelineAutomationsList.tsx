@@ -11,7 +11,6 @@ import { useSnackbar } from 'notistack';
 import { Fragment, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useReactFlow } from 'reactflow';
-import usePipelineModalNavigation from '../hooks/usePipelineModalNavigation';
 import { focusSelectedNode } from '../hooks/usePipelineGraph.canvas';
 import { getCanvasNodeRuleId } from '../hooks/usePipelineGraph.defs';
 import { IGraphViewSettings } from '../hooks/usePipelineViewSettings';
@@ -19,6 +18,7 @@ import type { PipelineGraph, PipelineGraphGroup, PipelineGraphNode } from '../pi
 import EditAutomationGroupDialog from './EditAutomationGroupDialog';
 import PipelineAutomationsListGroup from './PipelineAutomationsListGroup';
 import PipelineAutomationsListItem, { type PipelineGroupOption } from './PipelineAutomationsListItem';
+import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
 
 const EXPANDED_WIDTH = 300;
 const COLLAPSED_WIDTH = 40;
@@ -40,7 +40,7 @@ function PipelineAutomationsList({
     const { projectId } = useParams<{ projectId: string }>();
     const { enqueueSnackbar } = useSnackbar();
     const { getNode, setCenter } = useReactFlow();
-    const { selection, open } = usePipelineModalNavigation();
+    const { pipelineModal, openPipelineModal } = useProjectProcessingNavigation();
     const { mutate: updatePipelines, isPending: updatePipelinesIsPending } = useUpdateProjectPipelines();
 
     const [search, setSearch] = useState('');
@@ -142,7 +142,7 @@ function PipelineAutomationsList({
         if (selectedNode.groupId) {
             toggleGroupExpanded(selectedNode.groupId, { expand: true });
         }
-        open(selectedNode.ruleId, 'summary');
+        openPipelineModal(selectedNode.ruleId, 'summary');
     };
 
     const handleReorderGroup = (itemIndex: number, direction: 'up' | 'down') => {
@@ -250,7 +250,7 @@ function PipelineAutomationsList({
                                 <Box>
                                     <PipelineAutomationsListItem
                                         node={entry.node}
-                                        selected={selection?.ruleId === entry.ruleId}
+                                        selected={pipelineModal?.ruleId === entry.ruleId}
                                         rule={ruleById.get(entry.ruleId)}
                                         pipeline={project?.pipelines}
                                         pipelineGroupOptions={pipelineGroupOptions}
@@ -270,7 +270,7 @@ function PipelineAutomationsList({
                                 group={entry.group}
                                 nodes={entry.nodes}
                                 ruleById={ruleById}
-                                selection={selection}
+                                pipelineModal={pipelineModal}
                                 pipeline={project?.pipelines}
                                 pipelineGroupOptions={pipelineGroupOptions}
                                 graphViewSettings={graphViewSettings}

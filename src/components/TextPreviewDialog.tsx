@@ -18,6 +18,7 @@ import Editor, { OnMount } from '@monaco-editor/react';
 import { useSnackbar } from 'notistack';
 import prettyBytes from 'pretty-bytes';
 import ReactMarkdown from 'react-markdown';
+import { escapeRegExp } from '@/utils/common';
 import remarkGfm from 'remark-gfm';
 
 const MAX_PREVIEW_BYTES = 1024 * 1024;
@@ -94,10 +95,6 @@ function getLanguageLabel(fileName: string, previewKind: PreviewKind) {
 function getMonacoLanguage(fileName: string) {
     const ext = getFileExtension(fileName);
     return MONACO_LANGUAGES[ext] ?? 'plaintext';
-}
-
-function escapeRegExp(value: string) {
-    return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 function getSearchMatchRanges(text: string, query: string) {

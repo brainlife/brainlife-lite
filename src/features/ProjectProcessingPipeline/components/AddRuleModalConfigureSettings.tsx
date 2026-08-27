@@ -1,11 +1,11 @@
-import { IConfigureAppConfig } from '@/features/ProjectPlayground/components/AddAppModal.types';
+import type { IConfigureAppConfig } from '@/components/ModalFormControlComponent';
 import { IApp } from '@/models/App.model';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Typography } from '@mui/material';
 import { FormikProps } from 'formik';
 import { ChevronDown as ExpandMoreIcon } from 'lucide-react';
 import { Fragment, useCallback } from 'react';
 import { IRuleModalConfigureState } from './AddRuleModal.types';
-import ModalFormControlComponent from '@/features/ProjectPlayground/components/ModalFormControlComponent';
+import ModalFormControlComponent from '@/components/ModalFormControlComponent';
 
 function AddRuleModalConfigureSettings({
     selectedApp,
@@ -53,7 +53,7 @@ function AddRuleModalConfigureSettings({
                 })}
             </Box>
 
-            <Box sx={{ my: 4, width: ['100%', '75%'] }}>
+            <Box sx={{ my: 4, width: '100%' }}>
                 <Accordion variant="outlined">
                     <AccordionSummary expandIcon={<ExpandMoreIcon size={20} />}>
                         <Typography

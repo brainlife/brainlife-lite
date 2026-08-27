@@ -1,155 +1,162 @@
-import ResolveAmbiguousCasesTaskPrompt from '@/features/ProjectProcessingSummary/components/ResolveAmbiguousCasesTaskPrompt';
-import { instanceTasksCompositeQueries } from '@/hooks/instanceTasksCompositeQueries';
-import { projectQueries } from '@/hooks/projectQueries';
-import { IInstance, ITask } from '@/models/Instance.model';
-import { isAutomation } from '@/utils/instance.helpers';
-import { Box, Button, IconButton, Stepper, Typography } from '@mui/material';
+import { buildProcessGraph } from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.graph';
+import useProcessEditorSetup from '@/features/ProjectProcessEditor/hooks/useProcessEditorSetup';
+import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import CreateProcessModal from '@/features/ProjectProcessingPipeline/components/CreateProcessModal';
+import { instanceQueries } from '@/hooks/instanceQueries';
+import useUpdateInstanceById from '@/hooks/useUpdateInstanceById';
+import { Box, CircularProgress, IconButton, Stack, Stepper, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { Table } from '@tanstack/react-table';
-import { Bot, Shapes, XIcon } from 'lucide-react';
-import { memo, useEffect, useMemo } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import SidePanelTask from './SidePanelTask';
-import { TProcessesSelectionType } from '../hooks/useProcessesSidePanelState';
+import { Bot, Pencil, XIcon } from 'lucide-react';
+import { useSnackbar } from 'notistack';
+import { memo, useMemo, useState } from 'react';
+import SidePanelContentsActions from './SidePanelContentsActions';
+import SidePanelNoAppTasks from './SidePanelNoAppTasks';
+import SidePanelAppTask from './SidePanelTask';
 
 function SidePanelContents({
-    selectedItem,
+    selectedInstanceId,
     onCloseSidePanel,
-    table,
 }: {
-    selectedItem: TProcessesSelectionType | undefined;
+    selectedInstanceId: string | undefined;
     onCloseSidePanel: () => void;
-    table: Table<ITask>;
 }) {
-    const navigate = useNavigate();
+    const { processesSelectedTaskIds, toggleProcessesSelectedTask } = useProjectProcessingNavigation();
+    const { data: instance, isLoading: instanceLoading } = useQuery(instanceQueries.byId(selectedInstanceId));
+    const { enqueueSnackbar } = useSnackbar();
+    const { mutate: updateInstance, isPending: renameIsPending } = useUpdateInstanceById();
+    const [renameOpen, setRenameOpen] = useState(false);
 
-    const { projectId } = useParams<{ projectId: string }>();
-    const { data } = useQuery(projectQueries.detail(projectId));
-    const { data: instancesTasks, isLoading } = useQuery(instanceTasksCompositeQueries.group.id(data?.group_id));
+    const {
+        tasks,
+        datasets,
+        datatypesMap,
+        tasksById,
+        isLoading: graphLoading,
+    } = useProcessEditorSetup(selectedInstanceId);
+    const graph = useMemo(() => buildProcessGraph(tasks, datasets, datatypesMap), [datasets, datatypesMap, tasks]);
 
-    const selected = useMemo(() => {
-        if (!selectedItem || isLoading) return undefined;
+    const appTasks = useMemo(() => {
+        return graph.nodes.flatMap((node) => {
+            if (node.kind !== 'app') return [];
+            const task = tasksById.get(node.taskId);
+            return task ? [task] : [];
+        });
+    }, [graph.nodes, tasksById]);
 
-        try {
-            if (selectedItem.type === 'pipeline') {
-                return table.getRow(selectedItem.id).original;
-            } else if (selectedItem.type === 'playground') {
-                return instancesTasks?.find((x) => x.instance._id === selectedItem.id)?.instance;
-            } else if (selectedItem.type === 'ambiguous') {
-                return table.getRow(selectedItem.id).original; // this is our "fake" task
+    const stagingTasks = useMemo(() => {
+        const seen = new Set<string>();
+        return graph.nodes.flatMap((node) => {
+            if (node.kind !== 'data' || node.role !== 'staging') return [];
+            if (seen.has(node.producerTaskId)) return [];
+            seen.add(node.producerTaskId);
+            const task = tasksById.get(node.producerTaskId);
+            return task ? [task] : [];
+        });
+    }, [graph.nodes, tasksById]);
+
+    const isLoading = instanceLoading || graphLoading;
+    const ruleSubject = instance?.config?.rule_subject;
+    const ruleSession = instance?.config?.rule_session;
+
+    const handleRename = (name: string) => {
+        if (!instance || !instance._id) return;
+        updateInstance(
+            { ...instance, desc: name },
+            {
+                onSuccess: () => {
+                    setRenameOpen(false);
+                    enqueueSnackbar({ variant: 'success', message: 'Process renamed' });
+                },
+                onError: () => {
+                    enqueueSnackbar({ variant: 'error', message: 'There was an error renaming the process' });
+                },
             }
-        } catch {
-            return undefined;
-        }
-    }, [instancesTasks, isLoading, selectedItem, table]);
-
-    // Get appTasks for selected pipeline task or playground
-    const instanceTasks = useMemo(() => {
-        const pipelineInstanceTasks = instancesTasks?.filter((x) => isAutomation(x.instance)) ?? [];
-        const playgroundInstanceTasks = instancesTasks?.filter((x) => !isAutomation(x.instance)) ?? [];
-
-        let instanceTasks;
-        if (selectedItem?.type === 'pipeline') {
-            instanceTasks = pipelineInstanceTasks.find(
-                (instanceTasks) => instanceTasks.instance._id === (selected as ITask)?.instance_id
-            );
-        } else if (selectedItem?.type === 'playground') {
-            instanceTasks = playgroundInstanceTasks.find(
-                (instanceTasks) => instanceTasks.instance._id === (selected as IInstance)?._id
-            );
-        }
-        return instanceTasks;
-    }, [instancesTasks, selected, selectedItem?.type]);
-
-    // If either the instance is deleted, or a task is deleted and is the only one in the instance,
-    // we want to close the side panel as there is nothing to show anymore. The table row corresponding
-    // to this SidePanelContent will no longer exist
-    useEffect(() => {
-        if (!instancesTasks || isLoading) return;
-        if (selectedItem?.type === 'pipeline' && instanceTasks === undefined) {
-            onCloseSidePanel();
-        }
-    }, [instanceTasks, instancesTasks, isLoading, onCloseSidePanel, selectedItem?.type]);
-
-    const ruleSubject = instanceTasks?.instance?.config?.rule_subject;
-    const ruleSession = instanceTasks?.instance?.config?.rule_session;
-    const selectedProcessName =
-        selectedItem?.type === 'playground'
-            ? (selected as IInstance | undefined)?.name || (selected as IInstance | undefined)?.desc || 'Process'
-            : undefined;
+        );
+    };
 
     return (
         <Box sx={{ paddingX: '1rem', width: '100%', height: '100%', overflowY: 'auto' }}>
-            <Box style={{ display: 'flex', justifyContent: 'space-between', padding: '1rem 0' }}>
-                <Box>
-                    {selectedItem?.type === 'playground' ? (
-                        <Typography variant="h6" sx={{ display: 'flex', alignItems: 'center' }} color="primary">
-                            <Shapes style={{ marginRight: '8px' }} size={20} />
-                            {selectedProcessName}
-                        </Typography>
-                    ) : selectedItem?.type === 'ambiguous' ? (
-                        <Typography variant="h6" sx={{ display: 'flex', alignItems: 'center' }} color="primary">
-                            <Bot style={{ marginRight: '8px' }} size={20} />
-                            Resolve Ambiguous Case
-                        </Typography>
-                    ) : (
-                        (ruleSubject || ruleSession) && (
-                            <Typography variant="h6" sx={{ display: 'flex', alignItems: 'center' }} color="primary">
-                                <Bot style={{ marginRight: '8px' }} size={20} />
-                                {ruleSubject} {ruleSession ? `/ ${ruleSession}` : ''}
-                            </Typography>
-                        )
-                    )}
-                </Box>
-                <Box>
-                    {selectedItem?.type === 'playground' && (
-                        <Button
-                            variant="contained"
-                            color="primary"
-                            size="small"
-                            disableElevation
-                            onClick={() => {
-                                onCloseSidePanel();
-                                navigate(`/projects/${projectId}/processing/processes/${selectedItem.id}/playground`);
-                            }}
-                            sx={{ marginRight: '8px' }}
-                        >
-                            Edit
-                        </Button>
-                    )}
-                    <IconButton onClick={() => onCloseSidePanel()}>
+            <Stack spacing={0.5} sx={{ py: 1 }}>
+                <Stack direction="row" alignItems="center" justifyContent="space-between">
+                    <SidePanelContentsActions
+                        instance={instance}
+                        graph={graph}
+                        tasksById={tasksById}
+                        isLoading={graphLoading}
+                    />
+                    <IconButton onClick={() => onCloseSidePanel()} aria-label="Close">
                         <XIcon color="red" size={18} />
                     </IconButton>
-                </Box>
-            </Box>
-            {selectedItem?.type === 'ambiguous' ? (
-                <Box sx={{ padding: '0rem 1rem' }}>
-                    <ResolveAmbiguousCasesTaskPrompt task={selected as ITask} onClose={onCloseSidePanel} />
-                </Box>
-            ) : (instanceTasks?.tasks.length ?? 0) === 0 ? (
-                <Typography variant="body1" color="warning">
-                    No tasks
-                </Typography>
+                </Stack>
+                <Stack direction="row" alignItems="center" spacing={0.5} minWidth={0}>
+                    {ruleSubject || ruleSession ? (
+                        <Typography variant="h6" sx={{ display: 'flex', alignItems: 'center' }} color="primary">
+                            <Bot style={{ marginRight: '8px' }} size={20} />
+                            {ruleSubject} {ruleSession ? `/ ${ruleSession}` : ''}
+                        </Typography>
+                    ) : (
+                        <Typography variant="h6" sx={{ display: 'flex', alignItems: 'center' }} color="primary">
+                            {instance?.desc}
+                        </Typography>
+                    )}
+                    <IconButton
+                        size="small"
+                        aria-label="Rename"
+                        disabled={!instance?._id || renameIsPending}
+                        onClick={() => setRenameOpen(true)}
+                    >
+                        <Pencil size={16} />
+                    </IconButton>
+                </Stack>
+            </Stack>
+            <CreateProcessModal
+                open={renameOpen}
+                isLoading={renameIsPending}
+                initialName={instance?.name || instance?.desc || ''}
+                title="Rename process"
+                submitLabel="Rename"
+                description={
+                    <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.55 }} gutterBottom>
+                        Choose a name so you can find this process later.
+                    </Typography>
+                }
+                onClose={() => setRenameOpen(false)}
+                onSubmit={handleRename}
+            />
+            {isLoading ? (
+                <CircularProgress />
             ) : (
-                <Stepper
-                    orientation="vertical"
-                    nonLinear
-                    sx={{
-                        width: '100%',
-                        marginBottom: '3rem',
-                        '.MuiStepConnector-root, .MuiStepContent-root': { marginLeft: '14px' },
-                    }}
-                >
-                    {(instanceTasks?.tasks ?? []).map((appTask, index) => {
-                        return (
-                            <SidePanelTask
-                                key={appTask?._id || index}
-                                isSelected={selected?._id === appTask?._id} // if a playground is selected, this will just be false
-                                appTask={appTask}
-                            />
-                        );
-                    })}
-                </Stepper>
+                <>
+                    {appTasks.length > 0 ? (
+                        <Stepper
+                            orientation="vertical"
+                            nonLinear
+                            sx={{
+                                width: '100%',
+                                marginBottom: '10rem',
+                                '.MuiStepConnector-root, .MuiStepContent-root': { marginLeft: '14px' },
+                            }}
+                        >
+                            {appTasks.map((appTask, index) => {
+                                const taskId = appTask._id ?? String(index);
+                                return (
+                                    <SidePanelAppTask
+                                        key={taskId}
+                                        isSelected={processesSelectedTaskIds.includes(taskId)}
+                                        onSelect={(selected) => toggleProcessesSelectedTask(taskId, selected)}
+                                        appTask={appTask}
+                                        graph={graph}
+                                        tasksById={tasksById}
+                                    />
+                                );
+                            })}
+                        </Stepper>
+                    ) : (
+                        <Box>
+                            <SidePanelNoAppTasks stagingTasks={stagingTasks} />
+                        </Box>
+                    )}
+                </>
             )}
         </Box>
     );

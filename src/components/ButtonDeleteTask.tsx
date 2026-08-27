@@ -1,26 +1,21 @@
 import useDeleteTaskById from '@/hooks/useDeleteTaskById';
+import { instanceQueries } from '@/hooks/instanceQueries';
+import { taskQueries } from '@/hooks/taskQueries';
 import { IconButtonOwnProps, Tooltip } from '@mui/material';
 import { Trash2 } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import LoadingIconButton from './LoadingIconButton';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { instanceTasksCompositeQueries } from '@/hooks/instanceTasksCompositeQueries';
-import { projectQueries } from '@/hooks/projectQueries';
-import { useParams } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 
 function ButtonDeleteTask({
     taskId,
-    instanceId,
     iconSize = 14,
     ...iconButtonProps
 }: {
     iconSize?: number;
-    instanceId: string | undefined;
     taskId: string | undefined;
 } & IconButtonOwnProps) {
     const queryClient = useQueryClient();
-    const { projectId } = useParams<{ projectId: string }>();
-    const { data: project } = useQuery(projectQueries.detail(projectId));
     const { enqueueSnackbar } = useSnackbar();
     const { mutate: deleteTask, isPending } = useDeleteTaskById();
 
@@ -36,29 +31,10 @@ function ButtonDeleteTask({
                         variant: 'success',
                     });
 
-                    if (!project?.group_id) return;
-                    const cached = queryClient.getQueryData(
-                        instanceTasksCompositeQueries.group.id(project?.group_id).queryKey
-                    );
-                    if (!cached) return;
-
-                    const foundInstanceIndex = cached.findIndex((instance) => instance.instance._id === instanceId);
-                    if (foundInstanceIndex < 0) return;
-
-                    const update = [...cached];
-                    update[foundInstanceIndex] = {
-                        ...update[foundInstanceIndex],
-                        tasks: cached[foundInstanceIndex].tasks.filter((task) => task._id !== taskId),
-                    };
-
-                    if (update[foundInstanceIndex].tasks.length === 0) {
-                        update.splice(foundInstanceIndex, 1);
-                    }
-
-                    queryClient.setQueryData(
-                        instanceTasksCompositeQueries.group.id(project?.group_id).queryKey,
-                        update
-                    );
+                    queryClient.invalidateQueries({ queryKey: taskQueries.byInstanceId.root() });
+                    queryClient.invalidateQueries({ queryKey: taskQueries.filters() });
+                    queryClient.invalidateQueries({ queryKey: taskQueries.project.root() });
+                    queryClient.invalidateQueries({ queryKey: instanceQueries.project.root() });
                 },
                 onError: () => {
                     enqueueSnackbar({

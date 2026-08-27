@@ -58,12 +58,18 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         availableDatasets,
         openInModal = false,
         children,
+        menuAnchorEl,
+        onMenuClose,
+        hideTrigger = false,
         ...buttonProps
     }: {
         dataset?: IDataset | undefined;
         runConfigs?: { task?: ITask; output?: ITaskOutput };
         availableDatasets?: IDataset[];
         openInModal?: boolean;
+        menuAnchorEl?: HTMLElement | null;
+        onMenuClose?: () => void;
+        hideTrigger?: boolean;
     } & ButtonOwnProps,
     ref: React.ForwardedRef<HTMLButtonElement>
 ) {
@@ -438,12 +444,17 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         }
     };
 
+    const closeVisualizerMenu = () => {
+        setAnchorEl(null);
+        onMenuClose?.();
+    };
+
     /**
      * The central entrypoint for opening the visualizer. Either we are given a dataset (like if the user is viewing the datasets page),
      * or runConfigs (if the user ran an app).
      */
     const handleSelectVisualizer = async (option: IDatatypeVisualizerOption) => {
-        setAnchorEl(null);
+        closeVisualizerMenu();
         setSelectedOption(option);
 
         if (runConfigs) {
@@ -566,7 +577,8 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
     const primaryModalPath =
         (selectedDatasetIds.length > 0 ? viewerFrames[selectedDatasetIds[0]]?.path : undefined) || viewerModal.path;
 
-    const isOpen = Boolean(anchorEl);
+    const resolvedMenuAnchorEl = menuAnchorEl !== undefined ? menuAnchorEl : anchorEl;
+    const isOpen = Boolean(resolvedMenuAnchorEl);
 
     return (
         <>
@@ -959,53 +971,68 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
             </Modal>
             <Menu
                 open={isOpen}
-                onClose={() => setAnchorEl(null)}
-                anchorEl={anchorEl}
-                anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
-                transformOrigin={{ horizontal: 'right', vertical: 'top' }}
+                onClose={closeVisualizerMenu}
+                anchorEl={resolvedMenuAnchorEl}
+                anchorOrigin={
+                    hideTrigger ? { vertical: 'top', horizontal: 'left' } : { horizontal: 'right', vertical: 'bottom' }
+                }
+                transformOrigin={
+                    hideTrigger ? { vertical: 'top', horizontal: 'right' } : { horizontal: 'right', vertical: 'top' }
+                }
                 sx={{ maxHeight: '450px' }}
             >
-                {visualizerOptions.map((option) => (
-                    <MenuItem
-                        key={option.ui}
-                        onClick={() => handleSelectVisualizer(option)}
-                        sx={{ whiteSpace: 'wrap', width: '300px', padding: '0.8rem 0.6rem' }}
-                    >
-                        <img style={{ width: '70px', marginRight: '1rem' }} src={option.avatar} />
-                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography
-                                variant="body2"
-                                sx={{ fontWeight: 'bold', display: 'flex', alignItems: 'center' }}
-                            >
-                                {option.docker ? (
-                                    <Server style={{ marginRight: '6px' }} size={16} />
-                                ) : (
-                                    <Monitor style={{ marginRight: '6px' }} size={16} />
-                                )}
-                                {option.name}
-                            </Typography>
-                            <Typography variant="body2" sx={{ fontSize: '12px' }} color="gray">
-                                {option.desc}
-                            </Typography>
-                        </Box>
+                {isLoading ? (
+                    <MenuItem disabled>
+                        <CircularProgress size={16} sx={{ mr: 1 }} />
+                        Loading visualizers
                     </MenuItem>
-                ))}
+                ) : visualizerOptions.length === 0 ? (
+                    <MenuItem disabled>No visualizers</MenuItem>
+                ) : (
+                    visualizerOptions.map((option) => (
+                        <MenuItem
+                            key={option.ui}
+                            onClick={() => handleSelectVisualizer(option)}
+                            sx={{ whiteSpace: 'wrap', width: '300px', padding: '0.8rem 0.6rem' }}
+                        >
+                            <img style={{ width: '70px', marginRight: '1rem' }} src={option.avatar} />
+                            <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                                <Typography
+                                    variant="body2"
+                                    sx={{ fontWeight: 'bold', display: 'flex', alignItems: 'center' }}
+                                >
+                                    {option.docker ? (
+                                        <Server style={{ marginRight: '6px' }} size={16} />
+                                    ) : (
+                                        <Monitor style={{ marginRight: '6px' }} size={16} />
+                                    )}
+                                    {option.name}
+                                </Typography>
+                                <Typography variant="body2" sx={{ fontSize: '12px' }} color="gray">
+                                    {option.desc}
+                                </Typography>
+                            </Box>
+                        </MenuItem>
+                    ))
+                )}
             </Menu>
-            <Button
-                {...buttonProps}
-                onClick={(e) => setAnchorEl(e.currentTarget)}
-                loading={
-                    findTaskByParamsIsPending ||
-                    getTaskFilesIsPending ||
-                    stageDataIsPending ||
-                    createNewInstanceIsPending ||
-                    getStagedTaskIsPending ||
-                    isLoading
-                }
-                ref={ref}
-            >
-                {children}
-            </Button>
+            {!hideTrigger && (
+                <Button
+                    {...buttonProps}
+                    onClick={(e) => setAnchorEl(e.currentTarget)}
+                    loading={
+                        findTaskByParamsIsPending ||
+                        getTaskFilesIsPending ||
+                        stageDataIsPending ||
+                        createNewInstanceIsPending ||
+                        getStagedTaskIsPending ||
+                        isLoading
+                    }
+                    ref={ref}
+                >
+                    {children}
+                </Button>
+            )}
         </>
     );
 });

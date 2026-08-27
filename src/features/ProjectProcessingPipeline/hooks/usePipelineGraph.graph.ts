@@ -295,6 +295,7 @@ export function buildPipelineGraph(allRules: IRule[], pipelines?: IProjectPipeli
         nodes,
         edges: [...edgeIdToEdge.values()],
         groups,
+        // This is for the PipelineAutomationsList - it needs to know the original list of groups and rules (before any filtering occurs)
         listEntries: buildPipelineListEntries(pipelines, groups, ruleIdToGroups, ruleIds),
     };
 }

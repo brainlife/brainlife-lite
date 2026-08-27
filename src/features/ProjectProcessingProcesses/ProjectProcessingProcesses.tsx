@@ -1,103 +1,118 @@
 import { SidePanelProvider } from '@/components/SidePanelProvider';
 import { projectQueries } from '@/hooks/projectQueries';
-import { Box, Typography } from '@mui/material';
+import { Box, TablePagination } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import ProcessesTable from './components/ProcessesTable';
-import ProcessesTableActions from './components/ProcessesTableActions';
-import ProcessesTableGroupingToggle from './components/ProcessesTableGroupingToggle';
+import ProcessesTableDelete from './components/ProcessesTableActions';
+import ProcessesTableFilters from './components/ProcessesTableFilters';
 import ProcessesTableSkeleton from './components/ProcessesTableSkeleton';
-import ProcessesTableTransformations from './components/ProcessesTableTransformations';
 import SidePanelContents from './components/SidePanelContents';
-import useProcessesSidePanelState from './hooks/useProcessesSidePanelState';
+import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import NewCustomProcessButton from '@/features/ProjectProcessingPipeline/components/NewCustomProcessButton';
 import useProcessesTableState from './hooks/useProcessesTableState';
+import { useProcessesTableFilters } from './hooks/useProcessesTableFilters';
+import { WrenchIcon } from 'lucide-react';
 
 export const LOCAL_STORAGE_KEY_PREFIX = 'project-processes-selected-row-';
 
 function ProjectProcessingProcesses() {
     const { projectId } = useParams<{ projectId: string }>();
+    if (!projectId) throw new Error('Project ID is required');
+
     const { data } = useQuery(projectQueries.detail(projectId));
-    const { table, isLoading } = useProcessesTableState(projectId, data?.group_id);
-    const { close, selectedItem, size } = useProcessesSidePanelState();
+    const { filters, filterOptions, updateFilter, clearFilters } = useProcessesTableFilters(projectId);
+    const { table, isLoading, filteredCount } = useProcessesTableState(
+        projectId,
+        data?.group_id,
+        filters,
+        updateFilter,
+        clearFilters
+    );
+    const { closeProcessesSidePanel, processesSidePanelInstance } = useProjectProcessingNavigation();
 
-    const tableRef = useRef<HTMLDivElement>(null);
-    const [offsetTopTable, setOffsetTopTable] = useState(0);
-
-    const columnFilters = table.getState().columnFilters;
-    const sorting = table.getState().sorting;
-    const selected = table.getState().rowSelection;
-
-    useEffect(() => {
-        if (tableRef.current && !isLoading) {
-            setOffsetTopTable(tableRef.current.offsetTop);
-        }
-    }, [columnFilters, isLoading]);
-
-    const pageRef = useRef<HTMLDivElement>(null);
-    const [offsetTopPage, setOffsetTopPage] = useState(0);
-    useEffect(() => {
-        if (pageRef.current && !isLoading) {
-            setOffsetTopPage(pageRef.current.offsetTop);
-        }
-    }, [isLoading]);
-
-    const numTotalRows = table.getGroupedRowModel().rows.length;
-    const numVisibleRows = table.getRowModel().rows.length;
-
-    if (isLoading) {
-        return <ProcessesTableSkeleton cols={table.getAllColumns().length} />;
-    }
+    const { pageIndex, pageSize } = table.getState().pagination;
+    const isSidePanelOpen = !!processesSidePanelInstance;
 
     return (
-        <Box sx={{ display: 'flex' }} ref={pageRef}>
+        <Box
+            sx={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                width: '100%',
+            }}
+        >
             <Box
                 sx={{
-                    height: '100%',
-                    width: '100%',
-                    flexGrow: 1,
+                    flex: '1 1 0',
+                    minWidth: 0,
                     display: 'flex',
-                    overflow: 'hidden',
                     flexDirection: 'column',
+                    overflow: 'hidden',
                 }}
             >
+                <Box sx={{ pr: isSidePanelOpen ? 1 : 0 }}>
+                    <ProcessesTableFilters
+                        filters={filters}
+                        options={filterOptions}
+                        onChange={updateFilter}
+                        onClear={clearFilters}
+                    />
+                </Box>
+
                 <Box
-                    style={{
+                    sx={{
                         display: 'flex',
-                        justifyContent: 'space-between',
-                        margin: '8px 12px',
                         alignItems: 'center',
+                        borderBottom: 1,
+                        borderColor: 'divider',
                     }}
                 >
-                    <ProcessesTableGroupingToggle
-                        table={table}
-                        numVisibleRows={numVisibleRows}
-                        numTotalRows={numTotalRows}
-                    />
-                    <Typography variant="body2">
-                        Showing: {numVisibleRows} / {numTotalRows}
-                    </Typography>
-                </Box>
-
-                <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                    <ProcessesTableActions table={table} selected={selected} />
-                    <Box
-                        sx={{
-                            flexGrow: 1,
-                            width: '0px', // I'm not sure how, but setting width: 0px works. If we remove this, the tabs will expand past the view
+                    <ProcessesTableDelete table={table} />
+                    <TablePagination
+                        component="div"
+                        count={filteredCount}
+                        page={pageIndex}
+                        onPageChange={(_event, nextPage) => table.setPageIndex(nextPage)}
+                        rowsPerPage={pageSize}
+                        onRowsPerPageChange={(event) => {
+                            table.setPageSize(Number(event.target.value));
                         }}
+                        rowsPerPageOptions={[500, 1000, 3000]}
+                        sx={{ marginRight: 'auto' }}
+                    />
+                    <NewCustomProcessButton
+                        size="small"
+                        variant="contained"
+                        disableElevation
+                        sx={{ flexShrink: 0, mr: 1 }}
                     >
-                        <ProcessesTableTransformations sorting={sorting} table={table} columnFilters={columnFilters} />
-                    </Box>
+                        <WrenchIcon size={14} style={{ marginRight: '4px' }} />
+                        New Custom Process
+                    </NewCustomProcessButton>
                 </Box>
 
-                <Box sx={{ display: 'flex', height: `calc(100vh - ${offsetTopTable}px)` }}>
-                    <ProcessesTable ref={tableRef} table={table} />
-                </Box>
+                {isLoading ? (
+                    <ProcessesTableSkeleton cols={table.getAllColumns().length} />
+                ) : (
+                    <ProcessesTable table={table} />
+                )}
             </Box>
-            <Box sx={{ height: `calc(100vh - ${offsetTopPage}px)` }}>
-                <SidePanelProvider open={!!selectedItem} size={size}>
-                    <SidePanelContents selectedItem={selectedItem} onCloseSidePanel={close} table={table} />
+
+            <Box
+                sx={{
+                    position: 'sticky',
+                    top: 0,
+                    height: '100vh',
+                    flexShrink: 0,
+                    alignSelf: 'flex-start',
+                }}
+            >
+                <SidePanelProvider open={isSidePanelOpen} size={0}>
+                    <SidePanelContents
+                        selectedInstanceId={processesSidePanelInstance ?? undefined}
+                        onCloseSidePanel={closeProcessesSidePanel}
+                    />
                 </SidePanelProvider>
             </Box>
         </Box>

@@ -64,7 +64,7 @@ function EditProjectPermissionsUsersTable() {
                                         color: 'gray',
                                     }}
                                 >
-                                    run processes, upload data, create pipelines, interact with the playground
+                                    run processes, upload data, create pipelines
                                 </Typography>
                             </TableCell>
                             <TableCell sx={{ padding: '4px', verticalAlign: 'baseline' }}>

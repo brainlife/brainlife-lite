@@ -1,4 +1,3 @@
-import useProcessingScope from '@/features/ProjectProcessing/hooks/useProcessingScope';
 import { ResourceInUseGroup } from '@/features/ProjectProcessingSummary/hooks/useProcessingSummaryResources';
 import { getMuiPaletteColorForTaskStatus } from '@/hooks/useTaskStatusColor';
 import { ETaskStatus } from '@/models/Instance.model';
@@ -7,8 +6,6 @@ import { Cloud } from 'lucide-react';
 import { useMemo } from 'react';
 
 function ResourceStatusLinks({ group }: { group: ResourceInUseGroup }) {
-    const { scope, navigateWithScope } = useProcessingScope();
-
     const statusCounts = useMemo(() => {
         const counts = new Map<ETaskStatus, number>();
         for (const task of group.tasks) {
@@ -38,13 +35,6 @@ function ResourceStatusLinks({ group }: { group: ResourceInUseGroup }) {
                     variant="outlined"
                     label={`${status}: ${count}`}
                     sx={{ textTransform: 'capitalize' }}
-                    onClick={() =>
-                        navigateWithScope('processes', {
-                            ...scope,
-                            resource: group.resourceName,
-                            status,
-                        })
-                    }
                 />
             ))}
         </Stack>

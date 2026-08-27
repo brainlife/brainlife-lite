@@ -1,0 +1,173 @@
+import DatasetModal from '@/components/DatasetModal/DatasetModal';
+import TableSkeleton from '@/components/TableSkeleton';
+import DataTable from '@/features/ProjectData/components/DataTable';
+import { DataTableRow } from '@/features/ProjectData/hooks/useDataTableState';
+import { datasetQueries } from '@/hooks/datasetQueries';
+import useStageData from '@/hooks/useStageData';
+import {
+    Box,
+    Button,
+    CircularProgress,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogTitle,
+    IconButton,
+    Link,
+    Slide,
+    Typography,
+} from '@mui/material';
+import { TransitionProps } from '@mui/material/transitions';
+import { useQuery } from '@tanstack/react-query';
+import { XIcon } from 'lucide-react';
+import { useSnackbar } from 'notistack';
+import { forwardRef, useState } from 'react';
+import { Link as RouterLink, useParams } from 'react-router-dom';
+
+const Transition = forwardRef(function Transition(
+    props: TransitionProps & {
+        children: React.ReactElement<unknown>;
+    },
+    ref: React.Ref<unknown>
+) {
+    return <Slide direction="up" ref={ref} {...props} />;
+});
+
+function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isOpen: boolean; onClose: () => void }) {
+    const { projectId } = useParams<{ projectId: string }>();
+    const { enqueueSnackbar } = useSnackbar();
+    const { mutateAsync, isPending } = useStageData();
+    const [selectedRows, setSelectedRows] = useState<DataTableRow[]>([]);
+    const [openedDatasetModal, setOpenedDatasetModal] = useState<string | undefined>(undefined);
+    const {
+        data: projectHasData,
+        isLoading: hasOneIsLoading,
+        isRefetching: hasOneIsRefetching,
+    } = useQuery(datasetQueries.project.hasOne(projectId));
+
+    // we want one task per dataset so that users dont get confused when they delete a staging task and
+    // accidentally remove multiple datasets
+    const handleAddData = () => {
+        if (!instanceId) return;
+
+        Promise.all(
+            selectedRows.map((row) => {
+                return mutateAsync({
+                    instanceId: instanceId,
+                    datasetIds: [row?._id ?? ''],
+                });
+            })
+        )
+            .then(() => {
+                enqueueSnackbar({
+                    message: 'Data added to process',
+                    variant: 'success',
+                });
+                onClose();
+            })
+            .catch(() => {
+                enqueueSnackbar({
+                    message: 'There was an error',
+                    variant: 'error',
+                });
+            });
+    };
+
+    const handleRowClick = (row: DataTableRow) => {
+        setOpenedDatasetModal(row?._id);
+    };
+
+    return (
+        <Dialog open={isOpen} onClose={onClose} fullScreen slots={{ transition: Transition }}>
+            <DialogTitle sx={{ padding: '1rem 4rem 0.5rem 4rem' }}>
+                <Box
+                    sx={{
+                        display: 'flex',
+                        alignItems: 'flex-start',
+                        justifyContent: 'space-between',
+                    }}
+                >
+                    <Box>
+                        <Typography variant="h6" sx={{ marginTop: '0.5rem' }}>
+                            Add Data to Process
+                        </Typography>
+                        {projectHasData && (
+                            <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.875rem' }}>
+                                Use the table below to select the data you want to add. You can group and filter by
+                                different fields.
+                            </Typography>
+                        )}
+                    </Box>
+                    <IconButton onClick={onClose} sx={{ marginLeft: '1rem', padding: '4px' }} size="small">
+                        <XIcon size={20} color="red" />
+                    </IconButton>
+                </Box>
+            </DialogTitle>
+
+            <DialogContent sx={{ padding: '0 4rem', flex: 1, display: 'flex', flexDirection: 'column' }}>
+                <Box sx={{ flex: 1, width: '100%' }}>
+                    {hasOneIsLoading || hasOneIsRefetching ? (
+                        <TableSkeleton />
+                    ) : projectHasData ? (
+                        <>
+                            <DatasetModal
+                                open={!!openedDatasetModal}
+                                onClose={() => setOpenedDatasetModal(undefined)}
+                                datasetId={openedDatasetModal}
+                            />
+                            <DataTable
+                                onRowClick={handleRowClick}
+                                tableContainerProps={{
+                                    sx: { height: `calc(100vh - 290px)` },
+                                }}
+                                onSelectItems={setSelectedRows}
+                            />
+                        </>
+                    ) : (
+                        <Box sx={{ fontSize: '0.875rem' }}>
+                            <Typography component="span" color="warning.main" sx={{ display: 'inline' }}>
+                                This project doesn't have any data yet.{' '}
+                            </Typography>
+                            <Link
+                                component={RouterLink}
+                                to={`/projects/${projectId}/workflow/data`}
+                                color="primary"
+                                sx={{ display: 'inline' }}
+                            >
+                                Click here to import data
+                            </Link>
+                        </Box>
+                    )}
+                </Box>
+            </DialogContent>
+
+            <DialogActions
+                sx={{
+                    padding: '1rem 4rem',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    borderTop: '1px solid',
+                    borderColor: 'divider',
+                    backgroundColor: 'background.paper',
+                }}
+            >
+                <Button variant="outlined" color="error" sx={{ width: '250px' }} onClick={onClose}>
+                    Cancel
+                </Button>
+                <Button
+                    variant="contained"
+                    disableElevation
+                    color="primary"
+                    sx={{ width: '250px' }}
+                    onClick={handleAddData}
+                    disabled={selectedRows.length === 0 || isPending}
+                    startIcon={isPending ? <CircularProgress size={16} color="inherit" /> : undefined}
+                >
+                    Import {selectedRows.length > 0 ? selectedRows.length : ''} data objects
+                </Button>
+            </DialogActions>
+        </Dialog>
+    );
+}
+
+export default AddDataModal;

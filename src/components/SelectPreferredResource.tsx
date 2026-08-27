@@ -31,7 +31,7 @@ function SelectPreferredResource({
                 fullWidth
                 value={selectedResourceId}
                 onChange={(event) => onSelectResource(event.target.value)}
-                size="medium"
+                size="small"
             >
                 <MenuItem value="">No preference</MenuItem>
                 {(resources?.considered || []).map((resource) => (

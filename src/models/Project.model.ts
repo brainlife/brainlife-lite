@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { ITask } from './Instance.model';
 import { IApp } from './App.model';
 import { IProjectPipeline } from './Pipeline.model';
@@ -16,7 +17,7 @@ export interface IDatatypeDetail {
     subject_count: number;
 }
 
-export interface IProjectInstance {
+export interface IProjectInstanceStat {
     requested: number;
     running: number;
     failed: number;
@@ -24,10 +25,11 @@ export interface IProjectInstance {
     stopped: number;
 }
 
-export interface IProjectResource {
+export interface IProjectResourceStat {
     resource_id?: string;
     name?: string;
     services?: string[];
+    service?: string; // The current warehouse schema uses "services"."service" may be a deprecated property
     count?: number;
     total_walltime?: number;
     _id?: string;
@@ -142,7 +144,7 @@ export interface IProject {
         [key: string]: any;
     };
     stats: {
-        instances?: IProjectInstance | null;
+        instances?: IProjectInstanceStat | null;
         datasets: {
             subject_count?: number;
             count?: number;
@@ -150,7 +152,7 @@ export interface IProject {
             datatypes_detail?: IDatatypeDetail[];
             datatypes?: string[];
         };
-        resources?: IProjectResource[];
+        resources?: IProjectResourceStat[];
         apps: { count: number; app: IApp | string; task: ITask; _id?: string }[];
         rules?: {
             active?: number;

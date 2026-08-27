@@ -1,5 +1,5 @@
 import AvatarBrainlife from '@/components/AvatarBrainlife';
-import Datatype from '@/components/Datatype';
+import DatatypeNext from '@/components/DatatypeNext';
 import { IApp, IDataType } from '@/models/App.model';
 import { Box, Paper, Stack, Typography } from '@mui/material';
 import { ArrowDown, ArrowRight } from 'lucide-react';
@@ -85,7 +85,7 @@ function AppNode({ app }: { app: IApp }) {
     );
 }
 
-function AppIODiagram({ app }: { app: IApp }) {
+function AppIODiagram({ app, annotations = [] }: { app: IApp; annotations?: string[] }) {
     return (
         <Box
             sx={{
@@ -113,13 +113,12 @@ function AppIODiagram({ app }: { app: IApp }) {
                                 >
                                     <b>{input.id}</b>
                                 </Typography>
-                                <Datatype
+                                <DatatypeNext
                                     size="md"
                                     optional={input.optional}
                                     name={(input.datatype as IDataType)?.name || ''}
                                     datatypeTags={input.datatype_tags ?? []}
                                     useShortName
-                                    displayMode="multi-line"
                                     annotations={[]}
                                 />
                             </Box>
@@ -146,15 +145,14 @@ function AppIODiagram({ app }: { app: IApp }) {
                                 >
                                     <b>{output.id}</b>
                                 </Typography>
-                                <Datatype
+                                <DatatypeNext
                                     size="md"
                                     optional={output.optional}
                                     name={(output.datatype as IDataType)?.name || ''}
                                     datatypeTags={output.datatype_tags ?? []}
-                                    datatypesPass={output.datatype_tags_pass || undefined}
+                                    datatypeTagsPassInputId={output.datatype_tags_pass ?? undefined}
                                     useShortName
-                                    displayMode="multi-line"
-                                    annotations={[]}
+                                    annotations={annotations}
                                 />
                             </Box>
                         ))}

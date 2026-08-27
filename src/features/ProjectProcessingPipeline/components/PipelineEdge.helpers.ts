@@ -39,6 +39,10 @@ export function buildRoundedOrthogonalPath(points: { x: number; y: number }[], r
     return path;
 }
 
+/**
+ * Elk's start and end points can be slightly different from the source and target given by reactflow. We
+ * prefer reactflow's start/end points so that the lines connect correctly from node to node.
+ */
 export function buildOrthogonalPoints(
     sourceX: number,
     sourceY: number,

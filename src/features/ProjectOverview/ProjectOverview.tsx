@@ -3,7 +3,6 @@ import PageSection from '@/components/PageSection';
 import ProjectOverviewAccordionItemCitations from '@/features/ProjectOverview/components/ProjectOverviewAccordionItemCitations';
 import ProjectOverviewAccordionItemRelatedArticles from '@/features/ProjectOverview/components/ProjectOverviewAccordionItemRelatedArticles';
 import ProjectPageSidebar from '@/features/ProjectOverview/components/ProjectPageSidebar';
-import ProjectPageStatsBar from '@/features/ProjectOverview/components/ProjectPageStatsBar';
 import { projectQueries } from '@/hooks/projectQueries';
 import { Box, Grid, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';

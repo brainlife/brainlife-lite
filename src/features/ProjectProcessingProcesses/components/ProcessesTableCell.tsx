@@ -1,38 +1,34 @@
 import TaskStatusIcon from '@/components/TaskStatusIcon';
-import { instanceTasksCompositeQueries } from '@/hooks/instanceTasksCompositeQueries';
-import { projectQueries } from '@/hooks/projectQueries';
-import { ETaskStatus, ITask } from '@/models/Instance.model';
+import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import { getChartColorForTaskStatus, getPastelColorForTaskStatus } from '@/hooks/useTaskStatusColor';
+import { ETaskStatus } from '@/models/Instance.model';
 import { isAutomation } from '@/utils/instance.helpers';
-import { Box, Typography } from '@mui/material';
-import { useQuery } from '@tanstack/react-query';
+import { isPrimaryService } from '@/utils/Task.helpers';
+import { Box, Chip, Tooltip } from '@mui/material';
 import { CellContext } from '@tanstack/react-table';
-import { useParams } from 'react-router-dom';
-import ProcessesTableGroupedTasks from './ProcessesTableGroupedTasks';
+import { Bot } from 'lucide-react';
+import { MouseEvent } from 'react';
+import { ProcessesTableRow } from '../processesTable.types';
 
-function ProcessesTableCell({ getValue, column, cell }: CellContext<ITask, unknown>) {
-    const { projectId } = useParams<{ projectId: string }>();
-    const { data } = useQuery(projectQueries.detail(projectId));
-    const { data: instancesTasks } = useQuery(instanceTasksCompositeQueries.group.id(data?.group_id));
-
-    const pipelineInstanceTasks = instancesTasks?.filter((x) => isAutomation(x.instance)) ?? [];
-
+function ProcessesTableCell({ getValue, column, cell }: CellContext<ProcessesTableRow, unknown>) {
+    const { processesSidePanelInstance, openProcessesSidePanel, toggleProcessesSelectedTask } =
+        useProjectProcessingNavigation();
     const cellValue = getValue();
-    const isGrouped = cell.row.getIsGrouped();
+
+    if (column.id === 'automation') {
+        const showBot = isAutomation(cell.row.original.instance);
+
+        if (!showBot) return null;
+        return (
+            <Tooltip title="This process was created from your automation">
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <Bot size={18} color="var(--mui-palette-blue-800)" />
+                </Box>
+            </Tooltip>
+        );
+    }
 
     if (column.id === 'Status') {
-        if (isGrouped) {
-            const foundInstance = pipelineInstanceTasks.find(
-                (instanceTasks) => instanceTasks.instance._id === cell.row.original.instance_id
-            );
-            if (!foundInstance) return null;
-
-            return (
-                <Box>
-                    <TaskStatusIcon status={foundInstance.instance.status as ETaskStatus} />
-                </Box>
-            );
-        }
-
         return (
             <Box>
                 <TaskStatusIcon status={cellValue as ETaskStatus} />
@@ -40,71 +36,67 @@ function ProcessesTableCell({ getValue, column, cell }: CellContext<ITask, unkno
         );
     }
 
-    if (column.id === 'Start Date') {
-        if (isGrouped) {
-            const foundInstance = pipelineInstanceTasks.find(
-                (instanceTasks) => instanceTasks.instance._id === cell.row.original.instance_id
-            );
-            if (!foundInstance) return null;
-            const foundInstanceDate = new Date(foundInstance.instance.create_date as string).toLocaleString();
-            return <Box sx={{ whiteSpace: 'nowrap' }}>{foundInstanceDate}</Box>;
-        } else {
-            if (!cellValue) return null;
-            const formattedDate = new Date(cellValue as string).toLocaleString();
-            return <Box sx={{ whiteSpace: 'nowrap' }}>{formattedDate}</Box>;
-        }
+    if (column.id === 'Start Date' || column.id === 'Last Updated') {
+        if (!cellValue) return null;
+        const formattedDate = new Date(cellValue as string).toLocaleString();
+        return <Box sx={{ whiteSpace: 'nowrap' }}>{formattedDate}</Box>;
     }
 
-    if (column.id === 'Last Updated') {
-        if (isGrouped) {
-            const foundInstance = pipelineInstanceTasks.find(
-                (instanceTasks) => instanceTasks.instance._id === cell.row.original.instance_id
-            );
-            if (!foundInstance) return null;
-            const foundInstanceDate = foundInstance.instance.update_date;
+    if (column.id === 'App') {
+        const apps = cell.row.original.apps;
+        const instanceId = cell.row.original.instance._id;
+        const filteredServices = apps.filter((service) => isPrimaryService(service.service));
 
-            const formattedDate = new Date(foundInstanceDate as string).toLocaleString();
-            return <Box sx={{ whiteSpace: 'nowrap' }}>{formattedDate}</Box>;
-        } else {
-            // tasks do not have a last_updated date, so we need to derive it
-            let lastUpdatedDate;
-            if (cell.row.original.status === ETaskStatus.FINISHED) {
-                lastUpdatedDate = cell.row.original.finish_date;
-            } else if (cell.row.original.status === ETaskStatus.FAILED) {
-                lastUpdatedDate = cell.row.original.fail_date;
-            } else if (cell.row.original.status === ETaskStatus.REMOVED) {
-                lastUpdatedDate = cell.row.original.remove_date;
-            } else if (cell.row.original.status === ETaskStatus.REQUESTED) {
-                lastUpdatedDate = cell.row.original.request_date;
-            } else {
-                lastUpdatedDate = undefined;
+        const handleAppChipClick = (event: MouseEvent, taskId: string | undefined) => {
+            event.stopPropagation();
+            if (!instanceId) return;
+
+            if (processesSidePanelInstance === instanceId) {
+                if (taskId) toggleProcessesSelectedTask(taskId, true);
+                return;
             }
 
-            if (!lastUpdatedDate) return null;
+            openProcessesSidePanel(instanceId, taskId ? [taskId] : undefined);
+        };
 
-            const formattedDate = new Date(lastUpdatedDate).toLocaleString();
-            return <Box sx={{ whiteSpace: 'nowrap' }}>{formattedDate}</Box>;
-        }
+        return (
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, alignItems: 'center' }}>
+                {filteredServices.map((service, index) => (
+                    <Tooltip key={service.taskId ?? index} title={service.name} placement="top">
+                        <Chip
+                            clickable
+                            size="small"
+                            label={service.name}
+                            onClick={(event) => handleAppChipClick(event, service.taskId)}
+                            sx={{
+                                borderRadius: '4px',
+                                height: 20,
+                                maxWidth: 70,
+                                width: 70,
+                                bgcolor: getPastelColorForTaskStatus(service.status),
+                                border: '1px solid',
+                                borderColor: getChartColorForTaskStatus(service.status),
+                                '& .MuiChip-label': {
+                                    px: 0.5,
+                                    fontSize: 10,
+                                    whiteSpace: 'nowrap',
+                                    overflow: 'hidden',
+                                    textOverflow: 'ellipsis',
+                                },
+                                '&:hover': {
+                                    bgcolor: getPastelColorForTaskStatus(service.status),
+                                    borderColor: getChartColorForTaskStatus(service.status),
+                                    filter: 'brightness(0.9)',
+                                },
+                            }}
+                        />
+                    </Tooltip>
+                ))}
+            </Box>
+        );
     }
 
-    if (column.id === 'Subject / Session') {
-        const tasks = cell.row.subRows.map((row) => row.original);
-
-        if (isGrouped) {
-            return (
-                <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                    <Typography sx={{ marginRight: '8px' }} variant="body2">
-                        {cellValue as string}
-                    </Typography>
-                    <Box>
-                        <ProcessesTableGroupedTasks tasks={tasks ?? []} />
-                    </Box>
-                </Box>
-            );
-        }
-    }
-
-    return <Box sx={{ whiteSpace: 'nowrap' }}>{cellValue as string}</Box>;
+    return <Box sx={{ whiteSpace: 'nowrap' }}>{(cellValue as string) || ''}</Box>;
 }
 
 export default ProcessesTableCell;

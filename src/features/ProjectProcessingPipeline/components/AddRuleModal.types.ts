@@ -1,4 +1,4 @@
-import { IConfigureAppConfig } from '@/features/ProjectPlayground/components/AddAppModal.types';
+import type { IConfigureAppConfig } from '@/components/ModalFormControlComponent';
 import { IApp } from '@/models/App.model';
 
 export interface IRuleInputControl {

@@ -65,7 +65,7 @@ function SelectGithubBranch({
                     fullWidth
                     value={selectedGithubBranch}
                     onChange={(event) => onSelectGithubBranch(event.target.value)}
-                    size="medium"
+                    size="small"
                 >
                     <ListSubheader>Branches ({branchesAndTags?.branches.length || 0})</ListSubheader>
                     {(branchesAndTags?.branches || []).map((branch) => (

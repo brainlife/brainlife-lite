@@ -1,17 +1,16 @@
 import { useCallback, useMemo, useState } from 'react';
 import type { Edge, Node } from 'reactflow';
-import type { IPipelineEdgeData } from '../pipeline.types';
 
 /**
  * Neighborhood highlighting on hover: fade nodes/edges not connected to the
  * hovered node (including expanded-group children and their internal edges).
  */
-export default function usePipelineGraphHover(
+export default function usePipelineGraphHover<T>(
     nodes: Node[],
-    edges: Edge<IPipelineEdgeData>[]
+    edges: Edge<T>[]
 ): {
     displayNodes: Node[];
-    displayEdges: Edge<IPipelineEdgeData>[];
+    displayEdges: Edge<T>[];
     onNodeMouseEnter: (_event: React.MouseEvent, node: Node) => void;
     onNodeMouseLeave: () => void;
 } {
@@ -54,7 +53,7 @@ export default function usePipelineGraphHover(
             displayEdges: edges.map((edge) =>
                 highlightedEdgeIds.has(edge.id)
                     ? { ...edge, style: { ...edge.style, opacity: 1 } }
-                    : { ...edge, style: { ...edge.style, opacity: 0.05 } }
+                    : { ...edge, style: { ...edge.style, opacity: 0.1 } }
             ),
         };
     }, [edges, hoveredNodeId, nodes]);

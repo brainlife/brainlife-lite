@@ -1,27 +1,25 @@
-import { ITask } from '@/models/Instance.model';
-import { Table as MuiTable, Paper, TableCell, TableContainer, TableHead, TableRow } from '@mui/material';
+import { Paper, Table as MuiTable, TableCell, TableContainer, TableHead, TableRow } from '@mui/material';
 import { flexRender, Table as TanstackTable } from '@tanstack/react-table';
-import { forwardRef } from 'react';
-import ProcessesTableFooter from './ProcessesTableFooter';
+import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import { isProcessesTableColumnVisible, ProcessesTableRow } from '../processesTable.types';
 import ProcessesTableBody from './ProcessesTableBody';
 
-const Ref = forwardRef<HTMLDivElement | null, { table: TanstackTable<ITask> }>(function ProcessesTable({ table }, ref) {
+function ProcessesTable({ table }: { table: TanstackTable<ProcessesTableRow> }) {
+    const { processesSidePanelInstance } = useProjectProcessingNavigation();
+    const isSidePanelOpen = !!processesSidePanelInstance;
+
     return (
         <TableContainer
-            sx={{ overflow: 'auto', scrollbarColor: 'grey white' }}
-            ref={ref}
             component={Paper}
             elevation={0}
+            sx={{ scrollbarColor: 'grey white', overflowX: 'auto', width: '100%' }}
         >
             <MuiTable size="small">
                 <TableHead>
                     {table.getHeaderGroups().map((headerGroup) => (
                         <TableRow key={headerGroup.id}>
                             {headerGroup.headers.map((header) => {
-                                // When grouped, hide some columns and combine others
-                                const isGrouped = table.getState().grouping.length > 0;
-
-                                if (isGrouped && ['App', 'Resource'].includes(header.column.id)) {
+                                if (!isProcessesTableColumnVisible(header.column.id, { isSidePanelOpen })) {
                                     return null;
                                 }
 
@@ -31,7 +29,7 @@ const Ref = forwardRef<HTMLDivElement | null, { table: TanstackTable<ITask> }>(f
                                         sx={{
                                             padding: '4px 8px',
                                             position: 'sticky',
-                                            bgcolor: 'white',
+                                            backgroundColor: 'grey.100',
                                             zIndex: header.column.id === 'select' ? 11 : 10,
                                             top: 0,
                                             left: header.column.id === 'select' ? 0 : undefined,
@@ -46,10 +44,9 @@ const Ref = forwardRef<HTMLDivElement | null, { table: TanstackTable<ITask> }>(f
                 </TableHead>
 
                 <ProcessesTableBody table={table} />
-                <ProcessesTableFooter />
             </MuiTable>
         </TableContainer>
     );
-});
+}
 
-export default Ref;
+export default ProcessesTable;

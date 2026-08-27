@@ -5,8 +5,8 @@ import { Accordion, AccordionDetails, AccordionSummary, Box, CircularProgress, T
 import { useQuery } from '@tanstack/react-query';
 import { ChevronDown } from 'lucide-react';
 
-function SidePanelRunConfigs({ appTask }: { appTask: ITask }) {
-    const { data, isLoading } = useQuery(appQueries.detail(appTask?.config?._app));
+function SidePanelRunConfigs({ task }: { task: ITask }) {
+    const { data, isLoading } = useQuery(appQueries.detail(task?.config?._app));
 
     return (
         <Accordion disableGutters sx={{ minHeight: '0px', borderBottom: 'none' }} variant="outlined">
@@ -32,7 +32,7 @@ function SidePanelRunConfigs({ appTask }: { appTask: ITask }) {
                 {isLoading ? (
                     <CircularProgress size={18} />
                 ) : (
-                    <DisplayTaskConfigs originalAppConfig={data?.config} newRuleOrTaskConfig={appTask.config} />
+                    <DisplayTaskConfigs originalAppConfig={data?.config} newRuleOrTaskConfig={task.config} />
                 )}
             </AccordionDetails>
         </Accordion>

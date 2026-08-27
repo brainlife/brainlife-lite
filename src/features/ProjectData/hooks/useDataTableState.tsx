@@ -48,11 +48,9 @@ const columnHelper = createColumnHelper<DataTableRow>();
 
 function useDataTableState({
     pagination,
-    disabledDatasetIds,
     onSelectItems,
 }: {
     pagination: DatasetPaginationApi;
-    disabledDatasetIds?: Set<string>;
     onSelectItems?: (rows: DataTableRow[]) => void;
 }) {
     const { isLoading: isLoadingDatatypesMap } = useQuery(datatypeQueries.datatypeMap());
@@ -72,10 +70,6 @@ function useDataTableState({
                     maxSize: 5,
                     header: DataTableSelectHeader,
                     cell: DataTableSelectCell,
-                    filterFn: (row) => {
-                        if (!disabledDatasetIds) return true;
-                        return !disabledDatasetIds.has(row.original._id || '');
-                    },
                 })
             );
         }
@@ -174,7 +168,7 @@ function useDataTableState({
         );
 
         return columns;
-    }, [disabledDatasetIds, onSelectItems]);
+    }, [onSelectItems]);
 
     const onPaginationChange: OnChangeFn<PaginationState> = (updater) => {
         const next =
@@ -209,13 +203,6 @@ function useDataTableState({
         manualPagination: true,
         pageCount: pagination.pageCount,
         rowCount: pagination.count,
-        enableRowSelection: (row) => {
-            if (!disabledDatasetIds || !row.original._id) return true;
-            return !disabledDatasetIds.has(row.original._id);
-        },
-        meta: {
-            disabledDatasetIds: disabledDatasetIds,
-        },
         enableSubRowSelection: true,
         state: {
             pagination: {

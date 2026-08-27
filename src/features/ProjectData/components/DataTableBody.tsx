@@ -2,9 +2,9 @@ import { Box, IconButton, TableBody, TableCell, TableRow, Typography } from '@mu
 import { flexRender } from '@tanstack/react-table';
 import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
-import type { DataTableInstance } from '../hooks/useDataTableState';
+import type { DataTableInstance, DataTableRow } from '../hooks/useDataTableState';
 
-function DataTableBody({ table }: { table: DataTableInstance }) {
+function DataTableBody({ table, onRowClick }: { table: DataTableInstance; onRowClick?: (row: DataTableRow) => void }) {
     const { projectId } = useParams<{ projectId: string }>();
     const navigate = useNavigate();
 
@@ -23,6 +23,10 @@ function DataTableBody({ table }: { table: DataTableInstance }) {
                         }}
                         onClick={() => {
                             if (row.getIsGrouped()) return;
+                            if (onRowClick) {
+                                onRowClick(row.original);
+                                return;
+                            }
                             navigate(`/projects/${projectId}/data/${row.original._id}`);
                         }}
                     >

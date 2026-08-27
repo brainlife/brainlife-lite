@@ -1,4 +1,3 @@
-import { FlowchartNodeType } from '@/components/Flowchart/Flowchart.types';
 import type { Node } from 'reactflow';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PipelineGraph, PipelineGraphEdge, PipelineGraphIoLink } from '../pipeline.types';
@@ -8,7 +7,14 @@ import {
     getNodeAbsolutePosition,
     pipelineGraphToCanvas,
 } from './usePipelineGraph.canvas';
-import { APP_NODE_HEIGHT, APP_NODE_WIDTH, getCanvasNodeGroupId, getCanvasNodeRuleId } from './usePipelineGraph.defs';
+import {
+    APP_NODE_HEIGHT,
+    APP_NODE_WIDTH,
+    getCanvasNodeGroupId,
+    getCanvasNodeRuleId,
+    PIPELINE_APP_NODE_TYPE,
+    PIPELINE_GROUP_NODE_TYPE,
+} from './usePipelineGraph.defs';
 import {
     makeApp,
     makeGraphEdge,
@@ -328,7 +334,7 @@ describe('pipelineGraphToCanvas', () => {
         );
 
         expect(result.nodes).toHaveLength(2);
-        expect(result.nodes.every((node) => node.type === FlowchartNodeType.PipelineAppNode)).toBe(true);
+        expect(result.nodes.every((node) => node.type === PIPELINE_APP_NODE_TYPE)).toBe(true);
         expect(result.edges).toHaveLength(1);
         expect(result.edges[0].style?.stroke).not.toBe('#9e9e9e');
         expect(result.edges[0].style?.strokeDasharray).toBeUndefined();
@@ -414,7 +420,7 @@ describe('pipelineGraphToCanvas', () => {
             { onToggleGroupExpanded: onToggle }
         );
         expect(collapsed.nodes).toHaveLength(1);
-        expect(collapsed.nodes[0].type).toBe(FlowchartNodeType.PipelineGroupNode);
+        expect(collapsed.nodes[0].type).toBe(PIPELINE_GROUP_NODE_TYPE);
         collapsed.nodes[0].data.onToggleExpanded?.();
         expect(onToggle).toHaveBeenCalledWith('g1');
 
@@ -424,8 +430,8 @@ describe('pipelineGraphToCanvas', () => {
             new Set(['g1']),
             { onToggleGroupExpanded: onToggle }
         );
-        const groupNode = expanded.nodes.find((node) => node.type === FlowchartNodeType.PipelineGroupNode);
-        const appNode = expanded.nodes.find((node) => node.type === FlowchartNodeType.PipelineAppNode);
+        const groupNode = expanded.nodes.find((node) => node.type === PIPELINE_GROUP_NODE_TYPE);
+        const appNode = expanded.nodes.find((node) => node.type === PIPELINE_APP_NODE_TYPE);
         expect(groupNode?.data.expanded).toBe(true);
         expect(appNode?.parentId).toBe(getCanvasNodeGroupId('g1'));
         expect((groupNode?.style?.width as number) ?? 0).toBeGreaterThanOrEqual(560);

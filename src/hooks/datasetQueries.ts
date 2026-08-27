@@ -2,6 +2,7 @@ import axiosInstance from '@/axios.config';
 import { IDataType, IDatatypeVisualizerOption } from '@/models/App.model';
 import { IDataset } from '@/models/Dataset.model';
 import { IProject } from '@/models/Project.model';
+import { toAPIRequestParams } from '@/utils/common';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 
 export type ProjectDatasetsPageParams = {
@@ -251,6 +252,48 @@ export const datasetQueries = {
                     );
 
                     return { count: res.data.count ?? 0, size: res.data.size ?? 0 };
+                },
+                refetchOnWindowFocus: false,
+                enabled: !!projectId,
+            }),
+        hasOne: (projectId: string | undefined) =>
+            queryOptions({
+                queryKey: [...datasetQueries.project.root(), 'hasOne', projectId],
+                queryFn: async () => {
+                    return axiosInstance.get<{
+                        count: number;
+                        datasets: Pick<IDataset, '_id' | '_canedit' | 'project'>[];
+                    }>(`${import.meta.env.VITE_WAREHOUSE_API_URL}dataset`, {
+                        params: {
+                            ...toAPIRequestParams({
+                                find: buildProjectDatasetsFind(projectId as string, undefined),
+                                limit: 1,
+                            }),
+                            select: 'project', // the backend hands unless we add the project field to the select...should probably fix that at some point
+                        },
+                    });
+                },
+                select: (data) => data.data.datasets.length > 0,
+                refetchOnWindowFocus: false,
+                enabled: !!projectId,
+            }),
+        distinct: (projectId: string | undefined, field: string) =>
+            queryOptions({
+                queryKey: [...datasetQueries.project.root(), 'distinct', projectId, field],
+                queryFn: async () => {
+                    const res = await axiosInstance.get<Array<string | number | null>>(
+                        `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/distinct`,
+                        {
+                            params: {
+                                find: JSON.stringify(buildProjectDatasetsFind(projectId as string, undefined)),
+                                distinct: field,
+                            },
+                        }
+                    );
+
+                    return (res.data ?? [])
+                        .map((value) => (value == null ? '' : String(value).trim()))
+                        .filter((value) => value.length > 0);
                 },
                 refetchOnWindowFocus: false,
                 enabled: !!projectId,

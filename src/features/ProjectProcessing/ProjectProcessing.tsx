@@ -1,40 +1,39 @@
+import {
+    ProjectProcessingNavigationProvider,
+    useProjectProcessingNavigation,
+} from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
 import { datasetQueries } from '@/hooks/datasetQueries';
 import { Box, CircularProgress, Link as MuiLink, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Bot, InfoIcon, ListIcon } from 'lucide-react';
-import { MouseEvent, useMemo } from 'react';
-import { Link, Outlet, matchPath, useLocation, useNavigate, useParams } from 'react-router-dom';
-import ProcessingScope from './components/ProcessingScope';
+import { MouseEvent } from 'react';
+import { Link, Outlet, useParams } from 'react-router-dom';
 
-function ProjectProcessing() {
+function ProjectProcessingContent() {
     const { projectId } = useParams<{ projectId: string }>();
-    const { pathname, search } = useLocation();
-    const navigate = useNavigate();
+    const { currentView, goToSummary, goToPipeline, goToProcesses } = useProjectProcessingNavigation();
     const { data: datasetCount, isLoading: getDatasetsIsLoading } = useQuery(datasetQueries.project.count(projectId));
 
-    const selectedView = useMemo(() => {
-        if (matchPath('/projects/:projectId/processing/pipeline', pathname)) return 'pipeline';
-        if (matchPath('/projects/:projectId/processing/processes', pathname)) return 'processes';
-        if (matchPath('/projects/:projectId/processing/processes/:processId/playground', pathname)) return 'processes';
-        return 'summary';
-    }, [pathname]);
-
     const handleSelectView = (_event: MouseEvent<HTMLElement>, value: string | null) => {
-        if (!value) return;
-        const nextPathname =
-            value === 'summary' ? `/projects/${projectId}/processing` : `/projects/${projectId}/processing/${value}`;
-        navigate({ pathname: nextPathname, search });
+        if (!value || (value !== 'summary' && value !== 'pipeline' && value !== 'processes')) return;
+        if (value === 'summary') {
+            goToSummary();
+        } else if (value === 'pipeline') {
+            goToPipeline();
+        } else {
+            goToProcesses();
+        }
     };
 
-    const isPipelineView = selectedView === 'pipeline';
+    const noBottomMargin = currentView === 'pipeline' || currentView === 'processes';
 
     return (
-        <Box sx={{ mb: isPipelineView ? 0 : 4 }}>
+        <Box sx={{ mb: noBottomMargin ? 0 : 4 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', mt: 1, mb: 1 }}>
                 <ToggleButtonGroup
                     exclusive
                     size="small"
-                    value={selectedView}
+                    value={currentView}
                     onChange={handleSelectView}
                     sx={{ '& .MuiToggleButton-root': { px: 2 }, mr: 2 }}
                 >
@@ -51,7 +50,6 @@ function ProjectProcessing() {
                         Processes
                     </ToggleButton>
                 </ToggleButtonGroup>
-                <ProcessingScope />
             </Box>
             {getDatasetsIsLoading ? (
                 <Box mt={2}>
@@ -76,6 +74,14 @@ function ProjectProcessing() {
                 <Outlet />
             )}
         </Box>
+    );
+}
+
+function ProjectProcessing() {
+    return (
+        <ProjectProcessingNavigationProvider>
+            <ProjectProcessingContent />
+        </ProjectProcessingNavigationProvider>
     );
 }
 
