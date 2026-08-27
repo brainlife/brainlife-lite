@@ -1,8 +1,11 @@
-import { FlowchartNodeType } from '@/components/Flowchart/Flowchart.types';
 import ProcessEditorAppNode from '@/features/ProjectProcessEditor/components/ProcessEditorAppNode';
 import ProcessEditorDataNode from '@/features/ProjectProcessEditor/components/ProcessEditorDataNode';
 import ProcessEditorEdge from '@/features/ProjectProcessEditor/components/ProcessEditorEdge';
-import { PROCESS_EDITOR_EDGE_TYPE } from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.defs';
+import {
+    PROCESS_EDITOR_APP_NODE_TYPE,
+    PROCESS_EDITOR_DATA_NODE_TYPE,
+    PROCESS_EDITOR_EDGE_TYPE,
+} from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.defs';
 import { focusSelectedNode } from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.canvas';
 import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
 import usePipelineGraphHover from '@/features/ProjectProcessingPipeline/hooks/usePipelineGraphHover';
@@ -26,8 +29,8 @@ import ReactFlow, {
 import 'reactflow/dist/style.css';
 
 const nodeTypes = {
-    [FlowchartNodeType.ProcessEditorAppNode]: ProcessEditorAppNode,
-    [FlowchartNodeType.ProcessEditorDataNode]: ProcessEditorDataNode,
+    [PROCESS_EDITOR_APP_NODE_TYPE]: ProcessEditorAppNode,
+    [PROCESS_EDITOR_DATA_NODE_TYPE]: ProcessEditorDataNode,
 };
 
 const edgeTypes = {

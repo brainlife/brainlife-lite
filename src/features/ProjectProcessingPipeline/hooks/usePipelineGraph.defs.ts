@@ -20,6 +20,8 @@ export function getCanvasNodeGroupId(groupId: string): string {
     return `${GROUP_NODE_ID_PREFIX}${groupId}`;
 }
 
+export const PIPELINE_APP_NODE_TYPE = 'PipelineAppNode';
+export const PIPELINE_GROUP_NODE_TYPE = 'PipelineGroupNode';
 export const PIPELINE_EDGE_TYPE = 'PipelineEdge';
 
 /** Layout footprint for rounded-square app nodes (name rendered inside) */

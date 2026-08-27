@@ -1,4 +1,7 @@
-import { FlowchartNodeType } from '@/components/Flowchart/Flowchart.types';
+import {
+    PROCESS_EDITOR_APP_NODE_TYPE,
+    PROCESS_EDITOR_DATA_NODE_TYPE,
+} from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.defs';
 import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
 import { ITask } from '@/models/Instance.model';
 import { Dialog, DialogContent, DialogTitle, IconButton, Skeleton, Typography } from '@mui/material';
@@ -27,8 +30,8 @@ function ProcessEditorNodeModal({
         [nodes, processEditorNodeId]
     );
 
-    const isAppNode = selectedNode?.type === FlowchartNodeType.ProcessEditorAppNode;
-    const isDataNode = selectedNode?.type === FlowchartNodeType.ProcessEditorDataNode;
+    const isAppNode = selectedNode?.type === PROCESS_EDITOR_APP_NODE_TYPE;
+    const isDataNode = selectedNode?.type === PROCESS_EDITOR_DATA_NODE_TYPE;
     const appNodeData = isAppNode ? (selectedNode.data as IProcessEditorAppNodeData) : null;
     const dataNodeData = isDataNode ? (selectedNode.data as IProcessEditorDataNodeData) : null;
 

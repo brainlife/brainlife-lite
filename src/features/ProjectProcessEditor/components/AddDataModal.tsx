@@ -1,6 +1,9 @@
+import DatasetModal from '@/components/DatasetModal/DatasetModal';
 import TableSkeleton from '@/components/TableSkeleton';
 import DataTable from '@/features/ProjectData/components/DataTable';
+import { DataTableRow } from '@/features/ProjectData/hooks/useDataTableState';
 import { datasetQueries } from '@/hooks/datasetQueries';
+import useStageData from '@/hooks/useStageData';
 import {
     Box,
     Button,
@@ -20,9 +23,6 @@ import { XIcon } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { forwardRef, useState } from 'react';
 import { Link as RouterLink, useParams } from 'react-router-dom';
-import useStageData from '../../../hooks/useStageData';
-import { DataTableRow } from '@/features/ProjectData/hooks/useDataTableState';
-import DatasetModal from '@/components/DatasetModal/DatasetModal';
 
 const Transition = forwardRef(function Transition(
     props: TransitionProps & {
@@ -60,7 +60,7 @@ function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isO
         )
             .then(() => {
                 enqueueSnackbar({
-                    message: 'Data added to pipeline',
+                    message: 'Data added to process',
                     variant: 'success',
                 });
                 onClose();
@@ -89,7 +89,7 @@ function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isO
                 >
                     <Box>
                         <Typography variant="h6" sx={{ marginTop: '0.5rem' }}>
-                            Add Data to Playground
+                            Add Data to Process
                         </Typography>
                         {projectHasData && (
                             <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.875rem' }}>

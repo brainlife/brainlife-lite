@@ -62,33 +62,6 @@ export const taskQueries = {
         }),
     byInstanceId: {
         root: () => [...taskQueries.all(), 'byInstanceId'],
-        /** Primary app tasks for a single instance (excludes stage/archive/validator services). */
-        appTasks: (instanceId: string | undefined) =>
-            queryOptions({
-                queryKey: [...taskQueries.byInstanceId.root(), 'appTasks', instanceId],
-                queryFn: async () => {
-                    const res = await axiosInstance.get<{ tasks: ITask[] }>(
-                        `${import.meta.env.VITE_AMARETTI_API_URL}task`,
-                        {
-                            params: {
-                                ...toAPIRequestParams({
-                                    find: {
-                                        instance_id: instanceId,
-                                        status: { $ne: ETaskStatus.REMOVED },
-                                        service: { ...PRIMARY_SERVICES_ONLY_QUERY_FILTER },
-                                    },
-                                    sort: 'create_date',
-                                    // if we have more than 10,000 tasks for an instance, something went seriously wrong. Theoretically, we should never hit this
-                                    limit: AMARETTI_UNBOUNDED_LIMIT,
-                                }),
-                                populate: 'resource',
-                            },
-                        }
-                    );
-                    return res?.data?.tasks ?? [];
-                },
-                enabled: !!instanceId,
-            }),
         stagingTasks: (instanceId: string | undefined) =>
             queryOptions({
                 queryKey: [...taskQueries.byInstanceId.root(), 'stagingTasks', instanceId],
@@ -114,10 +87,7 @@ export const taskQueries = {
                 },
                 enabled: !!instanceId,
             }),
-        /**
-         * All live (non-removed) tasks for a single instance, including staging / validators / archives.
-         * Prefer this over `allTasks` when removed tasks must not be fetched.
-         */
+        /** All live (non-removed) tasks for a single instance, including staging / validators / archives. */
         liveTasks: (instanceId: string | undefined) =>
             queryOptions({
                 queryKey: [...taskQueries.byInstanceId.root(), 'liveTasks', instanceId],
@@ -130,31 +100,6 @@ export const taskQueries = {
                                     find: {
                                         instance_id: instanceId,
                                         status: { $nin: [ETaskStatus.REMOVED, ETaskStatus.REMOVE_REQUESTED] },
-                                    },
-                                    sort: 'create_date',
-                                    limit: AMARETTI_UNBOUNDED_LIMIT,
-                                }),
-                                populate: 'resource',
-                            },
-                        }
-                    );
-                    return res?.data?.tasks ?? [];
-                },
-                enabled: !!instanceId,
-                refetchInterval: 30000,
-            }),
-        /** All tasks for a single instance, including removed. Prefer liveTasks or appTasks unless secondaries are needed (playground). */
-        allTasks: (instanceId: string | undefined) =>
-            queryOptions({
-                queryKey: [...taskQueries.byInstanceId.root(), 'allTasks', instanceId],
-                queryFn: async () => {
-                    const res = await axiosInstance.get<{ tasks: ITask[] }>(
-                        `${import.meta.env.VITE_AMARETTI_API_URL}task`,
-                        {
-                            params: {
-                                ...toAPIRequestParams({
-                                    find: {
-                                        instance_id: instanceId,
                                     },
                                     sort: 'create_date',
                                     limit: AMARETTI_UNBOUNDED_LIMIT,

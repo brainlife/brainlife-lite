@@ -1,9 +1,10 @@
 import useTaskStatusColor from '@/hooks/useTaskStatusColor';
+import { EDatasetStatus } from '@/models/Dataset.model';
 import { ETaskStatus } from '@/models/Instance.model';
 import { Box, CircularProgress, Tooltip } from '@mui/material';
-import { CheckCircle, Database, PauseCircle, ShieldCheck, ShieldX, XCircle } from 'lucide-react';
+import { Database, ShieldCheck, ShieldX } from 'lucide-react';
 import { useMemo } from 'react';
-import { EDatasetStatus } from '@/models/Dataset.model';
+import TaskStatusIcon from './TaskStatusIcon';
 
 function DataStatusIcon({
     datasetStatus,
@@ -78,22 +79,23 @@ function DataStatusIcon({
     ]);
 
     const ValidateIcon = validateStatus === ETaskStatus.FINISHED ? ShieldCheck : ShieldX;
-    const RunIcon =
-        runStatus === ETaskStatus.FINISHED ? CheckCircle : runStatus === ETaskStatus.STOPPED ? PauseCircle : XCircle;
-    const { color: runStatusColor } = useTaskStatusColor(runStatus);
 
     return (
         <Tooltip title={tooltipText} placement="top">
             <Box sx={{ display: 'flex', alignItems: 'center', position: 'relative' }}>
-                <RunIcon size={18} color={runStatusColor} style={{ marginRight: '14px' }} />
+                {runStatus === ETaskStatus.RUNNING ? (
+                    <CircularProgress size={18} />
+                ) : (
+                    <TaskStatusIcon status={runStatus} iconSize={18} />
+                )}
                 <Box
                     sx={{
                         display: 'flex',
                         flexDirection: 'column',
                         position: 'absolute',
-                        right: 0,
-                        top: '50%',
-                        transform: 'translateY(-50%) translateX(-50%)',
+                        top: '40%',
+                        left: '100%',
+                        transform: 'translateY(-50%) translateX(-15%)',
                     }}
                 >
                     <Box>
@@ -101,7 +103,7 @@ function DataStatusIcon({
                             <CircularProgress size={8} />
                         ) : (
                             <Database
-                                size={10}
+                                size={8}
                                 color={archiveStatusColor}
                                 style={{
                                     visibility: shouldArchive || isArchived || archiveFailed ? 'visible' : 'hidden',
@@ -114,7 +116,7 @@ function DataStatusIcon({
                             <CircularProgress size={8} />
                         ) : (
                             <ValidateIcon
-                                size={10}
+                                size={8}
                                 color={validateStatusColor}
                                 style={{
                                     visibility: shouldValidate || isValidated || validateFailed ? 'visible' : 'hidden',

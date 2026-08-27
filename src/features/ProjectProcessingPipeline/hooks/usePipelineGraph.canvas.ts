@@ -1,4 +1,3 @@
-import { FlowchartNodeType } from '@/components/Flowchart/Flowchart.types';
 import { IRule } from '@/models/Pipeline.model';
 import type { ElkNode } from 'elkjs/lib/elk.bundled.js';
 import { Edge, Node, Position, type SetCenter } from 'reactflow';
@@ -20,7 +19,9 @@ import {
     APP_NODE_WIDTH,
     GROUP_NODE_HEIGHT,
     GROUP_NODE_WIDTH,
+    PIPELINE_APP_NODE_TYPE,
     PIPELINE_EDGE_TYPE,
+    PIPELINE_GROUP_NODE_TYPE,
     PipelineGraphToCanvasOptions,
     getCanvasNodeGroupId,
     getCanvasNodeRuleId,
@@ -319,7 +320,7 @@ function getCanvasNodes(
         const height = Math.max(layouted.height ?? 0, EXPANDED_GROUP_MIN_HEIGHT);
         nodes.push({
             id: group.id,
-            type: FlowchartNodeType.PipelineGroupNode,
+            type: PIPELINE_GROUP_NODE_TYPE,
             data,
             position: { x: layouted.x ?? 0, y: layouted.y ?? 0 },
             style: {
@@ -352,7 +353,7 @@ function getCanvasNodes(
         };
         nodes.push({
             id: groupNode.id,
-            type: FlowchartNodeType.PipelineGroupNode,
+            type: PIPELINE_GROUP_NODE_TYPE,
             data,
             position: { x: layouted.x ?? 0, y: layouted.y ?? 0 },
             width: GROUP_NODE_WIDTH,
@@ -373,7 +374,7 @@ function getCanvasNodes(
 
         nodes.push({
             id: graphNode.id,
-            type: FlowchartNodeType.PipelineAppNode,
+            type: PIPELINE_APP_NODE_TYPE,
             data: buildAppNodeData(rule, graphNode, undefined),
             position: { x: position.x ?? 0, y: position.y ?? 0 },
             parentId: isNested && graphNode.groupId ? getCanvasNodeGroupId(graphNode.groupId) : undefined,

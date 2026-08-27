@@ -273,11 +273,6 @@ function AppRoutes() {
                             <Route key="summary" index element={<ProjectProcessingSummary />} />,
                             <Route key="pipeline" path="pipeline" element={<ProjectProcessingPipeline />} />,
                             <Route key="processes" path="processes" element={<ProjectProcessingProcesses />} />,
-                            // <Route
-                            //     key="process-playground"
-                            //     path="processes/:processId/playground"
-                            //     element={<ProjectPlayground />}
-                            // />,
                             <Route
                                 key="process-editor"
                                 path="processes/:instanceId/editor"

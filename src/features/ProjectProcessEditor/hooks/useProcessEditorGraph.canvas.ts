@@ -1,4 +1,3 @@
-import { FlowchartNodeType } from '@/components/Flowchart/Flowchart.types';
 import type { ElkNode } from 'elkjs/lib/elk.bundled.js';
 import { Edge, Node, Position, type SetCenter } from 'reactflow';
 import type {
@@ -14,6 +13,8 @@ import {
     APP_NODE_WIDTH,
     DATA_NODE_HEIGHT,
     DATA_NODE_WIDTH,
+    PROCESS_EDITOR_APP_NODE_TYPE,
+    PROCESS_EDITOR_DATA_NODE_TYPE,
     PROCESS_EDITOR_EDGE_TYPE,
 } from './useProcessEditorGraph.defs';
 import {
@@ -71,7 +72,7 @@ function toAppCanvasNode(
     if (!task) return undefined;
     return {
         id: node.id,
-        type: FlowchartNodeType.ProcessEditorAppNode,
+        type: PROCESS_EDITOR_APP_NODE_TYPE,
         position: { x: layouted?.x ?? 0, y: layouted?.y ?? 0 },
         sourcePosition: Position.Right,
         targetPosition: Position.Left,
@@ -92,7 +93,7 @@ function toDataCanvasNode(
 ): Node<IProcessEditorDataNodeData> {
     return {
         id: node.id,
-        type: FlowchartNodeType.ProcessEditorDataNode,
+        type: PROCESS_EDITOR_DATA_NODE_TYPE,
         position: { x: layouted?.x ?? 0, y: layouted?.y ?? 0 },
         sourcePosition: Position.Right,
         targetPosition: Position.Left,

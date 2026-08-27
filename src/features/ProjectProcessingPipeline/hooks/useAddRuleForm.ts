@@ -1,5 +1,5 @@
-import { appConfigsAsList } from '@/features/ProjectPlayground/components/AddAppModal.utils';
-import { buildRule } from '@/features/ProjectPlayground/components/ExportToPipelineModal.helpers';
+import { appConfigsAsList } from '@/features/ProjectProcessEditor/components/ProcessEditorAddAppModal.utils';
+import { buildRule } from '@/features/ProjectProcessingPipeline/ProjectProcessingPipeline.helpers';
 import { projectQueries } from '@/hooks/projectQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';
 import useCreatePipelineRule from '@/hooks/useCreatePipelineRule';

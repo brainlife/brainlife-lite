@@ -2,6 +2,8 @@
 export const APP_NODE_ID_PREFIX = 'app_';
 export const DATA_NODE_ID_PREFIX = 'data_';
 
+export const PROCESS_EDITOR_APP_NODE_TYPE = 'ProcessEditorAppNode';
+export const PROCESS_EDITOR_DATA_NODE_TYPE = 'ProcessEditorDataNode';
 export const PROCESS_EDITOR_EDGE_TYPE = 'ProcessEditorEdge';
 
 export const APP_NODE_WIDTH = 300;

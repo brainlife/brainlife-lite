@@ -1,18 +1,26 @@
 import ConfirmationDialog from '@/components/ConfirmationDialog';
-import AddDataModal from '@/features/ProjectPlayground/components/AddDataModal';
+import AddDataModal from '@/features/ProjectProcessEditor/components/AddDataModal';
 import ProcessEditorAddAppModal from '@/features/ProjectProcessEditor/components/ProcessEditorAddAppModal';
-import { buildProcessGraph } from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.graph';
-import useProcessEditorSetup from '@/features/ProjectProcessEditor/hooks/useProcessEditorSetup';
-import { ProcessGraphDataNode } from '@/features/ProjectProcessEditor/processEditor.types';
+import { ProcessGraph, ProcessGraphDataNode } from '@/features/ProjectProcessEditor/processEditor.types';
 import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
 import useDeleteInstance from '@/hooks/useDeleteInstance';
-import { IInstance } from '@/models/Instance.model';
+import { IInstance, ITask } from '@/models/Instance.model';
 import { Box, Button, Stack } from '@mui/material';
 import { Database, EditIcon, LayoutGrid, PlusIcon, Trash2 } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { ReactNode, useMemo, useState } from 'react';
 
-function SidePanelContentsActions({ instance }: { instance: IInstance | undefined }) {
+function SidePanelContentsActions({
+    instance,
+    graph,
+    tasksById,
+    isLoading,
+}: {
+    instance: IInstance | undefined;
+    graph: ProcessGraph;
+    tasksById: Map<string, ITask>;
+    isLoading: boolean;
+}) {
     const instanceId = instance?._id;
     const { goToProcessEditor, closeProcessesSidePanel } = useProjectProcessingNavigation();
     const { enqueueSnackbar } = useSnackbar();
@@ -22,8 +30,6 @@ function SidePanelContentsActions({ instance }: { instance: IInstance | undefine
     const [addDataOpen, setAddDataOpen] = useState(false);
     const [deleteOpen, setDeleteOpen] = useState(false);
 
-    const { tasks, datasets, datatypesMap, tasksById, isLoading } = useProcessEditorSetup(instanceId);
-    const graph = useMemo(() => buildProcessGraph(tasks, datasets, datatypesMap), [tasks, datasets, datatypesMap]);
     const dataNodes = useMemo(
         () => graph.nodes.filter((node): node is ProcessGraphDataNode => node.kind === 'data'),
         [graph.nodes]

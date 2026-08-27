@@ -1,14 +1,23 @@
 import { appQueries } from '@/hooks/appQueries';
 import useShowTaskActions from '@/hooks/useShowTaskActions';
 import useTaskStatusColor from '@/hooks/useTaskStatusColor';
+import { IApp } from '@/models/App.model';
 import { ETaskStatus, ITask } from '@/models/Instance.model';
 import { Alert, AlertProps, AlertTitle, Box, LinearProgress, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import ButtonDeleteTask from './ButtonDeleteTask';
 import ButtonRerunTask from './ButtonRerunTask';
 import ButtonStopTask from './ButtonStopTask';
-import { calculateRemain } from './TaskStatusChakra';
 import TaskStatusIcon from './TaskStatusIcon';
+
+export const calculateRemain = (task?: ITask, app?: IApp) => {
+    const runtimeMean = app?.stats?.runtime_mean || 1;
+    const runtimeSTD = app?.stats?.runtime_std || 1;
+    const runtime = new Date().getTime() - new Date(task?.start_date || '').getTime();
+    const newRemain = runtime / (runtimeMean + runtimeSTD / 3);
+    const roundedRemain = Math.round(newRemain * 100);
+    return Math.min(100, Math.max(0, roundedRemain));
+};
 
 function TaskStatus({ task }: { task: ITask }) {
     const { shouldShowRemoveButton, shouldShowRerunButton, shouldShowStopButton } = useShowTaskActions(task.status);

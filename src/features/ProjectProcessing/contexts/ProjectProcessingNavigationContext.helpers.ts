@@ -31,7 +31,6 @@ function isValidPipelineModalView(value: string | null): value is ProcessingPipe
 export function parseProcessingViewFromPathname(pathname: string): ProcessingView {
     if (matchPath('/projects/:projectId/processing/pipeline', pathname)) return 'pipeline';
     if (matchPath('/projects/:projectId/processing/processes', pathname)) return 'processes';
-    if (matchPath('/projects/:projectId/processing/processes/:processId/playground', pathname)) return 'processes';
     if (matchPath('/projects/:projectId/processing/processes/:instanceId/editor', pathname)) return 'processes';
     return 'summary';
 }
@@ -234,10 +233,6 @@ export function buildPipelinePath(
 
 export function buildSummaryPath(projectId: string): string {
     return buildProjectProcessingPath(projectId, 'summary');
-}
-
-export function buildProcessPlaygroundPath(projectId: string, instanceId: string): string {
-    return `/projects/${projectId}/processing/processes/${instanceId}/playground`;
 }
 
 export function buildProcessEditorPath(projectId: string, instanceId: string, options?: { nodeId?: string }): string {

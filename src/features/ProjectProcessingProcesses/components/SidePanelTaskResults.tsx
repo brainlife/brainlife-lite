@@ -1,46 +1,31 @@
-import { ITask } from '@/models/Instance.model';
-import {
-    Accordion,
-    AccordionDetails,
-    AccordionSummary,
-    Box,
-    CircularProgress,
-    Skeleton,
-    Typography,
-} from '@mui/material';
-import SidePanelTaskResultOutput from './SidePanelTaskResultOutput';
-import { useMemo } from 'react';
 import Product from '@/components/Product';
+import type { ProcessGraph, ProcessGraphDataNode } from '@/features/ProjectProcessEditor/processEditor.types';
 import useGetProductByTaskId from '@/hooks/useGetProductByTaskId';
+import { ITask } from '@/models/Instance.model';
+import { Accordion, AccordionDetails, AccordionSummary, Box, CircularProgress, Typography } from '@mui/material';
 import { ChevronDown } from 'lucide-react';
-import { useQuery } from '@tanstack/react-query';
-import { taskQueries } from '@/hooks/taskQueries';
-import { getSecondaryTasksForAppTask } from '@/utils/Task.helpers';
+import { useMemo } from 'react';
+import SidePanelTaskResultOutput from './SidePanelTaskResultOutput';
 
-function SidePanelTaskResults({ appTask }: { appTask: ITask }) {
-    const outputs = useMemo(() => {
-        return appTask.config?._outputs || [];
-    }, [appTask.config?._outputs]);
+function SidePanelTaskResults({
+    appTask,
+    graph,
+    tasksById,
+}: {
+    appTask: ITask;
+    graph: ProcessGraph;
+    tasksById: Map<string, ITask>;
+}) {
+    const outputNodes = useMemo(
+        () =>
+            graph.nodes.filter(
+                (node): node is ProcessGraphDataNode =>
+                    node.kind === 'data' && node.role === 'output' && node.producerTaskId === appTask._id
+            ),
+        [appTask._id, graph.nodes]
+    );
 
     const { data, isLoading, isError } = useGetProductByTaskId(appTask._id);
-    // Amaretti overwrites top-level `$or` with access control, so secondaries are filtered client-side.
-    const { data: instanceTasks, isLoading: getSecondaryTasksIsLoading } = useQuery(
-        taskQueries.byInstanceId.allTasks(appTask.instance_id)
-    );
-    const secondaryTasks = useMemo(
-        () => (instanceTasks ? getSecondaryTasksForAppTask(appTask, instanceTasks) : []),
-        [appTask, instanceTasks]
-    );
-
-    if (getSecondaryTasksIsLoading) {
-        return (
-            <>
-                <Skeleton width="100%" height="60px" />
-                <Skeleton width="100%" height="60px" />
-                <Skeleton width="100%" height="60px" />
-            </>
-        );
-    }
 
     return (
         <Box>
@@ -81,9 +66,9 @@ function SidePanelTaskResults({ appTask }: { appTask: ITask }) {
                 ) : null}
             </Box>
 
-            {outputs.map((output) => (
-                <Box sx={{ marginBottom: '1rem' }} key={output.id}>
-                    <SidePanelTaskResultOutput secondaryTasks={secondaryTasks} output={output} appTask={appTask} />
+            {outputNodes.map((dataNode) => (
+                <Box sx={{ marginBottom: '1rem' }} key={dataNode.id}>
+                    <SidePanelTaskResultOutput dataNode={dataNode} appTask={appTask} tasksById={tasksById} />
                 </Box>
             ))}
         </Box>

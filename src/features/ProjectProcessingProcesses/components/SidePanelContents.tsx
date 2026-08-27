@@ -1,16 +1,17 @@
+import { buildProcessGraph } from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.graph';
+import useProcessEditorSetup from '@/features/ProjectProcessEditor/hooks/useProcessEditorSetup';
 import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
 import CreateProcessModal from '@/features/ProjectProcessingPipeline/components/CreateProcessModal';
 import { instanceQueries } from '@/hooks/instanceQueries';
-import { taskQueries } from '@/hooks/taskQueries';
 import useUpdateInstanceById from '@/hooks/useUpdateInstanceById';
 import { Box, CircularProgress, IconButton, Stack, Stepper, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Bot, Pencil, XIcon } from 'lucide-react';
 import { useSnackbar } from 'notistack';
-import { memo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import SidePanelContentsActions from './SidePanelContentsActions';
-import SidePanelAppTask from './SidePanelTask';
 import SidePanelNoAppTasks from './SidePanelNoAppTasks';
+import SidePanelAppTask from './SidePanelTask';
 
 function SidePanelContents({
     selectedInstanceId,
@@ -25,9 +26,35 @@ function SidePanelContents({
     const { mutate: updateInstance, isPending: renameIsPending } = useUpdateInstanceById();
     const [renameOpen, setRenameOpen] = useState(false);
 
-    const { data: appTasks, isLoading: tasksLoading } = useQuery(taskQueries.byInstanceId.appTasks(selectedInstanceId));
+    const {
+        tasks,
+        datasets,
+        datatypesMap,
+        tasksById,
+        isLoading: graphLoading,
+    } = useProcessEditorSetup(selectedInstanceId);
+    const graph = useMemo(() => buildProcessGraph(tasks, datasets, datatypesMap), [datasets, datatypesMap, tasks]);
 
-    const isLoading = instanceLoading || tasksLoading;
+    const appTasks = useMemo(() => {
+        return graph.nodes.flatMap((node) => {
+            if (node.kind !== 'app') return [];
+            const task = tasksById.get(node.taskId);
+            return task ? [task] : [];
+        });
+    }, [graph.nodes, tasksById]);
+
+    const stagingTasks = useMemo(() => {
+        const seen = new Set<string>();
+        return graph.nodes.flatMap((node) => {
+            if (node.kind !== 'data' || node.role !== 'staging') return [];
+            if (seen.has(node.producerTaskId)) return [];
+            seen.add(node.producerTaskId);
+            const task = tasksById.get(node.producerTaskId);
+            return task ? [task] : [];
+        });
+    }, [graph.nodes, tasksById]);
+
+    const isLoading = instanceLoading || graphLoading;
     const ruleSubject = instance?.config?.rule_subject;
     const ruleSession = instance?.config?.rule_session;
 
@@ -51,7 +78,12 @@ function SidePanelContents({
         <Box sx={{ paddingX: '1rem', width: '100%', height: '100%', overflowY: 'auto' }}>
             <Stack spacing={0.5} sx={{ py: 1 }}>
                 <Stack direction="row" alignItems="center" justifyContent="space-between">
-                    <SidePanelContentsActions instance={instance} />
+                    <SidePanelContentsActions
+                        instance={instance}
+                        graph={graph}
+                        tasksById={tasksById}
+                        isLoading={graphLoading}
+                    />
                     <IconButton onClick={() => onCloseSidePanel()} aria-label="Close">
                         <XIcon color="red" size={18} />
                     </IconButton>
@@ -95,7 +127,7 @@ function SidePanelContents({
                 <CircularProgress />
             ) : (
                 <>
-                    {(appTasks?.length ?? 0) > 0 ? (
+                    {appTasks.length > 0 ? (
                         <Stepper
                             orientation="vertical"
                             nonLinear
@@ -105,7 +137,7 @@ function SidePanelContents({
                                 '.MuiStepConnector-root, .MuiStepContent-root': { marginLeft: '14px' },
                             }}
                         >
-                            {(appTasks ?? []).map((appTask, index) => {
+                            {appTasks.map((appTask, index) => {
                                 const taskId = appTask._id ?? String(index);
                                 return (
                                     <SidePanelAppTask
@@ -113,13 +145,15 @@ function SidePanelContents({
                                         isSelected={processesSelectedTaskIds.includes(taskId)}
                                         onSelect={(selected) => toggleProcessesSelectedTask(taskId, selected)}
                                         appTask={appTask}
+                                        graph={graph}
+                                        tasksById={tasksById}
                                     />
                                 );
                             })}
                         </Stepper>
                     ) : (
                         <Box>
-                            <SidePanelNoAppTasks instanceId={selectedInstanceId} />
+                            <SidePanelNoAppTasks stagingTasks={stagingTasks} />
                         </Box>
                     )}
                 </>

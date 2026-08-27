@@ -1,11 +1,11 @@
 import DisplayTaskConfigs from '@/components/DisplayTaskConfigs';
 import ExpandableText from '@/components/ExpandableText';
-import { FlowchartNodeType } from '@/components/Flowchart/Flowchart.types';
 import AvatarBrainlife from '@/components/AvatarBrainlife';
 import {
     useProjectProcessingNavigation,
     type PipelineModalView,
 } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
+import { PIPELINE_APP_NODE_TYPE } from '@/features/ProjectProcessingPipeline/hooks/usePipelineGraph.defs';
 import type { IPipelineAppNodeData } from '@/features/ProjectProcessingPipeline/pipeline.types';
 import { appQueries } from '@/hooks/appQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';
@@ -206,7 +206,7 @@ function PipelineAppNodeModal({ isOpen, onClose, nodes }: { isOpen: boolean; onC
     const appNodeData = useMemo(() => {
         if (!pipelineModal) return null;
         const match = nodes.find((node) => {
-            if (node.type !== FlowchartNodeType.PipelineAppNode) return false;
+            if (node.type !== PIPELINE_APP_NODE_TYPE) return false;
             return (node.data as IPipelineAppNodeData).ruleIds.includes(pipelineModal.ruleId);
         });
         return match ? (match.data as IPipelineAppNodeData) : null;

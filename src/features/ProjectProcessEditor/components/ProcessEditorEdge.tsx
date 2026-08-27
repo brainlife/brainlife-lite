@@ -1,4 +1,4 @@
-import { FlowchartNodeType } from '@/components/Flowchart/Flowchart.types';
+import { PROCESS_EDITOR_APP_NODE_TYPE } from '@/features/ProjectProcessEditor/hooks/useProcessEditorGraph.defs';
 import {
     buildOrthogonalPoints,
     buildRoundedOrthogonalPath,
@@ -32,7 +32,7 @@ function ProcessEditorEdge({
         const node = store.nodeInternals.get(source);
         if (!node) return false;
         const status =
-            node.type === FlowchartNodeType.ProcessEditorAppNode
+            node.type === PROCESS_EDITOR_APP_NODE_TYPE
                 ? (node.data as IProcessEditorAppNodeData).task.status
                 : (node.data as IProcessEditorDataNodeData).producerStatus;
         return status;

@@ -2,43 +2,36 @@ import BaseConfigTable, { IConfigRow } from '@/components/BaseConfigTable/BaseCo
 import DatatypeNext from '@/components/DatatypeNext';
 import DataStatusIcon from '@/components/DataStatusIcon';
 import TaskStatus from '@/components/TaskStatus';
-import useGetDataTypeById from '@/hooks/useGetDataTypeById';
-import { ETaskStatus, ITask, ITaskSecondaryArchiveConfig } from '@/models/Instance.model';
+import type { ProcessGraphDataNode } from '@/features/ProjectProcessEditor/processEditor.types';
+import { EDatasetStatus } from '@/models/Dataset.model';
+import { ETaskStatus, ITask } from '@/models/Instance.model';
 import { Accordion, AccordionDetails, AccordionSummary, Box, CircularProgress, Typography } from '@mui/material';
 import { ChevronDown } from 'lucide-react';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import DisplayValidatorResult from '../../../components/DisplayValidatorResult';
-import useTasksForOutput from '../hooks/useTasksForOutput';
 import SidePanelTaskActions from './SidePanelTaskActions';
 
 function SidePanelTaskResultOutput({
-    output,
-    secondaryTasks,
+    dataNode,
     appTask,
+    tasksById,
 }: {
-    output: Omit<ITaskSecondaryArchiveConfig['requests'][0]['output'], 'files'>;
-    secondaryTasks: ITask[];
-    appTask: ITask | undefined;
+    dataNode: ProcessGraphDataNode;
+    appTask: ITask;
+    tasksById: Map<string, ITask>;
 }) {
-    const { data, isLoading: dataTypeIsLoading } = useGetDataTypeById(output.datatype);
     const { projectId } = useParams<{ projectId: string }>();
-
-    const {
-        archiveTask,
-        dataset,
-        validatorTask,
-        shouldArchive,
-        isValidated,
-        shouldValidate,
-        isValidating,
-        validationFailed,
-        archiveFailed,
-        isLoading,
-    } = useTasksForOutput(appTask, output, secondaryTasks);
+    const validatorTask = dataNode.validatorTaskId ? tasksById.get(dataNode.validatorTaskId) : undefined;
+    const archiveTask = dataNode.archiveTaskId ? tasksById.get(dataNode.archiveTaskId) : undefined;
+    const isValidating = dataNode.validatorStatus === ETaskStatus.RUNNING;
+    const isValidated = dataNode.validatorStatus === ETaskStatus.FINISHED;
+    const validationFailed = dataNode.validatorStatus === ETaskStatus.FAILED;
+    const archiveFailed =
+        dataNode.archiveStatus === ETaskStatus.FAILED || dataNode.dataset?.status === EDatasetStatus.FAILED;
 
     const outputMetaRows: IConfigRow[] = useMemo(() => {
-        return Object.entries(output?.meta || {}).map(([key, value]) => {
+        return Object.entries(dataNode.output?.meta || {}).map(([key, value]) => {
             let parsedValue;
             if (Array.isArray(value)) {
                 parsedValue = value.join(', ');
@@ -54,23 +47,7 @@ function SidePanelTaskResultOutput({
                 default: parsedValue,
             };
         });
-    }, [output?.meta]);
-
-    if (dataTypeIsLoading || isLoading) {
-        return (
-            <Box
-                sx={{
-                    border: '1px solid lightgray',
-                    padding: '0.4rem',
-                    borderRadius: '4px',
-                    textAlign: 'center',
-                    marginBottom: '1rem',
-                }}
-            >
-                <CircularProgress size={16} />
-            </Box>
-        );
-    }
+    }, [dataNode.output?.meta]);
 
     return (
         <Accordion
@@ -91,24 +68,20 @@ function SidePanelTaskResultOutput({
             >
                 <Box sx={{ display: 'flex', alignItems: 'center', flexGrow: 1, justifyContent: 'space-between' }}>
                     <DatatypeNext
-                        name={data?.name || ''}
-                        datatypeTags={output.datatype_tags || []}
-                        annotations={output.tags || []}
+                        name={dataNode.datatype?.name || ''}
+                        datatypeTags={dataNode.datatypeTags}
+                        annotations={dataNode.annotations}
                         size="md"
                         useShortName
                     />
                     <Box sx={{ marginRight: '4px', display: 'flex', alignItems: 'center' }}>
                         <DataStatusIcon
-                            datasetStatus={dataset?.status} // technically the archive task should always exist if the dataset exists, but we pass the dataset status just in case
-                            runStatus={appTask?.status}
-                            shouldArchive={shouldArchive}
-                            shouldValidate={shouldValidate}
-                            validateStatus={
-                                validatorTask?.status === ETaskStatus.REMOVED && isValidated
-                                    ? ETaskStatus.FINISHED
-                                    : validatorTask?.status
-                            }
-                            archiveStatus={dataset ? ETaskStatus.FINISHED : archiveTask?.status}
+                            datasetStatus={dataNode.dataset?.status}
+                            runStatus={appTask.status}
+                            shouldArchive={dataNode.shouldArchive}
+                            shouldValidate={dataNode.shouldValidate}
+                            validateStatus={dataNode.validatorStatus}
+                            archiveStatus={dataNode.archiveStatus}
                         />
                     </Box>
                 </Box>
@@ -117,16 +90,14 @@ function SidePanelTaskResultOutput({
                 <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                     <Box sx={{ marginBottom: '1rem' }}>
                         <SidePanelTaskActions
-                            datasetId={dataset?._id}
+                            datasetId={dataNode.datasetId}
                             task={appTask}
-                            output={output}
+                            output={dataNode.output}
                             archive={{
                                 projectId,
-                                // technically validatorTask.config._outputs[0].id should === output.id, but this is
-                                // in the original brainlife so I'll do this just in case
-                                outputId: validatorTask ? validatorTask.config?._outputs?.[0]?.id : output.id,
-                                taskId: validatorTask ? validatorTask._id : appTask?._id,
-                                desc: validatorTask ? validatorTask.config?._outputs?.[0]?.desc : output.desc,
+                                outputId: validatorTask ? validatorTask.config?._outputs?.[0]?.id : dataNode.output.id,
+                                taskId: validatorTask ? validatorTask._id : appTask._id,
+                                desc: validatorTask ? validatorTask.config?._outputs?.[0]?.desc : dataNode.output.desc,
                             }}
                         />
                     </Box>
@@ -168,7 +139,7 @@ function SidePanelTaskResultOutput({
                                 </Typography>
                                 <CircularProgress size={14} color="info" sx={{ marginRight: '4px' }} />
                             </Box>
-                        ) : isValidated ? (
+                        ) : isValidated && validatorTask ? (
                             <Accordion
                                 slotProps={{ transition: { unmountOnExit: true } }}
                                 disableGutters
@@ -180,8 +151,8 @@ function SidePanelTaskResultOutput({
                                 </AccordionSummary>
                                 <AccordionDetails>
                                     <DisplayValidatorResult
-                                        outputId={output.id}
-                                        outputDatatype={output.datatype}
+                                        outputId={dataNode.output.id}
+                                        outputDatatype={dataNode.output.datatype}
                                         validatorTask={validatorTask}
                                     />
                                 </AccordionDetails>

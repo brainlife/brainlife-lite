@@ -2,7 +2,6 @@ import {
     buildPipelinePath,
     buildProcessesPath,
     buildProcessEditorPath,
-    buildProcessPlaygroundPath,
     buildSummaryPath,
     parseProcessingViewFromPathname,
     PIPELINE_MODAL_PARAM_KEYS,
@@ -59,7 +58,6 @@ export interface ProjectProcessingNavigationContextValue {
         selectedInstance?: string | null;
         selectedTaskIds?: string[];
     }) => void;
-    goToProcessPlayground: (instanceId: string) => void;
     goToProcessEditor: (instanceId: string, node?: { id: string }) => void;
 }
 
@@ -223,14 +221,6 @@ export function ProjectProcessingNavigationProvider({ children }: PropsWithChild
         [navigate, projectId]
     );
 
-    const goToProcessPlayground = useCallback(
-        (instanceId: string) => {
-            if (!projectId) return;
-            navigate(buildProcessPlaygroundPath(projectId, instanceId));
-        },
-        [navigate, projectId]
-    );
-
     const goToProcessEditor = useCallback(
         (instanceId: string, node?: { id: string }) => {
             if (!projectId) return;
@@ -258,7 +248,6 @@ export function ProjectProcessingNavigationProvider({ children }: PropsWithChild
         goToSummary,
         goToPipeline,
         goToProcesses,
-        goToProcessPlayground,
         goToProcessEditor,
     };
 

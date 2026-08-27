@@ -5,7 +5,7 @@ import useCreateInstance from './useCreateInstance';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 
-function useCreatePlayground(projectId: string | undefined) {
+function useCreateProcess(projectId: string | undefined) {
     const { mutateAsync } = useCreateInstance();
     const queryClient = useQueryClient();
     return useMutation<{ instance: IInstance }, AxiosError, { name?: string } | void, undefined>({
@@ -35,4 +35,4 @@ function useCreatePlayground(projectId: string | undefined) {
     });
 }
 
-export default useCreatePlayground;
+export default useCreateProcess;

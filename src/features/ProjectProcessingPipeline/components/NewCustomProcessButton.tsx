@@ -1,4 +1,4 @@
-import useCreatePlayground from '@/hooks/useCreatePlayground';
+import useCreateProcess from '@/hooks/useCreateProcess';
 import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
 import { Button, ButtonProps } from '@mui/material';
 import { useSnackbar } from 'notistack';
@@ -16,7 +16,7 @@ function NewCustomProcessButton({
     const { projectId } = useParams<{ projectId: string }>();
     const { goToProcessEditor } = useProjectProcessingNavigation();
     const { enqueueSnackbar } = useSnackbar();
-    const { mutate: createPlayground, isPending } = useCreatePlayground(projectId);
+    const { mutate: createProcess, isPending } = useCreateProcess(projectId);
     const [createProcessModalOpen, setCreateProcessModalOpen] = useState(false);
 
     const handleOpen = (event: MouseEvent<HTMLButtonElement>) => {
@@ -25,7 +25,7 @@ function NewCustomProcessButton({
     };
 
     const handleCreateProcess = (name: string) => {
-        createPlayground(
+        createProcess(
             { name },
             {
                 onSuccess: (result) => {

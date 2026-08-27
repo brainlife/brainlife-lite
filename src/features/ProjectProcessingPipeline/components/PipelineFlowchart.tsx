@@ -1,4 +1,3 @@
-import { FlowchartNodeType } from '@/components/Flowchart/Flowchart.types';
 import PipelineAppNode from '@/features/ProjectProcessingPipeline/components/PipelineAppNode';
 import '@components/Flowchart/Flowchart.styles.css';
 import { Box } from '@mui/material';
@@ -18,15 +17,15 @@ import ReactFlow, {
 import 'reactflow/dist/style.css';
 import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
 import { focusSelectedNode } from '../hooks/usePipelineGraph.canvas';
-import { PIPELINE_EDGE_TYPE } from '../hooks/usePipelineGraph.defs';
+import { PIPELINE_APP_NODE_TYPE, PIPELINE_EDGE_TYPE, PIPELINE_GROUP_NODE_TYPE } from '../hooks/usePipelineGraph.defs';
 import usePipelineGraphHover from '../hooks/usePipelineGraphHover';
 import type { IPipelineAppNodeData, IPipelineEdgeData } from '../pipeline.types';
 import PipelineEdge from './PipelineEdge';
 import PipelineGroupNode from './PipelineGroupNode';
 
 const nodeTypes = {
-    [FlowchartNodeType.PipelineAppNode]: PipelineAppNode,
-    [FlowchartNodeType.PipelineGroupNode]: PipelineGroupNode,
+    [PIPELINE_APP_NODE_TYPE]: PipelineAppNode,
+    [PIPELINE_GROUP_NODE_TYPE]: PipelineGroupNode,
 };
 
 const edgeTypes = {
@@ -62,7 +61,7 @@ function PipelineFlowchart({ children = <></>, nodes, edges, onNodesChange, onEd
     const focusedCanvasNodeId = useMemo(() => {
         if (!pipelineModal) return null;
         const match = nodes.find((node) => {
-            if (node.type !== FlowchartNodeType.PipelineAppNode) return false;
+            if (node.type !== PIPELINE_APP_NODE_TYPE) return false;
             const data = node.data as IPipelineAppNodeData;
             return data.ruleIds.includes(pipelineModal.ruleId);
         });
@@ -97,7 +96,7 @@ function PipelineFlowchart({ children = <></>, nodes, edges, onNodesChange, onEd
     // steals/restores focus and would reopen the modal after close.
     const handleNodeClick = useCallback(
         (_event: React.MouseEvent, node: Node) => {
-            if (node.type !== FlowchartNodeType.PipelineAppNode) return;
+            if (node.type !== PIPELINE_APP_NODE_TYPE) return;
             const appNodeData = node.data as IPipelineAppNodeData;
             const anchorRuleId = appNodeData.ruleIds[0];
             if (!anchorRuleId) return;

@@ -3,7 +3,7 @@ import {
     selectSubjectSessionCases,
 } from '@/components/FilteredSubjectSessionByInputDisplayTable';
 import { IRuleInputControl } from '@/features/ProjectProcessingPipeline/components/AddRuleModal.types';
-import { updateRuleWithInputs } from '@/features/ProjectPlayground/components/ExportToPipelineModal.helpers';
+import { updateRuleWithInputs } from '@/features/ProjectProcessingPipeline/ProjectProcessingPipeline.helpers';
 import { appQueries } from '@/hooks/appQueries';
 import { datasetQueries } from '@/hooks/datasetQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';

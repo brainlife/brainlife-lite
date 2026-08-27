@@ -1,6 +1,6 @@
-import { IConfigureAppConfig } from '@/features/ProjectPlayground/components/AddAppModal.types';
-import { appConfigsAsList } from '@/features/ProjectPlayground/components/AddAppModal.utils';
-import { buildRule } from '@/features/ProjectPlayground/components/ExportToPipelineModal.helpers';
+import type { IConfigureAppConfig } from '@/components/ModalFormControlComponent';
+import { appConfigsAsList } from '@/features/ProjectProcessEditor/components/ProcessEditorAddAppModal.utils';
+import { buildRule } from '@/features/ProjectProcessingPipeline/ProjectProcessingPipeline.helpers';
 import { addRuleValidationFunction } from '@/features/ProjectProcessingPipeline/hooks/useAddRuleForm';
 import { ruleQueries } from '@/hooks/ruleQueries';
 import useUpdateRuleById from '@/hooks/useUpdateRuleById';
