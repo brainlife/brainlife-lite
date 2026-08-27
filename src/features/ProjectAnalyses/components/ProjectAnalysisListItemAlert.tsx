@@ -1,33 +1,21 @@
-import { Alert, AlertIcon, Box, Code, Text } from '@chakra-ui/react';
-import { useMemo } from 'react';
-import { BrainlifeGALauncherStatusMessage } from '@features/ProjectAnalyses/components/ProjectAnalysisListItemButton';
 import { ETaskStatus } from '@/models/Instance.model';
+import { Alert, Typography } from '@mui/material';
+import { useMemo } from 'react';
 
 function ProjectAnalysisListItemAlert({ status_msg, status }: { status_msg?: string; status?: ETaskStatus }) {
     const alertStatus = useMemo(() => {
-        const lowerCaseStatusMessage = (status_msg || '').toLocaleLowerCase();
-
-        if (
-            status === ETaskStatus.REQUESTED ||
-            status === ETaskStatus.STOP_REQUESTED ||
-            lowerCaseStatusMessage === BrainlifeGALauncherStatusMessage.WAITING_FOR_PORT ||
-            lowerCaseStatusMessage === BrainlifeGALauncherStatusMessage.SERVICE_STARTED
-        ) {
-            return 'info';
-        } else if (status === ETaskStatus.FAILED || status === ETaskStatus.REMOVED) {
-            return 'error';
-        } else if (status === ETaskStatus.RUNNING || status === ETaskStatus.RUNNING_SYNC) {
-            return 'success';
-        } else if (status === ETaskStatus.STOPPED) {
-            return undefined;
-        } else {
-            return 'info';
+        if (status === ETaskStatus.REQUESTED || status === ETaskStatus.STOP_REQUESTED) {
+            return 'info' as const;
         }
-    }, [status, status_msg]);
+        if (status === ETaskStatus.FAILED || status === ETaskStatus.REMOVED) {
+            return 'error' as const;
+        }
+        if (status === ETaskStatus.RUNNING || status === ETaskStatus.RUNNING_SYNC) {
+            return 'success' as const;
+        }
+        return 'info' as const;
+    }, [status]);
 
-    /**
-     * These statuses are taken from the brainlife/ga-launcher service
-     */
     const mappedStatusMsg = useMemo(() => {
         switch (status_msg) {
             case 'running':
@@ -40,20 +28,25 @@ function ProjectAnalysisListItemAlert({ status_msg, status }: { status_msg?: str
         }
     }, [status_msg]);
 
-    const showStatus = status && status !== ETaskStatus.STOP_REQUESTED;
+    const showStatus = status && status !== ETaskStatus.STOP_REQUESTED && status !== ETaskStatus.STOPPED;
+    if (!showStatus || (!mappedStatusMsg && status !== ETaskStatus.FAILED)) {
+        return null;
+    }
 
     return (
-        <Box w="100%">
-            {showStatus && (
-                <Alert status={alertStatus}>
-                    <Box display="flex">
-                        {/* {alertStatus === 'info' && <Spinner position="absolute" speed="1s" color="blue.500" />} */}
-                        <AlertIcon marginLeft="2px" />
-                    </Box>
-                    {status === 'failed' ? <Code>{status_msg}</Code> : <Text fontSize="sm">{mappedStatusMsg}</Text>}
-                </Alert>
+        <Alert severity={alertStatus} sx={{ borderRadius: 0, py: 0.25, px: 2 }}>
+            {status === ETaskStatus.FAILED ? (
+                <Typography
+                    component="code"
+                    variant="caption"
+                    sx={{ fontFamily: 'monospace', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}
+                >
+                    {status_msg}
+                </Typography>
+            ) : (
+                <Typography variant="body2">{mappedStatusMsg}</Typography>
             )}
-        </Box>
+        </Alert>
     );
 }
 

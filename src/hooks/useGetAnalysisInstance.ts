@@ -1,31 +1,30 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
 import { instanceQueries } from './instanceQueries';
 import useCreateInstance from './useCreateInstance';
 
+const ANALYSIS_INSTANCE_NAME = 'ga-launchers';
+
 function useGetOrCreateAnalysisInstance(groupId: number | undefined) {
     const queryClient = useQueryClient();
+    const { mutateAsync: createInstance } = useCreateInstance();
 
-    const { data: instance, isLoading: getInstanceIsLoading } = useQuery(
-        instanceQueries.detail({ find: { group_id: groupId, name: 'ga-launchers' } })
-    );
-    const { mutateAsync: createInstance, data: createdInstance, isPending } = useCreateInstance();
+    return useQuery({
+        queryKey: [...instanceQueries.details(), ANALYSIS_INSTANCE_NAME, groupId, 'getOrCreate'],
+        enabled: groupId != null,
+        queryFn: async () => {
+            if (groupId == null) throw new Error('groupId is required');
 
-    useEffect(() => {
-        if (getInstanceIsLoading) return;
+            const instanceQuery = instanceQueries.detail({
+                find: { group_id: groupId, name: ANALYSIS_INSTANCE_NAME },
+            });
+            const existing = await queryClient.fetchQuery(instanceQuery);
+            if (existing) return existing;
 
-        if (instance) {
-            queryClient.setQueryData(
-                instanceQueries.detail({ find: { group_id: groupId, name: 'ga-launchers' } }).queryKey,
-                instance
-            );
-            return;
-        }
-
-        createInstance({ groupId: groupId, name: 'ga-launchers' });
-    }, [instance, getInstanceIsLoading, createInstance, groupId, queryClient]);
-
-    return { data: instance || createdInstance, isLoading: getInstanceIsLoading || isPending };
+            const created = await createInstance({ groupId, name: ANALYSIS_INSTANCE_NAME });
+            queryClient.setQueryData(instanceQuery.queryKey, created);
+            return created;
+        },
+    });
 }
 
 export default useGetOrCreateAnalysisInstance;

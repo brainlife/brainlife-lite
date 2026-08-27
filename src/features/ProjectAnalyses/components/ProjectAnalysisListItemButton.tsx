@@ -1,25 +1,20 @@
-import { Box, Button, Spinner, useToast } from '@chakra-ui/react';
-import { useMemo, useState } from 'react';
-import useRerunTask from '@hooks/useRerunTask';
-import useStopTask from '@hooks/useStopTask';
 import JupyterNotebookModal from '@features/ProjectAnalyses/components/JupyterNotebookModal';
 import { ETaskStatus } from '@/models/Instance.model';
-
-export enum BrainlifeGALauncherStatusMessage {
-    WAITING_FOR_PORT = 'waiting for port to open',
-    SERVICE_STARTED = 'service started',
-}
+import useRerunTask from '@hooks/useRerunTask';
+import useStopTask from '@hooks/useStopTask';
+import { Box, Button, CircularProgress, Stack } from '@mui/material';
+import { ExternalLink, Play, RotateCcw, Square } from 'lucide-react';
+import { useSnackbar } from 'notistack';
+import { useMemo, useState } from 'react';
 
 function ProjectAnalysisListItemButton({
     status,
     taskId,
-    statusMessage,
 }: {
     status: ETaskStatus | undefined;
     taskId: string | undefined;
-    statusMessage?: string;
 }) {
-    const toast = useToast();
+    const { enqueueSnackbar } = useSnackbar();
     const [notebookIsOpen, setNotebookIsOpen] = useState(false);
     const { mutate: stopTask } = useStopTask();
     const { mutate: rerunTask } = useRerunTask();
@@ -28,14 +23,14 @@ function ProjectAnalysisListItemButton({
         switch (status) {
             case ETaskStatus.FAILED:
             case ETaskStatus.REMOVED:
-                return 'red';
+                return 'error' as const;
             case ETaskStatus.RUNNING:
             case ETaskStatus.RUNNING_SYNC:
-                return 'green';
+                return 'success' as const;
             case ETaskStatus.STOPPED:
-                return 'primary';
+                return 'primary' as const;
             default:
-                return undefined;
+                return 'primary' as const;
         }
     }, [status]);
 
@@ -48,48 +43,44 @@ function ProjectAnalysisListItemButton({
             case ETaskStatus.STOPPED:
                 return 'Start';
             default:
-                // this button is in some sort of loading state, not visible
                 return '';
         }
     }, [status]);
 
+    const buttonIcon = useMemo(() => {
+        switch (status) {
+            case ETaskStatus.FAILED:
+                return <RotateCcw size={14} />;
+            case ETaskStatus.RUNNING:
+                return <ExternalLink size={14} />;
+            case ETaskStatus.STOPPED:
+                return <Play size={14} />;
+            default:
+                return undefined;
+        }
+    }, [status]);
+
     const isLoading = useMemo(() => {
-        const statusMessageLowerCase = (statusMessage || '').toLocaleLowerCase();
-        return (
-            status === ETaskStatus.REQUESTED ||
-            status === ETaskStatus.STOP_REQUESTED ||
-            statusMessageLowerCase === BrainlifeGALauncherStatusMessage.WAITING_FOR_PORT ||
-            statusMessageLowerCase === BrainlifeGALauncherStatusMessage.SERVICE_STARTED
-        );
-    }, [status, statusMessage]);
+        return status === ETaskStatus.REQUESTED || status === ETaskStatus.STOP_REQUESTED;
+    }, [status]);
 
     const handleRunTask = () => {
         if (!taskId) return;
-        const statusMessageLowerCase = (statusMessage || '').toLocaleLowerCase();
 
-        if (
-            status === ETaskStatus.RUNNING &&
-            statusMessageLowerCase !== BrainlifeGALauncherStatusMessage.SERVICE_STARTED &&
-            statusMessageLowerCase !== BrainlifeGALauncherStatusMessage.WAITING_FOR_PORT
-        ) {
+        if (status === ETaskStatus.RUNNING) {
             setNotebookIsOpen(true);
         } else if (status === ETaskStatus.STOPPED || status === ETaskStatus.FAILED) {
             rerunTask(taskId, {
                 onSuccess: () => {
-                    toast({
-                        status: 'success',
-                        title: 'Running task',
-                        description: 'This may take a moment',
-                        position: 'top-right',
-                        isClosable: true,
+                    enqueueSnackbar({
+                        variant: 'success',
+                        message: 'Running analysis. This may take a moment.',
                     });
                 },
                 onError: () => {
-                    toast({
-                        status: 'error',
-                        title: 'There was an error running the task',
-                        position: 'top-right',
-                        isClosable: true,
+                    enqueueSnackbar({
+                        variant: 'error',
+                        message: 'There was an error running this analysis',
                     });
                 },
             });
@@ -100,55 +91,62 @@ function ProjectAnalysisListItemButton({
         if (!taskId) return;
         stopTask(taskId, {
             onSuccess: () => {
-                toast({
-                    status: 'success',
-                    title: 'Stopping task',
-                    position: 'top-right',
-                    isClosable: true,
-                });
+                enqueueSnackbar({ variant: 'success', message: 'Stopping analysis' });
             },
             onError: () => {
-                toast({
-                    status: 'error',
-                    title: 'There was an error stopping the task',
-                    position: 'top-right',
-                    isClosable: true,
-                });
+                enqueueSnackbar({ variant: 'error', message: 'There was an error stopping this analysis' });
             },
         });
     };
 
+    const actionButtonSx = { minWidth: 108 };
+
+    if (isLoading) {
+        return (
+            <Box sx={{ minWidth: 108, display: 'flex', justifyContent: 'center', py: 1 }}>
+                <CircularProgress size={28} />
+            </Box>
+        );
+    }
+
     return (
         <Box>
-            {isLoading ? (
-                <Box w="120px" color="primary.600" display="flex" justifyContent="center">
-                    <Spinner size="lg" />
-                </Box>
-            ) : (
-                <>
-                    {notebookIsOpen && (
-                        <JupyterNotebookModal
-                            taskId={taskId}
-                            onCloseAndDeactivateNotebook={() => {
-                                setNotebookIsOpen(false);
-                                handleStopTask();
-                            }}
-                            isOpen={notebookIsOpen}
-                            onClose={() => setNotebookIsOpen(false)}
-                        />
-                    )}
-                    <Box display="flex" flexDirection="column">
-                        <Button mr="4" colorScheme={color} size="sm" w="120px" onClick={handleRunTask}>
-                            {buttonText}
-                        </Button>
-                        {status === 'running' && (
-                            <Button w="120px" mt="2" colorScheme="red" size="sm" onClick={handleStopTask}>
-                                Stop
-                            </Button>
-                        )}
-                    </Box>
-                </>
+            {notebookIsOpen && (
+                <JupyterNotebookModal
+                    taskId={taskId}
+                    onCloseAndDeactivateNotebook={() => {
+                        setNotebookIsOpen(false);
+                        handleStopTask();
+                    }}
+                    isOpen={notebookIsOpen}
+                    onClose={() => setNotebookIsOpen(false)}
+                />
             )}
+            <Stack spacing={1}>
+                <Button
+                    variant="contained"
+                    disableElevation
+                    color={color}
+                    size="small"
+                    onClick={handleRunTask}
+                    startIcon={buttonIcon}
+                    sx={actionButtonSx}
+                >
+                    {buttonText}
+                </Button>
+                {status === ETaskStatus.RUNNING && (
+                    <Button
+                        variant="outlined"
+                        color="error"
+                        size="small"
+                        onClick={handleStopTask}
+                        startIcon={<Square size={14} />}
+                        sx={actionButtonSx}
+                    >
+                        Stop
+                    </Button>
+                )}
+            </Stack>
         </Box>
     );
 }
