@@ -1,19 +1,12 @@
-import { Chip, Typography } from '@mui/material';
+import DatatypeNext from '@/components/DatatypeNext';
+import { Typography } from '@mui/material';
 import prettyBytes from 'pretty-bytes';
 import type { DANDITableCellContext } from '../hooks/useDANDITableState';
 
 function DANDITableCell({ getValue, column, row }: DANDITableCellContext) {
     if (column.id === 'Datatype') {
         const type = getValue<string>();
-        return (
-            <Chip
-                size="small"
-                label={type}
-                color={type === 'nwb' ? 'secondary' : 'default'}
-                variant="outlined"
-                sx={{ borderRadius: '4px' }}
-            />
-        );
+        return <DatatypeNext name={type} />;
     }
 
     if (column.id === 'Size') {
