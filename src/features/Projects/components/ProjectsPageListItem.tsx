@@ -169,6 +169,8 @@ function ProjectsPageListItem(project: IProject) {
             sx={{
                 textDecoration: 'none',
                 overflow: 'hidden',
+                display: 'flex',
+                flexDirection: 'column',
                 minHeight: '204px',
                 maxWidth: '100%',
                 '&:hover': {
@@ -340,81 +342,81 @@ function ProjectsPageListItem(project: IProject) {
                 </Stack>
             </Box>
 
-            {(datatypes.length > 0 || apps.length > 0) && (
-                <Box
-                    sx={{
-                        borderTop: '1px solid',
-                        borderColor: 'divider',
-                        px: { xs: 2, sm: 2.5 },
-                        py: 1.5,
-                    }}
-                >
-                    <Stack spacing={0.75}>
-                        {datatypes.length > 0 && (
-                            <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center' }}>
-                                <Typography
-                                    variant="caption"
-                                    color="text.secondary"
-                                    sx={{ mr: 0.5, fontSize: '13px', textTransform: 'uppercase', minWidth: 80 }}
-                                >
-                                    Datatypes
+            <Box
+                sx={{
+                    borderTop: '1px solid',
+                    borderColor: 'divider',
+                    px: { xs: 2, sm: 2.5 },
+                    py: 1.5,
+                    flexGrow: 1,
+                    bgcolor: 'grey.50',
+                }}
+            >
+                <Stack spacing={0.75}>
+                    {datatypes.length > 0 && (
+                        <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center' }}>
+                            <Typography
+                                variant="caption"
+                                color="text.secondary"
+                                sx={{ mr: 0.5, fontSize: '13px', textTransform: 'uppercase', minWidth: 80 }}
+                            >
+                                Datatypes
+                            </Typography>
+                            {visibleDatatypes.map((datatype) => (
+                                <Datatype
+                                    key={datatype._id}
+                                    name={datatype.name || datatype._id || 'Datatype'}
+                                    datatypeTags={[]}
+                                    annotations={[]}
+                                    displayMode="single-line-all"
+                                    size="md"
+                                    useShortName
+                                />
+                            ))}
+                            {hiddenDatatypeCount > 0 && (
+                                <Typography sx={{ fontSize: '13px' }} variant="caption" color="text.secondary">
+                                    +{hiddenDatatypeCount} more
                                 </Typography>
-                                {visibleDatatypes.map((datatype) => (
-                                    <Datatype
-                                        key={datatype._id}
-                                        name={datatype.name || datatype._id || 'Datatype'}
-                                        datatypeTags={[]}
-                                        annotations={[]}
-                                        displayMode="single-line-all"
-                                        size="md"
-                                        useShortName
-                                    />
-                                ))}
-                                {hiddenDatatypeCount > 0 && (
-                                    <Typography sx={{ fontSize: '13px' }} variant="caption" color="text.secondary">
-                                        +{hiddenDatatypeCount} more
-                                    </Typography>
-                                )}
-                            </Box>
-                        )}
+                            )}
+                        </Box>
+                    )}
 
-                        {apps.length > 0 && (
-                            <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 0.75 }}>
-                                <Typography
-                                    variant="caption"
-                                    color="text.secondary"
-                                    sx={{ textTransform: 'uppercase', letterSpacing: 0.4, minWidth: 80 }}
-                                >
-                                    Apps
-                                </Typography>
-                                {visibleApps.map((appName) => (
-                                    <Chip
-                                        key={appName}
-                                        label={appName}
-                                        size="small"
-                                        variant="outlined"
-                                        icon={<LayoutGrid size={10} />}
-                                        sx={{
-                                            borderRadius: '4px',
-                                            fontSize: '0.7rem',
-                                            padding: '4px 8px',
-                                            height: 20,
-                                            maxWidth: 220,
-                                        }}
-                                    />
-                                ))}
-                                {hiddenAppCount > 0 && (
-                                    <Tooltip title={apps.slice(MAX_VISIBLE_APPS).join(', ')}>
-                                        <Typography variant="caption" color="text.secondary">
-                                            +{hiddenAppCount} more
-                                        </Typography>
-                                    </Tooltip>
-                                )}
-                            </Box>
-                        )}
-                    </Stack>
-                </Box>
-            )}
+                    {apps.length > 0 && (
+                        <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 0.75 }}>
+                            <Typography
+                                variant="caption"
+                                color="text.secondary"
+                                sx={{ textTransform: 'uppercase', letterSpacing: 0.4, minWidth: 80 }}
+                            >
+                                Apps
+                            </Typography>
+                            {visibleApps.map((appName) => (
+                                <Chip
+                                    key={appName}
+                                    label={appName}
+                                    size="small"
+                                    variant="outlined"
+                                    icon={<LayoutGrid size={10} />}
+                                    sx={{
+                                        borderRadius: '4px',
+                                        fontSize: '0.7rem',
+                                        padding: '4px 8px',
+                                        height: 20,
+                                        maxWidth: 220,
+                                    }}
+                                />
+                            ))}
+                            {hiddenAppCount > 0 && (
+                                <Tooltip title={apps.slice(MAX_VISIBLE_APPS).join(', ')}>
+                                    <Typography variant="caption" color="text.secondary">
+                                        +{hiddenAppCount} more
+                                    </Typography>
+                                </Tooltip>
+                            )}
+                        </Box>
+                    )}
+                </Stack>
+            </Box>
         </Paper>
     );
 }

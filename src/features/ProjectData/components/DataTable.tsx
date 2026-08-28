@@ -6,12 +6,12 @@ import { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import useDataTableState, { type DataTableRow } from '../hooks/useDataTableState';
 import useDatasetPagination from '../hooks/useDatasetPagination';
+import AddProjectDataButton from './AddProjectDataButton';
 import DataTableBody from './DataTableBody';
 import DataTableFilters from './DataTableFilters';
 import DataTableHead from './DataTableHead';
 import DataTableHeaderActions from './DataTableHeaderActions';
 import DataTableLoadingSkeleton from './DataTableLoadingSkeleton';
-import InitialPrompt from './InitialPrompt';
 
 export interface IDataTableNavigation {
     rowsPerPage?: number;
@@ -55,11 +55,7 @@ function DataTable({
     }, [onSelectItems, selectedRows]);
 
     if (isLoading) {
-        return <DataTableLoadingSkeleton />;
-    }
-
-    if (pagination.count === 0 && !hasActiveFilters) {
-        return <InitialPrompt />;
+        return <DataTableLoadingSkeleton showAddProjectData={showHeaderActions} />;
     }
 
     return (
@@ -69,20 +65,25 @@ function DataTable({
                 sx={{
                     display: 'flex',
                     alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 1,
                     bgcolor: 'background.paper',
                     padding: '0.5rem 0rem',
                 }}
             >
-                {showHeaderActions && <DataTableHeaderActions selectedItems={selectedRows} table={table} />}
-                <Pagination
-                    size="small"
-                    count={Math.max(pageCount, 1)}
-                    boundaryCount={1}
-                    siblingCount={1}
-                    page={pageIndex + 1}
-                    onChange={(_, value) => setPage(value - 1)}
-                    disabled={isFetching}
-                />
+                <Box sx={{ display: 'flex', alignItems: 'center', minWidth: 0 }}>
+                    {showHeaderActions && <DataTableHeaderActions selectedItems={selectedRows} table={table} />}
+                    <Pagination
+                        size="small"
+                        count={Math.max(pageCount, 1)}
+                        boundaryCount={1}
+                        siblingCount={1}
+                        page={pageIndex + 1}
+                        onChange={(_, value) => setPage(value - 1)}
+                        disabled={isFetching}
+                    />
+                </Box>
+                {showHeaderActions && <AddProjectDataButton />}
             </Box>
             <TableContainer
                 component={Paper}
@@ -104,7 +105,7 @@ function DataTable({
                 {count === 0 && (
                     <Box sx={{ py: 6, textAlign: 'center' }}>
                         <Typography variant="body2" color="text.secondary">
-                            No datasets match these filters.
+                            {hasActiveFilters ? 'No datasets match these filters.' : 'No datasets in this project yet.'}
                         </Typography>
                     </Box>
                 )}
