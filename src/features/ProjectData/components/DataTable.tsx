@@ -40,6 +40,7 @@ function DataTable({
     const pagination = useDatasetPagination(projectId, { filters });
     const { count, pageCount, pageIndex, pageSize, setPage, setPageSize } = pagination;
     const hasActiveFilters = Object.values(filters).some((value) => !!value);
+    const totalProjectCount = project?.stats?.datasets.count ?? 0;
 
     const { table, isLoading, isFetching } = useDataTableState({
         pagination,
@@ -140,7 +141,10 @@ function DataTable({
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, pr: 1 }}>
                     {[
                         { label: 'Subjects', value: project?.stats?.datasets?.subject_count ?? 0 },
-                        { label: 'Datasets', value: count },
+                        {
+                            label: 'Datasets',
+                            value: count !== totalProjectCount ? `${count} / ${totalProjectCount}` : count,
+                        },
                     ].map((stat) => (
                         <Box key={stat.label} sx={{ textAlign: 'right' }}>
                             <Typography
@@ -161,7 +165,7 @@ function DataTable({
                                     lineHeight: 1.2,
                                 }}
                             >
-                                {stat.value.toLocaleString()}
+                                {typeof stat.value === 'number' ? stat.value.toLocaleString() : stat.value}
                             </Typography>
                         </Box>
                     ))}
