@@ -134,9 +134,9 @@ function MyProjects() {
                         onPageSizeChange={setPageSize}
                     />
 
-                    {isLoading && <ProjectsLoadingSkeleton />}
+                    {(isLoading || isFetching) && <ProjectsLoadingSkeleton />}
 
-                    {!isLoading && filteredCount === 0 && (
+                    {!isLoading && !isFetching && filteredCount === 0 && (
                         <Alert severity="info">No projects match your search. Try adjusting your filters.</Alert>
                     )}
 

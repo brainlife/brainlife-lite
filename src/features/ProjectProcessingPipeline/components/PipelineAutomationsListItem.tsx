@@ -71,7 +71,7 @@ function PipelineAutomationsListItem({
     graphViewSettings: IGraphViewSettings;
     /** Centers the canvas on this rule without opening the summary modal */
     onFocus: () => void;
-    /** Opens the modal for this rule (`?ruleId=` + `view`) */
+    /** Opens the modal for this rule (`?pipeline_ruleId=` + `pipeline_view`) */
     onOpen: () => void;
 }) {
     const appName = rule?.app?.name;

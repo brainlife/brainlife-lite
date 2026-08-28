@@ -19,12 +19,14 @@ function DebouncedFreeSoloFilter({
     sx,
     label,
     options,
+    loading = false,
     value,
     onCommit,
 }: {
     sx?: SxProps;
     label: string;
     options: string[];
+    loading?: boolean;
     value?: string;
     onCommit: (value: string | undefined) => void;
 }) {
@@ -59,6 +61,7 @@ function DebouncedFreeSoloFilter({
             freeSolo
             autoHighlight
             size="small"
+            loading={loading}
             options={options}
             value={value ?? null}
             inputValue={inputValue}

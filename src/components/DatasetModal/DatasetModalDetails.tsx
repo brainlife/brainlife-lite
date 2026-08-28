@@ -105,17 +105,16 @@ function DatasetModalDetails({
     }, [dataset?.storage_config]);
 
     return (
-        <Box sx={{ padding: '1rem' }}>
+        <Box>
             <Paper
+                elevation={0}
                 sx={{
-                    borderTop: '4px solid',
-                    borderColor: 'primary.light',
-                    boxShadow: '0 4px 20px rgba(50, 110, 70, 0.2)',
-                    padding: '2rem',
-                    marginTop: '1rem',
-                    marginBottom: '2rem',
+                    border: '1px solid',
+                    borderColor: 'divider',
+                    borderRadius: 0.5,
+                    p: 2,
+                    mb: 2,
                 }}
-                elevation={1}
             >
                 {canEdit && (
                     <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%', marginBottom: '0.5rem' }}>
@@ -180,17 +179,18 @@ function DatasetModalDetails({
                 )}
             </Paper>
             {hasValidationTask && dataset && (
-                <Box sx={{ marginBottom: '2rem' }}>
-                    <DatasetModalDetailsValidation dataset={dataset} unmountOnExit={false} variant="elevation" />
+                <Box sx={{ mb: 2 }}>
+                    <DatasetModalDetailsValidation dataset={dataset} unmountOnExit={false} variant="outlined" />
                 </Box>
             )}
             <Box>
                 <TableContainer
                     component={Paper}
+                    elevation={0}
                     sx={{
-                        borderTop: '4px solid',
-                        borderColor: 'primary.light',
-                        boxShadow: '0 4px 20px rgba(50, 110, 70, 0.2)',
+                        border: '1px solid',
+                        borderColor: 'divider',
+                        borderRadius: 0.5,
                     }}
                 >
                     <Table>

@@ -1,9 +1,10 @@
 import DatatypeNext from '@/components/DatatypeNext';
+import { buildDataPath } from '@/features/ProjectData/contexts/ProjectDataNavigationContext.helpers';
+import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
 import {
     NeedsActionItem,
     NeedsActionMissingInput,
 } from '@/features/ProjectProcessingSummary/hooks/useProcessingSummaryNeedsAction';
-import { useProjectProcessingNavigation } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { getId } from '@/utils/common';
 import { Box, Button, Chip, Divider, Stack, Typography } from '@mui/material';
@@ -98,14 +99,14 @@ function SummaryNeedsActionMissing({ item }: { item: NeedsActionItem }) {
                     sx={{ color: 'common.white' }}
                     disableElevation
                     onClick={() => {
-                        const params = new URLSearchParams();
+                        if (!projectId) return;
+                        const filters: { subject?: string; session?: string } = {};
                         if (item.affectedGroupCount === 1 && item.affectedGroupIds?.[0]) {
                             const [subject, session] = item.affectedGroupIds[0].split('/');
-                            if (subject) params.set('subject', subject);
-                            if (session) params.set('session', session);
+                            if (subject) filters.subject = subject;
+                            if (session) filters.session = session;
                         }
-                        const query = params.toString();
-                        navigate(`/projects/${projectId}/data${query ? `?${query}` : ''}`);
+                        navigate(buildDataPath(projectId, filters));
                     }}
                 >
                     Open in Data

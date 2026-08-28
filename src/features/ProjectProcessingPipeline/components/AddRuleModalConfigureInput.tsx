@@ -1,4 +1,4 @@
-import DatatypeNext from '@/components/DatatypeNext';
+import DatatypeNext, { NAME_STYLES } from '@/components/DatatypeNext';
 import { EditFormCheckboxField, EditFormField } from '@/components/EditForm/EditFormField';
 import SelectUserProject from '@/components/SelectUserProject';
 import ResolveAmbiguousCasesInputAnnotationFilter from '@/features/ProjectProcessingSummary/components/ResolveAmbiguousCasesInputAnnotationFilter';
@@ -69,14 +69,14 @@ function AddRuleModalConfigureInput({
     return (
         <Paper variant="outlined" elevation={0} sx={{ p: 3, mb: 4 }}>
             <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                <Box sx={{ display: 'flex', gap: 1, minWidth: 0, width: '100%', alignItems: 'flex-start' }}>
+                <Box sx={{ display: 'flex', gap: 1, minWidth: 0, width: '100%', alignItems: 'center' }}>
                     <Typography
                         fontWeight={600}
                         sx={{
                             flexShrink: 0,
                             maxWidth: { xs: '45%', sm: 240 },
-                            mt: '4px',
                             wordBreak: 'break-word',
+                            fontSize: `${NAME_STYLES.lg.fontSize}px`,
                             color: value.includeInput ? 'primary.main' : 'text.secondary',
                         }}
                     >

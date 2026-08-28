@@ -1,9 +1,9 @@
 import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
-import { Box, Chip, Divider, Tooltip, Typography } from '@mui/material';
+import { Box, Divider, Tooltip, Typography } from '@mui/material';
 import { BookCheck, HelpCircle, ShieldCheck, XIcon } from 'lucide-react';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { legacyBrainlifeStringToColor } from './DatatypeChakra';
-import DatatypeChip from './DatatypeChips';
+import DatatypeChipNext from './DatatypeChipNext';
 
 export interface IDatatypeNext {
     name: string;
@@ -20,18 +20,18 @@ export interface IDatatypeNext {
     onDeleteAnnotation?: (annotation: string) => void;
 }
 
-const CHIP_STYLES = {
-    sm: { fontSize: 9, height: 13, padding: 1, margin: 2 },
-    md: { fontSize: 12, height: 17, padding: 1, margin: 2 },
-    lg: { fontSize: 14, height: 21, padding: 2, margin: 2 },
-    xl: { fontSize: 24, height: 38, padding: 4, margin: 4 },
+export const CHIP_STYLES = {
+    sm: { fontSize: 9, padding: 4, margin: 3 },
+    md: { fontSize: 10, padding: 5, margin: 4 },
+    lg: { fontSize: 13, padding: 6, margin: 5 },
+    xl: { fontSize: 15, padding: 7, margin: 6 },
 } as const;
 
-const NAME_STYLES = {
-    sm: { fontSize: 10, height: 16, padding: 2, margin: 2 },
-    md: { fontSize: 13, height: 22, padding: 2, margin: 2 },
-    lg: { fontSize: 16, height: 28, padding: 3, margin: 2 },
-    xl: { fontSize: 26, height: 40, padding: 4, margin: 4 },
+export const NAME_STYLES = {
+    sm: { fontSize: 12, padding: 0 },
+    md: { fontSize: 14, padding: 2 },
+    lg: { fontSize: 16, padding: 3 },
+    xl: { fontSize: 20, padding: 4 },
 } as const;
 
 function countFullyFittingItems(itemWidths: number[], availableWidth: number, overflowWidth: number): number {
@@ -77,13 +77,13 @@ function DatatypeNext({
         return datatypeTags;
     }, [initialDatatypeTags, datatypeTagsPassInputId]);
 
-    const hasTags = datatypeTags.length > 0;
+    const hasDatatypeTags = datatypeTags.length > 0;
 
     const rootRef = useRef<HTMLDivElement>(null);
     const fixedRef = useRef<HTMLDivElement>(null);
     const measureRef = useRef<HTMLDivElement>(null);
 
-    const [visibleTagCount, setVisibleTagCount] = useState(datatypeTags.length);
+    const [visibleDatatypeTagCount, setVisibleDatatypeTagCount] = useState(datatypeTags.length);
     const [visibleAnnotationCount, setVisibleAnnotationCount] = useState(annotations.length);
 
     const itemsKey = `${datatypeTags.join('\0')}|${annotations.join('\0')}|${size}|${ignored}|${!!onDeleteDatatypeTag}|${!!onDeleteAnnotation}|${showAnnotationsPrefix}`;
@@ -97,7 +97,7 @@ function DatatypeNext({
         const update = () => {
             const availableWidth = Math.max(root.clientWidth - fixed.offsetWidth, 0);
             if (availableWidth <= 0) {
-                setVisibleTagCount(0);
+                setVisibleDatatypeTagCount(0);
                 setVisibleAnnotationCount(0);
                 return;
             }
@@ -124,7 +124,7 @@ function DatatypeNext({
 
             // Everything fits — don't minify.
             if (totalNaturalWidth <= availableWidth) {
-                setVisibleTagCount(datatypeTags.length);
+                setVisibleDatatypeTagCount(datatypeTags.length);
                 setVisibleAnnotationCount(annotations.length);
                 return;
             }
@@ -139,7 +139,7 @@ function DatatypeNext({
                 ? countFullyFittingItems(annotationWidths, widthForAnnotations, annotationOverflowWidth)
                 : 0;
 
-            setVisibleTagCount(nextVisibleTagCount);
+            setVisibleDatatypeTagCount(nextVisibleTagCount);
             setVisibleAnnotationCount(nextVisibleAnnotationCount);
         };
 
@@ -149,10 +149,11 @@ function DatatypeNext({
         return () => observer.disconnect();
     }, [annotations.length, datatypeTags.length, hasAnnotations, itemsKey, showAnnotationsPrefix]);
 
-    const visibleTags = datatypeTags.slice(0, visibleTagCount);
-    const hiddenTags = datatypeTags.slice(visibleTagCount);
+    const visibleDatatypeTags = datatypeTags.slice(0, visibleDatatypeTagCount);
+    const hiddenDatatypeTags = datatypeTags.slice(visibleDatatypeTagCount);
     const visibleAnnotations = annotations.slice(0, visibleAnnotationCount);
     const hiddenAnnotations = annotations.slice(visibleAnnotationCount);
+    const hasIcon = supportsValidation || supportsGroupAnalysis || ignored || optional;
 
     return (
         <Box
@@ -164,11 +165,11 @@ function DatatypeNext({
                 width: '100%',
                 maxWidth: '100%',
                 minWidth: 0,
+                boxSizing: 'border-box',
                 overflow: 'hidden',
-                gap: 0.5,
             }}
         >
-            <Box ref={fixedRef} sx={{ display: 'flex', alignItems: 'center', flexShrink: 0, gap: 0.25 }}>
+            <Box ref={fixedRef} sx={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
                 {supportsValidation && (
                     <Tooltip title="This datatype supports validation" placement="top">
                         <ShieldCheck size={iconSize} />
@@ -193,11 +194,9 @@ function DatatypeNext({
                     variant="body2"
                     sx={{
                         fontSize: `${nameStyle.fontSize}px`,
-                        height: `${nameStyle.height}px`,
                         padding: `${nameStyle.padding}px`,
-                        paddingLeft: 0,
-                        margin: `${nameStyle.margin}px`,
-                        marginLeft: 0,
+                        marginLeft: hasIcon ? '4px' : '0',
+                        marginRight: `4px`,
                         boxSizing: 'border-box',
                         color: nameColor,
                     }}
@@ -221,29 +220,20 @@ function DatatypeNext({
             >
                 {datatypeTags.map((tag) => (
                     <Box key={tag} data-measure-tag sx={{ display: 'inline-flex' }}>
-                        <DatatypeChip
-                            textContent={tag}
-                            displayMode="single-line-ellipses"
-                            ignored={ignored}
-                            variant="filled"
-                            datatypeTagStyles={chipStyle}
-                            onDelete={onDeleteDatatypeTag}
-                        />
+                        <DatatypeChipNext tag={tag} chipStyle={chipStyle} ignored={ignored} />
                     </Box>
                 ))}
                 <Box data-measure-tag-overflow sx={{ display: 'inline-flex' }}>
-                    <DatatypeChip
-                        textContent={`+${Math.max(datatypeTags.length, 1)}`}
-                        displayMode="single-line-ellipses"
+                    <DatatypeChipNext
+                        tag={`+${Math.max(datatypeTags.length, 1)}`}
+                        chipStyle={chipStyle}
                         ignored={ignored}
-                        variant="filled"
-                        datatypeTagStyles={chipStyle}
                     />
                 </Box>
                 {hasAnnotations && (
                     <>
                         <Box data-measure-chrome sx={{ display: 'inline-flex', alignItems: 'center' }}>
-                            <Divider orientation="vertical" flexItem sx={{ mx: 0.5, minHeight: nameStyle.height }} />
+                            <Divider orientation="vertical" flexItem sx={{ mx: 0.5 }} />
                         </Box>
                         {showAnnotationsPrefix && (
                             <Typography
@@ -290,34 +280,24 @@ function DatatypeNext({
                 )}
             </Box>
 
-            {hasTags &&
-                visibleTags.map((tag) => (
-                    <DatatypeChip
+            {hasDatatypeTags &&
+                visibleDatatypeTags.map((tag) => (
+                    <DatatypeChipNext
+                        onDelete={onDeleteDatatypeTag ? () => onDeleteDatatypeTag(tag) : undefined}
                         key={tag}
-                        textContent={tag}
-                        displayMode="single-line-ellipses"
+                        tag={tag}
+                        chipStyle={chipStyle}
                         ignored={ignored}
-                        variant="filled"
-                        datatypeTagStyles={chipStyle}
-                        onDelete={onDeleteDatatypeTag}
                     />
                 ))}
-            {hiddenTags.length > 0 && (
-                <Tooltip title={hiddenTags.join(', ')} placement="top">
-                    <Box component="span" sx={{ flexShrink: 0 }}>
-                        <Chip
-                            label={`+${hiddenTags.length}`}
-                            size="small"
-                            sx={{
-                                fontSize: `${chipStyle.fontSize}px`,
-                                height: `${chipStyle.height}px`,
-                                padding: `0px`,
-                                margin: `${chipStyle.margin}px`,
-                                marginLeft: 0,
-                                backgroundColor: 'info.main',
-                                color: 'white',
-                                borderRadius: '4px',
-                            }}
+            {hiddenDatatypeTags.length > 0 && (
+                <Tooltip title={hiddenDatatypeTags.join(', ')} placement="top" sx={{ zIndex: 1000 }}>
+                    <Box sx={{ display: 'inline-flex' }}>
+                        <DatatypeChipNext
+                            typographyProps={{ sx: { whiteSpace: 'nowrap' } }}
+                            tag={`+${hiddenDatatypeTags.length}`}
+                            chipStyle={chipStyle}
+                            ignored={ignored}
                         />
                     </Box>
                 </Tooltip>
@@ -330,7 +310,11 @@ function DatatypeNext({
                         <Typography
                             variant="body2"
                             color="text.secondary"
-                            sx={{ fontSize: `${chipStyle.fontSize}px`, flexShrink: 0 }}
+                            sx={{
+                                fontSize: `${chipStyle.fontSize}px`,
+                                flexShrink: 0,
+                                mx: `${chipStyle.margin}px`,
+                            }}
                         >
                             Annotations:
                         </Typography>

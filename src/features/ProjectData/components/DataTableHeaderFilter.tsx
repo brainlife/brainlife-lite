@@ -13,7 +13,7 @@ function DataTableHeaderFilter({ table, column }: { table: DataTableInstance; co
                 <TableHeaderFilterAutocomplete column={column} />
             ) : column.id === 'Datatype' ? (
                 <DataTableHeaderFilterDatatypes column={column} />
-            ) : column.id === 'Description' ? (
+            ) : column.id === 'Source' ? (
                 <TableHeaderFilterText column={column} />
             ) : column.id === 'Created' ? (
                 <TableHeaderFilterDate column={column} />
