@@ -116,7 +116,7 @@ function useDANDITableState({ defaultVersion }: { defaultVersion: string }) {
                 }
             ),
             columnHelper.accessor((row) => fileTypeFromPath(row.path), {
-                id: 'Type',
+                id: 'Datatype',
                 size: 100,
                 header: DANDITableHeader,
                 cell: DANDITableCell,
