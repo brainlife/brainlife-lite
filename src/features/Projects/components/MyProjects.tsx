@@ -1,16 +1,16 @@
 import AppRoutesStyles from '@/AppRoutes.styles';
-import Breadcrumbs from '@/components/Breadcrumbs';
 import InputDebounced from '@/components/InputDebounced';
-import { Alert, Box, InputAdornment, Link, Stack, Typography } from '@mui/material';
-import { Search } from 'lucide-react';
-import { Link as ReactRouterLink } from 'react-router-dom';
-import PaginationBar from '@/components/PaginationBar';
+import NewProjectModal from '@/components/NewProjectModal';
+import { Alert, Box, Button, InputAdornment, Pagination, Stack, TablePagination, Typography } from '@mui/material';
+import { Plus, Search } from 'lucide-react';
+import { useState } from 'react';
 import useSearchMyProjects from '../hooks/useSearchMyProjects';
 import MyProjectsFilters from './MyProjectsFilters';
 import ProjectSection from './ProjectSection';
 import ProjectsLoadingSkeleton from './ProjectsLoadingSkeleton';
 
 function MyProjects() {
+    const [isNewProjectModalOpen, setIsNewProjectModalOpen] = useState(false);
     const {
         filters,
         setFilters,
@@ -46,127 +46,146 @@ function MyProjects() {
         );
     }
 
-    if (hasNoProjects) {
-        return (
-            <Box margin={AppRoutesStyles.margin} sx={{ pt: 2 }}>
-                <Breadcrumbs breadcrumbs={[{ name: 'Projects' }]} sx={{ mb: 2 }} />
-                <Typography display="inline" color="warning">
-                    You are not part of any projects yet.
-                </Typography>{' '}
-                <Link color="primary" component={ReactRouterLink} to="/projects/new">
-                    Click here to get started.
-                </Link>
-            </Box>
-        );
-    }
-
     return (
         <Box margin={AppRoutesStyles.margin} sx={{ pt: 2, pb: 6 }}>
             <Stack sx={{ mb: 4 }}>
-                <Breadcrumbs breadcrumbs={[{ name: 'Projects' }]} sx={{ mb: 1 }} />
-                <Typography variant="h5" color="section.projects" fontWeight={700}>
-                    My Projects
-                </Typography>
+                <Box
+                    sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: 2,
+                    }}
+                >
+                    <Typography variant="h5" color="section.projects" fontWeight={700}>
+                        My Projects
+                    </Typography>
+                    <Button
+                        onClick={() => setIsNewProjectModalOpen(true)}
+                        variant="contained"
+                        disableElevation
+                        startIcon={<Plus size={16} />}
+                        sx={{ flexShrink: 0 }}
+                    >
+                        New Project
+                    </Button>
+                </Box>
                 <Typography variant="body1" color="section.projects" sx={{ lineHeight: 1.7 }}>
                     Search and filter projects you administer, contribute to, or follow as a guest.
                 </Typography>
             </Stack>
 
-            <Box
-                sx={{
-                    display: 'flex',
-                    alignItems: 'flex-start',
-                    gap: 3,
-                    flexDirection: { xs: 'column', md: 'row' },
-                    minWidth: 0,
-                    width: '100%',
-                }}
-            >
+            {hasNoProjects ? (
+                <Typography color="warning">You are not part of any projects yet.</Typography>
+            ) : (
                 <Box
                     sx={{
-                        width: { xs: '100%', md: 320 },
-                        flexShrink: 0,
-                        position: { md: 'sticky' },
-                        top: { md: 16 },
-                        alignSelf: { md: 'flex-start' },
+                        display: 'flex',
+                        alignItems: 'flex-start',
+                        gap: 3,
+                        flexDirection: { xs: 'column', md: 'row' },
+                        minWidth: 0,
+                        width: '100%',
                     }}
                 >
-                    <MyProjectsFilters
-                        filters={filters}
-                        filterOptions={filterOptions}
-                        isLoadingApps={isLoadingApps}
-                        isLoadingDatatypes={isLoadingDatatypes}
-                        isLoadingUsers={isLoadingUsers}
-                        isLoadingResources={isLoadingResources}
-                        filteredCount={filteredCount}
-                        totalCount={totalCount}
-                        onFiltersChange={setFilters}
-                        onClearFilters={clearFilters}
-                    />
-                </Box>
-
-                <Box sx={{ flex: 1, minWidth: 0, maxWidth: '100%' }}>
-                    <InputDebounced
-                        fullWidth
-                        debounceMs={250}
-                        value={filters.search}
-                        onDebouncedChange={(search) => setFilters({ ...filters, search })}
-                        placeholder="Search by name or description..."
-                        sx={{ mb: 1 }}
-                        slotProps={{
-                            input: {
-                                startAdornment: (
-                                    <InputAdornment position="start">
-                                        <Search size={18} />
-                                    </InputAdornment>
-                                ),
-                            },
+                    <Box
+                        sx={{
+                            width: { xs: '100%', md: 320 },
+                            flexShrink: 0,
+                            position: { md: 'sticky' },
+                            top: { md: 16 },
+                            alignSelf: { md: 'flex-start' },
                         }}
-                    />
+                    >
+                        <MyProjectsFilters
+                            filters={filters}
+                            filterOptions={filterOptions}
+                            isLoadingApps={isLoadingApps}
+                            isLoadingDatatypes={isLoadingDatatypes}
+                            isLoadingUsers={isLoadingUsers}
+                            isLoadingResources={isLoadingResources}
+                            filteredCount={filteredCount}
+                            totalCount={totalCount}
+                            onFiltersChange={setFilters}
+                            onClearFilters={clearFilters}
+                        />
+                    </Box>
 
-                    <PaginationBar
-                        pageIndex={pageIndex}
-                        pageCount={pageCount}
-                        pageSize={pageSize}
-                        pageSizeOptions={pageSizeOptions}
-                        isFetching={isFetching}
-                        onPageChange={setPage}
-                        onPageSizeChange={setPageSize}
-                    />
+                    <Box sx={{ flex: 1, minWidth: 0, maxWidth: '100%' }}>
+                        <InputDebounced
+                            fullWidth
+                            debounceMs={250}
+                            value={filters.search}
+                            onDebouncedChange={(search) => setFilters({ ...filters, search })}
+                            placeholder="Search by name or description..."
+                            sx={{ mb: 1 }}
+                            slotProps={{
+                                input: {
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <Search size={18} />
+                                        </InputAdornment>
+                                    ),
+                                },
+                            }}
+                        />
 
-                    {(isLoading || isFetching) && <ProjectsLoadingSkeleton />}
+                        <Pagination
+                            size="small"
+                            count={Math.max(pageCount, 1)}
+                            boundaryCount={1}
+                            sx={{ mt: 1, mb: 2 }}
+                            siblingCount={1}
+                            page={pageIndex + 1}
+                            onChange={(_, value) => setPage(value - 1)}
+                            disabled={isFetching}
+                        />
 
-                    {!isLoading && !isFetching && filteredCount === 0 && (
-                        <Alert severity="info">No projects match your search. Try adjusting your filters.</Alert>
-                    )}
+                        {(isLoading || isFetching) && <ProjectsLoadingSkeleton />}
 
-                    {!isLoading && filteredCount > 0 && (
-                        <Box sx={{ opacity: isFetching ? 0.6 : 1, transition: 'opacity 0.15s ease' }}>
-                            <ProjectSection
-                                projects={projects}
-                                filteredProjects={projects}
-                                searchTerm={filters.search}
-                                filtersActive={filtersActive}
-                                emptyMessage="You are not part of any projects yet."
-                            />
-                        </Box>
-                    )}
+                        {!isLoading && !isFetching && filteredCount === 0 && (
+                            <Alert severity="info">No projects match your search. Try adjusting your filters.</Alert>
+                        )}
 
-                    {!isLoading && filteredCount > 0 && (
-                        <Box sx={{ mt: 2 }}>
-                            <PaginationBar
-                                pageIndex={pageIndex}
-                                pageCount={pageCount}
-                                pageSize={pageSize}
-                                pageSizeOptions={pageSizeOptions}
-                                isFetching={isFetching}
-                                onPageChange={setPage}
-                                onPageSizeChange={setPageSize}
-                            />
-                        </Box>
-                    )}
+                        {!isLoading && filteredCount > 0 && (
+                            <Box sx={{ opacity: isFetching ? 0.6 : 1, transition: 'opacity 0.15s ease' }}>
+                                <ProjectSection
+                                    projects={projects}
+                                    filteredProjects={projects}
+                                    searchTerm={filters.search}
+                                    filtersActive={filtersActive}
+                                    emptyMessage="You are not part of any projects yet."
+                                />
+                            </Box>
+                        )}
+
+                        {!isLoading && filteredCount > 0 && (
+                            <Box sx={{ mt: 2 }}>
+                                <TablePagination
+                                    component="div"
+                                    count={filteredCount}
+                                    page={pageIndex}
+                                    onPageChange={(_event, nextPage) => setPage(nextPage)}
+                                    rowsPerPage={pageSize}
+                                    onRowsPerPageChange={(event) => setPageSize(Number(event.target.value))}
+                                    rowsPerPageOptions={[...pageSizeOptions]}
+                                    disabled={isFetching}
+                                    slotProps={{
+                                        select: { disabled: isFetching },
+                                    }}
+                                    sx={{
+                                        overflow: 'visible',
+                                        '& .MuiTablePagination-toolbar': { minHeight: 0, pl: 0, pr: 1 },
+                                        '& .MuiTablePagination-spacer': { display: 'none' },
+                                    }}
+                                />
+                            </Box>
+                        )}
+                    </Box>
                 </Box>
-            </Box>
+            )}
+
+            <NewProjectModal isOpen={isNewProjectModalOpen} onClose={() => setIsNewProjectModalOpen(false)} />
         </Box>
     );
 }
