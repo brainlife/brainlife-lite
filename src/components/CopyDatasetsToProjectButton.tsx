@@ -25,11 +25,13 @@ function CopyDatasetsToProjectButton({
     tooltipTitle,
     children,
     disabled,
+    onCopyToProject,
     ...buttonProps
 }: {
     datasetIds: string[];
     iconButton?: boolean;
     tooltipTitle?: string;
+    onCopyToProject?: (args: { projectToCopyTo: string; datasetIds: string[] }) => Promise<void> | void;
 } & Omit<ButtonOwnProps, 'onClick'>) {
     const { projectId } = useParams<{ projectId: string }>();
     const navigate = useNavigate();
@@ -81,6 +83,12 @@ function CopyDatasetsToProjectButton({
             }
 
             if (!projectToCopyTo) return;
+
+            if (onCopyToProject) {
+                await onCopyToProject({ projectToCopyTo, datasetIds });
+                resetAndClose();
+                return;
+            }
 
             await copyDatasetsToProject({ datasetIds, projectToCopyTo });
 

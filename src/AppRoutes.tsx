@@ -1,6 +1,7 @@
 import ErrorPageNotAllowed from '@/features/Error/ErrorPageNotAllowed';
 import ErrorPageNotFound from '@/features/Error/ErrorPageNotFound';
 import ProjectProcessingPipeline from '@/features/ProjectProcessingPipeline/ProjectProcessingPipeline';
+import ProjectsPage from '@/features/Projects/ProjectsPage';
 import { ChakraProvider } from '@chakra-ui/react';
 import ProjectPage from '@features/Project/ProjectPage';
 import ProjectSettings from '@features/Project/ProjectSettings';
@@ -11,8 +12,8 @@ import { PublicationVisualizationRoute } from '@features/ProjectPublication/comp
 import ProjectPublicationEdit from '@features/ProjectPublicationEdit/ProjectPublicationEdit';
 import ProjectPublicationNew from '@features/ProjectPublicationNew/ProjectPublicationNew';
 import ProjectPublications from '@features/ProjectPublications/ProjectPublications';
-import ProjectsPage from '@/features/Projects/ProjectsPage';
 import { Navigate, Route, Routes, useParams, useSearchParams } from 'react-router-dom';
+import ScrollLock from './components/ScrollLock';
 import AdminPage from './features/Admin/AdminPage';
 import AppPage from './features/Apps/AppPage';
 import AppSettings from './features/Apps/AppSettings';
@@ -27,29 +28,30 @@ import CollectionPage from './features/Collection/CollectionPage';
 import CollectionPageData from './features/Collection/components/CollectionPageData';
 import CollectionPageInfo from './features/Collection/components/CollectionPageInfo';
 import CollectionsPage from './features/Collections/CollectionsPage';
-import DANDIDetailPage from './features/DANDI/DANDIDetailPage';
 import DANDIPage from './features/DANDI/DANDIPage';
+import DANDIOverview from './features/DANDI/DANDIOverview';
+import DANDIData from './features/DANDI/DANDIData';
+import DANDISearchPage from './features/DANDI/DANDISearchPage';
+import DatatypesPage from './features/Datatypes/DatatypesPage';
 import EMBERDetailPage from './features/EMBER/EMBERDetailPage';
 import EMBERPage from './features/EMBER/EMBERPage';
 import Hub from './features/Hub/Hub';
 import ProjectData from './features/ProjectData/ProjectData';
 import ProjectDataS3 from './features/ProjectDataS3/ProjectDataS3';
 import ProjectProcessEditor from './features/ProjectProcessEditor/ProjectProcessEditor';
-import ProjectProcessingProcesses from './features/ProjectProcessingProcesses/ProjectProcessingProcesses';
 import ProjectProcessing from './features/ProjectProcessing/ProjectProcessing';
+import ProjectProcessingProcesses from './features/ProjectProcessingProcesses/ProjectProcessingProcesses';
+import ProjectProcessingSummary from './features/ProjectProcessingSummary/ProjectProcessingSummary';
+import PublicDatasets from './features/PublicDatasets/PublicDatasets';
+import ResearchPage from './features/Research/ResearchPage';
+import ResourcePage from './features/Resources/ResourcePage';
+import ResourceSettings from './features/Resources/ResourceSettings';
+import ResourcesPage from './features/Resources/ResourcesPage';
 import AdminRouteGuard from './guards/AdminRouteGuard';
 import AuthRouteGuard from './guards/AuthRouteGuard';
 import ProjectAgreementsGuard from './guards/ProjectAgreementsGuard';
 import ProjectRouteGuard from './guards/ProjectRouteGuard';
 import theme from './theme';
-import PublicDatasets from './features/PublicDatasets/PublicDatasets';
-import ResearchPage from './features/Research/ResearchPage';
-import DatatypesPage from './features/Datatypes/DatatypesPage';
-import ResourcesPage from './features/Resources/ResourcesPage';
-import ResourcePage from './features/Resources/ResourcePage';
-import ResourceSettings from './features/Resources/ResourceSettings';
-import ProjectProcessingSummary from './features/ProjectProcessingSummary/ProjectProcessingSummary';
-import ScrollLock from './components/ScrollLock';
 
 function LegacyPublicationEditRedirect() {
     const { publicationId } = useParams<{ publicationId: string }>();
@@ -108,18 +110,14 @@ function AppRoutes() {
                 path="/public-datasets/dandi"
                 element={
                     <ChakraProvider theme={theme}>
-                        <DANDIPage />
+                        <DANDISearchPage />
                     </ChakraProvider>
                 }
             />
-            <Route
-                path="/public-datasets/dandi/:identifier"
-                element={
-                    <ChakraProvider theme={theme}>
-                        <DANDIDetailPage />
-                    </ChakraProvider>
-                }
-            />
+            <Route path="/public-datasets/dandi/:identifier" element={<DANDIPage />}>
+                <Route index element={<DANDIOverview />} />
+                <Route path="data" element={<DANDIData />} />
+            </Route>
             <Route
                 path="/public-datasets/ember"
                 element={

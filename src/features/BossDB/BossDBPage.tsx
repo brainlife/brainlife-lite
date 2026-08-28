@@ -1,6 +1,6 @@
 import BreadcrumbsChakra from '@/components/BreadcrumbsChakra';
 import InputDebouncedChakra from '@/components/InputDebouncedChakra';
-import { bossDBQueries } from '@/hooks/BossDBQueries';
+import { bossDBQueries } from '@/hooks/bossDBQueries';
 import { IBossDBCollection } from '@/models/BossDB.model';
 import { Box, Text, Skeleton, Card, CardBody } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';

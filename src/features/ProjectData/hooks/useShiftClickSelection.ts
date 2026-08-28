@@ -1,12 +1,12 @@
+import type { Row, Table } from '@tanstack/react-table';
 import { useCallback } from 'react';
-import type { DataTableInstance, DataTableRowInstance } from './useDataTableState';
 
 export type ShiftClickSelectEvent = { shiftKey: boolean };
-export type ShiftClickSelectHandler = (row: DataTableRowInstance, event: ShiftClickSelectEvent) => void;
+export type ShiftClickSelectHandler<TData = unknown> = (row: Row<TData>, event: ShiftClickSelectEvent) => void;
 
-const anchorByTable = new WeakMap<DataTableInstance, { current: string | null }>();
+const anchorByTable = new WeakMap<object, { current: string | null }>();
 
-function getAnchorRef(table: DataTableInstance) {
+function getAnchorRef(table: object) {
     let anchorRef = anchorByTable.get(table);
     if (!anchorRef) {
         anchorRef = { current: null };
@@ -15,18 +15,22 @@ function getAnchorRef(table: DataTableInstance) {
     return anchorRef;
 }
 
-function getSelectableRows(table: DataTableInstance): DataTableRowInstance[] {
-    return table.getGroupedRowModel().rows.flatMap((group) => (group.getIsGrouped() ? group.subRows : [group]));
+function getSelectableRows<TData>(table: Table<TData>): Row<TData>[] {
+    return table
+        .getGroupedRowModel()
+        .rows.flatMap((group) => (group.getIsGrouped() ? group.subRows : [group]))
+        .filter((row) => row.getCanSelect());
 }
 
-function getAnchorId(row: DataTableRowInstance): string {
-    return row.original._id ?? row.id;
+function getAnchorId<TData>(row: Row<TData>): string {
+    const original = row.original as { _id?: string };
+    return original._id ?? row.id;
 }
 
-function useShiftClickSelection(table: DataTableInstance) {
+function useShiftClickSelection<TData>(table: Table<TData>) {
     const anchorIdRef = getAnchorRef(table);
 
-    const handleSelectClick = useCallback<ShiftClickSelectHandler>(
+    const handleSelectClick = useCallback<ShiftClickSelectHandler<TData>>(
         (row, event) => {
             const selectableRows = getSelectableRows(table);
 
@@ -37,10 +41,10 @@ function useShiftClickSelection(table: DataTableInstance) {
                 const clickedIndex = selectableRows.findIndex((selectableRow) => selectableRow.id === row.id);
 
                 if (anchorIndex !== -1 && clickedIndex !== -1) {
-                    const start = Math.min(anchorIndex, clickedIndex);
-                    const end = Math.max(anchorIndex, clickedIndex);
                     table.setRowSelection((old) => {
                         const next = { ...old };
+                        const start = Math.min(anchorIndex, clickedIndex);
+                        const end = Math.max(anchorIndex, clickedIndex);
                         for (let index = start; index <= end; index++) {
                             next[selectableRows[index].id] = true;
                         }
