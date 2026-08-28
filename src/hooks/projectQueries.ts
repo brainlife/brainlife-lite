@@ -51,7 +51,7 @@ export function buildUserProjectsFind(userSub: string, params: UserProjectsListP
     }
 
     if (params.datatypeIds.length > 0) {
-        clauses.push({ 'stats.datasets.datatypes': { $in: params.datatypeIds } });
+        clauses.push({ 'stats.datasets.datatypes_detail.type': { $in: params.datatypeIds } });
     }
 
     if (params.userIds.length > 0) {

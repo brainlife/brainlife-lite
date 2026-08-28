@@ -1,24 +1,13 @@
-import DatatypeChip from '@/components/DatatypeChips';
+import { Typography } from '@mui/material';
 import type { DataTableCellContext } from '../hooks/useDataTableState';
 
 export function DataTableAnnotationsCell({ getValue }: DataTableCellContext) {
     const annotations = getValue<string[]>() ?? [];
+    if (annotations.length === 0) return null;
+
     return (
-        <>
-            {annotations.map((annotation) => (
-                <DatatypeChip
-                    key={annotation}
-                    textContent={annotation}
-                    displayMode="single-line-all"
-                    variant="outlined"
-                    datatypeTagStyles={{
-                        fontSize: 9,
-                        height: 13,
-                        padding: 1,
-                        margin: 2,
-                    }}
-                />
-            ))}
-        </>
+        <Typography variant="caption" className="line-clamp-1" sx={{ fontSize: '10px' }}>
+            {annotations.join(' · ')}
+        </Typography>
     );
 }

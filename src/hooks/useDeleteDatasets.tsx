@@ -20,6 +20,9 @@ function useDeleteDatasets() {
                     datasets: [...queryData.datasets.filter((d) => !datasetIds.includes(d?._id || ''))],
                 });
             }
+            for (const id of datasetIds) {
+                queryClient.removeQueries({ queryKey: datasetQueries.detail(id).queryKey });
+            }
             queryClient.invalidateQueries({
                 queryKey: [...datasetQueries.project.root(), 'paginated', projectId],
             });

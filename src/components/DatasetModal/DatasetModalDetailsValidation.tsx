@@ -37,10 +37,12 @@ function DatasetModalDetailsValidation({
                 disableGutters
                 defaultExpanded
                 sx={{
-                    borderTop: '4px solid',
-                    borderColor: 'primary.light',
-                    boxShadow: '0 4px 20px rgba(50, 110, 70, 0.2)',
-                    minHeight: '0px',
+                    border: '1px solid',
+                    borderColor: 'divider',
+                    borderRadius: 0.5,
+                    boxShadow: 'none',
+                    minHeight: 0,
+                    '&:before': { display: 'none' },
                 }}
                 variant={variant}
             >

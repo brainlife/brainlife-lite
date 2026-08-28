@@ -26,7 +26,8 @@ function ProjectPage() {
 
     const selectedTab = useMemo(() => {
         if (matchPath({ path: '/projects/:projectId', end: true }, pathname)) return 0;
-        if (matchPath('/projects/:projectId/data', pathname)) return 1;
+        if (matchPath('/projects/:projectId/data', pathname) || matchPath('/projects/:projectId/data/*', pathname))
+            return 1;
         if (matchPath('/projects/:projectId/data-s3', pathname)) return 1;
         if (
             matchPath('/projects/:projectId/processing', pathname) ||

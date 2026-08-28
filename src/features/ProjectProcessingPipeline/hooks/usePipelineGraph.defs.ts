@@ -25,7 +25,7 @@ export const PIPELINE_GROUP_NODE_TYPE = 'PipelineGroupNode';
 export const PIPELINE_EDGE_TYPE = 'PipelineEdge';
 
 /** Layout footprint for rounded-square app nodes (name rendered inside) */
-export const APP_NODE_WIDTH = 300;
+export const APP_NODE_WIDTH = 340;
 export const APP_NODE_HEIGHT = 340;
 
 export const GROUP_NODE_WIDTH = 520;

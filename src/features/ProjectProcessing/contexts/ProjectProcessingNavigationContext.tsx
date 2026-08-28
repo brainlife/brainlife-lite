@@ -87,7 +87,8 @@ export function ProjectProcessingNavigationProvider({ children }: PropsWithChild
     const openPipelineModal = useCallback(
         (ruleId: string, view: ProcessingPipelineModalView = 'summary') => {
             setSearchParams((prev) => {
-                if (prev.get('ruleId') === ruleId && prev.get('view') === view) return prev;
+                const current = searchParamsToPipelineModalSelection(prev);
+                if (current?.ruleId === ruleId && current.view === view) return prev;
                 return pipelineModalSelectionToSearchParams(prev, { ruleId, view });
             });
         },
@@ -97,9 +98,9 @@ export function ProjectProcessingNavigationProvider({ children }: PropsWithChild
     const setPipelineModalView = useCallback(
         (view: ProcessingPipelineModalView) => {
             setSearchParams((prev) => {
-                const ruleId = prev.get('ruleId');
-                if (!ruleId || prev.get('view') === view) return prev;
-                return pipelineModalSelectionToSearchParams(prev, { ruleId, view });
+                const current = searchParamsToPipelineModalSelection(prev);
+                if (!current || current.view === view) return prev;
+                return pipelineModalSelectionToSearchParams(prev, { ruleId: current.ruleId, view });
             });
         },
         [setSearchParams]

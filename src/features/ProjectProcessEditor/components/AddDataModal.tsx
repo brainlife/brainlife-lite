@@ -1,6 +1,10 @@
 import DatasetModal from '@/components/DatasetModal/DatasetModal';
 import TableSkeleton from '@/components/TableSkeleton';
 import DataTable from '@/features/ProjectData/components/DataTable';
+import {
+    DataTableFiltersState,
+    EMPTY_DATA_TABLE_FILTERS,
+} from '@/features/ProjectData/contexts/ProjectDataNavigationContext';
 import { DataTableRow } from '@/features/ProjectData/hooks/useDataTableState';
 import { datasetQueries } from '@/hooks/datasetQueries';
 import useStageData from '@/hooks/useStageData';
@@ -21,7 +25,7 @@ import { TransitionProps } from '@mui/material/transitions';
 import { useQuery } from '@tanstack/react-query';
 import { XIcon } from 'lucide-react';
 import { useSnackbar } from 'notistack';
-import { forwardRef, useState } from 'react';
+import { forwardRef, useEffect, useState } from 'react';
 import { Link as RouterLink, useParams } from 'react-router-dom';
 
 const Transition = forwardRef(function Transition(
@@ -38,6 +42,7 @@ function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isO
     const { enqueueSnackbar } = useSnackbar();
     const { mutateAsync, isPending } = useStageData();
     const [selectedRows, setSelectedRows] = useState<DataTableRow[]>([]);
+    const [filters, setFilters] = useState<DataTableFiltersState>(EMPTY_DATA_TABLE_FILTERS);
     const [openedDatasetModal, setOpenedDatasetModal] = useState<string | undefined>(undefined);
     const {
         data: projectHasData,
@@ -77,6 +82,15 @@ function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isO
         setOpenedDatasetModal(row?._id);
     };
 
+    const updateFilter = (updates: Partial<DataTableFiltersState>) => {
+        setFilters((prev) => ({ ...prev, ...updates }));
+    };
+
+    useEffect(() => {
+        if (isOpen) return;
+        setFilters(EMPTY_DATA_TABLE_FILTERS);
+    }, [isOpen]);
+
     return (
         <Dialog open={isOpen} onClose={onClose} fullScreen slots={{ transition: Transition }}>
             <DialogTitle sx={{ padding: '1rem 4rem 0.5rem 4rem' }}>
@@ -105,7 +119,7 @@ function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isO
             </DialogTitle>
 
             <DialogContent sx={{ padding: '0 4rem', flex: 1, display: 'flex', flexDirection: 'column' }}>
-                <Box sx={{ flex: 1, width: '100%' }}>
+                <Box sx={{ flex: 1, width: '100%', overflow: 'hidden' }}>
                     {hasOneIsLoading || hasOneIsRefetching ? (
                         <TableSkeleton />
                     ) : projectHasData ? (
@@ -116,6 +130,9 @@ function AddDataModal({ instanceId, isOpen, onClose }: { instanceId: string; isO
                                 datasetId={openedDatasetModal}
                             />
                             <DataTable
+                                filters={filters}
+                                updateFilter={updateFilter}
+                                clearFilters={() => setFilters(EMPTY_DATA_TABLE_FILTERS)}
                                 onRowClick={handleRowClick}
                                 tableContainerProps={{
                                     sx: { height: `calc(100vh - 290px)` },

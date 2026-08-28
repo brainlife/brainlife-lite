@@ -1,19 +1,24 @@
 import DatasetModal from '@/components/DatasetModal/DatasetModal';
+import {
+    ProjectDataNavigationProvider,
+    useProjectDataNavigation,
+} from '@/features/ProjectData/contexts/ProjectDataNavigationContext';
 import { projectQueries } from '@/hooks/projectQueries';
 import { externalDatasetsManager } from '@/utils/externalDatasets';
 import { Box } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import DandiDatasetBrowser from './components/DandiDatasetBrowser';
 import DataTable from './components/DataTable';
 import ExternalDatasetS3Browser from './components/ExternalDatasetS3Browser';
 
 const noopSelectItems = () => {};
 
-function ProjectData() {
-    const { projectId, datasetId } = useParams<{ projectId: string; datasetId: string }>();
-    const navigate = useNavigate();
+function ProjectDataContent() {
+    const { projectId } = useParams<{ projectId: string }>();
+    const { filters, updateFilter, clearFilters, selectedDatasetId, closeDataset, openDataset } =
+        useProjectDataNavigation();
     const { data: project } = useQuery(projectQueries.detail(projectId));
 
     // Check if this project has BossDB or DANDI datasets that should be displayed with S3 browser
@@ -84,12 +89,29 @@ function ProjectData() {
     return (
         <Box>
             <DatasetModal
-                open={!!datasetId}
-                datasetId={datasetId}
-                onClose={() => navigate(`/projects/${projectId}/data`)}
+                open={!!selectedDatasetId}
+                datasetId={selectedDatasetId ?? undefined}
+                onClose={closeDataset}
             />
-            <DataTable onSelectItems={noopSelectItems} showHeaderActions />
+            <DataTable
+                filters={filters}
+                updateFilter={updateFilter}
+                clearFilters={clearFilters}
+                onSelectItems={noopSelectItems}
+                showHeaderActions
+                onRowClick={(row) => {
+                    if (row._id) openDataset(row._id);
+                }}
+            />
         </Box>
+    );
+}
+
+function ProjectData() {
+    return (
+        <ProjectDataNavigationProvider>
+            <ProjectDataContent />
+        </ProjectDataNavigationProvider>
     );
 }
 

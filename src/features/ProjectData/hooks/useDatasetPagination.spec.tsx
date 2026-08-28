@@ -26,15 +26,7 @@ function buildDataset(overrides: Partial<IDatasetLite> = {}): IDatasetLite {
     } as IDatasetLite;
 }
 
-function mockDatasetsPage({
-    datasets,
-    count,
-    size = 0,
-}: {
-    datasets: IDatasetLite[];
-    count: number;
-    size?: number;
-}) {
+function mockDatasetsPage({ datasets, count, size = 0 }: { datasets: IDatasetLite[]; count: number; size?: number }) {
     axiosGetMock.mockResolvedValue({ data: { datasets, count, size } });
 }
 
@@ -79,11 +71,11 @@ describe('useDatasetPagination', () => {
         expect(result.current.count).toBe(45);
         expect(result.current.size).toBe(9000);
         expect(result.current.pageIndex).toBe(0);
-        expect(result.current.pageSize).toBe(20);
-        expect(result.current.pageCount).toBe(3);
-        expect(result.current.canPageNext).toBe(true);
+        expect(result.current.pageSize).toBe(50);
+        expect(result.current.pageCount).toBe(1);
+        expect(result.current.canPageNext).toBe(false);
         expect(result.current.canPagePrev).toBe(false);
-        expect(getLastRequestParams()).toMatchObject({ skip: 0, limit: 20 });
+        expect(getLastRequestParams()).toMatchObject({ skip: 0, limit: 50 });
     });
 
     it('does not fetch when projectId is undefined', async () => {
@@ -118,11 +110,58 @@ describe('useDatasetPagination', () => {
         expect(result.current.datasets).toEqual([]);
     });
 
-    it('passes subjectId in the find query', async () => {
+    it('passes subject filter as a case-insensitive regex', async () => {
+        mockDatasetsPage({ datasets: [buildDataset()], count: 1 });
+
+        const { result } = renderHook(() => useDatasetPagination('project-1', { filters: { subject: 'sub-01' } }), {
+            wrapper: createWrapper(),
+        });
+
+        await waitFor(() => {
+            expect(result.current.isLoading).toBe(false);
+        });
+
+        const find = JSON.parse(getLastRequestParams().find ?? '{}');
+        expect(find).toMatchObject({
+            removed: false,
+            project: 'project-1',
+            'meta.subject': { $regex: 'sub-01', $options: 'i' },
+        });
+    });
+
+    it('escapes regex metacharacters in text filters', async () => {
         mockDatasetsPage({ datasets: [buildDataset()], count: 1 });
 
         const { result } = renderHook(
-            () => useDatasetPagination('project-1', { subjectId: 'sub-01' }),
+            () => useDatasetPagination('project-1', { filters: { subject: 'sub.01', source: 'a+b' } }),
+            { wrapper: createWrapper() }
+        );
+
+        await waitFor(() => {
+            expect(result.current.isLoading).toBe(false);
+        });
+
+        const find = JSON.parse(getLastRequestParams().find ?? '{}');
+        expect(find['meta.subject']).toEqual({ $regex: 'sub\\.01', $options: 'i' });
+        expect(find.$or).toEqual([
+            { 'prov.task.name': { $regex: 'a\\+b', $options: 'i' } },
+            { desc: { $regex: 'a\\+b', $options: 'i' } },
+        ]);
+    });
+
+    it('passes session, datatype, source, and annotations filters in the find query', async () => {
+        mockDatasetsPage({ datasets: [buildDataset()], count: 1 });
+
+        const { result } = renderHook(
+            () =>
+                useDatasetPagination('project-1', {
+                    filters: {
+                        session: 'ses-02',
+                        datatype: 'dt-1',
+                        source: 'preprocessed',
+                        annotations: 'qc',
+                    },
+                }),
             { wrapper: createWrapper() }
         );
 
@@ -134,14 +173,53 @@ describe('useDatasetPagination', () => {
         expect(find).toMatchObject({
             removed: false,
             project: 'project-1',
-            'meta.subject': 'sub-01',
+            'meta.session': { $regex: 'ses-02', $options: 'i' },
+            datatype: 'dt-1',
+            $or: [
+                { 'prov.task.name': { $regex: 'preprocessed', $options: 'i' } },
+                { desc: { $regex: 'preprocessed', $options: 'i' } },
+            ],
+            tags: 'qc',
+        });
+    });
+
+    it('resets to the first page when filters change', async () => {
+        mockDatasetsPage({ datasets: [buildDataset({ _id: 'page-1' })], count: 45 });
+
+        const { result, rerender } = renderHook(
+            ({ filters }: { filters?: { subject?: string } }) =>
+                useDatasetPagination('project-1', { filters, initialPageSize: 20 }),
+            {
+                wrapper: createWrapper(),
+                initialProps: {},
+            }
+        );
+
+        await waitFor(() => {
+            expect(result.current.isLoading).toBe(false);
+        });
+
+        mockDatasetsPage({ datasets: [buildDataset({ _id: 'page-2' })], count: 45 });
+        act(() => {
+            result.current.pageNext();
+        });
+        await waitFor(() => {
+            expect(result.current.pageIndex).toBe(1);
+        });
+
+        mockDatasetsPage({ datasets: [buildDataset({ _id: 'filtered' })], count: 5 });
+        rerender({ filters: { subject: 'sub-01' } });
+
+        await waitFor(() => {
+            expect(result.current.pageIndex).toBe(0);
+            expect(getLastRequestParams()).toMatchObject({ skip: 0, limit: 20 });
         });
     });
 
     it('pageNext advances to the next page and updates skip', async () => {
         mockDatasetsPage({ datasets: [buildDataset({ _id: 'page-1' })], count: 45 });
 
-        const { result } = renderHook(() => useDatasetPagination('project-1'), {
+        const { result } = renderHook(() => useDatasetPagination('project-1', { initialPageSize: 20 }), {
             wrapper: createWrapper(),
         });
 
@@ -168,7 +246,7 @@ describe('useDatasetPagination', () => {
     it('pagePrev goes back a page', async () => {
         mockDatasetsPage({ datasets: [buildDataset({ _id: 'page-1' })], count: 45 });
 
-        const { result } = renderHook(() => useDatasetPagination('project-1'), {
+        const { result } = renderHook(() => useDatasetPagination('project-1', { initialPageSize: 20 }), {
             wrapper: createWrapper(),
         });
 
@@ -201,7 +279,7 @@ describe('useDatasetPagination', () => {
     it('setPage clamps to the valid page range', async () => {
         mockDatasetsPage({ datasets: [buildDataset()], count: 45 });
 
-        const { result } = renderHook(() => useDatasetPagination('project-1'), {
+        const { result } = renderHook(() => useDatasetPagination('project-1', { initialPageSize: 20 }), {
             wrapper: createWrapper(),
         });
 
@@ -223,7 +301,7 @@ describe('useDatasetPagination', () => {
     it('setPageSize resets to the first page and refetches with the new limit', async () => {
         mockDatasetsPage({ datasets: [buildDataset({ _id: 'page-1' })], count: 100 });
 
-        const { result } = renderHook(() => useDatasetPagination('project-1'), {
+        const { result } = renderHook(() => useDatasetPagination('project-1', { initialPageSize: 20 }), {
             wrapper: createWrapper(),
         });
 
@@ -303,7 +381,7 @@ describe('useDatasetPagination', () => {
             },
         });
 
-        const { result } = renderHook(() => useDatasetPagination('project-1'), {
+        const { result } = renderHook(() => useDatasetPagination('project-1', { initialPageSize: 20 }), {
             wrapper: function Wrapper({ children }: PropsWithChildren) {
                 return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
             },

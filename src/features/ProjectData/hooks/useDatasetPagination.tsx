@@ -1,11 +1,11 @@
-import { datasetQueries, IDatasetLite } from '@/hooks/datasetQueries';
+import { datasetQueries, IDatasetLite, ProjectDatasetsListFilters } from '@/hooks/datasetQueries';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 
-const DEFAULT_PAGE_SIZE = 20;
+const DEFAULT_PAGE_SIZE = 50;
 
 export type DatasetPaginationOptions = {
-    subjectId?: string;
+    filters?: ProjectDatasetsListFilters;
     initialPageSize?: number;
     enabled?: boolean;
 };
@@ -32,13 +32,26 @@ function useDatasetPagination(
     projectId: string | undefined,
     options: DatasetPaginationOptions = {}
 ): DatasetPaginationApi {
-    const { subjectId, initialPageSize = DEFAULT_PAGE_SIZE, enabled = true } = options;
+    const { filters, initialPageSize = DEFAULT_PAGE_SIZE, enabled = true } = options;
     const [pageIndex, setPageIndex] = useState(0);
     const [pageSize, setPageSizeState] = useState(initialPageSize);
+    const filtersKey = [
+        filters?.subject,
+        filters?.session,
+        filters?.datatype,
+        filters?.source,
+        filters?.annotations,
+    ].join('\0');
+    const [prevFiltersKey, setPrevFiltersKey] = useState(filtersKey);
+    const resolvedPageIndex = filtersKey !== prevFiltersKey ? 0 : pageIndex;
+    if (filtersKey !== prevFiltersKey) {
+        setPrevFiltersKey(filtersKey);
+        setPageIndex(0);
+    }
 
-    const skip = pageIndex * pageSize;
+    const skip = resolvedPageIndex * pageSize;
     const { data, isLoading, isFetching, isError } = useQuery({
-        ...datasetQueries.project.paginated(projectId, subjectId, { skip, limit: pageSize }),
+        ...datasetQueries.project.paginated(projectId, filters, { skip, limit: pageSize }),
         enabled: enabled && !!projectId,
     });
 
@@ -71,15 +84,15 @@ function useDatasetPagination(
         datasets: data?.datasets ?? [],
         count,
         size: data?.size ?? 0,
-        pageIndex,
+        pageIndex: resolvedPageIndex,
         pageSize,
         pageCount,
         pageNext,
         pagePrev,
         setPage,
         setPageSize,
-        canPageNext: pageCount > 0 && pageIndex < pageCount - 1,
-        canPagePrev: pageIndex > 0,
+        canPageNext: pageCount > 0 && resolvedPageIndex < pageCount - 1,
+        canPagePrev: resolvedPageIndex > 0,
         isLoading,
         isFetching,
         isError,

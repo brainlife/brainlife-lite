@@ -12,7 +12,7 @@ import { instanceQueries } from '@/hooks/instanceQueries';
 import { projectQueries } from '@/hooks/projectQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';
 import { ETaskStatus } from '@/models/Instance.model';
-import { Box, Chip, CircularProgress, Grid, ListItemButton, Stack, Typography } from '@mui/material';
+import { Alert, Box, Chip, CircularProgress, Grid, ListItemButton, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle, Bot, CheckCircle2, CircleX, History, ListIcon, Server } from 'lucide-react';
 import { useMemo } from 'react';
@@ -49,14 +49,7 @@ function ProjectProcessingSummary() {
         goToProcesses({ filters });
     };
 
-    if (
-        projectLoading ||
-        rulesLoading ||
-        statusTasksLoading ||
-        needsActionLoading ||
-        resourcesLoading ||
-        hasInstanceLoading
-    ) {
+    if (projectLoading || rulesLoading || statusTasksLoading || resourcesLoading || hasInstanceLoading) {
         return (
             <Box mt={2}>
                 <CircularProgress />
@@ -145,7 +138,18 @@ function ProjectProcessingSummary() {
             <Grid container spacing={{ xs: 2, lg: 8 }} alignItems="flex-start">
                 <Grid size={{ xs: 12, md: 8 }} sx={{ minWidth: 0 }}>
                     <Stack spacing={4}>
-                        {hasNeedsActionItems && (
+                        {needsActionLoading ? (
+                            <PageSection
+                                title="Needs Action"
+                                description="Blockers preventing your automations from running on subject/sessions."
+                                icon={<AlertTriangle size={20} />}
+                                accent="projects"
+                            >
+                                <Alert severity="info" icon={<CircularProgress size={18} color="inherit" />}>
+                                    Fetching action items...
+                                </Alert>
+                            </PageSection>
+                        ) : hasNeedsActionItems ? (
                             <PageSection
                                 title="Needs Action"
                                 description="Blockers preventing your automations from running on subject/sessions."
@@ -154,7 +158,7 @@ function ProjectProcessingSummary() {
                             >
                                 <SummaryNeedsAction items={needsActionItems} />
                             </PageSection>
-                        )}
+                        ) : null}
 
                         <PageSection
                             title="Failed"

@@ -10,11 +10,25 @@ export type PipelineModalSelection = {
     view: ProcessingPipelineModalView;
 };
 
-export const PIPELINE_MODAL_PARAM_KEYS = ['ruleId', 'view'] as const;
-export const PROCESSES_FILTER_PARAM_KEYS = ['status', 'process', 'app', 'resource'] as const;
-export const PROCESSES_SIDE_PANEL_INSTANCE_PARAM = 'processesSidePanelInstance';
-export const PROCESSES_SELECTED_TASK_IDS_PARAM = 'selectedTaskIds';
-export const PROCESS_EDITOR_NODE_ID_PARAM = 'processEditorNodeId';
+// Pipeline modal related params with "pipeline_" prefix
+export const PIPELINE_RULE_ID_PARAM = 'pipeline_ruleId';
+export const PIPELINE_VIEW_PARAM = 'pipeline_view';
+export const PIPELINE_MODAL_PARAM_KEYS = [PIPELINE_RULE_ID_PARAM, PIPELINE_VIEW_PARAM] as const;
+
+// Processes table related params with "processtable_" prefix
+export const PROCESSES_FILTER_PARAMS = {
+    status: 'processtable_status',
+    process: 'processtable_process',
+    app: 'processtable_app',
+    resource: 'processtable_resource',
+} as const;
+
+const PROCESSES_FILTER_STATE_KEYS = Object.keys(PROCESSES_FILTER_PARAMS) as Array<keyof typeof PROCESSES_FILTER_PARAMS>;
+
+// Processes side panel related params with "processtable_" prefix
+export const PROCESSES_SIDE_PANEL_INSTANCE_PARAM = 'processtable_sidePanelInstance';
+export const PROCESSES_SELECTED_TASK_IDS_PARAM = 'processtable_selectedTaskIds';
+export const PROCESS_EDITOR_NODE_ID_PARAM = 'processeditor_nodeId';
 
 export type ProjectProcessingSearchOptions = {
     pipelineModal?: PipelineModalSelection | null;
@@ -36,16 +50,16 @@ export function parseProcessingViewFromPathname(pathname: string): ProcessingVie
 }
 
 export function searchParamsToPipelineModalSelection(searchParams: URLSearchParams): PipelineModalSelection | null {
-    const ruleId = searchParams.get('ruleId');
-    const view = searchParams.get('view');
+    const ruleId = searchParams.get(PIPELINE_RULE_ID_PARAM);
+    const view = searchParams.get(PIPELINE_VIEW_PARAM);
     if (!ruleId || !isValidPipelineModalView(view)) return null;
     return { ruleId, view };
 }
 
 export function searchParamsToProcessesTableFiltersState(searchParams: URLSearchParams): ProcessesTableFiltersState {
     const filters: ProcessesTableFiltersState = {};
-    for (const key of PROCESSES_FILTER_PARAM_KEYS) {
-        const value = searchParams.get(key);
+    for (const key of PROCESSES_FILTER_STATE_KEYS) {
+        const value = searchParams.get(PROCESSES_FILTER_PARAMS[key]);
         if (value) filters[key as keyof ProcessesTableFiltersState] = value;
     }
     return filters;
@@ -84,8 +98,8 @@ function deletePipelineModalParams(params: URLSearchParams) {
 }
 
 function deleteProcessesFilterParams(params: URLSearchParams) {
-    for (const key of PROCESSES_FILTER_PARAM_KEYS) {
-        params.delete(key);
+    for (const key of PROCESSES_FILTER_STATE_KEYS) {
+        params.delete(PROCESSES_FILTER_PARAMS[key]);
     }
 }
 
@@ -101,8 +115,8 @@ export function pipelineModalSelectionToSearchParams(
     const next = new URLSearchParams(prev);
     deletePipelineModalParams(next);
     if (selection) {
-        next.set('ruleId', selection.ruleId);
-        next.set('view', selection.view);
+        next.set(PIPELINE_RULE_ID_PARAM, selection.ruleId);
+        next.set(PIPELINE_VIEW_PARAM, selection.view);
     }
     return next;
 }
@@ -113,9 +127,9 @@ export function processesTableFiltersStateToSearchParams(
 ): URLSearchParams {
     const next = new URLSearchParams(prev);
     deleteProcessesFilterParams(next);
-    for (const key of PROCESSES_FILTER_PARAM_KEYS) {
+    for (const key of PROCESSES_FILTER_STATE_KEYS) {
         const value = filters[key as keyof ProcessesTableFiltersState];
-        if (value) next.set(key, value);
+        if (value) next.set(PROCESSES_FILTER_PARAMS[key], value);
     }
     return next;
 }
@@ -165,14 +179,14 @@ function buildProjectProcessingSearchParams(options: ProjectProcessingSearchOpti
     const params = new URLSearchParams();
 
     if (options.pipelineModal) {
-        params.set('ruleId', options.pipelineModal.ruleId);
-        params.set('view', options.pipelineModal.view);
+        params.set(PIPELINE_RULE_ID_PARAM, options.pipelineModal.ruleId);
+        params.set(PIPELINE_VIEW_PARAM, options.pipelineModal.view);
     }
 
     if (options.processesFilters) {
-        for (const key of PROCESSES_FILTER_PARAM_KEYS) {
+        for (const key of PROCESSES_FILTER_STATE_KEYS) {
             const value = options.processesFilters[key as keyof ProcessesTableFiltersState];
-            if (value) params.set(key, value);
+            if (value) params.set(PROCESSES_FILTER_PARAMS[key], value);
         }
     }
 
@@ -209,7 +223,7 @@ export function buildProcessesPath(
     selectedTaskIds: string[] = []
 ): string {
     const processesFilters: ProcessesTableFiltersState = {};
-    for (const key of PROCESSES_FILTER_PARAM_KEYS) {
+    for (const key of PROCESSES_FILTER_STATE_KEYS) {
         const value = filters[key];
         if (value) processesFilters[key as keyof ProcessesTableFiltersState] = value;
     }

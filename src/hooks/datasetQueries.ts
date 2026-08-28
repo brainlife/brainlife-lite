@@ -2,7 +2,7 @@ import axiosInstance from '@/axios.config';
 import { IDataType, IDatatypeVisualizerOption } from '@/models/App.model';
 import { IDataset } from '@/models/Dataset.model';
 import { IProject } from '@/models/Project.model';
-import { toAPIRequestParams } from '@/utils/common';
+import { escapeRegExp, toAPIRequestParams } from '@/utils/common';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 
 export type ProjectDatasetsPageParams = {
@@ -38,9 +38,21 @@ const PROJECT_DATASETS_POPULATE_WITH_DATATYPE_AND_UIs = [
 ];
 
 const PROJECT_DATASETS_SELECT =
-    'create_date datatype datatype_tags prov task desc size tags meta.subject meta.session meta.run status removed project storage';
+    'create_date datatype datatype_tags prov task desc size tags meta.subject meta.session meta.run status removed project storage storage_config';
 
 const PROJECT_DATASETS_SORT = 'meta.subject meta.session -create_date';
+
+export type ProjectDatasetsListFilters = {
+    subject?: string;
+    session?: string;
+    datatype?: string;
+    source?: string;
+    annotations?: string;
+};
+
+function partialMatchFilter(value: string) {
+    return { $regex: escapeRegExp(value), $options: 'i' };
+}
 
 function buildProjectDatasetsFind(projectId: string, subjectId: string | undefined) {
     const find: { [key: string]: boolean | string } = {
@@ -50,6 +62,44 @@ function buildProjectDatasetsFind(projectId: string, subjectId: string | undefin
     if (subjectId) {
         find['meta.subject'] = subjectId;
     }
+    return find;
+}
+
+/** Maps data-table filters to a warehouse dataset `find` query. */
+export function buildProjectDatasetsListFind(
+    projectId: string,
+    filters: ProjectDatasetsListFilters = {}
+): Record<string, unknown> {
+    const find: Record<string, unknown> = {
+        removed: false,
+        project: projectId,
+    };
+
+    const subject = filters.subject?.trim();
+    if (subject) {
+        find['meta.subject'] = partialMatchFilter(subject);
+    }
+
+    const session = filters.session?.trim();
+    if (session) {
+        find['meta.session'] = partialMatchFilter(session);
+    }
+
+    if (filters.datatype) {
+        find.datatype = filters.datatype;
+    }
+
+    const source = filters.source?.trim();
+    if (source) {
+        const match = partialMatchFilter(source);
+        find.$or = [{ 'prov.task.name': match }, { desc: match }];
+    }
+
+    const annotations = filters.annotations?.trim();
+    if (annotations) {
+        find.tags = annotations;
+    }
+
     return find;
 }
 
@@ -211,21 +261,24 @@ export const datasetQueries = {
             }),
         paginated: (
             projectId: string | undefined,
-            subjectId: string | undefined,
+            filters: ProjectDatasetsListFilters | undefined,
             { skip, limit, sort = PROJECT_DATASETS_SORT }: ProjectDatasetsPageParams
         ) =>
             queryOptions({
-                queryKey: [...datasetQueries.project.root(), 'paginated', projectId, subjectId, { skip, limit, sort }],
+                queryKey: [...datasetQueries.project.root(), 'paginated', projectId, filters, { skip, limit, sort }],
                 queryFn: async () => {
                     const res = await axiosInstance.get<{ count: number; size: number; datasets: IDatasetLite[] }>(
                         `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset`,
                         {
                             params: {
-                                find: JSON.stringify(buildProjectDatasetsFind(projectId as string, subjectId)),
+                                find: JSON.stringify(buildProjectDatasetsListFind(projectId as string, filters)),
                                 select: PROJECT_DATASETS_SELECT,
                                 skip,
                                 limit,
                                 sort,
+                                populate: JSON.stringify([
+                                    { path: 'storage_config.project', model: 'Projects', select: 'name' },
+                                ]),
                             },
                         }
                     );

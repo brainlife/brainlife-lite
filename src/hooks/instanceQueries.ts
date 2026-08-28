@@ -76,20 +76,16 @@ export const instanceQueries = {
         }),
     project: {
         root: () => [...instanceQueries.all(), 'project'],
-        /** Active instances for a group that are not pipeline/rule-driven (no `config.rule_subject`). */
-        customInstances: (groupId: number | undefined) =>
+        /** Active instances for a group, including custom and rule-driven. */
+        active: (groupId: number | undefined) =>
             queryOptions({
-                queryKey: [...instanceQueries.project.root(), groupId, 'customInstances'],
+                queryKey: [...instanceQueries.project.root(), groupId, 'active'],
                 queryFn: async () => {
                     const res = await axiosInstance.get<{ instances: IInstance[] }>(
                         `${import.meta.env.VITE_AMARETTI_API_URL}instance`,
                         {
                             params: {
-                                find: JSON.stringify({
-                                    ...buildProjectInstancesBaseFind(groupId as number),
-                                    'config.rule_subject': { $exists: false },
-                                    name: { $nin: SERVICES_TO_EXCLUDE }, // analysis notebooks
-                                }),
+                                find: JSON.stringify(buildProjectInstancesBaseFind(groupId as number)),
                                 limit: AMARETTI_UNBOUNDED_LIMIT,
                             },
                         }
