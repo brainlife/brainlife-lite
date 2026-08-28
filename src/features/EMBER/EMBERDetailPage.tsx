@@ -1,6 +1,6 @@
 import AppRoutesStyles from '@/AppRoutes.styles';
 import BreadcrumbsChakra from '@/components/BreadcrumbsChakra';
-import { emberQueries } from '@/hooks/EmberQueries';
+import { emberQueries } from '@/hooks/emberQueries';
 import {
     Box,
     Text,
@@ -31,7 +31,10 @@ function EMBERDetailPage() {
                 <Box margin={AppRoutesStyles.margin} w="100%">
                     <BreadcrumbsChakra
                         mt="4"
-                        breadcrumbItems={[{ name: 'EMBER Archive', path: '/public-datasets/ember' }, { name: 'Dataset Details' }]}
+                        breadcrumbItems={[
+                            { name: 'EMBER Archive', path: '/public-datasets/ember' },
+                            { name: 'Dataset Details' },
+                        ]}
                     />
                     <Text color="error">
                         There was an error loading the EMBER dataset details. Please go back and try again.
@@ -55,7 +58,10 @@ function EMBERDetailPage() {
                 <Box w="100%">
                     <BreadcrumbsChakra
                         mt="4"
-                        breadcrumbItems={[{ name: 'EMBER Archive', path: '/public-datasets/ember' }, { name: 'Loading...' }]}
+                        breadcrumbItems={[
+                            { name: 'EMBER Archive', path: '/public-datasets/ember' },
+                            { name: 'Loading...' },
+                        ]}
                     />
                     <Box w="100%" mt="6">
                         <VStack spacing="4" align="start">

@@ -1,6 +1,6 @@
 import BreadcrumbsChakra from '@/components/BreadcrumbsChakra';
 import InputDebouncedChakra from '@/components/InputDebouncedChakra';
-import { emberQueries } from '@/hooks/EmberQueries';
+import { emberQueries } from '@/hooks/emberQueries';
 import { IEmberResponse, IEmberDataset } from '@/models/Ember.model';
 import { Box, Card, CardBody, Skeleton, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
