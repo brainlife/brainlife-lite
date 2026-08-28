@@ -130,7 +130,6 @@ function MyProjects() {
                             }}
                         />
 
-<<<<<<< HEAD
                         <Pagination
                             size="small"
                             count={Math.max(pageCount, 1)}
@@ -143,13 +142,6 @@ function MyProjects() {
                         />
 
                         {(isLoading || isFetching) && <ProjectsLoadingSkeleton />}
-=======
-                    {(isLoading || isFetching) && <ProjectsLoadingSkeleton />}
-
-                    {!isLoading && !isFetching && filteredCount === 0 && (
-                        <Alert severity="info">No projects match your search. Try adjusting your filters.</Alert>
-                    )}
->>>>>>> main
 
                         {!isLoading && !isFetching && filteredCount === 0 && (
                             <Alert severity="info">No projects match your search. Try adjusting your filters.</Alert>
