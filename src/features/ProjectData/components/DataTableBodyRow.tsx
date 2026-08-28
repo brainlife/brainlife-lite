@@ -1,15 +1,10 @@
 import { Box, TableCell, TableRow } from '@mui/material';
 import { flexRender } from '@tanstack/react-table';
-import { memo, type MouseEvent, type MutableRefObject } from 'react';
+import { memo, type MouseEvent } from 'react';
 import { SUBJECT_SESSION_COLUMN_ID, type DataTableRow, type DataTableRowInstance } from '../hooks/useDataTableState';
 import type { ShiftClickSelectHandler } from '../hooks/useShiftClickSelection';
 
 const STICKY_TOP_OFFSET = 31;
-
-export type DataTableBodyRowCallbackRefs = {
-    onRowClick?: (row: DataTableRow) => void;
-    handleSelectClick: ShiftClickSelectHandler;
-};
 
 type DataTableBodyRowProps = {
     row: DataTableRowInstance;
@@ -18,7 +13,8 @@ type DataTableBodyRowProps = {
     isLastInGroup: boolean;
     groupSize: number;
     canSelect: boolean;
-    callbackRefs: MutableRefObject<DataTableBodyRowCallbackRefs>;
+    onRowClick?: (row: DataTableRow) => void;
+    handleSelectClick: ShiftClickSelectHandler<DataTableRow>;
 };
 
 function DataTableBodyRow({
@@ -27,7 +23,8 @@ function DataTableBodyRow({
     isLastInGroup,
     groupSize,
     canSelect,
-    callbackRefs,
+    onRowClick,
+    handleSelectClick,
 }: DataTableBodyRowProps) {
     return (
         <TableRow
@@ -44,10 +41,10 @@ function DataTableBodyRow({
             }}
             onClick={(event: MouseEvent) => {
                 if (canSelect && event.shiftKey) {
-                    callbackRefs.current.handleSelectClick(row, event);
+                    handleSelectClick(row, event);
                     return;
                 }
-                callbackRefs.current.onRowClick?.(row.original);
+                onRowClick?.(row.original);
             }}
         >
             {row.getVisibleCells().map((cell) => {
@@ -105,7 +102,9 @@ const MemoizedDataTableBodyRow = memo(DataTableBodyRow, (prev, next) => {
         prev.isFirstInGroup === next.isFirstInGroup &&
         prev.isLastInGroup === next.isLastInGroup &&
         prev.groupSize === next.groupSize &&
-        prev.canSelect === next.canSelect
+        prev.canSelect === next.canSelect &&
+        prev.onRowClick === next.onRowClick &&
+        prev.handleSelectClick === next.handleSelectClick
     );
 });
 

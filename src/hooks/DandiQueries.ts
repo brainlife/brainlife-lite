@@ -1,6 +1,15 @@
 import axiosInstance from '@/axios.config';
-import { IDandiResponse, IDandiset, IDandiVersionDetails, IDandiVersionListResponse } from '@/models/Dandi.model';
-import { queryOptions } from '@tanstack/react-query';
+import {
+    IDandiAsset,
+    IDandiAssetsPage,
+    IDandiAssetsPageParams,
+    IDandiAssetsResponse,
+    IDandiResponse,
+    IDandiset,
+    IDandiVersionDetails,
+    IDandiVersionListResponse,
+} from '@/models/Dandi.model';
+import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 
 export const dandiQueries = {
     all: () => ['dandi'],
@@ -115,5 +124,38 @@ export const dandiQueries = {
                 return response.data;
             },
             enabled: !!identifier,
+        }),
+    assets: (identifier: string, version: string, params: IDandiAssetsPageParams) =>
+        queryOptions({
+            queryKey: [...dandiQueries.dandisets(), 'assets', identifier, version, params],
+            queryFn: async (): Promise<IDandiAssetsPage> => {
+                const response = await axiosInstance.get<IDandiAssetsResponse>(
+                    `https://api.dandiarchive.org/api/dandisets/${identifier}/versions/${version}/assets/`,
+                    {
+                        params: {
+                            page: params.page,
+                            page_size: params.pageSize,
+                            order: 'path',
+                            ...(params.glob ? { glob: params.glob } : {}),
+                        },
+                    }
+                );
+                const page = response.data;
+                const assets: IDandiAsset[] = [];
+                for (const asset of page.results) {
+                    const assetId = asset.asset_id || asset.identifier;
+                    if (asset.path && assetId) {
+                        assets.push({
+                            asset_id: assetId,
+                            path: asset.path,
+                            size: asset.size,
+                        });
+                    }
+                }
+                return { assets, count: page.count, next: page.next };
+            },
+            enabled: !!identifier && !!version,
+            placeholderData: keepPreviousData,
+            refetchOnWindowFocus: false,
         }),
 };

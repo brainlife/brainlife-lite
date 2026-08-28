@@ -11,6 +11,7 @@ function createFakeTable(options: { ids: string[] } | { groups: string[][] }) {
             original: { _id: id },
             subRows: [],
             getIsGrouped: () => false,
+            getCanSelect: () => true,
             getIsSelected: () => Boolean(selection[id]),
             toggleSelected: (value?: boolean) => {
                 selection[id] = value ?? !selection[id];
@@ -129,5 +130,16 @@ describe('useShiftClickSelection', () => {
         act(() => row.current.handleSelectClick(leaves[3], { shiftKey: true }));
 
         expect(selectedLeafIds(leaves)).toEqual(['a', 'b', 'c', 'd']);
+    });
+
+    it('skips rows that cannot be selected when filling a shift-click range', () => {
+        const { table, leaves } = createFakeTable({ ids: ['a', 'b', 'c', 'd'] });
+        leaves[1].getCanSelect = () => false;
+        const { result } = renderHook(() => useShiftClickSelection(table));
+
+        act(() => result.current.handleSelectClick(leaves[0], { shiftKey: false }));
+        act(() => result.current.handleSelectClick(leaves[3], { shiftKey: true }));
+
+        expect(selectedLeafIds(leaves)).toEqual(['a', 'c', 'd']);
     });
 });

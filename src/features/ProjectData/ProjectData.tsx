@@ -7,11 +7,12 @@ import { projectQueries } from '@/hooks/projectQueries';
 import { externalDatasetsManager } from '@/utils/externalDatasets';
 import { Box } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import DandiDatasetBrowser from './components/DandiDatasetBrowser';
 import DataTable from './components/DataTable';
 import ExternalDatasetS3Browser from './components/ExternalDatasetS3Browser';
+import { type DataTableRow } from './hooks/useDataTableState';
 
 const noopSelectItems = () => {};
 
@@ -65,6 +66,13 @@ function ProjectDataContent() {
         return null;
     }, [project]);
 
+    const handleRowClick = useCallback(
+        (row: DataTableRow) => {
+            if (row._id) openDataset(row._id);
+        },
+        [openDataset]
+    );
+
     // If project has S3 datasets (BossDB/DANDI), show the appropriate browser
     if (s3DatasetInfo) {
         if (s3DatasetInfo.type === 'dandi' && s3DatasetInfo.dandisetIdentifier) {
@@ -99,9 +107,7 @@ function ProjectDataContent() {
                 clearFilters={clearFilters}
                 onSelectItems={noopSelectItems}
                 showHeaderActions
-                onRowClick={(row) => {
-                    if (row._id) openDataset(row._id);
-                }}
+                onRowClick={handleRowClick}
             />
         </Box>
     );

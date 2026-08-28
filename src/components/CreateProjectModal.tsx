@@ -29,7 +29,7 @@ import { useCreateProjectWithDatasets, CreateProjectWithDatasetsParams } from '@
 import { IProjectDataset, ICreateGroupRequest } from '@/models/Project.model';
 import { useAuth } from '@/contexts/AuthContext';
 import { externalDatasetsManager } from '@/utils/externalDatasets';
-import { dandiQueries } from '@/hooks/DandiQueries';
+import { dandiQueries } from '@/hooks/dandiQueries';
 import prettyBytes from 'pretty-bytes';
 
 interface CreateProjectModalProps {

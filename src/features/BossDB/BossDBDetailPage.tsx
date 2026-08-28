@@ -1,6 +1,6 @@
 import AppRoutesStyles from '@/AppRoutes.styles';
 import BreadcrumbsChakra from '@/components/BreadcrumbsChakra';
-import { bossDBQueries } from '@/hooks/BossDBQueries';
+import { bossDBQueries } from '@/hooks/bossDBQueries';
 import {
     Box,
     Text,
@@ -30,7 +30,10 @@ function BossDBDetailPage() {
                 <Box margin={AppRoutesStyles.margin} w="100%">
                     <BreadcrumbsChakra
                         mt="4"
-                        breadcrumbItems={[{ name: 'BossDB', path: '/public-datasets/bossdb' }, { name: 'Collection Details' }]}
+                        breadcrumbItems={[
+                            { name: 'BossDB', path: '/public-datasets/bossdb' },
+                            { name: 'Collection Details' },
+                        ]}
                     />
                     <Text color="error">
                         There was an error loading the BossDB collection details. Please go back and try again.

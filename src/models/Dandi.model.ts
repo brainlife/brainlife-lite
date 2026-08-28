@@ -48,3 +48,33 @@ export interface IDandiVersionListResponse {
     previous: string | null;
     results: IDandiVersion[];
 }
+
+export interface IDandiAsset {
+    asset_id: string;
+    path: string;
+    size?: number;
+}
+
+export interface IDandiAssetsPageParams {
+    page: number;
+    pageSize: number;
+    glob?: string;
+}
+
+export interface IDandiAssetsPage {
+    assets: IDandiAsset[];
+    count: number | null;
+    next: string | null;
+}
+
+export interface IDandiAssetsResponse {
+    count: number | null;
+    next: string | null;
+    previous?: string | null;
+    results: {
+        asset_id?: string;
+        identifier?: string;
+        path?: string;
+        size?: number;
+    }[];
+}
