@@ -37,6 +37,18 @@ function buildPrimaryAndDependantPathsForAppSubmission(
             isError: true,
         };
     }
+    if (taskOutput?.source?.type === 'remote') {
+        const mappedAccess = inputAppConfig.file_id ? taskOutput.source.files?.[inputAppConfig.file_id] : undefined;
+        // Prefix-backed stores are passed as one s3:// URI so a Zarr-aware app
+        // can fetch only the metadata/chunks it reads. Individual objects use
+        // the freshly signed HTTPS URL.
+        const mappedUrl = mappedAccess?.uri || mappedAccess?.url;
+        const remoteUrl = mappedUrl || taskOutput.source.url;
+        if (!remoteUrl) {
+            return { path: `remote input is missing a URL for ${inputAppConfig.file_id}`, subdirs: [], isError: true };
+        }
+        return { path: remoteUrl, subdirs: [], isError: false };
+    }
     const taskOutputSubdir = taskOutput?.subdir;
     let baseFilePath = `../${taskId}`;
     if (taskOutputSubdir) {
@@ -76,7 +88,11 @@ function buildConfigAndDepsConfig(
     tasksById: Map<string, ITask>
 ): { taskConfig: ITaskConfig; depsConfig: ITask['deps_config'] } {
     const configToBuild: { [key: string]: string[] | string | number | boolean | undefined | null } = {};
-    const dependantsConfigToBuild: { task: string; subdirs?: string[] }[] = [];
+    const dependantsConfigToBuild: {
+        task: string;
+        subdirs?: string[];
+        mode?: 'filesystem' | 'reference';
+    }[] = [];
 
     appConfig.forEach(({ config, configKey, value }) => {
         if (configKey === 'preferredResource' || configKey === 'githubBranch') return;
@@ -99,7 +115,10 @@ function buildConfigAndDepsConfig(
 
                 let dependantConfig = dependantsConfigToBuild.find((depConfig) => depConfig.task === selectedTaskId);
                 if (!dependantConfig) {
-                    dependantConfig = { task: selectedTaskId };
+                    dependantConfig = {
+                        task: selectedTaskId,
+                        mode: selectedTaskOutput?.source?.type === 'remote' ? 'reference' : 'filesystem',
+                    };
                     dependantsConfigToBuild.push(dependantConfig);
                 }
 
@@ -156,6 +175,7 @@ function buildInputsAndMeta(
                     .map((config) => config.configKey),
                 project: selectedTaskOutput?.project,
                 dataset_id: selectedTaskOutput?.dataset_id,
+                source: selectedTaskOutput?.source,
             });
 
             if (!metaObjToBuild.subject) metaObjToBuild.subject = selectedTaskOutput?.meta?.subject as string;

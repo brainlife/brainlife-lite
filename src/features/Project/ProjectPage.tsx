@@ -151,7 +151,8 @@ function ProjectPage() {
                             {[
                                 { label: '1. Overview', value: 0 },
                                 { label: '2. Data', value: 1 },
-                                { label: '3. Publications', value: 4 },
+                                { label: '3. Processing', value: 2 },
+                                { label: '4. Publications', value: 4 },
                             ].map((tab) => (
                                 <Tab
                                     key={tab.value}
