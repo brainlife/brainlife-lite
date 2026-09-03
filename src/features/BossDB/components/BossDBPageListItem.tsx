@@ -4,10 +4,11 @@ import {
     Box,
     Card,
     CardBody,
+    Heading,
+    Icon,
     Text,
     Avatar,
     HStack,
-    VStack,
     Menu,
     MenuButton,
     MenuList,
@@ -16,11 +17,10 @@ import {
     useToast,
     useDisclosure,
 } from '@chakra-ui/react';
-import { Link as ChakraLink } from '@chakra-ui/react';
-import { Link as ReactRouterLink } from 'react-router-dom';
-import { memo } from 'react';
+import { memo, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { ChevronDownIcon, ExternalLinkIcon, DownloadIcon } from '@chakra-ui/icons';
-import { FolderPlus } from 'lucide-react';
+import { FolderPlus, Calendar, Database, FileText } from 'lucide-react';
 import { CreateProjectModal } from '@/components/CreateProjectModal';
 import { IProjectDataset } from '@/models/Project.model';
 import { useAuth } from '@/contexts/AuthContext';
@@ -39,15 +39,39 @@ function BossDBPageListItem(props: BossDBPageListItemProps) {
         tags,
         publications,
         dataTypes,
-        status,
         links,
     } = props;
     const toast = useToast();
+    const navigate = useNavigate();
     const { auth } = useAuth();
     const { isOpen: isCreateProjectOpen, onOpen: onCreateProjectOpen, onClose: onCreateProjectClose } = useDisclosure();
 
+    // Flatten species and tags into unified metadata items
+    const metadataItems = useMemo(() => {
+        const items: { label: string; type: 'species' | 'tag' }[] = [];
+
+        species.forEach((s) => {
+            const label = typeof s === 'string' ? s : JSON.stringify(s);
+            if (label && !items.some((i) => i.label.toLowerCase() === label.toLowerCase())) {
+                items.push({ label, type: 'species' });
+            }
+        });
+
+        tags.forEach((t) => {
+            const label = typeof t === 'string' ? t : JSON.stringify(t);
+            if (label && !items.some((i) => i.label.toLowerCase() === label.toLowerCase())) {
+                items.push({ label, type: 'tag' });
+            }
+        });
+
+        return items;
+    }, [species, tags]);
+
+    // Show Public/Private + 1 metadata item = 2 badges total before +N more
+    const displayedMetadata = metadataItems.slice(0, 1);
+    const remainingCount = metadataItems.length - displayedMetadata.length;
+
     // Create dataset object for project creation
-    // For now, start at bucket root and let user navigate to their dataset
     const projectDataset: IProjectDataset = {
         type: 'bossdb',
         id: '', // Empty string means start at bucket root
@@ -57,16 +81,14 @@ function BossDBPageListItem(props: BossDBPageListItemProps) {
             species,
             dataTypes,
             publications,
-            originalId: id.toString(), // Keep original ID for reference
+            originalId: id.toString(),
         },
     };
 
     const handleVisualize = () => {
-        // Find Neuroglancer link in the dataset's links
         const neuroglancerLink = links?.find((link) => link.name.toLowerCase().includes('neuroglancer'));
 
         if (neuroglancerLink && neuroglancerLink.url) {
-            // Open Neuroglancer link in new tab
             window.open(neuroglancerLink.url, '_blank');
             toast({
                 title: 'Opening Neuroglancer',
@@ -76,7 +98,6 @@ function BossDBPageListItem(props: BossDBPageListItemProps) {
                 isClosable: true,
             });
         } else {
-            // No Neuroglancer link found
             toast({
                 title: 'Neuroglancer Not Available',
                 description: `No Neuroglancer link found for ${name}`,
@@ -86,10 +107,10 @@ function BossDBPageListItem(props: BossDBPageListItemProps) {
             });
         }
     };
+
     const handleProjectCreation = (e: React.MouseEvent) => {
         e.stopPropagation();
 
-        // Check if user is authenticated
         if (!auth.jwt || !auth.payload.sub) {
             toast({
                 title: 'Authentication Required',
@@ -112,87 +133,127 @@ function BossDBPageListItem(props: BossDBPageListItemProps) {
             duration: 3000,
             isClosable: true,
         });
-        // TODO: Integrate with download service
     };
 
     return (
-        <Card borderRadius={0} mb="1" _hover={{ bg: 'gray.50' }}>
+        <Card borderRadius={0} mb="1">
             <CardBody p="0">
-                <Box display="flex" alignItems="center" py="3" px="6">
+                <Box
+                    display="flex"
+                    alignItems="center"
+                    py="1"
+                    px="6"
+                    transition="ease-in-out 0.2s"
+                    _hover={{
+                        bgColor: 'hover',
+                        transition: 'ease-in-out 0.2s',
+                        cursor: 'pointer',
+                    }}
+                    onClick={() => {
+                        navigate(`/public-datasets/bossdb/${id}`);
+                    }}
+                >
                     {/* Hero/Avatar Section */}
-                    <Box mr="4" display="flex" justifyContent="center" alignItems="center" minH="100px" minW="100px">
-                        {hero ? <Avatar src={hero} size="xl" name={name} /> : <Avatar size="xl" name={name} />}
+                    <Box
+                        mr="6"
+                        display="flex"
+                        justifyContent="center"
+                        alignItems="center"
+                        minH="5px"
+                        minW="50px"
+                        borderRadius="50%"
+                        bg="gray.100"
+                        p="2"
+                    >
+                        {hero ? (
+                            <Avatar src={hero} size="md" name={name} />
+                        ) : (
+                            <Avatar size="md" name={name} bg="blue.500" color="white" />
+                        )}
                     </Box>
 
                     {/* Main Content Section */}
                     <Box flexGrow={1} display="flex" justifyContent="center" flexDirection="column">
-                        <ChakraLink
-                            as={ReactRouterLink}
-                            to={`/public-datasets/bossdb/${id}`}
-                            fontWeight="bold"
-                            fontSize="lg"
-                            color="blue.600"
-                            _hover={{ textDecoration: 'underline' }}
-                            mb="1"
-                        >
+                        <Heading color="primary" size="sm" mb="1" display="flex" alignItems="center">
                             {name}
-                        </ChakraLink>
-
-                        <Text fontSize="sm" color="gray.600" mb="2" noOfLines={2}>
+                        </Heading>
+                        <Text fontSize="xs" color="blue.600" fontWeight="semibold" mb="2">
+                            BossDB Collection {id}
+                        </Text>
+                        <Text fontSize="sm" color="muted" noOfLines={2} mb="2">
                             {blurb}
                         </Text>
 
                         <HStack spacing="2" flexWrap="wrap">
-                            <Badge colorScheme={isPublic ? 'green' : 'orange'} size="sm">
-                                {isPublic ? 'Public' : 'Private'}
-                            </Badge>
-
-                            {species.length > 0 && (
-                                <Badge colorScheme="blue" size="sm">
-                                    {species.map((s) => (typeof s === 'string' ? s : JSON.stringify(s))).join(', ')}
+                            {isPublic ? (
+                                <Badge colorScheme="green">
+                                    <Box display="flex" alignItems="center">
+                                        <Icon mr="1">
+                                            <FileText />
+                                        </Icon>
+                                        Public
+                                    </Box>
+                                </Badge>
+                            ) : (
+                                <Badge colorScheme="orange">
+                                    <Box display="flex" alignItems="center">
+                                        <Icon mr="1">
+                                            <FileText />
+                                        </Icon>
+                                        Private
+                                    </Box>
                                 </Badge>
                             )}
 
-                            {tags.slice(0, 2).map((tag, index) => (
-                                <Badge key={index} colorScheme="purple" size="sm">
-                                    {typeof tag === 'string' ? tag : JSON.stringify(tag)}
+                            {displayedMetadata.map((item, index) => (
+                                <Badge
+                                    key={index}
+                                    colorScheme={item.type === 'species' ? 'blue' : 'purple'}
+                                    size="sm"
+                                >
+                                    {item.label}
                                 </Badge>
                             ))}
 
-                            {tags.length > 2 && (
+                            {remainingCount > 0 && (
                                 <Badge colorScheme="gray" size="sm">
-                                    +{tags.length - 2} more
+                                    +{remainingCount} more
                                 </Badge>
                             )}
                         </HStack>
                     </Box>
 
-                    {/* Meta Information Section */}
-                    <VStack align="flex-end" spacing="1" minWidth="220px" width="220px" ml="4">
-                        <Text fontSize="xs" color="gray.600">
-                            Created: {new Date(date).toLocaleDateString()}
+                    {/* Meta Information & Actions Section */}
+                    <Box
+                        display="flex"
+                        flexDirection="column"
+                        color="primary"
+                        minWidth="220px"
+                        width="220px"
+                        ml="2"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <Text mt="2" mb="2" display="flex" fontSize="sm">
+                            <Calendar style={{ marginRight: '4px', width: '18px', height: '18px' }} /> Created:{' '}
+                            {new Date(date).toLocaleDateString()}
                         </Text>
 
                         {publications.length > 0 && (
-                            <Text fontSize="xs" color="gray.600">
+                            <Text display="flex" fontSize="sm" mb="2">
+                                <FileText style={{ marginRight: '4px', width: '18px', height: '18px' }} />{' '}
                                 {publications.length} publication{publications.length > 1 ? 's' : ''}
                             </Text>
                         )}
 
                         {dataTypes.length > 0 && (
-                            <Text fontSize="xs" color="gray.600">
+                            <Text display="flex" fontSize="sm" mb="2">
+                                <Database style={{ marginRight: '4px', width: '18px', height: '18px' }} />{' '}
                                 {dataTypes.length} data type{dataTypes.length > 1 ? 's' : ''}
                             </Text>
                         )}
 
-                        {status && (
-                            <Text fontSize="xs" color="gray.600">
-                                Status: {status}
-                            </Text>
-                        )}
-
                         {/* Action Button */}
-                        <Box mt="2">
+                        <Box mt="1">
                             <Menu>
                                 <MenuButton
                                     as={Button}
@@ -200,7 +261,7 @@ function BossDBPageListItem(props: BossDBPageListItemProps) {
                                     variant="outline"
                                     size="sm"
                                     colorScheme="blue"
-                                    onClick={(e) => e.stopPropagation()} // Prevent card click
+                                    onClick={(e) => e.stopPropagation()}
                                 >
                                     Actions
                                 </MenuButton>
@@ -217,7 +278,7 @@ function BossDBPageListItem(props: BossDBPageListItemProps) {
                                 </MenuList>
                             </Menu>
                         </Box>
-                    </VStack>
+                    </Box>
                 </Box>
             </CardBody>
 

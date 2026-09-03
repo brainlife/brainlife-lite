@@ -62,6 +62,9 @@ function EMBERPageListItem(dataset: IEmberDataset) {
                         <Heading color="primary" size="sm" mb="1" display="flex" alignItems="center">
                             {displayName}
                         </Heading>
+                        <Text fontSize="xs" color="blue.600" fontWeight="semibold" mb="2">
+                            EMBER Dataset {identifier}
+                        </Text>
                         <Text fontSize="sm" color="muted" noOfLines={2} mb="1">
                             Contact: {contact_person}
                         </Text>

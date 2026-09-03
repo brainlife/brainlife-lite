@@ -2,9 +2,9 @@ import BreadcrumbsChakra from '@/components/BreadcrumbsChakra';
 import InputDebouncedChakra from '@/components/InputDebouncedChakra';
 import { bossDBQueries } from '@/hooks/bossDBQueries';
 import { IBossDBCollection } from '@/models/BossDB.model';
-import { Box, Text, Skeleton, Card, CardBody } from '@chakra-ui/react';
+import { Box, Text, Skeleton, Card, CardBody, HStack, Select, Button } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import BossDBPageListItem from './components/BossDBPageListItem';
 
 function BossDBLoadingSkeleton() {
@@ -36,6 +36,10 @@ function BossDBPage() {
     const [filteredCollections, setFilteredCollections] = useState<IBossDBCollection[]>([]);
     const [searchTerm, setSearchTerm] = useState('');
 
+    // Pagination state
+    const [currentPage, setCurrentPage] = useState(1);
+    const [itemsPerPage, setItemsPerPage] = useState(20);
+
     useEffect(() => {
         if (!data) {
             setFilteredCollections([]);
@@ -51,13 +55,44 @@ function BossDBPage() {
                         collection.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                         collection.blurb.toLowerCase().includes(searchTerm.toLowerCase()) ||
                         collection.species.some((species) =>
-                            species.toLowerCase().includes(searchTerm.toLowerCase())
+                            (typeof species === 'string' ? species : JSON.stringify(species))
+                                .toLowerCase()
+                                .includes(searchTerm.toLowerCase())
                         ) ||
-                        collection.tags.some((tag) => tag.toLowerCase().includes(searchTerm.toLowerCase()))
+                        collection.tags.some((tag) =>
+                            (typeof tag === 'string' ? tag : JSON.stringify(tag))
+                                .toLowerCase()
+                                .includes(searchTerm.toLowerCase())
+                        )
                 )
             );
         }
+        // Reset to first page when search changes
+        setCurrentPage(1);
     }, [searchTerm, data]);
+
+    // Calculate pagination
+    const { paginatedCollections, totalPages, totalItems } = useMemo(() => {
+        const startIndex = (currentPage - 1) * itemsPerPage;
+        const endIndex = startIndex + itemsPerPage;
+        return {
+            paginatedCollections: filteredCollections.slice(startIndex, endIndex),
+            totalPages: Math.ceil(filteredCollections.length / itemsPerPage),
+            totalItems: filteredCollections.length,
+        };
+    }, [filteredCollections, currentPage, itemsPerPage]);
+
+    // Pagination handlers
+    const handlePageChange = (page: number) => {
+        setCurrentPage(page);
+        // Scroll to top when page changes
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    const handleItemsPerPageChange = (newItemsPerPage: number) => {
+        setItemsPerPage(newItemsPerPage);
+        setCurrentPage(1); // Reset to first page when changing page size
+    };
 
     if (isError) {
         return (
@@ -143,12 +178,91 @@ function BossDBPage() {
                         placeholder="Search BossDB collections by name, description, species, or tags"
                         onDebouncedChange={setSearchTerm}
                     />
+
+                    {/* Results Summary and Controls */}
+                    <HStack justify="space-between" mb="4" flexWrap="wrap">
+                        <Text color="muted" fontSize="sm">
+                            {totalItems > 0 && (
+                                <>
+                                    Showing {Math.min((currentPage - 1) * itemsPerPage + 1, totalItems)}-
+                                    {Math.min(currentPage * itemsPerPage, totalItems)} of {totalItems} collections
+                                    {searchTerm && ` matching "${searchTerm}"`}
+                                </>
+                            )}
+                        </Text>
+                        <HStack>
+                            <Text fontSize="sm">Items per page:</Text>
+                            <Select
+                                size="sm"
+                                value={itemsPerPage}
+                                onChange={(e) => handleItemsPerPageChange(Number(e.target.value))}
+                                w="80px"
+                            >
+                                <option value={10}>10</option>
+                                <option value={20}>20</option>
+                                <option value={50}>50</option>
+                                <option value={100}>100</option>
+                            </Select>
+                        </HStack>
+                    </HStack>
+
+                    {/* No Results Message */}
                     {filteredCollections.length === 0 && searchTerm && (
                         <Text color="warning">No collections found matching your search</Text>
                     )}
-                    {filteredCollections.map((collection) => (
+
+                    {/* Results List */}
+                    {paginatedCollections.map((collection) => (
                         <BossDBPageListItem key={collection.id} {...collection} />
                     ))}
+
+                    {/* Pagination Controls */}
+                    {totalPages > 1 && (
+                        <Box mt="6" display="flex" justifyContent="center">
+                            <HStack spacing="2">
+                                <Button
+                                    size="sm"
+                                    onClick={() => handlePageChange(currentPage - 1)}
+                                    isDisabled={currentPage === 1}
+                                >
+                                    Previous
+                                </Button>
+
+                                {/* Page Numbers */}
+                                {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                                    let pageNum;
+                                    if (totalPages <= 5) {
+                                        pageNum = i + 1;
+                                    } else if (currentPage <= 3) {
+                                        pageNum = i + 1;
+                                    } else if (currentPage > totalPages - 3) {
+                                        pageNum = totalPages - 4 + i;
+                                    } else {
+                                        pageNum = currentPage - 2 + i;
+                                    }
+
+                                    return (
+                                        <Button
+                                            key={pageNum}
+                                            size="sm"
+                                            variant={currentPage === pageNum ? 'solid' : 'outline'}
+                                            onClick={() => handlePageChange(pageNum)}
+                                        >
+                                            {pageNum}
+                                        </Button>
+                                    );
+                                })}
+
+                                <Button
+                                    size="sm"
+                                    onClick={() => handlePageChange(currentPage + 1)}
+                                    isDisabled={currentPage === totalPages}
+                                >
+                                    Next
+                                </Button>
+                            </HStack>
+                        </Box>
+                    )}
                 </Box>
             </Box>
         </Box>

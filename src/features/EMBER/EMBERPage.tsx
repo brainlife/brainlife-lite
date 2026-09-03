@@ -2,9 +2,9 @@ import BreadcrumbsChakra from '@/components/BreadcrumbsChakra';
 import InputDebouncedChakra from '@/components/InputDebouncedChakra';
 import { emberQueries } from '@/hooks/emberQueries';
 import { IEmberResponse, IEmberDataset } from '@/models/Ember.model';
-import { Box, Card, CardBody, Skeleton, Text } from '@chakra-ui/react';
+import { Box, Card, CardBody, Skeleton, Text, HStack, Select, Button } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import EMBERPageListItem from './components/EMBERPageListItem';
 
 function EMBERLoadingSkeleton() {
@@ -36,6 +36,10 @@ function EMBERPage() {
     const [filteredDatasets, setFilteredDatasets] = useState<IEmberDataset[]>([]);
     const [searchTerm, setSearchTerm] = useState('');
 
+    // Pagination state
+    const [currentPage, setCurrentPage] = useState(1);
+    const [itemsPerPage, setItemsPerPage] = useState(20);
+
     const emberResponse = data as IEmberResponse;
 
     useEffect(() => {
@@ -58,7 +62,32 @@ function EMBERPage() {
                 )
             );
         }
+        // Reset to first page when search changes
+        setCurrentPage(1);
     }, [searchTerm, emberResponse]);
+
+    // Calculate pagination
+    const { paginatedDatasets, totalPages, totalItems } = useMemo(() => {
+        const startIndex = (currentPage - 1) * itemsPerPage;
+        const endIndex = startIndex + itemsPerPage;
+        return {
+            paginatedDatasets: filteredDatasets.slice(startIndex, endIndex),
+            totalPages: Math.ceil(filteredDatasets.length / itemsPerPage),
+            totalItems: filteredDatasets.length,
+        };
+    }, [filteredDatasets, currentPage, itemsPerPage]);
+
+    // Pagination handlers
+    const handlePageChange = (page: number) => {
+        setCurrentPage(page);
+        // Scroll to top when page changes
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    const handleItemsPerPageChange = (newItemsPerPage: number) => {
+        setItemsPerPage(newItemsPerPage);
+        setCurrentPage(1); // Reset to first page when changing page size
+    };
 
     if (isError) {
         return (
@@ -144,12 +173,91 @@ function EMBERPage() {
                         placeholder="Search EMBER datasets by name, contact person, or identifier"
                         onDebouncedChange={setSearchTerm}
                     />
+
+                    {/* Results Summary and Controls */}
+                    <HStack justify="space-between" mb="4" flexWrap="wrap">
+                        <Text color="muted" fontSize="sm">
+                            {totalItems > 0 && (
+                                <>
+                                    Showing {Math.min((currentPage - 1) * itemsPerPage + 1, totalItems)}-
+                                    {Math.min(currentPage * itemsPerPage, totalItems)} of {totalItems} datasets
+                                    {searchTerm && ` matching "${searchTerm}"`}
+                                </>
+                            )}
+                        </Text>
+                        <HStack>
+                            <Text fontSize="sm">Items per page:</Text>
+                            <Select
+                                size="sm"
+                                value={itemsPerPage}
+                                onChange={(e) => handleItemsPerPageChange(Number(e.target.value))}
+                                w="80px"
+                            >
+                                <option value={10}>10</option>
+                                <option value={20}>20</option>
+                                <option value={50}>50</option>
+                                <option value={100}>100</option>
+                            </Select>
+                        </HStack>
+                    </HStack>
+
+                    {/* No Results Message */}
                     {filteredDatasets.length === 0 && searchTerm && (
                         <Text color="warning">No datasets found matching your search</Text>
                     )}
-                    {filteredDatasets.map((dataset) => (
+
+                    {/* Results List */}
+                    {paginatedDatasets.map((dataset) => (
                         <EMBERPageListItem key={dataset.identifier} {...dataset} />
                     ))}
+
+                    {/* Pagination Controls */}
+                    {totalPages > 1 && (
+                        <Box mt="6" display="flex" justifyContent="center">
+                            <HStack spacing="2">
+                                <Button
+                                    size="sm"
+                                    onClick={() => handlePageChange(currentPage - 1)}
+                                    isDisabled={currentPage === 1}
+                                >
+                                    Previous
+                                </Button>
+
+                                {/* Page Numbers */}
+                                {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                                    let pageNum;
+                                    if (totalPages <= 5) {
+                                        pageNum = i + 1;
+                                    } else if (currentPage <= 3) {
+                                        pageNum = i + 1;
+                                    } else if (currentPage > totalPages - 3) {
+                                        pageNum = totalPages - 4 + i;
+                                    } else {
+                                        pageNum = currentPage - 2 + i;
+                                    }
+
+                                    return (
+                                        <Button
+                                            key={pageNum}
+                                            size="sm"
+                                            variant={currentPage === pageNum ? 'solid' : 'outline'}
+                                            onClick={() => handlePageChange(pageNum)}
+                                        >
+                                            {pageNum}
+                                        </Button>
+                                    );
+                                })}
+
+                                <Button
+                                    size="sm"
+                                    onClick={() => handlePageChange(currentPage + 1)}
+                                    isDisabled={currentPage === totalPages}
+                                >
+                                    Next
+                                </Button>
+                            </HStack>
+                        </Box>
+                    )}
                 </Box>
             </Box>
         </Box>

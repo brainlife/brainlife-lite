@@ -126,14 +126,7 @@ function AppRoutes() {
                     </ChakraProvider>
                 }
             />
-            <Route
-                path="/public-datasets/ember/:id"
-                element={
-                    <ChakraProvider theme={theme}>
-                        <EMBERDetailPage />
-                    </ChakraProvider>
-                }
-            />
+            <Route path="/public-datasets/ember/:id" element={<EMBERDetailPage />} />
             <Route path="/public-datasets/bossdb/s3-browser" element={<BossDBS3Browser />} />
             <Route
                 path="/public-datasets/bossdb"
@@ -143,14 +136,7 @@ function AppRoutes() {
                     </ChakraProvider>
                 }
             />
-            <Route
-                path="/public-datasets/bossdb/:id"
-                element={
-                    <ChakraProvider theme={theme}>
-                        <BossDBDetailPage />
-                    </ChakraProvider>
-                }
-            />
+            <Route path="/public-datasets/bossdb/:id" element={<BossDBDetailPage />} />
             <Route
                 path="/dashboard"
                 element={
