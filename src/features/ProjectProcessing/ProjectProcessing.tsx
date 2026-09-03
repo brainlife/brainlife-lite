@@ -3,6 +3,8 @@ import {
     useProjectProcessingNavigation,
 } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext';
 import { datasetQueries } from '@/hooks/datasetQueries';
+import { projectQueries } from '@/hooks/projectQueries';
+import { usesS3Storage } from '@/utils/Project.helpers';
 import { Box, CircularProgress, Link as MuiLink, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Bot, InfoIcon, ListIcon } from 'lucide-react';
@@ -13,6 +15,7 @@ function ProjectProcessingContent() {
     const { projectId } = useParams<{ projectId: string }>();
     const { currentView, goToSummary, goToPipeline, goToProcesses } = useProjectProcessingNavigation();
     const { data: datasetCount, isLoading: getDatasetsIsLoading } = useQuery(datasetQueries.project.count(projectId));
+    const { data: project } = useQuery(projectQueries.detail(projectId));
 
     const handleSelectView = (_event: MouseEvent<HTMLElement>, value: string | null) => {
         if (!value || (value !== 'summary' && value !== 'pipeline' && value !== 'processes')) return;
@@ -61,7 +64,7 @@ function ProjectProcessingContent() {
                         No datasets have been added to the project yet. To get started,{' '}
                         <MuiLink
                             component={Link}
-                            to={`/projects/${projectId}/data`}
+                            to={`/projects/${projectId}/${usesS3Storage(project) && project?.type === 'raw' ? 'data-s3' : 'data'}`}
                             underline="hover"
                             color="info"
                             sx={{ ':hover': { cursor: 'pointer' } }}
