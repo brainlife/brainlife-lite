@@ -1,15 +1,13 @@
 import AppRoutesStyles from '@/AppRoutes.styles';
 import Breadcrumbs from '@/components/Breadcrumbs';
+import CopyDatasetsToProjectButton from '@/components/CopyDatasetsToProjectButton';
+import InputDebounced from '@/components/InputDebounced';
 import { bossDBQueries } from '@/hooks/bossDBQueries';
+import { useRegisterVirtualDatasets } from '@/hooks/useRegisterVirtualDatasets';
 import {
-    Alert,
     Box,
-    Button,
     Checkbox,
-    Dialog,
-    DialogActions,
-    DialogContent,
-    DialogTitle,
+    Chip,
     FormControl,
     InputLabel,
     MenuItem,
@@ -27,13 +25,11 @@ import {
     Typography,
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { useState, SyntheticEvent } from 'react';
-import { useParams } from 'react-router-dom';
 import axios from 'axios';
-import CopyDatasetsToProjectButton from '@/components/CopyDatasetsToProjectButton';
-import { useRegisterVirtualDatasets } from '@/hooks/useRegisterVirtualDatasets';
-import { resolveBossDBCollectionName } from './BossDB.helpers';
 import { enqueueSnackbar } from 'notistack';
+import { SyntheticEvent, useEffect, useMemo, useState } from 'react';
+import { useParams } from 'react-router-dom';
+import { resolveBossDBCollectionName } from './BossDB.helpers';
 import BossDBOverview from './BossDBOverview';
 
 interface BossDBChannel {
@@ -45,12 +41,13 @@ interface BossDBChannel {
 function BossDBDetailPage() {
     const { id } = useParams<{ id: string }>();
     const { data: rawData, isLoading, isError } = useQuery(bossDBQueries.detail(id!));
-    const [explorerOpen, setExplorerOpen] = useState(false);
     const [experiments, setExperiments] = useState<string[]>([]);
     const [experiment, setExperiment] = useState('');
     const [channels, setChannels] = useState<BossDBChannel[]>([]);
     const [selectedChannels, setSelectedChannels] = useState<Set<string>>(new Set());
-    const [loadingAssets, setLoadingAssets] = useState(false);
+    const [loadingExperiments, setLoadingExperiments] = useState(false);
+    const [loadingChannels, setLoadingChannels] = useState(false);
+    const [searchTerm, setSearchTerm] = useState('');
     const registerVirtualDatasets = useRegisterVirtualDatasets();
 
     const data = Array.isArray(rawData) ? rawData[0] : rawData;
@@ -60,23 +57,23 @@ function BossDBDetailPage() {
         setSelectedTab(value);
     };
 
-    const openExplorer = async () => {
-        if (!data) return;
-        setExplorerOpen(true);
-        setLoadingAssets(true);
-        setExperiment('');
-        setChannels([]);
-        setSelectedChannels(new Set());
+    const loadExperiments = async () => {
+        if (!data || experiments.length > 0) return;
+        setLoadingExperiments(true);
         try {
             const collection = resolveBossDBCollectionName(data);
             const response = await axios.get<{ experiments: string[] }>(
                 `https://api.bossdb.io/v1/collection/${encodeURIComponent(collection)}/experiment/`
             );
-            setExperiments(response.data.experiments || []);
+            const loaded = response.data.experiments || [];
+            setExperiments(loaded);
+            if (loaded.length > 0) {
+                loadChannels(loaded[0]);
+            }
         } catch {
             enqueueSnackbar('Unable to load BossDB experiments', { variant: 'error' });
         } finally {
-            setLoadingAssets(false);
+            setLoadingExperiments(false);
         }
     };
 
@@ -84,7 +81,7 @@ function BossDBDetailPage() {
         if (!data || !name) return;
         setExperiment(name);
         setSelectedChannels(new Set());
-        setLoadingAssets(true);
+        setLoadingChannels(true);
         try {
             const collection = resolveBossDBCollectionName(data);
             const base = `https://api.bossdb.io/v1/collection/${encodeURIComponent(collection)}/experiment/${encodeURIComponent(name)}`;
@@ -100,9 +97,26 @@ function BossDBDetailPage() {
         } catch {
             enqueueSnackbar('Unable to load BossDB channels', { variant: 'error' });
         } finally {
-            setLoadingAssets(false);
+            setLoadingChannels(false);
         }
     };
+
+    useEffect(() => {
+        if (selectedTab === 1 && data) {
+            loadExperiments();
+        }
+    }, [selectedTab, data]);
+
+    const filteredChannels = useMemo(() => {
+        if (!searchTerm.trim()) return channels;
+        const term = searchTerm.toLowerCase();
+        return channels.filter(
+            (item) =>
+                item.name.toLowerCase().includes(term) ||
+                (item.type && item.type.toLowerCase().includes(term)) ||
+                (item.datatype && item.datatype.toLowerCase().includes(term))
+        );
+    }, [channels, searchTerm]);
 
     if (isError || !id) {
         return (
@@ -125,7 +139,7 @@ function BossDBDetailPage() {
     }
 
     return (
-        <Box margin={AppRoutesStyles.margin} sx={{ pt: 2 }}>
+        <Box margin={AppRoutesStyles.margin} sx={{ pt: 2, pb: 6 }}>
             <Breadcrumbs
                 breadcrumbs={[
                     { name: 'BossDB', path: '/public-datasets/bossdb' },
@@ -133,37 +147,41 @@ function BossDBDetailPage() {
                 ]}
                 accent="datatypes"
             />
-            <Box sx={{ borderBottom: '1px solid #ccc', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Box sx={{ borderBottom: '1px solid', borderColor: 'divider', mb: 3 }}>
                 <Tabs value={selectedTab} onChange={handleSelectTab}>
-                    <Tab sx={{ color: 'primary.main' }} label="1. Overview" />
-                    <Tab sx={{ color: 'primary.main' }} label="2. Data / S3 Browser" />
+                    <Tab sx={{ fontWeight: 600 }} label="1. Overview" />
+                    <Tab sx={{ fontWeight: 600 }} label="2. Data / S3 Browser" />
                 </Tabs>
-                <Button variant="contained" color="primary" size="small" onClick={openExplorer}>
-                    Explore Dataset
-                </Button>
             </Box>
+
             {selectedTab === 0 ? (
                 <BossDBOverview collection={data} />
             ) : (
-                <Box sx={{ pt: 4, pb: 6 }}>
-                    <Alert severity="info">
-                        File exploration for BossDB collection {data.name} ({data.id}) is accessible via the BossDB S3 Browser.
-                    </Alert>
-                </Box>
-            )}
-
-            <Dialog open={explorerOpen} onClose={() => setExplorerOpen(false)} maxWidth="md" fullWidth>
-                <DialogTitle>Explore Assets</DialogTitle>
-                <DialogContent dividers>
-                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <FormControl size="small" sx={{ width: 300 }}>
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+                    {/* Toolbar */}
+                    <Box
+                        sx={{
+                            display: 'flex',
+                            flexWrap: 'wrap',
+                            gap: 2,
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            bgcolor: 'background.paper',
+                            p: 2,
+                            borderRadius: 2,
+                            border: '1px solid',
+                            borderColor: 'divider',
+                        }}
+                    >
+                        <Box sx={{ display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap', flex: 1 }}>
+                            <FormControl size="small" sx={{ minWidth: 260 }}>
                                 <InputLabel id="experiment-select-label">Choose an experiment</InputLabel>
                                 <Select
                                     labelId="experiment-select-label"
                                     value={experiment}
                                     label="Choose an experiment"
                                     onChange={(event) => loadChannels(event.target.value)}
+                                    disabled={loadingExperiments}
                                 >
                                     {experiments.map((name) => (
                                         <MenuItem key={name} value={name}>
@@ -172,44 +190,96 @@ function BossDBDetailPage() {
                                     ))}
                                 </Select>
                             </FormControl>
-                            <Typography variant="body2" color="text.secondary">
-                                {selectedChannels.size} selected
-                            </Typography>
+                            <InputDebounced
+                                size="small"
+                                label="Search channels"
+                                placeholder="Search by name, type, or datatype..."
+                                value={searchTerm}
+                                onDebouncedChange={(value) => setSearchTerm(value)}
+                                sx={{ minWidth: 240, flex: 1 }}
+                            />
                         </Box>
-                        {experiment && channels.length > 0 && (
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                <Checkbox
-                                    checked={channels.every((channel) => selectedChannels.has(channel.name))}
-                                    onChange={(event) =>
-                                        setSelectedChannels(
-                                            event.target.checked
-                                                ? new Set(channels.map((item) => item.name))
-                                                : new Set()
-                                        )
-                                    }
-                                />
-                                <Typography variant="body2">Select all channels</Typography>
-                            </Box>
+                        {data && experiment && selectedChannels.size > 0 && (
+                            <CopyDatasetsToProjectButton
+                                datasetIds={[...selectedChannels]}
+                                contained
+                                disabled={registerVirtualDatasets.isPending}
+                                pending={registerVirtualDatasets.isPending}
+                                onCopyToProject={async ({ projectToCopyTo, datasetIds }) => {
+                                    const result = await registerVirtualDatasets.mutateAsync({
+                                        provider: 'bossdb',
+                                        project: projectToCopyTo,
+                                        collection: resolveBossDBCollectionName(data),
+                                        experiment,
+                                        channelIds: datasetIds,
+                                    });
+                                    enqueueSnackbar(
+                                        `${result.count} BossDB channel${result.count === 1 ? '' : 's'} available in Project Data`,
+                                        { variant: 'success' }
+                                    );
+                                }}
+                            >
+                                Add {selectedChannels.size} to project
+                            </CopyDatasetsToProjectButton>
                         )}
-                        {loadingAssets ? (
-                            <Skeleton variant="rectangular" height={320} />
-                        ) : (
-                            <TableContainer component={Paper} variant="outlined" sx={{ maxHeight: 430 }}>
-                                <Table size="small" stickyHeader>
-                                    <TableHead>
-                                        <TableRow>
-                                            <TableCell width={44} />
-                                            <TableCell>Channel</TableCell>
-                                            <TableCell>Type</TableCell>
-                                            <TableCell>Datatype</TableCell>
-                                        </TableRow>
-                                    </TableHead>
-                                    <TableBody>
-                                        {channels.map((channel) => (
-                                            <TableRow key={channel.name}>
+                    </Box>
+
+                    {/* Table / Channels Content */}
+                    <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: 2, maxHeight: 'calc(100vh - 280px)', overflow: 'auto' }}>
+                        <Table size="small" stickyHeader>
+                            <TableHead>
+                                <TableRow sx={{ bgcolor: 'grey.50' }}>
+                                    <TableCell width={48}>
+                                        {channels.length > 0 && (
+                                            <Checkbox
+                                                size="small"
+                                                checked={channels.every((channel) => selectedChannels.has(channel.name))}
+                                                onChange={(event) =>
+                                                    setSelectedChannels(
+                                                        event.target.checked
+                                                            ? new Set(channels.map((item) => item.name))
+                                                            : new Set()
+                                                    )
+                                                }
+                                            />
+                                        )}
+                                    </TableCell>
+                                    <TableCell sx={{ fontWeight: 600 }}>Channel Name</TableCell>
+                                    <TableCell sx={{ fontWeight: 600 }}>Type</TableCell>
+                                    <TableCell sx={{ fontWeight: 600 }}>Datatype</TableCell>
+                                </TableRow>
+                            </TableHead>
+                            <TableBody>
+                                {loadingExperiments || loadingChannels ? (
+                                    <TableRow>
+                                        <TableCell colSpan={4}>
+                                            <Typography variant="body2" color="text.secondary" sx={{ py: 4, textAlign: 'center' }}>
+                                                Loading channels...
+                                            </Typography>
+                                        </TableCell>
+                                    </TableRow>
+                                ) : filteredChannels.length === 0 ? (
+                                    <TableRow>
+                                        <TableCell colSpan={4}>
+                                            <Typography variant="body2" color="text.secondary" sx={{ py: 6, textAlign: 'center' }}>
+                                                {experiment ? 'No channels found.' : 'Select an experiment to view channels.'}
+                                            </Typography>
+                                        </TableCell>
+                                    </TableRow>
+                                ) : (
+                                    filteredChannels.map((channel) => {
+                                        const isSelected = selectedChannels.has(channel.name);
+                                        return (
+                                            <TableRow
+                                                key={channel.name}
+                                                hover
+                                                selected={isSelected}
+                                                sx={{ transition: 'background-color 0.15s ease' }}
+                                            >
                                                 <TableCell>
                                                     <Checkbox
-                                                        checked={selectedChannels.has(channel.name)}
+                                                        size="small"
+                                                        checked={isSelected}
                                                         onChange={() =>
                                                             setSelectedChannels((current) => {
                                                                 const next = new Set(current);
@@ -221,45 +291,24 @@ function BossDBDetailPage() {
                                                         }
                                                     />
                                                 </TableCell>
-                                                <TableCell>{channel.name}</TableCell>
+                                                <TableCell sx={{ fontWeight: 500 }}>{channel.name}</TableCell>
                                                 <TableCell>{channel.type || '—'}</TableCell>
-                                                <TableCell>{channel.datatype || '—'}</TableCell>
+                                                <TableCell>
+                                                    {channel.datatype ? (
+                                                        <Chip size="small" variant="outlined" label={channel.datatype} color="primary" sx={{ height: 22, fontSize: '0.75rem' }} />
+                                                    ) : (
+                                                        '—'
+                                                    )}
+                                                </TableCell>
                                             </TableRow>
-                                        ))}
-                                    </TableBody>
-                                </Table>
-                            </TableContainer>
-                        )}
-                    </Box>
-                </DialogContent>
-                <DialogActions>
-                    <Button onClick={() => setExplorerOpen(false)}>Close</Button>
-                    {data && experiment && selectedChannels.size > 0 && (
-                        <CopyDatasetsToProjectButton
-                            datasetIds={[...selectedChannels]}
-                            contained
-                            disabled={registerVirtualDatasets.isPending}
-                            pending={registerVirtualDatasets.isPending}
-                            onCopyToProject={async ({ projectToCopyTo, datasetIds }) => {
-                                const result = await registerVirtualDatasets.mutateAsync({
-                                    provider: 'bossdb',
-                                    project: projectToCopyTo,
-                                    collection: resolveBossDBCollectionName(data),
-                                    experiment,
-                                    channelIds: datasetIds,
-                                });
-                                enqueueSnackbar(
-                                    `${result.count} BossDB channel${result.count === 1 ? '' : 's'} available in Project Data`,
-                                    { variant: 'success' }
-                                );
-                                setExplorerOpen(false);
-                            }}
-                        >
-                            Add {selectedChannels.size} to project
-                        </CopyDatasetsToProjectButton>
-                    )}
-                </DialogActions>
-            </Dialog>
+                                        );
+                                    })
+                                )}
+                            </TableBody>
+                        </Table>
+                    </TableContainer>
+                </Box>
+            )}
         </Box>
     );
 }
