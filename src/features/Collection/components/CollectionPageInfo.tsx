@@ -12,7 +12,7 @@ import {
     Typography,
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { PersonStanding, Monitor } from 'lucide-react';
+import { PersonStanding, Monitor, ExternalLink } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 
 function CollectionPageInfo() {
@@ -47,29 +47,75 @@ function CollectionPageInfo() {
     return (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
             {/* Top Badges */}
-            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center' }}>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, alignItems: 'center' }}>
                 <Chip
-                    size="small"
                     variant="outlined"
                     icon={<PersonStanding size={16} />}
                     label={`${currentVersion?.stats?.subjects || 0} Subjects`}
+                    sx={{
+                        height: 32,
+                        borderRadius: '16px',
+                        fontSize: '0.8125rem',
+                        fontWeight: 500,
+                        borderColor: 'divider',
+                        color: 'text.primary',
+                        bgcolor: 'background.paper',
+                        '& .MuiChip-icon': {
+                            color: 'primary.main',
+                            ml: 1,
+                            mr: -0.5,
+                        },
+                        '& .MuiChip-label': {
+                            px: 1.5,
+                        },
+                    }}
                 />
                 <Chip
-                    size="small"
                     variant="outlined"
                     icon={<Monitor size={16} />}
                     label={`${currentVersion?.stats?.sessions || 0} Sessions`}
+                    sx={{
+                        height: 32,
+                        borderRadius: '16px',
+                        fontSize: '0.8125rem',
+                        fontWeight: 500,
+                        borderColor: 'divider',
+                        color: 'text.primary',
+                        bgcolor: 'background.paper',
+                        '& .MuiChip-icon': {
+                            color: 'primary.main',
+                            ml: 1,
+                            mr: -0.5,
+                        },
+                        '& .MuiChip-label': {
+                            px: 1.5,
+                        },
+                    }}
                 />
                 {currentVersion?.dataset_description?.DatasetDOI && (
                     <Chip
-                        size="small"
                         variant="outlined"
                         color="primary"
+                        icon={<ExternalLink size={16} />}
                         component={Link}
                         target="_blank"
-                        href={`https://doi.org/${currentVersion?.dataset_description?.DatasetDOI || ''}`}
-                        label={`DOI: ${currentVersion?.dataset_description?.DatasetDOI || ''}`}
+                        href={`https://doi.org/${currentVersion.dataset_description.DatasetDOI.replace(/^doi:/i, '')}`}
+                        label={`DOI: ${currentVersion.dataset_description.DatasetDOI.replace(/^doi:/i, '')}`}
                         clickable
+                        sx={{
+                            height: 32,
+                            borderRadius: '16px',
+                            fontSize: '0.8125rem',
+                            fontWeight: 500,
+                            textDecoration: 'none',
+                            '& .MuiChip-icon': {
+                                ml: 1,
+                                mr: -0.5,
+                            },
+                            '& .MuiChip-label': {
+                                px: 1.5,
+                            },
+                        }}
                     />
                 )}
             </Box>
