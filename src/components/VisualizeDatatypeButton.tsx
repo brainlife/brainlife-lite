@@ -60,6 +60,13 @@ type DatasetViewerFrameState = {
 };
 
 const MAX_COMPARE_DATASETS = 4;
+const NEUROSIFT_OPTION: IDatatypeVisualizerOption = {
+    _id: 'external-neurosift',
+    ui: 'neurosift',
+    name: 'Neurosift',
+    desc: 'Explore this NWB file without downloading it.',
+};
+const NEUROSIFT_BASE_URL = 'https://neurosift.app';
 const DIRECT_NIIVUE_UIS = new Set(['niivue', 'volumeviewer', 'papaya', 'tractview', 'surfaces']);
 const VOLUME_EXTENSIONS = ['.nii', '.nii.gz', '.nrrd', '.mgh', '.mgz'];
 const MESH_EXTENSIONS = ['.tck', '.trk', '.vtk', '.gii', '.mz3', '.obj', '.stl', '.ply'];
@@ -105,13 +112,23 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
     const { data: outputDatatype, isLoading } = useGetDataTypeById(runConfigs?.output?.datatype);
 
     const visualizerOptions = useMemo(() => {
+        let options: IDatatypeVisualizerOption[];
         if (runConfigs) {
-            return (outputDatatype?.uis || []) as IDatatypeVisualizerOption[];
+            options = (outputDatatype?.uis || []) as IDatatypeVisualizerOption[];
         } else if (dataset) {
-            return (dataset?.datatype?.uis || []) as IDatatypeVisualizerOption[];
+            options = (
+                typeof dataset.datatype === 'string' ? [] : dataset.datatype?.uis || []
+            ) as IDatatypeVisualizerOption[];
         } else {
-            return [];
+            options = [];
         }
+
+        const datatypeName = typeof dataset?.datatype === 'string' ? undefined : dataset?.datatype?.name;
+        const isExternalNwb = dataset?.storage === 'external' && datatypeName === 'neuro/nwb';
+        if (isExternalNwb) {
+            return [options.find((option) => option.ui === NEUROSIFT_OPTION.ui) || NEUROSIFT_OPTION];
+        }
+        return options;
     }, [dataset, outputDatatype?.uis, runConfigs]);
 
     const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
@@ -323,6 +340,42 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         return `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/${datasetId}/viz-file/${encodedPath}${query}`;
     };
 
+    const resolveNeurosiftUrl = (targetDataset: IDataset) => {
+        if (targetDataset.storage !== 'external') return null;
+        const datatypeName = typeof targetDataset.datatype === 'string' ? undefined : targetDataset.datatype?.name;
+        if (datatypeName !== 'neuro/nwb') return null;
+
+        const provider = targetDataset.storage_config?.provider;
+        const locator = targetDataset.storage_config?.locator as
+            | { asset_id?: unknown; dandiset?: unknown; version?: unknown }
+            | undefined;
+        const access = targetDataset.storage_config?.access as { url?: unknown } | undefined;
+        let nwbUrl = typeof access?.url === 'string' && access.url.startsWith('https://') ? access.url : null;
+
+        // Keep the DANDI identity in the URL so Neurosift can resolve relative
+        // external_file entries (for example, videos adjacent to the NWB asset).
+        if (provider === 'dandi' && typeof locator?.asset_id === 'string' && locator.asset_id) {
+            nwbUrl = `https://api.dandiarchive.org/api/assets/${encodeURIComponent(locator.asset_id)}/download/`;
+        }
+        if (provider === 'ember' && typeof locator?.asset_id === 'string' && locator.asset_id) {
+            nwbUrl = `https://api-dandi.emberarchive.org/api/assets/${encodeURIComponent(locator.asset_id)}/download/`;
+        }
+
+        if (!nwbUrl) {
+            throw new Error('This NWB reference does not have a usable provider URL');
+        }
+
+        const archiveContext = new URLSearchParams();
+        if (typeof locator?.dandiset === 'string' && locator.dandiset) {
+            archiveContext.set('dandisetId', locator.dandiset);
+        }
+        if (typeof locator?.version === 'string' && locator.version) {
+            archiveContext.set('dandisetVersion', locator.version);
+        }
+        const contextQuery = archiveContext.toString();
+        return `${NEUROSIFT_BASE_URL}/?p=/nwb&url=${encodeURIComponent(nwbUrl)}${contextQuery ? `&${contextQuery}` : ''}`;
+    };
+
     const resolveDirectNiiVueSource = async (
         targetDataset: IDataset,
         option: IDatatypeVisualizerOption
@@ -486,6 +539,11 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
 
     const resolveViewerForDataset = async (targetDataset: IDataset, option: IDatatypeVisualizerOption) => {
         if (!targetDataset._id) throw new Error('No dataset id');
+
+        if (option.ui === 'neurosift') {
+            const path = resolveNeurosiftUrl(targetDataset);
+            if (path) return { path };
+        }
 
         const directNiiVue = await resolveDirectNiiVueSource(targetDataset, option);
         if (directNiiVue) return { directNiiVue };
@@ -1086,7 +1144,11 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                             onClick={() => handleSelectVisualizer(option)}
                             sx={{ whiteSpace: 'wrap', width: '300px', padding: '0.8rem 0.6rem' }}
                         >
-                            <img style={{ width: '70px', marginRight: '1rem' }} src={option.avatar} />
+                            {option.avatar ? (
+                                <img style={{ width: '70px', marginRight: '1rem' }} src={option.avatar} />
+                            ) : (
+                                <Box sx={{ width: '70px', mr: '1rem', flexShrink: 0 }} />
+                            )}
                             <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                                 <Typography
                                     variant="body2"
