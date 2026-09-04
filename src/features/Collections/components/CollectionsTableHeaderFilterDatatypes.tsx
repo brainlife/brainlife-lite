@@ -1,8 +1,9 @@
 import Datatype from '@/components/Datatype';
-import useGetDatatypesMap from '@/hooks/useGetDatatypesMap';
+import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { IDataType } from '@/models/App.model';
 import { ICollection } from '@/models/Collection.model';
 import { Autocomplete, Box, TextField } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import { Column, Table } from '@tanstack/react-table';
 import { useMemo } from 'react';
 
@@ -15,7 +16,7 @@ function CollectionsTableHeaderFilterDatatypes({
 }) {
     const columnFilterValue = column.getFilterValue();
     const allRows = table.getCoreRowModel().rows;
-    const { data: datatypesMap, isLoading } = useGetDatatypesMap();
+    const { data: datatypesMap, isLoading } = useQuery(datatypeQueries.datatypeMap());
 
     const options = useMemo(() => {
         if (isLoading || !datatypesMap) return [];
@@ -24,12 +25,11 @@ function CollectionsTableHeaderFilterDatatypes({
 
         for (const collection of allRows) {
             Object.keys(collection.original.stats?.datatypes || {}).forEach((datatypeId) => {
-                const datatype = datatypesMap.get(datatypeId);
+                const entry = datatypesMap.get(datatypeId);
+                const datatype = entry?.datatype;
                 if (!datatype?._id) return;
 
-                distinctDatatypes.set(datatype._id, {
-                    ...datatype,
-                });
+                distinctDatatypes.set(datatype._id, datatype);
             });
         }
 
@@ -38,7 +38,7 @@ function CollectionsTableHeaderFilterDatatypes({
         });
     }, [allRows, datatypesMap, isLoading]);
 
-    const selectedValue = datatypesMap?.get(columnFilterValue as string);
+    const selectedValue = datatypesMap?.get(columnFilterValue as string)?.datatype;
 
     return (
         <Box sx={{ padding: '6px' }}>

@@ -2,6 +2,14 @@ import { IDataType } from '@/models/App.model';
 import hash from 'object-hash';
 import { getId } from './common';
 
+export function normalizeDatatypeTagList(tags: (string | { datatype_tag?: string })[] | undefined): string[] {
+    if (!tags?.length) return [];
+    const normalized = tags
+        .map((tag) => (typeof tag === 'string' ? tag : tag.datatype_tag))
+        .filter((tag): tag is string => !!tag);
+    return [...new Set(normalized)];
+}
+
 export function formatDatatypeToShortName(datatypeName: string) {
     let tokens = datatypeName.split('/');
     if (tokens.length > 1) tokens = tokens.splice(1);

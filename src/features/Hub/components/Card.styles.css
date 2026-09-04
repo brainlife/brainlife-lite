@@ -1,6 +1,13 @@
 .sleek-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: #d1d5db transparent;
     &::-webkit-scrollbar {
         width: 6px;
+        height: 6px;
+        background-color: transparent;
+    }
+    &::-webkit-scrollbar-track,
+    &::-webkit-scrollbar-corner {
         background-color: transparent;
     }
     &::-webkit-scrollbar-thumb {

@@ -1,0 +1,63 @@
+import Datatype from '@/components/Datatype';
+import { datatypeQueries } from '@/hooks/datatypeQueries';
+import { IDataType } from '@/models/App.model';
+import { getId } from '@/utils/common';
+import { Autocomplete, Box, TextField } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
+
+function SelectDatatype({
+    value,
+    onChange,
+    size = 'small',
+    error = false,
+}: {
+    value: IDataType | string | undefined;
+    onChange: (datatype: IDataType | null) => void;
+    size?: 'small' | 'medium';
+    error?: boolean;
+}) {
+    const { data: datatypesMap, isLoading } = useQuery(datatypeQueries.datatypeMap());
+
+    const options = useMemo(() => {
+        if (!datatypesMap) return [];
+        return Array.from(datatypesMap.values())
+            .map((entry) => entry.datatype)
+            .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+    }, [datatypesMap]);
+
+    const selectedValue = useMemo(() => {
+        if (!value) return null;
+        if (typeof value === 'object') return value;
+        return datatypesMap?.get(value)?.datatype ?? null;
+    }, [datatypesMap, value]);
+
+    return (
+        <Autocomplete
+            size={size}
+            loading={isLoading}
+            options={options}
+            value={selectedValue}
+            isOptionEqualToValue={(option, selected) => getId(option) === getId(selected)}
+            getOptionLabel={(option) => option?.name || ''}
+            onChange={(_, newValue) => onChange(newValue)}
+            renderOption={(props, option) => {
+                const { key, ...optionProps } = props;
+                return (
+                    <Box key={key} component="li" {...optionProps}>
+                        <Datatype
+                            name={option?.name || ''}
+                            useShortName
+                            displayMode="single-line-ellipses"
+                            datatypeTags={[]}
+                            annotations={[]}
+                        />
+                    </Box>
+                );
+            }}
+            renderInput={(params) => <TextField {...params} error={!!error} placeholder="Select datatype" />}
+        />
+    );
+}
+
+export default SelectDatatype;

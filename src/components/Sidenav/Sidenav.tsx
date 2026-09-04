@@ -1,56 +1,98 @@
-import { SIDEBAR_WIDTH, SIDEBAR_WIDTH_SMALL } from '@/App';
+import { SIDEBAR_WIDTH, SIDEBAR_WIDTH_SMALL, SIDENAV_SIDE_PADDING } from '@/components/Sidenav/Sidenav.types';
+import SidenavFooter from '@/components/Sidenav/SidenavFooter';
+import SidenavMain from '@/components/Sidenav/SidenavMain';
 import { Box, Divider, IconButton, Typography } from '@mui/material';
 import { MenuIcon } from 'lucide-react';
-import './Sidenav.styles.css';
-import SidenavGeneral from './SidenavGeneral';
-import SidenavFooter from './SidenavFooter';
+import '@/components/Sidenav/Sidenav.styles.css';
+import brainlifelogo from '@/assets/logo.svg';
 
-function Sidenav({ expanded, setExpanded }: { expanded: boolean; setExpanded: (expanded: boolean) => void }) {
+function Sidenav({
+    sidenavExpanded,
+    setSidenavExpanded,
+}: {
+    sidenavExpanded: boolean;
+    setSidenavExpanded: (sidenavExpanded: boolean) => void;
+}) {
     return (
         <Box
-            style={{
-                width: expanded ? SIDEBAR_WIDTH + 'px' : SIDEBAR_WIDTH_SMALL + 'px',
-                minWidth: expanded ? SIDEBAR_WIDTH + 'px' : SIDEBAR_WIDTH_SMALL + 'px',
+            sx={{
+                width: sidenavExpanded ? SIDEBAR_WIDTH : SIDEBAR_WIDTH_SMALL,
+                minWidth: sidenavExpanded ? SIDEBAR_WIDTH : SIDEBAR_WIDTH_SMALL,
                 height: '100vh',
-                paddingRight: 0,
                 position: 'fixed',
                 top: 0,
                 overflowX: 'hidden',
                 display: 'flex',
                 flexDirection: 'column',
-            }}
-            sx={{
+                boxSizing: 'border-box',
+                px: SIDENAV_SIDE_PADDING,
                 transition: '300ms ease-in-out',
                 bgcolor: 'primary.main',
             }}
         >
             <Box
-                style={{
-                    marginBottom: '1rem',
+                sx={{
+                    mb: 1,
                     display: 'flex',
-                    justifyContent: expanded ? 'space-between' : 'center',
+                    justifyContent: sidenavExpanded ? 'space-between' : 'center',
                     alignItems: 'center',
+                    width: '100%',
+                    pt: 1.5,
+                    overflow: 'hidden',
+                    flexShrink: 0,
                 }}
-                sx={{ mx: 2, pt: 2 }}
             >
+                <img
+                    src={brainlifelogo}
+                    alt="BrainLife"
+                    style={{
+                        width: '24px',
+                        display: sidenavExpanded ? 'block' : 'none',
+                        height: '24px',
+                    }}
+                />
                 <Typography
-                    variant="h6"
-                    color="primary.contrastText"
-                    style={{ fontWeight: 'bold', textWrap: 'nowrap' }}
-                    sx={{ display: expanded ? 'flex' : 'none', flexDirection: 'column', alignItems: 'flex-end' }}
+                    variant="subtitle2"
+                    sx={{
+                        display: sidenavExpanded ? 'block' : 'none',
+                        gap: 1,
+                        minWidth: 0,
+                        fontSize: '1.2rem',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                        color: 'primary.contrastText',
+                        fontWeight: 500,
+                        letterSpacing: '0.2em',
+                    }}
                 >
-                    BRAIN CONNECTS
+                    BRAINLIFE
                 </Typography>
-                <IconButton color="secondary" onClick={() => setExpanded(!expanded)}>
-                    <MenuIcon size={24} color="white" />
+                <IconButton
+                    color="inherit"
+                    size="small"
+                    onClick={() => setSidenavExpanded(!sidenavExpanded)}
+                    sx={{ color: 'primary.contrastText', flexShrink: 0 }}
+                >
+                    {sidenavExpanded ? (
+                        <MenuIcon size={20} />
+                    ) : (
+                        <Box
+                            component="img"
+                            src={brainlifelogo}
+                            alt="BrainLife"
+                            sx={{
+                                width: '28px',
+                                height: '28px',
+                            }}
+                        ></Box>
+                    )}
                 </IconButton>
             </Box>
-            <Box style={{ display: 'flex', justifyContent: 'center' }} sx={{ mx: 2, mb: 1 }}>
-                <Divider sx={{ bgcolor: 'white' }} />
-            </Box>
+            <Divider sx={{ bgcolor: 'grey.800', mb: 0.5 }} />
 
             <Box style={{ overflowY: 'auto', overflowX: 'hidden' }} className="sidenav-scrollbar">
-                <SidenavGeneral expanded={expanded} />
+                <SidenavMain sidenavExpanded={sidenavExpanded} />
             </Box>
 
             <Box
@@ -63,7 +105,7 @@ function Sidenav({ expanded, setExpanded }: { expanded: boolean; setExpanded: (e
                     width: '100%',
                 }}
             >
-                <SidenavFooter expanded={expanded} />
+                <SidenavFooter sidenavExpanded={sidenavExpanded} />
             </Box>
         </Box>
     );

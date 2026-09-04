@@ -45,7 +45,7 @@ function ExpandableText({
     }, []);
 
     return (
-        <Box>
+        <Box sx={{ lineHeight: 'normal' }}>
             <Typography
                 ref={textRef}
                 {...props}

@@ -1,261 +1,227 @@
 import AppRoutesStyles from '@/AppRoutes.styles';
-import BreadcrumbsChakra from '@/components/BreadcrumbsChakra';
-import { emberQueries } from '@/hooks/EmberQueries';
+import Breadcrumbs from '@/components/Breadcrumbs';
+import { emberQueries } from '@/hooks/emberQueries';
 import {
+    Alert,
     Box,
-    Text,
+    Button,
+    Checkbox,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogTitle,
+    Paper,
     Skeleton,
-    Card,
-    CardBody,
-    VStack,
-    HStack,
-    Badge,
-    Divider,
-    Link as ChakraLink,
-    Image,
-} from '@chakra-ui/react';
+    Tab,
+    Table,
+    TableBody,
+    TableCell,
+    TableContainer,
+    TableHead,
+    TableRow,
+    Tabs,
+    Typography,
+} from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
+import { useState, SyntheticEvent } from 'react';
 import { useParams } from 'react-router-dom';
-import emberLogo from './img/ember-logo-BRFrWvat.png';
+import axios from 'axios';
+import CopyDatasetsToProjectButton from '@/components/CopyDatasetsToProjectButton';
+import { useRegisterVirtualDatasets } from '@/hooks/useRegisterVirtualDatasets';
+import { enqueueSnackbar } from 'notistack';
+import EMBEROverview from './EMBEROverview';
+
+interface EmberAsset {
+    asset_id?: string;
+    identifier?: string;
+    path: string;
+    size?: number;
+}
 
 function EMBERDetailPage() {
-    const { identifier } = useParams<{ identifier: string }>();
+    const { id: identifier } = useParams<{ id: string }>();
     const { data: rawData, isLoading, isError } = useQuery(emberQueries.detail(identifier!));
+    const [explorerOpen, setExplorerOpen] = useState(false);
+    const [assets, setAssets] = useState<EmberAsset[]>([]);
+    const [selectedAssets, setSelectedAssets] = useState<Set<string>>(new Set());
+    const [loadingAssets, setLoadingAssets] = useState(false);
+    const registerVirtualDatasets = useRegisterVirtualDatasets();
 
-    // Ensure we have a single dataset, not the response object
     const data = rawData && 'results' in rawData ? null : rawData;
+    const [selectedTab, setSelectedTab] = useState(0);
+
+    const handleSelectTab = (_event: SyntheticEvent, value: number) => {
+        setSelectedTab(value);
+    };
+
+    const loadAssets = async () => {
+        const version = data?.most_recent_published_version?.version || data?.draft_version?.version;
+        if (!identifier || !version) return;
+        setExplorerOpen(true);
+        setLoadingAssets(true);
+        setSelectedAssets(new Set());
+        try {
+            const loaded: EmberAsset[] = [];
+            let next: string | null =
+                `https://api-dandi.emberarchive.org/api/dandisets/${encodeURIComponent(identifier)}/versions/${encodeURIComponent(version)}/assets/?page_size=1000`;
+            while (next) {
+                const response: { data: { results: EmberAsset[]; next: string | null } } = await axios.get(next);
+                loaded.push(...response.data.results);
+                next = response.data.next;
+            }
+            setAssets(loaded);
+        } catch {
+            enqueueSnackbar('Unable to load EMBER assets', { variant: 'error' });
+        } finally {
+            setLoadingAssets(false);
+        }
+    };
 
     if (isError || !identifier) {
         return (
-            <Box display="flex">
-                <Box margin={AppRoutesStyles.margin} w="100%">
-                    <BreadcrumbsChakra
-                        mt="4"
-                        breadcrumbItems={[{ name: 'EMBER Archive', path: '/ember' }, { name: 'Dataset Details' }]}
-                    />
-                    <Text color="error">
-                        There was an error loading the EMBER dataset details. Please go back and try again.
-                    </Text>
-                </Box>
+            <Box margin={AppRoutesStyles.margin} sx={{ pt: 2 }}>
+                <Typography color="error" variant="body2">
+                    There was an error loading this EMBER dataset. Please go back and try again.
+                </Typography>
             </Box>
         );
     }
 
     if (isLoading || !data) {
         return (
-            <Box
-                display="flex"
-                margin={{
-                    base: '0 2rem',
-                    md: '0 4rem',
-                    lg: '0 5rem',
-                    xl: '0 6rem',
-                }}
-            >
-                <Box w="100%">
-                    <BreadcrumbsChakra
-                        mt="4"
-                        breadcrumbItems={[{ name: 'EMBER Archive', path: '/ember' }, { name: 'Loading...' }]}
-                    />
-                    <Box w="100%" mt="6">
-                        <VStack spacing="4" align="start">
-                            <Skeleton height="40px" width="400px" />
-                            <Skeleton height="100px" width="100%" />
-                            <Skeleton height="200px" width="100%" />
-                        </VStack>
-                    </Box>
-                </Box>
+            <Box margin={AppRoutesStyles.margin} sx={{ pt: 2 }}>
+                <Skeleton height={24} width={240} sx={{ mb: 2 }} />
+                <Skeleton height={36} width={180} sx={{ mb: 3 }} />
+                <Skeleton variant="rectangular" height={160} sx={{ borderRadius: 1 }} />
             </Box>
         );
     }
 
-    const publishedVersion = data.most_recent_published_version;
-    const displayVersion = publishedVersion || data.draft_version;
+    const displayName = data.most_recent_published_version?.name || data.draft_version?.name || identifier;
 
     return (
-        <Box
-            display="flex"
-            margin={{
-                base: '0 2rem',
-                md: '0 4rem',
-                lg: '0 5rem',
-                xl: '0 6rem',
-            }}
-        >
-            <Box w="100%">
-                <BreadcrumbsChakra
-                    mt="4"
-                    breadcrumbItems={[
-                        { name: 'EMBER Archive', path: '/ember' },
-                        { name: `Dataset ${data.identifier}` },
-                    ]}
-                />
-
-                <Box mt="6">
-                    <Card>
-                        <CardBody>
-                            <HStack spacing="6" align="start">
-                                {/* Dataset Avatar */}
-                                <Box
-                                    mr="4"
-                                    display="flex"
-                                    justifyContent="center"
-                                    alignItems="center"
-                                    minH="100px"
-                                    minW="100px"
-                                >
-                                    <Image src={emberLogo} alt="EMBER Logo" boxSize="80px" />
-                                </Box>
-
-                                {/* Main Content Section */}
-                                <VStack align="start" spacing="3" flex="1">
-                                    <Text fontSize="2xl" fontWeight="bold">
-                                        EMBER Dataset {data.identifier}
-                                    </Text>
-
-                                    <HStack spacing="2" flexWrap="wrap">
-                                        <Badge
-                                            colorScheme={data.embargo_status === 'OPEN' ? 'green' : 'orange'}
-                                            size="lg"
-                                        >
-                                            {data.embargo_status === 'OPEN' ? 'Open Access' : data.embargo_status}
-                                        </Badge>
-
-                                        {publishedVersion && (
-                                            <Badge colorScheme="blue" size="lg">
-                                                Published: v{publishedVersion.version}
-                                            </Badge>
-                                        )}
-
-                                        {data.star_count > 0 && (
-                                            <Badge colorScheme="yellow" size="lg">
-                                                ⭐ {data.star_count} stars
-                                            </Badge>
-                                        )}
-                                    </HStack>
-
-                                    <VStack align="start" spacing="1">
-                                        <Text color="gray.600">
-                                            Created: {new Date(data.created).toLocaleDateString()}
-                                        </Text>
-                                        <Text color="gray.600">
-                                            Modified: {new Date(data.modified).toLocaleDateString()}
-                                        </Text>
-                                        {data.contact_person && (
-                                            <Text color="gray.600">Contact: {data.contact_person}</Text>
-                                        )}
-                                    </VStack>
-                                </VStack>
-                            </HStack>
-
-                            <Divider my="6" />
-
-                            <VStack align="start" spacing="6">
-                                {/* Version Details */}
-                                {displayVersion && (
-                                    <Box>
-                                        <Text fontWeight="bold" mb="3" fontSize="lg">
-                                            {publishedVersion ? 'Published Version' : 'Draft Version'}
-                                            {displayVersion.version && ` (v${displayVersion.version})`}
-                                        </Text>
-                                        <VStack align="start" spacing="2" pl="4">
-                                            {displayVersion.name && (
-                                                <Text fontSize="sm">
-                                                    <Text as="span" fontWeight="semibold">
-                                                        Name:
-                                                    </Text>{' '}
-                                                    {displayVersion.name}
-                                                </Text>
-                                            )}
-                                            <Text fontSize="sm">
-                                                <Text as="span" fontWeight="semibold">
-                                                    Assets:
-                                                </Text>{' '}
-                                                {displayVersion.asset_count.toLocaleString()} files
-                                            </Text>
-                                            <Text fontSize="sm">
-                                                <Text as="span" fontWeight="semibold">
-                                                    Size:
-                                                </Text>{' '}
-                                                {(displayVersion.size / 1024 ** 3).toFixed(2)} GB
-                                            </Text>
-                                            <Text fontSize="sm">
-                                                <Text as="span" fontWeight="semibold">
-                                                    Status:
-                                                </Text>
-                                                <Badge
-                                                    ml="2"
-                                                    colorScheme={displayVersion.status === 'Valid' ? 'green' : 'yellow'}
-                                                >
-                                                    {displayVersion.status}
-                                                </Badge>
-                                            </Text>
-                                            <Text fontSize="sm">
-                                                <Text as="span" fontWeight="semibold">
-                                                    Created:
-                                                </Text>{' '}
-                                                {new Date(displayVersion.created).toLocaleDateString()}
-                                            </Text>
-                                            <Text fontSize="sm">
-                                                <Text as="span" fontWeight="semibold">
-                                                    Modified:
-                                                </Text>{' '}
-                                                {new Date(displayVersion.modified).toLocaleDateString()}
-                                            </Text>
-                                        </VStack>
-                                    </Box>
-                                )}
-
-                                {/* Dataset Statistics */}
-                                <Box>
-                                    <Text fontWeight="bold" mb="3" fontSize="lg">
-                                        Dataset Statistics
-                                    </Text>
-                                    <HStack spacing="4" flexWrap="wrap" pl="4">
-                                        <Badge colorScheme="purple" size="lg">
-                                            ID: {data.identifier}
-                                        </Badge>
-                                        {data.embargo_status && (
-                                            <Badge colorScheme="gray" size="lg">
-                                                {data.embargo_status}
-                                            </Badge>
-                                        )}
-                                    </HStack>
-                                </Box>
-
-                                {/* External Links */}
-                                <Box>
-                                    <Text fontWeight="bold" mb="3" fontSize="lg">
-                                        Links
-                                    </Text>
-                                    <VStack align="start" spacing="2" pl="4">
-                                        <Text fontSize="sm">
-                                            <ChakraLink
-                                                href={`https://dandi.emberarchive.org/dandiset/${data.identifier}/${displayVersion?.version || 'draft'}/files?location=`}
-                                                color="blue.600"
-                                                isExternal
-                                                _hover={{ textDecoration: 'underline' }}
-                                            >
-                                                Browse Files
-                                            </ChakraLink>
-                                        </Text>
-                                        <Text fontSize="sm">
-                                            <ChakraLink
-                                                href={`https://api-dandi.emberarchive.org/api/dandisets/${data.identifier}/`}
-                                                color="blue.600"
-                                                isExternal
-                                                _hover={{ textDecoration: 'underline' }}
-                                            >
-                                                View API Details
-                                            </ChakraLink>
-                                        </Text>
-                                    </VStack>
-                                </Box>
-                            </VStack>
-                        </CardBody>
-                    </Card>
-                </Box>
+        <Box margin={AppRoutesStyles.margin} sx={{ pt: 2 }}>
+            <Breadcrumbs
+                breadcrumbs={[
+                    { name: 'EMBER', path: '/public-datasets/ember' },
+                    { name: displayName },
+                ]}
+                accent="datatypes"
+            />
+            <Box sx={{ borderBottom: '1px solid #ccc', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <Tabs value={selectedTab} onChange={handleSelectTab}>
+                    <Tab sx={{ color: 'primary.main' }} label="1. Overview" />
+                    <Tab sx={{ color: 'primary.main' }} label="2. Data / S3 Browser" />
+                </Tabs>
+                <Button variant="contained" color="primary" size="small" onClick={loadAssets}>
+                    Explore Dataset
+                </Button>
             </Box>
+            {selectedTab === 0 ? (
+                <EMBEROverview />
+            ) : (
+                <Box sx={{ pt: 4, pb: 6 }}>
+                    <Alert severity="info">
+                        File exploration for EMBER dataset {displayName} ({identifier}) is accessible via the EMBER S3 Browser.
+                    </Alert>
+                </Box>
+            )}
+
+            <Dialog open={explorerOpen} onClose={() => setExplorerOpen(false)} maxWidth="md" fullWidth>
+                <DialogTitle>Explore Assets ({selectedAssets.size} selected)</DialogTitle>
+                <DialogContent dividers>
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                        {assets.length > 0 && (
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                <Checkbox
+                                    checked={assets.every((asset) => selectedAssets.has(asset.asset_id || asset.path))}
+                                    onChange={(event) =>
+                                        setSelectedAssets(
+                                            event.target.checked
+                                                ? new Set(assets.map((item) => item.asset_id || item.path))
+                                                : new Set()
+                                        )
+                                    }
+                                />
+                                <Typography variant="body2">Select all assets</Typography>
+                            </Box>
+                        )}
+                        {loadingAssets ? (
+                            <Skeleton variant="rectangular" height={320} />
+                        ) : (
+                            <TableContainer component={Paper} variant="outlined" sx={{ maxHeight: 430 }}>
+                                <Table size="small" stickyHeader>
+                                    <TableHead>
+                                        <TableRow>
+                                            <TableCell width={44} />
+                                            <TableCell>Asset Path</TableCell>
+                                            <TableCell>Asset ID</TableCell>
+                                            <TableCell align="right">Size</TableCell>
+                                        </TableRow>
+                                    </TableHead>
+                                    <TableBody>
+                                        {assets.map((asset) => {
+                                            const key = asset.asset_id || asset.path;
+                                            return (
+                                                <TableRow key={key}>
+                                                    <TableCell>
+                                                        <Checkbox
+                                                            checked={selectedAssets.has(key)}
+                                                            onChange={() =>
+                                                                setSelectedAssets((current) => {
+                                                                    const next = new Set(current);
+                                                                    next.has(key) ? next.delete(key) : next.add(key);
+                                                                    return next;
+                                                                })
+                                                            }
+                                                        />
+                                                    </TableCell>
+                                                    <TableCell>{asset.path}</TableCell>
+                                                    <TableCell>{asset.asset_id || '—'}</TableCell>
+                                                    <TableCell align="right">
+                                                        {asset.size ? `${(asset.size / (1024 * 1024)).toFixed(2)} MB` : '—'}
+                                                    </TableCell>
+                                                </TableRow>
+                                            );
+                                        })}
+                                    </TableBody>
+                                </Table>
+                            </TableContainer>
+                        )}
+                    </Box>
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={() => setExplorerOpen(false)}>Close</Button>
+                    {identifier && selectedAssets.size > 0 && (
+                        <CopyDatasetsToProjectButton
+                            datasetIds={[...selectedAssets]}
+                            contained
+                            disabled={registerVirtualDatasets.isPending}
+                            pending={registerVirtualDatasets.isPending}
+                            onCopyToProject={async ({ projectToCopyTo, datasetIds }) => {
+                                const version =
+                                    data?.most_recent_published_version?.version ||
+                                    data?.draft_version?.version ||
+                                    'draft';
+                                const result = await registerVirtualDatasets.mutateAsync({
+                                    provider: 'ember',
+                                    project: projectToCopyTo,
+                                    dandiset: identifier,
+                                    version,
+                                    assetIds: datasetIds,
+                                });
+                                enqueueSnackbar(
+                                    `${result.count} EMBER asset${result.count === 1 ? '' : 's'} available in Project Data`,
+                                    { variant: 'success' }
+                                );
+                                setExplorerOpen(false);
+                            }}
+                        >
+                            Add {selectedAssets.size} to project
+                        </CopyDatasetsToProjectButton>
+                    )}
+                </DialogActions>
+            </Dialog>
         </Box>
     );
 }

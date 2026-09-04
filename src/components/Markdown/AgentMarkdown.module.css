@@ -3,39 +3,46 @@
     line-height: 1.5;
 
     h1 {
-        font-size: 1.75rem;
-        font-weight: bold;
-        margin: 0;
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin: 1rem 0 0.35rem;
+        line-height: 1.3;
     }
 
     h2 {
-        font-size: 1.5rem;
-        font-weight: bold;
-        margin: 0;
+        font-size: 1.15rem;
+        font-weight: 700;
+        margin: 0.9rem 0 0.3rem;
+        line-height: 1.3;
     }
 
     h3 {
-        font-size: 1.5rem;
-        font-weight: bold;
-        margin: 0;
+        font-size: 1.05rem;
+        font-weight: 600;
+        margin: 0.8rem 0 0.25rem;
+        line-height: 1.3;
     }
 
     h4 {
-        font-size: 1.375rem;
-        font-weight: bold;
-        margin: 0;
+        font-size: 1rem;
+        font-weight: 600;
+        margin: 0.75rem 0 0.2rem;
+        line-height: 1.3;
     }
 
     h5 {
-        font-size: 1.125rem;
-        font-weight: bold;
-        margin: 0;
+        font-size: 0.95rem;
+        font-weight: 600;
+        margin: 0.7rem 0 0.15rem;
+        line-height: 1.3;
     }
 
     h6 {
-        font-size: 1rem;
-        font-weight: bold;
-        margin: 0;
+        font-size: 0.9rem;
+        font-weight: 600;
+        margin: 0.65rem 0 0.15rem;
+        line-height: 1.3;
+        opacity: 0.85;
     }
 
     p {
@@ -48,25 +55,56 @@
         font-size: 1rem;
     }
 
-    ul {
+    ul,
+    ol {
         font-size: 1rem;
         white-space: normal !important;
+        margin: 4px 0;
+        padding-left: 1.25rem;
+    }
+
+    ul ul,
+    ul ol,
+    ol ul,
+    ol ol {
+        margin: 2px 0;
+        padding-left: 1rem;
     }
 
     li {
-        margin-left: 2rem;
-        margin-top: 0;
-        margin-bottom: 6px;
-        padding-top: 0;
-        padding-bottom: 0;
+        margin: 0 0 2px;
+        padding: 0;
+    }
+
+    pre {
+        white-space: pre-wrap;
     }
 
     code {
-        background-color: var(--mui-palette-grey-300);
+        background-color: var(--mui-palette-grey-200);
+        color: var(--mui-palette-grey-900);
         display: inline-block;
         padding: 2px 6px;
         font-size: 0.875rem;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
         border-radius: 4px;
+    }
+
+    code.panelLink {
+        font-size: 0.7rem !important;
+        padding: 1px 5px;
+        cursor: pointer;
+        user-select: none;
+        background-color: var(--mui-palette-primary-main);
+        color: var(--mui-palette-primary-contrastText);
+        transition:
+            background-color 150ms ease,
+            color 150ms ease;
+    }
+
+    code.panelLink:hover {
+        background-color: var(--mui-palette-primary-dark);
+        color: var(--mui-palette-primary-contrastText);
     }
 
     blockquote {
@@ -77,5 +115,49 @@
 
     hr {
         margin: 1.5rem 0;
+    }
+
+    .tableScroll {
+        overflow-x: auto;
+        margin: 0.75rem 0;
+        padding: 0.5rem 0.25rem;
+    }
+
+    table {
+        border-collapse: separate;
+        border-spacing: 0;
+        min-width: 100%;
+        width: max-content;
+        font-size: 0.875rem;
+        border: 1px solid var(--mui-palette-grey-300);
+        border-radius: 6px;
+        overflow: hidden;
+    }
+
+    thead {
+        background-color: var(--mui-palette-grey-200);
+    }
+
+    th,
+    td {
+        padding: 8px 12px;
+        text-align: left;
+        vertical-align: top;
+        border-bottom: 1px solid var(--mui-palette-grey-200);
+    }
+
+    th+th,
+    td+td {
+        border-left: 1px solid var(--mui-palette-grey-200);
+    }
+
+    th {
+        font-weight: 600;
+        color: var(--mui-palette-grey-900);
+        letter-spacing: 0.01em;
+    }
+
+    tbody tr:last-child td {
+        border-bottom: none;
     }
 }

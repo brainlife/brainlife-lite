@@ -43,7 +43,7 @@ export const DatasetStatusToColor = {
 export interface IDataset {
     archive_task_id?: string;
     create_date?: string;
-    datatype?: IDataType;
+    datatype?: string | IDataType;
     datatype_tags?: string[];
     desc?: string;
     download_count?: number;
@@ -71,6 +71,15 @@ export interface IDataset {
         hostname?: string; // xnat storage
         token?: string; // xnat storage
         secretEnc?: string; // xnat storage
+
+        storage_config?: {
+            // for datalad - when a dataset is copied from another project which was originally stored in datalad
+            commit_id?: string;
+            dldataset_id?: string;
+            dlitem_id?: string;
+            files?: { dest: 'string'; src?: string }[];
+            path?: string;
+        };
     };
     tags?: string[];
     update_date?: string;

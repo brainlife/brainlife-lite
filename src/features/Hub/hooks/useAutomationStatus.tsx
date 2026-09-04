@@ -52,11 +52,11 @@ function useAutomationStatus() {
         const groupMap = new Map<string, IProjectPipelineGroup>();
         const ruleGroupMap = new Map<string, string>();
 
-        if (!projects?.owns && !projects?.memberOf) {
+        if (!projects?.adminOf && !projects?.memberOf) {
             return { projectIds: [], groupMap: groupMap, ruleGroupMap };
         }
 
-        const userProjects = [...(projects?.owns ?? []), ...(projects?.memberOf ?? [])];
+        const userProjects = [...(projects?.adminOf ?? []), ...(projects?.memberOf ?? [])];
 
         userProjects.forEach((project) => {
             if (!project._id) return;

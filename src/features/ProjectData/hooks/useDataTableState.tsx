@@ -1,71 +1,87 @@
-import { datasetQueries } from '@/hooks/datasetQueries';
-import { IDataType } from '@/models/App.model';
-import { IDataset } from '@/models/Dataset.model';
 import { useQuery } from '@tanstack/react-query';
 import {
-    ColumnFiltersState,
+    CellContext,
+    Column,
+    HeaderContext,
+    OnChangeFn,
+    PaginationState,
+    Row,
+    Table,
     createColumnHelper,
     getCoreRowModel,
     getExpandedRowModel,
-    getFacetedRowModel,
-    getFacetedUniqueValues,
-    getFilteredRowModel,
     getGroupedRowModel,
-    getPaginationRowModel,
-    getSortedRowModel,
-    GroupingState,
-    PaginationState,
-    SortingState,
     useReactTable,
 } from '@tanstack/react-table';
-import { useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useMemo } from 'react';
 import { DataTableAction } from '../components/DataTableAction';
 import DataTableCell from '../components/DataTableCell';
 import DataTableHeader from '../components/DataTableHeader';
-import { DataTableSelectCell, DataTableSelectHeader } from '../components/DataTableSelect';
+import { DataTableSelectCell } from '../components/DataTableSelect';
 import { DataTableAnnotationsCell } from '../components/DataTableAnnotationsCell';
-import { filterDateFunction } from '@/components/Table/table.utils';
 import DataTableDatypeCell from '../components/DataTableDatatypeCell';
-import useGetDatatypesMap from '@/hooks/useGetDatatypesMap';
+import { datatypeQueries } from '@/hooks/datatypeQueries';
 import DataTableStatusCell from '../components/DataTableStatusCell';
+import { getId } from '@/utils/common';
+import { DatasetPaginationApi } from './useDatasetPagination';
+import { appQueries } from '@/hooks/appQueries';
 
-const columnHelper = createColumnHelper<IDataset>();
+/**
+ * Data table row — derived from pagination so table UI follows the paginated
+ * dataset shape without redeclaring it. Prefer these aliases in table components.
+ */
+export type DataTableRow = DatasetPaginationApi['datasets'][number];
+export type DataTableCellContext<TValue = unknown> = CellContext<DataTableRow, TValue>;
+export type DataTableHeaderContext<TValue = unknown> = HeaderContext<DataTableRow, TValue>;
+export type DataTableInstance = Table<DataTableRow>;
+export type DataTableColumn<TValue = unknown> = Column<DataTableRow, TValue>;
+export type DataTableRowInstance = Row<DataTableRow>;
+
+export const SUBJECT_SESSION_COLUMN_ID = 'Subject / Session';
+const DEFAULT_GROUPING = [SUBJECT_SESSION_COLUMN_ID];
+
+const columnHelper = createColumnHelper<DataTableRow>();
 
 function useDataTableState({
-    disabledDatasetIds,
+    pagination,
     onSelectItems,
 }: {
-    disabledDatasetIds?: Set<string>;
-    onSelectItems?: (rows: IDataset[]) => void;
+    pagination: DatasetPaginationApi;
+    onSelectItems?: (rows: DataTableRow[]) => void;
 }) {
-    const { projectId } = useParams<{ projectId: string }>();
-    const { data: datasets, isLoading } = useQuery(datasetQueries.project.id(projectId, undefined));
-    const [pagination, setPagination] = useState<PaginationState>({
-        pageIndex: 0,
-        pageSize: 20,
-    });
-    const { isLoading: isLoadingDatatypesMap } = useGetDatatypesMap();
-    const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
-    const [grouping, setGrouping] = useState<GroupingState>([]);
-    const [sorting, setSorting] = useState<SortingState>([]);
+    const { isLoading: isLoadingDatatypesMap } = useQuery(datatypeQueries.datatypeMap());
+    const { data: apps, isLoading: isLoadingApps } = useQuery(appQueries.list());
+    const appsMap = useMemo(() => {
+        return new Map((apps ?? []).map((app) => [app._id, app]));
+    }, [apps]);
+    const enableSelection = Boolean(onSelectItems);
 
     const columns = useMemo(() => {
+        if (appsMap.size === 0) return [];
+
         const columns = [];
 
-        if (onSelectItems) {
+        columns.push(
+            columnHelper.accessor(
+                ({ meta }) => {
+                    const sessionString = meta?.session ? ` / ${meta?.session}` : '';
+                    return `${meta?.subject || ''}${sessionString}`;
+                },
+                {
+                    id: SUBJECT_SESSION_COLUMN_ID,
+                    cell: DataTableCell,
+                    header: DataTableHeader,
+                    enableGrouping: true,
+                }
+            )
+        );
+
+        if (enableSelection) {
             columns.push(
                 columnHelper.display({
                     id: 'select',
-                    size: 5,
-                    minSize: 5,
-                    maxSize: 5,
-                    header: DataTableSelectHeader,
+                    header: () => <></>,
                     cell: DataTableSelectCell,
-                    filterFn: (row) => {
-                        if (!disabledDatasetIds) return true;
-                        return !disabledDatasetIds.has(row.original._id || '');
-                    },
                 })
             );
         }
@@ -73,141 +89,110 @@ function useDataTableState({
         columns.push(
             columnHelper.accessor((val) => val.status, {
                 id: 'Status',
-                size: 10,
-                minSize: 10,
-                maxSize: 10,
+                header: () => <></>,
                 cell: DataTableStatusCell,
             }),
+            columnHelper.accessor((row) => getId(row.datatype), {
+                id: 'Datatype',
+                cell: DataTableDatypeCell,
+                header: DataTableHeader,
+            }),
             columnHelper.accessor(
-                ({ meta }) => {
-                    const sessionString = meta?.session ? ` / ${meta?.session}` : '';
-                    return `${meta?.subject || ''}${sessionString}`;
+                (val) => {
+                    if (val.prov?.task?.config?._app) {
+                        const appId = getId(val.prov.task.config._app);
+                        if (!appId) return val.prov?.task?.name;
+                        const app = appsMap.get(appId);
+                        if (app) return app.name;
+                        return val.prov?.task?.name;
+                    } else if (val.prov?.task?.name?.includes(`upload.`)) {
+                        return `Uploaded Data`;
+                    } else if (val.storage === 'copy') {
+                        if (val.storage_config?.storage === 'datalad') {
+                            return `Datalad ${val.storage_config?.storage_config?.path}`;
+                        }
+                        return `${val.storage_config?.project?.name}`;
+                    }
+                    return val.desc ?? '';
                 },
                 {
-                    id: 'Subject / Session',
-                    size: 15,
-                    minSize: 15,
-                    maxSize: 15,
+                    id: 'Source',
                     cell: DataTableCell,
                     header: DataTableHeader,
-                    enableGrouping: true,
-                    enableSorting: true,
                 }
             ),
-            columnHelper.accessor((val) => val.prov?.task?.name ?? '', {
-                id: 'Description',
-                size: 10,
-                minSize: 10,
-                maxSize: 10,
-                cell: DataTableCell,
-                header: DataTableHeader,
-                enableGrouping: false,
-                enableSorting: false,
-            }),
             columnHelper.accessor('create_date', {
                 id: 'Created',
-                size: 10,
-                minSize: 10,
-                maxSize: 10,
                 cell: DataTableCell,
                 header: DataTableHeader,
-                filterFn: filterDateFunction,
-                enableColumnFilter: true,
-                enableSorting: true,
-                sortingFn: 'datetime',
             }),
             columnHelper.accessor('size', {
                 id: 'Size',
-                size: 10,
-                minSize: 10,
-                maxSize: 10,
-                enableGrouping: false,
                 cell: DataTableCell,
                 header: DataTableHeader,
-                aggregationFn: 'sum',
-                enableColumnFilter: false,
-                enableSorting: true,
-                sortingFn: 'alphanumeric',
-            }),
-            columnHelper.accessor('datatype._id', {
-                id: 'Datatype',
-                size: 15,
-                minSize: 15,
-                maxSize: 15,
-                cell: DataTableDatypeCell,
-                header: DataTableHeader,
-                filterFn: (row, _columnId, filterValue) => {
-                    return (row.original.datatype as IDataType)._id === filterValue;
-                },
-                enableGrouping: true,
-                enableSorting: false,
             }),
             columnHelper.accessor('tags', {
                 id: 'Annotations',
-                size: 15,
-                minSize: 15,
-                maxSize: 15,
-                enableGrouping: false,
-                enableSorting: false,
-                filterFn: 'arrIncludes',
                 cell: DataTableAnnotationsCell,
                 header: DataTableHeader,
             }),
             columnHelper.display({
                 id: 'Actions',
-                size: 15,
-                minSize: 15,
-                maxSize: 15,
                 header: () => <></>,
                 cell: DataTableAction,
             })
         );
 
         return columns;
-    }, [disabledDatasetIds, onSelectItems]);
+    }, [enableSelection, appsMap]);
 
-    const data = useMemo(() => {
-        if (!datasets) return [];
-        // Handle both array and object with datasets property
-        return Array.isArray(datasets) ? datasets : datasets.datasets || [];
-    }, [datasets]);
+    const onPaginationChange: OnChangeFn<PaginationState> = (updater) => {
+        const next =
+            typeof updater === 'function'
+                ? updater({ pageIndex: pagination.pageIndex, pageSize: pagination.pageSize })
+                : updater;
+
+        if (next.pageSize !== pagination.pageSize) {
+            pagination.setPageSize(next.pageSize);
+            return;
+        }
+        if (next.pageIndex !== pagination.pageIndex) {
+            pagination.setPage(next.pageIndex);
+        }
+    };
 
     const table = useReactTable({
-        data: data,
+        data: pagination.datasets,
         columns: columns,
-        onSortingChange: setSorting,
-        onGroupingChange: setGrouping,
-        onPaginationChange: setPagination,
+        onPaginationChange,
         getCoreRowModel: getCoreRowModel(),
-        getSortedRowModel: getSortedRowModel(),
-        getPaginationRowModel: getPaginationRowModel(),
-        getFilteredRowModel: getFilteredRowModel(),
         getGroupedRowModel: getGroupedRowModel(),
         getExpandedRowModel: getExpandedRowModel(),
-        onColumnFiltersChange: setColumnFilters,
-        getFacetedRowModel: getFacetedRowModel(),
-        getFacetedUniqueValues: getFacetedUniqueValues(),
+        getRowId: (row, index) => row._id ?? String(index),
         groupedColumnMode: false,
-        enableRowSelection: (row) => {
-            if (!disabledDatasetIds || !row.original._id) return true;
-            return !disabledDatasetIds.has(row.original._id);
+        enableSorting: false,
+        defaultColumn: {
+            enableGrouping: false,
         },
-        meta: {
-            disabledDatasetIds: disabledDatasetIds,
-        },
+        manualPagination: true,
+        pageCount: pagination.pageCount,
+        rowCount: pagination.count,
         enableSubRowSelection: true,
         state: {
-            pagination: pagination,
-            columnFilters: columnFilters,
-            grouping: grouping,
-            sorting: sorting,
-        },
-        initialState: {
+            pagination: {
+                pageIndex: pagination.pageIndex,
+                pageSize: pagination.pageSize,
+            },
+            grouping: DEFAULT_GROUPING,
             expanded: true,
         },
     });
 
-    return { table, isLoading: isLoading || isLoadingDatatypesMap };
+    return {
+        table,
+        isLoading: pagination.isLoading || isLoadingDatatypesMap || isLoadingApps,
+        isFetching: pagination.isFetching,
+    };
 }
 
 export default useDataTableState;

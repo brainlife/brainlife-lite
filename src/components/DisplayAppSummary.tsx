@@ -1,14 +1,38 @@
-import { IApp, IDataType } from '@/models/App.model';
-import { Accordion, AccordionDetails, AccordionSummary, Avatar, Box, Chip, Typography } from '@mui/material';
-import Datatype from './Datatype';
+import AppIODiagram from '@/features/Apps/components/AppIODiagram';
+import { IApp } from '@/models/App.model';
+import { Accordion, AccordionDetails, AccordionSummary, Box, Chip, Typography } from '@mui/material';
 import { ChevronDown } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import AvatarBrainlife from './AvatarBrainlife';
 import ExpandableText from './ExpandableText';
 
-function DisplayAppSummary({ app, defaultExpanded = false }: { app: IApp; defaultExpanded?: boolean }) {
+function DisplayAppSummary({
+    app,
+    defaultExpanded = false,
+    outputAnnotations = [],
+}: {
+    app: IApp;
+    defaultExpanded?: boolean;
+    outputAnnotations?: string[];
+}) {
+    const [ioExpanded, setIoExpanded] = useState(defaultExpanded);
+
+    useEffect(() => {
+        if (outputAnnotations.length > 0) {
+            setIoExpanded(true);
+        }
+    }, [outputAnnotations.length]);
+
     return (
         <Box sx={{ width: '100%' }}>
             <Box sx={{ display: 'flex', marginY: 2 }}>
-                <Avatar src={app.avatar} sx={{ marginRight: 2, width: 50, height: 50 }} />
+                <AvatarBrainlife
+                    {...app}
+                    avatarProps={{
+                        variant: 'rounded',
+                        sx: { marginRight: 2, width: 50, height: 50 },
+                    }}
+                />
                 <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                     <Box>
                         <Typography variant="body1" sx={{ display: 'inline' }}>
@@ -32,62 +56,15 @@ function DisplayAppSummary({ app, defaultExpanded = false }: { app: IApp; defaul
                     slotProps={{ transition: { unmountOnExit: true } }}
                     disableGutters
                     sx={{ minHeight: '0px' }}
-                    defaultExpanded={defaultExpanded}
-                    variant="elevation"
-                    elevation={2}
+                    expanded={ioExpanded}
+                    onChange={(_event, expanded) => setIoExpanded(expanded)}
+                    variant="outlined"
                 >
                     <AccordionSummary expandIcon={<ChevronDown />} sx={{ minHeight: '0px' }}>
-                        <Typography variant="body2">App Inputs and Outputs</Typography>
+                        <Typography variant="body2">View App's Inputs and Outputs</Typography>
                     </AccordionSummary>
                     <AccordionDetails>
-                        <Box
-                            sx={{
-                                display: 'grid',
-                                gridTemplateColumns: 'auto auto',
-                                gap: 1,
-                                width: '100%',
-                            }}
-                        >
-                            <Box>
-                                <Typography>Inputs</Typography>
-                                {app.inputs.length === 0 && (
-                                    <Typography variant="body2" color="warning">
-                                        No inputs
-                                    </Typography>
-                                )}
-                                {app.inputs.map((input) => (
-                                    <Datatype
-                                        key={input.id}
-                                        size="sm"
-                                        optional={input.optional}
-                                        name={(input.datatype as IDataType)?.name || ''}
-                                        datatypeTags={input.datatype_tags ?? []}
-                                        useShortName
-                                        displayMode="single-line-all"
-                                        annotations={[]}
-                                    />
-                                ))}
-                            </Box>
-                            <Box>
-                                <Typography>Outputs</Typography>
-                                {app.outputs.length === 0 && (
-                                    <Typography variant="body2" color="warning">
-                                        No outputs
-                                    </Typography>
-                                )}
-                                {app.outputs.map((output) => (
-                                    <Datatype
-                                        key={output.id}
-                                        size="sm"
-                                        name={(output.datatype as IDataType)?.name || ''}
-                                        datatypeTags={output.datatype_tags ?? []}
-                                        useShortName
-                                        displayMode="single-line-all"
-                                        annotations={[]}
-                                    />
-                                ))}
-                            </Box>
-                        </Box>
+                        <AppIODiagram app={app} annotations={outputAnnotations} />
                     </AccordionDetails>
                 </Accordion>
             </Box>

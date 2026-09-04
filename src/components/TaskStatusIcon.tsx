@@ -70,7 +70,7 @@ function TaskStatusIcon({
                             }}
                             {...iconContainerBoxProps}
                         >
-                            <Send size={iconSize} color="gray" style={{ position: 'absolute' }} />
+                            <Send size={iconSize} color="gray" />
                         </Box>
                     </Badge>
                 </Tooltip>
@@ -101,7 +101,7 @@ function TaskStatusIcon({
                             }}
                             {...iconContainerBoxProps}
                         >
-                            <Send size={iconSize} color="orange" style={{ position: 'absolute' }} />
+                            <Send size={iconSize} color="orange" />
                         </Box>
                     </Badge>
                 </Tooltip>

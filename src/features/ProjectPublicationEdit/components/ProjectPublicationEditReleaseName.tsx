@@ -2,13 +2,14 @@ import { Box, Heading, useToast } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import BLEditableText from '@components/BLEditable/BLEditableText';
-import useGetPublicationById from '@hooks/useGetPublicationById';
+import { publicationQueries } from '@/hooks/publicationQueries';
+import { useQuery } from '@tanstack/react-query';
 import useUpdatePublicationById from '@hooks/useUpdatePublicationById';
 
 function ProjectPublicationEditReleaseName({ name, _id }: { name: string; _id: string }) {
     const toast = useToast();
     const { publicationId } = useParams<{ publicationId: string }>();
-    const { data } = useGetPublicationById(publicationId);
+    const { data } = useQuery(publicationQueries.detail(publicationId));
     const { mutate, isPending } = useUpdatePublicationById();
     const [releaseName, setReleaseName] = useState('');
 

@@ -1,8 +1,7 @@
-import { getLayoutedElements } from '@/components/Flowchart/Flowchart.utils';
 import { IProv, IProvDatasetNode, IProvOutputNode, IProvTaskNode } from '@/hooks/useGetDatasetProvenance';
 import { IDataset } from '@/models/Dataset.model';
 import * as dagre from '@dagrejs/dagre';
-import { Edge, MarkerType, Node } from 'reactflow';
+import { Edge, MarkerType, Node, Position } from 'reactflow';
 import {
     EProvenanceFlowchartSelected,
     EProvenanceFlowchartType,
@@ -32,6 +31,41 @@ const isNoop = (serviceName: string) => {
 
 const deepCopy = <T>(obj: T[]): T[] => {
     return JSON.parse(JSON.stringify(obj));
+};
+
+const getLayoutedElements = (
+    dagreGraph: dagre.graphlib.Graph,
+    nodes: Node[],
+    edges: Edge[],
+    handlePosition: 'TB' | 'LR'
+) => {
+    const layoutedNodes = nodes.map((node) => {
+        if (node.hidden) return node;
+        if (node.data?.ignoreLayout) return node;
+        const nodeWithPosition = dagreGraph.node(node.id);
+        const newNode = {
+            ...node,
+            targetPosition: handlePosition === 'TB' ? Position.Top : Position.Left,
+            sourcePosition: handlePosition === 'TB' ? Position.Bottom : Position.Right,
+            position: {
+                // We are shifting the dagre node position (anchor=center center) to the top left
+                // so it matches the React Flow node anchor point (top left).
+                x: nodeWithPosition.x - (node.width as number) / 2,
+                y: nodeWithPosition.y - (node.height as number) / 2,
+            },
+        };
+        return newNode;
+    });
+
+    const layoutedEdges = edges.map((edge) => {
+        dagreGraph.setEdge(edge.source as string, edge.target as string);
+        return edge;
+    });
+
+    return {
+        layoutedNodes,
+        layoutedEdges,
+    };
 };
 
 const createMappingFromList = <T extends { idx?: number | string }>(objs: T[]) => {

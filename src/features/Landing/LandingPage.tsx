@@ -1,5 +1,4 @@
-// src/features/Landing/LandingPage.tsx
-import { redirectToBrainlifeLogin } from '@/contexts/AuthContext';
+import { redirectToBrainlifeLogin } from '@/contexts/AuthContext.helpers';
 import axialScan from '@/assets/landing/axial.jpeg';
 import coronalScan from '@/assets/landing/coronal.jpg';
 import tractography from '@/assets/landing/tractography.jpeg';

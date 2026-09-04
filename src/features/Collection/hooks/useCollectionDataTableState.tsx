@@ -1,6 +1,7 @@
+import { datatypeQueries } from '@/hooks/datatypeQueries';
 import useGetDatasetsForCollection from '@/hooks/useGetDatasetsForCollection';
-import useGetDatatypesMap from '@/hooks/useGetDatatypesMap';
 import { ICollectionDataset } from '@/models/Dataset.model';
+import { useQuery } from '@tanstack/react-query';
 import {
     ColumnFiltersState,
     createColumnHelper,
@@ -29,7 +30,7 @@ const columnHelper = createColumnHelper<ICollectionDataset>();
 function useCollectionDataTableState() {
     const { collectionId } = useParams<{ collectionId: string }>();
     const { data: collectioDatasets, isLoading: getDatasetsIsLoading } = useGetDatasetsForCollection(collectionId);
-    const { isLoading: getDatatypesMapIsLoading } = useGetDatatypesMap();
+    const { isLoading: getDatatypesMapIsLoading } = useQuery(datatypeQueries.datatypeMap());
 
     const datasets = useMemo(() => {
         if (!collectioDatasets) return [];

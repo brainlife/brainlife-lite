@@ -1,158 +1,191 @@
+import AppRoutesStyles from '@/AppRoutes.styles';
 import InputDebounced from '@/components/InputDebounced';
-import { useAuth } from '@/contexts/AuthContext';
-import { projectQueries } from '@/hooks/projectQueries';
-import Box from '@mui/material/Box';
-import Link from '@mui/material/Link';
-import Skeleton from '@mui/material/Skeleton';
-import Typography from '@mui/material/Typography';
-import { useQuery } from '@tanstack/react-query';
-import { useEffect, useMemo, useState } from 'react';
-import { Link as ReactRouterLink } from 'react-router-dom';
-import ProjectsPageListItem from './ProjectsPageListItem';
-
-let debounce: NodeJS.Timeout;
+import NewProjectModal from '@/components/NewProjectModal';
+import { Alert, Box, Button, InputAdornment, Pagination, Stack, TablePagination, Typography } from '@mui/material';
+import { Plus, Search } from 'lucide-react';
+import { useState } from 'react';
+import useSearchMyProjects from '../hooks/useSearchMyProjects';
+import MyProjectsFilters from './MyProjectsFilters';
+import ProjectSection from './ProjectSection';
+import ProjectsLoadingSkeleton from './ProjectsLoadingSkeleton';
 
 function MyProjects() {
-    const { auth } = useAuth();
-    const { data, isLoading, isError } = useQuery(projectQueries.list.userProjects(auth.payload.sub?.toString()));
-
-    const ownedProjects = useMemo(() => {
-        return [...(data?.owns || [])];
-    }, [data]);
-    const memberOfProjects = useMemo(() => {
-        return [...(data?.memberOf || [])];
-    }, [data]);
-    const guestOfProjects = useMemo(() => {
-        return [...(data?.guestOf || [])];
-    }, [data]);
-
-    const [searchTerm, setSearchTerm] = useState('');
-    const [filteredProjects, setFilteredProjects] = useState({
-        owned: ownedProjects,
-        memberOf: memberOfProjects,
-        guestOf: guestOfProjects,
-    });
-
-    useEffect(() => {
-        if (searchTerm === '') {
-            setFilteredProjects({ owned: ownedProjects, memberOf: memberOfProjects, guestOf: guestOfProjects });
-        } else {
-            debounce = setTimeout(() => {
-                setFilteredProjects({
-                    owned: ownedProjects.filter((project) =>
-                        project.name.toLowerCase().includes(searchTerm.toLowerCase())
-                    ),
-                    memberOf: memberOfProjects.filter((project) =>
-                        project.name.toLowerCase().includes(searchTerm.toLowerCase())
-                    ),
-                    guestOf: guestOfProjects.filter((project) =>
-                        project.name.toLowerCase().includes(searchTerm.toLowerCase())
-                    ),
-                });
-            }, 300);
-        }
-
-        return () => {
-            clearTimeout(debounce);
-        };
-    }, [guestOfProjects, memberOfProjects, ownedProjects, searchTerm]);
-
-    if (isLoading) {
-        return (
-            <Box>
-                <Skeleton height="80px" width="100%" sx={{ transform: 'none', transformOrigin: '0 0', mt: 2 }} />
-                <Skeleton height="80px" width="100%" sx={{ transform: 'none', transformOrigin: '0 0', mt: 2 }} />
-                <Skeleton height="80px" width="100%" sx={{ transform: 'none', transformOrigin: '0 0', mt: 2 }} />
-                <Skeleton height="80px" width="100%" sx={{ transform: 'none', transformOrigin: '0 0', mt: 2 }} />
-            </Box>
-        );
-    }
+    const [isNewProjectModalOpen, setIsNewProjectModalOpen] = useState(false);
+    const {
+        filters,
+        setFilters,
+        clearFilters,
+        filterOptions,
+        projects,
+        filteredCount,
+        totalCount,
+        pageIndex,
+        pageSize,
+        pageCount,
+        pageSizeOptions,
+        setPage,
+        setPageSize,
+        filtersActive,
+        isLoading,
+        isFetching,
+        isError,
+        isLoadingApps,
+        isLoadingDatatypes,
+        isLoadingUsers,
+        isLoadingResources,
+        hasNoProjects,
+    } = useSearchMyProjects();
 
     if (isError) {
         return (
-            <Typography color="error">
-                There was an error, please refresh the page. If the issue persists, please contact the brainlife team.
-            </Typography>
-        );
-    }
-
-    if ((data?.owns || []).length === 0 && (data?.memberOf || []).length === 0 && (data?.guestOf || []).length === 0) {
-        return (
-            <>
-                <Typography display="inline" color="warning">
-                    You are not part of any projects yet.
-                </Typography>{' '}
-                <Link color="primary" component={ReactRouterLink} to="/projects/new">
-                    Click here to get started.
-                </Link>
-            </>
+            <Box margin={AppRoutesStyles.margin} sx={{ pt: 2 }}>
+                <Alert severity="error">
+                    There was an error loading projects. Please refresh the page or try again later.
+                </Alert>
+            </Box>
         );
     }
 
     return (
-        <Box sx={{ marginBottom: '2rem' }}>
-            <InputDebounced
-                fullWidth
-                sx={{ mt: 2, mb: 1 }}
-                debounceMs={200}
-                value={searchTerm}
-                onDebouncedChange={setSearchTerm}
-                placeholder="Search my projects"
-            />
-
-            {/* owned projects */}
-            <Box sx={{ marginBottom: '1rem' }}>
-                <Box py="2" display="flex" alignItems="center">
-                    <Typography variant="body1">Projects you are an admin of</Typography>
-                </Box>
-                {searchTerm === '' && ownedProjects.length === 0 && (
-                    <Typography color="warning">You do not own any projects.</Typography>
-                )}
-                {searchTerm !== '' && filteredProjects.owned.length === 0 && (
-                    <Typography color="warning" variant="body2">
-                        No projects found.
+        <Box margin={AppRoutesStyles.margin} sx={{ pt: 2, pb: 6 }}>
+            <Stack sx={{ mb: 4 }}>
+                <Box
+                    sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: 2,
+                    }}
+                >
+                    <Typography variant="h5" color="section.projects" fontWeight={700}>
+                        My Projects
                     </Typography>
-                )}
-                {filteredProjects.owned.map((project) => (
-                    <ProjectsPageListItem key={project._id} {...project} />
-                ))}
-            </Box>
-
-            {/* member projects */}
-            <Box sx={{ marginBottom: '1rem' }}>
-                <Box py="2" display="flex" alignItems="center">
-                    <Typography variant="body1">Projects you are a member of</Typography>
+                    <Button
+                        onClick={() => setIsNewProjectModalOpen(true)}
+                        variant="contained"
+                        disableElevation
+                        startIcon={<Plus size={16} />}
+                        sx={{ flexShrink: 0 }}
+                    >
+                        New Project
+                    </Button>
                 </Box>
-                {searchTerm === '' && memberOfProjects.length === 0 && (
-                    <Typography color="warning">You are not a member of any projects</Typography>
-                )}
-                {searchTerm !== '' && filteredProjects.memberOf.length === 0 && (
-                    <Typography color="warning" variant="body2">
-                        No projects found.
-                    </Typography>
-                )}
-                {filteredProjects.memberOf.map((project) => (
-                    <ProjectsPageListItem key={project._id} {...project} />
-                ))}
-            </Box>
+                <Typography variant="body1" color="section.projects" sx={{ lineHeight: 1.7 }}>
+                    Search and filter projects you administer, contribute to, or follow as a guest.
+                </Typography>
+            </Stack>
 
-            {/* guest projects */}
-            <Box>
-                <Typography variant="body1">Projects you are a guest of</Typography>
-            </Box>
-            {searchTerm === '' && guestOfProjects.length === 0 && (
-                <Typography color="warning" mb="4" px="4">
-                    You are not a guest of any projects
-                </Typography>
+            {hasNoProjects ? (
+                <Typography color="warning">You are not part of any projects yet.</Typography>
+            ) : (
+                <Box
+                    sx={{
+                        display: 'flex',
+                        alignItems: 'flex-start',
+                        gap: 3,
+                        flexDirection: { xs: 'column', md: 'row' },
+                        minWidth: 0,
+                        width: '100%',
+                    }}
+                >
+                    <Box
+                        sx={{
+                            width: { xs: '100%', md: 320 },
+                            flexShrink: 0,
+                            position: { md: 'sticky' },
+                            top: { md: 16 },
+                            alignSelf: { md: 'flex-start' },
+                        }}
+                    >
+                        <MyProjectsFilters
+                            filters={filters}
+                            filterOptions={filterOptions}
+                            isLoadingApps={isLoadingApps}
+                            isLoadingDatatypes={isLoadingDatatypes}
+                            isLoadingUsers={isLoadingUsers}
+                            isLoadingResources={isLoadingResources}
+                            filteredCount={filteredCount}
+                            totalCount={totalCount}
+                            onFiltersChange={setFilters}
+                            onClearFilters={clearFilters}
+                        />
+                    </Box>
+
+                    <Box sx={{ flex: 1, minWidth: 0, maxWidth: '100%' }}>
+                        <InputDebounced
+                            fullWidth
+                            debounceMs={250}
+                            value={filters.search}
+                            onDebouncedChange={(search) => setFilters({ ...filters, search })}
+                            placeholder="Search by name or description..."
+                            sx={{ mb: 1 }}
+                            slotProps={{
+                                input: {
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <Search size={18} />
+                                        </InputAdornment>
+                                    ),
+                                },
+                            }}
+                        />
+
+                        <Pagination
+                            size="small"
+                            count={Math.max(pageCount, 1)}
+                            boundaryCount={1}
+                            sx={{ mt: 1, mb: 2 }}
+                            siblingCount={1}
+                            page={pageIndex + 1}
+                            onChange={(_, value) => setPage(value - 1)}
+                            disabled={isFetching}
+                        />
+
+                        {(isLoading || isFetching) && <ProjectsLoadingSkeleton />}
+
+                        {!isLoading && !isFetching && filteredCount === 0 && (
+                            <Alert severity="info">No projects match your search. Try adjusting your filters.</Alert>
+                        )}
+
+                        {!isLoading && filteredCount > 0 && (
+                            <Box sx={{ opacity: isFetching ? 0.6 : 1, transition: 'opacity 0.15s ease' }}>
+                                <ProjectSection
+                                    projects={projects}
+                                    filteredProjects={projects}
+                                    searchTerm={filters.search}
+                                    filtersActive={filtersActive}
+                                    emptyMessage="You are not part of any projects yet."
+                                />
+                            </Box>
+                        )}
+
+                        {!isLoading && filteredCount > 0 && (
+                            <Box sx={{ mt: 2 }}>
+                                <TablePagination
+                                    component="div"
+                                    count={filteredCount}
+                                    page={pageIndex}
+                                    onPageChange={(_event, nextPage) => setPage(nextPage)}
+                                    rowsPerPage={pageSize}
+                                    onRowsPerPageChange={(event) => setPageSize(Number(event.target.value))}
+                                    rowsPerPageOptions={[...pageSizeOptions]}
+                                    disabled={isFetching}
+                                    slotProps={{
+                                        select: { disabled: isFetching },
+                                    }}
+                                    sx={{
+                                        overflow: 'visible',
+                                        '& .MuiTablePagination-toolbar': { minHeight: 0, pl: 0, pr: 1 },
+                                        '& .MuiTablePagination-spacer': { display: 'none' },
+                                    }}
+                                />
+                            </Box>
+                        )}
+                    </Box>
+                </Box>
             )}
-            {searchTerm !== '' && filteredProjects.guestOf.length === 0 && (
-                <Typography color="warning" variant="body2">
-                    No projects found.
-                </Typography>
-            )}
-            {filteredProjects.guestOf.map((project) => (
-                <ProjectsPageListItem key={project._id} {...project} />
-            ))}
+
+            <NewProjectModal isOpen={isNewProjectModalOpen} onClose={() => setIsNewProjectModalOpen(false)} />
         </Box>
     );
 }

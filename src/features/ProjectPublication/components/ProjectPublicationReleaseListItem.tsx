@@ -1,13 +1,5 @@
-import {
-    AccordionButton,
-    AccordionIcon,
-    AccordionItem,
-    AccordionPanel,
-    Badge,
-    Box,
-    Heading,
-    Text,
-} from '@chakra-ui/react';
+import { Accordion, AccordionDetails, AccordionSummary, Box, Chip, Typography } from '@mui/material';
+import { ChevronDown } from 'lucide-react';
 import { useMemo } from 'react';
 import { IPublicationRelease } from '@models/Publication.model';
 import ProjectPublicationReleaseSetListItem from '@features/ProjectPublication/components/ProjectPublicationReleaseSetListItem';
@@ -24,65 +16,32 @@ function ProjectPublicationReleaseListItem({
     }, [create_date]);
 
     return (
-        <AccordionItem>
-            <AccordionButton padding="0.5rem 1.2rem">
-                <Heading display="flex" alignItems="center" mr="2" size="sm" color="primary.600">
+        <Accordion elevation={0} variant="outlined" sx={{ '&:before': { display: 'none' }, mb: 1 }}>
+            <AccordionSummary expandIcon={<ChevronDown size={18} />} sx={{ px: 2, minHeight: 48 }}>
+                <Typography variant="subtitle2" fontWeight="bold" color="primary.main" sx={{ mr: 2 }}>
                     Release {name}
-                </Heading>
-                <Box marginLeft="auto">
-                    <Badge colorScheme="primary" mr="1">
-                        Released: {releasedDate}
-                    </Badge>
-                    <Badge mr="1" colorScheme="teal">
-                        {subjects} subjects
-                    </Badge>
-                    <Badge colorScheme="teal">{sessions} sessions</Badge>
+                </Typography>
+                <Box sx={{ ml: 'auto', display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+                    <Chip size="small" label={`Released: ${releasedDate}`} color="primary" variant="outlined" />
+                    <Chip size="small" label={`${subjects} subjects`} color="info" variant="outlined" />
+                    <Chip size="small" label={`${sessions} sessions`} color="info" variant="outlined" />
                 </Box>
-                <AccordionIcon />
-            </AccordionButton>
-            <AccordionPanel>
-                <Box ml="1">
+            </AccordionSummary>
+            <AccordionDetails sx={{ px: 2, pt: 0, pb: 2 }}>
+                <Box sx={{ ml: 1 }}>
                     {sets.length === 0 && (
-                        <Text color="warning" fontSize="sm">
+                        <Typography color="warning.main" variant="body2">
                             No data for this release
-                        </Text>
+                        </Typography>
                     )}
                     {sets.map((set) => (
-                        <Box key={set?._id} mb="1">
+                        <Box key={set?._id} sx={{ mb: 0.5 }}>
                             <ProjectPublicationReleaseSetListItem {...set} />
                         </Box>
                     ))}
-                    {/* {release.notebook && (
-                        <Box>
-                            <Heading size="sm" mb="1">
-                                Analysis
-                            </Heading>
-                            <Card bgColor="#f0f0f0" my="2" mb="4">
-                                <CardBody>
-                                    <ChakraLink>
-                                        <Heading color="primary" mb="1" size="sm">
-                                            {release.notebook?.name}
-                                        </Heading>
-                                    </ChakraLink>
-                                    <Text mb="1" color="muted">
-                                        {release.notebook?.description}
-                                    </Text>
-                                    <Badge p="1" mr="2" colorScheme="orange">
-                                        Notebook
-                                    </Badge>
-                                    <Badge p="1" mr="2" colorScheme="cyan">
-                                        brainlife/ga-python:lab328-dipy141-pybrainlife-1.0
-                                    </Badge>
-                                    <Badge p="1" colorScheme="teal">
-                                        Created: {release.notebook?.create_date}
-                                    </Badge>
-                                </CardBody>
-                            </Card>
-                        </Box>
-                    )} */}
                 </Box>
-            </AccordionPanel>
-        </AccordionItem>
+            </AccordionDetails>
+        </Accordion>
     );
 }
 

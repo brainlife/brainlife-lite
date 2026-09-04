@@ -1,22 +1,21 @@
-import { IRuleLogGroupWithId } from '@/features/ProjectPipeline/components/SidePanelContentsRuleSummary';
-import { IRuleLog } from '@/hooks/useGetRuleLog';
+import { IRuleLog, IRuleLogGroup } from '@/hooks/useGetRuleLog';
 import { ETaskStatus } from '@/models/Instance.model';
 
 export const getLogStatusGroupsForRuleLog = (ruleLog: IRuleLog | null | undefined) => {
-    const waitingGroups: IRuleLogGroupWithId[] = [];
-    const completeGroups: IRuleLogGroupWithId[] = [];
-    const ambiguousGroups: IRuleLogGroupWithId[] = [];
-    const processingGroups: IRuleLogGroupWithId[] = [];
-    const failedGroups: IRuleLogGroupWithId[] = [];
+    const waitingGroups: IRuleLogGroup[] = [];
+    const completeGroups: IRuleLogGroup[] = [];
+    const ambiguousGroups: IRuleLogGroup[] = [];
+    const processingGroups: IRuleLogGroup[] = [];
+    const failedGroups: IRuleLogGroup[] = [];
 
     Object.entries(ruleLog?.groups || {}).forEach(([groupId, group]) => {
         switch (group.state) {
             case 'waiting':
             case 'toomanytasks':
-                waitingGroups.push({ groupId: groupId, ...group });
+                waitingGroups.push({ subSesId: groupId, ...group });
                 break;
             case 'ambiguous':
-                ambiguousGroups.push({ groupId: groupId, ...group });
+                ambiguousGroups.push({ subSesId: groupId, ...group });
                 break;
             case 'submitted':
             case 'processing':
@@ -25,15 +24,15 @@ export const getLogStatusGroupsForRuleLog = (ruleLog: IRuleLog | null | undefine
                     group.taskStatus === ETaskStatus.RUNNING_SYNC ||
                     group.taskStatus === ETaskStatus.REQUESTED
                 ) {
-                    processingGroups.push({ groupId: groupId, ...group });
+                    processingGroups.push({ subSesId: groupId, ...group });
                 } else if (group.taskStatus === ETaskStatus.FAILED) {
-                    failedGroups.push({ groupId: groupId, ...group });
+                    failedGroups.push({ subSesId: groupId, ...group });
                 } else if (group.taskStatus === ETaskStatus.FINISHED) {
-                    completeGroups.push({ groupId: groupId, ...group });
+                    completeGroups.push({ subSesId: groupId, ...group });
                 }
                 break;
             case 'archived':
-                completeGroups.push({ groupId: groupId, ...group });
+                completeGroups.push({ subSesId: groupId, ...group });
                 break;
             default:
                 break;

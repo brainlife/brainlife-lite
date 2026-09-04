@@ -1,17 +1,18 @@
-import { AddIcon } from '@chakra-ui/icons';
-import { Box, Button, Heading, Text } from '@chakra-ui/react';
+import { Alert, Box, Button } from '@mui/material';
+import { Plus } from 'lucide-react';
+import { publicationQueries } from '@/hooks/publicationQueries';
 import ProjectPublicationsListItem from '@features/ProjectPublications/components/ProjectPublicationsListItem';
 import ProjectPublicationsSkeleton from '@features/ProjectPublications/components/ProjectPublicationsSkeleton';
-import useGetPublicationsByProjectId from '@hooks/useGetPublicationsByProjectId';
+import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 
 function ProjectPublications() {
     const { projectId } = useParams<{ projectId: string }>();
-    const { data, isLoading, isError } = useGetPublicationsByProjectId(projectId);
+    const { data, isLoading, isError } = useQuery(publicationQueries.byProjectId(projectId));
 
     if (isLoading) {
         return (
-            <Box my="2">
+            <Box sx={{ my: 2 }}>
                 <ProjectPublicationsSkeleton />
             </Box>
         );
@@ -19,20 +20,31 @@ function ProjectPublications() {
 
     if (isError) {
         return (
-            <Text my="2" color="error">
-                There was an error, please try again later
-            </Text>
+            <Alert severity="error" sx={{ my: 2 }}>
+                There was an error loading publications, please try again later.
+            </Alert>
         );
     }
 
     return (
-        <Box mb="12">
-            <Box my="4" display="flex" alignItems="start">
-                <Button as={Link} to="new" size="sm" colorScheme="primary" leftIcon={<AddIcon />}>
+        <Box sx={{ mb: 6 }}>
+            <Box sx={{ my: 2, display: 'flex', alignItems: 'center' }}>
+                <Button
+                    component={Link}
+                    to="new"
+                    variant="contained"
+                    size="small"
+                    startIcon={<Plus size={18} />}
+                    disableElevation
+                >
                     New Publication
                 </Button>
             </Box>
-            {data?.count === 0 && <Text color="warning">No publications have been added yet</Text>}
+            {data?.count === 0 && (
+                <Alert severity="info" sx={{ my: 2 }}>
+                    No publications have been added yet.
+                </Alert>
+            )}
             {(data?.pubs || []).map((publication) => (
                 <ProjectPublicationsListItem key={publication._id} {...publication} />
             ))}

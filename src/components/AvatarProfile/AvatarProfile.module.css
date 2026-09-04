@@ -1,6 +1,6 @@
 .profile-container {
-    width: 50px;
-    height: 60px;
+    width: 72px;
+    height: 66px;
     display: inline-block;
 
     .inner-profile-container {
@@ -23,6 +23,8 @@
         font-size: 12px;
         overflow: hidden;
         white-space: nowrap;
+        text-align: center;
+        padding: 0 4px;
     }
 }
 

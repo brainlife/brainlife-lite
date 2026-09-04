@@ -1,0 +1,26 @@
+.git
+.gitignore
+.cursor
+.vscode
+.idea
+.DS_Store
+
+# Crash dumps (can be multiple GB)
+core
+core.*
+
+node_modules
+dist
+dist-ssr
+*.local
+*.log
+*.env
+
+test-results
+playwright-report
+blob-report
+playwright/.cache
+
+Dockerfile
+docker-compose.yml
+README.md

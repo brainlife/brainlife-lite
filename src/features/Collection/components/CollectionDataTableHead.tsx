@@ -11,12 +11,18 @@ function CollectionDataTableHead({ table }: { table: Table<ICollectionDataset> }
                         <TableCell
                             key={header.id}
                             sx={{
-                                py: 0,
+                                py: 1.25,
+                                px: 2,
                                 width: `${header.column.getSize()}%`,
-                                fontSize: 'md',
+                                bgcolor: 'grey.50',
+                                fontWeight: 600,
+                                fontSize: '0.8125rem',
+                                color: 'text.secondary',
+                                borderBottom: '2px solid',
+                                borderColor: 'divider',
                             }}
                         >
-                            <Box sx={{ py: 2, display: 'flex', flexDirection: 'column' }}>
+                            <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                                 {flexRender(header.column.columnDef.header, header.getContext())}
                             </Box>
                         </TableCell>

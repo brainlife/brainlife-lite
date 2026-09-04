@@ -17,7 +17,7 @@ function useUpdateRuleById() {
             if (cachedRules) {
                 const rulesUpdate = [...cachedRules];
                 const indexToUpdate = rulesUpdate.findIndex((rule) => rule._id === res._id);
-                if (indexToUpdate < 0) {
+                if (indexToUpdate >= 0) {
                     rulesUpdate[indexToUpdate] = {
                         ...rulesUpdate[indexToUpdate],
                         ...res,
@@ -29,7 +29,11 @@ function useUpdateRuleById() {
 
             const cachedrule = queryClient.getQueryData(ruleQueries.detail(res._id).queryKey);
             if (cachedrule) {
-                queryClient.setQueryData(ruleQueries.detail(res._id).queryKey, res);
+                queryClient.setQueryData(ruleQueries.detail(res._id).queryKey, {
+                    ...cachedrule,
+                    ...res,
+                    app: typeof res.app === 'object' && res.app ? res.app : cachedrule.app,
+                });
             }
         },
     });

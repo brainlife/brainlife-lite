@@ -10,6 +10,7 @@ import ProjectPublicationNewFormDescription from '@features/ProjectPublicationNe
 import ProjectPublicationNewFormComponentFundingSources from '@features/ProjectPublicationNew/components/ProjectPublicationNewFormComponentFundingSources';
 import ProjectPublicationNewFormLicense from '@features/ProjectPublicationNew/components/ProjectPublicationNewFormComponentLicense';
 import ProjectPublicationNewFormName from '@features/ProjectPublicationNew/components/ProjectPublicationNewFormComponentName';
+import ProjectPublicationNewFormComponentOntologyTopics from '@features/ProjectPublicationNew/components/ProjectPublicationNewFormComponentOntologyTopics';
 import ProjectPublicationNewFormReadMe from '@features/ProjectPublicationNew/components/ProjectPublicationNewFormComponentReadMe';
 import ProjectPublicationNewFormTags from '@features/ProjectPublicationNew/components/ProjectPublicationNewFormComponentTags';
 
@@ -25,6 +26,13 @@ function ProjectPublicationNewFormComponents({
     const updateTags = useCallback(
         (tags: string[]) => {
             setFieldValue('tags', tags);
+        },
+        [setFieldValue]
+    );
+
+    const updateOntologyTopics = useCallback(
+        (ontologyTopics: IPublication['ontologyTopics']) => {
+            setFieldValue('ontologyTopics', ontologyTopics || []);
         },
         [setFieldValue]
     );
@@ -102,6 +110,13 @@ function ProjectPublicationNewFormComponents({
 
                 <Box mb="8" bgColor="currBgColor" borderRadius="md">
                     <ProjectPublicationNewFormTags value={values.tags || []} onChange={updateTags} />
+                </Box>
+
+                <Box mb="8" bgColor="currBgColor" borderRadius="md">
+                    <ProjectPublicationNewFormComponentOntologyTopics
+                        value={values.ontologyTopics || []}
+                        onChange={updateOntologyTopics}
+                    />
                 </Box>
 
                 <Box mb="8" bgColor="currBgColor" borderRadius="md">

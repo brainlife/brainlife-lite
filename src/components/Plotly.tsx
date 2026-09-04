@@ -4,9 +4,11 @@ import Plot from 'react-plotly.js';
 function BrainlifePlotly({
     plotlyData = [],
     plotlyLayout = {},
+    fillHeight = false,
 }: {
     plotlyData: Plotly.Data[] | undefined;
     plotlyLayout: Partial<Plotly.Layout> | undefined;
+    fillHeight?: boolean;
 }) {
     const [chartState, setChartState] = useState<{
         data: Partial<Plotly.Data>[];
@@ -31,7 +33,7 @@ function BrainlifePlotly({
     }, [plotlyData, plotlyLayout]);
 
     return (
-        <div style={{ width: '100%', maxWidth: '100%' }}>
+        <div style={{ width: '100%', maxWidth: '100%', ...(fillHeight ? { height: '100%' } : {}) }}>
             <Plot
                 ref={plotlyRef}
                 data={chartState?.data}

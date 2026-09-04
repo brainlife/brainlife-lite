@@ -1,9 +1,10 @@
-import useGetCitation from '@/hooks/useGetCitation';
+import { citationQueries } from '@/hooks/citationQueries';
 import SafeRenderHTML from './SafeRenderHTML';
 import { Skeleton, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 
 function Citation({ doi }: { doi: string | undefined }) {
-    const { data, isLoading, isError } = useGetCitation(doi, 'text/x-bibliography; style=harvard3');
+    const { data, isLoading, isError } = useQuery(citationQueries.byDoi(doi, 'text/x-bibliography; style=harvard3'));
 
     if (isLoading) {
         return <Skeleton height="20px" sx={{ mt: 1 }} />;

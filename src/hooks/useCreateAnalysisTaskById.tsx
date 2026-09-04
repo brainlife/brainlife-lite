@@ -14,7 +14,12 @@ import { taskQueries } from './taskQueries';
  */
 function useCreateTaskById() {
     const queryClient = useQueryClient();
-    return useMutation<ITask, AxiosError, { instanceId: string | undefined; analysis: IGAArchive }, [string]>({
+    return useMutation<
+        ITask,
+        AxiosError,
+        { instanceId: string | undefined; groupId: number | undefined; analysis: IGAArchive },
+        [string]
+    >({
         mutationFn: async ({ instanceId, analysis }) => {
             if (!instanceId) throw new Error('No instance id');
             const analysisConfig: ITask = {
@@ -56,13 +61,7 @@ function useCreateTaskById() {
         onSuccess: (res, args) => {
             queryClient.setQueryData(taskQueries.detail(res._id).queryKey, res);
 
-            const queryKey = taskQueries.filter({
-                find: {
-                    status: { $ne: 'removed' },
-                    instance_id: args.instanceId,
-                    service: 'brainlife/ga-launcher',
-                },
-            }).queryKey;
+            const queryKey = taskQueries.project.groupAnalysis(args.groupId, args.instanceId).queryKey;
 
             const cachedTasks = queryClient.getQueryData(queryKey);
             if (!cachedTasks) return;

@@ -24,6 +24,17 @@ export interface ITaskInput {
         desc?: string;
     };
     _id?: string;
+    source?: ITaskOutputSource;
+}
+
+export interface ITaskOutputSource {
+    type: 'remote';
+    provider: 'dandi' | 'ember' | 'bossdb' | string;
+    access?: string;
+    url?: string;
+    files?: Record<string, { type?: string; url?: string; uri?: string }>;
+    locator?: Record<string, unknown>;
+    integrity?: Record<string, unknown>;
 }
 
 export interface ITaskOutput {
@@ -43,6 +54,7 @@ export interface ITaskOutput {
         project?: string;
         desc?: string;
     };
+    source?: ITaskOutputSource;
 }
 
 export enum EBrainlifeServiceName {
@@ -50,6 +62,7 @@ export enum EBrainlifeServiceName {
     BRAINLIFEAPPARCHIVE = 'brainlife/app-archive',
     BRAINLIFEAPPARCHIVESECONDARY = 'brainlife/app-archive-secondary',
     BRAINLIFEAPPSTAGE = 'brainlife/app-stage',
+    BRAINLIFEGALAUNCHER = 'brainlife/ga-launcher',
 }
 
 export enum ETaskStatus {
@@ -104,6 +117,7 @@ export type ITaskConfig = { [key: string]: unknown } & {
         project?: string;
         storage?: string;
         storage_config?: { [key: string]: string };
+        dataset_id?: string;
     }[]; // i believe this property only appears for app stage tasks
     _inputs?: ITaskInput[];
     _outputs?: ITaskOutput[];
@@ -145,7 +159,12 @@ export interface ITask {
     config?: ITaskConfig; // Add this later – ITaskArchiveConfig | ITaskSecondaryArchiveConfig;
     create_date?: string;
     deps?: unknown[];
-    deps_config?: ({ [key: string]: string | string[] } & { task?: string; subdirs?: string[]; _id?: string })[];
+    deps_config?: ({ [key: string]: string | string[] } & {
+        task?: string;
+        subdirs?: string[];
+        mode?: 'filesystem' | 'reference';
+        _id?: string;
+    })[];
     desc?: string;
     gids?: number[];
     handle_date?: string;
@@ -178,7 +197,7 @@ export interface ITask {
 
 export interface IInstance {
     _id?: string;
-    status?: 'running' | 'empty';
+    status?: 'empty' | 'running' | 'requested' | 'failed' | 'finished' | 'stopped' | 'stop_requested' | 'removed';
     create_date?: string;
     update_date?: string;
     name?: string;
@@ -188,7 +207,12 @@ export interface IInstance {
         rule_session?: string;
         brainlife?: boolean;
         counts?: {
+            requested?: number;
+            running?: number;
+            failed?: number;
             finished?: number;
+            stopped?: number;
+            removed?: number;
         };
         summary?: {
             tid?: number;
@@ -203,4 +227,9 @@ export interface IInstance {
     group_id?: number;
     __v?: number;
     _status_changed?: boolean;
+}
+
+export interface IInstanceAndTasks {
+    instance: IInstance;
+    tasks: ITask[];
 }

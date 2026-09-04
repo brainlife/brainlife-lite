@@ -4,6 +4,7 @@ import { IRecentUpdate } from '../hooks/useRecentTaskUpdates';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronDown } from 'lucide-react';
+import { buildPipelinePath } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext.helpers';
 
 function CardLatestUpdatesItem({ update }: { update: IRecentUpdate }) {
     const [isExpanded, setIsExpanded] = useState(true);
@@ -16,7 +17,7 @@ function CardLatestUpdatesItem({ update }: { update: IRecentUpdate }) {
 
     const handleRuleClick = (projectId: string | undefined, ruleId: string | undefined) => {
         if (!projectId || !ruleId) return;
-        navigate(`/projects/${projectId}/processing/pipeline?type=automation&nodeId=${ruleId}&ruleId=${ruleId}`);
+        navigate(buildPipelinePath(projectId, { ruleId }));
     };
 
     if (update.children && update.children.length > 0) {

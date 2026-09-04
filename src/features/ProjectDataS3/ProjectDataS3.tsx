@@ -14,12 +14,14 @@ import {
     Typography,
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { DownloadIcon, Filter, Search, XCircle } from 'lucide-react';
+import { DatabaseZap, DownloadIcon, Filter, Search, XCircle } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import prettyBytes from 'pretty-bytes';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import FilesTableS3 from './components/FilesTableS3';
+import MapS3DataToDatatypeDialog from './components/MapS3DataToDatatypeDialog';
+import S3ProjectDataViewSwitch from './components/S3ProjectDataViewSwitch';
 import { getFileExtension, getFilenameFromContentDisposition, saveBlob } from './helpers/s3.helpers';
 import useDownloadMultipleFiles from './hooks/useDownloadMultipleFiles';
 import useDownloadSingleFile from './hooks/useDownloadSingleFile';
@@ -47,6 +49,8 @@ function ProjectDataS3() {
     const [filteredS3Items, setFilteredS3Items] = useState<S3Item[]>([]);
 
     const [openSnackbar, setOpenSnackbar] = useState(false);
+    const [mapDialogOpen, setMapDialogOpen] = useState(false);
+    const [mapDialogItems, setMapDialogItems] = useState<S3Item[]>([]);
 
     const [nameFilter, setNameFilter] = useState('');
     const [typeFilter, setTypeFilter] = useState('');
@@ -329,6 +333,16 @@ function ProjectDataS3() {
 
     const selectedItems = s3Items.filter((item) => item.selected);
 
+    const openMapDialog = (items: S3Item[]) => {
+        setMapDialogItems(items);
+        setMapDialogOpen(true);
+    };
+
+    const closeMapDialog = () => {
+        setMapDialogOpen(false);
+        setMapDialogItems([]);
+    };
+
     const refScrollContainer = useRef<HTMLDivElement>(null);
     const [offsetTopPage, setOffsetTopPage] = useState(0);
     useEffect(() => {
@@ -349,6 +363,7 @@ function ProjectDataS3() {
                 mt: 2,
             }}
         >
+            <S3ProjectDataViewSwitch project={project} />
             <Snackbar
                 open={openSnackbar}
                 onClose={(_, reason) => {
@@ -476,7 +491,29 @@ function ProjectDataS3() {
                               ? `${selectedItems[0].name}`
                               : `${selectedItems[0].name} folder`}
                     </Button>
+                    <Button
+                        disableElevation
+                        size="small"
+                        variant="contained"
+                        color="secondary"
+                        disabled={selectedItems.length === 0}
+                        onClick={() => openMapDialog(selectedItems)}
+                        sx={{ ml: 1 }}
+                    >
+                        <DatabaseZap style={{ marginRight: '4px' }} size={16} />
+                        Use with apps
+                    </Button>
                 </Box>
+            )}
+
+            {projectId && (
+                <MapS3DataToDatatypeDialog
+                    open={mapDialogOpen}
+                    projectId={projectId}
+                    items={mapDialogItems}
+                    onClose={closeMapDialog}
+                    onRegistered={() => setS3Items((prev) => prev.map((item) => ({ ...item, selected: false })))}
+                />
             )}
 
             <Box sx={{ mb: 1 }}>
@@ -507,6 +544,7 @@ function ProjectDataS3() {
                     ref={refScrollContainer}
                     s3Items={filteredS3Items}
                     onClickDownload={handleClickDownload}
+                    onUseWithApps={(item) => openMapDialog([item])}
                     isLoading={getS3FilesIsPending}
                     handleUpdateSelection={handleSelectItem}
                     handleClick={handleClick}

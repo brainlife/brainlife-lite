@@ -1,0 +1,78 @@
+import Product from '@/components/Product';
+import type { ProcessGraph, ProcessGraphDataNode } from '@/features/ProjectProcessEditor/processEditor.types';
+import useGetProductByTaskId from '@/hooks/useGetProductByTaskId';
+import { ITask } from '@/models/Instance.model';
+import { Accordion, AccordionDetails, AccordionSummary, Box, CircularProgress, Typography } from '@mui/material';
+import { ChevronDown } from 'lucide-react';
+import { useMemo } from 'react';
+import SidePanelTaskResultOutput from './SidePanelTaskResultOutput';
+
+function SidePanelTaskResults({
+    appTask,
+    graph,
+    tasksById,
+}: {
+    appTask: ITask;
+    graph: ProcessGraph;
+    tasksById: Map<string, ITask>;
+}) {
+    const outputNodes = useMemo(
+        () =>
+            graph.nodes.filter(
+                (node): node is ProcessGraphDataNode =>
+                    node.kind === 'data' && node.role === 'output' && node.producerTaskId === appTask._id
+            ),
+        [appTask._id, graph.nodes]
+    );
+
+    const { data, isLoading, isError } = useGetProductByTaskId(appTask._id);
+
+    return (
+        <Box>
+            <Box sx={{ marginBottom: '1rem' }}>
+                {isLoading ? (
+                    <Box
+                        sx={{
+                            display: 'flex',
+                            justifyContent: 'center',
+                            border: '1px solid #ccc',
+                            padding: '0.5rem',
+                            borderRadius: '4px',
+                        }}
+                    >
+                        <CircularProgress color="primary" size={20} />
+                    </Box>
+                ) : isError ? (
+                    <Typography color="error" variant="body2">
+                        There was an error retrieving the result for this app
+                    </Typography>
+                ) : data ? (
+                    <Accordion
+                        slotProps={{ transition: { unmountOnExit: true } }}
+                        disableGutters
+                        defaultExpanded
+                        sx={{ minHeight: '0px', marginBottom: '1rem' }}
+                        variant="outlined"
+                    >
+                        <AccordionSummary expandIcon={<ChevronDown />} sx={{ minHeight: '0px' }}>
+                            {appTask.name} Result
+                        </AccordionSummary>
+                        <AccordionDetails sx={{ border: 'none' }}>
+                            <Box sx={{ width: '100%' }}>
+                                <Product product={data} />
+                            </Box>
+                        </AccordionDetails>
+                    </Accordion>
+                ) : null}
+            </Box>
+
+            {outputNodes.map((dataNode) => (
+                <Box sx={{ marginBottom: '1rem' }} key={dataNode.id}>
+                    <SidePanelTaskResultOutput dataNode={dataNode} appTask={appTask} tasksById={tasksById} />
+                </Box>
+            ))}
+        </Box>
+    );
+}
+
+export default SidePanelTaskResults;

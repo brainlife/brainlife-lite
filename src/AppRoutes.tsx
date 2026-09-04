@@ -1,140 +1,114 @@
 import ErrorPageNotAllowed from '@/features/Error/ErrorPageNotAllowed';
 import ErrorPageNotFound from '@/features/Error/ErrorPageNotFound';
-import ProjectPipeline from '@/features/ProjectPipeline/ProjectPipeline';
+import ProjectProcessingPipeline from '@/features/ProjectProcessingPipeline/ProjectProcessingPipeline';
+import ProjectsPage from '@/features/Projects/ProjectsPage';
 import { ChakraProvider } from '@chakra-ui/react';
 import ProjectPage from '@features/Project/ProjectPage';
+import ProjectSettings from '@features/Project/ProjectSettings';
 import ProjectAnalyses from '@features/ProjectAnalyses/ProjectAnalyses';
 import ProjectOverview from '@features/ProjectOverview/ProjectOverview';
 import ProjectPublication from '@features/ProjectPublication/ProjectPublication';
+import { PublicationVisualizationRoute } from '@features/ProjectPublication/components/PublicationVisualizationViewer';
 import ProjectPublicationEdit from '@features/ProjectPublicationEdit/ProjectPublicationEdit';
 import ProjectPublicationNew from '@features/ProjectPublicationNew/ProjectPublicationNew';
 import ProjectPublications from '@features/ProjectPublications/ProjectPublications';
-import MyProjects from '@features/Projects/components/MyProjects';
-import PublicProjects from '@features/Projects/components/PublicProjects';
-import ProjectsPage from '@features/Projects/ProjectsPage';
-import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
-import ProjectRouteGuard from './guards/ProjectRouteGuard';
+import { Navigate, Route, Routes, useParams, useSearchParams } from 'react-router-dom';
+import ScrollLock from './components/ScrollLock';
+import AdminPage from './features/Admin/AdminPage';
+import AppPage from './features/Apps/AppPage';
+import AppSettings from './features/Apps/AppSettings';
 import AppsPage from './features/Apps/AppsPage';
-import BossDBPage from './features/BossDB/BossDBPage';
+import Assistant from './features/Assistant/Assistant';
+import SharedConversation from './features/Assistant/SharedConversation';
+import { AssistantProvider } from './features/Assistant/contexts/AssistantContext';
 import BossDBDetailPage from './features/BossDB/BossDBDetailPage';
+import BossDBPage from './features/BossDB/BossDBPage';
 import BossDBS3Browser from './features/BossDB/BossDBS3Browser';
-import DANDIPage from './features/DANDI/DANDIPage';
-import DANDIDetailPage from './features/DANDI/DANDIDetailPage';
-import EMBERPage from './features/EMBER/EMBERPage';
-import EMBERDetailPage from './features/EMBER/EMBERDetailPage';
 import CollectionPage from './features/Collection/CollectionPage';
 import CollectionPageData from './features/Collection/components/CollectionPageData';
 import CollectionPageInfo from './features/Collection/components/CollectionPageInfo';
 import CollectionsPage from './features/Collections/CollectionsPage';
+import DANDIPage from './features/DANDI/DANDIPage';
+import DANDIOverview from './features/DANDI/DANDIOverview';
+import DANDIData from './features/DANDI/DANDIData';
+import DANDISearchPage from './features/DANDI/DANDISearchPage';
+import DatatypesPage from './features/Datatypes/DatatypesPage';
+import EMBERDetailPage from './features/EMBER/EMBERDetailPage';
+import EMBERPage from './features/EMBER/EMBERPage';
+import Hub from './features/Hub/Hub';
 import ProjectData from './features/ProjectData/ProjectData';
 import ProjectDataS3 from './features/ProjectDataS3/ProjectDataS3';
-import ProjectPlayground from './features/ProjectPlayground/ProjectPlayground';
-import ProjectPlaygrounds from './features/ProjectPlaygrounds/ProjectPlaygrounds';
-import ProjectProcesses from './features/ProjectProcesses/ProjectProcesses';
-import InitialPrompt from './features/ProjectProcessing/components/InitialPrompt';
+import ProjectProcessEditor from './features/ProjectProcessEditor/ProjectProcessEditor';
 import ProjectProcessing from './features/ProjectProcessing/ProjectProcessing';
-import theme from './theme';
-import Hub from './features/Hub/Hub';
+import ProjectProcessingProcesses from './features/ProjectProcessingProcesses/ProjectProcessingProcesses';
+import ProjectProcessingSummary from './features/ProjectProcessingSummary/ProjectProcessingSummary';
+import PublicDatasets from './features/PublicDatasets/PublicDatasets';
+import ResearchPage from './features/Research/ResearchPage';
+import ResourcePage from './features/Resources/ResourcePage';
+import ResourceSettings from './features/Resources/ResourceSettings';
+import ResourcesPage from './features/Resources/ResourcesPage';
+import AdminRouteGuard from './guards/AdminRouteGuard';
 import AuthRouteGuard from './guards/AuthRouteGuard';
-import Assistant from './features/Assistant/Assistant';
-import { AssistantProvider } from './features/Assistant/contexts/AssistantContext';
 import ProjectAgreementsGuard from './guards/ProjectAgreementsGuard';
-import { useAuth } from './contexts/AuthContext';
-import LandingPage from './features/Landing/LandingPage';
+import ProjectRouteGuard from './guards/ProjectRouteGuard';
+import theme from './theme';
 
-function RootRoute() {
-    const { auth } = useAuth();
-    const [searchParams] = useSearchParams();
-
-    if (auth.jwt) {
-        return <Navigate replace to={`/dashboard?${searchParams.toString()}`} />;
-    }
-
-    return <LandingPage />;
+function LegacyPublicationEditRedirect() {
+    const { publicationId } = useParams<{ publicationId: string }>();
+    return <Navigate replace to={`/publications/${encodeURIComponent(publicationId || '')}/edit`} />;
 }
 
 function AppRoutes() {
+    const [searchParams] = useSearchParams();
     return (
         <Routes>
-            <Route
-                path="/"
-                element={
-                    <ChakraProvider theme={theme}>
-                        <RootRoute />
-                    </ChakraProvider>
-                }
-            />
+            <Route path="/" element={<Navigate replace to={`/dashboard?${searchParams.toString()}`} />} />
             <Route path="/apps" element={<AppsPage />} />
+            <Route path="/apps/:appId" element={<AppPage />} />
+            <Route path="/apps/:appId/settings" element={<AppSettings />} />
+            <Route path="/research" element={<ResearchPage />} />
+            <Route path="/datatypes" element={<DatatypesPage />} />
             <Route
-                path="/dandi"
+                path="/resources"
                 element={
-                    <ChakraProvider theme={theme}>
-                        <DANDIPage />
-                    </ChakraProvider>
+                    <AuthRouteGuard>
+                        <ResourcesPage />
+                    </AuthRouteGuard>
                 }
             />
             <Route
-                path="/dandi/:identifier"
+                path="/resources/:resourceId/settings"
                 element={
-                    <ChakraProvider theme={theme}>
-                        <DANDIDetailPage />
-                    </ChakraProvider>
+                    <AuthRouteGuard>
+                        <ResourceSettings />
+                    </AuthRouteGuard>
                 }
             />
             <Route
-                path="/ember"
+                path="/resources/:resourceId"
                 element={
-                    <ChakraProvider theme={theme}>
-                        <EMBERPage />
-                    </ChakraProvider>
+                    <AuthRouteGuard>
+                        <ResourcePage />
+                    </AuthRouteGuard>
                 }
             />
-            <Route
-                path="/ember/:identifier"
-                element={
-                    <ChakraProvider theme={theme}>
-                        <EMBERDetailPage />
-                    </ChakraProvider>
-                }
-            />
-            <Route
-                path="/bossdb"
-                element={
-                    <ChakraProvider theme={theme}>
-                        <BossDBPage />
-                    </ChakraProvider>
-                }
-            />
-            <Route
-                path="/bossdb/:id"
-                element={
-                    <ChakraProvider theme={theme}>
-                        <BossDBDetailPage />
-                    </ChakraProvider>
-                }
-            />
-            <Route
-                path="/bossdb-s3-browser"
-                element={
-                    <ChakraProvider theme={theme}>
-                        <BossDBS3Browser />
-                    </ChakraProvider>
-                }
-            />
-            <Route path="/collections" element={<CollectionsPage />} />
-            <Route
-                path="/collections/:collectionId"
-                element={
-                    <ChakraProvider theme={theme}>
-                        <CollectionPage />
-                    </ChakraProvider>
-                }
-                children={[
-                    <Route key="info" path="/collections/:collectionId/info" element={<CollectionPageInfo />} />,
-                    <Route key="data" path="/collections/:collectionId/data" element={<CollectionPageData />} />,
-                    <Route key="collections-index" index element={<Navigate replace to="info" />} />,
-                ]}
-            />
+            <Route path="/public-datasets" element={<PublicDatasets />} />
+            <Route path="/public-datasets/library" element={<CollectionsPage />} />
+            <Route path="/public-datasets/library/:collectionId" element={<CollectionPage />}>
+                <Route path="info" element={<CollectionPageInfo />} />
+                <Route path="data" element={<CollectionPageData />} />
+                <Route index element={<Navigate replace to="info" />} />
+            </Route>
+            <Route path="/public-datasets/dandi" element={<DANDISearchPage />} />
+            <Route path="/public-datasets/dandi/:identifier" element={<DANDIPage />}>
+                <Route index element={<DANDIOverview />} />
+                <Route path="data" element={<DANDIData />} />
+            </Route>
+            <Route path="/public-datasets/ember" element={<EMBERPage />} />
+            <Route path="/public-datasets/ember/:id" element={<EMBERDetailPage />} />
+            <Route path="/public-datasets/bossdb/s3-browser" element={<BossDBS3Browser />} />
+            <Route path="/public-datasets/bossdb" element={<BossDBPage />} />
+            <Route path="/public-datasets/bossdb/:id" element={<BossDBDetailPage />} />
             <Route
                 path="/dashboard"
                 element={
@@ -144,23 +118,41 @@ function AppRoutes() {
                 }
             />
             <Route
-                path="/assistant"
+                path="/admin"
                 element={
                     <AuthRouteGuard>
+                        <AdminRouteGuard>
+                            <AdminPage />
+                        </AdminRouteGuard>
+                    </AuthRouteGuard>
+                }
+            />
+            <Route
+                path="/skai/:sessionId?"
+                element={
+                    <AuthRouteGuard>
+                        <ScrollLock />
                         <AssistantProvider>
                             <Assistant />
                         </AssistantProvider>
                     </AuthRouteGuard>
                 }
             />
+            <Route path="/skai/shared/:shareToken" element={<SharedConversation />} />
+            <Route path="/projects" element={<ProjectsPage />} />
             <Route
-                path="/projects"
-                element={<ProjectsPage />}
-                children={[
-                    <Route key="my-projects" path="/projects/myprojects" element={<MyProjects />} />,
-                    <Route key="public-projects" path="/projects/public" element={<PublicProjects />} />,
-                    <Route key="projects-index" index element={<Navigate replace to="/projects/myprojects" />} />,
-                ]}
+                path="/projects/:projectId/settings"
+                element={
+                    <AuthRouteGuard>
+                        <ProjectRouteGuard
+                            publicProjectAccess={['admin']}
+                            listedProjectAccess={['admin']}
+                            privateProjectAccess={['admin']}
+                        >
+                            <ProjectSettings />
+                        </ProjectRouteGuard>
+                    </AuthRouteGuard>
+                }
             />
             <Route
                 path="/projects/:projectId"
@@ -177,7 +169,6 @@ function AppRoutes() {
                     <Route
                         key="overview"
                         index
-                        path="overview"
                         element={
                             <ProjectRouteGuard
                                 publicProjectAccess="all"
@@ -190,7 +181,7 @@ function AppRoutes() {
                     />,
                     <Route
                         key="data"
-                        path="data"
+                        path="data/:datasetId?"
                         element={
                             <AuthRouteGuard>
                                 <ProjectRouteGuard
@@ -221,21 +212,6 @@ function AppRoutes() {
                         }
                     />,
                     <Route
-                        key="playground"
-                        path="processing/playgrounds/:playgroundId"
-                        element={
-                            <AuthRouteGuard>
-                                <ProjectRouteGuard
-                                    publicProjectAccess={['admin', 'member']}
-                                    listedProjectAccess={['admin', 'member']}
-                                    privateProjectAccess={['admin', 'member']}
-                                >
-                                    <ProjectPlayground />
-                                </ProjectRouteGuard>
-                            </AuthRouteGuard>
-                        }
-                    />,
-                    <Route
                         key="processing"
                         path="processing"
                         element={
@@ -250,11 +226,14 @@ function AppRoutes() {
                             </AuthRouteGuard>
                         }
                         children={[
-                            <Route key="base" path="" element={<InitialPrompt />} />,
-                            <Route key="playgrounds" path="playgrounds" element={<ProjectPlaygrounds />} />,
-                            <Route key="pipeline" path="pipeline" element={<ProjectPipeline />} />,
-                            <Route key="processes" path="processes" element={<ProjectProcesses />} />,
-                            // <Route key="processing-index" index element={<Navigate replace to="pipeline" />} />,
+                            <Route key="summary" index element={<ProjectProcessingSummary />} />,
+                            <Route key="pipeline" path="pipeline" element={<ProjectProcessingPipeline />} />,
+                            <Route key="processes" path="processes" element={<ProjectProcessingProcesses />} />,
+                            <Route
+                                key="process-editor"
+                                path="processes/:instanceId/editor"
+                                element={<ProjectProcessEditor />}
+                            />,
                         ]}
                     />,
                     <Route
@@ -267,9 +246,7 @@ function AppRoutes() {
                                     listedProjectAccess={['admin', 'member']}
                                     privateProjectAccess={['admin', 'member']}
                                 >
-                                    <ChakraProvider theme={theme}>
-                                        <ProjectAnalyses />
-                                    </ChakraProvider>
+                                    <ProjectAnalyses />
                                 </ProjectRouteGuard>
                             </AuthRouteGuard>
                         }
@@ -294,19 +271,7 @@ function AppRoutes() {
                     <Route
                         key="publication-edit"
                         path="publications/:publicationId/edit"
-                        element={
-                            <AuthRouteGuard>
-                                <ProjectRouteGuard
-                                    publicProjectAccess={['admin', 'member']}
-                                    listedProjectAccess={['admin', 'member']}
-                                    privateProjectAccess={['admin', 'member']}
-                                >
-                                    <ChakraProvider theme={theme}>
-                                        <ProjectPublicationEdit />
-                                    </ChakraProvider>
-                                </ProjectRouteGuard>
-                            </AuthRouteGuard>
-                        }
+                        element={<LegacyPublicationEditRedirect />}
                     />,
                     <Route
                         key="publication-new"
@@ -334,7 +299,6 @@ function AppRoutes() {
                             </ChakraProvider>
                         }
                     />,
-                    <Route key="project-index" index element={<Navigate replace to="overview" />} />,
                 ]}
             />
             <Route
@@ -344,6 +308,21 @@ function AppRoutes() {
                         <ErrorPageNotAllowed />
                     </ChakraProvider>
                 }
+            />
+            <Route
+                path="/publications/:publicationId/edit"
+                element={
+                    <AuthRouteGuard>
+                        <ChakraProvider theme={theme}>
+                            <ProjectPublicationEdit />
+                        </ChakraProvider>
+                    </AuthRouteGuard>
+                }
+            />
+            <Route path="/publications/:publicationId" element={<ProjectPublication />} />
+            <Route
+                path="/pub-view/:publicationId/:groupRef/:visualizationIndex"
+                element={<PublicationVisualizationRoute />}
             />
             <Route
                 path="/notfound"

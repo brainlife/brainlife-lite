@@ -1,4 +1,4 @@
-import { IDataset } from '@/models/Dataset.model';
+import { IDatasetDetail } from '@/hooks/datasetQueries';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Typography } from '@mui/material';
 import { ChevronDown } from 'lucide-react';
 import DisplayValidatorResult from '../DisplayValidatorResult';
@@ -10,7 +10,7 @@ function DatasetModalDetailsValidation({
     unmountOnExit = true,
     variant = 'outlined',
 }: {
-    dataset: IDataset;
+    dataset: IDatasetDetail;
     unmountOnExit?: boolean;
     variant?: 'outlined' | 'elevation';
 }) {
@@ -37,10 +37,12 @@ function DatasetModalDetailsValidation({
                 disableGutters
                 defaultExpanded
                 sx={{
-                    borderTop: '4px solid',
-                    borderColor: 'primary.light',
-                    boxShadow: '0 4px 20px rgba(50, 110, 70, 0.2)',
-                    minHeight: '0px',
+                    border: '1px solid',
+                    borderColor: 'divider',
+                    borderRadius: 0.5,
+                    boxShadow: 'none',
+                    minHeight: 0,
+                    '&:before': { display: 'none' },
                 }}
                 variant={variant}
             >

@@ -1,0 +1,84 @@
+import DatatypeFetcher from '@/components/DatatypeFetcher';
+import { ETaskStatus, ITask } from '@/models/Instance.model';
+import { getId } from '@/utils/common';
+import { Box, Stack, ToggleButton, ToggleButtonGroup } from '@mui/material';
+import { useEffect, useState } from 'react';
+import SidePanelTaskActions from './SidePanelTaskActions';
+import SidePanelTaskRun from './SidePanelTaskRun';
+
+type SetupInputTaskView = 'datasets' | 'run';
+
+function SidePanelTaskSetupInputTask({ task }: { task: ITask }) {
+    const stagedOutputs = task.config?._outputs || [];
+    const isStagerDone = task.status === ETaskStatus.FINISHED;
+    const [view, setView] = useState<SetupInputTaskView>(isStagerDone ? 'datasets' : 'run');
+
+    useEffect(() => {
+        setView(isStagerDone ? 'datasets' : 'run');
+    }, [isStagerDone]);
+
+    return (
+        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+            <ToggleButtonGroup
+                exclusive
+                fullWidth
+                size="small"
+                value={view}
+                onChange={(_event, nextView: SetupInputTaskView | null) => {
+                    if (nextView) setView(nextView);
+                }}
+                sx={{
+                    mb: 1,
+                    '& .MuiToggleButton-root': {
+                        px: 1,
+                        py: 0,
+                        minHeight: 26,
+                        fontSize: '11px',
+                        lineHeight: 1.2,
+                        textTransform: 'none',
+                    },
+                }}
+            >
+                <ToggleButton value="datasets" disabled={!isStagerDone}>
+                    Datasets
+                </ToggleButton>
+                <ToggleButton value="run">Run Logs and Configs</ToggleButton>
+            </ToggleButtonGroup>
+            {view === 'datasets' ? (
+                <Stack spacing={1}>
+                    {stagedOutputs.map((stagedOutput) => (
+                        <Box
+                            key={stagedOutput.id}
+                            sx={{
+                                border: '1px solid',
+                                borderColor: 'divider',
+                                borderRadius: 1,
+                                borderTop: '4px solid',
+                                borderTopColor: 'primary.light',
+                                p: 1,
+                            }}
+                        >
+                            <Box sx={{ mt: 0.5, mb: 1.5 }}>
+                                <DatatypeFetcher
+                                    size="md"
+                                    datatypeId={getId(stagedOutput.datatype)}
+                                    datatypeTags={stagedOutput.datatype_tags}
+                                    annotations={stagedOutput.tags}
+                                />
+                            </Box>
+                            <SidePanelTaskActions
+                                datasetId={stagedOutput.dataset_id}
+                                task={task}
+                                output={stagedOutput}
+                            />
+                        </Box>
+                    ))}
+                </Stack>
+            ) : (
+                <SidePanelTaskRun appTask={task} />
+            )}
+        </Box>
+    );
+}
+
+export default SidePanelTaskSetupInputTask;

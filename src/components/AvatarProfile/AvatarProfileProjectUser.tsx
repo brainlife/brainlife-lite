@@ -1,120 +1,58 @@
 import { userQueries } from '@/hooks/userQueries';
-import { Avatar, Box, IconButton, Skeleton, Tooltip, Typography } from '@mui/material';
-import { LucideAlertCircle } from 'lucide-react';
-import { useSnackbar } from 'notistack';
-import styles from './AvatarProfile.module.css';
-import UserProfile from './UserProfile';
 import { useQuery } from '@tanstack/react-query';
+import AvatarProfile, { AvatarProfileDisplayName } from './AvatarProfile';
+import { useMemo } from 'react';
 
-function AvatarProfileProjectUser({
-    showUsername,
-    userId,
-}: {
-    showUsername: boolean;
-    containerRef?: React.RefObject<HTMLElement>;
-    userId: string;
+function AvatarProfileProjectUser(props: {
+    displayName?: AvatarProfileDisplayName;
+    userId: string | any;
+    variant?: 'default' | 'dense';
 }) {
-    const { data, isLoading, isError } = useQuery(userQueries.detail(userId));
-    const { enqueueSnackbar } = useSnackbar();
+    const { userId: rawUserId, variant = 'default' } = props;
+    const displayName = 'displayName' in props ? props.displayName : 'default';
 
-    const handleClick = () => {
-        if (!data?.email) return;
-        let contact = '';
-        if (data.fullname) {
-            contact = `${data.fullname} <${data.email}>`;
-        } else {
-            contact = data.email;
+    const { actualUserId, inlineUser } = useMemo(() => {
+        if (!rawUserId) return { actualUserId: '', inlineUser: undefined };
+
+        if (typeof rawUserId === 'object') {
+            const uid = rawUserId._id || rawUserId.sub || rawUserId.id || '';
+            const inline = {
+                fullname: rawUserId.fullname || rawUserId.name,
+                username: rawUserId.username,
+                email: rawUserId.email,
+                avatar: rawUserId.avatar,
+                institution: rawUserId.institution,
+            };
+            return { actualUserId: String(uid), inlineUser: inline.username || inline.fullname ? inline : undefined };
         }
-        navigator.clipboard.writeText(contact);
-        enqueueSnackbar({
-            variant: 'success',
-            message: 'E-mail copied',
-        });
-    };
 
-    if (isLoading) {
-        return (
-            <Box className={styles['profile-container']}>
-                <Box className={styles['inner-profile-container']}>
-                    <Skeleton variant="circular" width={30} height={30} />
-                    <Skeleton variant="text" width={40} />
-                </Box>
-            </Box>
-        );
-    }
+        return { actualUserId: String(rawUserId), inlineUser: undefined };
+    }, [rawUserId]);
 
-    if (isError || !data) {
-        return (
-            <Box className={styles['profile-container']}>
-                <Box className={styles['inner-profile-container']}>
-                    <LucideAlertCircle className={styles.avatar} color="salmon" />
-                    <Typography color="error" className={styles['profile-text']}>
-                        No user
-                    </Typography>
-                </Box>
-            </Box>
-        );
-    }
+    const { data, isLoading, isError } = useQuery(userQueries.detail(actualUserId));
 
-    const institution = data.profile?.public?.institution;
-    const bio = data.profile?.public?.bio;
+    const finalUser = useMemo(() => {
+        if (data) {
+            return {
+                fullname: data.fullname,
+                username: data.username,
+                email: data.email,
+                avatar: data.avatar,
+                bio: data.profile?.public?.bio,
+                institution: data.profile?.public?.institution,
+            };
+        }
+        return inlineUser;
+    }, [data, inlineUser]);
 
     return (
-        <Box className={styles['profile-container']}>
-            <Box className={styles['inner-profile-container']}>
-                <Tooltip
-                    arrow
-                    placement="bottom"
-                    slotProps={{
-                        arrow: {
-                            sx: {
-                                color: 'white',
-                            },
-                        },
-                        tooltip: {
-                            sx: {
-                                backgroundColor: 'white',
-                                border: '1px solid #e0e0e0',
-                            },
-                        },
-                    }}
-                    title={
-                        <UserProfile
-                            containerBoxProps={{
-                                width: '260px',
-                                height: '140px',
-                                overflow: 'auto',
-                            }}
-                            bio={bio}
-                            institution={institution}
-                            fullname={data.fullname}
-                            username={data.username}
-                            avatar={data.avatar}
-                        />
-                    }
-                >
-                    <IconButton onClick={handleClick}>
-                        <Avatar src={data.avatar} sx={{ width: '30px', height: '30px' }} />
-                    </IconButton>
-                </Tooltip>
-
-                {showUsername && (
-                    <Typography
-                        variant="caption"
-                        sx={{
-                            fontSize: '10px',
-                            lineHeight: 'normal',
-                            maxWidth: '50px',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            whiteSpace: 'nowrap',
-                        }}
-                    >
-                        {data.username}
-                    </Typography>
-                )}
-            </Box>
-        </Box>
+        <AvatarProfile
+            isLoading={isLoading && !inlineUser}
+            isError={isError && !inlineUser}
+            user={finalUser}
+            displayName={displayName}
+            variant={variant}
+        />
     );
 }
 

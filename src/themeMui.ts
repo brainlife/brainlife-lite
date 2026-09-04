@@ -4,10 +4,41 @@ import { createTheme } from '@mui/material/styles';
 import '@fontsource/work-sans';
 import '@fontsource/roboto';
 
+declare module '@mui/material/styles' {
+    interface TypographyVariants {
+        monospace: string;
+    }
+
+    interface TypographyVariantsOptions {
+        monospace?: string;
+    }
+
+    interface Palette {
+        section: {
+            projects: string;
+            apps: string;
+            resources: string;
+            datatypes: string;
+        };
+    }
+
+    interface PaletteOptions {
+        section?: {
+            projects?: string;
+            apps?: string;
+            resources?: string;
+            datatypes?: string;
+        };
+    }
+}
+
+const PRIMARY_MAIN = '#2d3748';
+
 const Theme = createTheme({
     cssVariables: true,
     typography: {
         fontFamily: '"Work Sans", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+        monospace: 'ui-monospace, SFMono-Regular, Menlo, monospace',
         h1: {
             fontFamily: '"Work Sans", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
         },
@@ -35,7 +66,7 @@ const Theme = createTheme({
     },
     palette: {
         primary: {
-            main: '#2d3748',
+            main: PRIMARY_MAIN,
             contrastText: '#fff',
         },
         secondary: {
@@ -52,6 +83,12 @@ const Theme = createTheme({
             secondary: '#718096',
         },
         ...colors,
+        section: {
+            projects: '#3a6f7c',
+            apps: '#486c98',
+            resources: '#5c8a6c',
+            datatypes: '#5c4f6e',
+        },
     },
     components: {
         MuiSkeleton: {

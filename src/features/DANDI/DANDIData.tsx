@@ -1,0 +1,172 @@
+import InputDebounced from '@/components/InputDebounced';
+import PaginationBar from '@/components/PaginationBar';
+import { dandiQueries } from '@/hooks/dandiQueries';
+import {
+    Box,
+    FormControl,
+    InputLabel,
+    MenuItem,
+    Paper,
+    Select,
+    Table,
+    TableBody,
+    TableCell,
+    TableContainer,
+    TableRow,
+    Typography,
+} from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
+import DANDITableActions from './components/DANDITableActions';
+import DANDITableBody from './components/DANDITableBody';
+import DANDITableHead from './components/DANDITableHead';
+import { DANDI_FILE_TYPE_OPTIONS, DANDI_PAGE_SIZE_OPTIONS } from './contexts/DANDINavigationContext.helpers';
+import { useDANDINavigation } from './contexts/DANDINavigationContext';
+import useDANDITableState from './hooks/useDANDITableState';
+
+function DANDIData() {
+    const { identifier, filters, updateFilter } = useDANDINavigation();
+    const { data: rawData } = useQuery(dandiQueries.detail(identifier));
+    const dandiset = rawData && 'results' in rawData ? null : rawData;
+    const defaultVersion = dandiset?.most_recent_published_version?.version || dandiset?.draft_version?.version || '';
+    const version = filters.version || defaultVersion;
+
+    const { data: versionsData } = useQuery({
+        ...dandiQueries.versions(identifier || ''),
+        enabled: !!identifier,
+    });
+
+    const { table, isLoading, isFetching, isError, assetCount, selectedAssetIds } = useDANDITableState({
+        defaultVersion,
+    });
+
+    const pageIndex = table.getState().pagination.pageIndex;
+    const pageSize = table.getState().pagination.pageSize;
+    const pageCount = Math.max(1, table.getPageCount());
+    const hasFilters = Boolean(filters.searchTerm || filters.fileType);
+
+    if (isError) {
+        return (
+            <Box sx={{ py: 4 }}>
+                <Typography color="error" variant="body2">
+                    There was an error loading assets for this version.
+                </Typography>
+            </Box>
+        );
+    }
+
+    return (
+        <Box sx={{ pt: 2, pb: 4 }}>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, alignItems: 'flex-end', mb: 2 }}>
+                <FormControl size="small" sx={{ minWidth: 220 }}>
+                    <InputLabel>Version</InputLabel>
+                    <Select
+                        label="Version"
+                        value={version}
+                        onChange={(event) => updateFilter({ version: event.target.value })}
+                    >
+                        {(versionsData?.results || []).map((item) => (
+                            <MenuItem key={item.version} value={item.version}>
+                                {item.version === 'draft' ? 'Draft' : `v${item.version} (${item.status})`}
+                            </MenuItem>
+                        ))}
+                    </Select>
+                </FormControl>
+                <InputDebounced
+                    size="small"
+                    label="Search"
+                    placeholder="Search subjects, sessions, or filenames"
+                    value={filters.searchTerm}
+                    onDebouncedChange={(value) => updateFilter({ searchTerm: value }, { replace: true })}
+                    debounceMs={300}
+                    sx={{ flex: 1, minWidth: 220 }}
+                />
+                <FormControl size="small" sx={{ minWidth: 140 }}>
+                    <InputLabel>File type</InputLabel>
+                    <Select
+                        label="File type"
+                        value={filters.fileType}
+                        onChange={(event) => updateFilter({ fileType: event.target.value })}
+                    >
+                        <MenuItem value="">All types</MenuItem>
+                        {DANDI_FILE_TYPE_OPTIONS.map((type) => (
+                            <MenuItem key={type} value={type}>
+                                {type}
+                            </MenuItem>
+                        ))}
+                    </Select>
+                </FormControl>
+            </Box>
+
+            <Box
+                sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 1,
+                    bgcolor: 'background.paper',
+                    py: 0.5,
+                }}
+            >
+                <PaginationBar
+                    pageIndex={pageIndex}
+                    pageCount={pageCount}
+                    pageSize={pageSize}
+                    pageSizeOptions={DANDI_PAGE_SIZE_OPTIONS}
+                    isFetching={isFetching}
+                    onPageChange={(index) => table.setPageIndex(index)}
+                    onPageSizeChange={(size) => table.setPageSize(size)}
+                />
+                <DANDITableActions
+                    selectedAssetIds={selectedAssetIds}
+                    identifier={identifier || ''}
+                    dandiset={dandiset}
+                    version={version}
+                />
+            </Box>
+
+            <TableContainer
+                component={Paper}
+                elevation={0}
+                className="sleek-scrollbar"
+                sx={{
+                    opacity: isFetching && !isLoading ? 0.6 : 1,
+                    transition: 'opacity 0.15s ease',
+                    maxHeight: 'calc(100vh - 280px)',
+                    overflow: 'auto',
+                    border: '1px solid',
+                    borderColor: 'divider',
+                }}
+            >
+                <Table size="small" stickyHeader>
+                    <DANDITableHead table={table} />
+                    {isLoading ? (
+                        <TableBody>
+                            <TableRow>
+                                <TableCell colSpan={5}>
+                                    <Typography
+                                        variant="body2"
+                                        color="text.secondary"
+                                        sx={{ py: 4, textAlign: 'center' }}
+                                    >
+                                        Loading assets…
+                                    </Typography>
+                                </TableCell>
+                            </TableRow>
+                        </TableBody>
+                    ) : (
+                        <DANDITableBody table={table} />
+                    )}
+                </Table>
+                {!isLoading && assetCount === 0 && (
+                    <Box sx={{ py: 6, textAlign: 'center' }}>
+                        <Typography variant="body2" color="text.secondary">
+                            {hasFilters ? 'No assets match these filters.' : 'No assets found in this version.'}
+                        </Typography>
+                    </Box>
+                )}
+            </TableContainer>
+        </Box>
+    );
+}
+
+export default DANDIData;

@@ -1,9 +1,10 @@
 import Datatype from '@/components/Datatype';
 import useGetDatasetsForCollection from '@/hooks/useGetDatasetsForCollection';
-import useGetDatatypesMap from '@/hooks/useGetDatatypesMap';
+import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { IDataType } from '@/models/App.model';
 import { IDataset } from '@/models/Dataset.model';
 import { Autocomplete, Box, TextField } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import { Column } from '@tanstack/react-table';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
@@ -12,18 +13,17 @@ function CollectionsDataTableHeaderFilterDatatypes({ column }: { column: Column<
     const { collectionId } = useParams<{ collectionId: string }>();
     const { data, isLoading: getDatasetIsLoading } = useGetDatasetsForCollection(collectionId);
     const columnFilterValue = column.getFilterValue();
-    const { data: datatypesMap, isLoading: getDatatypesMapIsLoading } = useGetDatatypesMap();
+    const { data: datatypesMap, isLoading: getDatatypesMapIsLoading } = useQuery(datatypeQueries.datatypeMap());
 
     const collectionDatatypesMap = useMemo(() => {
         const distinctDatatypes = new Map<string, IDataType>();
         if (getDatasetIsLoading || getDatatypesMapIsLoading || !data) return distinctDatatypes;
 
         for (const collectionDataset of data) {
-            const datatype = datatypesMap?.get(collectionDataset.dataset?.datatype || '');
-            if (!datatype || !datatype._id) continue;
-            distinctDatatypes.set(datatype._id, {
-                ...datatype,
-            });
+            const entry = datatypesMap?.get(collectionDataset.dataset?.datatype || '');
+            const datatype = entry?.datatype;
+            if (!datatype?._id) continue;
+            distinctDatatypes.set(datatype._id, datatype);
         }
 
         return distinctDatatypes;
@@ -33,7 +33,7 @@ function CollectionsDataTableHeaderFilterDatatypes({ column }: { column: Column<
         return Array.from(collectionDatatypesMap.values());
     }, [collectionDatatypesMap]);
 
-    const selectedValue = datatypesMap?.get(columnFilterValue as string);
+    const selectedValue = datatypesMap?.get(columnFilterValue as string)?.datatype;
 
     return (
         <Box sx={{ padding: '6px' }}>

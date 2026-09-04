@@ -1,6 +1,6 @@
-import { Tabs, TabList, Tab, Box, Heading } from '@chakra-ui/react';
+import { Box, Tab, Tabs, Typography } from '@mui/material';
 import { IPublicationRelease } from '@models/Publication.model';
-import React from 'react';
+import React, { useMemo } from 'react';
 
 export enum EPublicationTab {
     PUBLICATION = 'PUBLICATION',
@@ -19,62 +19,79 @@ function ProjectPublicationSidePanel({
     currentTabIndex: number;
     onScroll: (index: number, tab: EPublicationTab) => void;
 }) {
+    const totalTabs = 1 + releases.length * 4;
+    const tabValue = useMemo(() => {
+        if (typeof currentTabIndex === 'number' && currentTabIndex >= 0 && currentTabIndex < totalTabs) {
+            return currentTabIndex;
+        }
+        return 0;
+    }, [currentTabIndex, totalTabs]);
+
     return (
-        <Box w="238px" minW="240px" ml={4} mt="4">
-            <Box position="sticky" top={8} maxH="calc(100vh - 4rem)" overflowY="auto">
-                <Tabs index={currentTabIndex} orientation="vertical" variant="line">
-                    <TabList>
-                        <Tab
-                            display="flex"
-                            justifyContent="flex-start"
-                            onClick={() => onScroll(0, EPublicationTab.PUBLICATION)}
-                        >
-                            <Heading size="sm" textAlign="start">
+        <Box sx={{ width: 240, minWidth: 240, ml: 2, mt: 1 }}>
+            <Box sx={{ position: 'sticky', top: 32, maxHeight: 'calc(100vh - 4rem)', overflowY: 'auto' }}>
+                <Tabs
+                    orientation="vertical"
+                    value={tabValue}
+                    sx={{ borderRight: 1, borderColor: 'divider' }}
+                >
+                    <Tab
+                        value={0}
+                        label={
+                            <Typography variant="subtitle2" fontWeight="bold" sx={{ textTransform: 'none', width: '100%', textAlign: 'left' }}>
                                 Publication
-                            </Heading>
-                        </Tab>
-                        {releases.map(({ name, _id }, index) => (
-                            <React.Fragment key={_id}>
+                            </Typography>
+                        }
+                        onClick={() => onScroll(0, EPublicationTab.PUBLICATION)}
+                        sx={{ alignItems: 'flex-start', minHeight: 36, py: 0.5 }}
+                    />
+                    {releases.map(({ name, _id }, index) => {
+                        const baseVal = 1 + index * 4;
+                        return (
+                            <React.Fragment key={_id || index}>
                                 <Tab
-                                    key={_id}
-                                    display="flex"
-                                    justifyContent="flex-start"
+                                    value={baseVal}
+                                    label={
+                                        <Typography variant="subtitle2" fontWeight="bold" color="primary.main" sx={{ textTransform: 'none', width: '100%', textAlign: 'left' }}>
+                                            {name}
+                                        </Typography>
+                                    }
                                     onClick={() => onScroll(index, EPublicationTab.TITLE)}
-                                >
-                                    <Heading size="sm" textAlign="start">
-                                        {name}
-                                    </Heading>
-                                </Tab>
+                                    sx={{ alignItems: 'flex-start', minHeight: 36, py: 0.5 }}
+                                />
                                 <Tab
-                                    display="flex"
-                                    justifyContent="flex-start"
+                                    value={baseVal + 1}
+                                    label={
+                                        <Typography variant="body2" color="text.secondary" sx={{ textTransform: 'none', width: '100%', textAlign: 'left', pl: 2 }}>
+                                            Data
+                                        </Typography>
+                                    }
                                     onClick={() => onScroll(index, EPublicationTab.DATA)}
-                                >
-                                    <Heading ml="6" size="xs" textAlign="start">
-                                        Data
-                                    </Heading>
-                                </Tab>
+                                    sx={{ alignItems: 'flex-start', minHeight: 30, py: 0.25 }}
+                                />
                                 <Tab
-                                    display="flex"
-                                    justifyContent="flex-start"
+                                    value={baseVal + 2}
+                                    label={
+                                        <Typography variant="body2" color="text.secondary" sx={{ textTransform: 'none', width: '100%', textAlign: 'left', pl: 2 }}>
+                                            Preprocessing
+                                        </Typography>
+                                    }
                                     onClick={() => onScroll(index, EPublicationTab.PREPROCESSING)}
-                                >
-                                    <Heading ml="6" size="xs" textAlign="start">
-                                        Preprocessing
-                                    </Heading>
-                                </Tab>
+                                    sx={{ alignItems: 'flex-start', minHeight: 30, py: 0.25 }}
+                                />
                                 <Tab
-                                    display="flex"
-                                    justifyContent="flex-start"
+                                    value={baseVal + 3}
+                                    label={
+                                        <Typography variant="body2" color="text.secondary" sx={{ textTransform: 'none', width: '100%', textAlign: 'left', pl: 2 }}>
+                                            Analysis
+                                        </Typography>
+                                    }
                                     onClick={() => onScroll(index, EPublicationTab.ANALYSIS)}
-                                >
-                                    <Heading ml="6" size="xs" textAlign="start">
-                                        Analysis
-                                    </Heading>
-                                </Tab>
+                                    sx={{ alignItems: 'flex-start', minHeight: 30, py: 0.25 }}
+                                />
                             </React.Fragment>
-                        ))}
-                    </TabList>
+                        );
+                    })}
                 </Tabs>
             </Box>
         </Box>

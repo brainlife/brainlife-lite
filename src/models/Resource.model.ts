@@ -1,15 +1,35 @@
+export type ResourceType = 'ssh' | 'aws_batch';
+
+export interface IResourceAwsConfig {
+    region?: string;
+    batch_queue?: string;
+    batch_compute_environment?: string;
+    job_definition_name?: string;
+    default_vcpus?: number;
+    default_memory?: number;
+    default_timeout?: number;
+    log_group?: string;
+    s3_bucket?: string;
+}
+
 export interface IResource {
     _id: string;
     organization?: string;
+    resource_type?: ResourceType;
     active?: boolean;
     name: string;
     avatar: string;
+    aws_config?: IResourceAwsConfig;
     config?: {
         desc?: string;
         hostname?: string;
-        enc_ssh_priovate?: boolean;
+        io_hostname?: string;
+        enc_ssh_private?: boolean;
+        enc_keytab?: string;
+        auth_method?: string;
+        keytab?: string;
         maxtask?: string;
-        services: {
+        services?: {
             name?: string;
             score?: number;
         }[];
@@ -22,7 +42,15 @@ export interface IResource {
     gids?: number[];
     lastok_date?: string;
     stats?: {
-        recent_job_counts?: [];
+        recent_job_counts?: [number, number][];
+        services?: Record<
+            string,
+            {
+                running?: number;
+                finished?: number;
+                failed?: number;
+            }
+        >;
         total?: {
             failed?: number;
             finished?: number;
@@ -34,6 +62,7 @@ export interface IResource {
     status_update?: string;
     update_date?: string;
     user_id?: string;
+    admins?: string[];
     __v?: number;
     _canedit?: boolean;
     citation?: string;

@@ -1,0 +1,372 @@
+import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
+import { appQueries } from '@/hooks/appQueries';
+import { datatypeQueries } from '@/hooks/datatypeQueries';
+import { projectQueries } from '@/hooks/projectQueries';
+import { publicationQueries } from '@/hooks/publicationQueries';
+import { IBrainlifeLiteProfile, userQueries } from '@/hooks/userQueries';
+import { IApp, IDataType } from '@/models/App.model';
+import { IProject } from '@/models/Project.model';
+import { IPublication } from '@models/Publication.model';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, renderHook, waitFor } from '@testing-library/react';
+import { PropsWithChildren } from 'react';
+import useSearchPublications, { EMPTY_RESEARCH_PUBLICATION_FILTERS } from './useSearchPublications';
+import {
+    extractResearchAppIds,
+    extractResearchAuthorIds,
+    extractResearchProjectIds,
+} from './useSearchPublications.helpers';
+
+const axiosGetMock = vi.hoisted(() => vi.fn());
+
+vi.mock('@/axios.config', () => ({
+    default: {
+        get: axiosGetMock,
+        interceptors: {
+            request: { use: vi.fn() },
+            response: { use: vi.fn() },
+        },
+    },
+}));
+
+function buildAxiosGetResponse(url: string) {
+    if (url.includes('pub')) {
+        return { data: { count: 0, pubs: [] as IPublication[] } };
+    }
+    if (url.includes('profile')) {
+        return { data: { count: 0, profiles: [] as IBrainlifeLiteProfile[] } };
+    }
+    if (url.includes('project')) {
+        return { data: { count: 0, projects: [] as IProject[] } };
+    }
+    if (url.includes('datatype')) {
+        return { data: { count: 0, datatypes: [] as IDataType[] } };
+    }
+    if (url.includes('app')) {
+        return { data: { count: 0, apps: [] as IApp[] } };
+    }
+
+    return { data: {} };
+}
+
+beforeEach(() => {
+    axiosGetMock.mockImplementation((url: string) => Promise.resolve(buildAxiosGetResponse(url)));
+});
+
+const t1Datatype: IDataType = { _id: 'datatype-t1', name: 'T1' };
+const fmriDatatype: IDataType = { _id: 'datatype-fmri', name: 'fMRI' };
+
+const datatypesMap: IDatatypesMap = new Map([
+    ['datatype-t1', { datatype: t1Datatype, datatypeTags: [] }],
+    ['datatype-fmri', { datatype: fmriDatatype, datatypeTags: ['bold'] }],
+]);
+
+function buildPublication(overrides: Partial<IPublication> = {}): IPublication {
+    return {
+        _id: 'pub-1',
+        name: 'Alpha Study',
+        desc: 'Structural imaging study',
+        authors: ['101', '102'],
+        project: 'project-1',
+        tags: ['neuro', 'fmri'],
+        create_date: '2024-06-01',
+        releases: [
+            {
+                apps: [{ app: 'app-1' }, { app: 'app-2' }],
+                sets: [{ datatype: { _id: 'datatype-t1', name: 'T1' } }],
+            },
+        ],
+        ...overrides,
+    };
+}
+
+function buildResearchFixture() {
+    const publications = [
+        buildPublication(),
+        buildPublication({
+            _id: 'pub-2',
+            name: 'Beta Analysis',
+            desc: 'Functional connectivity',
+            authors: ['102'],
+            project: 'project-2',
+            tags: ['connectivity'],
+            create_date: '2024-01-01',
+            releases: [
+                {
+                    apps: [{ app: 'app-2' }],
+                    sets: [{ datatype: { _id: 'datatype-fmri', name: 'fMRI' } }],
+                },
+            ],
+        }),
+        buildPublication({
+            _id: 'pub-removed',
+            name: 'Removed Study',
+            removed: true,
+            create_date: '2025-01-01',
+        }),
+    ];
+
+    const authorProfiles: IBrainlifeLiteProfile[] = [
+        { sub: 101, fullname: 'Ada Author', email: 'ada@example.com' },
+        { sub: 102, fullname: 'Bob Builder', username: 'bob' },
+    ];
+
+    const apps: IApp[] = [
+        { _id: 'app-1', name: 'Alpha App', desc: '', inputs: [], outputs: [] },
+        { _id: 'app-2', name: 'Beta App', desc: '', inputs: [], outputs: [] },
+    ];
+
+    const projects = [
+        { _id: 'project-1', name: 'Project One' },
+        { _id: 'project-2', name: 'Project Two' },
+    ] as IProject[];
+
+    return { publications, authorProfiles, apps, projects };
+}
+
+function seedResearchQueries(queryClient: QueryClient) {
+    const { publications, authorProfiles, apps, projects } = buildResearchFixture();
+    const authorIds = extractResearchAuthorIds(publications);
+    const appIds = extractResearchAppIds(publications);
+    const projectIds = extractResearchProjectIds(publications);
+
+    queryClient.setQueryData(publicationQueries.list().queryKey, {
+        count: publications.length,
+        pubs: publications,
+    });
+    queryClient.setQueryData(datatypeQueries.datatypeMap().queryKey, datatypesMap);
+
+    if (authorIds.length > 0) {
+        queryClient.setQueryData(userQueries.byIds.ids(authorIds, false).queryKey, {
+            count: authorProfiles.length,
+            profiles: authorProfiles,
+        });
+    }
+
+    if (appIds.length > 0) {
+        queryClient.setQueryData(appQueries.byIds.ids(appIds, false).queryKey, {
+            count: apps.length,
+            apps,
+        });
+    }
+
+    if (projectIds.length > 0) {
+        queryClient.setQueryData(projectQueries.byIds.ids(projectIds).queryKey, projects);
+    }
+
+    return { publications, authorProfiles, apps, projects };
+}
+
+function createResearchHookWrapper(queryClient: QueryClient) {
+    return function ResearchHookWrapper({ children }: PropsWithChildren) {
+        return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+    };
+}
+
+function renderResearchHook() {
+    const queryClient = new QueryClient({
+        defaultOptions: {
+            queries: {
+                retry: false,
+                gcTime: Infinity,
+                staleTime: Infinity,
+            },
+        },
+    });
+    const fixture = seedResearchQueries(queryClient);
+
+    const hook = renderHook(() => useSearchPublications(), {
+        wrapper: createResearchHookWrapper(queryClient),
+    });
+
+    return { hook, fixture, queryClient };
+}
+
+async function waitForReadyHook(hook: ReturnType<typeof renderResearchHook>['hook']) {
+    await waitFor(() => {
+        expect(hook.result.current.filteredPublications).toHaveLength(2);
+    });
+}
+
+function setPublicationFilters(
+    hook: ReturnType<typeof renderResearchHook>['hook'],
+    filters: Partial<typeof EMPTY_RESEARCH_PUBLICATION_FILTERS>
+) {
+    act(() => {
+        hook.result.current.setFilters({
+            ...EMPTY_RESEARCH_PUBLICATION_FILTERS,
+            ...filters,
+        });
+    });
+}
+
+describe('useSearchPublications', () => {
+    it('starts with empty filters and exposes publication data from the cache', async () => {
+        const { hook, fixture } = renderResearchHook();
+
+        await waitFor(() => {
+            expect(hook.result.current.publications).toHaveLength(3);
+        });
+
+        expect(hook.result.current.filters).toEqual(EMPTY_RESEARCH_PUBLICATION_FILTERS);
+        expect(hook.result.current.publications).toEqual(fixture.publications);
+        expect(hook.result.current.totalCount).toBe(2);
+        expect(hook.result.current.isLoading).toBe(false);
+        expect(hook.result.current.isError).toBe(false);
+    });
+
+    it('builds filter options, lookup maps, and filtered publications', async () => {
+        const { hook } = renderResearchHook();
+
+        await waitFor(() => {
+            expect(hook.result.current.filterOptions.authors).toHaveLength(2);
+        });
+
+        expect(hook.result.current.filterOptions.tags).toEqual(['connectivity', 'fmri', 'neuro']);
+        expect(hook.result.current.filterOptions.datatypes.map((datatype) => datatype._id).sort()).toEqual([
+            'datatype-fmri',
+            'datatype-t1',
+        ]);
+        expect(hook.result.current.filterOptions.apps.map((app) => app._id).sort()).toEqual(['app-1', 'app-2']);
+        expect(hook.result.current.filteredPublications.map((publication) => publication._id)).toEqual([
+            'pub-1',
+            'pub-2',
+        ]);
+        expect(hook.result.current.usersMap.get('101')).toMatchObject({ fullname: 'Ada Author' });
+        expect(hook.result.current.appsMap.get('app-2')?.name).toBe('Beta App');
+        expect(hook.result.current.projectsMap.get('project-2')?.name).toBe('Project Two');
+    });
+
+    describe('filtering', () => {
+        it('filters by title search across name and description', async () => {
+            const { hook } = renderResearchHook();
+            await waitForReadyHook(hook);
+
+            setPublicationFilters(hook, { titleSearch: 'connectivity' });
+
+            expect(hook.result.current.filteredPublications.map((publication) => publication._id)).toEqual(['pub-2']);
+        });
+
+        it('filters by selected authors', async () => {
+            const { hook } = renderResearchHook();
+            await waitForReadyHook(hook);
+
+            setPublicationFilters(hook, {
+                authors: [{ sub: 101, fullname: 'Ada Author' }],
+            });
+
+            expect(hook.result.current.filteredPublications.map((publication) => publication._id)).toEqual(['pub-1']);
+        });
+
+        it('filters by selected datatypes', async () => {
+            const { hook } = renderResearchHook();
+            await waitForReadyHook(hook);
+
+            setPublicationFilters(hook, {
+                datatypes: [fmriDatatype],
+            });
+
+            expect(hook.result.current.filteredPublications.map((publication) => publication._id)).toEqual(['pub-2']);
+        });
+
+        it('filters by selected apps', async () => {
+            const { hook, fixture } = renderResearchHook();
+            await waitForReadyHook(hook);
+
+            setPublicationFilters(hook, {
+                apps: [fixture.apps[0]],
+            });
+
+            expect(hook.result.current.filteredPublications.map((publication) => publication._id)).toEqual(['pub-1']);
+        });
+
+        it('filters by selected tags', async () => {
+            const { hook } = renderResearchHook();
+            await waitForReadyHook(hook);
+
+            setPublicationFilters(hook, { tags: ['neuro'] });
+
+            expect(hook.result.current.filteredPublications.map((publication) => publication._id)).toEqual(['pub-1']);
+        });
+
+        it('sorts by create date descending by default', async () => {
+            const { hook } = renderResearchHook();
+            await waitForReadyHook(hook);
+
+            expect(hook.result.current.filters.sortBy).toBe('date');
+            expect(hook.result.current.filteredPublications.map((publication) => publication._id)).toEqual([
+                'pub-1',
+                'pub-2',
+            ]);
+        });
+
+        it('sorts alphabetically when sortBy is alphabetical', async () => {
+            const { hook } = renderResearchHook();
+            await waitForReadyHook(hook);
+
+            setPublicationFilters(hook, { sortBy: 'alphabetical' });
+
+            expect(hook.result.current.filteredPublications.map((publication) => publication.name)).toEqual([
+                'Alpha Study',
+                'Beta Analysis',
+            ]);
+        });
+    });
+
+    it('clears filters back to the default state', async () => {
+        const { hook } = renderResearchHook();
+        await waitForReadyHook(hook);
+
+        setPublicationFilters(hook, {
+            titleSearch: 'connectivity',
+            tags: ['neuro'],
+            sortBy: 'alphabetical',
+        });
+
+        expect(hook.result.current.filters.titleSearch).toBe('connectivity');
+
+        act(() => {
+            hook.result.current.clearFilters();
+        });
+
+        expect(hook.result.current.filters).toEqual(EMPTY_RESEARCH_PUBLICATION_FILTERS);
+        expect(hook.result.current.filteredPublications.map((publication) => publication._id)).toEqual([
+            'pub-1',
+            'pub-2',
+        ]);
+    });
+
+    it('reflects loading state from the publications query', async () => {
+        axiosGetMock.mockImplementation((url: string) => {
+            if (url.includes('pub')) {
+                return new Promise(() => {});
+            }
+            return Promise.resolve(buildAxiosGetResponse(url));
+        });
+
+        const queryClient = new QueryClient({
+            defaultOptions: {
+                queries: {
+                    retry: false,
+                },
+            },
+        });
+
+        const hook = renderHook(() => useSearchPublications(), {
+            wrapper: createResearchHookWrapper(queryClient),
+        });
+
+        expect(hook.result.current.isLoading).toBe(true);
+        expect(hook.result.current.publications).toEqual([]);
+
+        act(() => {
+            seedResearchQueries(queryClient);
+        });
+
+        await waitFor(() => {
+            expect(hook.result.current.isLoading).toBe(false);
+        });
+
+        expect(hook.result.current.publications).toHaveLength(3);
+    });
+});

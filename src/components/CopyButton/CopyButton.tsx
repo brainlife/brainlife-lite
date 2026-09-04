@@ -38,7 +38,7 @@ function CopyButton({
     return (
         <Tooltip title={tooltip} placement="top">
             <IconButton {...props} onClick={handleCopy} aria-label={tooltip || 'copy'}>
-                {showIsCopied ? <CheckIcon color="green" size="18" /> : <CopyIcon size="16" />}
+                {showIsCopied ? <CheckIcon color="green" size="16" /> : <CopyIcon size="16" />}
             </IconButton>
         </Tooltip>
     );

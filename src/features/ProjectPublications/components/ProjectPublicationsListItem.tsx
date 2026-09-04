@@ -1,4 +1,4 @@
-import { Accordion, Badge, Box, Button, Card, CardBody, CardHeader, Heading, Text } from '@chakra-ui/react';
+import { Box, Button, Chip, Paper, Typography } from '@mui/material';
 import { Edit } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { IPublication } from '@models/Publication.model';
@@ -6,64 +6,73 @@ import ProjectPublicationReleaseListItem from '@features/ProjectPublication/comp
 
 function ProjectPublicationsListItem({ _id, name, desc = '', releases = [], removed, tags = [] }: IPublication) {
     return (
-        <Card bgColor={removed ? '#fff0ee' : 'white'} variant="outline" borderRadius="sm" mb="4">
-            <CardHeader>
-                <Box display="flex" justifyContent="space-between">
-                    <Heading
-                        as={Link}
-                        to={_id}
-                        w="100%"
-                        color={removed ? 'error' : 'primary'}
-                        size="md"
-                        _hover={{ textDecoration: 'underline' }}
-                    >
-                        {removed && (
-                            <Badge colorScheme="secondary" mr="2" p="2">
-                                Removed
-                            </Badge>
-                        )}
-                        {name}
-                    </Heading>
-                    {!removed && (
-                        <Button
-                            as={Link}
-                            to={`${_id}/edit`}
-                            minW="150px"
-                            colorScheme="secondary"
-                            size="sm"
-                            leftIcon={<Edit size={20} />}
-                            ml="2"
-                        >
-                            Edit Publication
-                        </Button>
+        <Paper
+            elevation={0}
+            variant="outlined"
+            sx={{
+                p: 3,
+                mb: 2,
+                bgcolor: removed ? 'action.hover' : 'background.paper',
+                borderColor: 'divider',
+            }}
+        >
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
+                <Typography
+                    variant="h6"
+                    component={Link}
+                    to={`/publications/${_id}`}
+                    sx={{
+                        color: removed ? 'error.main' : 'primary.main',
+                        fontWeight: 'bold',
+                        textDecoration: 'none',
+                        '&:hover': { textDecoration: 'underline' },
+                    }}
+                >
+                    {removed && (
+                        <Chip size="small" label="Removed" color="error" sx={{ mr: 1, verticalAlign: 'middle' }} />
                     )}
-                </Box>
-                <Text mb="1" color="muted">
+                    {name}
+                </Typography>
+                {!removed && (
+                    <Button
+                        component={Link}
+                        to={`/publications/${_id}/edit`}
+                        variant="outlined"
+                        size="small"
+                        startIcon={<Edit size={16} />}
+                        sx={{ ml: 2, flexShrink: 0 }}
+                    >
+                        Edit Publication
+                    </Button>
+                )}
+            </Box>
+
+            {desc && (
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
                     {desc}
-                </Text>
-                <Box mt="1">
+                </Typography>
+            )}
+
+            {tags.length > 0 && (
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mb: 2 }}>
                     {tags.map((tag) => (
-                        <Badge fontSize="xs" mr="1" mb="1" key={tag} colorScheme="gray">
-                            {tag}
-                        </Badge>
+                        <Chip key={tag} label={tag} size="small" variant="outlined" />
                     ))}
                 </Box>
-            </CardHeader>
-            <CardBody padding={0}>
-                <Box>
-                    <Accordion allowMultiple defaultIndex={removed ? [] : [releases.length - 1]}>
-                        {releases.length === 0 && (
-                            <Text px="5" pb="4" fontSize="sm" color="warning">
-                                No releases have been added yet
-                            </Text>
-                        )}
-                        {releases.map((release, index) => (
-                            <ProjectPublicationReleaseListItem key={index} {...release} />
-                        ))}
-                    </Accordion>
-                </Box>
-            </CardBody>
-        </Card>
+            )}
+
+            <Box sx={{ mt: 2 }}>
+                {releases.length === 0 ? (
+                    <Typography variant="body2" color="warning.main">
+                        No releases have been added yet
+                    </Typography>
+                ) : (
+                    releases.map((release, index) => (
+                        <ProjectPublicationReleaseListItem key={index} {...release} />
+                    ))
+                )}
+            </Box>
+        </Paper>
     );
 }
 

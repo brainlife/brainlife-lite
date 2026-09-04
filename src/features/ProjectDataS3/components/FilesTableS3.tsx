@@ -13,7 +13,7 @@ import {
     TableRow,
     Typography,
 } from '@mui/material';
-import { ArrowDown, Download, Eye, File, Folder } from 'lucide-react';
+import { ArrowDown, DatabaseZap, Download, Eye, File, Folder } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';
 import { forwardRef, useCallback, useMemo, useState } from 'react';
 import { S3Item } from '../ProjectDataS3';
@@ -41,6 +41,7 @@ interface FilesTableS3Props {
     handleClick: (item: S3Item) => void;
     onScrollToEnd: () => void;
     onClickDownload: (item: S3Item) => void;
+    onUseWithApps: (item: S3Item) => void;
     onVisualizeAll?: (files: S3Item[]) => void;
     toggleSizeSort: () => void;
     toggleModifiedSort: () => void;
@@ -65,6 +66,7 @@ const FilesTableS3 = forwardRef<HTMLDivElement, FilesTableS3Props>(
             handleClick,
             onScrollToEnd,
             onClickDownload,
+            onUseWithApps,
             onVisualizeAll,
             toggleModifiedSort,
             toggleSizeSort,
@@ -320,6 +322,13 @@ const FilesTableS3 = forwardRef<HTMLDivElement, FilesTableS3Props>(
                                             )}
                                             <IconButton onClick={() => onClickDownload(item)} title="Download">
                                                 <Download size={16} />
+                                            </IconButton>
+                                            <IconButton
+                                                onClick={() => onUseWithApps(item)}
+                                                size="small"
+                                                title="Use with apps"
+                                            >
+                                                <DatabaseZap size={16} />
                                             </IconButton>
                                         </Box>
                                     </TableCell>

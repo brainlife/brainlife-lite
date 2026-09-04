@@ -3,7 +3,8 @@ import { Box, Button, Heading, IconButton, Text, useToast } from '@chakra-ui/rea
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import BLEditableFundingSource from '@components/BLEditable/BLEditableFundingSource';
-import useGetPublicationById from '@hooks/useGetPublicationById';
+import { publicationQueries } from '@/hooks/publicationQueries';
+import { useQuery } from '@tanstack/react-query';
 import { IFunding } from '@models/Publication.model';
 import useUpdatePublicationById from '@hooks/useUpdatePublicationById';
 import { TrashIcon } from 'lucide-react';
@@ -28,7 +29,7 @@ function ProjectPublicationEditDetailsFundingSources() {
     const toast = useToast();
     const { publicationId } = useParams<{ projectId: string; publicationId: string }>();
     const { mutate, isPending } = useUpdatePublicationById();
-    const { data } = useGetPublicationById(publicationId);
+    const { data } = useQuery(publicationQueries.detail(publicationId));
     const [fundingSource, setFundingSources] = useState<IFunding[]>([]);
     const [idBeingUpdated, setIdBeingUpdated] = useState('');
     const [fundingSourceModalIsOpen, setOpenFundingSourceModal] = useState(false);

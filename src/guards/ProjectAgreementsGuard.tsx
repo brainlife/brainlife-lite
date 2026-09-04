@@ -24,7 +24,7 @@ function ProjectAgreementsGuard({ children }: { children: React.ReactNode }) {
         return <CircularProgress sx={{ padding: '1rem' }} />;
     }
 
-    if (agreements.length === 0 || agreedToAll) {
+    if (agreements.length === 0 || agreedToAll || data?.user_id === auth.payload.sub?.toString()) {
         return <>{children}</>;
     } else {
         return (

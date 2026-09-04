@@ -3,84 +3,91 @@ import AppRoutes from '@/AppRoutes';
 import { Box, IconButton, ThemeProvider } from '@mui/material';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { closeSnackbar, SnackbarProvider } from 'notistack';
-import { BrowserRouter } from 'react-router-dom';
+import { BrowserRouter, useLocation } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
-import { useAuth } from './contexts/AuthContext';
 import Sidenav from './components/Sidenav/Sidenav.tsx';
 import themeMui from './themeMui.ts';
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { XIcon } from 'lucide-react';
 import LoadingSnackbar from './components/LoadingSnackbar.tsx';
+import { SIDEBAR_WIDTH, SIDEBAR_WIDTH_SMALL } from '@/components/Sidenav/Sidenav.types';
+import SwitchUserBadge from './features/Admin/SwitchUserBadge';
 
 const queryClient = new QueryClient();
 
-export const SIDEBAR_WIDTH = 250;
-export const SIDEBAR_WIDTH_SMALL = 60;
+function AppLayout() {
+    const { pathname } = useLocation();
+    const isPublicationViewer = pathname.startsWith('/pub-view/');
+    const LOCAL_STORAGE_KEY_PREFIX = 'sidenav-expanded-state';
+    const shouldResetScroll =
+        /^\/apps(\/|$)/.test(pathname) ||
+        /^\/datatypes(\/|$)/.test(pathname) ||
+        /^\/projects(\/|$)/.test(pathname) ||
+        /^\/resources(\/|$)/.test(pathname) ||
+        /^\/research(\/|$)/.test(pathname) ||
+        /^\/publications(\/|$)/.test(pathname) ||
+        /^\/pubs(\/|$)/.test(pathname) ||
+        /^\/projects\/[^/]+\/publications(\/|$)/.test(pathname);
 
-function App() {
-    const LOCAL_STORAGE_KEY_PREFIX = 'sidebar-expanded-state';
+    useEffect(() => {
+        if (!shouldResetScroll) return;
+        window.scrollTo(0, 0);
+    }, [pathname, shouldResetScroll]);
 
-    const [expanded, setExpanded] = useState(() => {
+    const [sidenavExpanded, setSidenavExpanded] = useState(() => {
         const value = localStorage.getItem(LOCAL_STORAGE_KEY_PREFIX);
         if (!value) return true;
         return value === 'true';
     });
 
-    function AppContent() {
-        const { auth, clearAuth } = useAuth();
-
-        useEffect(() => {
-            const jwt = localStorage.getItem('jwt');
-            if (auth.jwt && !jwt) {
-                clearAuth();
-            }
-        }, [auth.jwt, clearAuth]);
-
-        if (!auth.jwt) {
-            return <AppRoutes />;
-        }
-
-        return (
-            <>
+    return (
+        <SnackbarProvider
+            Components={{
+                loading: LoadingSnackbar,
+            }}
+            anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+            autoHideDuration={3000}
+            maxSnack={5}
+            action={(key) => (
+                <IconButton sx={{ color: 'white' }} onClick={() => closeSnackbar(key)}>
+                    <XIcon />
+                </IconButton>
+            )}
+        >
+            {!isPublicationViewer && (
                 <Sidenav
-                    expanded={expanded}
-                    setExpanded={() => {
-                        localStorage.setItem(LOCAL_STORAGE_KEY_PREFIX, String(!expanded));
-                        setExpanded(!expanded);
+                    sidenavExpanded={sidenavExpanded}
+                    setSidenavExpanded={() => {
+                        localStorage.setItem(LOCAL_STORAGE_KEY_PREFIX, String(!sidenavExpanded));
+                        setSidenavExpanded(!sidenavExpanded);
                     }}
                 />
-                <Box
-                    sx={{
-                        marginLeft: expanded ? `${SIDEBAR_WIDTH}px` : `${SIDEBAR_WIDTH_SMALL}px`,
-                        transition: '300ms ease-in-out',
-                    }}
-                >
-                    <AppRoutes />
-                </Box>
-            </>
-        );
-    }
+            )}
+            <Box
+                sx={{
+                    marginLeft: isPublicationViewer
+                        ? 0
+                        : sidenavExpanded
+                          ? `${SIDEBAR_WIDTH}px`
+                          : `${SIDEBAR_WIDTH_SMALL}px`,
+                    transition: '300ms ease-in-out',
+                    containerType: 'inline-size',
+                }}
+            >
+                <AppRoutes />
+            </Box>
+            <SwitchUserBadge />
+        </SnackbarProvider>
+    );
+}
 
+function App() {
     return (
         <QueryClientProvider client={queryClient}>
             <BrowserRouter>
                 <AuthProvider>
                     <ThemeProvider theme={themeMui}>
-                        <SnackbarProvider
-                            Components={{
-                                loading: LoadingSnackbar,
-                            }}
-                            anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
-                            autoHideDuration={3000}
-                            maxSnack={5}
-                            action={(key) => (
-                                <IconButton sx={{ color: 'white' }} onClick={() => closeSnackbar(key)}>
-                                    <XIcon />
-                                </IconButton>
-                            )}
-                        >
-                            <AppContent />
-                        </SnackbarProvider>
+                        <AppLayout />
                     </ThemeProvider>
                 </AuthProvider>
             </BrowserRouter>

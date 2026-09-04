@@ -81,6 +81,11 @@ export interface IAppConfig {
     max?: number;
 }
 
+export type IAppWithInputOutputDatatypes = Omit<IApp, 'inputs' | 'outputs'> & {
+    inputs: (Omit<IApp['inputs'][0], 'datatype'> & { datatype: IDataType })[];
+    outputs: (Omit<IApp['outputs'][0], 'datatype'> & { datatype: IDataType })[];
+};
+
 export interface IApp {
     _id: string;
     name: string;
@@ -159,6 +164,7 @@ export interface IApp {
         advanced?: boolean;
         _id?: string;
         includes?: string;
+        desc?: string;
     }[];
     outputs: {
         id?: string;

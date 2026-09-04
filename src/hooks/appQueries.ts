@@ -1,16 +1,35 @@
 import axiosInstance from '@/axios.config';
-import { IApp, IBrainlifeLiteApp } from '@/models/App.model';
+import { IProv } from '@/hooks/useGetDatasetProvenance';
+import { IApp, IAppWithInputOutputDatatypes, IBrainlifeLiteApp } from '@/models/App.model';
 import { getId } from '@/utils/common';
 import { queryOptions } from '@tanstack/react-query';
 
+export interface IAppGithubBranch {
+    commit?: {
+        sha?: string;
+        url?: string;
+    };
+    name?: string;
+    protected?: boolean;
+}
+
+export interface IAppGithubBranchesAndTags {
+    branches: IAppGithubBranch[];
+    tags: { name: string }[];
+}
+
+export interface IAppExampleProv extends IProv {
+    _prob?: number;
+}
+
 export const getAppByIdHelper = async (appId: string | undefined) => {
     if (!appId) return null;
-    const res = await axiosInstance.get<{ count: number; apps: IApp[] }>(
+    const res = await axiosInstance.get<{ count: number; apps: IAppWithInputOutputDatatypes[] }>(
         `${import.meta.env.VITE_WAREHOUSE_API_URL}app?`,
         {
             params: {
                 find: JSON.stringify({ _id: appId }),
-                populate: `inputs.datatype outputs.datatype`,
+                populate: 'inputs.datatype outputs.datatype',
                 limit: 1,
             },
         }
@@ -20,6 +39,22 @@ export const getAppByIdHelper = async (appId: string | undefined) => {
 
 export const appQueries = {
     all: () => ['apps'],
+    inputOutputSummaries: () =>
+        queryOptions({
+            queryKey: [...appQueries.all(), 'input-output-summaries'],
+            queryFn: async () => {
+                const res = await axiosInstance.get<{
+                    count: number;
+                    apps: Pick<IApp, 'inputs' | 'outputs' | '_id' | '_canedit'>[];
+                }>(`${import.meta.env.VITE_WAREHOUSE_API_URL}app`, {
+                    params: {
+                        select: 'inputs outputs',
+                        limit: 500,
+                    },
+                });
+                return res.data.apps;
+            },
+        }),
     list: () =>
         queryOptions({
             queryKey: [...appQueries.all()],
@@ -43,5 +78,91 @@ export const appQueries = {
             queryFn: async () => getAppByIdHelper(appId),
             enabled: !!appId,
         });
+    },
+    readme: (app: IApp | undefined) =>
+        queryOptions({
+            queryKey: [...appQueries.details(), getId(app), 'readme', app?.github, app?.github_branch],
+            queryFn: async () => {
+                const branch = app?.github_branch || 'master';
+                const res = await fetch(`https://raw.githubusercontent.com/${app?.github}/${branch}/README.md`);
+                if (res.status !== 200) return null;
+                return res.text();
+            },
+            enabled: !!app?.github,
+        }),
+    examples: (appId: string | undefined) =>
+        queryOptions({
+            queryKey: [...appQueries.details(), appId, 'examples'],
+            queryFn: async () => {
+                const res = await axiosInstance.get<IAppExampleProv[]>(
+                    `${import.meta.env.VITE_WAREHOUSE_API_URL}app/example/${appId}`
+                );
+                return res.data ?? [];
+            },
+            enabled: !!appId,
+        }),
+    githubBranchesAndTags: (repoName: string | undefined) =>
+        queryOptions({
+            queryKey: [...appQueries.all(), 'github-branches-and-tags', repoName],
+            queryFn: async () => {
+                const response = await axiosInstance.get<IAppGithubBranchesAndTags>(
+                    `${import.meta.env.VITE_WAREHOUSE_API_URL}app/info/${repoName}`
+                );
+                return response.data ?? null;
+            },
+            enabled: !!repoName,
+        }),
+    searchByName: (query: string, ignoreAppId: string | undefined) =>
+        queryOptions({
+            queryKey: [...appQueries.all(), 'search', query, ignoreAppId],
+            queryFn: async () => {
+                const res = await axiosInstance.get<{ count: number; apps: IApp[] }>(
+                    `${import.meta.env.VITE_WAREHOUSE_API_URL}app?`,
+                    {
+                        params: {
+                            find: JSON.stringify({
+                                name: { $regex: query, $options: 'i' },
+                                ...(ignoreAppId ? { _id: { $ne: ignoreAppId } } : {}),
+                            }),
+                            limit: 50,
+                        },
+                    }
+                );
+                return res.data.apps ?? [];
+            },
+            enabled: query.trim().length >= 1,
+        }),
+    byIds: {
+        root: () => [...appQueries.all(), 'byIds'],
+        ids: (appIds: string[], retrieveAll: boolean) =>
+            queryOptions({
+                queryKey: [...appQueries.byIds.root(), ...appIds],
+                queryFn: async () => {
+                    const query = retrieveAll ? { limit: 0 } : { find: JSON.stringify({ _id: { $in: appIds } }) };
+                    const response = await axiosInstance.get<{ count: number; apps: IApp[] }>(
+                        `${import.meta.env.VITE_WAREHOUSE_API_URL}app?`,
+                        { params: query }
+                    );
+                    return response.data;
+                },
+                enabled: appIds.length > 0 || retrieveAll,
+            }),
+    },
+    byGithubServices: {
+        root: () => [...appQueries.all(), 'byGithubServices'],
+        services: (githubServices: string[]) =>
+            queryOptions({
+                queryKey: [...appQueries.byGithubServices.root(), ...githubServices.sort()],
+                queryFn: async () => {
+                    const response = await axiosInstance.get<{ count: number; apps: IApp[] }>(
+                        `${import.meta.env.VITE_WAREHOUSE_API_URL}app?`,
+                        {
+                            params: { find: JSON.stringify({ github: { $in: githubServices } }) },
+                        }
+                    );
+                    return response.data.apps ?? [];
+                },
+                enabled: githubServices.length > 0,
+            }),
     },
 };

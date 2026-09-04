@@ -3,7 +3,18 @@ import { ITask } from '@/models/Instance.model';
 import { IResource } from '@/models/Resource.model';
 import { queryOptions } from '@tanstack/react-query';
 
-type IResourceTask = Pick<
+export interface IResourceBestResponse {
+    nomatch?: boolean;
+    resource?: IResource;
+    considered: IResource[];
+}
+
+const sortConsideredResources = (data: IResourceBestResponse): IResourceBestResponse => ({
+    ...data,
+    considered: [...(data.considered ?? [])].sort((a, b) => (b.score ?? 0) - (a.score ?? 0)),
+});
+
+export type IResourceTask = Pick<
     ITask,
     | 'create_date'
     | 'finish_date'
@@ -31,7 +42,7 @@ export const resourceQueries = {
                             find: JSON.stringify({
                                 status: { $ne: 'removed' },
                             }),
-                            select: 'resource_id config.desc config.maxtask name citation status status_msg lastok_date active gids stats avatar organization',
+                            select: 'resource_id config.desc config.maxtask name citation status status_msg lastok_date active gids stats avatar organization user_id admins',
                         },
                     }
                 );
@@ -50,7 +61,6 @@ export const resourceQueries = {
                             params: {
                                 find: JSON.stringify({ _id: { $eq: resourceId } }),
                                 limit: 1,
-                                select: 'name config.desc citation',
                             },
                         }
                     );
@@ -76,6 +86,27 @@ export const resourceQueries = {
                 },
                 enabled: resourceIds.length > 0,
             }),
+        // Resources already enabled for a project (legacy: find by gids + not removed)
+        byProjectGroupId: (groupId: number | undefined) =>
+            queryOptions({
+                queryKey: [...resourceQueries.resource.root(), 'byProjectGroupId', groupId],
+                queryFn: async () => {
+                    const res = await axiosInstance.get<{ count: number; resources: IResource[] }>(
+                        `${import.meta.env.VITE_AMARETTI_API_URL}resource`,
+                        {
+                            params: {
+                                find: JSON.stringify({
+                                    gids: groupId,
+                                    status: { $ne: 'removed' },
+                                }),
+                                select: 'name active status avatar gids user_id admins',
+                            },
+                        }
+                    );
+                    return res.data;
+                },
+                enabled: groupId !== undefined && groupId !== null,
+            }),
     },
     group: {
         root: () => [...resourceQueries.all(), 'group'],
@@ -83,7 +114,7 @@ export const resourceQueries = {
             queryOptions({
                 queryKey: [...resourceQueries.group.root(), groupId, githubRepo],
                 queryFn: async () => {
-                    const res = await axiosInstance.get<{ nomatch: boolean; considered: IResource[] }>(
+                    const res = await axiosInstance.get<IResourceBestResponse>(
                         `${import.meta.env.VITE_AMARETTI_API_URL}resource/best`,
                         {
                             params: {
@@ -92,11 +123,29 @@ export const resourceQueries = {
                             },
                         }
                     );
-                    res.data.considered.sort((a, b) => ((a.score || 0) > (b.score || 0) ? -1 : 1));
-                    return res.data;
+                    return sortConsideredResources(res.data);
                 },
                 enabled: !!groupId && !!githubRepo,
             }),
+    },
+    bestForService: (service: string | undefined, userGids: number[] | undefined) => {
+        const gids = [1, ...(userGids ?? [])];
+        return queryOptions({
+            queryKey: [...resourceQueries.all(), 'best', service, ...gids],
+            queryFn: async () => {
+                const res = await axiosInstance.get<IResourceBestResponse>(
+                    `${import.meta.env.VITE_AMARETTI_API_URL}resource/best`,
+                    {
+                        params: {
+                            gids,
+                            service,
+                        },
+                    }
+                );
+                return sortConsideredResources(res.data);
+            },
+            enabled: !!service,
+        });
     },
     tasks: {
         root: () => [...resourceQueries.all(), 'tasks'],
