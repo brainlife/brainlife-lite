@@ -120,6 +120,7 @@ function DANDIData() {
                     selectedAssetIds={selectedAssetIds}
                     identifier={identifier || ''}
                     dandiset={dandiset}
+                    version={version}
                 />
             </Box>
 

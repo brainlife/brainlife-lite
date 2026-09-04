@@ -16,6 +16,7 @@ import {
 } from '@mui/material';
 import { Copy } from 'lucide-react';
 import { enqueueSnackbar } from 'notistack';
+import axios from 'axios';
 import { FormEvent, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
@@ -25,6 +26,8 @@ function CopyDatasetsToProjectButton({
     tooltipTitle,
     children,
     disabled,
+    pending = false,
+    contained = false,
     onCopyToProject,
     ...buttonProps
 }: {
@@ -32,6 +35,8 @@ function CopyDatasetsToProjectButton({
     iconButton?: boolean;
     tooltipTitle?: string;
     onCopyToProject?: (args: { projectToCopyTo: string; datasetIds: string[] }) => Promise<void> | void;
+    pending?: boolean;
+    contained?: boolean;
 } & Omit<ButtonOwnProps, 'onClick'>) {
     const { projectId } = useParams<{ projectId: string }>();
     const navigate = useNavigate();
@@ -46,7 +51,7 @@ function CopyDatasetsToProjectButton({
     const resolvedTooltipTitle = tooltipTitle ?? (iconButton ? 'Copy to another project' : 'Copy data to project');
     const hasDatasets = datasetIds.length > 0;
     const isDisabled = disabled || !hasDatasets;
-    const isPending = copyDatasetsIsPending || createProjectIsPending;
+    const isPending = copyDatasetsIsPending || createProjectIsPending || pending;
     const canSubmitNew = newProjectName.trim().length > 0 && newProjectDesc.trim().length > 0;
     const canSubmit = hasDatasets && !isPending && (mode === 'new' ? canSubmitNew : Boolean(selectedProject));
     const popoverHorizontal = iconButton ? 'right' : 'left';
@@ -87,6 +92,9 @@ function CopyDatasetsToProjectButton({
             if (onCopyToProject) {
                 await onCopyToProject({ projectToCopyTo, datasetIds });
                 resetAndClose();
+                if (shouldNavigateToNewProject) {
+                    navigate(`/projects/${projectToCopyTo}/data`);
+                }
                 return;
             }
 
@@ -103,8 +111,13 @@ function CopyDatasetsToProjectButton({
             if (shouldNavigateToNewProject) {
                 navigate(`/projects/${projectToCopyTo}/data`);
             }
-        } catch {
-            enqueueSnackbar('There was an error', { variant: 'error' });
+        } catch (error) {
+            const response = axios.isAxiosError<{ message?: string; errors?: string[] }>(error)
+                ? error.response?.data
+                : undefined;
+            enqueueSnackbar(response?.message || response?.errors?.join(', ') || 'There was an error adding data', {
+                variant: 'error',
+            });
         }
     };
 
@@ -146,6 +159,7 @@ function CopyDatasetsToProjectButton({
                 open={Boolean(anchorEl)}
                 anchorEl={anchorEl}
                 onClose={handleClose}
+                disablePortal={contained}
                 anchorOrigin={{ vertical: 'bottom', horizontal: popoverHorizontal }}
                 transformOrigin={{ vertical: 'top', horizontal: popoverHorizontal }}
             >
@@ -228,6 +242,7 @@ function CopyDatasetsToProjectButton({
                         >
                             {createProjectIsPending && 'Creating...'}
                             {copyDatasetsIsPending && 'Copying...'}
+                            {pending && 'Adding...'}
                             {!isPending && 'Submit'}
                         </Button>
                     </Box>

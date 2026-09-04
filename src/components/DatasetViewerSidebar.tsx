@@ -3,6 +3,7 @@ import { IDataset } from '@/models/Dataset.model';
 import { normalizeDatatypeTagList } from '@/utils/Datatype.helpers';
 import {
     Box,
+    Button,
     Checkbox,
     Collapse,
     IconButton,
@@ -11,10 +12,11 @@ import {
     ListItemButton,
     Paper,
     Skeleton,
+    TextField,
     Tooltip,
     Typography,
 } from '@mui/material';
-import { Info, ImageOff } from 'lucide-react';
+import { Info, ImageOff, Plus } from 'lucide-react';
 import { KeyboardEvent, memo, useEffect, useMemo, useRef, useState } from 'react';
 import {
     getDatasetDetailRows,
@@ -110,10 +112,11 @@ export default function DatasetViewerSidebar({
     comparisonCodesByDatasetId,
 }: DatasetViewerSidebarProps) {
     const [expandedDatasetId, setExpandedDatasetId] = useState<string | null>(null);
+    const [addDatasetOpen, setAddDatasetOpen] = useState(false);
+    const [datasetSearch, setDatasetSearch] = useState('');
     const [activeOptionIndex, setActiveOptionIndex] = useState(0);
     const optionRefs = useRef<Array<HTMLDivElement | null>>([]);
 
-    const hasOnlyOne = datasets.length <= 1;
     const maxSelectionReached = selectedDatasetIds.length >= maxSelected;
 
     const datasetItems = useMemo(
@@ -141,21 +144,26 @@ export default function DatasetViewerSidebar({
             }),
         [comparisonCodesByDatasetId, datasets, maxSelected, selectedDatasetIds]
     );
+    const selectedItems = useMemo(() => datasetItems.filter((item) => item.isSelected), [datasetItems]);
+    const search = datasetSearch.trim().toLowerCase();
+    const availableItems = datasetItems.filter(
+        (item) => !item.isSelected && (!search || item.label.toLowerCase().includes(search))
+    );
 
     useEffect(() => {
-        if (!datasetItems.length) {
+        if (!selectedItems.length) {
             setActiveOptionIndex(0);
             return;
         }
 
-        optionRefs.current = optionRefs.current.slice(0, datasetItems.length);
+        optionRefs.current = optionRefs.current.slice(0, selectedItems.length);
         setActiveOptionIndex((current) => {
-            const clamped = Math.min(current, datasetItems.length - 1);
-            if (!datasetItems[clamped]?.isSelectionDisabled) return clamped;
-            const firstEnabled = datasetItems.findIndex((item) => !item.isSelectionDisabled);
+            const clamped = Math.min(current, selectedItems.length - 1);
+            if (!selectedItems[clamped]?.isSelectionDisabled) return clamped;
+            const firstEnabled = selectedItems.findIndex((item) => !item.isSelectionDisabled);
             return firstEnabled >= 0 ? firstEnabled : clamped;
         });
-    }, [datasetItems]);
+    }, [selectedItems]);
 
     const focusOption = (index: number) => {
         const option = optionRefs.current[index];
@@ -166,15 +174,15 @@ export default function DatasetViewerSidebar({
 
     const findNextEnabledIndex = (startIndex: number, direction: 1 | -1) => {
         let index = startIndex + direction;
-        while (index >= 0 && index < datasetItems.length) {
-            if (!datasetItems[index].isSelectionDisabled) return index;
+        while (index >= 0 && index < selectedItems.length) {
+            if (!selectedItems[index].isSelectionDisabled) return index;
             index += direction;
         }
         return null;
     };
 
     const handleListboxKeyDown = (event: KeyboardEvent<HTMLUListElement>) => {
-        const currentItem = datasetItems[activeOptionIndex];
+        const currentItem = selectedItems[activeOptionIndex];
         if (!currentItem) return;
 
         const target = event.target as HTMLElement;
@@ -196,15 +204,15 @@ export default function DatasetViewerSidebar({
 
         if (event.key === 'Home') {
             event.preventDefault();
-            const firstEnabled = datasetItems.findIndex((item) => !item.isSelectionDisabled);
+            const firstEnabled = selectedItems.findIndex((item) => !item.isSelectionDisabled);
             if (firstEnabled >= 0) focusOption(firstEnabled);
             return;
         }
 
         if (event.key === 'End') {
             event.preventDefault();
-            for (let i = datasetItems.length - 1; i >= 0; i -= 1) {
-                if (!datasetItems[i].isSelectionDisabled) {
+            for (let i = selectedItems.length - 1; i >= 0; i -= 1) {
+                if (!selectedItems[i].isSelectionDisabled) {
                     focusOption(i);
                     break;
                 }
@@ -228,37 +236,34 @@ export default function DatasetViewerSidebar({
                 borderRight: { xs: 'none', md: 1 },
                 borderBottom: { xs: 1, md: 'none' },
                 borderColor: 'divider',
-                overflowY: 'auto',
+                overflow: 'hidden',
                 p: 1,
-                maxHeight: { xs: compact ? 200 : 240, md: 'none' },
+                height: { md: '100%' },
+                maxHeight: { xs: addDatasetOpen ? '70vh' : compact ? 200 : 240, md: 'none' },
+                display: 'flex',
+                flexDirection: 'column',
             }}
         >
             <Typography variant="subtitle2" sx={{ px: 1, py: 0.5 }}>
                 Compare related datasets
             </Typography>
             <Typography variant="caption" color="text.secondary" sx={{ px: 1, pb: 1, display: 'block' }}>
-                Select up to {maxSelected} datasets to view side-by-side. Compatible datasets share subject and
-                datatype.
+                Select up to {maxSelected} datasets with the same datatype.
             </Typography>
             {maxSelectionReached && (
                 <Typography variant="caption" color="warning.main" sx={{ px: 1, pb: 1, display: 'block' }}>
                     Max selected ({maxSelected}). Deselect one dataset to add another.
                 </Typography>
             )}
-            {hasOnlyOne && (
-                <Typography variant="caption" color="text.secondary" sx={{ px: 1, pb: 1, display: 'block' }}>
-                    This is the only compatible dataset available for this subject and datatype.
-                </Typography>
-            )}
             <List
                 dense
                 role="listbox"
                 aria-label="Compare related datasets"
-                aria-activedescendant={datasetItems[activeOptionIndex]?.id}
+                aria-activedescendant={selectedItems[activeOptionIndex]?.id}
                 onKeyDown={handleListboxKeyDown}
-                sx={{ pt: 0 }}
+                sx={{ pt: 0, flexShrink: 0, maxHeight: '45%', overflowY: 'auto' }}
             >
-                {datasetItems.map((item, index) => {
+                {selectedItems.map((item, index) => {
                     const isExpanded = expandedDatasetId === item.id;
 
                     return (
@@ -419,6 +424,85 @@ export default function DatasetViewerSidebar({
                     );
                 })}
             </List>
+            <Button
+                fullWidth
+                size="small"
+                variant="outlined"
+                startIcon={<Plus size={15} />}
+                disabled={maxSelectionReached || availableItems.length === 0}
+                onClick={() => setAddDatasetOpen((current) => !current)}
+                sx={{ mt: 0.5 }}
+            >
+                Add dataset
+            </Button>
+            <Collapse
+                in={addDatasetOpen && !maxSelectionReached}
+                unmountOnExit
+                sx={{
+                    flexGrow: 1,
+                    minHeight: 0,
+                    '& .MuiCollapse-wrapper, & .MuiCollapse-wrapperInner': { height: '100%' },
+                }}
+            >
+                <Box sx={{ pt: 1, height: '100%', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+                    <TextField
+                        fullWidth
+                        size="small"
+                        value={datasetSearch}
+                        onChange={(event) => setDatasetSearch(event.target.value)}
+                        placeholder="Search subject or session"
+                        inputProps={{ 'aria-label': 'Search datasets by subject or session' }}
+                    />
+                    <Typography variant="caption" color="text.secondary" sx={{ px: 0.5, py: 0.75 }}>
+                        {availableItems.length} available
+                    </Typography>
+                    <List
+                        dense
+                        className="sleek-scrollbar"
+                        sx={{
+                            flexGrow: 1,
+                            minHeight: 120,
+                            overflowY: 'scroll',
+                            scrollbarGutter: 'stable',
+                            border: 1,
+                            borderColor: 'divider',
+                            borderRadius: 1,
+                            py: 0.5,
+                            bgcolor: 'background.default',
+                        }}
+                    >
+                        {availableItems.map((item) => (
+                            <ListItem key={item.id} disablePadding>
+                                <ListItemButton
+                                    onClick={() => {
+                                        onToggleDataset(item.dataset);
+                                        if (selectedDatasetIds.length + 1 >= maxSelected) setAddDatasetOpen(false);
+                                    }}
+                                    sx={{ borderRadius: 1 }}
+                                >
+                                    <Box sx={{ minWidth: 0 }}>
+                                        <Typography variant="body2" noWrap title={item.label}>
+                                            {item.label}
+                                        </Typography>
+                                        <Typography variant="caption" color="text.secondary" noWrap display="block">
+                                            {item.tagsLabel}
+                                        </Typography>
+                                    </Box>
+                                </ListItemButton>
+                            </ListItem>
+                        ))}
+                        {availableItems.length === 0 && (
+                            <Typography
+                                variant="caption"
+                                color="text.secondary"
+                                sx={{ px: 1, py: 1, display: 'block' }}
+                            >
+                                No matching datasets
+                            </Typography>
+                        )}
+                    </List>
+                </Box>
+            </Collapse>
         </Box>
     );
 }

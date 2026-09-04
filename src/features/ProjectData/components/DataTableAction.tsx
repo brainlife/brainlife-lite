@@ -45,16 +45,14 @@ export function DataTableAction({ row, table }: DataTableCellContext) {
                     <Eye size={16} />
                 </IconButton>
             </Tooltip>
-            {vizMenuAnchor && (
-                <VisualizeDatatypeButton
-                    hideTrigger
-                    menuAnchorEl={vizMenuAnchor}
-                    onMenuClose={() => setVizMenuAnchor(null)}
-                    dataset={dataset}
-                    availableDatasets={availableDatasets}
-                    openInModal
-                />
-            )}
+            <VisualizeDatatypeButton
+                hideTrigger
+                menuAnchorEl={vizMenuAnchor}
+                onMenuClose={() => setVizMenuAnchor(null)}
+                dataset={dataset}
+                availableDatasets={availableDatasets}
+                openInModal
+            />
             <Tooltip title="Add to process">
                 <IconButton
                     size="small"

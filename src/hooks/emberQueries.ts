@@ -1,4 +1,4 @@
-import axiosInstance from '@/axios.config';
+import axios from 'axios';
 import { IEmberResponse, IEmberDataset } from '@/models/Ember.model';
 import { queryOptions } from '@tanstack/react-query';
 
@@ -22,7 +22,7 @@ export const emberQueries = {
                     searchParams.append('page', String(params.page));
                 }
 
-                const response = await axiosInstance.get<IEmberResponse>(
+                const response = await axios.get<IEmberResponse>(
                     `https://api-dandi.emberarchive.org/api/dandisets/?${searchParams.toString()}`
                 );
 
@@ -46,14 +46,14 @@ export const emberQueries = {
                         page_size: '100',
                     });
 
-                    const response = await axiosInstance.get<IEmberResponse>(
+                    const response = await axios.get<IEmberResponse>(
                         `https://api-dandi.emberarchive.org/api/dandisets/?${searchParams.toString()}`
                     );
 
                     return response.data;
                 }
 
-                const response = await axiosInstance.get<IEmberDataset>(
+                const response = await axios.get<IEmberDataset>(
                     `https://api-dandi.emberarchive.org/api/dandisets/${identifier}/`
                 );
 
@@ -81,7 +81,7 @@ export const emberQueries = {
                     searchParams.append('page', String(params.page));
                 }
 
-                const response = await axiosInstance.get<IEmberResponse>(
+                const response = await axios.get<IEmberResponse>(
                     `https://api-dandi.emberarchive.org/api/dandisets/?${searchParams.toString()}`
                 );
 

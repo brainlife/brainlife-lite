@@ -24,6 +24,17 @@ export interface ITaskInput {
         desc?: string;
     };
     _id?: string;
+    source?: ITaskOutputSource;
+}
+
+export interface ITaskOutputSource {
+    type: 'remote';
+    provider: 'dandi' | 'ember' | 'bossdb' | string;
+    access?: string;
+    url?: string;
+    files?: Record<string, { type?: string; url?: string; uri?: string }>;
+    locator?: Record<string, unknown>;
+    integrity?: Record<string, unknown>;
 }
 
 export interface ITaskOutput {
@@ -43,6 +54,7 @@ export interface ITaskOutput {
         project?: string;
         desc?: string;
     };
+    source?: ITaskOutputSource;
 }
 
 export enum EBrainlifeServiceName {
@@ -147,7 +159,12 @@ export interface ITask {
     config?: ITaskConfig; // Add this later – ITaskArchiveConfig | ITaskSecondaryArchiveConfig;
     create_date?: string;
     deps?: unknown[];
-    deps_config?: ({ [key: string]: string | string[] } & { task?: string; subdirs?: string[]; _id?: string })[];
+    deps_config?: ({ [key: string]: string | string[] } & {
+        task?: string;
+        subdirs?: string[];
+        mode?: 'filesystem' | 'reference';
+        _id?: string;
+    })[];
     desc?: string;
     gids?: number[];
     handle_date?: string;
