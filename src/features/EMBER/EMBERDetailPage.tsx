@@ -118,7 +118,7 @@ function EMBERDetailPage() {
                 </Button>
             </Box>
             {selectedTab === 0 ? (
-                <EMBEROverview dataset={data} />
+                <EMBEROverview />
             ) : (
                 <Box sx={{ pt: 4, pb: 6 }}>
                     <Alert severity="info">
@@ -206,7 +206,7 @@ function EMBERDetailPage() {
                                 const result = await registerVirtualDatasets.mutateAsync({
                                     provider: 'ember',
                                     project: projectToCopyTo,
-                                    dandisetId: identifier,
+                                    dandiset: identifier,
                                     version,
                                     assetIds: datasetIds,
                                 });
