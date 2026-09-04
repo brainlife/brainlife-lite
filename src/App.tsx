@@ -18,6 +18,8 @@ const queryClient = new QueryClient();
 function AppLayout() {
     const { pathname } = useLocation();
     const isPublicationViewer = pathname.startsWith('/pub-view/');
+    const isLandingPage = pathname.startsWith('/landing') || pathname === '/landing';
+    const isFullPage = isPublicationViewer || isLandingPage;
     const LOCAL_STORAGE_KEY_PREFIX = 'sidenav-expanded-state';
     const shouldResetScroll =
         /^\/apps(\/|$)/.test(pathname) ||
@@ -27,7 +29,8 @@ function AppLayout() {
         /^\/research(\/|$)/.test(pathname) ||
         /^\/publications(\/|$)/.test(pathname) ||
         /^\/pubs(\/|$)/.test(pathname) ||
-        /^\/projects\/[^/]+\/publications(\/|$)/.test(pathname);
+        /^\/projects\/[^/]+\/publications(\/|$)/.test(pathname) ||
+        /^\/landing(\/|$)/.test(pathname);
 
     useEffect(() => {
         if (!shouldResetScroll) return;
@@ -54,7 +57,7 @@ function AppLayout() {
                 </IconButton>
             )}
         >
-            {!isPublicationViewer && (
+            {!isFullPage && (
                 <Sidenav
                     sidenavExpanded={sidenavExpanded}
                     setSidenavExpanded={() => {
@@ -65,7 +68,7 @@ function AppLayout() {
             )}
             <Box
                 sx={{
-                    marginLeft: isPublicationViewer
+                    marginLeft: isFullPage
                         ? 0
                         : sidenavExpanded
                           ? `${SIDEBAR_WIDTH}px`
@@ -76,7 +79,7 @@ function AppLayout() {
             >
                 <AppRoutes />
             </Box>
-            <SwitchUserBadge />
+            {!isFullPage && <SwitchUserBadge />}
         </SnackbarProvider>
     );
 }
