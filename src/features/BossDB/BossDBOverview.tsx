@@ -1,4 +1,5 @@
 import PageSection from '@/components/PageSection';
+import Markdown from '@/components/Markdown/Markdown';
 import { IBossDBCollection } from '@/models/BossDB.model';
 import { Box, Button, Divider, Grid, Link, Stack, Typography } from '@mui/material';
 import { BookOpen, FileText } from 'lucide-react';
@@ -36,14 +37,14 @@ function BossDBOverview({ collection }: { collection: IBossDBCollection }) {
                             <Stack spacing={1.5}>
                                 {collection.description && collection.description.length > 0 ? (
                                     collection.description.map((para, idx) => (
-                                        <Typography key={idx} variant="body2" color="text.secondary">
-                                            {para}
-                                        </Typography>
+                                        <Box key={idx} sx={{ typography: 'body2', color: 'text.secondary' }}>
+                                            <Markdown markdown={para} />
+                                        </Box>
                                     ))
                                 ) : (
-                                    <Typography variant="body2" color="text.secondary">
-                                        {collection.blurb || 'No detailed description available.'}
-                                    </Typography>
+                                    <Box sx={{ typography: 'body2', color: 'text.secondary' }}>
+                                        <Markdown markdown={collection.blurb || 'No detailed description available.'} />
+                                    </Box>
                                 )}
                             </Stack>
                         </PageSection>
