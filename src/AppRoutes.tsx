@@ -347,14 +347,7 @@ function AppRoutes() {
                     </AuthRouteGuard>
                 }
             />
-            <Route
-                path="/publications/:publicationId"
-                element={
-                    <ChakraProvider theme={theme}>
-                        <ProjectPublication />
-                    </ChakraProvider>
-                }
-            />
+            <Route path="/publications/:publicationId" element={<ProjectPublication />} />
             <Route
                 path="/pub-view/:publicationId/:groupRef/:visualizationIndex"
                 element={<PublicationVisualizationRoute />}

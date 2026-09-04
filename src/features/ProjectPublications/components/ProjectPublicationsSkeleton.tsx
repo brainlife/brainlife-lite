@@ -1,11 +1,11 @@
-import { Skeleton, Stack } from '@chakra-ui/react';
+import { Skeleton, Stack } from '@mui/material';
 
 function ProjectPublicationsSkeleton() {
     return (
-        <Stack>
-            <Skeleton h="200" />
-            <Skeleton h="200" />
-            <Skeleton h="200" />
+        <Stack spacing={2} sx={{ my: 2 }}>
+            <Skeleton variant="rectangular" height={180} sx={{ borderRadius: 1 }} />
+            <Skeleton variant="rectangular" height={180} sx={{ borderRadius: 1 }} />
+            <Skeleton variant="rectangular" height={180} sx={{ borderRadius: 1 }} />
         </Stack>
     );
 }
