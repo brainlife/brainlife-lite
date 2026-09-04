@@ -47,6 +47,7 @@ import ResearchPage from './features/Research/ResearchPage';
 import ResourcePage from './features/Resources/ResourcePage';
 import ResourceSettings from './features/Resources/ResourceSettings';
 import ResourcesPage from './features/Resources/ResourcesPage';
+import LandingPage from './features/Landing/LandingPage';
 import AdminRouteGuard from './guards/AdminRouteGuard';
 import AuthRouteGuard from './guards/AuthRouteGuard';
 import ProjectAgreementsGuard from './guards/ProjectAgreementsGuard';
@@ -63,6 +64,14 @@ function AppRoutes() {
     return (
         <Routes>
             <Route path="/" element={<Navigate replace to={`/dashboard?${searchParams.toString()}`} />} />
+            <Route
+                path="/landing"
+                element={
+                    <ChakraProvider theme={theme}>
+                        <LandingPage />
+                    </ChakraProvider>
+                }
+            />
             <Route path="/apps" element={<AppsPage />} />
             <Route path="/apps/:appId" element={<AppPage />} />
             <Route path="/apps/:appId/settings" element={<AppSettings />} />
