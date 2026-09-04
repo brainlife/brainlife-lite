@@ -24,7 +24,17 @@ export interface ITaskInput {
         desc?: string;
     };
     _id?: string;
-    source?: ITaskOutput['source'];
+    source?: ITaskOutputSource;
+}
+
+export interface ITaskOutputSource {
+    type: 'remote';
+    provider: 'dandi' | 'ember' | 'bossdb' | string;
+    access?: string;
+    url?: string;
+    files?: Record<string, { type?: string; url?: string; uri?: string }>;
+    locator?: Record<string, unknown>;
+    integrity?: Record<string, unknown>;
 }
 
 export interface ITaskOutput {
@@ -39,20 +49,12 @@ export interface ITaskOutput {
     subdir?: string;
     tags?: string[];
     files?: { [key: string]: string | number | boolean } | null;
-    source?: {
-        type?: 'remote';
-        provider?: string;
-        access?: string;
-        url?: string;
-        files?: Record<string, { type?: string; url?: string; uri?: string }>;
-        locator?: Record<string, unknown>;
-        integrity?: Record<string, unknown>;
-    };
     desc?: string;
     archive?: {
         project?: string;
         desc?: string;
     };
+    source?: ITaskOutputSource;
 }
 
 export enum EBrainlifeServiceName {

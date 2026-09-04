@@ -1,4 +1,4 @@
-import axiosInstance from '@/axios.config';
+import axios from 'axios';
 import {
     IDandiAsset,
     IDandiAssetsPage,
@@ -30,7 +30,7 @@ export const dandiQueries = {
                     searchParams.append('page', String(params.page));
                 }
 
-                const response = await axiosInstance.get<IDandiResponse>(
+                const response = await axios.get<IDandiResponse>(
                     `https://api.dandiarchive.org/api/dandisets/?${searchParams.toString()}`
                 );
 
@@ -53,7 +53,7 @@ export const dandiQueries = {
                         page_size: '1000', // Increase page size to get more results
                     });
 
-                    const response = await axiosInstance.get<IDandiResponse>(
+                    const response = await axios.get<IDandiResponse>(
                         `https://api.dandiarchive.org/api/dandisets/?${searchParams.toString()}`
                     );
 
@@ -70,7 +70,7 @@ export const dandiQueries = {
                     ? `https://api.dandiarchive.org/api/dandisets/${identifier}/?${searchParams.toString()}`
                     : `https://api.dandiarchive.org/api/dandisets/${identifier}/`;
 
-                const response = await axiosInstance.get<IDandiset>(url);
+                const response = await axios.get<IDandiset>(url);
 
                 return response.data;
             },
@@ -95,7 +95,7 @@ export const dandiQueries = {
                     searchParams.append('page', String(params.page));
                 }
 
-                const response = await axiosInstance.get<IDandiResponse>(
+                const response = await axios.get<IDandiResponse>(
                     `https://api.dandiarchive.org/api/dandisets/?${searchParams.toString()}`
                 );
 
@@ -107,7 +107,7 @@ export const dandiQueries = {
         queryOptions({
             queryKey: [...dandiQueries.dandisets(), 'versionDetails', identifier, version],
             queryFn: async (): Promise<IDandiVersionDetails> => {
-                const response = await axiosInstance.get<IDandiVersionDetails>(
+                const response = await axios.get<IDandiVersionDetails>(
                     `https://api.dandiarchive.org/api/dandisets/${identifier}/versions/${version}/`
                 );
                 return response.data;
@@ -118,7 +118,7 @@ export const dandiQueries = {
         queryOptions({
             queryKey: [...dandiQueries.dandisets(), 'versions', identifier],
             queryFn: async (): Promise<IDandiVersionListResponse> => {
-                const response = await axiosInstance.get<IDandiVersionListResponse>(
+                const response = await axios.get<IDandiVersionListResponse>(
                     `https://api.dandiarchive.org/api/dandisets/${identifier}/versions/?page_size=100`
                 );
                 return response.data;
@@ -129,7 +129,7 @@ export const dandiQueries = {
         queryOptions({
             queryKey: [...dandiQueries.dandisets(), 'assets', identifier, version, params],
             queryFn: async (): Promise<IDandiAssetsPage> => {
-                const response = await axiosInstance.get<IDandiAssetsResponse>(
+                const response = await axios.get<IDandiAssetsResponse>(
                     `https://api.dandiarchive.org/api/dandisets/${identifier}/versions/${version}/assets/`,
                     {
                         params: {

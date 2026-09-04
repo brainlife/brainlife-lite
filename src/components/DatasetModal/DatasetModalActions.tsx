@@ -78,16 +78,14 @@ function DatasetModalActions({
                     </IconButton>
                 </span>
             </Tooltip>
-            {vizMenuAnchor && (
-                <VisualizeDatatypeButton
-                    hideTrigger
-                    menuAnchorEl={vizMenuAnchor}
-                    onMenuClose={() => setVizMenuAnchor(null)}
-                    dataset={dataset}
-                    availableDatasets={availableDatasets}
-                    openInModal
-                />
-            )}
+            <VisualizeDatatypeButton
+                hideTrigger
+                menuAnchorEl={vizMenuAnchor}
+                onMenuClose={() => setVizMenuAnchor(null)}
+                dataset={dataset}
+                availableDatasets={availableDatasets}
+                openInModal
+            />
 
             <Tooltip title="Download">
                 <span>

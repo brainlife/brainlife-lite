@@ -289,6 +289,32 @@ export const datasetQueries = {
                 refetchOnWindowFocus: false,
                 enabled: !!projectId,
             }),
+        viewerCompatible: (projectId: string | undefined, datatypeId: string | undefined) =>
+            queryOptions({
+                queryKey: [...datasetQueries.project.root(), 'viewer-compatible', projectId, datatypeId],
+                queryFn: async () => {
+                    const res = await axiosInstance.get<{
+                        count: number;
+                        datasets: IDatasetWithDatatypeAndUIs[];
+                    }>(`${import.meta.env.VITE_WAREHOUSE_API_URL}dataset`, {
+                        params: {
+                            find: JSON.stringify({
+                                removed: false,
+                                project: projectId,
+                                datatype: datatypeId,
+                            }),
+                            populate: JSON.stringify(PROJECT_DATASETS_POPULATE_WITH_DATATYPE_AND_UIs),
+                            select: PROJECT_DATASETS_SELECT,
+                            limit: 50,
+                            sort: PROJECT_DATASETS_SORT,
+                        },
+                    });
+
+                    return res.data.datasets ?? [];
+                },
+                refetchOnWindowFocus: false,
+                enabled: !!projectId && !!datatypeId,
+            }),
         /** Lightweight count/size metadata only */
         count: (projectId: string | undefined) =>
             queryOptions({

@@ -13,17 +13,73 @@ import {
     Divider,
     Link as ChakraLink,
     Image,
+    Button,
+    Modal,
+    ModalOverlay,
+    ModalContent,
+    ModalHeader,
+    ModalCloseButton,
+    ModalBody,
+    ModalFooter,
+    Checkbox,
+    Table,
+    Thead,
+    Tbody,
+    Tr,
+    Th,
+    Td,
+    useDisclosure,
 } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
 import emberLogo from './img/ember-logo-BRFrWvat.png';
+import { useState } from 'react';
+import axios from 'axios';
+import CopyDatasetsToProjectButton from '@/components/CopyDatasetsToProjectButton';
+import { useRegisterVirtualDatasets } from '@/hooks/useRegisterVirtualDatasets';
+import { enqueueSnackbar } from 'notistack';
+
+interface EmberAsset {
+    asset_id?: string;
+    identifier?: string;
+    path: string;
+    size?: number;
+}
 
 function EMBERDetailPage() {
     const { id: identifier } = useParams<{ id: string }>();
     const { data: rawData, isLoading, isError } = useQuery(emberQueries.detail(identifier!));
+    const explorer = useDisclosure();
+    const [assets, setAssets] = useState<EmberAsset[]>([]);
+    const [selectedAssets, setSelectedAssets] = useState<Set<string>>(new Set());
+    const [loadingAssets, setLoadingAssets] = useState(false);
+    const registerVirtualDatasets = useRegisterVirtualDatasets();
 
     // Ensure we have a single dataset, not the response object
     const data = rawData && 'results' in rawData ? null : rawData;
+
+    const loadAssets = async () => {
+        const version = data?.most_recent_published_version?.version || data?.draft_version?.version;
+        if (!identifier || !version) return;
+        explorer.onOpen();
+        setLoadingAssets(true);
+        setSelectedAssets(new Set());
+        try {
+            const loaded: EmberAsset[] = [];
+            let next: string | null =
+                `https://api-dandi.emberarchive.org/api/dandisets/${encodeURIComponent(identifier)}/versions/${encodeURIComponent(version)}/assets/?page_size=1000`;
+            while (next) {
+                const response: { data: { results: EmberAsset[]; next: string | null } } = await axios.get(next);
+                loaded.push(...response.data.results);
+                next = response.data.next;
+            }
+            setAssets(loaded);
+        } catch {
+            enqueueSnackbar('Unable to load EMBER assets', { variant: 'error' });
+        } finally {
+            setLoadingAssets(false);
+        }
+    };
 
     if (isError || !identifier) {
         return (
@@ -151,6 +207,9 @@ function EMBERDetailPage() {
                                             <Text color="gray.600">Contact: {data.contact_person}</Text>
                                         )}
                                     </VStack>
+                                    <Button colorScheme="blue" onClick={loadAssets}>
+                                        Explore Dataset
+                                    </Button>
                                 </VStack>
                             </HStack>
 
@@ -262,6 +321,128 @@ function EMBERDetailPage() {
                     </Card>
                 </Box>
             </Box>
+            <Modal isOpen={explorer.isOpen} onClose={explorer.onClose} size="6xl">
+                <ModalOverlay />
+                <ModalContent maxW="1000px" width="calc(100vw - 48px)">
+                    <ModalHeader>Explore Assets</ModalHeader>
+                    <ModalCloseButton />
+                    <ModalBody>
+                        <VStack align="stretch" spacing={4}>
+                            <HStack justify="space-between" p={2} bg="gray.50" borderRadius="md">
+                                <Checkbox
+                                    isChecked={
+                                        assets.some((asset) => asset.path.toLowerCase().endsWith('.nwb')) &&
+                                        assets
+                                            .filter((asset) => asset.path.toLowerCase().endsWith('.nwb'))
+                                            .every((asset) =>
+                                                selectedAssets.has(asset.asset_id || asset.identifier || '')
+                                            )
+                                    }
+                                    onChange={(event) =>
+                                        setSelectedAssets(
+                                            event.target.checked
+                                                ? new Set(
+                                                      assets
+                                                          .filter((asset) => asset.path.toLowerCase().endsWith('.nwb'))
+                                                          .map((asset) => asset.asset_id || asset.identifier || '')
+                                                          .filter(Boolean)
+                                                  )
+                                                : new Set()
+                                        )
+                                    }
+                                >
+                                    Select all NWB assets
+                                </Checkbox>
+                                <Text fontSize="sm" color="gray.600">
+                                    {selectedAssets.size} selected
+                                </Text>
+                            </HStack>
+                            {loadingAssets ? (
+                                <Skeleton height="360px" />
+                            ) : (
+                                <Box maxH="430px" overflowY="auto" borderWidth="1px">
+                                    <Table size="sm">
+                                        <Thead>
+                                            <Tr>
+                                                <Th width="44px" />
+                                                <Th>Subject / Session</Th>
+                                                <Th>Asset</Th>
+                                                <Th>Type</Th>
+                                            </Tr>
+                                        </Thead>
+                                        <Tbody>
+                                            {assets.map((asset) => {
+                                                const assetId = asset.asset_id || asset.identifier || '';
+                                                const selectable =
+                                                    Boolean(assetId) && asset.path.toLowerCase().endsWith('.nwb');
+                                                const subject = asset.path.match(/(?:^|\/)sub-([^/_]+)/)?.[1] || '—';
+                                                const session = asset.path.match(/(?:^|[_/])ses-([^_/]+)/)?.[1] || '—';
+                                                return (
+                                                    <Tr key={assetId || asset.path} opacity={selectable ? 1 : 0.55}>
+                                                        <Td>
+                                                            <Checkbox
+                                                                isDisabled={!selectable}
+                                                                isChecked={selectedAssets.has(assetId)}
+                                                                onChange={() =>
+                                                                    setSelectedAssets((current) => {
+                                                                        const next = new Set(current);
+                                                                        next.has(assetId)
+                                                                            ? next.delete(assetId)
+                                                                            : next.add(assetId);
+                                                                        return next;
+                                                                    })
+                                                                }
+                                                            />
+                                                        </Td>
+                                                        <Td>
+                                                            {subject} / {session}
+                                                        </Td>
+                                                        <Td>
+                                                            <Text noOfLines={1} title={asset.path}>
+                                                                {asset.path.split('/').pop()}
+                                                            </Text>
+                                                        </Td>
+                                                        <Td>
+                                                            <Badge>{asset.path.split('.').pop()?.toUpperCase()}</Badge>
+                                                        </Td>
+                                                    </Tr>
+                                                );
+                                            })}
+                                        </Tbody>
+                                    </Table>
+                                </Box>
+                            )}
+                        </VStack>
+                    </ModalBody>
+                    <ModalFooter gap={2}>
+                        <Button onClick={explorer.onClose}>Close</Button>
+                        {data && displayVersion?.version && selectedAssets.size > 0 && (
+                            <CopyDatasetsToProjectButton
+                                datasetIds={[...selectedAssets]}
+                                contained
+                                disabled={registerVirtualDatasets.isPending}
+                                pending={registerVirtualDatasets.isPending}
+                                onCopyToProject={async ({ projectToCopyTo, datasetIds }) => {
+                                    const result = await registerVirtualDatasets.mutateAsync({
+                                        provider: 'ember',
+                                        project: projectToCopyTo,
+                                        dandiset: data.identifier,
+                                        version: displayVersion.version,
+                                        assetIds: datasetIds,
+                                    });
+                                    enqueueSnackbar(
+                                        `${result.count} EMBER asset${result.count === 1 ? '' : 's'} available in Project Data`,
+                                        { variant: 'success' }
+                                    );
+                                    explorer.onClose();
+                                }}
+                            >
+                                Add {selectedAssets.size} to project
+                            </CopyDatasetsToProjectButton>
+                        )}
+                    </ModalFooter>
+                </ModalContent>
+            </Modal>
         </Box>
     );
 }
