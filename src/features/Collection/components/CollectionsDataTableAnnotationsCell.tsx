@@ -1,26 +1,32 @@
 import { ICollectionDataset } from '@/models/Dataset.model';
+import { Box, Chip } from '@mui/material';
 import { CellContext } from '@tanstack/react-table';
-import DatatypeChip from '@/components/DatatypeChips';
 
 function CollectionsDataTableAnnotationsCell({ getValue }: CellContext<ICollectionDataset, unknown>) {
     const annotations = getValue<string[] | undefined>();
+    if (!annotations || annotations.length === 0) return null;
     return (
-        <>
-            {(annotations ?? []).map((annotation) => (
-                <DatatypeChip
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, alignItems: 'center' }}>
+            {annotations.map((annotation) => (
+                <Chip
                     key={annotation}
-                    textContent={annotation}
-                    displayMode="single-line-all"
+                    label={annotation}
+                    size="small"
                     variant="outlined"
-                    datatypeTagStyles={{
-                        fontSize: 9,
-                        height: 13,
-                        padding: 1,
-                        margin: 2,
+                    color="primary"
+                    sx={{
+                        height: 22,
+                        fontSize: '0.75rem',
+                        fontWeight: 500,
+                        borderRadius: '6px',
+                        borderColor: 'primary.200',
+                        bgcolor: 'primary.50',
+                        color: 'primary.main',
+                        '& .MuiChip-label': { px: 1 },
                     }}
                 />
             ))}
-        </>
+        </Box>
     );
 }
 

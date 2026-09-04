@@ -44,46 +44,55 @@ function CollectionDataTable({
     }
 
     return (
-        <Box>
+        <Paper variant="outlined" sx={{ borderRadius: 2, overflow: 'hidden' }}>
+            {/* Top Controls Toolbar */}
             <Box
                 sx={{
-                    marginTop: '1rem',
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
-                    position: 'sticky',
-                    top: 0,
-                    zIndex: 1000,
-                    bgcolor: 'white',
-                    padding: '0.5rem 0rem',
+                    px: 2,
+                    py: 1.5,
+                    borderBottom: 1,
+                    borderColor: 'divider',
+                    bgcolor: 'background.paper',
+                    flexWrap: 'wrap',
+                    gap: 1.5,
                 }}
             >
-                <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                    <Pagination
-                        size="small"
-                        count={totalPages}
-                        boundaryCount={1}
-                        siblingCount={1}
-                        page={pageIndex + 1}
-                        onChange={(e, value) => onPaginate(value - 1)}
-                    />
-                </Box>
-                <Box display="flex" alignItems="center">
-                    <FormControl sx={{ display: 'flex', alignItems: 'center' }}>
+                <Pagination
+                    size="small"
+                    shape="rounded"
+                    color="primary"
+                    count={totalPages}
+                    boundaryCount={1}
+                    siblingCount={1}
+                    page={pageIndex + 1}
+                    onChange={(e, value) => onPaginate(value - 1)}
+                />
+                <Box display="flex" alignItems="center" gap={1}>
+                    <Typography variant="body2" fontWeight={500} color="text.secondary">
+                        Group by:
+                    </Typography>
+                    <FormControl size="small">
                         <Select
                             size="small"
-                            displayEmpty={true}
+                            displayEmpty
                             renderValue={() => {
                                 if (table.getState().grouping[0]) {
                                     return (
-                                        <Typography sx={{ fontSize: '12px' }}>
+                                        <Typography sx={{ fontSize: '0.8125rem', fontWeight: 500 }}>
                                             {table.getState().grouping[0]}
                                         </Typography>
                                     );
                                 }
-                                return <Typography sx={{ fontSize: '12px' }}>Select an option to group</Typography>;
+                                return (
+                                    <Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary' }}>
+                                        None
+                                    </Typography>
+                                );
                             }}
-                            sx={{ fontSize: '12px', width: '180px' }}
+                            sx={{ fontSize: '0.8125rem', minWidth: 170, borderRadius: 1.5 }}
                             value={table.getState().grouping[0] ?? ''}
                             onChange={(e) => {
                                 const value = e.target.value;
@@ -91,18 +100,18 @@ function CollectionDataTable({
                                     table.resetGrouping();
                                 } else {
                                     table.resetGrouping();
-                                    table.getColumn(value)?.toggleGrouping();
+                                    table.getColumn(value as string)?.toggleGrouping();
                                 }
                             }}
                         >
-                            <MenuItem sx={{ fontSize: '12px' }} value="">
-                                No grouping selected
+                            <MenuItem sx={{ fontSize: '0.8125rem' }} value="">
+                                <em>None (No grouping)</em>
                             </MenuItem>
                             {table
                                 .getAllColumns()
                                 .filter((x) => x.getCanGroup())
                                 .map((column) => (
-                                    <MenuItem sx={{ fontSize: '12px' }} key={column.id} value={column.id}>
+                                    <MenuItem sx={{ fontSize: '0.8125rem' }} key={column.id} value={column.id}>
                                         {column.id}
                                     </MenuItem>
                                 ))}
@@ -110,56 +119,58 @@ function CollectionDataTable({
                     </FormControl>
                 </Box>
             </Box>
+
+            {/* Table Content */}
             <TableContainer
-                component={Paper}
-                elevation={0}
                 sx={{
                     width: '100%',
-                    borderRadius: 1,
                     overflowX: 'auto',
+                    maxHeight: '65vh',
                 }}
                 {...tableContainerProps}
             >
-                <Table size="small" sx={{ tableLayout: 'fixed', minWidth: '900px' }}>
+                <Table size="small" stickyHeader sx={{ tableLayout: 'fixed', minWidth: '900px' }}>
                     <CollectionDataTableHead table={table} />
                     <CollectionDataTableBody table={table} />
                 </Table>
             </TableContainer>
-            <Box sx={{ height: '60px', position: 'sticky', bottom: 0, zIndex: 1000, bgcolor: 'white' }}>
-                <Box
-                    sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        width: '100%',
-                        height: '100%',
-                        padding: '0.5rem 0rem',
-                    }}
-                >
-                    <Box display="flex" alignItems="center">
-                        <Typography sx={{ marginRight: '0.5rem', whiteSpace: 'nowrap' }} variant="body2">
-                            Rows per page
-                        </Typography>
-                        <Select
-                            size="small"
-                            type="number"
-                            sx={{ width: '100px', fontSize: '12px' }}
-                            onChange={(e) => onRowsPerPageChange(e.target.value)}
-                            value={rowsPerPage}
-                        >
-                            <MenuItem value={10}>10</MenuItem>
-                            <MenuItem value={20}>20</MenuItem>
-                            <MenuItem value={50}>50</MenuItem>
-                            <MenuItem value={100}>100</MenuItem>
-                        </Select>
-                    </Box>
-                    <Box>
-                        <Typography fontSize="14px">Total Datasets</Typography>
-                        <Typography fontSize="14px">{numTotalItems}</Typography>
-                    </Box>
+
+            {/* Footer Bar */}
+            <Box
+                sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    px: 2.5,
+                    py: 1.25,
+                    borderTop: 1,
+                    borderColor: 'divider',
+                    bgcolor: 'background.paper',
+                    flexWrap: 'wrap',
+                    gap: 1.5,
+                }}
+            >
+                <Box display="flex" alignItems="center" gap={1}>
+                    <Typography variant="body2" color="text.secondary">
+                        Rows per page:
+                    </Typography>
+                    <Select
+                        size="small"
+                        sx={{ minWidth: 80, height: 32, fontSize: '0.8125rem', borderRadius: 1.5 }}
+                        onChange={(e) => onRowsPerPageChange(Number(e.target.value))}
+                        value={rowsPerPage}
+                    >
+                        <MenuItem value={10}>10</MenuItem>
+                        <MenuItem value={20}>20</MenuItem>
+                        <MenuItem value={50}>50</MenuItem>
+                        <MenuItem value={100}>100</MenuItem>
+                    </Select>
                 </Box>
+                <Typography variant="body2" color="text.secondary">
+                    Total Datasets: <Box component="span" fontWeight="bold" color="text.primary">{numTotalItems}</Box>
+                </Typography>
             </Box>
-        </Box>
+        </Paper>
     );
 }
 
