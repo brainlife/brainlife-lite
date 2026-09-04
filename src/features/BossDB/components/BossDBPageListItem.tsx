@@ -1,29 +1,21 @@
 import { IBossDBCollection } from '@/models/BossDB.model';
 import {
-    Badge,
-    Box,
-    Card,
-    CardBody,
-    Heading,
-    Icon,
-    Text,
     Avatar,
-    HStack,
-    Menu,
-    MenuButton,
-    MenuList,
-    MenuItem,
+    Box,
     Button,
-    useToast,
-    useDisclosure,
-} from '@chakra-ui/react';
-import { memo, useMemo } from 'react';
+    Chip,
+    Menu,
+    MenuItem,
+    Paper,
+    Typography,
+} from '@mui/material';
+import { memo, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronDownIcon, ExternalLinkIcon, DownloadIcon } from '@chakra-ui/icons';
-import { FolderPlus, Calendar, Database, FileText } from 'lucide-react';
+import { ChevronDown, ExternalLink, Download, FolderPlus, Calendar, Database, FileText } from 'lucide-react';
 import { CreateProjectModal } from '@/components/CreateProjectModal';
 import { IProjectDataset } from '@/models/Project.model';
 import { useAuth } from '@/contexts/AuthContext';
+import { enqueueSnackbar } from 'notistack';
 
 interface BossDBPageListItemProps extends IBossDBCollection {}
 
@@ -41,10 +33,21 @@ function BossDBPageListItem(props: BossDBPageListItemProps) {
         dataTypes,
         links,
     } = props;
-    const toast = useToast();
     const navigate = useNavigate();
     const { auth } = useAuth();
-    const { isOpen: isCreateProjectOpen, onOpen: onCreateProjectOpen, onClose: onCreateProjectClose } = useDisclosure();
+    const [isCreateProjectOpen, setIsCreateProjectOpen] = useState(false);
+    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+    const isMenuOpen = Boolean(anchorEl);
+
+    const handleMenuClick = (event: React.MouseEvent<HTMLElement>) => {
+        event.stopPropagation();
+        setAnchorEl(event.currentTarget);
+    };
+
+    const handleMenuClose = (e?: React.MouseEvent) => {
+        if (e) e.stopPropagation();
+        setAnchorEl(null);
+    };
 
     // Flatten species and tags into unified metadata items
     const metadataItems = useMemo(() => {
@@ -67,14 +70,12 @@ function BossDBPageListItem(props: BossDBPageListItemProps) {
         return items;
     }, [species, tags]);
 
-    // Show Public/Private + 1 metadata item = 2 badges total before +N more
     const displayedMetadata = metadataItems.slice(0, 1);
     const remainingCount = metadataItems.length - displayedMetadata.length;
 
-    // Create dataset object for project creation
     const projectDataset: IProjectDataset = {
         type: 'bossdb',
-        id: '', // Empty string means start at bucket root
+        id: '',
         metadata: {
             name,
             description: blurb,
@@ -85,210 +86,194 @@ function BossDBPageListItem(props: BossDBPageListItemProps) {
         },
     };
 
-    const handleVisualize = () => {
+    const handleVisualize = (e: React.MouseEvent) => {
+        e.stopPropagation();
+        handleMenuClose();
         const neuroglancerLink = links?.find((link) => link.name.toLowerCase().includes('neuroglancer'));
 
         if (neuroglancerLink && neuroglancerLink.url) {
             window.open(neuroglancerLink.url, '_blank');
-            toast({
-                title: 'Opening Neuroglancer',
-                description: `Opening ${name} in Neuroglancer viewer`,
-                status: 'success',
-                duration: 3000,
-                isClosable: true,
-            });
+            enqueueSnackbar(`Opening ${name} in Neuroglancer viewer`, { variant: 'info' });
         } else {
-            toast({
-                title: 'Neuroglancer Not Available',
-                description: `No Neuroglancer link found for ${name}`,
-                status: 'warning',
-                duration: 3000,
-                isClosable: true,
-            });
+            enqueueSnackbar(`No Neuroglancer link found for ${name}`, { variant: 'warning' });
         }
     };
 
     const handleProjectCreation = (e: React.MouseEvent) => {
         e.stopPropagation();
+        handleMenuClose();
 
         if (!auth.jwt || !auth.payload.sub) {
-            toast({
-                title: 'Authentication Required',
-                description: 'Please log in to create a new project',
-                status: 'warning',
-                duration: 5000,
-                isClosable: true,
-            });
+            enqueueSnackbar('Please log in to create a new project', { variant: 'warning' });
             return;
         }
 
-        onCreateProjectOpen();
+        setIsCreateProjectOpen(true);
     };
 
-    const handleDownload = () => {
-        toast({
-            title: 'Download Dataset',
-            description: `Preparing download for ${name} (placeholder)`,
-            status: 'info',
-            duration: 3000,
-            isClosable: true,
-        });
+    const handleDownload = (e: React.MouseEvent) => {
+        e.stopPropagation();
+        handleMenuClose();
+        enqueueSnackbar(`Preparing download for ${name} (placeholder)`, { variant: 'info' });
     };
 
     return (
-        <Card borderRadius={0} mb="1">
-            <CardBody p="0">
+        <Paper
+            elevation={0}
+            variant="outlined"
+            sx={{
+                mb: 1,
+                borderRadius: 0,
+                transition: 'all 0.2s ease-in-out',
+                '&:hover': {
+                    bgcolor: 'action.hover',
+                    cursor: 'pointer',
+                },
+            }}
+            onClick={() => {
+                navigate(`/public-datasets/bossdb/${id}`);
+            }}
+        >
+            <Box
+                sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    py: 1.5,
+                    px: 3,
+                }}
+            >
+                {/* Hero/Avatar Section */}
                 <Box
-                    display="flex"
-                    alignItems="center"
-                    py="1"
-                    px="6"
-                    transition="ease-in-out 0.2s"
-                    _hover={{
-                        bgColor: 'hover',
-                        transition: 'ease-in-out 0.2s',
-                        cursor: 'pointer',
-                    }}
-                    onClick={() => {
-                        navigate(`/public-datasets/bossdb/${id}`);
+                    sx={{
+                        mr: 3,
+                        display: 'flex',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        width: 48,
+                        height: 48,
+                        borderRadius: '50%',
+                        bgcolor: 'action.hover',
+                        flexShrink: 0,
                     }}
                 >
-                    {/* Hero/Avatar Section */}
-                    <Box
-                        mr="6"
-                        display="flex"
-                        justifyContent="center"
-                        alignItems="center"
-                        minH="5px"
-                        minW="50px"
-                        borderRadius="50%"
-                        bg="gray.100"
-                        p="2"
+                    {hero ? (
+                        <Avatar src={hero} sx={{ width: 44, height: 44 }} />
+                    ) : (
+                        <Avatar sx={{ width: 44, height: 44, bgcolor: 'primary.main', fontSize: '1rem' }}>
+                            {name?.substring(0, 2).toUpperCase() || 'BD'}
+                        </Avatar>
+                    )}
+                </Box>
+
+                {/* Main Content Section */}
+                <Box sx={{ flexGrow: 1, minWidth: 0, mr: 2 }}>
+                    <Typography variant="subtitle1" fontWeight="bold" color="primary.main" noWrap>
+                        {name}
+                    </Typography>
+                    <Typography variant="caption" color="primary.main" fontWeight="medium" display="block" sx={{ mb: 0.5 }}>
+                        BossDB Collection {id}
+                    </Typography>
+                    <Typography
+                        variant="body2"
+                        color="text.secondary"
+                        sx={{
+                            display: '-webkit-box',
+                            WebkitLineClamp: 2,
+                            WebkitBoxOrient: 'vertical',
+                            overflow: 'hidden',
+                            mb: 1,
+                        }}
                     >
-                        {hero ? (
-                            <Avatar src={hero} size="md" name={name} />
-                        ) : (
-                            <Avatar size="md" name={name} bg="blue.500" color="white" />
+                        {blurb}
+                    </Typography>
+
+                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                        <Chip
+                            size="small"
+                            label={isPublic ? 'Public' : 'Private'}
+                            color={isPublic ? 'success' : 'warning'}
+                            variant="outlined"
+                        />
+                        {displayedMetadata.map((item, index) => (
+                            <Chip
+                                key={index}
+                                size="small"
+                                label={item.label}
+                                color={item.type === 'species' ? 'primary' : 'secondary'}
+                                variant="outlined"
+                            />
+                        ))}
+                        {remainingCount > 0 && (
+                            <Chip size="small" label={`+${remainingCount} more`} variant="outlined" />
                         )}
-                    </Box>
-
-                    {/* Main Content Section */}
-                    <Box flexGrow={1} display="flex" justifyContent="center" flexDirection="column">
-                        <Heading color="primary" size="sm" mb="1" display="flex" alignItems="center">
-                            {name}
-                        </Heading>
-                        <Text fontSize="xs" color="blue.600" fontWeight="semibold" mb="2">
-                            BossDB Collection {id}
-                        </Text>
-                        <Text fontSize="sm" color="muted" noOfLines={2} mb="2">
-                            {blurb}
-                        </Text>
-
-                        <HStack spacing="2" flexWrap="wrap">
-                            {isPublic ? (
-                                <Badge colorScheme="green">
-                                    <Box display="flex" alignItems="center">
-                                        <Icon mr="1">
-                                            <FileText />
-                                        </Icon>
-                                        Public
-                                    </Box>
-                                </Badge>
-                            ) : (
-                                <Badge colorScheme="orange">
-                                    <Box display="flex" alignItems="center">
-                                        <Icon mr="1">
-                                            <FileText />
-                                        </Icon>
-                                        Private
-                                    </Box>
-                                </Badge>
-                            )}
-
-                            {displayedMetadata.map((item, index) => (
-                                <Badge
-                                    key={index}
-                                    colorScheme={item.type === 'species' ? 'blue' : 'purple'}
-                                    size="sm"
-                                >
-                                    {item.label}
-                                </Badge>
-                            ))}
-
-                            {remainingCount > 0 && (
-                                <Badge colorScheme="gray" size="sm">
-                                    +{remainingCount} more
-                                </Badge>
-                            )}
-                        </HStack>
-                    </Box>
-
-                    {/* Meta Information & Actions Section */}
-                    <Box
-                        display="flex"
-                        flexDirection="column"
-                        color="primary"
-                        minWidth="220px"
-                        width="220px"
-                        ml="2"
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <Text mt="2" mb="2" display="flex" fontSize="sm">
-                            <Calendar style={{ marginRight: '4px', width: '18px', height: '18px' }} /> Created:{' '}
-                            {new Date(date).toLocaleDateString()}
-                        </Text>
-
-                        {publications.length > 0 && (
-                            <Text display="flex" fontSize="sm" mb="2">
-                                <FileText style={{ marginRight: '4px', width: '18px', height: '18px' }} />{' '}
-                                {publications.length} publication{publications.length > 1 ? 's' : ''}
-                            </Text>
-                        )}
-
-                        {dataTypes.length > 0 && (
-                            <Text display="flex" fontSize="sm" mb="2">
-                                <Database style={{ marginRight: '4px', width: '18px', height: '18px' }} />{' '}
-                                {dataTypes.length} data type{dataTypes.length > 1 ? 's' : ''}
-                            </Text>
-                        )}
-
-                        {/* Action Button */}
-                        <Box mt="1">
-                            <Menu>
-                                <MenuButton
-                                    as={Button}
-                                    rightIcon={<ChevronDownIcon />}
-                                    variant="outline"
-                                    size="sm"
-                                    colorScheme="blue"
-                                    onClick={(e) => e.stopPropagation()}
-                                >
-                                    Actions
-                                </MenuButton>
-                                <MenuList>
-                                    <MenuItem icon={<ExternalLinkIcon />} onClick={handleVisualize}>
-                                        Visualize in Neuroglancer
-                                    </MenuItem>
-                                    <MenuItem icon={<FolderPlus size={16} />} onClick={handleProjectCreation}>
-                                        Create Project w/ Dataset
-                                    </MenuItem>
-                                    <MenuItem icon={<DownloadIcon />} onClick={handleDownload}>
-                                        Download Dataset
-                                    </MenuItem>
-                                </MenuList>
-                            </Menu>
-                        </Box>
                     </Box>
                 </Box>
-            </CardBody>
+
+                {/* Meta Information & Actions Section */}
+                <Box
+                    sx={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        minWidth: 200,
+                        width: 200,
+                        ml: 2,
+                        flexShrink: 0,
+                    }}
+                    onClick={(e) => e.stopPropagation()}
+                >
+                    <Typography variant="body2" color="text.secondary" sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.5 }}>
+                        <Calendar size={16} /> Created: {new Date(date).toLocaleDateString()}
+                    </Typography>
+
+                    {publications.length > 0 && (
+                        <Typography variant="body2" color="text.secondary" sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.5 }}>
+                            <FileText size={16} /> {publications.length} publication{publications.length > 1 ? 's' : ''}
+                        </Typography>
+                    )}
+
+                    {dataTypes.length > 0 && (
+                        <Typography variant="body2" color="text.secondary" sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 1 }}>
+                            <Database size={16} /> {dataTypes.length} data type{dataTypes.length > 1 ? 's' : ''}
+                        </Typography>
+                    )}
+
+                    {/* Actions Menu Button */}
+                    <Box>
+                        <Button
+                            size="small"
+                            variant="outlined"
+                            endIcon={<ChevronDown size={16} />}
+                            onClick={handleMenuClick}
+                        >
+                            Actions
+                        </Button>
+                        <Menu
+                            anchorEl={anchorEl}
+                            open={isMenuOpen}
+                            onClose={() => handleMenuClose()}
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            <MenuItem onClick={handleVisualize}>
+                                <ExternalLink size={16} style={{ marginRight: 8 }} /> Visualize in Neuroglancer
+                            </MenuItem>
+                            <MenuItem onClick={handleProjectCreation}>
+                                <FolderPlus size={16} style={{ marginRight: 8 }} /> Create Project w/ Dataset
+                            </MenuItem>
+                            <MenuItem onClick={handleDownload}>
+                                <Download size={16} style={{ marginRight: 8 }} /> Download Dataset
+                            </MenuItem>
+                        </Menu>
+                    </Box>
+                </Box>
+            </Box>
 
             {/* Project Creation Modal */}
             <CreateProjectModal
                 isOpen={isCreateProjectOpen}
-                onClose={onCreateProjectClose}
+                onClose={() => setIsCreateProjectOpen(false)}
                 initialDatasets={[projectDataset]}
             />
-        </Card>
+        </Paper>
     );
 }
 

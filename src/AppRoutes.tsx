@@ -94,48 +94,20 @@ function AppRoutes() {
             />
             <Route path="/public-datasets" element={<PublicDatasets />} />
             <Route path="/public-datasets/library" element={<CollectionsPage />} />
-            <Route
-                path="/public-datasets/library/:collectionId"
-                element={
-                    <ChakraProvider theme={theme}>
-                        <CollectionPage />
-                    </ChakraProvider>
-                }
-            >
+            <Route path="/public-datasets/library/:collectionId" element={<CollectionPage />}>
                 <Route path="info" element={<CollectionPageInfo />} />
                 <Route path="data" element={<CollectionPageData />} />
                 <Route index element={<Navigate replace to="info" />} />
             </Route>
-            <Route
-                path="/public-datasets/dandi"
-                element={
-                    <ChakraProvider theme={theme}>
-                        <DANDISearchPage />
-                    </ChakraProvider>
-                }
-            />
+            <Route path="/public-datasets/dandi" element={<DANDISearchPage />} />
             <Route path="/public-datasets/dandi/:identifier" element={<DANDIPage />}>
                 <Route index element={<DANDIOverview />} />
                 <Route path="data" element={<DANDIData />} />
             </Route>
-            <Route
-                path="/public-datasets/ember"
-                element={
-                    <ChakraProvider theme={theme}>
-                        <EMBERPage />
-                    </ChakraProvider>
-                }
-            />
+            <Route path="/public-datasets/ember" element={<EMBERPage />} />
             <Route path="/public-datasets/ember/:id" element={<EMBERDetailPage />} />
             <Route path="/public-datasets/bossdb/s3-browser" element={<BossDBS3Browser />} />
-            <Route
-                path="/public-datasets/bossdb"
-                element={
-                    <ChakraProvider theme={theme}>
-                        <BossDBPage />
-                    </ChakraProvider>
-                }
-            />
+            <Route path="/public-datasets/bossdb" element={<BossDBPage />} />
             <Route path="/public-datasets/bossdb/:id" element={<BossDBDetailPage />} />
             <Route
                 path="/dashboard"

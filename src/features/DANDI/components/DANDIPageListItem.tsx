@@ -1,13 +1,13 @@
-import { Badge, Box, Card, CardBody, Heading, Icon, Text, Image } from '@chakra-ui/react';
+import { Avatar, Box, Chip, Paper, Typography } from '@mui/material';
 import { IDandiset } from '@/models/Dandi.model';
-import { Database, Calendar, FileText } from 'lucide-react';
+import { Database, Calendar } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';
 import { memo, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import dandiLogo from '../img/dandi_logo.svg';
+import dandiLogo from '@/assets/dandi.png';
 
 function DANDIPageListItem(dandiset: IDandiset) {
-    const { identifier, contact_person, most_recent_published_version, draft_version, created, modified } = dandiset;
+    const { identifier, contact_person, most_recent_published_version, draft_version, created } = dandiset;
     const navigate = useNavigate();
     const displayVersion = most_recent_published_version || draft_version;
     const displayName = displayVersion?.name || `Dataset ${identifier}`;
@@ -20,88 +20,92 @@ function DANDIPageListItem(dandiset: IDandiset) {
     const isPublished = Boolean(most_recent_published_version && most_recent_published_version.status === 'Valid');
 
     return (
-        <Card borderRadius={0} mb="1">
-            <CardBody p="0">
+        <Paper
+            elevation={0}
+            variant="outlined"
+            sx={{
+                mb: 1,
+                borderRadius: 0,
+                transition: 'all 0.2s ease-in-out',
+                '&:hover': {
+                    bgcolor: 'action.hover',
+                    cursor: 'pointer',
+                },
+            }}
+            onClick={() => {
+                navigate(`/public-datasets/dandi/${identifier}`);
+            }}
+        >
+            <Box
+                sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    py: 1.5,
+                    px: 3,
+                }}
+            >
+                {/* Avatar / Icon Section */}
                 <Box
-                    display="flex"
-                    alignItems="center"
-                    py="1"
-                    px="6"
-                    transition="ease-in-out 0.2s"
-                    _hover={{
-                        bgColor: 'hover',
-                        transition: 'ease-in-out 0.2s',
-                        cursor: 'pointer',
-                    }}
-                    onClick={() => {
-                        navigate(`/public-datasets/dandi/${identifier}`);
+                    sx={{
+                        mr: 3,
+                        display: 'flex',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        width: 48,
+                        height: 48,
+                        borderRadius: '50%',
+                        bgcolor: 'action.hover',
+                        flexShrink: 0,
                     }}
                 >
-                    <Box
-                        mr="6"
-                        display="flex"
-                        justifyContent="center"
-                        alignItems="center"
-                        minH="5px"
-                        minW="50px"
-                        borderRadius="50%"
-                        bg="gray.100"
-                        p="2"
-                    >
-                        <Image src={dandiLogo} alt="DANDI Logo" maxH="40px" maxW="40px" />
-                    </Box>
-                    <Box flexGrow={1} display="flex" justifyContent="center" flexDirection="column">
-                        <Heading color="primary" size="sm" mb="1" display="flex" alignItems="center">
-                            {displayName}
-                        </Heading>
-                        <Text fontSize="xs" color="blue.600" fontWeight="semibold" mb="2">
-                            DANDI Dataset {identifier}
-                        </Text>
-                        <Text fontSize="sm" color="muted" noOfLines={2} mb="1">
-                            Contact: {contact_person}
-                        </Text>
-                        <Box>
-                            {isPublished ? (
-                                <Badge colorScheme="green">
-                                    <Box display="flex" alignItems="center">
-                                        <Icon mr="1">
-                                            <FileText />
-                                        </Icon>
-                                        Published
-                                    </Box>
-                                </Badge>
-                            ) : (
-                                <Badge colorScheme="orange">
-                                    <Box display="flex" alignItems="center">
-                                        <Icon mr="1">
-                                            <FileText />
-                                        </Icon>
-                                        Draft
-                                    </Box>
-                                </Badge>
-                            )}
-                        </Box>
-                    </Box>
-                    <Box display="flex" flexDirection="column" color="primary" minWidth="220px" width="220px" ml="2">
-                        <Text mt="2" mb="4" display="flex" fontSize="sm">
-                            <Database style={{ marginRight: '4px', width: '18px', height: '18px' }} />{' '}
-                            {displayVersion?.asset_count || 0} assets
-                            {prettyFileSize}
-                        </Text>
-                        <Text display="flex" fontSize="sm" mb="4">
-                            <Calendar style={{ marginRight: '4px', width: '18px', height: '18px' }} /> Created:{' '}
-                            {new Date(created).toLocaleDateString()}
-                        </Text>
-                        <Text display="flex" fontSize="sm" mb="2">
-                            <Calendar style={{ marginRight: '4px', width: '18px', height: '18px' }} /> Modified:{' '}
-                            {new Date(modified).toLocaleDateString()}
-                        </Text>
+                    <Avatar src={dandiLogo} alt="DANDI Logo" sx={{ width: 40, height: 40 }} />
+                </Box>
+
+                {/* Main Content Section */}
+                <Box sx={{ flexGrow: 1, minWidth: 0, mr: 2 }}>
+                    <Typography variant="subtitle1" fontWeight="bold" color="primary.main" noWrap>
+                        {displayName}
+                    </Typography>
+                    <Typography variant="caption" color="primary.main" fontWeight="medium" display="block" sx={{ mb: 0.5 }}>
+                        DANDI Dataset {identifier}
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                        Contact: {contact_person}
+                    </Typography>
+                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                        <Chip
+                            size="small"
+                            label={isPublished ? 'Published' : 'Draft'}
+                            color={isPublished ? 'success' : 'warning'}
+                            variant="outlined"
+                        />
                     </Box>
                 </Box>
-            </CardBody>
-        </Card>
+
+                {/* Meta Information Section */}
+                <Box
+                    sx={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        minWidth: 200,
+                        width: 200,
+                        ml: 2,
+                        flexShrink: 0,
+                    }}
+                >
+                    <Typography variant="body2" color="text.secondary" sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.5 }}>
+                        <Database size={16} /> {displayVersion?.asset_count || 0} assets{prettyFileSize}
+                    </Typography>
+                    {created && (
+                        <Typography variant="body2" color="text.secondary" sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                            <Calendar size={16} /> Created: {new Date(created).toLocaleDateString()}
+                        </Typography>
+                    )}
+                </Box>
+            </Box>
+        </Paper>
     );
 }
 
-const MemoizedDANDIPageListItem = memo(DANDIPageListItem);
-export default MemoizedDANDIPageListItem;
+const DANDIPageListItemMemo = memo(DANDIPageListItem);
+export default DANDIPageListItemMemo;

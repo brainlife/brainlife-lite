@@ -1,9 +1,19 @@
 import AppRoutesStyles from '@/AppRoutes.styles';
-import BreadcrumbsChakra from '@/components/BreadcrumbsChakra';
+import Breadcrumbs from '@/components/Breadcrumbs';
 import useGetDataladCollectionById from '@/hooks/useGetDataladCollectionById';
 import useGetDataladCollectionVersions from '@/hooks/useGetDataladCollectionVersions';
-import { Box, Heading, Select, Skeleton, Tab, TabList, Tabs, Text } from '@chakra-ui/react';
-import { ChangeEvent, useMemo } from 'react';
+import {
+    Box,
+    FormControl,
+    MenuItem,
+    Select,
+    SelectChangeEvent,
+    Skeleton,
+    Tab,
+    Tabs,
+    Typography,
+} from '@mui/material';
+import { useMemo } from 'react';
 import { Link, matchPath, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
 import CollectionsPageCopyButton from './components/CollectionsPageCopyButton';
 
@@ -18,7 +28,6 @@ function CollectionPage() {
         if (!collectionVersions || !currentVersion) return [];
         const latestVersion = collectionVersions[collectionVersions.length - 1];
         if (!latestVersion?.version) {
-            // if no version, assume it is the default
             return [
                 {
                     _id: currentVersion?._id,
@@ -34,7 +43,7 @@ function CollectionPage() {
         return `${acc}, ${curr}`;
     }, '');
 
-    const handleChangeVersion = (event: ChangeEvent<HTMLSelectElement>) => {
+    const handleChangeVersion = (event: SelectChangeEvent<string>) => {
         if (pathname.includes('info')) {
             navigate(`/public-datasets/library/${event.target.value}/info`);
         } else {
@@ -46,77 +55,78 @@ function CollectionPage() {
         if (matchPath('/public-datasets/library/:collectionId', pathname)) return 0;
         if (matchPath('/public-datasets/library/:collectionId/info', pathname)) return 0;
         if (matchPath('/public-datasets/library/:collectionId/data', pathname)) return 1;
-        return -1;
+        return 0;
     }, [pathname]);
 
-    if (getCollectionIsLoading)
+    if (getCollectionIsLoading) {
         return (
-            <Box display="flex" width="100%">
-                <Box py="4" margin={AppRoutesStyles.margin} w="100%">
-                    <Skeleton h="80px" w="100%" />
-                </Box>
+            <Box margin={AppRoutesStyles.margin} sx={{ pt: 2 }}>
+                <Skeleton height={80} width="100%" />
             </Box>
         );
+    }
 
     return (
-        <Box display="flex">
-            <Box
-                pt="4"
-                margin={{
-                    base: '0 2rem',
-                    md: '0 4rem',
-                    lg: '0 5rem',
-                    xl: '0 6rem',
-                }}
-                w="100%"
-                sx={{ marginBottom: '4rem !important' }}
-            >
-                <BreadcrumbsChakra
-                    mb="2"
-                    breadcrumbItems={[
-                        { name: 'Library', path: '/public-datasets/library' },
-                        { name: currentVersion?.dataset_description?.Name || '' },
-                    ]}
-                />
-                <Box display="flex" justifyContent="space-between">
-                    <Box display="flex" flexDirection="column">
-                        <Heading size="md" color="primary">
-                            {currentVersion?.dataset_description?.Name || ''}
-                        </Heading>
-                        <Text color="muted" mt="1">
+        <Box margin={AppRoutesStyles.margin} sx={{ pt: 2, pb: 8 }}>
+            <Breadcrumbs
+                breadcrumbs={[
+                    { name: 'Library', path: '/public-datasets/library' },
+                    { name: currentVersion?.dataset_description?.Name || '' },
+                ]}
+                accent="datatypes"
+            />
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2, mt: 1 }}>
+                <Box sx={{ minWidth: 0, flex: 1 }}>
+                    <Typography variant="h5" fontWeight="bold" color="primary.main">
+                        {currentVersion?.dataset_description?.Name || ''}
+                    </Typography>
+                    {authors && (
+                        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
                             {authors}
-                        </Text>
-                    </Box>
-                    <Box ml="4">
-                        <Box display="flex">
-                            <Box display="flex" alignItems="center">
-                                <Text mr="4">Version:</Text>
-                                <Select mr="2" minW="155px" onChange={handleChangeVersion} value={currentVersion?._id}>
-                                    {(displayVersions || []).map(({ _id, version }) => (
-                                        <option key={_id} value={_id}>
-                                            {version}
-                                        </option>
-                                    ))}
-                                </Select>
-                            </Box>
-                            <CollectionsPageCopyButton />
-                        </Box>
-                    </Box>
+                        </Typography>
+                    )}
                 </Box>
-
-                <Tabs variant="enclosed" mt="4" mb="4" index={currentIndex}>
-                    <TabList>
-                        <Tab as={Link} to={`/public-datasets/library/${collectionId}/info`} minW="120px" fontSize="lg">
-                            General
-                        </Tab>
-                        <Tab as={Link} to={`/public-datasets/library/${collectionId}/data`} minW="120px" fontSize="lg">
-                            Data
-                        </Tab>
-                    </TabList>
-                </Tabs>
-
-                <Outlet />
+                <Box sx={{ ml: 3, display: 'flex', alignItems: 'center', gap: 2 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                        <Typography variant="body2" color="text.secondary">
+                            Version:
+                        </Typography>
+                        <FormControl size="small">
+                            <Select
+                                value={currentVersion?._id || ''}
+                                onChange={handleChangeVersion}
+                                sx={{ minWidth: 155, height: 36 }}
+                            >
+                                {(displayVersions || []).map(({ _id, version }) => (
+                                    <MenuItem key={_id} value={_id}>
+                                        {version}
+                                    </MenuItem>
+                                ))}
+                            </Select>
+                        </FormControl>
+                    </Box>
+                    <CollectionsPageCopyButton />
+                </Box>
             </Box>
+
+            <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 3 }}>
+                <Tabs value={currentIndex}>
+                    <Tab
+                        component={Link}
+                        to={`/public-datasets/library/${collectionId}/info`}
+                        label="General"
+                        sx={{ minWidth: 120, fontWeight: 'bold' }}
+                    />
+                    <Tab
+                        component={Link}
+                        to={`/public-datasets/library/${collectionId}/data`}
+                        label="Data"
+                        sx={{ minWidth: 120, fontWeight: 'bold' }}
+                    />
+                </Tabs>
+            </Box>
+
+            <Outlet />
         </Box>
     );
 }

@@ -1,4 +1,4 @@
-import { Badge, Box, Card, CardBody, Heading, Text } from '@chakra-ui/react';
+import { Box, Chip, Paper, Typography } from '@mui/material';
 import { ICollection } from '@/models/Collection.model';
 import { Database, Calendar, LibraryBig } from 'lucide-react';
 import { memo, useMemo } from 'react';
@@ -20,83 +20,104 @@ function CollectionsPageListItem(collection: ICollection) {
     const remainingDatatypesCount = datatypesList.length - displayedDatatypes.length;
 
     return (
-        <Card borderRadius={0} mb="1">
-            <CardBody p="0">
+        <Paper
+            elevation={0}
+            variant="outlined"
+            sx={{
+                mb: 1,
+                borderRadius: 0,
+                transition: 'all 0.2s ease-in-out',
+                '&:hover': {
+                    bgcolor: 'action.hover',
+                    cursor: 'pointer',
+                },
+            }}
+            onClick={() => {
+                navigate(`/public-datasets/library/${_id}`);
+            }}
+        >
+            <Box
+                sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    py: 1.5,
+                    px: 3,
+                }}
+            >
+                {/* Icon Box */}
                 <Box
-                    display="flex"
-                    alignItems="center"
-                    py="1"
-                    px="6"
-                    transition="ease-in-out 0.2s"
-                    _hover={{
-                        bgColor: 'hover',
-                        transition: 'ease-in-out 0.2s',
-                        cursor: 'pointer',
-                    }}
-                    onClick={() => {
-                        navigate(`/public-datasets/library/${_id}`);
+                    sx={{
+                        mr: 3,
+                        display: 'flex',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        width: 48,
+                        height: 48,
+                        borderRadius: '50%',
+                        bgcolor: 'action.hover',
+                        flexShrink: 0,
                     }}
                 >
-                    {/* Icon / Avatar Box */}
-                    <Box
-                        mr="6"
-                        display="flex"
-                        justifyContent="center"
-                        alignItems="center"
-                        minH="5px"
-                        minW="50px"
-                        borderRadius="50%"
-                        bg="gray.100"
-                        p="2"
-                    >
-                        <LibraryBig size={32} color="#0288d1" />
-                    </Box>
-
-                    {/* Middle Column */}
-                    <Box flexGrow={1} display="flex" justifyContent="center" flexDirection="column">
-                        <Heading color="primary" size="sm" mb="1" display="flex" alignItems="center">
-                            {displayName}
-                        </Heading>
-                        <Text fontSize="xs" color="blue.600" fontWeight="semibold" mb="2">
-                            Collection {path || _id} {version && `(v${version})`}
-                        </Text>
-                        {authors && (
-                            <Text fontSize="sm" color="muted" noOfLines={2} mb="2">
-                                Authors: {authors}
-                            </Text>
-                        )}
-                        {displayedDatatypes.length > 0 && (
-                            <Box display="flex" flexWrap="wrap" gap="1">
-                                {displayedDatatypes.map((dt) => (
-                                    <Badge key={dt} colorScheme="teal" size="sm">
-                                        {dt}
-                                    </Badge>
-                                ))}
-                                {remainingDatatypesCount > 0 && (
-                                    <Badge colorScheme="gray" size="sm">
-                                        +{remainingDatatypesCount} more
-                                    </Badge>
-                                )}
-                            </Box>
-                        )}
-                    </Box>
-
-                    {/* Right Meta Column */}
-                    <Box display="flex" flexDirection="column" color="primary" minWidth="220px" width="220px" ml="2">
-                        <Text mt="2" mb="4" display="flex" fontSize="sm">
-                            <Database style={{ marginRight: '4px', width: '18px', height: '18px' }} />{' '}
-                            {stats?.subjects || 0} subjects ({stats?.sessions || 0} sessions)
-                        </Text>
-                        {create_date && (
-                            <Text display="flex" fontSize="sm" mb="2">
-                                <Calendar style={{ marginRight: '4px', width: '18px', height: '18px' }} /> Created:{' '}
-                                {new Date(create_date).toLocaleDateString()}
-                            </Text>
-                        )}
-                    </Box>
+                    <LibraryBig size={28} color="#0288d1" />
                 </Box>
-            </CardBody>
-        </Card>
+
+                {/* Middle Column */}
+                <Box sx={{ flexGrow: 1, minWidth: 0, mr: 2 }}>
+                    <Typography variant="subtitle1" fontWeight="bold" color="primary.main" noWrap>
+                        {displayName}
+                    </Typography>
+                    <Typography variant="caption" color="primary.main" fontWeight="medium" display="block" sx={{ mb: 0.5 }}>
+                        Collection {path || _id} {version && `(v${version})`}
+                    </Typography>
+                    {authors && (
+                        <Typography
+                            variant="body2"
+                            color="text.secondary"
+                            sx={{
+                                display: '-webkit-box',
+                                WebkitLineClamp: 2,
+                                WebkitBoxOrient: 'vertical',
+                                overflow: 'hidden',
+                                mb: 1,
+                            }}
+                        >
+                            Authors: {authors}
+                        </Typography>
+                    )}
+                    {displayedDatatypes.length > 0 && (
+                        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                            {displayedDatatypes.map((dt) => (
+                                <Chip key={dt} label={dt} size="small" color="info" variant="outlined" />
+                            ))}
+                            {remainingDatatypesCount > 0 && (
+                                <Chip label={`+${remainingDatatypesCount} more`} size="small" variant="outlined" />
+                            )}
+                        </Box>
+                    )}
+                </Box>
+
+                {/* Right Meta Column */}
+                <Box
+                    sx={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        minWidth: 200,
+                        width: 200,
+                        ml: 2,
+                        flexShrink: 0,
+                    }}
+                >
+                    <Typography variant="body2" color="text.secondary" sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 1 }}>
+                        <Database size={16} /> {stats?.subjects || 0} subjects ({stats?.sessions || 0} sessions)
+                    </Typography>
+                    {create_date && (
+                        <Typography variant="body2" color="text.secondary" sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                            <Calendar size={16} /> Created: {new Date(create_date).toLocaleDateString()}
+                        </Typography>
+                    )}
+                </Box>
+            </Box>
+        </Paper>
     );
 }
 
