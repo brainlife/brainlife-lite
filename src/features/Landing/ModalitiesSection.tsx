@@ -139,7 +139,7 @@ export default function ModalitiesSection() {
                         color="white"
                         letterSpacing="-0.03em"
                         mb="12px"
-                        fontFamily="'Lora', Georgia, serif"
+                        fontFamily="'Work Sans', sans-serif"
                     >
                         Work across modalities and scales
                     </Text>

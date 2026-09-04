@@ -168,7 +168,7 @@ export default function ToolsSection() {
                             color="rgba(255, 255, 255, 0.4)"
                             textTransform="uppercase"
                             mb="12px"
-                            fontFamily="'Lora', Georgia, serif"
+                            fontFamily="'Work Sans', sans-serif"
                         >
                             Utility Suite
                         </Text>
@@ -179,7 +179,7 @@ export default function ToolsSection() {
                             letterSpacing="-0.03em"
                             lineHeight="1.15"
                             mb="16px"
-                            fontFamily="'Lora', Georgia, serif"
+                            fontFamily="'Work Sans', sans-serif"
                         >
                             Tools & products
                         </Text>

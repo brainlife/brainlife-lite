@@ -205,7 +205,7 @@ export default function SkaiSection() {
                             letterSpacing="-0.03em"
                             lineHeight="1.15"
                             mb="16px"
-                            fontFamily="'Lora', Georgia, serif"
+                            fontFamily="'Work Sans', sans-serif"
                         >
                             Your AI Copilot for Neuroscience
                         </Text>

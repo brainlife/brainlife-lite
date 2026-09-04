@@ -335,7 +335,7 @@ export default function LandingPage() {
                             fontWeight={800}
                             letterSpacing="-0.04em"
                             color="white"
-                            fontFamily="'Lora', Georgia, serif"
+                            fontFamily="'Work Sans', sans-serif"
                             mb="24px"
                             maxW="360px"
                         >
@@ -576,7 +576,7 @@ export default function LandingPage() {
                             letterSpacing="0.12em"
                             color="rgba(255, 255, 255, 0.4)"
                             textTransform="uppercase"
-                            fontFamily="'Lora', Georgia, serif"
+                            fontFamily="'Work Sans', sans-serif"
                         >
                             Trusted by leading research institutions worldwide
                         </Text>

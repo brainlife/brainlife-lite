@@ -250,7 +250,7 @@ export default function ResearchSection() {
                                 color="rgba(255, 255, 255, 0.4)"
                                 textTransform="uppercase"
                                 mb="12px"
-                                fontFamily="'Lora', Georgia, serif"
+                                fontFamily="'Work Sans', sans-serif"
                             >
                                 Scientific Impact
                             </Text>
@@ -261,7 +261,7 @@ export default function ResearchSection() {
                                 letterSpacing="-0.03em"
                                 lineHeight="1.15"
                                 mb="16px"
-                                fontFamily="'Lora', Georgia, serif"
+                                fontFamily="'Work Sans', sans-serif"
                             >
                                 Research powered by Brainlife
                             </Text>
@@ -390,7 +390,7 @@ export default function ResearchSection() {
                                             color="white"
                                             lineHeight="1.25"
                                             mb="8px"
-                                            fontFamily="'Lora', Georgia, serif"
+                                            fontFamily="'Work Sans', sans-serif"
                                             letterSpacing="-0.02em"
                                         >
                                             Heterogeneity of white-matter organization in the human brain

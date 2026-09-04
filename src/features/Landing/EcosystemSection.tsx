@@ -201,7 +201,7 @@ export default function EcosystemSection() {
                     color="rgba(255, 255, 255, 0.4)"
                     textTransform="uppercase"
                     mb="12px"
-                    fontFamily="'Lora', Georgia, serif"
+                    fontFamily="'Work Sans', sans-serif"
                 >
                     The Brainlife Ecosystem
                 </Text>
@@ -211,7 +211,7 @@ export default function EcosystemSection() {
                     color="white"
                     letterSpacing="-0.03em"
                     mb="12px"
-                    fontFamily="'Lora', Georgia, serif"
+                    fontFamily="'Work Sans', sans-serif"
                 >
                     Everything you need for reproducible neuroscience research.
                 </Text>
