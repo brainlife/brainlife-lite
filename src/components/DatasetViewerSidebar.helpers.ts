@@ -41,10 +41,6 @@ export function getDatasetDatatypeKey(dataset: IDataset): string {
 }
 
 export function areDatasetsViewerCompatible(datasetA: IDataset, datasetB: IDataset): boolean {
-    const subjectA = getDatasetSubject(datasetA);
-    const subjectB = getDatasetSubject(datasetB);
-    if (!subjectA || !subjectB || subjectA !== subjectB) return false;
-
     const datatypeA = getId(datasetA.datatype);
     const datatypeB = getId(datasetB.datatype);
     const normalizedDatatypeA = typeof datatypeA === 'string' ? datatypeA.trim().toLowerCase() : '';

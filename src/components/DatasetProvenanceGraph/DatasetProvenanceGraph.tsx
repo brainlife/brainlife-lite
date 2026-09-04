@@ -3,9 +3,13 @@ import { IDatasetDetail } from '@/hooks/datasetQueries';
 import { EProvenanceFlowchartSelected } from './DatasetProvenanceGraph.types';
 import ProvenanceGraphView from './ProvenanceGraphView';
 import { ReactFlowProvider } from 'reactflow';
+import { Alert, Box, Link, Typography } from '@mui/material';
+import dandiLogo from '@/assets/dandi.png';
+import bossdbLogo from '@/assets/bossdb.png';
+import emberLogo from '@/assets/ember.png';
 
-function DatasetProvenanceGraph({ dataset }: { dataset: IDatasetDetail | null | undefined }) {
-    const { isLoading, data } = useGetDatasetProvenance(dataset?._id);
+function InternalDatasetProvenanceGraph({ dataset }: { dataset: IDatasetDetail }) {
+    const { isLoading, data } = useGetDatasetProvenance(dataset._id);
 
     return (
         <ReactFlowProvider>
@@ -17,6 +21,51 @@ function DatasetProvenanceGraph({ dataset }: { dataset: IDatasetDetail | null | 
                 emptyMessage="No provenance for this dataset"
             />
         </ReactFlowProvider>
+    );
+}
+
+function DatasetProvenanceGraph({ dataset }: { dataset: IDatasetDetail | null | undefined }) {
+    const provider = dataset?.storage_config?.provider;
+    if (!dataset || !['dandi', 'ember', 'bossdb'].includes(provider || '')) {
+        return dataset ? <InternalDatasetProvenanceGraph dataset={dataset} /> : null;
+    }
+
+    const locator = dataset.storage_config?.locator as Record<string, string> | undefined;
+    const access = dataset.storage_config?.access as { url?: string; cloudpath?: string } | undefined;
+    const logo = provider === 'dandi' ? dandiLogo : provider === 'ember' ? emberLogo : bossdbLogo;
+    const label = provider === 'dandi' ? 'DANDI' : provider === 'ember' ? 'EMBER' : 'BossDB';
+
+    return (
+        <Box sx={{ p: 2 }}>
+            <Alert severity="info" icon={<Box component="img" src={logo} alt={label} sx={{ width: 22 }} />}>
+                This virtual dataset references data in {label}. It has no Brainlife producing or archive task because
+                the data remains in provider storage.
+            </Alert>
+            <Box sx={{ mt: 2, display: 'grid', gridTemplateColumns: '140px 1fr', gap: 1 }}>
+                {Object.entries(locator || {}).map(([key, value]) => (
+                    <Box key={key} sx={{ display: 'contents' }}>
+                        <Typography variant="body2" color="text.secondary">
+                            {key.replaceAll('_', ' ')}
+                        </Typography>
+                        <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>
+                            {value}
+                        </Typography>
+                    </Box>
+                ))}
+                <Typography variant="body2" color="text.secondary">
+                    Remote access
+                </Typography>
+                <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>
+                    {access?.url?.startsWith('https://') ? (
+                        <Link href={access.url} target="_blank" rel="noreferrer">
+                            Open provider asset
+                        </Link>
+                    ) : (
+                        access?.url || access?.cloudpath || '—'
+                    )}
+                </Typography>
+            </Box>
+        </Box>
     );
 }
 

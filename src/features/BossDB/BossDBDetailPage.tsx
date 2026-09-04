@@ -13,16 +13,96 @@ import {
     Badge,
     Divider,
     Link as ChakraLink,
+    Button,
+    Modal,
+    ModalOverlay,
+    ModalContent,
+    ModalHeader,
+    ModalCloseButton,
+    ModalBody,
+    ModalFooter,
+    Checkbox,
+    Select,
+    Table,
+    Thead,
+    Tbody,
+    Tr,
+    Th,
+    Td,
+    useDisclosure,
 } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
+import { useState } from 'react';
+import axios from 'axios';
+import CopyDatasetsToProjectButton from '@/components/CopyDatasetsToProjectButton';
+import { useRegisterVirtualDatasets } from '@/hooks/useRegisterVirtualDatasets';
+import { resolveBossDBCollectionName } from './BossDB.helpers';
+import { enqueueSnackbar } from 'notistack';
+
+interface BossDBChannel {
+    name: string;
+    type?: string;
+    datatype?: string;
+}
 
 function BossDBDetailPage() {
     const { id } = useParams<{ id: string }>();
     const { data: rawData, isLoading, isError } = useQuery(bossDBQueries.detail(id!));
+    const explorer = useDisclosure();
+    const [experiments, setExperiments] = useState<string[]>([]);
+    const [experiment, setExperiment] = useState('');
+    const [channels, setChannels] = useState<BossDBChannel[]>([]);
+    const [selectedChannels, setSelectedChannels] = useState<Set<string>>(new Set());
+    const [loadingAssets, setLoadingAssets] = useState(false);
+    const registerVirtualDatasets = useRegisterVirtualDatasets();
 
     // Ensure we have a single collection, not an array
     const data = Array.isArray(rawData) ? rawData[0] : rawData;
+
+    const openExplorer = async () => {
+        if (!data) return;
+        explorer.onOpen();
+        setLoadingAssets(true);
+        setExperiment('');
+        setChannels([]);
+        setSelectedChannels(new Set());
+        try {
+            const collection = resolveBossDBCollectionName(data);
+            const response = await axios.get<{ experiments: string[] }>(
+                `https://api.bossdb.io/v1/collection/${encodeURIComponent(collection)}/experiment/`
+            );
+            setExperiments(response.data.experiments || []);
+        } catch {
+            enqueueSnackbar('Unable to load BossDB experiments', { variant: 'error' });
+        } finally {
+            setLoadingAssets(false);
+        }
+    };
+
+    const loadChannels = async (name: string) => {
+        if (!data || !name) return;
+        setExperiment(name);
+        setSelectedChannels(new Set());
+        setLoadingAssets(true);
+        try {
+            const collection = resolveBossDBCollectionName(data);
+            const base = `https://api.bossdb.io/v1/collection/${encodeURIComponent(collection)}/experiment/${encodeURIComponent(name)}`;
+            const response = await axios.get<{ channels: string[] }>(`${base}/channel/`);
+            const details = await Promise.all(
+                (response.data.channels || []).map((channel) =>
+                    axios
+                        .get<BossDBChannel>(`${base}/channel/${encodeURIComponent(channel)}/`)
+                        .then((item) => item.data)
+                )
+            );
+            setChannels(details);
+        } catch {
+            enqueueSnackbar('Unable to load BossDB channels', { variant: 'error' });
+        } finally {
+            setLoadingAssets(false);
+        }
+    };
 
     if (isError || !id) {
         return (
@@ -135,6 +215,9 @@ function BossDBDetailPage() {
                                     </VStack>
 
                                     <Text>{data.blurb}</Text>
+                                    <Button colorScheme="blue" onClick={openExplorer}>
+                                        Explore Dataset
+                                    </Button>
                                 </VStack>
                             </HStack>
 
@@ -261,6 +344,118 @@ function BossDBDetailPage() {
                     </Card>
                 </Box>
             </Box>
+            <Modal isOpen={explorer.isOpen} onClose={explorer.onClose} size="6xl">
+                <ModalOverlay />
+                <ModalContent maxW="1000px" width="calc(100vw - 48px)">
+                    <ModalHeader>Explore Assets</ModalHeader>
+                    <ModalCloseButton />
+                    <ModalBody>
+                        <VStack align="stretch" spacing={4}>
+                            <HStack justify="space-between" align="end">
+                                <Box>
+                                    <Text fontSize="sm" mb={1} fontWeight="medium">
+                                        Experiment
+                                    </Text>
+                                    <Select
+                                        placeholder="Choose an experiment"
+                                        value={experiment}
+                                        onChange={(event) => loadChannels(event.target.value)}
+                                        width="300px"
+                                        size="sm"
+                                    >
+                                        {experiments.map((name) => (
+                                            <option key={name}>{name}</option>
+                                        ))}
+                                    </Select>
+                                </Box>
+                                <Text fontSize="sm" color="gray.600">
+                                    {selectedChannels.size} selected
+                                </Text>
+                            </HStack>
+                            {experiment && channels.length > 0 && (
+                                <Checkbox
+                                    isChecked={channels.every((channel) => selectedChannels.has(channel.name))}
+                                    onChange={(event) =>
+                                        setSelectedChannels(
+                                            event.target.checked
+                                                ? new Set(channels.map((item) => item.name))
+                                                : new Set()
+                                        )
+                                    }
+                                >
+                                    Select all channels
+                                </Checkbox>
+                            )}
+                            {loadingAssets ? (
+                                <Skeleton height="320px" />
+                            ) : (
+                                <Box maxH="430px" overflowY="auto" borderWidth="1px">
+                                    <Table size="sm">
+                                        <Thead>
+                                            <Tr>
+                                                <Th width="44px" />
+                                                <Th>Channel</Th>
+                                                <Th>Type</Th>
+                                                <Th>Datatype</Th>
+                                            </Tr>
+                                        </Thead>
+                                        <Tbody>
+                                            {channels.map((channel) => (
+                                                <Tr key={channel.name}>
+                                                    <Td>
+                                                        <Checkbox
+                                                            isChecked={selectedChannels.has(channel.name)}
+                                                            onChange={() =>
+                                                                setSelectedChannels((current) => {
+                                                                    const next = new Set(current);
+                                                                    next.has(channel.name)
+                                                                        ? next.delete(channel.name)
+                                                                        : next.add(channel.name);
+                                                                    return next;
+                                                                })
+                                                            }
+                                                        />
+                                                    </Td>
+                                                    <Td>{channel.name}</Td>
+                                                    <Td>{channel.type || '—'}</Td>
+                                                    <Td>{channel.datatype || '—'}</Td>
+                                                </Tr>
+                                            ))}
+                                        </Tbody>
+                                    </Table>
+                                </Box>
+                            )}
+                        </VStack>
+                    </ModalBody>
+                    <ModalFooter gap={2}>
+                        <Button onClick={explorer.onClose}>Close</Button>
+                        {data && experiment && selectedChannels.size > 0 && (
+                            <CopyDatasetsToProjectButton
+                                datasetIds={[...selectedChannels]}
+                                contained
+                                disabled={registerVirtualDatasets.isPending}
+                                pending={registerVirtualDatasets.isPending}
+                                onCopyToProject={async ({ projectToCopyTo, datasetIds }) => {
+                                    const result = await registerVirtualDatasets.mutateAsync({
+                                        provider: 'bossdb',
+                                        project: projectToCopyTo,
+                                        collection: resolveBossDBCollectionName(data),
+                                        experiment,
+                                        channelIds: datasetIds,
+                                    });
+                                    enqueueSnackbar(
+                                        `${result.count} BossDB channel${result.count === 1 ? '' : 's'} available in Project Data`,
+                                        { variant: 'success' }
+                                    );
+                                    explorer.onClose();
+                                }}
+                            >
+                                Add {selectedChannels.size} to project
+                            </CopyDatasetsToProjectButton>
+                        )}
+                    </ModalFooter>
+                </ModalContent>
+            </Modal>
         </Box>
     );
 }

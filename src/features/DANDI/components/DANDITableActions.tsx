@@ -1,4 +1,5 @@
 import CopyDatasetsToProjectButton from '@/components/CopyDatasetsToProjectButton';
+import { useRegisterVirtualDatasets } from '@/hooks/useRegisterVirtualDatasets';
 import { IDandiset } from '@/models/Dandi.model';
 import { Box, Button } from '@mui/material';
 import { Download } from 'lucide-react';
@@ -10,12 +11,15 @@ function DANDITableActions({
     selectedAssetIds,
     identifier,
     dandiset,
+    version,
 }: {
     selectedAssetIds: string[];
     identifier: string;
     dandiset?: IDandiset | undefined | null;
+    version: string;
 }) {
     const [downloadOpen, setDownloadOpen] = useState(false);
+    const registerVirtualDatasets = useRegisterVirtualDatasets();
 
     return (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0 }}>
@@ -30,10 +34,23 @@ function DANDITableActions({
             {selectedAssetIds.length > 0 && (
                 <CopyDatasetsToProjectButton
                     datasetIds={selectedAssetIds}
-                    onCopyToProject={async () => {
+                    disabled={!identifier || !version || registerVirtualDatasets.isPending}
+                    pending={registerVirtualDatasets.isPending}
+                    onCopyToProject={async ({ projectToCopyTo, datasetIds }) => {
+                        const result = await registerVirtualDatasets.mutateAsync({
+                            provider: 'dandi',
+                            project: projectToCopyTo,
+                            dandiset: identifier,
+                            version,
+                            assetIds: datasetIds,
+                        });
+                        const createdCount = result.created?.length ?? 0;
+                        const existingCount = result.existing?.length ?? 0;
                         enqueueSnackbar(
-                            'Copying DANDI assets into Project Data is not available yet. Warehouse registration is still being built.',
-                            { variant: 'info' }
+                            createdCount > 0
+                                ? `${createdCount} DANDI asset${createdCount === 1 ? '' : 's'} added to Project Data`
+                                : `${existingCount || datasetIds.length} selected asset${datasetIds.length === 1 ? ' is' : 's are'} already in that project`,
+                            { variant: createdCount > 0 ? 'success' : 'info' }
                         );
                     }}
                 >

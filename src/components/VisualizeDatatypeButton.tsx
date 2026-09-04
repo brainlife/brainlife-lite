@@ -1,4 +1,5 @@
 import useStageData from '@/hooks/useStageData';
+import axiosInstance from '@/axios.config';
 import useCreateInstance from '@/hooks/useCreateInstance';
 import useGetDataTypeById from '@/hooks/useGetDataTypeById';
 import useGetStagedTaskByDatasetIdImperative from '@/hooks/useGetStagedTaskByDatasetIdImperative';
@@ -25,8 +26,10 @@ import { forwardRef, useEffect, useMemo, useRef, useState } from 'react';
 import { projectQueries } from '@/hooks/projectQueries';
 import { useQuery } from '@tanstack/react-query';
 import { getId } from '@/utils/common';
+import { datasetQueries } from '@/hooks/datasetQueries';
 import { Close, OpenInFull, OpenInNew, ViewSidebar } from '@mui/icons-material';
 import DatasetViewerSidebar from './DatasetViewerSidebar';
+import NiiVueViewer from '@/features/ProjectDataS3/components/NiiVueViewer';
 import {
     areDatasetsViewerCompatible,
     getDatasetDatatypeKey,
@@ -43,9 +46,23 @@ interface ViewerModalState {
 
 type ViewerFiles = Record<string, unknown> | null | undefined;
 type DatasetViewerSource = { subdir?: string; task?: ITask; files?: ViewerFiles };
-type DatasetViewerFrameState = { path?: string; loading: boolean; error: string | null };
+type DirectNiiVueSource = {
+    fileUrl: string;
+    fileName: string;
+    meshSources?: { url: string; name: string; size?: number }[];
+    meshCollectionLabel?: string;
+};
+type DatasetViewerFrameState = {
+    path?: string;
+    directNiiVue?: DirectNiiVueSource;
+    loading: boolean;
+    error: string | null;
+};
 
 const MAX_COMPARE_DATASETS = 4;
+const DIRECT_NIIVUE_UIS = new Set(['niivue', 'volumeviewer', 'papaya', 'tractview', 'surfaces']);
+const VOLUME_EXTENSIONS = ['.nii', '.nii.gz', '.nrrd', '.mgh', '.mgz'];
+const MESH_EXTENSIONS = ['.tck', '.trk', '.vtk', '.gii', '.mz3', '.obj', '.stl', '.ply'];
 const DATASET_COMPARE_CODE_COLORS = ['#2563eb', '#d97706', '#059669', '#dc2626', '#7c3aed', '#db2777'];
 
 const formatViewerFrameError = (viewerName: string) =>
@@ -120,6 +137,12 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
     const rootDatasetId = useMemo(() => (dataset ? getDatasetId(dataset) : null), [dataset]);
     const previousRootDatasetIdRef = useRef<string | null>(rootDatasetId);
 
+    const comparisonDatatypeId = getId(dataset?.datatype);
+    const { data: projectCompatibleDatasets = [] } = useQuery({
+        ...datasetQueries.project.viewerCompatible(datasetProjectId, comparisonDatatypeId),
+        enabled: !!selectedOption && !!datasetProjectId && !!comparisonDatatypeId,
+    });
+
     useEffect(() => {
         if (previousRootDatasetIdRef.current === rootDatasetId) return;
 
@@ -155,7 +178,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
     }, [focusedDatasetId]);
 
     const datasetPool = useMemo(() => {
-        const seeded = [...(availableDatasets || [])];
+        const seeded = [...projectCompatibleDatasets, ...(availableDatasets || [])];
         if (dataset) seeded.push(dataset);
 
         const deduped = new Map<string, IDataset>();
@@ -165,7 +188,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         });
 
         return [...deduped.values()];
-    }, [availableDatasets, dataset]);
+    }, [availableDatasets, dataset, projectCompatibleDatasets]);
 
     const compatibleDatasets = useMemo(() => {
         if (!selectedDataset) return [];
@@ -247,7 +270,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         });
 
         Object.entries(viewerFrames).forEach(([datasetId, frame]) => {
-            if (frame.path || frame.loading || frame.error) {
+            if (frame.path || frame.directNiiVue || frame.loading || frame.error) {
                 ids.add(datasetId);
             }
         });
@@ -285,11 +308,66 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
             ...current,
             [datasetId]: {
                 path: current[datasetId]?.path,
+                directNiiVue: current[datasetId]?.directNiiVue,
                 loading: current[datasetId]?.loading ?? false,
                 error: current[datasetId]?.error ?? null,
                 ...next,
             },
         }));
+    };
+
+    const buildDirectVizFileUrl = (datasetId: string, fileName: string) => {
+        const encodedPath = fileName.split('/').map(encodeURIComponent).join('/');
+        const token = localStorage.getItem('jwt');
+        const query = token ? `?at=${encodeURIComponent(token)}` : '';
+        return `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/${datasetId}/viz-file/${encodedPath}${query}`;
+    };
+
+    const resolveDirectNiiVueSource = async (
+        targetDataset: IDataset,
+        option: IDatatypeVisualizerOption
+    ): Promise<DirectNiiVueSource | null> => {
+        if (
+            !targetDataset._id ||
+            (targetDataset.storage !== 's3fs' && targetDataset.storage !== 's3fs-embargo') ||
+            option.docker ||
+            !DIRECT_NIIVUE_UIS.has(option.ui)
+        ) {
+            return null;
+        }
+
+        const response = await axiosInstance.get<{ files: { name: string; size?: number }[] }>(
+            `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/${targetDataset._id}/viz-list`
+        );
+        const files = response.data.files || [];
+        const lowerName = (name: string) => name.toLowerCase();
+        const isMeshViewer = option.ui === 'tractview' || option.ui === 'surfaces';
+
+        if (isMeshViewer) {
+            const meshes = files.filter((file) =>
+                MESH_EXTENSIONS.some((extension) => lowerName(file.name).endsWith(extension))
+            );
+            if (!meshes.length) return null;
+            return {
+                fileUrl: '',
+                fileName: targetDataset.desc || 'mesh data',
+                meshSources: meshes.map((file) => ({
+                    name: file.name,
+                    size: file.size,
+                    url: buildDirectVizFileUrl(targetDataset._id as string, file.name),
+                })),
+                meshCollectionLabel: option.ui === 'surfaces' ? 'Surfaces' : 'Tracts',
+            };
+        }
+
+        const volume = files.find((file) =>
+            VOLUME_EXTENSIONS.some((extension) => lowerName(file.name).endsWith(extension))
+        );
+        if (!volume) return null;
+        return {
+            fileUrl: buildDirectVizFileUrl(targetDataset._id, volume.name),
+            fileName: volume.name,
+        };
     };
 
     const searchForExistingStagedTask = async (targetDataset: IDataset): Promise<DatasetViewerSource> => {
@@ -406,20 +484,23 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         window.open(path, `${task._id}.${subdir}.${option.ui}`, 'width=1200,height=800,menubar=no');
     };
 
-    const resolveViewerPathForDataset = async (targetDataset: IDataset, option: IDatatypeVisualizerOption) => {
+    const resolveViewerForDataset = async (targetDataset: IDataset, option: IDatatypeVisualizerOption) => {
         if (!targetDataset._id) throw new Error('No dataset id');
+
+        const directNiiVue = await resolveDirectNiiVueSource(targetDataset, option);
+        if (directNiiVue) return { directNiiVue };
 
         const { files, subdir, task } = await searchForExistingStagedTask(targetDataset);
 
         if (task?._id) {
             const isAccessible = await isTaskAccessible(task._id);
             if (isAccessible) {
-                return buildViewerPath(task, targetDataset.datatype, subdir, files, option);
+                return { path: buildViewerPath(task, targetDataset.datatype, subdir, files, option) };
             }
         }
 
         const newStageTask = await stageData(targetDataset);
-        return buildViewerPath(newStageTask, targetDataset.datatype, targetDataset._id, undefined, option);
+        return { path: buildViewerPath(newStageTask, targetDataset.datatype, targetDataset._id, undefined, option) };
     };
 
     const openViewerForDataset = async (targetDataset: IDataset, option: IDatatypeVisualizerOption) => {
@@ -427,13 +508,13 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         setViewerFrameState(datasetId, { loading: true, error: null });
 
         try {
-            const path = await resolveViewerPathForDataset(targetDataset, option);
-            setViewerFrameState(datasetId, { path, loading: false, error: null });
+            const viewer = await resolveViewerForDataset(targetDataset, option);
+            setViewerFrameState(datasetId, { ...viewer, loading: false, error: null });
             setViewerModal((current) => ({
                 ...current,
                 isOpen: true,
                 title: option.name ?? option.ui ?? 'Viewer',
-                path,
+                path: viewer.path || '',
             }));
         } catch (error) {
             const viewerName = option.name ?? option.ui ?? 'viewer';
@@ -647,6 +728,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                                 size="small"
                                 startIcon={<OpenInNew fontSize="small" />}
                                 aria-label="Open current viewer in a new window"
+                                disabled={!primaryModalPath}
                                 onClick={() => {
                                     if (!primaryModalPath) return;
                                     window.open(primaryModalPath, '_blank', 'noopener,noreferrer');
@@ -914,7 +996,16 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                                                                 <Alert severity="error">{frame.error}</Alert>
                                                             </Box>
                                                         ) : null}
-                                                        {frame?.path ? (
+                                                        {frame?.directNiiVue ? (
+                                                            <NiiVueViewer
+                                                                fileUrl={frame.directNiiVue.fileUrl}
+                                                                fileName={frame.directNiiVue.fileName}
+                                                                meshSources={frame.directNiiVue.meshSources}
+                                                                meshCollectionLabel={
+                                                                    frame.directNiiVue.meshCollectionLabel
+                                                                }
+                                                            />
+                                                        ) : frame?.path ? (
                                                             <iframe
                                                                 title={`${viewerModal.title || 'Dataset Viewer'} - ${itemId}`}
                                                                 src={frame.path}
