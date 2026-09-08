@@ -186,6 +186,46 @@ async function sampleOmeZarrChannels(
     return samples;
 }
 
+async function sampleOmeZarrScalar(
+    root: string,
+    arrayPath: string
+): Promise<{ start: number; end: number; score: number } | undefined> {
+    try {
+        const { FetchStore, open } = await import('zarrita');
+        const array = await open(new FetchStore(`${root}${arrayPath}/`), { kind: 'array' });
+        const chunkElements = array.chunks.reduce((product, size) => product * size, 1);
+        // A scalar preview reads exactly one chunk from the smallest pyramid
+        // level. Keep a hard decoded-size ceiling and subsample its values so
+        // unusual chunk layouts cannot create unbounded browser work.
+        if (!Number.isFinite(chunkElements) || chunkElements > 20_000_000) return undefined;
+
+        const coordinates = array.shape.map((size, axis) => Math.floor(size / 2 / array.chunks[axis]));
+        const chunk = await array.getChunk(coordinates);
+        const validShape = array.shape.map((size, axis) =>
+            Math.min(array.chunks[axis], size - coordinates[axis] * array.chunks[axis])
+        );
+        const validElements = validShape.reduce((product, size) => product * size, 1);
+        const sampleStep = Math.max(1, Math.ceil(validElements / 100_000));
+        const values: number[] = [];
+        let visited = 0;
+
+        const visit = (axis: number, offset: number) => {
+            if (axis === validShape.length) {
+                if (visited % sampleStep === 0) values.push(Number((chunk.data as ArrayLike<unknown>)[offset]));
+                visited += 1;
+                return;
+            }
+            for (let index = 0; index < validShape[axis]; index += 1) {
+                visit(axis + 1, offset + index * chunk.stride[axis]);
+            }
+        };
+        visit(0, 0);
+        return getSampleWindow(values);
+    } catch {
+        return undefined;
+    }
+}
+
 function getDeclaredScale(dataset: JsonRecord, axisCount: number): number[] | undefined {
     const transformations = asRecordArray(dataset.coordinateTransformations);
     const scaleTransform = transformations.find((transform) => transform.type === 'scale');
@@ -212,10 +252,17 @@ function spatialScaleMatchesShape(
     spatialAxisIndexes: number[]
 ): boolean {
     return spatialAxisIndexes.every((axisIndex) => {
-        const actualRatio = baseShape[axisIndex] / levelShape[axisIndex];
         const declaredRatio = levelScale[axisIndex] / baseScale[axisIndex];
-        // Downsampled dimensions are rounded, so allow a small discrepancy.
-        return Math.abs(actualRatio - declaredRatio) / declaredRatio <= 0.02;
+        const expectedSize = baseShape[axisIndex] / declaredRatio;
+        const actualSize = levelShape[axisIndex];
+        if (!Number.isFinite(expectedSize) || !Number.isFinite(actualSize) || actualSize <= 0) return false;
+
+        // Pyramid generators must emit integer shapes and commonly use floor,
+        // ceil, or nearest rounding at each level. Compare dimensions rather
+        // than ratios so one-pixel rounding remains valid on small axes (for
+        // example 191 -> 95), while materially incorrect scale declarations
+        // still trigger the safe primary-array fallback.
+        return Math.abs(actualSize - expectedSize) <= 1;
     });
 }
 
@@ -275,6 +322,15 @@ export async function inspectOmeZarrDisplayMetadata(
         !hasPublisherDisplaySettings && firstDatasetPath && channelAxisIndex >= 0 && options.sample !== false
             ? await sampleOmeZarrChannels(root, firstDatasetPath, channelAxisIndex, channelCount)
             : new Map<number, { start: number; end: number; score: number }>();
+    if (!hasPublisherDisplaySettings && channelAxisIndex < 0 && options.sample !== false) {
+        const smallestDataset = datasets[datasets.length - 1];
+        const smallestPath =
+            typeof smallestDataset?.path === 'string' ? smallestDataset.path.replace(/^\/+|\/+$/g, '') : '';
+        if (smallestPath) {
+            const scalarWindow = await sampleOmeZarrScalar(root, smallestPath);
+            if (scalarWindow) sampledChannels.set(0, scalarWindow);
+        }
+    }
     const bestSampledChannel = [...sampledChannels.entries()].sort(
         (left, right) => right[1].score - left[1].score
     )[0]?.[0];
@@ -342,9 +398,13 @@ export async function inspectOmeZarrDisplayMetadata(
     return {
         axes,
         shape: shape.map(Number),
-        position: ['x', 'y', 'z']
-            .filter((axisName) => axes.includes(axisName))
-            .map((axisName) => Number(shape[axes.indexOf(axisName)]) / 2),
+        // Neuroglancer applies positional array values in source-dimension
+        // order. Preserve the OME axis order instead of forcing x/y/z, which
+        // can put the initial view outside the volume for z/y/x stores.
+        position: axes
+            .map((axisName, index) => ({ axisName: axisName.toLowerCase(), index }))
+            .filter(({ axisName }) => ['x', 'y', 'z'].includes(axisName))
+            .map(({ index }) => Number(shape[index]) / 2),
         primaryArrayPath: firstDatasetPath,
         multiscaleValid: invalidScaleLevels.length === 0,
         invalidScaleLevels,
@@ -633,6 +693,8 @@ export function generateOmeZarrNeuroglancerUrl(src: string, options: OmeZarrNeur
                       metadata.channels[0],
               ]
         : [];
+    const scalarContrast =
+        !metadata?.channelAxis && display?.useRecommendedContrast ? metadata?.channels[0]?.window : undefined;
     const layers =
         metadata?.channelAxis && selectedChannels.length
             ? selectedChannels.map((channel) => {
@@ -659,7 +721,26 @@ export function generateOmeZarrNeuroglancerUrl(src: string, options: OmeZarrNeur
                       name: selectedChannels.length > 1 ? `${name} - ${channel.label}` : name,
                   };
               })
-            : [{ type: 'auto', source: dataSource, name }];
+            : scalarContrast
+              ? [
+                    {
+                        type: 'image',
+                        source: dataSource,
+                        shader: OME_IMAGE_SHADER,
+                        shaderControls: {
+                            contrast: {
+                                range: [
+                                    scalarContrast.min ?? scalarContrast.start,
+                                    scalarContrast.max ?? scalarContrast.end,
+                                ],
+                                window: [scalarContrast.start, scalarContrast.end],
+                            },
+                            color: '#ffffff',
+                        },
+                        name,
+                    },
+                ]
+              : [{ type: 'auto', source: dataSource, name }];
     const state = {
         layout,
         ...(metadata?.position.length ? { position: metadata.position } : {}),
