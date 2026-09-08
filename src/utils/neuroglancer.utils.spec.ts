@@ -70,8 +70,12 @@ describe('OME-Zarr Neuroglancer helpers', () => {
             axes: ['c', 'y', 'x'],
             shape: [4, 8500, 11000],
             position: [5500, 4250],
+            primaryArrayPath: 'scale0/image',
+            multiscaleValid: true,
+            invalidScaleLevels: [],
             spatialDimensions: 2,
             channelAxis: 'c',
+            channelOrigin: 0,
             channelCount: 4,
             recommendedLayout: 'xy',
             hasPublisherDisplaySettings: false,
@@ -84,8 +88,12 @@ describe('OME-Zarr Neuroglancer helpers', () => {
             axes: ['c', 'z', 'y', 'x'],
             shape: [2, 10, 20, 30],
             position: [15, 10, 5],
+            primaryArrayPath: '0',
+            multiscaleValid: true,
+            invalidScaleLevels: [],
             spatialDimensions: 3,
             channelAxis: 'c',
+            channelOrigin: 0,
             channelCount: 2,
             recommendedLayout: '4panel' as const,
             hasPublisherDisplaySettings: true,
@@ -108,17 +116,71 @@ describe('OME-Zarr Neuroglancer helpers', () => {
         });
         const state = JSON.parse(decodeURIComponent(viewerUrl.split('#!')[1]));
 
-        expect(display).toEqual({ mode: 'single', channelIndex: 0, useRecommendedContrast: true });
+        expect(display).toEqual({ mode: 'composite', channelIndex: 0, useRecommendedContrast: true });
         expect(state.layout).toBe('4panel');
         expect(state.layers).toHaveLength(1);
         expect(state.layers[0]).toMatchObject({
             type: 'image',
             localDimensions: { "c'": [1, ''] },
-            localPosition: [1],
+            localPosition: [0],
             shaderControls: {
                 contrast: { range: [0, 1000], window: [25, 500] },
-                color: '#ffffff',
+                color: '#0000ff',
             },
         });
+    });
+
+    it('falls back to the primary array when pyramid scale metadata is inconsistent', async () => {
+        vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+            new Response(
+                JSON.stringify({
+                    attributes: {
+                        ome: {
+                            multiscales: [
+                                {
+                                    axes: [
+                                        { name: 'c', type: 'channel' },
+                                        { name: 'y', type: 'space' },
+                                        { name: 'x', type: 'space' },
+                                    ],
+                                    datasets: [
+                                        {
+                                            path: 'scale0/image',
+                                            coordinateTransformations: [{ type: 'scale', scale: [1, 1, 1] }],
+                                        },
+                                        {
+                                            path: 'scale1/image',
+                                            coordinateTransformations: [{ type: 'scale', scale: [1, 16, 16] }],
+                                        },
+                                    ],
+                                },
+                            ],
+                        },
+                    },
+                    consolidated_metadata: {
+                        metadata: {
+                            'scale0/image': { shape: [3, 800, 1000] },
+                            'scale1/image': { shape: [3, 100, 125] },
+                        },
+                    },
+                }),
+                { status: 200 }
+            )
+        );
+        const metadata = await inspectOmeZarrDisplayMetadata('https://example.org/image.ome.zarr', { sample: false });
+        expect(metadata).toMatchObject({ multiscaleValid: false, invalidScaleLevels: ['scale1/image'] });
+
+        const display = getDefaultOmeZarrDisplaySettings(metadata!);
+        const viewerUrl = generateOmeZarrNeuroglancerUrl('https://example.org/image.ome.zarr', {
+            metadata: metadata!,
+            display,
+        });
+        const state = JSON.parse(decodeURIComponent(viewerUrl.split('#!')[1]));
+        expect(display.mode).toBe('composite');
+        expect(state.layers[0].source).toMatchObject({
+            url: 'https://example.org/image.ome.zarr/scale0/image/',
+            transform: { outputDimensions: { "c'": [1, ''], y: [1, ''], x: [1, ''] } },
+        });
+        expect(state.layers[0].localPosition).toEqual([0]);
     });
 });

@@ -46,8 +46,12 @@ export interface OmeZarrDisplayMetadata {
     axes: string[];
     shape: number[];
     position: number[];
+    primaryArrayPath: string;
+    multiscaleValid: boolean;
+    invalidScaleLevels: string[];
     spatialDimensions: number;
     channelAxis?: string;
+    channelOrigin: number;
     channelCount: number;
     channels: OmeZarrChannel[];
     recommendedLayout: NeuroglancerLayout;
@@ -182,6 +186,39 @@ async function sampleOmeZarrChannels(
     return samples;
 }
 
+function getDeclaredScale(dataset: JsonRecord, axisCount: number): number[] | undefined {
+    const transformations = asRecordArray(dataset.coordinateTransformations);
+    const scaleTransform = transformations.find((transform) => transform.type === 'scale');
+    if (!Array.isArray(scaleTransform?.scale) || scaleTransform.scale.length !== axisCount) return undefined;
+    const scale = scaleTransform.scale.map(Number);
+    return scale.every((value) => Number.isFinite(value) && value > 0) ? scale : undefined;
+}
+
+function getDeclaredTranslation(dataset: JsonRecord, axisCount: number): number[] | undefined {
+    const transformations = asRecordArray(dataset.coordinateTransformations);
+    const translationTransform = transformations.find((transform) => transform.type === 'translation');
+    if (!Array.isArray(translationTransform?.translation) || translationTransform.translation.length !== axisCount) {
+        return undefined;
+    }
+    const translation = translationTransform.translation.map(Number);
+    return translation.every(Number.isFinite) ? translation : undefined;
+}
+
+function spatialScaleMatchesShape(
+    baseShape: number[],
+    levelShape: number[],
+    baseScale: number[],
+    levelScale: number[],
+    spatialAxisIndexes: number[]
+): boolean {
+    return spatialAxisIndexes.every((axisIndex) => {
+        const actualRatio = baseShape[axisIndex] / levelShape[axisIndex];
+        const declaredRatio = levelScale[axisIndex] / baseScale[axisIndex];
+        // Downsampled dimensions are rounded, so allow a small discrepancy.
+        return Math.abs(actualRatio - declaredRatio) / declaredRatio <= 0.02;
+    });
+}
+
 /**
  * Read only OME/Zarr metadata documents. This never lists or walks a store and
  * never requests chunk data.
@@ -273,14 +310,47 @@ export async function inspectOmeZarrDisplayMetadata(
         };
     });
 
+    const spatialAxisIndexes = axisRecords
+        .map((axis, index) =>
+            axis.type === 'space' || ['x', 'y', 'z'].includes(String(axis.name).toLowerCase()) ? index : -1
+        )
+        .filter((index) => index >= 0);
+    const baseShape = shape.map(Number);
+    const baseScale = getDeclaredScale(datasets[0] || {}, axes.length) || new Array<number>(axes.length).fill(1);
+    const baseTranslation = getDeclaredTranslation(datasets[0] || {}, axes.length);
+    const invalidScaleLevels: string[] = [];
+    for (const dataset of datasets.slice(1, 32)) {
+        const path = typeof dataset.path === 'string' ? dataset.path.replace(/^\/+|\/+$/g, '') : '';
+        if (!path) continue;
+        let levelMetadata = asRecord(consolidatedMetadata?.[path]);
+        if (!levelMetadata) {
+            levelMetadata =
+                (await fetchJsonIfPresent(`${root}${path}/zarr.json`)) ||
+                (await fetchJsonIfPresent(`${root}${path}/.zarray`));
+        }
+        const levelShape = Array.isArray(levelMetadata?.shape) ? levelMetadata.shape.map(Number) : [];
+        const levelScale = getDeclaredScale(dataset, axes.length);
+        if (
+            levelShape.length !== baseShape.length ||
+            !levelScale ||
+            !spatialScaleMatchesShape(baseShape, levelShape, baseScale, levelScale, spatialAxisIndexes)
+        ) {
+            invalidScaleLevels.push(path);
+        }
+    }
+
     return {
         axes,
         shape: shape.map(Number),
         position: ['x', 'y', 'z']
             .filter((axisName) => axes.includes(axisName))
             .map((axisName) => Number(shape[axes.indexOf(axisName)]) / 2),
+        primaryArrayPath: firstDatasetPath,
+        multiscaleValid: invalidScaleLevels.length === 0,
+        invalidScaleLevels,
         spatialDimensions,
         channelAxis,
+        channelOrigin: channelAxisIndex >= 0 ? baseTranslation?.[channelAxisIndex] ?? 0 : 0,
         channelCount,
         channels,
         recommendedLayout: spatialDimensions >= 3 ? '4panel' : 'xy',
@@ -292,7 +362,7 @@ export async function inspectOmeZarrDisplayMetadata(
 export function getDefaultOmeZarrDisplaySettings(metadata: OmeZarrDisplayMetadata): OmeZarrDisplaySettings {
     const active = metadata.channels.filter((channel) => channel.active);
     return {
-        mode: active.length > 1 ? 'composite' : 'single',
+        mode: metadata.channelCount > 1 ? 'composite' : 'single',
         channelIndex: active[0]?.index ?? 0,
         useRecommendedContrast: metadata.channels.some((channel) => !!channel.window),
     };
@@ -531,6 +601,25 @@ export function generateOmeZarrNeuroglancerUrl(src: string, options: OmeZarrNeur
     const { host = 'https://neuroglancer-demo.appspot.com', metadata, display } = options;
     const layout = options.layout ?? metadata?.recommendedLayout ?? 'xy';
     const source = src.endsWith('/') ? src : `${src}/`;
+    const dataSource =
+        metadata && !metadata.multiscaleValid && metadata.primaryArrayPath
+            ? `${source}${metadata.primaryArrayPath.replace(/^\/+|\/+$/g, '')}/`
+            : source;
+    const usePrimaryArrayFallback = dataSource !== source;
+    const layerSource =
+        usePrimaryArrayFallback && metadata
+            ? {
+                  url: dataSource,
+                  transform: {
+                      // Direct Zarr arrays do not carry OME axis types. Rename
+                      // the channel dimension to a Neuroglancer local dimension
+                      // so each composite layer can select it independently.
+                      outputDimensions: Object.fromEntries(
+                          metadata.axes.map((axis) => [axis === metadata.channelAxis ? `${axis}'` : axis, [1, '']])
+                      ),
+                  },
+              }
+            : dataSource;
     const name = extractLayerName(source.replace(/\/$/, '')) || 'OME-Zarr';
     const selectedChannels = metadata
         ? display?.mode === 'composite'
@@ -550,9 +639,9 @@ export function generateOmeZarrNeuroglancerUrl(src: string, options: OmeZarrNeur
                   const contrast = display?.useRecommendedContrast ? channel.window : undefined;
                   return {
                       type: 'image',
-                      source,
+                      source: layerSource,
                       localDimensions: { [`${metadata.channelAxis}'`]: [1, ''] },
-                      localPosition: [channel.index + 1],
+                      localPosition: [channel.index + (usePrimaryArrayFallback ? 0 : metadata.channelOrigin)],
                       opacity: 1,
                       blend: selectedChannels.length > 1 ? 'additive' : 'default',
                       shader: OME_IMAGE_SHADER,
@@ -570,7 +659,7 @@ export function generateOmeZarrNeuroglancerUrl(src: string, options: OmeZarrNeur
                       name: selectedChannels.length > 1 ? `${name} - ${channel.label}` : name,
                   };
               })
-            : [{ type: 'auto', source, name }];
+            : [{ type: 'auto', source: dataSource, name }];
     const state = {
         layout,
         ...(metadata?.position.length ? { position: metadata.position } : {}),
