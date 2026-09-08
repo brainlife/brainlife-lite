@@ -21,7 +21,7 @@ import {
     Tooltip,
     Typography,
 } from '@mui/material';
-import { Monitor, Server } from 'lucide-react';
+import { Monitor, Server, SlidersHorizontal } from 'lucide-react';
 import { forwardRef, useEffect, useMemo, useRef, useState } from 'react';
 import { projectQueries } from '@/hooks/projectQueries';
 import { useQuery } from '@tanstack/react-query';
@@ -30,6 +30,14 @@ import { datasetQueries } from '@/hooks/datasetQueries';
 import { Close, OpenInFull, OpenInNew, ViewSidebar } from '@mui/icons-material';
 import DatasetViewerSidebar from './DatasetViewerSidebar';
 import NiiVueViewer from '@/features/ProjectDataS3/components/NiiVueViewer';
+import {
+    buildPublicS3StoreUrl,
+    generateOmeZarrNeuroglancerUrl,
+    getDefaultOmeZarrDisplaySettings,
+    inspectOmeZarrDisplayMetadata,
+    OmeZarrDisplayMetadata,
+    OmeZarrDisplaySettings,
+} from '@/utils/neuroglancer.utils';
 import {
     areDatasetsViewerCompatible,
     getDatasetDatatypeKey,
@@ -55,6 +63,12 @@ type DirectNiiVueSource = {
 type DatasetViewerFrameState = {
     path?: string;
     directNiiVue?: DirectNiiVueSource;
+    omeZarr?: {
+        source: string;
+        metadata: OmeZarrDisplayMetadata;
+        display: OmeZarrDisplaySettings;
+    };
+    reloadToken?: number;
     loading: boolean;
     error: string | null;
 };
@@ -67,6 +81,7 @@ const NEUROSIFT_OPTION: IDatatypeVisualizerOption = {
     desc: 'Explore this NWB file without downloading it.',
 };
 const NEUROSIFT_BASE_URL = 'https://neurosift.app';
+const NEUROGLANCER_UI_IDS = new Set(['neuroglancer', 'zarrview']);
 const DIRECT_NIIVUE_UIS = new Set(['niivue', 'volumeviewer', 'papaya', 'tractview', 'surfaces']);
 const VOLUME_EXTENSIONS = ['.nii', '.nii.gz', '.nrrd', '.mgh', '.mgz'];
 const MESH_EXTENSIONS = ['.tck', '.trk', '.vtk', '.gii', '.mz3', '.obj', '.stl', '.ply'];
@@ -128,6 +143,10 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         if (isExternalNwb) {
             return [options.find((option) => option.ui === NEUROSIFT_OPTION.ui) || NEUROSIFT_OPTION];
         }
+        const isExternalOmeZarr = dataset?.storage === 'external' && datatypeName === 'neuro/ome-zarr';
+        if (isExternalOmeZarr) {
+            return options.filter((option) => !!option.ui && NEUROGLANCER_UI_IDS.has(option.ui));
+        }
         return options;
     }, [dataset, outputDatatype?.uis, runConfigs]);
 
@@ -147,6 +166,8 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
     const [focusedDatasetId, setFocusedDatasetId] = useState<string | null>(null);
     const [showSidebar, setShowSidebar] = useState(true);
     const [isPresentationMode, setIsPresentationMode] = useState(false);
+    const [displayMenuAnchor, setDisplayMenuAnchor] = useState<HTMLElement | null>(null);
+    const [displayMenuDatasetId, setDisplayMenuDatasetId] = useState<string | null>(null);
     const panelFocusToggleRefs = useRef<Record<string, HTMLButtonElement | null>>({});
     const pendingFocusRestoreDatasetIdRef = useRef<string | null>(null);
     const previousFocusedDatasetIdRef = useRef<string | null>(null);
@@ -326,6 +347,8 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
             [datasetId]: {
                 path: current[datasetId]?.path,
                 directNiiVue: current[datasetId]?.directNiiVue,
+                omeZarr: current[datasetId]?.omeZarr,
+                reloadToken: current[datasetId]?.reloadToken,
                 loading: current[datasetId]?.loading ?? false,
                 error: current[datasetId]?.error ?? null,
                 ...next,
@@ -384,6 +407,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
             !targetDataset._id ||
             (targetDataset.storage !== 's3fs' && targetDataset.storage !== 's3fs-embargo') ||
             option.docker ||
+            !option.ui ||
             !DIRECT_NIIVUE_UIS.has(option.ui)
         ) {
             return null;
@@ -420,6 +444,36 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         return {
             fileUrl: buildDirectVizFileUrl(targetDataset._id, volume.name),
             fileName: volume.name,
+        };
+    };
+
+    const resolveOmeZarrNeuroglancerUrl = async (targetDataset: IDataset) => {
+        if (targetDataset.storage !== 'external' || targetDataset.storage_config?.provider !== 's3-project') {
+            return null;
+        }
+        const datatypeName = typeof targetDataset.datatype === 'string' ? undefined : targetDataset.datatype?.name;
+        if (datatypeName !== 'neuro/ome-zarr') return null;
+
+        const files = targetDataset.storage_config?.files as
+            | { id?: string; kind?: string; source_path?: string }[]
+            | undefined;
+        const store = files?.find((file) => file.kind === 'prefix' && typeof file.source_path === 'string');
+        if (!store?.source_path) throw new Error('This OME-Zarr dataset has no registered store root');
+
+        const locator = targetDataset.storage_config?.locator as { bucket?: string } | undefined;
+        const datasetProject = typeof targetDataset.project === 'string' ? project : targetDataset.project;
+        const bucket = locator?.bucket || datasetProject?.storage_config?.bucket;
+        const projectPrefix = datasetProject?.storage_config?.prefix || datasetProject?._id;
+        if (!bucket || !projectPrefix) throw new Error('This OME-Zarr dataset has no accessible S3 location');
+
+        const normalizedProjectPrefix = projectPrefix.endsWith('/') ? projectPrefix : `${projectPrefix}/`;
+        const storeUrl = buildPublicS3StoreUrl(bucket, `${normalizedProjectPrefix}${store.source_path}`);
+        const metadata = await inspectOmeZarrDisplayMetadata(storeUrl);
+        if (!metadata) return { path: generateOmeZarrNeuroglancerUrl(storeUrl) };
+        const display = getDefaultOmeZarrDisplaySettings(metadata);
+        return {
+            path: generateOmeZarrNeuroglancerUrl(storeUrl, { metadata, display }),
+            omeZarr: { source: storeUrl, metadata, display },
         };
     };
 
@@ -539,10 +593,16 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
 
     const resolveViewerForDataset = async (targetDataset: IDataset, option: IDatatypeVisualizerOption) => {
         if (!targetDataset._id) throw new Error('No dataset id');
+        const targetDatatype = typeof targetDataset.datatype === 'string' ? undefined : targetDataset.datatype;
 
         if (option.ui === 'neurosift') {
             const path = resolveNeurosiftUrl(targetDataset);
             if (path) return { path };
+        }
+
+        if (option.ui && NEUROGLANCER_UI_IDS.has(option.ui)) {
+            const viewer = await resolveOmeZarrNeuroglancerUrl(targetDataset);
+            if (viewer) return viewer;
         }
 
         const directNiiVue = await resolveDirectNiiVueSource(targetDataset, option);
@@ -553,12 +613,12 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         if (task?._id) {
             const isAccessible = await isTaskAccessible(task._id);
             if (isAccessible) {
-                return { path: buildViewerPath(task, targetDataset.datatype, subdir, files, option) };
+                return { path: buildViewerPath(task, targetDatatype, subdir, files, option) };
             }
         }
 
         const newStageTask = await stageData(targetDataset);
-        return { path: buildViewerPath(newStageTask, targetDataset.datatype, targetDataset._id, undefined, option) };
+        return { path: buildViewerPath(newStageTask, targetDatatype, targetDataset._id, undefined, option) };
     };
 
     const openViewerForDataset = async (targetDataset: IDataset, option: IDatatypeVisualizerOption) => {
@@ -572,7 +632,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                 ...current,
                 isOpen: true,
                 title: option.name ?? option.ui ?? 'Viewer',
-                path: viewer.path || '',
+                path: ('path' in viewer && viewer.path) || '',
             }));
         } catch (error) {
             const viewerName = option.name ?? option.ui ?? 'viewer';
@@ -718,6 +778,48 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
 
     const resolvedMenuAnchorEl = menuAnchorEl !== undefined ? menuAnchorEl : anchorEl;
     const isOpen = Boolean(resolvedMenuAnchorEl);
+
+    const displayMenuFrame = displayMenuDatasetId ? viewerFrames[displayMenuDatasetId] : undefined;
+    const updateOmeZarrDisplay = (update: Partial<OmeZarrDisplaySettings>) => {
+        if (!displayMenuDatasetId) return;
+        setViewerFrames((current) => {
+            const frame = current[displayMenuDatasetId];
+            if (!frame?.omeZarr) return current;
+            const display = { ...frame.omeZarr.display, ...update };
+            return {
+                ...current,
+                [displayMenuDatasetId]: {
+                    ...frame,
+                    path: generateOmeZarrNeuroglancerUrl(frame.omeZarr.source, {
+                        metadata: frame.omeZarr.metadata,
+                        display,
+                    }),
+                    omeZarr: { ...frame.omeZarr, display },
+                    reloadToken: (frame.reloadToken || 0) + 1,
+                },
+            };
+        });
+    };
+
+    const resetOmeZarrContrast = () => {
+        if (!displayMenuDatasetId) return;
+        setViewerFrames((current) => {
+            const frame = current[displayMenuDatasetId];
+            if (!frame?.omeZarr) return current;
+            return {
+                ...current,
+                [displayMenuDatasetId]: {
+                    ...frame,
+                    path: generateOmeZarrNeuroglancerUrl(frame.omeZarr.source, {
+                        metadata: frame.omeZarr.metadata,
+                        display: frame.omeZarr.display,
+                    }),
+                    reloadToken: (frame.reloadToken || 0) + 1,
+                },
+            };
+        });
+        setDisplayMenuAnchor(null);
+    };
 
     return (
         <>
@@ -1031,6 +1133,24 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                                                                         {isFocused ? 'Grid view' : 'Focus'}
                                                                     </Button>
                                                                 ))}
+                                                            {frame?.omeZarr ? (
+                                                                <Button
+                                                                    size="small"
+                                                                    variant="text"
+                                                                    startIcon={<SlidersHorizontal size={14} />}
+                                                                    onClick={(event) => {
+                                                                        setDisplayMenuDatasetId(itemId);
+                                                                        setDisplayMenuAnchor(event.currentTarget);
+                                                                    }}
+                                                                    sx={{
+                                                                        ml: 'auto',
+                                                                        minWidth: 'auto',
+                                                                        fontSize: '0.7rem',
+                                                                    }}
+                                                                >
+                                                                    Display
+                                                                </Button>
+                                                            ) : null}
                                                         </Box>
                                                     ) : null}
                                                     <Box sx={{ flexGrow: 1, minHeight: 0, position: 'relative' }}>
@@ -1065,6 +1185,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                                                             />
                                                         ) : frame?.path ? (
                                                             <iframe
+                                                                key={`${itemId}-${frame.reloadToken || 0}`}
                                                                 title={`${viewerModal.title || 'Dataset Viewer'} - ${itemId}`}
                                                                 src={frame.path}
                                                                 style={{
@@ -1118,6 +1239,58 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                     </Box>
                 </Box>
             </Modal>
+            <Menu
+                open={Boolean(displayMenuAnchor)}
+                anchorEl={displayMenuAnchor}
+                onClose={() => setDisplayMenuAnchor(null)}
+                slotProps={{ paper: { sx: { width: 260, maxHeight: 420 } } }}
+            >
+                <Typography variant="overline" color="text.secondary" sx={{ px: 2 }}>
+                    View
+                </Typography>
+                <MenuItem
+                    selected={displayMenuFrame?.omeZarr?.display.mode === 'single'}
+                    onClick={() => updateOmeZarrDisplay({ mode: 'single' })}
+                >
+                    Single channel
+                </MenuItem>
+                <MenuItem
+                    disabled={(displayMenuFrame?.omeZarr?.metadata.channelCount || 0) < 2}
+                    selected={displayMenuFrame?.omeZarr?.display.mode === 'composite'}
+                    onClick={() => updateOmeZarrDisplay({ mode: 'composite' })}
+                >
+                    Composite
+                </MenuItem>
+                {displayMenuFrame?.omeZarr?.display.mode === 'single' ? (
+                    <>
+                        <Typography variant="overline" color="text.secondary" sx={{ px: 2, pt: 1, display: 'block' }}>
+                            Channel
+                        </Typography>
+                        {displayMenuFrame.omeZarr.metadata.channels.map((channel) => (
+                            <MenuItem
+                                key={channel.index}
+                                selected={displayMenuFrame.omeZarr?.display.channelIndex === channel.index}
+                                onClick={() => updateOmeZarrDisplay({ channelIndex: channel.index })}
+                            >
+                                {channel.label}
+                            </MenuItem>
+                        ))}
+                    </>
+                ) : null}
+                {displayMenuFrame?.omeZarr?.metadata.channels.some((channel) => !!channel.window) ? (
+                    <MenuItem
+                        selected={displayMenuFrame.omeZarr.display.useRecommendedContrast}
+                        onClick={() =>
+                            updateOmeZarrDisplay({
+                                useRecommendedContrast: !displayMenuFrame.omeZarr?.display.useRecommendedContrast,
+                            })
+                        }
+                    >
+                        Use recommended contrast
+                    </MenuItem>
+                ) : null}
+                <MenuItem onClick={resetOmeZarrContrast}>Reset contrast</MenuItem>
+            </Menu>
             <Menu
                 open={isOpen}
                 onClose={closeVisualizerMenu}

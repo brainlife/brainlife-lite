@@ -34,6 +34,270 @@ export interface NeuroglancerOptions {
     projectionScale?: number;
 }
 
+export interface OmeZarrChannel {
+    index: number;
+    label: string;
+    color: string;
+    active: boolean;
+    window?: { min?: number; max?: number; start: number; end: number };
+}
+
+export interface OmeZarrDisplayMetadata {
+    axes: string[];
+    shape: number[];
+    position: number[];
+    spatialDimensions: number;
+    channelAxis?: string;
+    channelCount: number;
+    channels: OmeZarrChannel[];
+    recommendedLayout: NeuroglancerLayout;
+    hasPublisherDisplaySettings: boolean;
+    rgbLike: boolean;
+}
+
+export interface OmeZarrDisplaySettings {
+    mode: 'single' | 'composite';
+    channelIndex: number;
+    useRecommendedContrast: boolean;
+}
+
+export interface OmeZarrNeuroglancerOptions extends NeuroglancerOptions {
+    metadata?: OmeZarrDisplayMetadata;
+    display?: OmeZarrDisplaySettings;
+}
+
+const OME_CHANNEL_COLORS = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff'];
+const OME_IMAGE_SHADER = `#uicontrol invlerp contrast
+#uicontrol vec3 color color
+void main() {
+  float contrast_value = contrast();
+  if (VOLUME_RENDERING) {
+    emitRGBA(vec4(color * contrast_value, contrast_value));
+  } else {
+    emitRGB(color * contrast_value);
+  }
+}
+`;
+
+type JsonRecord = Record<string, unknown>;
+
+function asRecord(value: unknown): JsonRecord | undefined {
+    return value && typeof value === 'object' && !Array.isArray(value) ? (value as JsonRecord) : undefined;
+}
+
+function asRecordArray(value: unknown): JsonRecord[] {
+    return Array.isArray(value) ? value.map(asRecord).filter((item): item is JsonRecord => !!item) : [];
+}
+
+function normalizeHexColor(value: unknown, fallback: string): string {
+    if (typeof value !== 'string') return fallback;
+    const color = value.startsWith('#') ? value : `#${value}`;
+    return /^#[0-9a-f]{6}$/i.test(color) ? color.toLowerCase() : fallback;
+}
+
+function numberOrUndefined(value: unknown): number | undefined {
+    return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
+}
+
+async function fetchJsonIfPresent(url: string): Promise<JsonRecord | undefined> {
+    try {
+        const response = await fetch(url, { mode: 'cors' });
+        if (!response.ok) return undefined;
+        return asRecord(await response.json());
+    } catch {
+        return undefined;
+    }
+}
+
+function getSampleWindow(values: number[]): { start: number; end: number; score: number } | undefined {
+    const finite = values.filter(Number.isFinite).sort((a, b) => a - b);
+    if (finite.length < 8) return undefined;
+    const quantile = (fraction: number) => finite[Math.min(finite.length - 1, Math.floor(finite.length * fraction))];
+    let start = quantile(0.005);
+    let end = quantile(0.995);
+    if (!(end > start)) {
+        start = finite[0];
+        end = finite[finite.length - 1];
+    }
+    if (!(end > start)) return undefined;
+
+    // Entropy is scale-independent and favors structured signal over constant
+    // or empty channels, even when channels use very different numeric ranges.
+    const bins = new Array<number>(32).fill(0);
+    finite.forEach((value) => {
+        const normalized = Math.max(0, Math.min(0.999999, (value - start) / (end - start)));
+        bins[Math.floor(normalized * bins.length)] += 1;
+    });
+    const score = bins.reduce((entropy, count) => {
+        if (!count) return entropy;
+        const probability = count / finite.length;
+        return entropy - probability * Math.log2(probability);
+    }, 0);
+    return { start, end, score };
+}
+
+async function sampleOmeZarrChannels(
+    root: string,
+    arrayPath: string,
+    channelAxisIndex: number,
+    channelCount: number
+): Promise<Map<number, { start: number; end: number; score: number }>> {
+    const samples = new Map<number, { start: number; end: number; score: number }>();
+    try {
+        const { FetchStore, open } = await import('zarrita');
+        const array = await open(new FetchStore(`${root}${arrayPath}/`), { kind: 'array' });
+        const chunkElements = array.chunks.reduce((product, size) => product * size, 1);
+        if (!Number.isFinite(chunkElements) || chunkElements > 2_000_000) return samples;
+
+        const baseCoordinates = array.shape.map((size, axis) =>
+            axis === channelAxisIndex ? 0 : Math.floor(size / 2 / array.chunks[axis])
+        );
+        const chunkCache = new Map<number, Awaited<ReturnType<typeof array.getChunk>>>();
+        const channelsToSample = Math.min(channelCount, 32);
+        for (let channelIndex = 0; channelIndex < channelsToSample; channelIndex += 1) {
+            const channelChunk = Math.floor(channelIndex / array.chunks[channelAxisIndex]);
+            if (chunkCache.size >= 8 && !chunkCache.has(channelChunk)) break;
+            let chunk = chunkCache.get(channelChunk);
+            if (!chunk) {
+                const coordinates = [...baseCoordinates];
+                coordinates[channelAxisIndex] = channelChunk;
+                chunk = await array.getChunk(coordinates);
+                chunkCache.set(channelChunk, chunk);
+            }
+            const localChannel = channelIndex % array.chunks[channelAxisIndex];
+            const stride = chunk.stride[channelAxisIndex];
+            const values: number[] = [];
+            const chunkData = chunk.data as unknown as ArrayLike<unknown>;
+            for (let offset = 0; offset < chunkData.length; offset += 1) {
+                if (Math.floor(offset / stride) % chunk.shape[channelAxisIndex] !== localChannel) continue;
+                values.push(Number(chunkData[offset]));
+            }
+            const window = getSampleWindow(values);
+            if (window) samples.set(channelIndex, window);
+        }
+    } catch {
+        // Sampling is an enhancement. Metadata-only viewing remains available
+        // when a codec, private object, or bucket policy prevents it.
+    }
+    return samples;
+}
+
+/**
+ * Read only OME/Zarr metadata documents. This never lists or walks a store and
+ * never requests chunk data.
+ */
+export async function inspectOmeZarrDisplayMetadata(
+    storeUrl: string,
+    options: { sample?: boolean } = {}
+): Promise<OmeZarrDisplayMetadata | null> {
+    const root = storeUrl.endsWith('/') ? storeUrl : `${storeUrl}/`;
+    const zarrV3 = await fetchJsonIfPresent(`${root}zarr.json`);
+    const zarrV2Attrs = zarrV3 ? undefined : await fetchJsonIfPresent(`${root}.zattrs`);
+    const rootAttributes = asRecord(zarrV3?.attributes) || zarrV2Attrs || {};
+    const ome = asRecord(rootAttributes.ome);
+    const multiscales = asRecordArray(ome?.multiscales ?? rootAttributes.multiscales);
+    const multiscale = multiscales[0];
+    if (!multiscale) return null;
+
+    const axisRecords = Array.isArray(multiscale.axes)
+        ? multiscale.axes.map((axis) => (typeof axis === 'string' ? { name: axis } : asRecord(axis) || {}))
+        : [];
+    const axes = axisRecords.map((axis) => (typeof axis.name === 'string' ? axis.name : '')).filter(Boolean);
+    const spatialDimensions = axisRecords.filter(
+        (axis) => axis.type === 'space' || ['x', 'y', 'z'].includes(String(axis.name).toLowerCase())
+    ).length;
+    const channelAxisIndex = axisRecords.findIndex(
+        (axis) => axis.type === 'channel' || ['c', 'channel'].includes(String(axis.name).toLowerCase())
+    );
+    const channelAxis = channelAxisIndex >= 0 ? axes[channelAxisIndex] : undefined;
+
+    const datasets = asRecordArray(multiscale.datasets);
+    const firstDatasetPath = typeof datasets[0]?.path === 'string' ? datasets[0].path.replace(/^\/+|\/+$/g, '') : '';
+    const consolidated = asRecord(zarrV3?.consolidated_metadata);
+    const consolidatedMetadata = asRecord(consolidated?.metadata);
+    let arrayMetadata = firstDatasetPath ? asRecord(consolidatedMetadata?.[firstDatasetPath]) : undefined;
+    if (!arrayMetadata && firstDatasetPath) {
+        arrayMetadata =
+            (await fetchJsonIfPresent(`${root}${firstDatasetPath}/zarr.json`)) ||
+            (await fetchJsonIfPresent(`${root}${firstDatasetPath}/.zarray`));
+    }
+    const shape = Array.isArray(arrayMetadata?.shape) ? arrayMetadata.shape : [];
+    const rawCount = channelAxisIndex >= 0 ? Number(shape[channelAxisIndex]) : 1;
+    const channelCount = Number.isInteger(rawCount) && rawCount > 0 ? Math.min(rawCount, 256) : 1;
+
+    const omero = asRecord(ome?.omero) || asRecord(rootAttributes.omero);
+    const publisherChannels = asRecordArray(omero?.channels);
+    const hasPublisherDisplaySettings = publisherChannels.length > 0;
+    const labels = publisherChannels.map((channel) => String(channel.label || '').toLowerCase());
+    const rgbLike =
+        channelCount >= 3 &&
+        channelCount <= 4 &&
+        ['r', 'g', 'b'].every((needle) => labels.some((label) => label === needle || label.includes(needle)));
+
+    const sampledChannels =
+        !hasPublisherDisplaySettings && firstDatasetPath && channelAxisIndex >= 0 && options.sample !== false
+            ? await sampleOmeZarrChannels(root, firstDatasetPath, channelAxisIndex, channelCount)
+            : new Map<number, { start: number; end: number; score: number }>();
+    const bestSampledChannel = [...sampledChannels.entries()].sort(
+        (left, right) => right[1].score - left[1].score
+    )[0]?.[0];
+
+    const channels = Array.from({ length: channelCount }, (_, index): OmeZarrChannel => {
+        const publisher = publisherChannels[index] || {};
+        const window = asRecord(publisher.window);
+        const start = numberOrUndefined(window?.start);
+        const end = numberOrUndefined(window?.end);
+        const sampled = sampledChannels.get(index);
+        return {
+            index,
+            label: typeof publisher.label === 'string' && publisher.label ? publisher.label : `Channel ${index + 1}`,
+            color: normalizeHexColor(publisher.color, OME_CHANNEL_COLORS[index % OME_CHANNEL_COLORS.length]),
+            active:
+                typeof publisher.active === 'boolean'
+                    ? publisher.active
+                    : rgbLike
+                      ? index < 3
+                      : index === (bestSampledChannel ?? 0),
+            ...(start !== undefined && end !== undefined
+                ? {
+                      window: {
+                          min: numberOrUndefined(window?.min),
+                          max: numberOrUndefined(window?.max),
+                          start,
+                          end,
+                      },
+                  }
+                : sampled
+                  ? { window: { start: sampled.start, end: sampled.end } }
+                  : {}),
+        };
+    });
+
+    return {
+        axes,
+        shape: shape.map(Number),
+        position: ['x', 'y', 'z']
+            .filter((axisName) => axes.includes(axisName))
+            .map((axisName) => Number(shape[axes.indexOf(axisName)]) / 2),
+        spatialDimensions,
+        channelAxis,
+        channelCount,
+        channels,
+        recommendedLayout: spatialDimensions >= 3 ? '4panel' : 'xy',
+        hasPublisherDisplaySettings,
+        rgbLike,
+    };
+}
+
+export function getDefaultOmeZarrDisplaySettings(metadata: OmeZarrDisplayMetadata): OmeZarrDisplaySettings {
+    const active = metadata.channels.filter((channel) => channel.active);
+    return {
+        mode: active.length > 1 ? 'composite' : 'single',
+        channelIndex: active[0]?.index ?? 0,
+        useRecommendedContrast: metadata.channels.some((channel) => !!channel.window),
+    };
+}
+
 /**
  * Ensure NIfTI source URL has the correct suffix for Neuroglancer.
  * Only appends the suffix when the URL actually has a NIfTI file extension.
@@ -251,6 +515,81 @@ export function generateZarrNeuroglancerUrl(src: string, options: NeuroglancerOp
 
     const payload = encodeURIComponent(JSON.stringify(state));
     return `${host}/#!${payload}`;
+}
+
+/**
+ * Generate a Neuroglancer URL for a Zarr v3 / OME-Zarr store.
+ *
+ * Modern Neuroglancer detects Zarr v2/v3 and OME-NGFF metadata from the
+ * store root. Do not force the legacy `zarr2:` driver or guess dimensions:
+ * those values belong to zarr.json and the OME multiscales metadata.
+ */
+export function generateOmeZarrNeuroglancerUrl(src: string, options: OmeZarrNeuroglancerOptions = {}): string {
+    // OME-Zarr stores may be 2D, 3D, or have non-spatial axes such as channels.
+    // A single XY panel is a safe initial view; Neuroglancer's four-panel layout
+    // can otherwise render a channel axis as if it were a spatial dimension.
+    const { host = 'https://neuroglancer-demo.appspot.com', metadata, display } = options;
+    const layout = options.layout ?? metadata?.recommendedLayout ?? 'xy';
+    const source = src.endsWith('/') ? src : `${src}/`;
+    const name = extractLayerName(source.replace(/\/$/, '')) || 'OME-Zarr';
+    const selectedChannels = metadata
+        ? display?.mode === 'composite'
+            ? metadata.channels.filter((channel) =>
+                  metadata.hasPublisherDisplaySettings
+                      ? channel.active
+                      : channel.index < Math.min(3, metadata.channelCount)
+              )
+            : [
+                  metadata.channels.find((channel) => channel.index === (display?.channelIndex ?? 0)) ||
+                      metadata.channels[0],
+              ]
+        : [];
+    const layers =
+        metadata?.channelAxis && selectedChannels.length
+            ? selectedChannels.map((channel) => {
+                  const contrast = display?.useRecommendedContrast ? channel.window : undefined;
+                  return {
+                      type: 'image',
+                      source,
+                      localDimensions: { [`${metadata.channelAxis}'`]: [1, ''] },
+                      localPosition: [channel.index + 1],
+                      opacity: 1,
+                      blend: selectedChannels.length > 1 ? 'additive' : 'default',
+                      shader: OME_IMAGE_SHADER,
+                      shaderControls: {
+                          ...(contrast
+                              ? {
+                                    contrast: {
+                                        range: [contrast.min ?? contrast.start, contrast.max ?? contrast.end],
+                                        window: [contrast.start, contrast.end],
+                                    },
+                                }
+                              : {}),
+                          color: display?.mode === 'single' ? '#ffffff' : channel.color,
+                      },
+                      name: selectedChannels.length > 1 ? `${name} - ${channel.label}` : name,
+                  };
+              })
+            : [{ type: 'auto', source, name }];
+    const state = {
+        layout,
+        ...(metadata?.position.length ? { position: metadata.position } : {}),
+        layers,
+        selectedLayer: { visible: true, layer: layers[0].name },
+    };
+
+    return `${host}/#!${encodeURIComponent(JSON.stringify(state))}`;
+}
+
+/** Build a browser-safe HTTPS root for an object-store prefix. */
+export function buildPublicS3StoreUrl(bucket: string, prefix: string): string {
+    const normalizedPrefix = prefix.replace(/^\/+/, '').replace(/\/+$/, '');
+    if (!bucket || !normalizedPrefix || normalizedPrefix.split('/').includes('..')) {
+        throw new Error('Invalid S3 store location');
+    }
+    const encodedPrefix = normalizedPrefix.split('/').map(encodeURIComponent).join('/');
+    const host = bucket === 'apex-connects' ? `${bucket}.s3.us-east-2.amazonaws.com` : `${bucket}.s3.amazonaws.com`;
+    return `https://${host}/${encodedPrefix}/`;
 }
 
 /**
