@@ -22,6 +22,8 @@ export interface S3InspectionItem {
         axes?: string[];
         levels?: string[];
         has_consolidated_metadata?: boolean;
+        image_format?: 'tiff' | 'bigtiff';
+        byte_order?: 'little-endian' | 'big-endian';
     };
     validation?: {
         ome_zarr?: {
@@ -35,6 +37,11 @@ export interface S3InspectionItem {
             errors: string[];
             warnings: string[];
         } | null;
+        tiff?: {
+            valid: boolean;
+            kind: 'tiff' | 'bigtiff' | null;
+            byte_order?: 'little-endian' | 'big-endian';
+        };
     };
     suggestions: S3InspectionSuggestion[];
 }

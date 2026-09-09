@@ -189,6 +189,14 @@ export default function MapS3DataToDatatypeDialog({ open, projectId, items, onCl
                                     </Typography>
                                     {result.validation?.ome_zarr?.valid ? (
                                         <Chip size="small" color="success" label="OME-Zarr" />
+                                    ) : result.validation?.tiff?.valid ? (
+                                        <Chip
+                                            size="small"
+                                            color="success"
+                                            label={result.validation.tiff.kind === 'bigtiff' ? 'BigTIFF' : 'TIFF'}
+                                        />
+                                    ) : result.validation?.tiff ? (
+                                        <Chip size="small" color="warning" label="Invalid TIFF" />
                                     ) : result.suggestions[0] ? (
                                         <Chip size="small" color="success" label="Suggested" />
                                     ) : result.validation?.ome_zarr ? (
@@ -221,6 +229,15 @@ export default function MapS3DataToDatatypeDialog({ open, projectId, items, onCl
                                         {result.metadata?.ome_version && (
                                             <Typography variant="caption" color="text.secondary" display="block">
                                                 OME version: {result.metadata.ome_version}
+                                            </Typography>
+                                        )}
+                                        {result.metadata?.image_format && (
+                                            <Typography variant="caption" color="text.secondary" display="block">
+                                                Format:{' '}
+                                                {result.metadata.image_format === 'bigtiff' ? 'BigTIFF' : 'TIFF'}
+                                                {result.metadata.byte_order
+                                                    ? ` · ${result.metadata.byte_order.replace('-', ' ')}`
+                                                    : ''}
                                             </Typography>
                                         )}
                                         {result.metadata?.axes?.length ? (

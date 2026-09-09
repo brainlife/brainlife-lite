@@ -30,6 +30,7 @@ import { datasetQueries } from '@/hooks/datasetQueries';
 import { Close, OpenInFull, OpenInNew, ViewSidebar } from '@mui/icons-material';
 import DatasetViewerSidebar from './DatasetViewerSidebar';
 import NiiVueViewer from '@/features/ProjectDataS3/components/NiiVueViewer';
+import TiffImageViewer from '@/features/ProjectDataS3/components/TiffImageViewer';
 import {
     buildPublicS3StoreUrl,
     generateOmeZarrNeuroglancerUrl,
@@ -60,9 +61,11 @@ type DirectNiiVueSource = {
     meshSources?: { url: string; name: string; size?: number }[];
     meshCollectionLabel?: string;
 };
+type DirectTiffSource = { fileUrl: string; fileName: string; fileSize?: number };
 type DatasetViewerFrameState = {
     path?: string;
     directNiiVue?: DirectNiiVueSource;
+    directTiff?: DirectTiffSource;
     omeZarr?: {
         source: string;
         metadata: OmeZarrDisplayMetadata;
@@ -81,6 +84,12 @@ const NEUROSIFT_OPTION: IDatatypeVisualizerOption = {
     desc: 'Explore this NWB file without downloading it.',
 };
 const NEUROSIFT_BASE_URL = 'https://neurosift.app';
+const TIFF_OPTION: IDatatypeVisualizerOption = {
+    _id: 'external-tiff',
+    ui: 'tiff',
+    name: 'TIFF Viewer',
+    desc: 'Inspect this TIFF directly from project storage.',
+};
 const NEUROGLANCER_UI_IDS = new Set(['neuroglancer', 'zarrview']);
 const DIRECT_NIIVUE_UIS = new Set(['niivue', 'volumeviewer', 'papaya', 'tractview', 'surfaces']);
 const VOLUME_EXTENSIONS = ['.nii', '.nii.gz', '.nrrd', '.mgh', '.mgz'];
@@ -147,6 +156,9 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         if (isExternalOmeZarr) {
             return options.filter((option) => !!option.ui && NEUROGLANCER_UI_IDS.has(option.ui));
         }
+        const isExternalTiff =
+            dataset?.storage === 'external' && ['tif', 'tiff', 'neuro/tif', 'neuro/tiff'].includes(datatypeName || '');
+        if (isExternalTiff) return [TIFF_OPTION];
         return options;
     }, [dataset, outputDatatype?.uis, runConfigs]);
 
@@ -308,7 +320,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         });
 
         Object.entries(viewerFrames).forEach(([datasetId, frame]) => {
-            if (frame.path || frame.directNiiVue || frame.loading || frame.error) {
+            if (frame.path || frame.directNiiVue || frame.directTiff || frame.loading || frame.error) {
                 ids.add(datasetId);
             }
         });
@@ -347,6 +359,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
             [datasetId]: {
                 path: current[datasetId]?.path,
                 directNiiVue: current[datasetId]?.directNiiVue,
+                directTiff: current[datasetId]?.directTiff,
                 omeZarr: current[datasetId]?.omeZarr,
                 reloadToken: current[datasetId]?.reloadToken,
                 loading: current[datasetId]?.loading ?? false,
@@ -477,6 +490,42 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         };
     };
 
+    const resolveDirectTiffSource = (targetDataset: IDataset): DirectTiffSource | null => {
+        if (targetDataset.storage !== 'external' || targetDataset.storage_config?.provider !== 's3-project') {
+            return null;
+        }
+        const datatypeName = typeof targetDataset.datatype === 'string' ? undefined : targetDataset.datatype?.name;
+        if (!['tif', 'tiff', 'neuro/tif', 'neuro/tiff'].includes(datatypeName || '')) return null;
+
+        const files = targetDataset.storage_config?.files as
+            | { id?: string; kind?: string; source_path?: string; access?: { url?: string } }[]
+            | undefined;
+        const source = files?.find((file) => file.kind === 'object' && typeof file.source_path === 'string');
+        if (!source?.source_path) throw new Error('This TIFF dataset has no registered source object');
+
+        const directAccessUrl = source.access?.url;
+        if (directAccessUrl) {
+            return {
+                fileUrl: directAccessUrl,
+                fileName: source.source_path.split('/').at(-1) || source.source_path,
+                fileSize: targetDataset.size,
+            };
+        }
+
+        const locator = targetDataset.storage_config?.locator as { bucket?: string } | undefined;
+        const datasetProject = typeof targetDataset.project === 'string' ? project : targetDataset.project;
+        const bucket = locator?.bucket || datasetProject?.storage_config?.bucket;
+        const projectPrefix = datasetProject?.storage_config?.prefix || datasetProject?._id;
+        if (!bucket || !projectPrefix) throw new Error('This TIFF dataset has no accessible S3 location');
+
+        const normalizedPrefix = projectPrefix.endsWith('/') ? projectPrefix : `${projectPrefix}/`;
+        return {
+            fileUrl: buildPublicS3StoreUrl(bucket, `${normalizedPrefix}${source.source_path}`),
+            fileName: source.source_path.split('/').at(-1) || source.source_path,
+            fileSize: targetDataset.size,
+        };
+    };
+
     const searchForExistingStagedTask = async (targetDataset: IDataset): Promise<DatasetViewerSource> => {
         if (!targetDataset?._id) throw new Error('No dataset id');
         let subdir: string | undefined;
@@ -603,6 +652,11 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         if (option.ui && NEUROGLANCER_UI_IDS.has(option.ui)) {
             const viewer = await resolveOmeZarrNeuroglancerUrl(targetDataset);
             if (viewer) return viewer;
+        }
+
+        if (option.ui === 'tiff') {
+            const directTiff = resolveDirectTiffSource(targetDataset);
+            if (directTiff) return { directTiff };
         }
 
         const directNiiVue = await resolveDirectNiiVueSource(targetDataset, option);
@@ -1182,6 +1236,12 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                                                                 meshCollectionLabel={
                                                                     frame.directNiiVue.meshCollectionLabel
                                                                 }
+                                                            />
+                                                        ) : frame?.directTiff ? (
+                                                            <TiffImageViewer
+                                                                fileUrl={frame.directTiff.fileUrl}
+                                                                fileName={frame.directTiff.fileName}
+                                                                fileSize={frame.directTiff.fileSize}
                                                             />
                                                         ) : frame?.path ? (
                                                             <iframe
