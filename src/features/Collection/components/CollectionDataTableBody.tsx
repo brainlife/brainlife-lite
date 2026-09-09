@@ -1,55 +1,82 @@
 import { ICollectionDataset } from '@/models/Dataset.model';
-import { Box, IconButton, TableBody, TableCell, TableRow, Typography } from '@mui/material';
+import { Box, Chip, IconButton, TableBody, TableCell, TableRow } from '@mui/material';
 import { flexRender, Table } from '@tanstack/react-table';
-import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react';
+import { ChevronDown, ChevronRight } from 'lucide-react';
 
 function CollectionDataTableBody({ table }: { table: Table<ICollectionDataset> }) {
     return (
         <TableBody>
-            {table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id}>
-                    {row.getVisibleCells().map((cell) => (
-                        <TableCell
-                            key={cell.id}
-                            sx={{
-                                bgcolor: row.getIsGrouped() ? 'grey.100' : 'grey.50',
-                            }}
-                        >
-                            <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                                {cell.getIsGrouped() ? (
-                                    <>
-                                        {row.getIsExpanded() ? (
+            {table.getRowModel().rows.map((row) => {
+                const isGrouped = row.getIsGrouped();
+                return (
+                    <TableRow
+                        key={row.id}
+                        sx={{
+                            bgcolor: isGrouped ? 'action.hover' : 'background.paper',
+                            '&:hover': {
+                                bgcolor: isGrouped ? 'action.selected' : 'grey.50',
+                            },
+                            transition: 'background-color 0.15s ease',
+                        }}
+                    >
+                        {row.getVisibleCells().map((cell) => (
+                            <TableCell
+                                key={cell.id}
+                                sx={{
+                                    py: 1.25,
+                                    px: 2,
+                                    borderColor: 'divider',
+                                }}
+                            >
+                                <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                                    {cell.getIsGrouped() ? (
+                                        <>
                                             <IconButton
                                                 onClick={row.getToggleExpandedHandler()}
-                                                aria-label="collapse"
+                                                aria-label={row.getIsExpanded() ? 'collapse' : 'expand'}
                                                 size="small"
-                                                sx={{ mx: '0.2rem' }}
+                                                sx={{
+                                                    mr: 1,
+                                                    p: 0.5,
+                                                    color: 'primary.main',
+                                                    bgcolor: 'action.hover',
+                                                    '&:hover': { bgcolor: 'action.selected' },
+                                                }}
                                             >
-                                                <ChevronUpIcon size={16} />
+                                                {row.getIsExpanded() ? (
+                                                    <ChevronDown size={18} />
+                                                ) : (
+                                                    <ChevronRight size={18} />
+                                                )}
                                             </IconButton>
-                                        ) : (
-                                            <IconButton
-                                                onClick={row.getToggleExpandedHandler()}
-                                                aria-label="expand"
+                                            <Box sx={{ fontWeight: 600, color: 'text.primary', fontSize: '0.875rem' }}>
+                                                {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                                            </Box>
+                                            <Chip
                                                 size="small"
-                                                sx={{ mx: '0.2rem' }}
-                                            >
-                                                <ChevronDownIcon size={16} />
-                                            </IconButton>
-                                        )}
-                                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                                        <Typography variant="body2" sx={{ ml: 2 }}>
-                                            ({row.subRows.length})
-                                        </Typography>
-                                    </>
-                                ) : (
-                                    flexRender(cell.column.columnDef.cell, cell.getContext())
-                                )}
-                            </Box>
-                        </TableCell>
-                    ))}
-                </TableRow>
-            ))}
+                                                label={`${row.subRows.length}`}
+                                                sx={{
+                                                    ml: 1.5,
+                                                    height: 20,
+                                                    fontSize: '0.75rem',
+                                                    fontWeight: 600,
+                                                    bgcolor: 'primary.50',
+                                                    color: 'primary.main',
+                                                    borderColor: 'primary.200',
+                                                    '& .MuiChip-label': { px: 0.75 },
+                                                }}
+                                                variant="outlined"
+                                            />
+                                        </>
+                                    ) : (
+                                        flexRender(cell.column.columnDef.cell, cell.getContext())
+                                    )}
+                                </Box>
+                            </TableCell>
+                        ))}
+                    </TableRow>
+                );
+            })}
         </TableBody>
     );
 }

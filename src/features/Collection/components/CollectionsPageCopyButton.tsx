@@ -1,5 +1,5 @@
-import DatatypeChakra from '@/components/DatatypeChakra';
-import UserProjectsSelectorChakra from '@/components/UserProjectsSelectorChakra';
+import Datatype from '@/components/Datatype';
+import UserProjectsSelector from '@/components/UserProjectsSelector';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { IDataType } from '@/models/App.model';
 import { IProject } from '@/models/Project.model';
@@ -7,21 +7,10 @@ import {
     Box,
     Button,
     Checkbox,
-    FormControl,
-    FormLabel,
-    Icon,
+    CircularProgress,
     Popover,
-    PopoverArrow,
-    PopoverBody,
-    PopoverCloseButton,
-    PopoverContent,
-    PopoverHeader,
-    PopoverTrigger,
-    Portal,
-    Spinner,
-    Text,
-    useToast,
-} from '@chakra-ui/react';
+    Typography,
+} from '@mui/material';
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -30,6 +19,7 @@ import { datasetQueries } from '@/hooks/datasetQueries';
 import useGetDataladCollectionById from '@/hooks/useGetDataladCollectionById';
 import useCopyCollectionToProject from '@/hooks/useCopyCollectionToProject';
 import CollectionsPageCopyButtonNew from './CollectionsPageCopyButtonNew';
+import { enqueueSnackbar } from 'notistack';
 
 function CollectionsPageCopyButton() {
     const { data: datatypesMap, isLoading } = useQuery(datatypeQueries.datatypeMap());
@@ -39,9 +29,22 @@ function CollectionsPageCopyButton() {
     const [createNewProject, setCreateNewProject] = useState<'new' | 'existing'>('new');
     const [selectedProject, setSelectedProject] = useState<IProject>();
     const { mutate, isPending } = useCopyCollectionToProject();
-    const toast = useToast();
     const navigate = useNavigate();
     const queryClient = useQueryClient();
+
+    const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
+    const isOpen = Boolean(anchorEl);
+
+    const handleOpenPopover = (event: React.MouseEvent<HTMLButtonElement>) => {
+        setAnchorEl(event.currentTarget);
+    };
+
+    const handleClosePopover = () => {
+        setAnchorEl(null);
+        setSelectedDatatypes([]);
+        setCreateNewProject('new');
+        setSelectedProject(undefined);
+    };
 
     const datatypes = Object.entries(currentVersion?.stats?.datatypes || {}).map(([key, value]) => {
         return {
@@ -71,24 +74,14 @@ function CollectionsPageCopyButton() {
             },
             {
                 onSuccess: async () => {
-                    toast({
-                        title: 'Dataset(s) copied',
-                        status: 'success',
-                        isClosable: true,
-                        position: 'top-right',
-                    });
+                    enqueueSnackbar('Dataset(s) copied', { variant: 'success' });
                     await queryClient.invalidateQueries({
                         queryKey: datasetQueries.project.id(projectId, undefined).queryKey,
                     });
                     navigate(`/projects/${projectId}/workflow/data/objects`);
                 },
                 onError: () => {
-                    toast({
-                        title: 'There was an error',
-                        status: 'error',
-                        isClosable: true,
-                        position: 'top-right',
-                    });
+                    enqueueSnackbar('There was an error', { variant: 'error' });
                 },
                 onSettled: () => {
                     onClose();
@@ -98,148 +91,144 @@ function CollectionsPageCopyButton() {
     };
 
     return (
-        <Popover
-            onClose={() => {
-                setSelectedDatatypes([]);
-                setCreateNewProject('new');
-                setSelectedProject(undefined);
-            }}
-        >
-            {({ onClose }) => (
-                <>
-                    <PopoverTrigger>
-                        <Button size="md" w="120px" ml="2" colorScheme="primary">
-                            {/* <Icon mr="2">
-                                <Copy />
-                            </Icon> */}
-                            Copy
-                            <Icon ml="2">
-                                <ChevronDown />
-                            </Icon>
-                        </Button>
-                    </PopoverTrigger>
-                    <Portal>
-                        <PopoverContent>
-                            <PopoverArrow />
-                            <PopoverHeader fontSize="sm" fontWeight="bold">
-                                Copy collection data to project
-                            </PopoverHeader>
-                            <PopoverCloseButton />
-                            <PopoverBody maxH="90vh" overflowY="auto">
-                                {isLoading ? (
-                                    <Box w="100%" textAlign="center">
-                                        <Spinner />
-                                    </Box>
-                                ) : (
-                                    <Box>
-                                        <FormLabel fontSize="sm" color="muted">
-                                            1. Select the datatypes to copy over
-                                        </FormLabel>
-                                        {datatypes.map(({ datatype, count }, index) => (
-                                            <FormControl key={datatype?._id || index} display="flex">
-                                                <Checkbox
-                                                    isChecked={selectedDatatypes.some(
-                                                        ({ _id }) => _id === datatype?._id
-                                                    )}
-                                                    onChange={() => handleSelectDatatype(datatype)}
-                                                    mr="2"
-                                                    mb="2"
-                                                    display="block"
-                                                    size="lg"
-                                                ></Checkbox>
-                                                <DatatypeChakra
-                                                    name={datatype?.name || ''}
-                                                    supportsJupyterNotebook={!!datatype?.groupAnalysis}
-                                                    validator={!!datatype?.validator}
-                                                    datatypeTags={[]}
-                                                />
-                                                <Text fontSize="sm" ml="2" color="muted">
-                                                    {count}
-                                                </Text>
-                                            </FormControl>
-                                        ))}
-                                        {selectedDatatypes.length > 0 && (
-                                            <>
-                                                <FormLabel fontSize="sm" color="muted">
-                                                    2. Copy data to a new project, or select an existing one
-                                                </FormLabel>
-                                                <Box mb="2">
-                                                    <Button
-                                                        size="xs"
-                                                        w="50%"
-                                                        colorScheme="primary"
-                                                        variant={createNewProject === 'new' ? 'solid' : 'outline'}
-                                                        borderRightRadius={0}
-                                                        onClick={() => setCreateNewProject('new')}
-                                                    >
-                                                        New project
-                                                    </Button>
-                                                    <Button
-                                                        size="xs"
-                                                        w="50%"
-                                                        colorScheme="primary"
-                                                        variant={createNewProject === 'existing' ? 'solid' : 'outline'}
-                                                        borderLeftRadius={0}
-                                                        onClick={() => setCreateNewProject('existing')}
-                                                    >
-                                                        Existing project
-                                                    </Button>
-                                                </Box>
+        <>
+            <Button
+                variant="contained"
+                color="primary"
+                size="small"
+                endIcon={<ChevronDown size={16} />}
+                onClick={handleOpenPopover}
+                sx={{ minWidth: 120, ml: 2 }}
+            >
+                Copy
+            </Button>
 
-                                                {createNewProject === 'new' ? (
-                                                    <CollectionsPageCopyButtonNew
-                                                        onClose={onClose}
-                                                        onCreateNewProject={(projectId) =>
-                                                            handleAddCollectionToProject(projectId, onClose)
-                                                        }
-                                                        collection={currentVersion}
-                                                    />
-                                                ) : (
-                                                    <Box>
-                                                        <UserProjectsSelectorChakra
-                                                            omitProjectFromOptions={undefined}
-                                                            selectedProject={selectedProject}
-                                                            onSelectProject={setSelectedProject}
-                                                        />
-                                                        <Box display="flex" justifyContent="space-between" mt="4">
-                                                            <Button
-                                                                onClick={onClose}
-                                                                variant="solid"
-                                                                colorScheme="red"
-                                                                size="sm"
-                                                                w="48%"
-                                                            >
-                                                                Cancel
-                                                            </Button>
-                                                            <Button
-                                                                variant="solid"
-                                                                colorScheme="primary"
-                                                                size="sm"
-                                                                w="48%"
-                                                                isLoading={isPending}
-                                                                onClick={() =>
-                                                                    handleAddCollectionToProject(
-                                                                        selectedProject?._id,
-                                                                        onClose
-                                                                    )
-                                                                }
-                                                                isDisabled={!selectedProject}
-                                                            >
-                                                                Submit
-                                                            </Button>
-                                                        </Box>
-                                                    </Box>
-                                                )}
-                                            </>
-                                        )}
+            <Popover
+                open={isOpen}
+                anchorEl={anchorEl}
+                onClose={handleClosePopover}
+                anchorOrigin={{
+                    vertical: 'bottom',
+                    horizontal: 'right',
+                }}
+                transformOrigin={{
+                    vertical: 'top',
+                    horizontal: 'right',
+                }}
+                PaperProps={{
+                    sx: { p: 2, width: 340, maxWidth: '90vw', maxHeight: '80vh', overflowY: 'auto' },
+                }}
+            >
+                <Typography variant="subtitle2" fontWeight="bold" sx={{ mb: 1 }}>
+                    Copy collection data to project
+                </Typography>
+
+                {isLoading ? (
+                    <Box sx={{ display: 'flex', justifyContent: 'center', py: 3 }}>
+                        <CircularProgress size={24} />
+                    </Box>
+                ) : (
+                    <Box>
+                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
+                            1. Select the datatypes to copy over
+                        </Typography>
+                        {datatypes.map(({ datatype, count }, index) => (
+                            <Box key={datatype?._id || index} sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
+                                <Checkbox
+                                    size="small"
+                                    checked={selectedDatatypes.some(({ _id }) => _id === datatype?._id)}
+                                    onChange={() => handleSelectDatatype(datatype)}
+                                />
+                                <Box sx={{ flexGrow: 1, minWidth: 0, ml: 0.5 }}>
+                                    <Datatype
+                                        name={datatype?.name || ''}
+                                        supportsGroupAnalysis={!!datatype?.groupAnalysis}
+                                        datatypeTags={[]}
+                                        annotations={[]}
+                                        displayMode="single-line-all"
+                                    />
+                                </Box>
+                                <Typography variant="caption" color="text.secondary" sx={{ ml: 1 }}>
+                                    {count}
+                                </Typography>
+                            </Box>
+                        ))}
+
+                        {selectedDatatypes.length > 0 && (
+                            <Box sx={{ mt: 2 }}>
+                                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
+                                    2. Copy data to a new project, or select an existing one
+                                </Typography>
+                                <Box sx={{ display: 'flex', mb: 1.5 }}>
+                                    <Button
+                                        size="small"
+                                        fullWidth
+                                        variant={createNewProject === 'new' ? 'contained' : 'outlined'}
+                                        onClick={() => setCreateNewProject('new')}
+                                        sx={{ borderTopRightRadius: 0, borderBottomRightRadius: 0 }}
+                                    >
+                                        New project
+                                    </Button>
+                                    <Button
+                                        size="small"
+                                        fullWidth
+                                        variant={createNewProject === 'existing' ? 'contained' : 'outlined'}
+                                        onClick={() => setCreateNewProject('existing')}
+                                        sx={{ borderTopLeftRadius: 0, borderBottomLeftRadius: 0 }}
+                                    >
+                                        Existing project
+                                    </Button>
+                                </Box>
+
+                                {createNewProject === 'new' ? (
+                                    <CollectionsPageCopyButtonNew
+                                        onClose={handleClosePopover}
+                                        onCreateNewProject={(projectId) =>
+                                            handleAddCollectionToProject(projectId, handleClosePopover)
+                                        }
+                                        collection={currentVersion}
+                                    />
+                                ) : (
+                                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+                                        <UserProjectsSelector
+                                            omitProjectFromOptions={undefined}
+                                            selectedProject={selectedProject}
+                                            onSelectProject={setSelectedProject}
+                                        />
+                                        <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1, mt: 1 }}>
+                                            <Button
+                                                onClick={handleClosePopover}
+                                                variant="outlined"
+                                                color="error"
+                                                size="small"
+                                                sx={{ width: '48%' }}
+                                            >
+                                                Cancel
+                                            </Button>
+                                            <Button
+                                                variant="contained"
+                                                color="primary"
+                                                size="small"
+                                                sx={{ width: '48%' }}
+                                                disabled={isPending || !selectedProject}
+                                                onClick={() =>
+                                                    handleAddCollectionToProject(
+                                                        selectedProject?._id,
+                                                        handleClosePopover
+                                                    )
+                                                }
+                                            >
+                                                {isPending ? 'Submitting...' : 'Submit'}
+                                            </Button>
+                                        </Box>
                                     </Box>
                                 )}
-                            </PopoverBody>
-                        </PopoverContent>
-                    </Portal>
-                </>
-            )}
-        </Popover>
+                            </Box>
+                        )}
+                    </Box>
+                )}
+            </Popover>
+        </>
     );
 }
 

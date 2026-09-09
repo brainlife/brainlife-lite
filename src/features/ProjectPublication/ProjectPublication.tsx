@@ -1,30 +1,23 @@
-import AvatarProfileProjectUserChakra from '@/components/AvatarProfile/AvatarProfileProjectUserChakra';
+import AvatarProfileProjectUser from '@/components/AvatarProfile/AvatarProfileProjectUser';
 import CopyButtonCitation from '@/components/CopyButton/CopyButtonCitation';
 import DisplayLicenseInfo from '@/components/DisplayLicenseInfo/DisplayLicenseInfo';
-import ExpandableTextChakra from '@/components/ExpandableTextChakra';
+import ExpandableText from '@/components/ExpandableText';
+import PageSection from '@/components/PageSection';
+import AppRoutesStyles from '@/AppRoutes.styles';
 import { projectQueries } from '@/hooks/projectQueries';
 import { publicationQueries } from '@/hooks/publicationQueries';
 import { resolveBannerImageUrl } from '@/utils/bannerImage';
 import awsLogo from '@/assets/aws.png';
 import brainlifeLogo from '@/assets/logo.svg';
 import {
-    Accordion,
-    Badge,
     Box,
     Button,
-    Card,
-    Heading,
-    Input,
-    InputGroup,
-    InputLeftAddon,
+    Chip,
+    Paper,
     Skeleton,
-    Tab,
-    TabList,
-    TabPanel,
-    TabPanels,
-    Tabs,
-    Text,
-} from '@chakra-ui/react';
+    Stack,
+    Typography,
+} from '@mui/material';
 import Citation from '@components/Citation';
 import Markdown from '@components/Markdown/Markdown';
 import PublicationPathTree from './components/PublicationPathTree';
@@ -32,24 +25,26 @@ import ProjectPublicationRelease from '@features/ProjectPublication/components/P
 import PublicationVisualizationViewer from '@features/ProjectPublication/components/PublicationVisualizationViewer';
 import { useQuery } from '@tanstack/react-query';
 import {
+    BookOpen,
     Calendar,
     ChevronDown,
     ChevronRight,
     ChevronUp,
     Copy,
+    Database,
+    DollarSign,
     Expand,
     Edit,
     ExternalLink,
     FileImage,
+    FileText,
     Globe,
     Link as LinkIcon,
+    User,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, matchPath, useLocation, useNavigate, useParams } from 'react-router-dom';
-import ProjectPublicationSidePanel, { EPublicationTab } from './ProjectPublicationSidePanel';
 import './ProjectPublication.pub2.css';
-
-let debounce: NodeJS.Timeout;
 
 interface IDataSourceSummary {
     path?: string;
@@ -97,7 +92,6 @@ function ProjectPublication() {
         isLoading: getProjectIsLoading,
         isError: getProjectIsError,
     } = useQuery(projectQueries.detail(resolvedProjectId));
-    const [currentIndex, setCurrentIndex] = useState(0);
     const [activeGroupTab, setActiveGroupTab] = useState(0);
     const [readmeExpanded, setReadmeExpanded] = useState(false);
     const [activeSubjectView, setActiveSubjectView] = useState(0);
@@ -187,86 +181,6 @@ function ProjectPublication() {
         setActivePlaylistVideoIndex(0);
         setPlaylistVideoError(false);
     }, [activeGroupTab]);
-
-    useEffect(() => {
-        const onScroll = () => {
-            clearTimeout(debounce);
-            debounce = setTimeout(() => {
-                const fromTop = window.scrollY + 20; // add 20 so that we pass the offsetTop
-
-                let indexWasSetFlag = false;
-                for (let i = ref.current.length - 1; i >= 0; i--) {
-                    const scrollToSection = ref.current[i];
-                    if (scrollToSection.analysisRef && scrollToSection.analysisRef.offsetTop < fromTop) {
-                        indexWasSetFlag = true;
-                        setCurrentIndex(i * 4 + 4);
-                        return;
-                    } else if (
-                        scrollToSection.preprocessingRef &&
-                        scrollToSection.preprocessingRef.offsetTop < fromTop
-                    ) {
-                        indexWasSetFlag = true;
-                        setCurrentIndex(i * 4 + 3);
-                        return;
-                    } else if (scrollToSection.dataRef && scrollToSection.dataRef.offsetTop < fromTop) {
-                        indexWasSetFlag = true;
-                        setCurrentIndex(i * 4 + 2);
-                        return;
-                    } else if (scrollToSection.titleRef && scrollToSection.titleRef.offsetTop < fromTop) {
-                        indexWasSetFlag = true;
-                        setCurrentIndex(i * 4 + 1);
-                        return;
-                    }
-                }
-
-                if (!indexWasSetFlag) setCurrentIndex(0);
-            }, 50);
-        };
-
-        window.addEventListener('scroll', onScroll);
-        return () => {
-            window.removeEventListener('scroll', onScroll);
-        };
-    }, []);
-
-    const handleScroll = (index: number, tab: EPublicationTab) => {
-        if (publicationTitleRef.current && tab === EPublicationTab.PUBLICATION) {
-            publicationTitleRef.current.scrollIntoView({ behavior: 'smooth' });
-            return;
-        }
-        if (!ref.current || ref.current.length === 0) return;
-        const scrollToSection = ref.current[index];
-
-        switch (tab) {
-            case EPublicationTab.TITLE:
-                if (!scrollToSection.titleRef) return;
-                scrollToSection.titleRef.scrollIntoView({ behavior: 'smooth' });
-                break;
-            case EPublicationTab.DATA:
-                if (!scrollToSection.dataRef) {
-                    scrollToSection.titleRef?.scrollIntoView({ behavior: 'smooth' });
-                } else {
-                    scrollToSection.dataRef.scrollIntoView({ behavior: 'smooth' });
-                }
-                break;
-            case EPublicationTab.PREPROCESSING:
-                if (!scrollToSection.preprocessingRef) {
-                    scrollToSection.titleRef?.scrollIntoView({ behavior: 'smooth' });
-                } else {
-                    scrollToSection.preprocessingRef.scrollIntoView({ behavior: 'smooth' });
-                }
-                break;
-            case EPublicationTab.ANALYSIS:
-                if (!scrollToSection.analysisRef) {
-                    scrollToSection.titleRef?.scrollIntoView({ behavior: 'smooth' });
-                } else {
-                    scrollToSection.analysisRef.scrollIntoView({ behavior: 'smooth' });
-                }
-                break;
-            default:
-                break;
-        }
-    };
 
     const renderContactLabel = (contact: unknown) => {
         if (!contact) return 'Unknown';
@@ -372,24 +286,24 @@ function ProjectPublication() {
 
     if (getProjectIsLoading || getPublicationIsLoading) {
         return (
-            <Box>
-                <Skeleton mb="4" h="20px" />
-                <Skeleton mb="4" h="40px" />
-                <Skeleton mb="4" h="20px" />
-                <Skeleton mb="4" h="30px" w="100px" />
-                <Skeleton mb="4" h="20px" />
-                <Skeleton mb="4" h="60px" />
-                <Skeleton mb="4" h="60px" />
-                <Skeleton mb="4" h="200px" />
+            <Box sx={{ pt: 2 }}>
+                <Skeleton height={20} sx={{ mb: 2 }} />
+                <Skeleton height={40} sx={{ mb: 2 }} />
+                <Skeleton height={20} sx={{ mb: 2 }} />
+                <Skeleton height={30} width={100} sx={{ mb: 2 }} />
+                <Skeleton height={20} sx={{ mb: 2 }} />
+                <Skeleton height={60} sx={{ mb: 2 }} />
+                <Skeleton height={60} sx={{ mb: 2 }} />
+                <Skeleton height={200} sx={{ mb: 2 }} />
             </Box>
         );
     }
 
     if ((!!resolvedProjectId && getProjectIsError) || getPublicationIsError) {
         return (
-            <Text color="error" my="4">
-                There was an error loading the publication, please try again
-            </Text>
+            <Typography color="error" sx={{ my: 2 }}>
+                There was an error loading the publication, please try again.
+            </Typography>
         );
     }
 
@@ -503,7 +417,7 @@ function ProjectPublication() {
                     <Box className="org-content-inner">
                         {!groups.length ? (
                             <Box className="content-section">
-                                <Text color="muted">No groups have been added to this publication yet.</Text>
+                                <Typography color="text.secondary">No groups have been added to this publication yet.</Typography>
                             </Box>
                         ) : currentGroup ? (
                             <Box className="group-content">
@@ -980,14 +894,7 @@ function ProjectPublication() {
                                         <div className="section-header">
                                             <h3 className="section-title">Legacy Releases</h3>
                                         </div>
-                                        <Accordion
-                                            defaultIndex={
-                                                publication?.releases && publication.releases.length > 0
-                                                    ? [publication.releases.length - 1]
-                                                    : []
-                                            }
-                                            allowMultiple
-                                        >
+                                        <Box>
                                             {(publication?.releases || []).map((release, index) => (
                                                 <ProjectPublicationRelease
                                                     key={release._id}
@@ -996,7 +903,7 @@ function ProjectPublication() {
                                                     index={index}
                                                 />
                                             ))}
-                                        </Accordion>
+                                        </Box>
                                     </section>
                                 )}
                             </Box>
@@ -1047,16 +954,18 @@ function ProjectPublication() {
                                         <div className="apa-citation-block">
                                             <p className="apa-citation-text">{apaCitation}</p>
                                             <Button
-                                                size="sm"
-                                                variant="outline"
-                                                leftIcon={<Copy size={14} />}
+                                                size="small"
+                                                variant="outlined"
+                                                startIcon={<Copy size={14} />}
                                                 onClick={handleCopyCitation}
                                             >
                                                 Copy
                                             </Button>
                                         </div>
                                     ) : (
-                                        <Text color="muted">No citation available.</Text>
+                                        <Typography variant="body2" color="text.secondary">
+                                            No citation available.
+                                        </Typography>
                                     )}
                                 </div>
 
@@ -1159,9 +1068,9 @@ function ProjectPublication() {
                                         ))}
                                         {relatedPaperLimit < sortedRelatedPapers.length && (
                                             <Button
-                                                mt="2"
-                                                size="sm"
-                                                variant="outline"
+                                                sx={{ mt: 1 }}
+                                                size="small"
+                                                variant="outlined"
                                                 onClick={() => setRelatedPaperLimit(sortedRelatedPapers.length)}
                                             >
                                                 Show More Related Articles
@@ -1185,271 +1094,234 @@ function ProjectPublication() {
     }
 
     return (
-        <Box className="legacy-section-wrap" mb="20">
-            <Box className="legacy-topbar">
-                <Box flexGrow="1">
-                    <Heading size="md" color="primary" ref={publicationTitleRef}>
-                        {publication?.name}
-                    </Heading>
-                </Box>
-                {!!resolvedProjectId && (
-                    <Button
-                        colorScheme="secondary"
-                        w="240px"
-                        minW="240px"
-                        size="md"
-                        leftIcon={<Edit />}
-                        as={Link}
-                        to={`/publications/${publication?._id || publicationId}/edit`}
-                    >
-                        Edit Publication
-                    </Button>
-                )}
-            </Box>
-            <Box>
-                <Box display="flex">
-                    <Box mr={4} flexGrow={1}>
-                        <ExpandableTextChakra
-                            noOfLines={3}
-                            text={publication?.desc}
-                            textProps={{ color: 'muted', my: '2' }}
-                        />
-                        <Box>
-                            <Badge p="1" mr="1" colorScheme="primary">
-                                Created: {date}
-                            </Badge>
-                            {publication?.doi && (
-                                <Badge p="1" colorScheme="primary">
-                                    DOI: {publication?.doi}
-                                </Badge>
-                            )}
-                        </Box>
-                        <Box mt="2">
-                            {(publication?.tags || []).map((tag, index) => (
-                                <Badge mr="1" key={index}>
-                                    {tag}
-                                </Badge>
-                            ))}
-                        </Box>
-                        <Box mt="4">
-                            <Heading size="md" color="primary.400">
-                                Citations
-                            </Heading>
-                            <Box mt="2">
-                                {publication?.doi ? (
-                                    <Box display="flex" justifyContent="space-between" alignItems="start">
-                                        <Citation doi={publication?.doi || ''} />
-                                        <CopyButtonCitation doi={publication?.doi} />
-                                    </Box>
-                                ) : (
-                                    <Text color="warning" fontSize="sm">
-                                        No citation
-                                    </Text>
-                                )}
-                            </Box>
-                        </Box>
-                        <Box mt="4">
-                            <Heading size="md" mb="2" color="primary.400">
-                                Authors
-                            </Heading>
-                            {(publication?.authors || []).length === 0 && (
-                                <Text color="warning" fontSize="sm">
-                                    No authors
-                                </Text>
-                            )}
-                            {(publication?.authors || []).map((author) => (
-                                <AvatarProfileProjectUserChakra showUsername userId={author} key={author} />
-                            ))}
-                        </Box>
-                        <Box mt="4">
-                            <Heading size="md" mb="2" color="primary.400">
-                                Contributors
-                            </Heading>
-                            {(publication?.contributors || []).length === 0 && (
-                                <Text color="warning" fontSize="sm">
-                                    No contributors
-                                </Text>
-                            )}
-                            {(publication?.contributors || []).map((contributor) => (
-                                <AvatarProfileProjectUserChakra showUsername userId={contributor} key={contributor} />
-                            ))}
-                        </Box>
-                        <Box mt="4">
-                            <Heading size="md" color="primary.400">
-                                Funding Sources
-                            </Heading>
-                            <Text color="muted" mb="2" fontSize="sm">
-                                This publication is funded by the following sources
-                            </Text>
-                            <Box>
-                                {(publication?.fundings || []).length === 0 && (
-                                    <Text color="warning" fontSize="sm">
-                                        No funding sources
-                                    </Text>
-                                )}
-                                {(publication?.fundings || []).map(({ id, _id, funder }) => (
-                                    <InputGroup mb="1" size="sm" key={_id}>
-                                        <InputLeftAddon w="200px" display="flex" justifyContent="center">
-                                            {funder}
-                                        </InputLeftAddon>
-                                        <Input readOnly value={id} />
-                                    </InputGroup>
-                                ))}
-                            </Box>
-                        </Box>
-                        <Box mt="4">
-                            <Heading size="md" mb="2" color="primary.400">
-                                ReadMe
-                            </Heading>
-                            {publication?.readme === '' && (
-                                <Text color="warning" fontSize="sm">
-                                    No readme
-                                </Text>
-                            )}
-                            {publication?.readme && (
-                                <Card mt="4" p="4" borderRadius="md" variant="outline">
-                                    <Markdown markdown={publication?.readme || ''} />
-                                </Card>
-                            )}
-                        </Box>
+        <Box margin={AppRoutesStyles.margin} sx={{ pt: 2, pb: 6 }}>
+            {/* Hero Header Banner with S3 Dark Styling */}
+            <Paper
+                elevation={0}
+                sx={{
+                    background: 'linear-gradient(135deg, #071325 0%, #0b1a30 60%, #0f2545 100%)',
+                    color: '#ffffff',
+                    borderRadius: 2,
+                    p: { xs: 2.5, md: 4 },
+                    mb: 4,
+                    position: 'relative',
+                    overflow: 'hidden',
+                    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.2)',
+                }}
+            >
+                <Box
+                    sx={{
+                        display: 'flex',
+                        justify: 'space-between',
+                        alignItems: 'flex-start',
+                        gap: 2,
+                        flexWrap: 'wrap',
+                    }}
+                >
+                    <Box sx={{ flex: 1, minWidth: 0 }}>
+                        <Typography
+                            variant="h4"
+                            fontWeight="bold"
+                            ref={publicationTitleRef}
+                            sx={{
+                                color: '#ffffff',
+                                fontSize: { xs: '1.5rem', md: '2.1rem' },
+                                lineHeight: 1.25,
+                                mb: 2,
+                                letterSpacing: '-0.02em',
+                            }}
+                        >
+                            {publication?.name}
+                        </Typography>
 
-                        {!!(publication?.groups || []).filter((group) => !group.removed).length && (
-                            <Box mt="8">
-                                <Heading size="md" color="primary.400" mb="3">
-                                    Groups
-                                </Heading>
-                                <Tabs index={activeGroupTab} onChange={setActiveGroupTab} variant="enclosed">
-                                    <TabList overflowX="auto" overflowY="hidden" whiteSpace="nowrap">
-                                        {(publication?.groups || [])
-                                            .filter((group) => !group.removed)
-                                            .map((group, index) => (
-                                                <Tab key={`${group.name || 'group'}-${index}`}>
-                                                    {group.name || `Group ${index + 1}`}
-                                                </Tab>
-                                            ))}
-                                    </TabList>
-                                    <TabPanels>
-                                        {(publication?.groups || [])
-                                            .filter((group) => !group.removed)
-                                            .map((group, index) => (
-                                                <TabPanel key={`${group.name || 'panel'}-${index}`} px={0}>
-                                                    {group.desc && (
-                                                        <Text color="muted" mb="3">
-                                                            {group.desc}
-                                                        </Text>
-                                                    )}
-                                                    {group.authors && group.authors.length > 0 && (
-                                                        <Box mb="3">
-                                                            <Text fontWeight="semibold" mb="1">
-                                                                Group Authors
-                                                            </Text>
-                                                            <Text color="muted">
-                                                                {group.authors
-                                                                    .map((author) =>
-                                                                        typeof author === 'string'
-                                                                            ? author
-                                                                            : author?.name || 'Unknown author'
-                                                                    )
-                                                                    .join(', ')}
-                                                            </Text>
-                                                        </Box>
-                                                    )}
-                                                    {group.readme && (
-                                                        <Card mt="2" p="4" borderRadius="md" variant="outline">
-                                                            <Markdown markdown={group.readme || ''} />
-                                                        </Card>
-                                                    )}
-                                                    {group.viewerLinks && group.viewerLinks.length > 0 && (
-                                                        <Box mt="3">
-                                                            <Text fontWeight="semibold" mb="2">
-                                                                Viewer Links
-                                                            </Text>
-                                                            {group.viewerLinks.map((viewerLink, viewerLinkIndex) => (
-                                                                <Button
-                                                                    as="a"
-                                                                    target="_blank"
-                                                                    rel="noopener noreferrer"
-                                                                    href={viewerLink.url}
-                                                                    key={`${viewerLink.title || 'viewer'}-${viewerLinkIndex}`}
-                                                                    size="sm"
-                                                                    mr="2"
-                                                                    mb="2"
-                                                                >
-                                                                    {viewerLink.title || 'Open Viewer'}
-                                                                </Button>
-                                                            ))}
-                                                        </Box>
-                                                    )}
-                                                    {group.resources && group.resources.length > 0 && (
-                                                        <Box mt="3">
-                                                            <Text fontWeight="semibold" mb="2">
-                                                                Assets
-                                                            </Text>
-                                                            {group.resources.map((resource, resourceIndex) => (
-                                                                <Button
-                                                                    as="a"
-                                                                    target="_blank"
-                                                                    rel="noopener noreferrer"
-                                                                    href={resource.url}
-                                                                    key={`${resource.label || 'resource'}-${resourceIndex}`}
-                                                                    size="sm"
-                                                                    variant="outline"
-                                                                    mr="2"
-                                                                    mb="2"
-                                                                >
-                                                                    {resource.label || 'Open Asset'}
-                                                                </Button>
-                                                            ))}
-                                                        </Box>
-                                                    )}
-                                                </TabPanel>
-                                            ))}
-                                    </TabPanels>
-                                </Tabs>
-                            </Box>
+                        {!!publication?.desc && (
+                            <ExpandableText
+                                variant="body1"
+                                sx={{
+                                    color: 'rgba(255, 255, 255, 0.85)',
+                                    lineHeight: 1.6,
+                                    mb: 3,
+                                    fontSize: { xs: '0.95rem', md: '1.05rem' },
+                                }}
+                                noOfLines={3}
+                            >
+                                {publication.desc}
+                            </ExpandableText>
                         )}
 
-                        <Box mt="8">
-                            <Heading size="md" color="primary.400">
-                                Releases
-                            </Heading>
-                            <Accordion
-                                mt="2"
-                                defaultIndex={
-                                    publication?.releases && publication.releases.length > 0
-                                        ? [publication?.releases?.length - 1]
-                                        : []
-                                }
-                                allowMultiple
-                            >
-                                {(publication?.releases || []).length === 0 && (
-                                    <Text color="warning" fontSize="sm">
-                                        No releases
-                                    </Text>
-                                )}
-                                {(publication?.releases || []).map((release, index) => (
-                                    <ProjectPublicationRelease key={release._id} ref={ref} {...release} index={index} />
-                                ))}
-                            </Accordion>
+                        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.25, mt: 2 }}>
+                            {date && (
+                                <Chip
+                                    size="small"
+                                    label={`Created: ${date}`}
+                                    sx={{
+                                        backgroundColor: 'rgba(255, 255, 255, 0.12)',
+                                        color: '#ffffff',
+                                        border: '1px solid rgba(255, 255, 255, 0.2)',
+                                        backdropFilter: 'blur(4px)',
+                                        fontSize: '0.85rem',
+                                        fontWeight: 500,
+                                    }}
+                                />
+                            )}
+                            {publication?.doi && (
+                                <Chip
+                                    size="small"
+                                    label={`DOI: ${publication.doi}`}
+                                    component="a"
+                                    href={`https://doi.org/${publication.doi}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    clickable
+                                    sx={{
+                                        backgroundColor: 'rgba(255, 255, 255, 0.12)',
+                                        color: '#ffffff',
+                                        border: '1px solid rgba(255, 255, 255, 0.2)',
+                                        backdropFilter: 'blur(4px)',
+                                        fontSize: '0.85rem',
+                                        fontWeight: 500,
+                                        '&:hover': {
+                                            backgroundColor: 'rgba(255, 255, 255, 0.22)',
+                                        },
+                                    }}
+                                />
+                            )}
+                            {(publication?.tags || []).map((tag, index) => (
+                                <Chip
+                                    key={index}
+                                    size="small"
+                                    label={tag}
+                                    sx={{
+                                        backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                                        color: 'rgba(255, 255, 255, 0.9)',
+                                        border: '1px solid rgba(255, 255, 255, 0.15)',
+                                        fontSize: '0.8rem',
+                                    }}
+                                />
+                            ))}
                         </Box>
                     </Box>
-                    <ProjectPublicationSidePanel
-                        onScroll={handleScroll}
-                        currentTabIndex={currentIndex}
-                        releases={publication?.releases || []}
-                    />
+
+                    {!!resolvedProjectId && (
+                        <Button
+                            component={Link}
+                            to={`/publications/${publication?._id || publicationId}/edit`}
+                            variant="outlined"
+                            startIcon={<Edit size={16} />}
+                            sx={{
+                                flexShrink: 0,
+                                color: '#ffffff',
+                                borderColor: 'rgba(255, 255, 255, 0.4)',
+                                '&:hover': {
+                                    borderColor: '#ffffff',
+                                    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+                                },
+                                borderRadius: 1.5,
+                                textTransform: 'none',
+                                px: 2,
+                                py: 0.75,
+                            }}
+                        >
+                            Edit Publication
+                        </Button>
+                    )}
                 </Box>
-                {publication?.license && (
-                    <Box mt="4">
-                        <Heading size="md" color="primary.400">
-                            License
-                        </Heading>
-                        <Box>
-                            <DisplayLicenseInfo licenseId={publication.license} />
+            </Paper>
+
+            <Stack spacing={4} sx={{ maxWidth: '100%' }}>
+                {/* Citations Section */}
+                <PageSection title="Citations" icon={<BookOpen size={20} />} accent="datatypes">
+                    {publication?.doi ? (
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 2 }}>
+                            <Citation doi={publication.doi} />
+                            <CopyButtonCitation doi={publication.doi} />
                         </Box>
-                    </Box>
+                    ) : (
+                        <Typography variant="body2" color="warning.main">
+                            No citation available
+                        </Typography>
+                    )}
+                </PageSection>
+
+                {/* Authors Section */}
+                <PageSection title="Authors" icon={<User size={20} />} accent="datatypes">
+                    {(publication?.authors || []).length === 0 ? (
+                        <Typography variant="body2" color="warning.main">
+                            No authors specified
+                        </Typography>
+                    ) : (
+                        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
+                            {((publication?.authors || []) as any[]).map((author, index) => {
+                                const key = typeof author === 'object' && author !== null ? (author._id || author.sub || author.id || author.name || index) : author;
+                                return (
+                                    <AvatarProfileProjectUser key={String(key)} userId={author} displayName="fullname" />
+                                );
+                            })}
+                        </Box>
+                    )}
+                </PageSection>
+
+                {/* Contributors Section */}
+                {(publication?.contributors || []).length > 0 && (
+                    <PageSection title="Contributors" icon={<User size={20} />} accent="datatypes">
+                        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
+                            {((publication?.contributors || []) as any[]).map((contributor, index) => {
+                                const key = typeof contributor === 'object' && contributor !== null ? (contributor._id || contributor.sub || contributor.id || contributor.name || index) : contributor;
+                                return (
+                                    <AvatarProfileProjectUser key={String(key)} userId={contributor} displayName="fullname" />
+                                );
+                            })}
+                        </Box>
+                    </PageSection>
                 )}
-            </Box>
+
+                {/* Funding Sources Section */}
+                {(publication?.fundings || []).length > 0 && (
+                    <PageSection title="Funding Sources" icon={<DollarSign size={20} />} accent="datatypes">
+                        <Stack spacing={1}>
+                            {(publication?.fundings || []).map(({ id, _id, funder }, index) => (
+                                <Paper key={_id || index} variant="outlined" sx={{ p: 1.5, display: 'flex', alignItems: 'center', gap: 2 }}>
+                                    <Typography variant="subtitle2" fontWeight="bold" sx={{ width: 160, flexShrink: 0 }}>
+                                        {funder}
+                                    </Typography>
+                                    <Typography variant="body2" color="text.secondary">
+                                        {id}
+                                    </Typography>
+                                </Paper>
+                            ))}
+                        </Stack>
+                    </PageSection>
+                )}
+
+                {/* Readme Section */}
+                {publication?.readme && (
+                    <PageSection title="ReadMe" icon={<FileText size={20} />} accent="datatypes">
+                        <Paper variant="outlined" sx={{ p: 2 }}>
+                            <Markdown markdown={publication.readme} />
+                        </Paper>
+                    </PageSection>
+                )}
+
+                {/* Releases Section */}
+                <PageSection title="Releases" icon={<Database size={20} />} accent="datatypes">
+                    {(publication?.releases || []).length === 0 ? (
+                        <Typography variant="body2" color="warning.main">
+                            No releases available
+                        </Typography>
+                    ) : (
+                        (publication?.releases || []).map((release, index) => (
+                            <ProjectPublicationRelease key={release._id} ref={ref} {...release} index={index} />
+                        ))
+                    )}
+                </PageSection>
+
+                {/* License Section */}
+                {publication?.license && (
+                    <PageSection title="License" icon={<BookOpen size={20} />} accent="datatypes">
+                        <DisplayLicenseInfo licenseId={publication.license} />
+                    </PageSection>
+                )}
+            </Stack>
         </Box>
     );
 }
