@@ -68,10 +68,12 @@ function DatasetModalDetails({
     const { canEdit } = useProjectPrivileges(projectId);
 
     const createDate = new Date(dataset?.create_date || '');
+    const isBossDBDataset = dataset?.storage_config?.provider === 'bossdb';
 
     const datasetSizeString = useMemo(() => {
+        if (isBossDBDataset && !dataset?.size) return 'Remote';
         return prettyBytes(dataset?.size || 0);
-    }, [dataset?.size]);
+    }, [dataset?.size, isBossDBDataset]);
 
     const configs: IConfigRow[] = useMemo(() => {
         const rows: IConfigRow[] = [];
@@ -211,7 +213,7 @@ function DatasetModalDetails({
                                     </TableCell>
                                 </TableRow>
                             )}
-                            {dataset?.size && (
+                            {(Boolean(dataset?.size) || isBossDBDataset) && (
                                 <TableRow>
                                     <TableCell sx={{ border: 'none', whiteSpace: 'nowrap' }}>Size</TableCell>
                                     <TableCell sx={{ border: 'none' }}>{datasetSizeString}</TableCell>

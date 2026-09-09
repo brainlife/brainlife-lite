@@ -34,6 +34,8 @@ import TiffImageViewer from '@/features/ProjectDataS3/components/TiffImageViewer
 import {
     buildPublicS3ObjectUrl,
     buildPublicS3StoreUrl,
+    generateBossDBNeuroglancerUrl,
+    generateBossDBOverlayNeuroglancerUrl,
     generateOmeZarrNeuroglancerUrl,
     getDefaultOmeZarrDisplaySettings,
     inspectOmeZarrDisplayMetadata,
@@ -257,6 +259,45 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
             .map((datasetId) => compatibleDatasets.find((item) => getDatasetId(item) === datasetId))
             .filter((item): item is IDataset => !!item);
     }, [compatibleDatasets, selectedDatasetIds]);
+
+    const bossDBOverlayPath = useMemo(() => {
+        if (selectedDatasetsForView.length < 2) return null;
+
+        const channels = selectedDatasetsForView.map((item) => {
+            if (item.storage !== 'external' || item.storage_config?.provider !== 'bossdb') return null;
+            const locator = item.storage_config.locator as
+                | { collection?: unknown; experiment?: unknown; channel?: unknown }
+                | undefined;
+            const access = item.storage_config.access as { cloudpath?: unknown } | undefined;
+            const channel = item.storage_config.channel as { type?: unknown } | undefined;
+            if (
+                typeof locator?.collection !== 'string' ||
+                typeof locator.experiment !== 'string' ||
+                typeof access?.cloudpath !== 'string'
+            ) {
+                return null;
+            }
+
+            const rawType = String(channel?.type || item.datatype_tags?.[0] || '').toLowerCase();
+            return {
+                collection: locator.collection,
+                experiment: locator.experiment,
+                cloudpath: access.cloudpath,
+                name: typeof locator.channel === 'string' ? locator.channel : item.desc || 'BossDB channel',
+                type: ['annotation', 'segmentation'].includes(rawType) ? ('segmentation' as const) : ('image' as const),
+            };
+        });
+        if (channels.some((channel) => !channel)) return null;
+
+        const resolvedChannels = channels.filter((channel): channel is NonNullable<typeof channel> => !!channel);
+        const spatialKey = `${resolvedChannels[0].collection}/${resolvedChannels[0].experiment}`;
+        if (resolvedChannels.some((channel) => `${channel.collection}/${channel.experiment}` !== spatialKey)) {
+            return null;
+        }
+        if (!resolvedChannels.some((channel) => channel.type === 'image')) return null;
+
+        return generateBossDBOverlayNeuroglancerUrl(resolvedChannels);
+    }, [selectedDatasetsForView]);
 
     const comparisonCodesByDatasetId = useMemo(() => {
         const grouped = new Map<string, IDataset[]>();
@@ -491,6 +532,28 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         };
     };
 
+    const resolveBossDBNeuroglancerUrl = (targetDataset: IDataset) => {
+        if (targetDataset.storage !== 'external' || targetDataset.storage_config?.provider !== 'bossdb') {
+            return null;
+        }
+        const datatypeName = typeof targetDataset.datatype === 'string' ? undefined : targetDataset.datatype?.name;
+        if (datatypeName !== 'neuro/bossdb') return null;
+
+        const access = targetDataset.storage_config?.access as { cloudpath?: unknown } | undefined;
+        const locator = targetDataset.storage_config?.locator as { channel?: unknown } | undefined;
+        const channel = targetDataset.storage_config?.channel as { type?: unknown } | undefined;
+        if (typeof access?.cloudpath !== 'string') {
+            throw new Error('This BossDB channel has no public CloudVolume source');
+        }
+
+        const layerType = ['annotation', 'segmentation'].includes(String(channel?.type).toLowerCase())
+            ? 'segmentation'
+            : 'image';
+        const channelName =
+            typeof locator?.channel === 'string' ? locator.channel : targetDataset.desc || 'BossDB channel';
+        return { path: generateBossDBNeuroglancerUrl(access.cloudpath, channelName, layerType) };
+    };
+
     const resolveDirectTiffSource = (targetDataset: IDataset): DirectTiffSource | null => {
         if (targetDataset.storage !== 'external' || targetDataset.storage_config?.provider !== 's3-project') {
             return null;
@@ -642,6 +705,8 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         }
 
         if (option.ui && NEUROGLANCER_UI_IDS.has(option.ui)) {
+            const bossDBViewer = resolveBossDBNeuroglancerUrl(targetDataset);
+            if (bossDBViewer) return bossDBViewer;
             const viewer = await resolveOmeZarrNeuroglancerUrl(targetDataset);
             if (viewer) return viewer;
         }
@@ -779,6 +844,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
 
     const modalTitleText = useMemo(() => {
         if (!selectedDataset) return viewerModal.title;
+        if (bossDBOverlayPath) return `${viewerModal.title} - ${panelCount} overlaid channels`;
         if (panelCount <= 1 && selectedDatasetsForView[0]) {
             return `${viewerModal.title} - ${getDatasetHeaderLabel(selectedDatasetsForView[0])}`;
         }
@@ -786,7 +852,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
             return `${viewerModal.title} - Comparing ${panelCount} datasets`;
         }
         return viewerModal.title;
-    }, [panelCount, selectedDataset, selectedDatasetsForView, viewerModal.title]);
+    }, [bossDBOverlayPath, panelCount, selectedDataset, selectedDatasetsForView, viewerModal.title]);
     const panelGridSx = useMemo(() => {
         if (focusedDatasetId) {
             return {
@@ -820,7 +886,9 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
     }, [focusedDatasetId, panelCount]);
 
     const primaryModalPath =
-        (selectedDatasetIds.length > 0 ? viewerFrames[selectedDatasetIds[0]]?.path : undefined) || viewerModal.path;
+        bossDBOverlayPath ||
+        (selectedDatasetIds.length > 0 ? viewerFrames[selectedDatasetIds[0]]?.path : undefined) ||
+        viewerModal.path;
 
     const resolvedMenuAnchorEl = menuAnchorEl !== undefined ? menuAnchorEl : anchorEl;
     const isOpen = Boolean(resolvedMenuAnchorEl);
@@ -990,7 +1058,15 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                                         <Alert severity="error">{viewerError}</Alert>
                                     </Box>
                                 ) : null}
-                                {selectedDataset ? (
+                                {selectedDataset && bossDBOverlayPath ? (
+                                    <iframe
+                                        key={bossDBOverlayPath}
+                                        title={`${viewerModal.title || 'Neuroglancer'} - BossDB overlay`}
+                                        src={bossDBOverlayPath}
+                                        style={{ width: '100%', height: '100%', border: 'none' }}
+                                        allow="clipboard-read; clipboard-write; fullscreen"
+                                    />
+                                ) : selectedDataset ? (
                                     <Box
                                         sx={{
                                             display: 'grid',

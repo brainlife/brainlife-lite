@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
     buildPublicS3StoreUrl,
+    generateBossDBNeuroglancerUrl,
+    generateBossDBOverlayNeuroglancerUrl,
     generateOmeZarrNeuroglancerUrl,
     getDefaultOmeZarrDisplaySettings,
     inspectOmeZarrDisplayMetadata,
@@ -11,6 +13,49 @@ afterEach(() => {
 });
 
 describe('OME-Zarr Neuroglancer helpers', () => {
+    it('builds a streaming BossDB image source from its public CloudVolume path', () => {
+        const viewerUrl = generateBossDBNeuroglancerUrl(
+            's3://bossdb-open-data/collection/experiment/em/',
+            'em',
+            'image'
+        );
+        const state = JSON.parse(decodeURIComponent(viewerUrl.split('#!')[1]));
+
+        expect(state.layers[0]).toMatchObject({
+            type: 'image',
+            source: 'precomputed://s3://bossdb-open-data/collection/experiment/em',
+            name: 'em',
+        });
+    });
+
+    it('uses a segmentation layer for BossDB annotation channels', () => {
+        const viewerUrl = generateBossDBNeuroglancerUrl(
+            's3://bossdb-open-data/collection/experiment/seg',
+            'seg',
+            'segmentation'
+        );
+        const state = JSON.parse(decodeURIComponent(viewerUrl.split('#!')[1]));
+
+        expect(state.layers[0].type).toBe('segmentation');
+    });
+
+    it('combines compatible BossDB image and annotation channels in one viewer state', () => {
+        const viewerUrl = generateBossDBOverlayNeuroglancerUrl([
+            { cloudpath: 's3://bossdb-open-data/example/scan/em', name: 'em', type: 'image' },
+            { cloudpath: 's3://bossdb-open-data/example/scan/seg', name: 'seg', type: 'segmentation' },
+        ]);
+        const state = JSON.parse(decodeURIComponent(viewerUrl.split('#!')[1]));
+
+        expect(state.layers).toHaveLength(2);
+        expect(state.layers[0]).toMatchObject({ type: 'image', name: 'em' });
+        expect(state.layers[1]).toMatchObject({
+            type: 'segmentation',
+            name: 'seg',
+            selectedAlpha: 0.7,
+            notSelectedAlpha: 0.35,
+        });
+    });
+
     it('builds an encoded S3 store-root URL without enumerating objects', () => {
         expect(buildPublicS3StoreUrl('public-bucket', 'project/sub 01/image.ome.zarr/')).toBe(
             'https://public-bucket.s3.amazonaws.com/project/sub%2001/image.ome.zarr/'

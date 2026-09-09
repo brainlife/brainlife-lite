@@ -2,7 +2,7 @@ import { Tooltip, Typography } from '@mui/material';
 import prettyBytes from 'pretty-bytes';
 import { SUBJECT_SESSION_COLUMN_ID, type DataTableCellContext } from '../hooks/useDataTableState';
 
-function DataTableCell({ getValue, column }: DataTableCellContext) {
+function DataTableCell({ getValue, column, row }: DataTableCellContext) {
     const cellValue = getValue();
     if (column.id === 'Created') {
         const formattedDate = new Date(cellValue as string).toLocaleDateString();
@@ -13,7 +13,10 @@ function DataTableCell({ getValue, column }: DataTableCellContext) {
         );
     } else if (column.id === 'Size') {
         const value = getValue<number>();
-        if (!value) return null;
+        if (!value) {
+            if (row.original.storage_config?.provider !== 'bossdb') return null;
+            return <Typography sx={{ fontSize: '12px' }}>Remote</Typography>;
+        }
 
         const sizeString = prettyBytes(value);
 
