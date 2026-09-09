@@ -32,6 +32,7 @@ import DatasetViewerSidebar from './DatasetViewerSidebar';
 import NiiVueViewer from '@/features/ProjectDataS3/components/NiiVueViewer';
 import TiffImageViewer from '@/features/ProjectDataS3/components/TiffImageViewer';
 import {
+    buildPublicS3ObjectUrl,
     buildPublicS3StoreUrl,
     generateOmeZarrNeuroglancerUrl,
     getDefaultOmeZarrDisplaySettings,
@@ -503,15 +504,6 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         const source = files?.find((file) => file.kind === 'object' && typeof file.source_path === 'string');
         if (!source?.source_path) throw new Error('This TIFF dataset has no registered source object');
 
-        const directAccessUrl = source.access?.url;
-        if (directAccessUrl) {
-            return {
-                fileUrl: directAccessUrl,
-                fileName: source.source_path.split('/').at(-1) || source.source_path,
-                fileSize: targetDataset.size,
-            };
-        }
-
         const locator = targetDataset.storage_config?.locator as { bucket?: string } | undefined;
         const datasetProject = typeof targetDataset.project === 'string' ? project : targetDataset.project;
         const bucket = locator?.bucket || datasetProject?.storage_config?.bucket;
@@ -520,7 +512,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
 
         const normalizedPrefix = projectPrefix.endsWith('/') ? projectPrefix : `${projectPrefix}/`;
         return {
-            fileUrl: buildPublicS3StoreUrl(bucket, `${normalizedPrefix}${source.source_path}`),
+            fileUrl: buildPublicS3ObjectUrl(bucket, `${normalizedPrefix}${source.source_path}`),
             fileName: source.source_path.split('/').at(-1) || source.source_path,
             fileSize: targetDataset.size,
         };
