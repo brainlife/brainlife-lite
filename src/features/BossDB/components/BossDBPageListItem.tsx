@@ -1,21 +1,8 @@
 import { IBossDBCollection } from '@/models/BossDB.model';
-import {
-    Avatar,
-    Box,
-    Button,
-    Chip,
-    Menu,
-    MenuItem,
-    Paper,
-    Typography,
-} from '@mui/material';
-import { memo, useMemo, useState } from 'react';
+import { Avatar, Box, Chip, Paper, Typography } from '@mui/material';
+import { memo, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronDown, ExternalLink, Download, FolderPlus, Calendar, Database, FileText } from 'lucide-react';
-import { CreateProjectModal } from '@/components/CreateProjectModal';
-import { IProjectDataset } from '@/models/Project.model';
-import { useAuth } from '@/contexts/AuthContext';
-import { enqueueSnackbar } from 'notistack';
+import { Calendar, Database, FileText } from 'lucide-react';
 
 interface BossDBPageListItemProps extends IBossDBCollection {}
 
@@ -31,23 +18,8 @@ function BossDBPageListItem(props: BossDBPageListItemProps) {
         tags,
         publications,
         dataTypes,
-        links,
     } = props;
     const navigate = useNavigate();
-    const { auth } = useAuth();
-    const [isCreateProjectOpen, setIsCreateProjectOpen] = useState(false);
-    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-    const isMenuOpen = Boolean(anchorEl);
-
-    const handleMenuClick = (event: React.MouseEvent<HTMLElement>) => {
-        event.stopPropagation();
-        setAnchorEl(event.currentTarget);
-    };
-
-    const handleMenuClose = (e?: React.MouseEvent) => {
-        if (e) e.stopPropagation();
-        setAnchorEl(null);
-    };
 
     // Flatten species and tags into unified metadata items
     const metadataItems = useMemo(() => {
@@ -72,50 +44,6 @@ function BossDBPageListItem(props: BossDBPageListItemProps) {
 
     const displayedMetadata = metadataItems.slice(0, 1);
     const remainingCount = metadataItems.length - displayedMetadata.length;
-
-    const projectDataset: IProjectDataset = {
-        type: 'bossdb',
-        id: '',
-        metadata: {
-            name,
-            description: blurb,
-            species,
-            dataTypes,
-            publications,
-            originalId: id.toString(),
-        },
-    };
-
-    const handleVisualize = (e: React.MouseEvent) => {
-        e.stopPropagation();
-        handleMenuClose();
-        const neuroglancerLink = links?.find((link) => link.name.toLowerCase().includes('neuroglancer'));
-
-        if (neuroglancerLink && neuroglancerLink.url) {
-            window.open(neuroglancerLink.url, '_blank');
-            enqueueSnackbar(`Opening ${name} in Neuroglancer viewer`, { variant: 'info' });
-        } else {
-            enqueueSnackbar(`No Neuroglancer link found for ${name}`, { variant: 'warning' });
-        }
-    };
-
-    const handleProjectCreation = (e: React.MouseEvent) => {
-        e.stopPropagation();
-        handleMenuClose();
-
-        if (!auth.jwt || !auth.payload.sub) {
-            enqueueSnackbar('Please log in to create a new project', { variant: 'warning' });
-            return;
-        }
-
-        setIsCreateProjectOpen(true);
-    };
-
-    const handleDownload = (e: React.MouseEvent) => {
-        e.stopPropagation();
-        handleMenuClose();
-        enqueueSnackbar(`Preparing download for ${name} (placeholder)`, { variant: 'info' });
-    };
 
     return (
         <Paper
@@ -209,7 +137,7 @@ function BossDBPageListItem(props: BossDBPageListItemProps) {
                     </Box>
                 </Box>
 
-                {/* Meta Information & Actions Section */}
+                {/* Meta Information Section */}
                 <Box
                     sx={{
                         display: 'flex',
@@ -219,7 +147,6 @@ function BossDBPageListItem(props: BossDBPageListItemProps) {
                         ml: 2,
                         flexShrink: 0,
                     }}
-                    onClick={(e) => e.stopPropagation()}
                 >
                     <Typography variant="body2" color="text.secondary" sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.5 }}>
                         <Calendar size={16} /> Created: {new Date(date).toLocaleDateString()}
@@ -236,43 +163,8 @@ function BossDBPageListItem(props: BossDBPageListItemProps) {
                             <Database size={16} /> {dataTypes.length} data type{dataTypes.length > 1 ? 's' : ''}
                         </Typography>
                     )}
-
-                    {/* Actions Menu Button */}
-                    <Box>
-                        <Button
-                            size="small"
-                            variant="outlined"
-                            endIcon={<ChevronDown size={16} />}
-                            onClick={handleMenuClick}
-                        >
-                            Actions
-                        </Button>
-                        <Menu
-                            anchorEl={anchorEl}
-                            open={isMenuOpen}
-                            onClose={() => handleMenuClose()}
-                            onClick={(e) => e.stopPropagation()}
-                        >
-                            <MenuItem onClick={handleVisualize}>
-                                <ExternalLink size={16} style={{ marginRight: 8 }} /> Visualize in Neuroglancer
-                            </MenuItem>
-                            <MenuItem onClick={handleProjectCreation}>
-                                <FolderPlus size={16} style={{ marginRight: 8 }} /> Create Project w/ Dataset
-                            </MenuItem>
-                            <MenuItem onClick={handleDownload}>
-                                <Download size={16} style={{ marginRight: 8 }} /> Download Dataset
-                            </MenuItem>
-                        </Menu>
-                    </Box>
                 </Box>
             </Box>
-
-            {/* Project Creation Modal */}
-            <CreateProjectModal
-                isOpen={isCreateProjectOpen}
-                onClose={() => setIsCreateProjectOpen(false)}
-                initialDatasets={[projectDataset]}
-            />
         </Paper>
     );
 }

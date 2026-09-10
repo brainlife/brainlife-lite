@@ -5,6 +5,13 @@
     background: #f8f9fb;
 }
 
+.project-publication-pub2 button,
+.project-publication-pub2 input,
+.project-publication-pub2 select,
+.project-publication-pub2 textarea {
+    font-family: inherit;
+}
+
 .project-publication-breadcrumbs {
     max-width: 1200px;
     margin: 0 auto;

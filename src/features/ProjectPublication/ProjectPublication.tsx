@@ -309,7 +309,7 @@ function ProjectPublication() {
 
     if (isPub2Style) {
         return (
-            <Box className="project-publication-pub2">
+            <Box className="project-publication-pub2" sx={{ fontFamily: (theme) => theme.typography.fontFamily }}>
                 {!!publication?.removed && <Box className="pub-removed-alert">This publication has been removed</Box>}
 
                 <Box className="org-hero">

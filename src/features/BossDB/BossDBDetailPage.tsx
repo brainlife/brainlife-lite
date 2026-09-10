@@ -150,7 +150,7 @@ function BossDBDetailPage() {
             <Box sx={{ borderBottom: '1px solid', borderColor: 'divider', mb: 3 }}>
                 <Tabs value={selectedTab} onChange={handleSelectTab}>
                     <Tab sx={{ fontWeight: 600 }} label="1. Overview" />
-                    <Tab sx={{ fontWeight: 600 }} label="2. Data / S3 Browser" />
+                    <Tab sx={{ fontWeight: 600 }} label="2. Data" />
                 </Tabs>
             </Box>
 

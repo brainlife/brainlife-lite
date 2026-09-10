@@ -65,7 +65,7 @@ function BossDBPageSidebar({ collection }: { collection: IBossDBCollection }) {
                             <Chip key={`dt-${idx}`} label={dt} size="small" color="success" variant="outlined" />
                         ))}
                         {collection.tags?.map((t, idx) => (
-                            <Chip key={`tag-${idx}`} label={t} size="small" color="secondary" variant="outlined" />
+                            <Chip key={`tag-${idx}`} label={t} size="small" variant="outlined" />
                         ))}
                     </Box>
                 </PageSection>

@@ -73,7 +73,6 @@ export interface IImportedDLDataset {
     _id?: string;
 }
 
-// Project creation interfaces
 export interface IProjectDataset {
     type: 'dandi' | 'bossdb';
     id: string;
@@ -82,30 +81,6 @@ export interface IProjectDataset {
         description?: string;
         [key: string]: any;
     };
-}
-
-export interface IGroup {
-    _id?: number;
-    id: number;
-    name: string;
-    desc: string;
-    admins: string[];
-    members: string[];
-    create_date: string;
-    active: boolean;
-}
-
-export interface ICreateGroupRequest {
-    admins: number[]; // Array of user subs
-    members: number[]; // Array of user subs
-}
-
-export interface ICreateProjectRequest {
-    name: string;
-    desc: string;
-    group_id: number;
-    access: 'public' | 'private';
-    datasets?: IProjectDataset[];
 }
 
 export interface IProject {
