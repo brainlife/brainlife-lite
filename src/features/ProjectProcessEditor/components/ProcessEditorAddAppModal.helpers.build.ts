@@ -43,7 +43,13 @@ function buildPrimaryAndDependantPathsForAppSubmission(
         // can fetch only the metadata/chunks it reads. Individual objects use
         // the freshly signed HTTPS URL.
         const mappedUrl = mappedAccess?.uri || mappedAccess?.url;
-        const remoteUrl = mappedUrl || taskOutput.source.url;
+        // A per-file map is authoritative: falling back to the dataset URL
+        // could silently give a multi-file app the wrong object.
+        const remoteUrl =
+            mappedUrl ||
+            (taskOutput.source.files && Object.keys(taskOutput.source.files).length
+                ? undefined
+                : taskOutput.source.url);
         if (!remoteUrl) {
             return { path: `remote input is missing a URL for ${inputAppConfig.file_id}`, subdirs: [], isError: true };
         }
@@ -121,6 +127,7 @@ function buildConfigAndDepsConfig(
                     };
                     dependantsConfigToBuild.push(dependantConfig);
                 }
+                if (selectedTaskOutput?.source?.type !== 'remote') dependantConfig.mode = 'filesystem';
 
                 const { path, subdirs, isError } = buildPrimaryAndDependantPathsForAppSubmission(
                     inputConfig.input,
@@ -130,7 +137,8 @@ function buildConfigAndDepsConfig(
                     dependantConfig.subdirs
                 );
                 if (subdirs.length > 0) dependantConfig.subdirs = subdirs;
-                if (isError || !inputConfig.input.multi) {
+                if (isError) throw new Error(path);
+                if (!inputConfig.input.multi) {
                     configToBuild[configKey] = path;
                 } else if (Array.isArray(configToBuild[configKey])) {
                     (configToBuild[configKey] as string[]).push(path);

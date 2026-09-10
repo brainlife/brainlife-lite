@@ -16,12 +16,16 @@ export const isPrimaryService = (taskServiceName: string) => {
     return (
         !isSecondaryService(taskServiceName) &&
         !isValidatorService(taskServiceName) &&
-        taskServiceName !== EBrainlifeServiceName.BRAINLIFEAPPSTAGE
+        taskServiceName !== EBrainlifeServiceName.BRAINLIFEAPPSTAGE &&
+        taskServiceName !== EBrainlifeServiceName.BRAINLIFEAPPSTAGEREFERENCE
     );
 };
 
 export const isStagingTask = (task: ITask) => {
-    return task.service === EBrainlifeServiceName.BRAINLIFEAPPSTAGE;
+    return (
+        task.service === EBrainlifeServiceName.BRAINLIFEAPPSTAGE ||
+        task.service === EBrainlifeServiceName.BRAINLIFEAPPSTAGEREFERENCE
+    );
 };
 
 export const getInputTasksForAppTask = <T extends ITask>(appTask: T, tasks: T[]): T[] => {

@@ -1,0 +1,121 @@
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { IDataset } from '@/models/Dataset.model';
+import { ETaskStatus } from '@/models/Instance.model';
+import type { ProcessGraphDataNode } from '@/features/ProjectProcessEditor/processEditor.types';
+
+const mocks = vi.hoisted(() => ({
+    findStaged: vi.fn(),
+    datatype: {
+        _id: 'html-type',
+        name: 'report/html',
+        uis: [
+            { _id: 'raw', ui: 'raw', name: 'File Viewer' },
+            { _id: 'html', ui: 'html', name: 'HTML Viewer' },
+        ],
+    },
+}));
+vi.mock('@tanstack/react-query', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('@tanstack/react-query')>()),
+    useQuery: () => ({ data: undefined }),
+    useQueryClient: () => ({ fetchQuery: vi.fn() }),
+}));
+vi.mock('@/hooks/useGetDataTypeById', () => ({ default: () => ({ data: mocks.datatype, isLoading: false }) }));
+vi.mock('@/hooks/useGetStagedTaskByDatasetIdImperative', () => ({
+    default: () => ({ mutateAsync: mocks.findStaged }),
+}));
+vi.mock('@/hooks/useStageData', () => ({ default: () => ({ mutateAsync: vi.fn() }) }));
+vi.mock('@/hooks/useCreateInstance', () => ({ default: () => ({ mutateAsync: vi.fn() }) }));
+vi.mock('@/hooks/useGetTaskFilesByTaskIdImperative', () => ({
+    default: () => ({ mutateAsync: vi.fn().mockResolvedValue([]) }),
+}));
+vi.mock('@/hooks/useGetTasksImperative', () => ({ default: () => ({ mutateAsync: vi.fn() }) }));
+vi.mock('@/features/ProjectDataS3/components/NiiVueViewer', () => ({ default: () => null }));
+vi.mock('@/features/ProjectDataS3/components/TiffImageViewer', () => ({ default: () => null }));
+vi.mock('./DatasetViewerSidebar', () => ({ default: () => null }));
+vi.mock('@/components/DatasetModal/DatasetModal', () => ({ default: () => null }));
+vi.mock('@/components/AvatarBrainlife', () => ({ default: () => null }));
+vi.mock('@/components/DatatypeNext', () => ({ default: () => null }));
+vi.mock('@/components/DataStatusIcon', () => ({ default: () => null }));
+vi.mock('@/hooks/useDownloadTaskFiles', () => ({ default: () => vi.fn() }));
+
+import VisualizeDatatypeButton from './VisualizeDatatypeButton';
+import { ProcessEditorInventoryDataItem } from '@/features/ProjectProcessEditor/components/ProcessEditorInventoryItem';
+
+const dataset = { _id: 'dataset', datatype: mocks.datatype, project: 'project' } as IDataset;
+afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+});
+
+async function choose(name: string) {
+    fireEvent.click(screen.getByRole('button', { name: 'Visualize' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name }));
+}
+
+describe('HTML viewer modal', () => {
+    it.each(['File Viewer', 'HTML Viewer'])(
+        'opens %s immediately while dataset resolution is pending',
+        async (name) => {
+            mocks.findStaged.mockReturnValue(new Promise(() => {}));
+            render(
+                <VisualizeDatatypeButton dataset={dataset} openInModal>
+                    Visualize
+                </VisualizeDatatypeButton>
+            );
+            await choose(name);
+            expect(screen.getByRole('button', { name: 'Close viewer modal' })).toBeVisible();
+            expect(screen.getByText('Loading selected datasets...')).toBeVisible();
+        }
+    );
+    it('shows lookup failures inside the opened modal', async () => {
+        mocks.findStaged.mockRejectedValue(new Error('Unable to access report'));
+        render(
+            <VisualizeDatatypeButton dataset={dataset} openInModal>
+                Visualize
+            </VisualizeDatatypeButton>
+        );
+        await choose('HTML Viewer');
+        expect(await screen.findByText('Unable to access report (HTML Viewer)')).toBeVisible();
+    });
+    it('does not reopen a closed modal when a pending lookup completes', async () => {
+        let complete!: (value: unknown) => void;
+        mocks.findStaged.mockReturnValue(
+            new Promise((resolve) => {
+                complete = resolve;
+            })
+        );
+        render(
+            <VisualizeDatatypeButton dataset={dataset} openInModal>
+                Visualize
+            </VisualizeDatatypeButton>
+        );
+        await choose('HTML Viewer');
+        fireEvent.click(screen.getByRole('button', { name: 'Close viewer modal' }));
+        await act(async () => {
+            complete({ _id: 'stage', config: { _outputs: [{ dataset_id: 'dataset', subdir: 'report' }] } });
+        });
+        expect(screen.queryByRole('button', { name: 'Close viewer modal' })).not.toBeInTheDocument();
+    });
+    it.each(['File Viewer', 'HTML Viewer'])(
+        'keeps the inventory %s modal mounted after closing its menus',
+        async (name) => {
+            const node = {
+                producerTaskId: 'task',
+                producerStatus: ETaskStatus.FINISHED,
+                dataset,
+                datatypeTags: [],
+                annotations: [],
+                output: { id: 'report', subdir: 'report', datatype: 'html-type' },
+            } as unknown as ProcessGraphDataNode;
+            render(<ProcessEditorInventoryDataItem node={node} selected={false} onFocus={vi.fn()} />);
+            fireEvent.click(screen.getByRole('button', { name: 'Actions' }));
+            fireEvent.click(await screen.findByRole('menuitem', { name: 'Visualize' }));
+            fireEvent.click(await screen.findByRole('menuitem', { name }));
+            await waitFor(() =>
+                expect(screen.getByTitle(name)).toHaveAttribute('src', expect.stringContaining('/view/task/'))
+            );
+            expect(screen.getByRole('button', { name: 'Close viewer modal' })).toBeVisible();
+        }
+    );
+});

@@ -75,6 +75,7 @@ function SidePanelTaskActions({
                         Download
                     </DownloadOutputButton>
                     <VisualizeDatatypeButton
+                        openInModal
                         sx={actionButtonSx}
                         variant="outlined"
                         disableElevation

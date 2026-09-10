@@ -62,6 +62,7 @@ export enum EBrainlifeServiceName {
     BRAINLIFEAPPARCHIVE = 'brainlife/app-archive',
     BRAINLIFEAPPARCHIVESECONDARY = 'brainlife/app-archive-secondary',
     BRAINLIFEAPPSTAGE = 'brainlife/app-stage',
+    BRAINLIFEAPPSTAGEREFERENCE = 'brainlife/app-stage-reference',
     BRAINLIFEGALAUNCHER = 'brainlife/ga-launcher',
 }
 

@@ -24,7 +24,8 @@ import {
 import { Monitor, Server, SlidersHorizontal } from 'lucide-react';
 import { forwardRef, useEffect, useMemo, useRef, useState } from 'react';
 import { projectQueries } from '@/hooks/projectQueries';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { referenceDatasetView, referenceSourceProjectId } from '@/utils/referenceDataset';
 import { getId } from '@/utils/common';
 import { datasetQueries } from '@/hooks/datasetQueries';
 import { Close, OpenInFull, OpenInNew, ViewSidebar } from '@mui/icons-material';
@@ -104,9 +105,9 @@ const formatViewerFrameError = (viewerName: string) =>
 
 const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
     {
-        dataset, // either dataset OR runConfigs
+        dataset: rawDataset, // either dataset OR runConfigs
         runConfigs, // either dataset OR runConfigs
-        availableDatasets,
+        availableDatasets: rawAvailableDatasets,
         openInModal = false,
         children,
         menuAnchorEl,
@@ -124,6 +125,12 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
     } & ButtonOwnProps,
     ref: React.ForwardedRef<HTMLButtonElement>
 ) {
+    const dataset = useMemo(() => referenceDatasetView(rawDataset), [rawDataset]);
+    const availableDatasets = useMemo(
+        () => rawAvailableDatasets?.map((item) => referenceDatasetView(item)!),
+        [rawAvailableDatasets]
+    );
+    const queryClient = useQueryClient();
     const datasetProjectId = useMemo(
         () => getId(dataset?.project) ?? getId(availableDatasets?.[0]?.project),
         [availableDatasets, dataset?.project]
@@ -516,7 +523,9 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         if (!store?.source_path) throw new Error('This OME-Zarr dataset has no registered store root');
 
         const locator = targetDataset.storage_config?.locator as { bucket?: string } | undefined;
-        const datasetProject = typeof targetDataset.project === 'string' ? project : targetDataset.project;
+        const sourceProjectId = referenceSourceProjectId(targetDataset);
+        if (!sourceProjectId) throw new Error('Reference input has no source project');
+        const datasetProject = await queryClient.fetchQuery(projectQueries.detail(sourceProjectId));
         const bucket = locator?.bucket || datasetProject?.storage_config?.bucket;
         const projectPrefix = datasetProject?.storage_config?.prefix || datasetProject?._id;
         if (!bucket || !projectPrefix) throw new Error('This OME-Zarr dataset has no accessible S3 location');
@@ -554,7 +563,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         return { path: generateBossDBNeuroglancerUrl(access.cloudpath, channelName, layerType) };
     };
 
-    const resolveDirectTiffSource = (targetDataset: IDataset): DirectTiffSource | null => {
+    const resolveDirectTiffSource = async (targetDataset: IDataset): Promise<DirectTiffSource | null> => {
         if (targetDataset.storage !== 'external' || targetDataset.storage_config?.provider !== 's3-project') {
             return null;
         }
@@ -568,7 +577,9 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         if (!source?.source_path) throw new Error('This TIFF dataset has no registered source object');
 
         const locator = targetDataset.storage_config?.locator as { bucket?: string } | undefined;
-        const datasetProject = typeof targetDataset.project === 'string' ? project : targetDataset.project;
+        const sourceProjectId = referenceSourceProjectId(targetDataset);
+        if (!sourceProjectId) throw new Error('Reference input has no source project');
+        const datasetProject = await queryClient.fetchQuery(projectQueries.detail(sourceProjectId));
         const bucket = locator?.bucket || datasetProject?.storage_config?.bucket;
         const projectPrefix = datasetProject?.storage_config?.prefix || datasetProject?._id;
         if (!bucket || !projectPrefix) throw new Error('This TIFF dataset has no accessible S3 location');
@@ -712,7 +723,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         }
 
         if (option.ui === 'tiff') {
-            const directTiff = resolveDirectTiffSource(targetDataset);
+            const directTiff = await resolveDirectTiffSource(targetDataset);
             if (directTiff) return { directTiff };
         }
 
@@ -741,7 +752,6 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
             setViewerFrameState(datasetId, { ...viewer, loading: false, error: null });
             setViewerModal((current) => ({
                 ...current,
-                isOpen: true,
                 title: option.name ?? option.ui ?? 'Viewer',
                 path: ('path' in viewer && viewer.path) || '',
             }));
@@ -768,6 +778,10 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         setSelectedOption(option);
 
         if (runConfigs) {
+            // Task outputs render the direct iframe, even when an archived
+            // dataset was also supplied by the inventory item.
+            setSelectedDataset(undefined);
+            setSelectedDatasetIds([]);
             // data is produced directly from the app, we can open the visualizer directly as data is staged/active
             if (!runConfigs.task?._id || !runConfigs.output?.id)
                 throw new Error('Tried to open visualizer with runConfigs but none found');
@@ -791,6 +805,9 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
             setFocusedDatasetId(null);
             setShowSidebar(true);
             setIsPresentationMode(false);
+            // Show loading and resolution errors inside the modal immediately.
+            // Waiting for staging first made failed requests appear to do nothing.
+            setViewerModal({ isOpen: true, path: '', title: option.name ?? option.ui ?? 'Viewer' });
             await openViewerForDataset(dataset, option);
         }
     };

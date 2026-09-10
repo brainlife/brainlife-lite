@@ -129,6 +129,7 @@ function ProcessEditorInventoryDataItem({
     const { isOpen, open, close } = useModalState();
     const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
     const [vizMenuAnchor, setVizMenuAnchor] = useState<HTMLElement | null>(null);
+    const [viewerInitialized, setViewerInitialized] = useState(false);
 
     const subjectSession = formatSubjectSession(node.subject, node.session);
     const hasDataset = !!node.datasetId;
@@ -229,7 +230,10 @@ function ProcessEditorInventoryDataItem({
                         Download
                     </MenuItem>
                     <MenuItem
-                        onClick={(event) => setVizMenuAnchor(event.currentTarget)}
+                        onClick={(event) => {
+                            setViewerInitialized(true);
+                            setVizMenuAnchor(event.currentTarget);
+                        }}
                         disabled={!canUseOutput}
                         sx={{ display: 'flex', alignItems: 'center' }}
                     >
@@ -240,8 +244,9 @@ function ProcessEditorInventoryDataItem({
                 </Menu>
             )}
 
-            {menuAnchor && (
+            {viewerInitialized && (
                 <VisualizeDatatypeButton
+                    openInModal
                     hideTrigger
                     menuAnchorEl={vizMenuAnchor}
                     onMenuClose={() => {

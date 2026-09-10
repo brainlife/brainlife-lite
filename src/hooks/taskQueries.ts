@@ -12,6 +12,7 @@ export const AMARETTI_UNBOUNDED_LIMIT = 40000;
 export const PRIMARY_SERVICES_ONLY_QUERY_FILTER = {
     $nin: [
         EBrainlifeServiceName.BRAINLIFEAPPSTAGE,
+        EBrainlifeServiceName.BRAINLIFEAPPSTAGEREFERENCE,
         EBrainlifeServiceName.BRAINLIFEAPPARCHIVE,
         EBrainlifeServiceName.BRAINLIFEAPPARCHIVESECONDARY,
     ],
@@ -74,7 +75,12 @@ export const taskQueries = {
                                     find: {
                                         instance_id: instanceId,
                                         status: { $ne: ETaskStatus.REMOVED },
-                                        service: EBrainlifeServiceName.BRAINLIFEAPPSTAGE,
+                                        service: {
+                                            $in: [
+                                                EBrainlifeServiceName.BRAINLIFEAPPSTAGE,
+                                                EBrainlifeServiceName.BRAINLIFEAPPSTAGEREFERENCE,
+                                            ],
+                                        },
                                     },
                                     sort: 'create_date',
                                     limit: AMARETTI_UNBOUNDED_LIMIT,
