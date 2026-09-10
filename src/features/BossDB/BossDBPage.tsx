@@ -1,8 +1,9 @@
 import AppRoutesStyles from '@/AppRoutes.styles';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { bossDBQueries } from '@/hooks/bossDBQueries';
-import { IBossDBCollection } from '@/models/BossDB.model';
 import {
+    Alert,
+    LinearProgress,
     Box,
     FormControl,
     MenuItem,
@@ -14,7 +15,7 @@ import {
     Typography,
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import BossDBPageListItem from './components/BossDBPageListItem';
 
 function BossDBLoadingSkeleton() {
@@ -37,43 +38,23 @@ function BossDBLoadingSkeleton() {
 }
 
 function BossDBPage() {
-    const { data, isLoading, isError } = useQuery(bossDBQueries.list());
-    const [filteredCollections, setFilteredCollections] = useState<IBossDBCollection[]>([]);
+    const { data, isLoading, isError, isFetching } = useQuery(bossDBQueries.list());
     const [searchTerm, setSearchTerm] = useState('');
 
     // Pagination state
     const [currentPage, setCurrentPage] = useState(1);
     const [itemsPerPage, setItemsPerPage] = useState(20);
 
-    useEffect(() => {
-        if (!data) {
-            setFilteredCollections([]);
-            return;
-        }
-
-        if (searchTerm === '') {
-            setFilteredCollections(data);
-        } else {
-            setFilteredCollections(
-                data.filter(
-                    (collection) =>
-                        collection.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                        collection.blurb.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                        collection.species.some((species) =>
-                            (typeof species === 'string' ? species : JSON.stringify(species))
-                                .toLowerCase()
-                                .includes(searchTerm.toLowerCase())
-                        ) ||
-                        collection.tags.some((tag) =>
-                            (typeof tag === 'string' ? tag : JSON.stringify(tag))
-                                .toLowerCase()
-                                .includes(searchTerm.toLowerCase())
-                        )
+    const filteredCollections = useMemo(() => {
+        const query = searchTerm.trim().toLowerCase();
+        return (data ?? []).filter(
+            (collection) =>
+                !query ||
+                [collection.name, collection.blurb, ...collection.species, ...collection.tags].some((value) =>
+                    (typeof value === 'string' ? value : JSON.stringify(value) ?? '').toLowerCase().includes(query)
                 )
-            );
-        }
-        setCurrentPage(1);
-    }, [searchTerm, data]);
+        );
+    }, [data, searchTerm]);
 
     // Calculate pagination
     const { paginatedCollections, totalPages, totalItems } = useMemo(() => {
@@ -96,43 +77,6 @@ function BossDBPage() {
         setCurrentPage(1);
     };
 
-    if (isError) {
-        return (
-            <Box margin={AppRoutesStyles.margin} sx={{ pt: 2 }}>
-                <Breadcrumbs breadcrumbs={[{ name: 'BossDB' }]} accent="datatypes" />
-                <Typography color="error" variant="body2" sx={{ mt: 2 }}>
-                    There was an error loading BossDB collections, please refresh the page. If the issue persists,
-                    please contact the brainlife team.
-                </Typography>
-            </Box>
-        );
-    }
-
-    if (isLoading || !data) {
-        return (
-            <Box margin={AppRoutesStyles.margin} sx={{ pt: 2 }}>
-                <Breadcrumbs breadcrumbs={[{ name: 'BossDB' }]} accent="datatypes" />
-                <Box sx={{ mt: 3 }}>
-                    <BossDBLoadingSkeleton />
-                    <BossDBLoadingSkeleton />
-                    <BossDBLoadingSkeleton />
-                    <BossDBLoadingSkeleton />
-                </Box>
-            </Box>
-        );
-    }
-
-    if (data.length === 0) {
-        return (
-            <Box margin={AppRoutesStyles.margin} sx={{ pt: 2 }}>
-                <Breadcrumbs breadcrumbs={[{ name: 'BossDB' }]} accent="datatypes" />
-                <Typography color="warning.main" variant="body2" sx={{ mt: 2 }}>
-                    No BossDB collections found
-                </Typography>
-            </Box>
-        );
-    }
-
     return (
         <Box margin={AppRoutesStyles.margin} sx={{ pt: 2, pb: 8 }}>
             <Breadcrumbs breadcrumbs={[{ name: 'BossDB' }]} accent="datatypes" />
@@ -143,12 +87,29 @@ function BossDBPage() {
                     variant="outlined"
                     placeholder="Search BossDB collections by name, description, species, or tags"
                     value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
+                    onChange={(e) => {
+                        setSearchTerm(e.target.value);
+                        setCurrentPage(1);
+                    }}
                     sx={{ mb: 2 }}
                 />
 
+                {isError && (
+                    <Alert severity="error" sx={{ mb: 2 }}>
+                        There was an error loading BossDB collections. Please try again.
+                    </Alert>
+                )}
+                {isFetching && <LinearProgress aria-label="Loading BossDB collections" sx={{ mb: 2 }} />}
                 {/* Results Summary and Controls */}
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', mb: 2 }}>
+                <Box
+                    sx={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        flexWrap: 'wrap',
+                        mb: 2,
+                    }}
+                >
                     <Typography variant="body2" color="text.secondary">
                         {totalItems > 0 && (
                             <>
@@ -178,13 +139,20 @@ function BossDBPage() {
                 </Box>
 
                 {/* No Results Message */}
-                {filteredCollections.length === 0 && searchTerm && (
+                {!isLoading && !isError && filteredCollections.length === 0 && (
                     <Typography color="warning.main" variant="body2" sx={{ mb: 2 }}>
-                        No collections found matching your search
+                        {searchTerm ? 'No collections found matching your search' : 'No BossDB collections found'}
                     </Typography>
                 )}
 
                 {/* Results List */}
+                {isLoading && (
+                    <>
+                        <BossDBLoadingSkeleton />
+                        <BossDBLoadingSkeleton />
+                        <BossDBLoadingSkeleton />
+                    </>
+                )}
                 {paginatedCollections.map((collection) => (
                     <BossDBPageListItem key={collection.id} {...collection} />
                 ))}

@@ -1,35 +1,48 @@
 import axios from 'axios';
 import { IEmberResponse, IEmberDataset } from '@/models/Ember.model';
-import { queryOptions } from '@tanstack/react-query';
+import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 
 export const emberQueries = {
     all: () => ['ember'],
     datasets: () => [...emberQueries.all(), 'datasets'],
-    list: (params?: { draft?: boolean; empty?: boolean; embargoed?: boolean; starred?: boolean; page?: number }) =>
+    list: (params?: {
+        draft?: boolean;
+        empty?: boolean;
+        embargoed?: boolean;
+        starred?: boolean;
+        page?: number;
+        pageSize?: number;
+        search?: string;
+    }) =>
         queryOptions({
             queryKey: [...emberQueries.datasets(), 'list', params],
-            queryFn: async (): Promise<IEmberResponse> => {
+            queryFn: async ({ signal }): Promise<IEmberResponse> => {
                 const searchParams = new URLSearchParams({
                     draft: String(params?.draft ?? true),
                     empty: String(params?.empty ?? false),
                     embargoed: String(params?.embargoed ?? false),
                     starred: String(params?.starred ?? false),
+                    page_size: String(params?.pageSize ?? 20),
                     ordering: '-modified',
-                    page_size: '100', // Get all datasets
                 });
+
+                if (params?.search) searchParams.set('search', params.search);
 
                 if (params?.page) {
                     searchParams.append('page', String(params.page));
                 }
 
                 const response = await axios.get<IEmberResponse>(
-                    `https://api-dandi.emberarchive.org/api/dandisets/?${searchParams.toString()}`
+                    `https://api-dandi.emberarchive.org/api/dandisets/?${searchParams.toString()}`,
+                    { signal }
                 );
 
                 return response.data;
             },
             refetchOnWindowFocus: false,
-            refetchOnMount: false,
+            staleTime: 5 * 60 * 1000,
+            gcTime: 30 * 60 * 1000,
+            placeholderData: keepPreviousData,
         }),
     detail: (identifier?: string) =>
         queryOptions({

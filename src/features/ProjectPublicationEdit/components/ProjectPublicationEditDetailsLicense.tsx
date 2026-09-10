@@ -1,5 +1,5 @@
-import { Box, Heading, Select, Spinner, useToast } from '@chakra-ui/react';
-import { ChangeEvent, useEffect, useState } from 'react';
+import { Box, Select, Spinner, useToast } from '@chakra-ui/react';
+import { ChangeEvent } from 'react';
 import { useParams } from 'react-router-dom';
 import { publicationQueries } from '@/hooks/publicationQueries';
 import { useQuery } from '@tanstack/react-query';
@@ -12,14 +12,8 @@ function ProjectPublicationEditDetailsLicense() {
     const { publicationId } = useParams<{ publicationId: string }>();
     const { data } = useQuery(publicationQueries.detail(publicationId));
     const { mutate, isPending } = useUpdatePublicationById();
-    const [license, setLicense] = useState<string>();
+    const license = data?.license ?? '';
 
-    useEffect(() => {
-        if (!data?.license) return;
-        setLicense(data.license);
-    }, [data]);
-
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const handleSave = (event: ChangeEvent<HTMLSelectElement>) => {
         if (!publicationId) return;
         const newLicense = event.target.value;
@@ -55,6 +49,7 @@ function ProjectPublicationEditDetailsLicense() {
                 <Spinner color="primary" size="md" />
             ) : (
                 <Select bgColor="currBgColor" onChange={handleSave} value={license}>
+                    <option value="">No License</option>
                     {LICENSE_OPTIONS.map((option) => (
                         <option key={option?.id} value={option.id}>
                             {option.label}

@@ -1,8 +1,9 @@
 import AppRoutesStyles from '@/AppRoutes.styles';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { dandiQueries } from '@/hooks/dandiQueries';
-import { IDandiResponse, IDandiset } from '@/models/Dandi.model';
 import {
+    Alert,
+    LinearProgress,
     Box,
     FormControl,
     MenuItem,
@@ -14,7 +15,7 @@ import {
     Typography,
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState } from 'react';
 import DANDIPageListItem from './components/DANDIPageListItem';
 
 function DANDILoadingSkeleton() {
@@ -37,96 +38,37 @@ function DANDILoadingSkeleton() {
 }
 
 function DANDISearchPage() {
-    const { data, isLoading, isError } = useQuery(dandiQueries.detail());
-    const [filteredDandisets, setFilteredDandisets] = useState<IDandiset[]>([]);
     const [searchTerm, setSearchTerm] = useState('');
-
-    // Pagination state
-    const [currentPage, setCurrentPage] = useState(1);
-    const [itemsPerPage, setItemsPerPage] = useState(20);
-
-    const dandiResponse = data as IDandiResponse;
+    const [request, setRequest] = useState({ search: '', page: 1, pageSize: 20 });
+    const {
+        data: dandiResponse,
+        isLoading,
+        isError,
+        isFetching,
+        isPlaceholderData,
+    } = useQuery(dandiQueries.list({ ...request, draft: true }));
+    const currentPage = request.page;
+    const itemsPerPage = request.pageSize;
+    const totalItems = dandiResponse?.count ?? 0;
+    const totalPages = Math.ceil(totalItems / itemsPerPage);
 
     useEffect(() => {
-        if (!dandiResponse?.results) {
-            setFilteredDandisets([]);
-            return;
-        }
-
-        if (searchTerm === '') {
-            setFilteredDandisets(dandiResponse.results);
-        } else {
-            setFilteredDandisets(
-                dandiResponse.results.filter(
-                    (dandiset) =>
-                        (dandiset.most_recent_published_version?.name || dandiset.draft_version?.name || '')
-                            .toLowerCase()
-                            .includes(searchTerm.toLowerCase()) ||
-                        dandiset.contact_person.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                        dandiset.identifier.toLowerCase().includes(searchTerm.toLowerCase())
-                )
+        const timer = window.setTimeout(() => {
+            setRequest((previous) =>
+                previous.search === searchTerm.trim() ? previous : { ...previous, search: searchTerm.trim(), page: 1 }
             );
-        }
-        setCurrentPage(1);
-    }, [searchTerm, dandiResponse]);
-
-    // Calculate pagination
-    const { paginatedDandisets, totalPages, totalItems } = useMemo(() => {
-        const startIndex = (currentPage - 1) * itemsPerPage;
-        const endIndex = startIndex + itemsPerPage;
-        return {
-            paginatedDandisets: filteredDandisets.slice(startIndex, endIndex),
-            totalPages: Math.ceil(filteredDandisets.length / itemsPerPage),
-            totalItems: filteredDandisets.length,
-        };
-    }, [filteredDandisets, currentPage, itemsPerPage]);
+        }, 300);
+        return () => window.clearTimeout(timer);
+    }, [searchTerm]);
 
     const handlePageChange = (_event: unknown, page: number) => {
-        setCurrentPage(page);
+        setRequest((previous) => ({ ...previous, page }));
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
     const handleItemsPerPageChange = (newItemsPerPage: number) => {
-        setItemsPerPage(newItemsPerPage);
-        setCurrentPage(1);
+        setRequest((previous) => ({ ...previous, pageSize: newItemsPerPage, page: 1 }));
     };
-
-    if (isError) {
-        return (
-            <Box margin={AppRoutesStyles.margin} sx={{ pt: 2 }}>
-                <Breadcrumbs breadcrumbs={[{ name: 'DANDI Archive' }]} accent="datatypes" />
-                <Typography color="error" variant="body2" sx={{ mt: 2 }}>
-                    There was an error loading DANDI datasets, please refresh the page. If the issue persists,
-                    please contact the brainlife team.
-                </Typography>
-            </Box>
-        );
-    }
-
-    if (isLoading || !dandiResponse) {
-        return (
-            <Box margin={AppRoutesStyles.margin} sx={{ pt: 2 }}>
-                <Breadcrumbs breadcrumbs={[{ name: 'DANDI Archive' }]} accent="datatypes" />
-                <Box sx={{ mt: 3 }}>
-                    <DANDILoadingSkeleton />
-                    <DANDILoadingSkeleton />
-                    <DANDILoadingSkeleton />
-                    <DANDILoadingSkeleton />
-                </Box>
-            </Box>
-        );
-    }
-
-    if (dandiResponse.results.length === 0) {
-        return (
-            <Box margin={AppRoutesStyles.margin} sx={{ pt: 2 }}>
-                <Breadcrumbs breadcrumbs={[{ name: 'DANDI Archive' }]} accent="datatypes" />
-                <Typography color="warning.main" variant="body2" sx={{ mt: 2 }}>
-                    No DANDI datasets found
-                </Typography>
-            </Box>
-        );
-    }
 
     return (
         <Box margin={AppRoutesStyles.margin} sx={{ pt: 2, pb: 8 }}>
@@ -136,20 +78,35 @@ function DANDISearchPage() {
                     fullWidth
                     size="small"
                     variant="outlined"
-                    placeholder="Search DANDI datasets by name, contact person, or identifier"
+                    placeholder="Search DANDI datasets"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     sx={{ mb: 2 }}
                 />
 
+                {isError && (
+                    <Alert severity="error" sx={{ mb: 2 }}>
+                        There was an error loading DANDI datasets. Please try again.
+                    </Alert>
+                )}
+                {isFetching && <LinearProgress aria-label="Loading DANDI datasets" sx={{ mb: 2 }} />}
+
                 {/* Results Summary and Controls */}
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', mb: 2 }}>
+                <Box
+                    sx={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        flexWrap: 'wrap',
+                        mb: 2,
+                    }}
+                >
                     <Typography variant="body2" color="text.secondary">
-                        {totalItems > 0 && (
+                        {!isPlaceholderData && totalItems > 0 && (
                             <>
                                 Showing {Math.min((currentPage - 1) * itemsPerPage + 1, totalItems)}-
                                 {Math.min(currentPage * itemsPerPage, totalItems)} of {totalItems} datasets
-                                {searchTerm && ` matching "${searchTerm}"`}
+                                {request.search && ` matching "${request.search}"`}
                             </>
                         )}
                     </Typography>
@@ -173,21 +130,31 @@ function DANDISearchPage() {
                 </Box>
 
                 {/* No Results Message */}
-                {filteredDandisets.length === 0 && searchTerm && (
+                {!isLoading && !isError && !isFetching && totalItems === 0 && (
                     <Typography color="warning.main" variant="body2" sx={{ mb: 2 }}>
-                        No datasets found matching your search
+                        {request.search ? 'No datasets found matching your search' : 'No DANDI datasets found'}
                     </Typography>
                 )}
 
                 {/* Results List */}
-                {paginatedDandisets.map((dandiset) => (
-                    <DANDIPageListItem key={dandiset.identifier} {...dandiset} />
-                ))}
+                {isLoading && (
+                    <>
+                        <DANDILoadingSkeleton />
+                        <DANDILoadingSkeleton />
+                        <DANDILoadingSkeleton />
+                    </>
+                )}
+                <Box aria-busy={isFetching}>
+                    {(dandiResponse?.results ?? []).map((dandiset) => (
+                        <DANDIPageListItem key={dandiset.identifier} {...dandiset} />
+                    ))}
+                </Box>
 
                 {/* Pagination Controls */}
                 {totalPages > 1 && (
                     <Box sx={{ mt: 3, display: 'flex', justifyContent: 'center' }}>
                         <Pagination
+                            disabled={isPlaceholderData}
                             count={totalPages}
                             page={currentPage}
                             onChange={handlePageChange}

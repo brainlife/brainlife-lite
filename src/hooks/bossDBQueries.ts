@@ -2,34 +2,33 @@ import { IBossDBCollection, IBossDBResponse } from '@/models/BossDB.model';
 import { queryOptions } from '@tanstack/react-query';
 import axios from 'axios';
 
+const catalogQuery = () =>
+    queryOptions({
+        queryKey: ['bossDB', 'collections', 'catalog'],
+        queryFn: async ({ signal }): Promise<IBossDBResponse> => {
+            const response = await axios.get<IBossDBResponse>('/api/bossdb/mongo-data.json', { signal });
+            return response.data;
+        },
+        staleTime: 5 * 60 * 1000,
+        gcTime: 30 * 60 * 1000,
+        refetchOnWindowFocus: false,
+    });
+
 export const bossDBQueries = {
     all: () => ['bossDB'],
     collections: () => [...bossDBQueries.all(), 'collections'],
-    list: (params?: object) =>
+    list: () =>
         queryOptions({
-            queryKey: [...bossDBQueries.collections(), 'list', params],
-            queryFn: async () => {
-                const response = await axios.get<IBossDBResponse>('/api/bossdb/mongo-data.json');
-                return Object.values(response.data);
-            },
-            refetchOnWindowFocus: false,
-            refetchOnMount: false,
+            ...catalogQuery(),
+            select: (catalog) => Object.values(catalog),
         }),
     detail: (collectionId?: string) =>
         queryOptions({
-            queryKey: [...bossDBQueries.collections(), 'detail', collectionId],
-            queryFn: async (): Promise<IBossDBCollection | IBossDBCollection[]> => {
-                const response = await axios.get<IBossDBResponse>('/api/bossdb/mongo-data.json');
-
-                if (!collectionId) {
-                    return Object.values(response.data);
-                }
-
-                const collection = response.data[collectionId];
-                if (!collection) {
-                    throw new Error(`Collection ${collectionId} not found`);
-                }
-
+            ...catalogQuery(),
+            select: (catalog): IBossDBCollection | IBossDBCollection[] => {
+                if (!collectionId) return Object.values(catalog);
+                const collection = catalog[collectionId];
+                if (!collection) throw new Error(`Collection ${collectionId} not found`);
                 return collection;
             },
         }),

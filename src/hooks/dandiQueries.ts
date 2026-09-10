@@ -14,30 +14,43 @@ import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 export const dandiQueries = {
     all: () => ['dandi'],
     dandisets: () => [...dandiQueries.all(), 'dandisets'],
-    list: (params?: { draft?: boolean; empty?: boolean; embargoed?: boolean; starred?: boolean; page?: number }) =>
+    list: (params?: {
+        draft?: boolean;
+        empty?: boolean;
+        embargoed?: boolean;
+        starred?: boolean;
+        page?: number;
+        pageSize?: number;
+        search?: string;
+    }) =>
         queryOptions({
             queryKey: [...dandiQueries.dandisets(), 'list', params],
-            queryFn: async (): Promise<IDandiResponse> => {
+            queryFn: async ({ signal }): Promise<IDandiResponse> => {
                 const searchParams = new URLSearchParams({
                     draft: String(params?.draft ?? false),
                     empty: String(params?.empty ?? false),
                     embargoed: String(params?.embargoed ?? false),
                     starred: String(params?.starred ?? false),
-                    page_size: '1000', // Increase page size to get more results
+                    page_size: String(params?.pageSize ?? 20),
                 });
+
+                if (params?.search) searchParams.set('search', params.search);
 
                 if (params?.page) {
                     searchParams.append('page', String(params.page));
                 }
 
                 const response = await axios.get<IDandiResponse>(
-                    `https://api.dandiarchive.org/api/dandisets/?${searchParams.toString()}`
+                    `https://api.dandiarchive.org/api/dandisets/?${searchParams.toString()}`,
+                    { signal }
                 );
 
                 return response.data;
             },
             refetchOnWindowFocus: false,
-            refetchOnMount: false,
+            staleTime: 5 * 60 * 1000,
+            gcTime: 30 * 60 * 1000,
+            placeholderData: keepPreviousData,
         }),
     detail: (identifier?: string, includeDraft: boolean = true) =>
         queryOptions({

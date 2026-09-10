@@ -261,9 +261,7 @@ function AppRoutes() {
                                     listedProjectAccess={['admin', 'member']}
                                     privateProjectAccess={['admin', 'member']}
                                 >
-                                    <ChakraProvider theme={theme}>
-                                        <ProjectPublications />
-                                    </ChakraProvider>
+                                    <ProjectPublications />
                                 </ProjectRouteGuard>
                             </AuthRouteGuard>
                         }

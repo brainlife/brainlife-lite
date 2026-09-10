@@ -1,8 +1,9 @@
 import AppRoutesStyles from '@/AppRoutes.styles';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { emberQueries } from '@/hooks/emberQueries';
-import { IEmberResponse, IEmberDataset } from '@/models/Ember.model';
 import {
+    Alert,
+    LinearProgress,
     Box,
     FormControl,
     MenuItem,
@@ -14,7 +15,7 @@ import {
     Typography,
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState } from 'react';
 import EMBERPageListItem from './components/EMBERPageListItem';
 
 function EMBERLoadingSkeleton() {
@@ -37,96 +38,37 @@ function EMBERLoadingSkeleton() {
 }
 
 function EMBERPage() {
-    const { data, isLoading, isError } = useQuery(emberQueries.list());
-    const [filteredDatasets, setFilteredDatasets] = useState<IEmberDataset[]>([]);
     const [searchTerm, setSearchTerm] = useState('');
-
-    // Pagination state
-    const [currentPage, setCurrentPage] = useState(1);
-    const [itemsPerPage, setItemsPerPage] = useState(20);
-
-    const emberResponse = data as IEmberResponse;
+    const [request, setRequest] = useState({ search: '', page: 1, pageSize: 20 });
+    const {
+        data: emberResponse,
+        isLoading,
+        isError,
+        isFetching,
+        isPlaceholderData,
+    } = useQuery(emberQueries.list({ ...request, draft: true }));
+    const currentPage = request.page;
+    const itemsPerPage = request.pageSize;
+    const totalItems = emberResponse?.count ?? 0;
+    const totalPages = Math.ceil(totalItems / itemsPerPage);
 
     useEffect(() => {
-        if (!emberResponse?.results) {
-            setFilteredDatasets([]);
-            return;
-        }
-
-        if (searchTerm === '') {
-            setFilteredDatasets(emberResponse.results);
-        } else {
-            setFilteredDatasets(
-                emberResponse.results.filter(
-                    (dataset) =>
-                        (dataset.most_recent_published_version?.name || dataset.draft_version?.name || '')
-                            .toLowerCase()
-                            .includes(searchTerm.toLowerCase()) ||
-                        dataset.contact_person.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                        dataset.identifier.toLowerCase().includes(searchTerm.toLowerCase())
-                )
+        const timer = window.setTimeout(() => {
+            setRequest((previous) =>
+                previous.search === searchTerm.trim() ? previous : { ...previous, search: searchTerm.trim(), page: 1 }
             );
-        }
-        setCurrentPage(1);
-    }, [searchTerm, emberResponse]);
-
-    // Calculate pagination
-    const { paginatedDatasets, totalPages, totalItems } = useMemo(() => {
-        const startIndex = (currentPage - 1) * itemsPerPage;
-        const endIndex = startIndex + itemsPerPage;
-        return {
-            paginatedDatasets: filteredDatasets.slice(startIndex, endIndex),
-            totalPages: Math.ceil(filteredDatasets.length / itemsPerPage),
-            totalItems: filteredDatasets.length,
-        };
-    }, [filteredDatasets, currentPage, itemsPerPage]);
+        }, 300);
+        return () => window.clearTimeout(timer);
+    }, [searchTerm]);
 
     const handlePageChange = (_event: unknown, page: number) => {
-        setCurrentPage(page);
+        setRequest((previous) => ({ ...previous, page }));
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
     const handleItemsPerPageChange = (newItemsPerPage: number) => {
-        setItemsPerPage(newItemsPerPage);
-        setCurrentPage(1);
+        setRequest((previous) => ({ ...previous, pageSize: newItemsPerPage, page: 1 }));
     };
-
-    if (isError) {
-        return (
-            <Box margin={AppRoutesStyles.margin} sx={{ pt: 2 }}>
-                <Breadcrumbs breadcrumbs={[{ name: 'EMBER Archive' }]} accent="datatypes" />
-                <Typography color="error" variant="body2" sx={{ mt: 2 }}>
-                    There was an error loading EMBER datasets, please refresh the page. If the issue persists,
-                    please contact the brainlife team.
-                </Typography>
-            </Box>
-        );
-    }
-
-    if (isLoading || !emberResponse) {
-        return (
-            <Box margin={AppRoutesStyles.margin} sx={{ pt: 2 }}>
-                <Breadcrumbs breadcrumbs={[{ name: 'EMBER Archive' }]} accent="datatypes" />
-                <Box sx={{ mt: 3 }}>
-                    <EMBERLoadingSkeleton />
-                    <EMBERLoadingSkeleton />
-                    <EMBERLoadingSkeleton />
-                    <EMBERLoadingSkeleton />
-                </Box>
-            </Box>
-        );
-    }
-
-    if (emberResponse.results.length === 0) {
-        return (
-            <Box margin={AppRoutesStyles.margin} sx={{ pt: 2 }}>
-                <Breadcrumbs breadcrumbs={[{ name: 'EMBER Archive' }]} accent="datatypes" />
-                <Typography color="warning.main" variant="body2" sx={{ mt: 2 }}>
-                    No EMBER datasets found
-                </Typography>
-            </Box>
-        );
-    }
 
     return (
         <Box margin={AppRoutesStyles.margin} sx={{ pt: 2, pb: 8 }}>
@@ -136,20 +78,35 @@ function EMBERPage() {
                     fullWidth
                     size="small"
                     variant="outlined"
-                    placeholder="Search EMBER datasets by name, contact person, or identifier"
+                    placeholder="Search EMBER datasets"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     sx={{ mb: 2 }}
                 />
 
+                {isError && (
+                    <Alert severity="error" sx={{ mb: 2 }}>
+                        There was an error loading EMBER datasets. Please try again.
+                    </Alert>
+                )}
+                {isFetching && <LinearProgress aria-label="Loading EMBER datasets" sx={{ mb: 2 }} />}
+
                 {/* Results Summary and Controls */}
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', mb: 2 }}>
+                <Box
+                    sx={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        flexWrap: 'wrap',
+                        mb: 2,
+                    }}
+                >
                     <Typography variant="body2" color="text.secondary">
-                        {totalItems > 0 && (
+                        {!isPlaceholderData && totalItems > 0 && (
                             <>
                                 Showing {Math.min((currentPage - 1) * itemsPerPage + 1, totalItems)}-
                                 {Math.min(currentPage * itemsPerPage, totalItems)} of {totalItems} datasets
-                                {searchTerm && ` matching "${searchTerm}"`}
+                                {request.search && ` matching "${request.search}"`}
                             </>
                         )}
                     </Typography>
@@ -173,21 +130,31 @@ function EMBERPage() {
                 </Box>
 
                 {/* No Results Message */}
-                {filteredDatasets.length === 0 && searchTerm && (
+                {!isLoading && !isError && !isFetching && totalItems === 0 && (
                     <Typography color="warning.main" variant="body2" sx={{ mb: 2 }}>
-                        No datasets found matching your search
+                        {request.search ? 'No datasets found matching your search' : 'No EMBER datasets found'}
                     </Typography>
                 )}
 
                 {/* Results List */}
-                {paginatedDatasets.map((dataset) => (
-                    <EMBERPageListItem key={dataset.identifier} {...dataset} />
-                ))}
+                {isLoading && (
+                    <>
+                        <EMBERLoadingSkeleton />
+                        <EMBERLoadingSkeleton />
+                        <EMBERLoadingSkeleton />
+                    </>
+                )}
+                <Box aria-busy={isFetching}>
+                    {(emberResponse?.results ?? []).map((dataset) => (
+                        <EMBERPageListItem key={dataset.identifier} {...dataset} />
+                    ))}
+                </Box>
 
                 {/* Pagination Controls */}
                 {totalPages > 1 && (
                     <Box sx={{ mt: 3, display: 'flex', justifyContent: 'center' }}>
                         <Pagination
+                            disabled={isPlaceholderData}
                             count={totalPages}
                             page={currentPage}
                             onChange={handlePageChange}
