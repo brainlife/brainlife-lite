@@ -1,11 +1,13 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { IDataset } from '@/models/Dataset.model';
 import { ETaskStatus } from '@/models/Instance.model';
 import type { ProcessGraphDataNode } from '@/features/ProjectProcessEditor/processEditor.types';
 
 const mocks = vi.hoisted(() => ({
     findStaged: vi.fn(),
+    findTasks: vi.fn(),
+    getTaskFiles: vi.fn().mockResolvedValue([]),
     datatype: {
         _id: 'html-type',
         name: 'report/html',
@@ -27,11 +29,18 @@ vi.mock('@/hooks/useGetStagedTaskByDatasetIdImperative', () => ({
 vi.mock('@/hooks/useStageData', () => ({ default: () => ({ mutateAsync: vi.fn() }) }));
 vi.mock('@/hooks/useCreateInstance', () => ({ default: () => ({ mutateAsync: vi.fn() }) }));
 vi.mock('@/hooks/useGetTaskFilesByTaskIdImperative', () => ({
-    default: () => ({ mutateAsync: vi.fn().mockResolvedValue([]) }),
+    default: () => ({ mutateAsync: mocks.getTaskFiles }),
 }));
-vi.mock('@/hooks/useGetTasksImperative', () => ({ default: () => ({ mutateAsync: vi.fn() }) }));
+vi.mock('@/hooks/useGetTasksImperative', () => ({ default: () => ({ mutateAsync: mocks.findTasks }) }));
 vi.mock('@/features/ProjectDataS3/components/NiiVueViewer', () => ({ default: () => null }));
 vi.mock('@/features/ProjectDataS3/components/TiffImageViewer', () => ({ default: () => null }));
+vi.mock('./AwsBatchOutputViewer', () => ({
+    default: ({ source }: { source: { taskId: string; mode: string } }) => (
+        <div>
+            AWS output {source.taskId} {source.mode}
+        </div>
+    ),
+}));
 vi.mock('./DatasetViewerSidebar', () => ({ default: () => null }));
 vi.mock('@/components/DatasetModal/DatasetModal', () => ({ default: () => null }));
 vi.mock('@/components/AvatarBrainlife', () => ({ default: () => null }));
@@ -43,6 +52,9 @@ import VisualizeDatatypeButton from './VisualizeDatatypeButton';
 import { ProcessEditorInventoryDataItem } from '@/features/ProjectProcessEditor/components/ProcessEditorInventoryItem';
 
 const dataset = { _id: 'dataset', datatype: mocks.datatype, project: 'project' } as IDataset;
+beforeEach(() => {
+    mocks.findTasks.mockReset().mockResolvedValue([{ _id: 'task' }]);
+});
 afterEach(() => {
     cleanup();
     vi.clearAllMocks();
@@ -54,6 +66,106 @@ async function choose(name: string) {
 }
 
 describe('HTML viewer modal', () => {
+    it.each(['File Viewer', 'HTML Viewer'])(
+        'prefers the original Batch output over an existing staged copy for %s',
+        async (name) => {
+            mocks.findTasks.mockResolvedValue([
+                { _id: 'original', aws_job_id: 'job', config: { _outputs: [{ id: 'report', subdir: 'report' }] } },
+            ]);
+            mocks.findStaged.mockResolvedValue({
+                _id: 'stage',
+                config: { _outputs: [{ id: 'dataset', subdir: 'dataset' }] },
+            });
+            render(
+                <VisualizeDatatypeButton
+                    dataset={{ ...dataset, prov: { task: { _id: 'original' }, output_id: 'report' } } as IDataset}
+                    openInModal
+                >
+                    Visualize
+                </VisualizeDatatypeButton>
+            );
+            await choose(name);
+            expect(
+                await screen.findByText(`AWS output original ${name === 'HTML Viewer' ? 'html' : 'raw'}`)
+            ).toBeVisible();
+            expect(mocks.findStaged).not.toHaveBeenCalled();
+            expect(mocks.getTaskFiles).not.toHaveBeenCalled();
+        }
+    );
+    it('resolves a partial process task before choosing its viewer', async () => {
+        mocks.findTasks.mockResolvedValue([{ _id: 'original', aws_job_id: 'job' }]);
+        render(
+            <VisualizeDatatypeButton
+                runConfigs={{
+                    task: { _id: 'original' },
+                    output: { id: 'report', subdir: 'report', datatype: 'html-type' },
+                }}
+                openInModal
+            >
+                Visualize
+            </VisualizeDatatypeButton>
+        );
+        await choose('HTML Viewer');
+        expect(await screen.findByText('AWS output original html')).toBeVisible();
+        expect(document.querySelector('iframe')).toBeNull();
+    });
+    it('does not reopen after closing during process task resolution', async () => {
+        let resolve!: (value: unknown) => void;
+        mocks.findTasks.mockReturnValue(
+            new Promise((r) => {
+                resolve = r;
+            })
+        );
+        render(
+            <VisualizeDatatypeButton
+                runConfigs={{ task: { _id: 'original' }, output: { id: 'report', datatype: 'html-type' } }}
+                openInModal
+            >
+                Visualize
+            </VisualizeDatatypeButton>
+        );
+        await choose('HTML Viewer');
+        fireEvent.click(screen.getByRole('button', { name: 'Close viewer modal' }));
+        await act(async () => {
+            resolve([{ _id: 'original', aws_job_id: 'job' }]);
+        });
+        expect(screen.queryByRole('button', { name: 'Close viewer modal' })).not.toBeInTheDocument();
+    });
+
+    it.each(['File Viewer', 'HTML Viewer'])('bypasses SSH listing for AWS dataset %s', async (name) => {
+        mocks.findStaged.mockResolvedValue({
+            _id: 'batch-task',
+            aws_job_id: 'job',
+            config: { _outputs: [{ dataset_id: 'dataset', subdir: 'report' }] },
+        });
+        render(
+            <VisualizeDatatypeButton dataset={dataset} openInModal>
+                Visualize
+            </VisualizeDatatypeButton>
+        );
+        await choose(name);
+        expect(
+            await screen.findByText(`AWS output batch-task ${name === 'HTML Viewer' ? 'html' : 'raw'}`)
+        ).toBeVisible();
+        expect(mocks.getTaskFiles).not.toHaveBeenCalled();
+    });
+    it('opens AWS process output directly without the legacy iframe', async () => {
+        render(
+            <VisualizeDatatypeButton
+                runConfigs={{
+                    task: { _id: 'batch-task', aws_job_id: 'job' },
+                    output: { id: 'report', datatype: 'html-type', subdir: 'report' },
+                }}
+                openInModal
+            >
+                Visualize
+            </VisualizeDatatypeButton>
+        );
+        await choose('HTML Viewer');
+        expect(await screen.findByText('AWS output batch-task html')).toBeVisible();
+        expect(document.querySelector('iframe')).toBeNull();
+    });
+
     it.each(['File Viewer', 'HTML Viewer'])(
         'opens %s immediately while dataset resolution is pending',
         async (name) => {

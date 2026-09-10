@@ -85,6 +85,7 @@ function SidePanelTaskStepper({
                 >
                     <Button
                         sx={{ width: '100%', maxWidth: '100%', ':disabled': { backgroundColor: 'transparent' } }}
+                        title={`Run details and logs for ${appTask.name || 'this task'}`}
                         onClick={() => onSetSelectedView(ESidePanelTaskView.RUN)}
                         disabled={runDisabled}
                     >
@@ -123,7 +124,7 @@ function SidePanelTaskStepper({
                                 }}
                                 className="line-clamp-1"
                             >
-                                {appTask.name}
+                                Run & logs
                             </Typography>
                         </StepLabel>
                     </Button>

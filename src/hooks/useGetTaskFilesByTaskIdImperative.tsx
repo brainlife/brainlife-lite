@@ -9,7 +9,8 @@ function useGetTaskFilesByTaskIdImperative() {
     return useMutation<ITaskFile[], AxiosError, string, [string, string | undefined]>({
         mutationFn: async (taskId: string) => {
             const res = await axiosInstance.get<{ files: ITaskFile[] }>(
-                `${import.meta.env.VITE_AMARETTI_API_URL}task/ls/${taskId}`
+                `${import.meta.env.VITE_AMARETTI_API_URL}task/ls/${taskId}`,
+                { timeout: 20000 }
             );
 
             if (axios.isAxiosError(res)) {

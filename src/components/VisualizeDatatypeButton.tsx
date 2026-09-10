@@ -1,3 +1,4 @@
+import AwsBatchOutputViewer, { AwsBatchOutputSource } from './AwsBatchOutputViewer';
 import useStageData from '@/hooks/useStageData';
 import axiosInstance from '@/axios.config';
 import useCreateInstance from '@/hooks/useCreateInstance';
@@ -70,6 +71,7 @@ type DatasetViewerFrameState = {
     path?: string;
     directNiiVue?: DirectNiiVueSource;
     directTiff?: DirectTiffSource;
+    directAws?: AwsBatchOutputSource;
     omeZarr?: {
         source: string;
         metadata: OmeZarrDisplayMetadata;
@@ -182,6 +184,14 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
     const [selectedDatasetIds, setSelectedDatasetIds] = useState<string[]>(dataset ? [getDatasetId(dataset)] : []);
     const [selectedOption, setSelectedOption] = useState<IDatatypeVisualizerOption | null>(null);
     const [viewerIsLoading, setViewerIsLoading] = useState(false);
+    const viewerRequest = useRef(0);
+    useEffect(
+        () => () => {
+            viewerRequest.current += 1;
+        },
+        []
+    );
+    const [directAws, setDirectAws] = useState<AwsBatchOutputSource>();
     const [viewerError, setViewerError] = useState<string | null>(null);
     const [viewerFrames, setViewerFrames] = useState<Record<string, DatasetViewerFrameState>>({});
     const [viewerDatasetCache, setViewerDatasetCache] = useState<Record<string, IDataset>>({});
@@ -369,7 +379,14 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         });
 
         Object.entries(viewerFrames).forEach(([datasetId, frame]) => {
-            if (frame.path || frame.directNiiVue || frame.directTiff || frame.loading || frame.error) {
+            if (
+                frame.path ||
+                frame.directNiiVue ||
+                frame.directTiff ||
+                frame.directAws ||
+                frame.loading ||
+                frame.error
+            ) {
                 ids.add(datasetId);
             }
         });
@@ -382,6 +399,8 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
     }, [selectedDatasetIds, viewerDatasetCache, viewerFrames]);
 
     const closeViewerModal = () => {
+        viewerRequest.current += 1;
+        setDirectAws(undefined);
         setViewerModal({ isOpen: false, path: '', title: '' });
         setViewerError(null);
         setViewerIsLoading(false);
@@ -592,49 +611,35 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         };
     };
 
-    const searchForExistingStagedTask = async (targetDataset: IDataset): Promise<DatasetViewerSource> => {
+    const searchForExistingStagedTask = async (
+        targetDataset: IDataset,
+        preferBatchOutput = false
+    ): Promise<DatasetViewerSource> => {
         if (!targetDataset?._id) throw new Error('No dataset id');
-        let subdir: string | undefined;
-        let task: ITask | undefined;
-        let files:
-            | {
-                  [key: string]: string | number | boolean;
-              }
-            | undefined
-            | null;
-
-        const existingStageTask = await getExistingStagedTaskIfExists(targetDataset._id);
-
-        if (existingStageTask?.config?._outputs) {
-            const output = (existingStageTask?.config?._outputs || []).find(
-                (output) => output?.dataset_id === targetDataset._id
-            );
-            if (!output) throw new Error('no output found');
-            task = existingStageTask;
-            subdir = output.subdir;
-        } else {
-            // no previously staged task was found, check if the task that produced the dataset still exists.
-            const originalTaskId = targetDataset?.prov?.task?._id;
-            if (!originalTaskId) return { subdir, task, files };
-
-            const res = await findTaskByParams({
+        const findOriginal = async (): Promise<DatasetViewerSource> => {
+            const originalTaskId = targetDataset.prov?.task?._id;
+            if (!originalTaskId) return {};
+            const tasks = await findTaskByParams({
                 find: { _id: originalTaskId, status: ETaskStatus.FINISHED },
                 limit: 1,
             });
+            const task = tasks[0];
+            const output = task?.config?._outputs?.find((item) => item.id === targetDataset.prov?.output_id);
+            if (!task || !output) return {};
+            return { task, subdir: targetDataset.prov?.subdir || output.subdir, files: output.files };
+        };
 
-            if (!res[0]?.config?._outputs) return { subdir, task, files };
+        // A previously staged copy must not override the original Batch output.
+        // Provenance snapshots omit aws_job_id, so resolve the authoritative task.
+        const original = preferBatchOutput ? await findOriginal() : undefined;
+        if (original?.task?.aws_job_id) return original;
 
-            const output = (res[0].config?._outputs || []).find(
-                (output) => output.id === targetDataset.prov?.output_id
-            );
-            if (!output) throw new Error('no output found');
-
-            task = res[0];
-            subdir = targetDataset.prov?.subdir;
-            files = output.files;
-        }
-
-        return { subdir, task, files };
+        const staged = await getExistingStagedTaskIfExists(targetDataset._id);
+        const output = staged?.config?._outputs?.find(
+            (item) => item.dataset_id === targetDataset._id || item.id === targetDataset._id
+        );
+        if (staged && output) return { task: staged, subdir: output.subdir, files: output.files };
+        return original ?? (await findOriginal());
     };
 
     const isTaskAccessible = async (taskId: string) => {
@@ -683,6 +688,21 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         return path;
     };
 
+    const awsOutputSource = (
+        task: ITask,
+        subdir: string | undefined,
+        files: ViewerFiles,
+        option: IDatatypeVisualizerOption
+    ): AwsBatchOutputSource | undefined => {
+        if (!task.aws_job_id || !task._id || (option.ui !== 'html' && option.ui !== 'raw')) return undefined;
+        return {
+            taskId: task._id,
+            subdir,
+            mode: option.ui,
+            entry: typeof files?.index === 'string' ? files.index : 'index.html',
+        };
+    };
+
     const openViewer = (
         task: ITask,
         datatype: IDataType | undefined,
@@ -690,6 +710,14 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         files: ViewerFiles,
         option: IDatatypeVisualizerOption
     ) => {
+        const awsSource = awsOutputSource(task, subdir, files, option);
+        setDirectAws(awsSource);
+        if (awsSource) {
+            setViewerIsLoading(false);
+            setViewerError(null);
+            setViewerModal({ isOpen: true, path: '', title: option.name ?? option.ui ?? 'Viewer' });
+            return;
+        }
         const path = buildViewerPath(task, datatype, subdir, files, option);
         setViewerError(null);
         setViewerIsLoading(true);
@@ -730,9 +758,14 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         const directNiiVue = await resolveDirectNiiVueSource(targetDataset, option);
         if (directNiiVue) return { directNiiVue };
 
-        const { files, subdir, task } = await searchForExistingStagedTask(targetDataset);
+        const { files, subdir, task } = await searchForExistingStagedTask(
+            targetDataset,
+            option.ui === 'html' || option.ui === 'raw'
+        );
 
         if (task?._id) {
+            const awsSource = awsOutputSource(task, subdir, files, option);
+            if (awsSource) return { directAws: awsSource };
             const isAccessible = await isTaskAccessible(task._id);
             if (isAccessible) {
                 return { path: buildViewerPath(task, targetDatatype, subdir, files, option) };
@@ -745,10 +778,12 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
 
     const openViewerForDataset = async (targetDataset: IDataset, option: IDatatypeVisualizerOption) => {
         const datasetId = getDatasetId(targetDataset);
+        const request = viewerRequest.current;
         setViewerFrameState(datasetId, { loading: true, error: null });
 
         try {
             const viewer = await resolveViewerForDataset(targetDataset, option);
+            if (request !== viewerRequest.current) return;
             setViewerFrameState(datasetId, { ...viewer, loading: false, error: null });
             setViewerModal((current) => ({
                 ...current,
@@ -756,6 +791,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                 path: ('path' in viewer && viewer.path) || '',
             }));
         } catch (error) {
+            if (request !== viewerRequest.current) return;
             const viewerName = option.name ?? option.ui ?? 'viewer';
             setViewerFrameState(datasetId, {
                 loading: false,
@@ -774,6 +810,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
      * or runConfigs (if the user ran an app).
      */
     const handleSelectVisualizer = async (option: IDatatypeVisualizerOption) => {
+        const request = ++viewerRequest.current;
         closeVisualizerMenu();
         setSelectedOption(option);
 
@@ -786,8 +823,26 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
             if (!runConfigs.task?._id || !runConfigs.output?.id)
                 throw new Error('Tried to open visualizer with runConfigs but none found');
 
+            let viewerTask = runConfigs.task;
+            if (!viewerTask.aws_job_id && (option.ui === 'html' || option.ui === 'raw')) {
+                setViewerModal({ isOpen: true, path: '', title: option.name ?? option.ui ?? 'Viewer' });
+                setDirectAws(undefined);
+                setViewerIsLoading(true);
+                setViewerError(null);
+                try {
+                    const tasks = await findTaskByParams({ find: { _id: viewerTask._id }, limit: 1 });
+                    if (request !== viewerRequest.current) return;
+                    if (!tasks[0]) throw new Error('The task is no longer available.');
+                    viewerTask = tasks[0];
+                } catch {
+                    if (request !== viewerRequest.current) return;
+                    setViewerIsLoading(false);
+                    setViewerError('Unable to resolve the output task. Please close the viewer and retry.');
+                    return;
+                }
+            }
             openViewer(
-                runConfigs.task,
+                viewerTask,
                 outputDatatype || undefined,
                 runConfigs.output.subdir,
                 runConfigs.output.files,
@@ -1313,7 +1368,12 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                                                                 <Alert severity="error">{frame.error}</Alert>
                                                             </Box>
                                                         ) : null}
-                                                        {frame?.directNiiVue ? (
+                                                        {frame?.directAws ? (
+                                                            <AwsBatchOutputViewer
+                                                                key={`${itemId}-${frame.reloadToken || 0}`}
+                                                                source={frame.directAws}
+                                                            />
+                                                        ) : frame?.directNiiVue ? (
                                                             <NiiVueViewer
                                                                 fileUrl={frame.directNiiVue.fileUrl}
                                                                 fileName={frame.directNiiVue.fileName}
@@ -1359,6 +1419,11 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                                             );
                                         })}
                                     </Box>
+                                ) : directAws ? (
+                                    <AwsBatchOutputViewer
+                                        key={`${directAws.taskId}:${directAws.subdir}:${directAws.mode}`}
+                                        source={directAws}
+                                    />
                                 ) : viewerModal.path ? (
                                     <iframe
                                         title={viewerModal.title || 'Dataset Viewer'}

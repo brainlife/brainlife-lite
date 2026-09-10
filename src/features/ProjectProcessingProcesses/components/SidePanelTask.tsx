@@ -1,6 +1,6 @@
 import type { ProcessGraph } from '@/features/ProjectProcessEditor/processEditor.types';
 import { ETaskStatus, ITask } from '@/models/Instance.model';
-import { Box, Step, StepContent, StepProps } from '@mui/material';
+import { Box, Button, Step, StepContent, StepProps } from '@mui/material';
 import { useEffect, useMemo, useState } from 'react';
 import SidePanelTaskResults from './SidePanelTaskResults';
 import SidePanelTaskRun from './SidePanelTaskRun';
@@ -83,7 +83,19 @@ function SidePanelAppTask({
                 ) : currentView === ESidePanelTaskView.RUN ? (
                     <SidePanelTaskRun appTask={appTask} />
                 ) : (
-                    <SidePanelTaskResults appTask={appTask} graph={graph} tasksById={tasksById} />
+                    <>
+                        {appTask.aws_job_id && (
+                            <Button
+                                variant="outlined"
+                                size="small"
+                                sx={{ mb: 1 }}
+                                onClick={() => setCurrentView(ESidePanelTaskView.RUN)}
+                            >
+                                View CloudWatch logs
+                            </Button>
+                        )}
+                        <SidePanelTaskResults appTask={appTask} graph={graph} tasksById={tasksById} />
+                    </>
                 )}
             </StepContent>
         </Step>

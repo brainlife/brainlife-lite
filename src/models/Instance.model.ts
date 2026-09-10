@@ -156,6 +156,7 @@ export type ITaskConfig = { [key: string]: unknown } & {
 };
 
 export interface ITask {
+    aws_job_id?: string;
     commit_id?: string;
     config?: ITaskConfig; // Add this later – ITaskArchiveConfig | ITaskSecondaryArchiveConfig;
     create_date?: string;

@@ -12,6 +12,7 @@ function useGetTasksImperative() {
         mutationFn: async (params) => {
             const res = await axiosInstance.get<{ tasks: ITask[] }>(`${import.meta.env.VITE_AMARETTI_API_URL}task`, {
                 params: toAPIRequestParams(params),
+                timeout: 20000,
             });
             return res?.data?.tasks ?? [];
         },

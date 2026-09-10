@@ -1,4 +1,5 @@
 import DisplayService from '@/components/DisplayService';
+import AwsBatchTask from '@/components/AwsBatchTask';
 import TaskStatus from '@/components/TaskStatus';
 import { ITask } from '@/models/Instance.model';
 import { Box } from '@mui/material';
@@ -19,7 +20,7 @@ function SidePanelTaskRun({ appTask }: { appTask: ITask }) {
 
             <Box sx={{ marginBottom: '1rem' }}>
                 <SidePanelRunConfigs task={appTask} />
-                <SidePanelTaskRunLogs task={appTask} />
+                {appTask.aws_job_id ? <AwsBatchTask task={appTask} /> : <SidePanelTaskRunLogs task={appTask} />}
                 <SidePanelTaskRunHistory task={appTask} />
             </Box>
         </Box>
