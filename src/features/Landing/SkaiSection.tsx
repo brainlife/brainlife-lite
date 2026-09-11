@@ -134,14 +134,14 @@ export default function SkaiSection() {
             bg="transparent"
             borderTop="1px solid rgba(255, 255, 255, 0.05)"
         >
-            {/* Ambient glows (blue/cyan for AI feel) */}
+            {/* Ambient glows */}
             <Box
                 position="absolute"
                 left="-10%"
                 top="20%"
                 width="600px"
                 height="600px"
-                background="radial-gradient(circle, rgba(14, 165, 233, 0.04) 0%, transparent 60%)"
+                background="radial-gradient(circle, rgba(72, 108, 152, 0.06) 0%, transparent 60%)"
                 filter="blur(80px)"
                 pointerEvents="none"
                 zIndex={0}
@@ -152,7 +152,7 @@ export default function SkaiSection() {
                 bottom="-10%"
                 width="500px"
                 height="500px"
-                background="radial-gradient(circle, rgba(99, 102, 241, 0.03) 0%, transparent 60%)"
+                background="radial-gradient(circle, rgba(58, 111, 124, 0.04) 0%, transparent 60%)"
                 filter="blur(90px)"
                 pointerEvents="none"
                 zIndex={0}

@@ -175,7 +175,7 @@ export default function EcosystemSection() {
                 transform="translate(-50%, -50%)"
                 width={{ base: '280px', md: '500px', lg: '800px' }}
                 height={{ base: '280px', md: '500px', lg: '800px' }}
-                background="radial-gradient(circle, rgba(56, 189, 248, 0.04) 0%, rgba(139, 92, 246, 0.03) 40%, transparent 70%)"
+                background="radial-gradient(circle, rgba(58, 111, 124, 0.08) 0%, rgba(72, 108, 152, 0.05) 40%, transparent 70%)"
                 filter="blur(50px)"
                 pointerEvents="none"
                 zIndex={0}
@@ -244,7 +244,7 @@ export default function EcosystemSection() {
                                 rx="140"
                                 ry="60"
                                 fill="none"
-                                stroke="rgba(56, 189, 248, 0.35)"
+                                stroke="rgba(58, 111, 124, 0.35)"
                                 strokeWidth="1.2"
                             />
                             <ellipse
@@ -253,7 +253,7 @@ export default function EcosystemSection() {
                                 rx="190"
                                 ry="80"
                                 fill="none"
-                                stroke="rgba(56, 189, 248, 0.28)"
+                                stroke="rgba(58, 111, 124, 0.28)"
                                 strokeWidth="1.2"
                             />
                             <ellipse
@@ -262,7 +262,7 @@ export default function EcosystemSection() {
                                 rx="240"
                                 ry="100"
                                 fill="none"
-                                stroke="rgba(56, 189, 248, 0.24)"
+                                stroke="rgba(72, 108, 152, 0.25)"
                                 strokeWidth="1.2"
                             />
                             <ellipse
@@ -271,7 +271,7 @@ export default function EcosystemSection() {
                                 rx="290"
                                 ry="120"
                                 fill="none"
-                                stroke="rgba(129, 140, 248, 0.2)"
+                                stroke="rgba(72, 108, 152, 0.22)"
                                 strokeWidth="1.2"
                             />
                             <ellipse
@@ -280,7 +280,7 @@ export default function EcosystemSection() {
                                 rx="345"
                                 ry="140"
                                 fill="none"
-                                stroke="rgba(129, 140, 248, 0.18)"
+                                stroke="rgba(92, 138, 108, 0.2)"
                                 strokeWidth="1.2"
                                 strokeDasharray="3 3"
                             />
@@ -290,7 +290,7 @@ export default function EcosystemSection() {
                                 rx="400"
                                 ry="165"
                                 fill="none"
-                                stroke="rgba(192, 132, 252, 0.16)"
+                                stroke="rgba(92, 138, 108, 0.18)"
                                 strokeWidth="1.5"
                                 strokeDasharray="6 6"
                             />

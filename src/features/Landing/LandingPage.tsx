@@ -7,6 +7,12 @@ import psOct from '@/assets/landing/ps-oct.png';
 import logo from '@/assets/logo.svg';
 import BrainOverlay from './BrainOverlay';
 import PipelineDiagram from './PipelineDiagram';
+import ProductShowcaseSection from './ProductShowcaseSection';
+import HorizontalPipelineSection from './HorizontalPipelineSection';
+import ExpandingReelSection from './ExpandingReelSection';
+import ScrollTractographySection from './ScrollTractographySection';
+import PreloaderCurtain from './PreloaderCurtain';
+import ProudProductsSection from './ProudProductsSection';
 import EcosystemSection from './EcosystemSection';
 import ModalitiesSection from './ModalitiesSection';
 import SkaiSection from './SkaiSection';
@@ -16,6 +22,12 @@ import ToolsSection from './ToolsSection';
 import { Globe, History, Users, ChevronDown } from 'lucide-react';
 import { Box, Button, Container, Flex, Stack, Text, Heading, Image, Link } from '@chakra-ui/react';
 import { motion, useScroll, useTransform } from 'framer-motion';
+import { useEffect, useState, useRef } from 'react';
+import Lenis from 'lenis';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const MotionBox = motion(Box);
 
@@ -195,11 +207,40 @@ const UCSFLogo = () => (
     </Flex>
 );
 
-import { useRef } from 'react';
-
 export default function LandingPage() {
     const { scrollY } = useScroll();
     const containerRef = useRef<HTMLDivElement>(null);
+    const [isScrolled, setIsScrolled] = useState(false);
+
+    // Initialize Lenis Inertia Smooth Scroll
+    useEffect(() => {
+        const lenis = new Lenis({
+            duration: 1.2,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            orientation: 'vertical',
+            smoothWheel: true,
+            wheelMultiplier: 1.0,
+            touchMultiplier: 1.5,
+        });
+
+        lenis.on('scroll', ScrollTrigger.update);
+
+        gsap.ticker.add((time) => {
+            lenis.raf(time * 1000);
+        });
+
+        gsap.ticker.lagSmoothing(0);
+
+        const handleScroll = () => {
+            setIsScrolled(window.scrollY > 40);
+        };
+        window.addEventListener('scroll', handleScroll);
+
+        return () => {
+            lenis.destroy();
+            window.removeEventListener('scroll', handleScroll);
+        };
+    }, []);
 
     const handleMouseMove = (e: React.MouseEvent) => {
         if (!containerRef.current) return;
@@ -226,13 +267,16 @@ export default function LandingPage() {
             color="white"
             background="linear-gradient(to bottom, #1d2433 0%, #1d2433 20%, #131a26 40%, #121827 60%, #0b0e17 80%, #070a0f 100%)"
         >
+            {/* Opening Preloader Curtain (Lizard Global style) */}
+            <PreloaderCurtain />
+
             {/* Global mouse-following spotlight glow */}
             <Box
                 position="absolute"
                 inset={0}
                 pointerEvents="none"
                 zIndex={1}
-                background="radial-gradient(1000px circle at var(--mouse-x, 0px) var(--mouse-y, 0px), rgba(56, 189, 248, 0.05) 0%, rgba(139, 92, 246, 0.03) 40%, transparent 70%)"
+                background="radial-gradient(1000px circle at var(--mouse-x, 0px) var(--mouse-y, 0px), rgba(58, 111, 124, 0.08) 0%, rgba(72, 108, 152, 0.04) 40%, transparent 70%)"
             />
             {/* Top-Left Glow */}
             <MotionBox
@@ -255,41 +299,55 @@ export default function LandingPage() {
                 backgroundImage='url("data:image/svg+xml,%3Csvg viewBox=\"0 0 200 200\" xmlns=\"http://www.w3.org/2000/svg\"%3E%3Cfilter id=\"noiseFilter\"%3E%3CfeTurbulence type=\"fractalNoise\" baseFrequency=\"0.65\" numOctaves=\"3\" stitchTiles=\"stitch\"/%3E%3C/filter%3E%3Crect width=\"100%25\" height=\"100%25\" filter=\"url(%23noiseFilter)\"/%3E%3C/svg%3E")'
             />
 
-            <Container maxW="1400px" position="relative" zIndex={10}>
-                <Flex
-                    alignItems="center"
-                    justifyContent="space-between"
-                    gap="24px"
-                    py="20px"
-                    px={{ base: '16px', md: '24px' }}
-                    borderBottom="1px solid rgba(255, 255, 255, 0.05)"
-                >
-                    <Flex alignItems="center" gap="10px">
-                        <Image src={logo} alt="Brainlife" w="32px" h="32px" objectFit="contain" />
-                        <Text fontWeight={800} letterSpacing="-0.03em" fontSize="20px">
-                            Brainlife
-                        </Text>
-                    </Flex>
-
-                    <Button
-                        onClick={redirectToBrainlifeLogin}
-                        bg="white"
-                        color="#1e293b"
-                        px="20px"
-                        py="8px"
-                        borderRadius="6px"
-                        fontWeight={700}
-                        fontSize="13px"
-                        border="1px solid rgba(15, 23, 42, 0.08)"
-                        _hover={{
-                            bg: '#f1f5f9',
-                            boxShadow: '0 4px 12px rgba(255, 255, 255, 0.1)',
-                        }}
+            {/* Dynamic Glassmorphic Navbar */}
+            <Box
+                position="fixed"
+                top={0}
+                left={0}
+                right={0}
+                zIndex={100}
+                transition="all 0.3s cubic-bezier(0.16, 1, 0.3, 1)"
+                bg={isScrolled ? 'rgba(15, 23, 42, 0.88)' : 'transparent'}
+                backdropFilter={isScrolled ? 'blur(20px)' : 'none'}
+                borderBottom={isScrolled ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid transparent'}
+                boxShadow={isScrolled ? '0 10px 30px rgba(0,0,0,0.35)' : 'none'}
+            >
+                <Container maxW="1400px" position="relative" zIndex={10}>
+                    <Flex
+                        alignItems="center"
+                        justifyContent="space-between"
+                        gap="24px"
+                        py={isScrolled ? '12px' : '20px'}
+                        px={{ base: '16px', md: '24px' }}
+                        transition="padding 0.3s ease"
                     >
-                        Sign in
-                    </Button>
-                </Flex>
-            </Container>
+                        <Flex alignItems="center" gap="10px">
+                            <Image src={logo} alt="Brainlife" w="32px" h="32px" objectFit="contain" />
+                            <Text fontWeight={800} letterSpacing="-0.03em" fontSize="20px">
+                                Brainlife
+                            </Text>
+                        </Flex>
+
+                        <Button
+                            onClick={redirectToBrainlifeLogin}
+                            bg="white"
+                            color="#1e293b"
+                            px="20px"
+                            py="8px"
+                            borderRadius="6px"
+                            fontWeight={700}
+                            fontSize="13px"
+                            border="1px solid rgba(15, 23, 42, 0.08)"
+                            _hover={{
+                                bg: '#f1f5f9',
+                                boxShadow: '0 4px 12px rgba(255, 255, 255, 0.1)',
+                            }}
+                        >
+                            Sign in
+                        </Button>
+                    </Flex>
+                </Container>
+            </Box>
 
             {/* HERO */}
             <Container
@@ -308,26 +366,7 @@ export default function LandingPage() {
                     mt={{ lg: '-4rem' }}
                 >
                     {/* Left Column */}
-                    <Box flex="1 1 45%" minWidth={0} mt={{ md: '-32px', lg: '-270px' }}>
-                        <Box
-                            display="inline-flex"
-                            alignItems="center"
-                            px="14px"
-                            py="6px"
-                            borderRadius="full"
-                            bg="rgba(255, 255, 255, 0.04)"
-                            border="1px solid rgba(255, 255, 255, 0.12)"
-                            color="rgba(255, 255, 255, 0.72)"
-                            fontSize="10px"
-                            fontWeight="800"
-                            letterSpacing="0.09em"
-                            textTransform="uppercase"
-                            fontFamily="'Work Sans', sans-serif"
-                            mb="32px"
-                        >
-                            Open-Source, Reproducible Research Platform
-                        </Box>
-
+                    <Box flex="1 1 45%" minWidth={0} mt={{ md: '-32px', lg: '0px' }}>
                         <Heading
                             as="h1"
                             fontSize={{ base: '32px', sm: '48px', md: '56px', lg: '60px' }}
@@ -551,6 +590,21 @@ export default function LandingPage() {
                     </Box>
                 </Flex>
             </Container>
+
+            {/* expanding showreel section */}
+            <ExpandingReelSection />
+
+            {/* product studio showcase */}
+            {/* <ProductShowcaseSection /> */}
+
+            {/* pinned horizontal pipeline track */}
+            <HorizontalPipelineSection />
+
+            {/* products we are proud of */}
+            <ProudProductsSection />
+
+            {/* scroll-ticked 3d brain tractography section */}
+            {/* <ScrollTractographySection /> */}
 
             {/* other sections */}
             <EcosystemSection />

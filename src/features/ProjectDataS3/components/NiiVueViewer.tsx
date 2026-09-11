@@ -16,6 +16,7 @@ interface NiiVueViewerProps {
     meshCollectionLabel?: string;
     width?: string | number;
     height?: string | number;
+    hideSidebar?: boolean;
 }
 
 const EMPTY_MESH_SOURCES: NonNullable<NiiVueViewerProps['meshSources']> = [];
@@ -33,6 +34,7 @@ const NiiVueViewer: React.FC<NiiVueViewerProps> = ({
     fileName,
     meshSources = EMPTY_MESH_SOURCES,
     meshCollectionLabel = 'Tracts',
+    hideSidebar = false,
 }) => {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const niivueRef = useRef<Niivue | null>(null);
@@ -83,26 +85,38 @@ const NiiVueViewer: React.FC<NiiVueViewerProps> = ({
                 // Attach to canvas
                 await nv.attachToCanvas(canvas);
 
+                if (fileUrl) {
+                    try {
+                        await nv.loadVolumes([
+                            {
+                                url: fileUrl,
+                                name: fileName,
+                            },
+                        ]);
+                    } catch (volErr) {
+                        console.warn('NiiVue volume load warning:', volErr);
+                    }
+                }
+
                 if (meshSources.length > 0) {
                     const firstMesh = meshSources[0];
                     setSelectedMeshUrls([firstMesh.url]);
                     setLoadingMeshUrls([firstMesh.url]);
-                    const loadedMesh = await nv.addMeshFromUrl({
-                        url: firstMesh.url,
-                        name: firstMesh.name,
-                        rgba255: firstMesh.rgba255,
-                    });
-                    loadedMeshes.set(firstMesh.url, loadedMesh);
-                    setLoadingMeshUrls([]);
+                    try {
+                        const loadedMesh = await nv.addMeshFromUrl({
+                            url: firstMesh.url,
+                            name: firstMesh.name,
+                            rgba255: firstMesh.rgba255,
+                        });
+                        loadedMeshes.set(firstMesh.url, loadedMesh);
+                    } catch (meshErr) {
+                        console.warn('NiiVue initial mesh load warning:', meshErr);
+                    } finally {
+                        setLoadingMeshUrls([]);
+                    }
                     nv.setSliceType(nv.sliceTypeMultiplanar);
-                } else {
+                } else if (!fileUrl) {
                     setSelectedMeshUrls([]);
-                    await nv.loadVolumes([
-                        {
-                            url: fileUrl,
-                            name: fileName,
-                        },
-                    ]);
                 }
 
                 // FORCE canvas size back to our desired dimensions after NiiVue changes it
@@ -164,7 +178,7 @@ const NiiVueViewer: React.FC<NiiVueViewerProps> = ({
             });
             loadedMeshesRef.current.set(source.url, loadedMesh);
         } catch (err) {
-            console.error('NiiVue mesh loading error:', err);
+            console.warn('NiiVue mesh loading warning:', err);
             setSelectedMeshUrls((current) => current.filter((url) => url !== source.url));
             setMeshError(`Failed to load ${source.name}`);
         } finally {
@@ -244,7 +258,7 @@ const NiiVueViewer: React.FC<NiiVueViewerProps> = ({
                 boxSizing: 'border-box',
             }}
         >
-            {meshSources.length > 0 && (
+            {!hideSidebar && meshSources.length > 0 && (
                 <Box
                     component="aside"
                     sx={{
@@ -278,12 +292,12 @@ const NiiVueViewer: React.FC<NiiVueViewerProps> = ({
                             {meshError}
                         </Typography>
                     )}
-                    {meshSources.map((source) => {
+                    {meshSources.map((source, index) => {
                         const isLoadingMesh = loadingMeshUrls.includes(source.url);
                         return (
                             <Box
                                 component="label"
-                                key={source.url}
+                                key={`${source.url}-${source.name}-${index}`}
                                 sx={{
                                     display: 'grid',
                                     gridTemplateColumns: 'auto 10px minmax(0, 1fr) auto',

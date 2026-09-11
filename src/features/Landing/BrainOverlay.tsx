@@ -3,7 +3,8 @@
 import React, { useMemo } from 'react';
 import { Box, Image, keyframes } from '@chakra-ui/react';
 import { motion, useMotionValue, useTransform, MotionValue } from 'framer-motion';
-import brainImg2 from '@/assets/landing/brain2.png';
+// import brainImg2 from '@/assets/landing/brain2.png';
+import brainImg2 from '@/assets/landing/tract5.png';
 
 const floatData = keyframes`
   0% { transform: translate(0, 0); opacity: 0.4; }
@@ -50,7 +51,7 @@ export default function BrainOverlay({ yOffset }: BrainOverlayProps) {
             onMouseMove={handleMouse}
             position="absolute"
             left={{ base: '75%', md: '19%' }}
-            top={{ base: '55%', md: '2%' }}
+            top={{ base: '55%', md: '30%' }}
             transform="translate(-50%, -50%)"
             width={{ base: '320px', sm: '400px', md: '700px' }}
             zIndex={1}

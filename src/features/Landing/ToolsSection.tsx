@@ -147,7 +147,7 @@ export default function ToolsSection() {
                 bottom="-10%"
                 width="600px"
                 height="600px"
-                background="radial-gradient(circle, rgba(139, 92, 246, 0.02) 0%, transparent 60%)"
+                background="radial-gradient(circle, rgba(58, 111, 124, 0.04) 0%, transparent 60%)"
                 filter="blur(90px)"
                 pointerEvents="none"
                 zIndex={0}

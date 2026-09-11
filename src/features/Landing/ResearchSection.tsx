@@ -1,5 +1,6 @@
 // src/features/Landing/ResearchSection.tsx
 import { Box, Flex, Grid, Image, Text, Button, Link, useToast } from '@chakra-ui/react';
+import { Link as RouterLink } from 'react-router-dom';
 import { ArrowRight, FileText, Database, Eye } from 'lucide-react';
 import { motion } from 'framer-motion';
 import tractography from '@/assets/landing/tractography.jpeg';
@@ -149,16 +150,14 @@ const SupportingStudyCard = ({ title, journal, year, description, tags, image, l
                     Cite
                 </Link>
                 <Link
-                    href={link}
-                    target={link !== '#' ? '_blank' : undefined}
-                    rel={link !== '#' ? 'noopener noreferrer' : undefined}
+                    {...(link.startsWith('/') ? { as: RouterLink, to: link } : { href: link, target: '_blank', rel: 'noopener noreferrer' })}
                     display="inline-flex"
                     alignItems="center"
                     gap="4px"
                     fontSize="11px"
                     fontWeight="700"
-                    color="#38bdf8"
-                    opacity={0.8}
+                    color="#5cc5d8"
+                    opacity={0.85}
                     _hover={{ opacity: 1, textDecoration: 'none' }}
                 >
                     <Eye size={12} />
@@ -178,8 +177,18 @@ export default function ResearchSection() {
             description: 'Ultra-high field 10.5T diffusion MRI dataset mapping macroscopic white matter pathways.',
             tags: ['dMRI', 'Tractography', 'Macaque'],
             image: connectomicsImg,
-            link: 'https://brainlife.io/pub/CMC#tab-dmri',
+            link: '/publications/10.25663%2Fbrainlife.pub.64',
             citation: 'Warrington, S., Selim, M. K., Tendler, B. C., Moeller, S., Farooq, H., Wu, W., Pisharady, P. K., Adriany, G., Auerbach, E. J., Bratch, A., Manea, A. M. G., Grafft, T., Jungst, S., Harel, N., Waks, M., Pestilli, F., Yacoub, E., Lenglet, C., Ugurbil, K., Heilbronner, S. R., Miller, K. L., Jbabdi, S., & Sotiropoulos, S. N. (2026). Center for Mesoscale Connectomics. https://doi.org/10.25663/brainlife.pub.64'
+        },
+        {
+            title: 'Evaluations of White Matter Tractography Algorithms',
+            journal: 'Nature Communications',
+            year: '2022',
+            description: 'Comprehensive benchmark of tractography algorithms across diverse human neuroimaging protocols.',
+            tags: ['Tractography', 'Benchmark', 'Human'],
+            image: tractography,
+            link: '/publications/10.25663%2Fbrainlife.pub.8',
+            citation: 'Pestilli, F. et al. (2022). Evaluations of white matter tractography algorithms. Nature Communications. https://doi.org/10.25663/brainlife.pub.8'
         },
         {
             title: 'Polarization-Sensitive OCT Mapping (PS-OCT)',
@@ -188,8 +197,8 @@ export default function ResearchSection() {
             description: 'Label-free, high-resolution polarization-sensitive optical coherence tomography for mapping myeloarchitecture.',
             tags: ['PS-OCT', 'Label-Free', 'Brainstem'],
             image: psOctImg,
-            link: 'https://brainlife.io/pub/CMC#tab-ps-oct',
-            citation: 'Warrington, S., Selim, M. K., Tendler, B. C., Moeller, S., Farooq, H., Wu, W., Pisharady, P. K., Adriany, G., Auerbach, E. J., Bratch, A., Manea, A. M. G., Grafft, T., Jungst, S., Harel, N., Waks, M., Pestilli, F., Yacoub, E., Lenglet, C., Ugurbil, K., Heilbronner, S. R., Miller, K. L., Jbabdi, S., & Sotiropoulos, S. N. (2026). Center for Mesoscale Connectomics (PS-OCT). https://doi.org/10.25663/brainlife.pub.64'
+            link: '/publications/10.25663%2Fbrainlife.pub.64',
+            citation: 'Warrington, S., Selim, M. K., et al. (2026). Center for Mesoscale Connectomics (PS-OCT). https://doi.org/10.25663/brainlife.pub.64'
         },
         {
             title: 'Axonal Projections & Microscopy (Axonal)',
@@ -198,8 +207,8 @@ export default function ResearchSection() {
             description: 'Dense/sparse axonal tracing and light sheet microscopy mapping projections of individual axons.',
             tags: ['Microscopy', 'Axonal Tracing', 'Histology'],
             image: axonalArchImg,
-            link: 'https://brainlife.io/pub/CMC#tab-axonal',
-            citation: 'Warrington, S., Selim, M. K., Tendler, B. C., Moeller, S., Farooq, H., Wu, W., Pisharady, P. K., Adriany, G., Auerbach, E. J., Bratch, A., Manea, A. M. G., Grafft, T., Jungst, S., Harel, N., Waks, M., Pestilli, F., Yacoub, E., Lenglet, C., Ugurbil, K., Heilbronner, S. R., Miller, K. L., Jbabdi, S., & Sotiropoulos, S. N. (2026). Center for Mesoscale Connectomics (Axonal). https://doi.org/10.25663/brainlife.pub.64'
+            link: '/publications/10.25663%2Fbrainlife.pub.64',
+            citation: 'Warrington, S., Selim, M. K., et al. (2026). Center for Mesoscale Connectomics (Axonal). https://doi.org/10.25663/brainlife.pub.64'
         },
     ];
 
@@ -438,10 +447,8 @@ export default function ResearchSection() {
 
                                         <Flex gap="16px">
                                             <Button
-                                                as="a"
-                                                href="https://brainlife.io/pub/heterogeneity-white-matter"
-                                                target="_blank"
-                                                rel="noopener noreferrer"
+                                                as={RouterLink}
+                                                to="/publications/10.25663%2Fbrainlife.pub.70"
                                                 px="18px"
                                                 py="10px"
                                                 h="auto"
@@ -456,10 +463,8 @@ export default function ResearchSection() {
                                                 Read Publication
                                             </Button>
                                             <Button
-                                                as="a"
-                                                href="https://brainlife.io/pub/heterogeneity-white-matter"
-                                                target="_blank"
-                                                rel="noopener noreferrer"
+                                                as={RouterLink}
+                                                to="/publications/10.25663%2Fbrainlife.pub.70"
                                                 px="18px"
                                                 py="10px"
                                                 h="auto"
