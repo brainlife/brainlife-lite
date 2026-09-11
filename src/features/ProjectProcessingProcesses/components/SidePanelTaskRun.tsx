@@ -6,6 +6,7 @@ import { Box } from '@mui/material';
 import SidePanelRunConfigs from './SidePanelTaskRunConfigs';
 import SidePanelTaskRunHistory from './SidePanelTaskRunHistory';
 import SidePanelTaskRunLogs from './SidePanelTaskRunLogs';
+import SidePanelTaskEffectiveConfig from './SidePanelTaskEffectiveConfig';
 
 function SidePanelTaskRun({ appTask }: { appTask: ITask }) {
     return (
@@ -20,6 +21,7 @@ function SidePanelTaskRun({ appTask }: { appTask: ITask }) {
 
             <Box sx={{ marginBottom: '1rem' }}>
                 <SidePanelRunConfigs task={appTask} />
+                {appTask.aws_job_id && <SidePanelTaskEffectiveConfig task={appTask} />}
                 {appTask.aws_job_id ? <AwsBatchTask task={appTask} /> : <SidePanelTaskRunLogs task={appTask} />}
                 <SidePanelTaskRunHistory task={appTask} />
             </Box>
