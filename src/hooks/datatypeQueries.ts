@@ -6,7 +6,7 @@ import { IDataType } from '@/models/App.model';
 import { getId } from '@/utils/common';
 import { queryOptions } from '@tanstack/react-query';
 
-const datatypeListSelect = '-readme -admins -bids -samples';
+const datatypeListSelect = '-readme -bids -samples';
 
 export const datatypeQueries = {
     all: () => ['datatypes'],

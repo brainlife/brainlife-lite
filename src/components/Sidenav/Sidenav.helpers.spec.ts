@@ -53,15 +53,11 @@ describe('isSelected', () => {
                 project: { isOnProjectDetailPage: true, isProjectMember: true },
             };
 
-            expect(isSelected(myProjectsItem, '/projects/project-1', new URLSearchParams(), navContext)).toBe(
-                true
-            );
-            expect(
-                isSelected(publicProjectsItem, '/projects/project-1', new URLSearchParams(), navContext)
-            ).toBe(false);
-            expect(isSelected(myDatatypesItem, '/projects/project-1', new URLSearchParams(), navContext)).toBe(
+            expect(isSelected(myProjectsItem, '/projects/project-1', new URLSearchParams(), navContext)).toBe(true);
+            expect(isSelected(publicProjectsItem, '/projects/project-1', new URLSearchParams(), navContext)).toBe(
                 false
             );
+            expect(isSelected(myDatatypesItem, '/projects/project-1', new URLSearchParams(), navContext)).toBe(false);
         });
 
         it('highlights public projects for non-members', () => {
@@ -70,12 +66,8 @@ describe('isSelected', () => {
                 project: { isOnProjectDetailPage: true, isProjectMember: false },
             };
 
-            expect(
-                isSelected(publicProjectsItem, '/projects/project-1', new URLSearchParams(), navContext)
-            ).toBe(true);
-            expect(isSelected(myProjectsItem, '/projects/project-1', new URLSearchParams(), navContext)).toBe(
-                false
-            );
+            expect(isSelected(publicProjectsItem, '/projects/project-1', new URLSearchParams(), navContext)).toBe(true);
+            expect(isSelected(myProjectsItem, '/projects/project-1', new URLSearchParams(), navContext)).toBe(false);
         });
 
         it('ignores scope query param', () => {
@@ -85,20 +77,10 @@ describe('isSelected', () => {
             };
 
             expect(
-                isSelected(
-                    myProjectsItem,
-                    '/projects/project-1',
-                    new URLSearchParams('scope=public'),
-                    navContext
-                )
+                isSelected(myProjectsItem, '/projects/project-1', new URLSearchParams('scope=public'), navContext)
             ).toBe(true);
             expect(
-                isSelected(
-                    publicProjectsItem,
-                    '/projects/project-1',
-                    new URLSearchParams('scope=public'),
-                    navContext
-                )
+                isSelected(publicProjectsItem, '/projects/project-1', new URLSearchParams('scope=public'), navContext)
             ).toBe(false);
         });
 
@@ -108,12 +90,10 @@ describe('isSelected', () => {
                 project: { isOnProjectDetailPage: true, isProjectMember: null },
             };
 
-            expect(isSelected(myProjectsItem, '/projects/project-1', new URLSearchParams(), navContext)).toBe(
+            expect(isSelected(myProjectsItem, '/projects/project-1', new URLSearchParams(), navContext)).toBe(false);
+            expect(isSelected(publicProjectsItem, '/projects/project-1', new URLSearchParams(), navContext)).toBe(
                 false
             );
-            expect(
-                isSelected(publicProjectsItem, '/projects/project-1', new URLSearchParams(), navContext)
-            ).toBe(false);
         });
     });
 
@@ -199,7 +179,7 @@ describe('isSelected', () => {
             expect(isSelected(myAppsItem, '/apps/app-1', new URLSearchParams(), navContext)).toBe(false);
         });
 
-        it('highlights my apps on a project-restricted app detail page', () => {
+        it('highlights my apps on an app the user administers', () => {
             const navContext = {
                 ...listContext,
                 app: { isOnAppDetailPage: true, isAppMember: true },

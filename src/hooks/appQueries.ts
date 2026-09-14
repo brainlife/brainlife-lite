@@ -70,6 +70,24 @@ export const appQueries = {
                 return data;
             },
         }),
+    byUserId: (userId: string | undefined) =>
+        queryOptions({
+            queryKey: [...appQueries.all(), 'byUserId', userId],
+            queryFn: async () => {
+                const res = await axiosInstance.get<{ count: number; apps: IApp[] }>(
+                    `${import.meta.env.VITE_WAREHOUSE_API_URL}app`,
+                    {
+                        params: {
+                            find: JSON.stringify({
+                                admins: userId,
+                            }),
+                        },
+                    }
+                );
+                return res.data;
+            },
+            enabled: !!userId,
+        }),
     details: () => [...appQueries.all(), 'details'],
     detail: (app: string | IApp | undefined) => {
         const appId = getId(app);
@@ -111,6 +129,7 @@ export const appQueries = {
                 return response.data ?? null;
             },
             enabled: !!repoName,
+            retry: false,
         }),
     searchByName: (query: string, ignoreAppId: string | undefined) =>
         queryOptions({

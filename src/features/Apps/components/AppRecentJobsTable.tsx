@@ -1,9 +1,23 @@
 import RecentJobListItem from '@/components/RecentJobListItem';
-import useAppRecentJobs from '@/features/Apps/hooks/useAppRecentJobs';
-import { Box, Divider, List, Skeleton, Typography } from '@mui/material';
+import { taskQueries } from '@/hooks/taskQueries';
+import { Box, Button, Divider, List, Skeleton, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+
+const INITIAL_VISIBLE = 15;
+const SEE_MORE_INCREMENT = 10;
+
+function nextVisibleCount(currentVisible: number, total: number): number {
+    return Math.min(currentVisible + SEE_MORE_INCREMENT, total);
+}
 
 function AppRecentJobsTable({ github }: { github: string | undefined }) {
-    const { tasks, isLoading } = useAppRecentJobs(github);
+    const { data: tasks, isLoading } = useQuery(taskQueries.recentByService(github));
+    const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE);
+
+    useEffect(() => {
+        setVisibleCount(INITIAL_VISIBLE);
+    }, [github]);
 
     if (isLoading) {
         return <Skeleton variant="rectangular" height={200} />;
@@ -17,29 +31,43 @@ function AppRecentJobsTable({ github }: { github: string | undefined }) {
         );
     }
 
-    return (
-        <List disablePadding>
-            {tasks.map((task, index) => {
-                const configProject = task.config?.project;
+    const visibleTasks = tasks.slice(0, visibleCount);
+    const hasMore = visibleCount < tasks.length;
 
-                return (
-                    <Box key={task._id}>
-                        {index > 0 && <Divider />}
-                        <RecentJobListItem
-                            status={task.status}
-                            statusMsg={task.status_msg}
-                            userId={task.user_id}
-                            submittedAt={task.request_date || task.create_date}
-                            project={
-                                configProject?._id && configProject.name
-                                    ? { id: configProject._id, name: configProject.name }
-                                    : null
-                            }
-                        />
-                    </Box>
-                );
-            })}
-        </List>
+    return (
+        <Box>
+            <List disablePadding>
+                {visibleTasks.map((task, index) => {
+                    const configProject = task.config?.project;
+
+                    return (
+                        <Box key={task._id}>
+                            {index > 0 && <Divider />}
+                            <RecentJobListItem
+                                status={task.status}
+                                statusMsg={task.status_msg}
+                                userId={task.user_id}
+                                submittedAt={task.request_date || task.create_date}
+                                project={
+                                    configProject?._id && configProject.name
+                                        ? { id: configProject._id, name: configProject.name }
+                                        : null
+                                }
+                            />
+                        </Box>
+                    );
+                })}
+            </List>
+            {hasMore && (
+                <Button
+                    size="small"
+                    onClick={() => setVisibleCount((count) => nextVisibleCount(count, tasks.length))}
+                    sx={{ mt: 0.5, px: 0 }}
+                >
+                    Show more
+                </Button>
+            )}
+        </Box>
     );
 }
 

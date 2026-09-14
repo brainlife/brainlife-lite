@@ -49,7 +49,7 @@ function AppSettingsDetails({ editForm }: { editForm: AppEditApi }) {
             onSuccess: () => {
                 enqueueSnackbar({ variant: 'success', message: 'App deleted successfully' });
                 setDeleteDialogIsOpen(false);
-                navigate('/apps');
+                navigate('/apps?scope=mine');
             },
             onError: () => {
                 enqueueSnackbar({ variant: 'error', message: 'There was an error deleting this app' });
