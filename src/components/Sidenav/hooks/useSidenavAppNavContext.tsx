@@ -1,17 +1,16 @@
+import { useAuth } from '@/contexts/AuthContext';
+import { isAppAdmin } from '@/features/Apps/AppsPage.helpers';
 import { appQueries } from '@/hooks/appQueries';
-import { IApp } from '@/models/App.model';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { matchPath } from 'react-router-dom';
-
-function isPublicApp(app: IApp): boolean {
-    return (app.projects?.length ?? 0) === 0;
-}
 
 function useSidenavAppNavContext(pathname: string): {
     isOnAppDetailPage: boolean;
     isAppMember: boolean | null;
 } {
+    const { auth } = useAuth();
+    const userId = auth.payload.sub?.toString();
     const appId = useMemo(() => {
         const appMatch = matchPath({ path: '/apps/:appId/*', end: true }, pathname);
         return appMatch?.params.appId;
@@ -33,9 +32,9 @@ function useSidenavAppNavContext(pathname: string): {
 
         return {
             isOnAppDetailPage: true,
-            isAppMember: !isPublicApp(app),
+            isAppMember: isAppAdmin(app, userId),
         };
-    }, [app, appId, isLoading]);
+    }, [app, appId, isLoading, userId]);
 }
 
 export default useSidenavAppNavContext;

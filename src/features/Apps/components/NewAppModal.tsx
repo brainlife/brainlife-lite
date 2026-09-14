@@ -10,6 +10,7 @@ import {
     DialogActions,
     DialogContent,
     DialogTitle,
+    Divider,
     InputAdornment,
     Link,
     Stack,
@@ -17,7 +18,7 @@ import {
     Typography,
 } from '@mui/material';
 import { enqueueSnackbar } from 'notistack';
-import { useState } from 'react';
+import { FormEvent, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 interface NewAppModalProps {
@@ -43,21 +44,27 @@ function NewAppModal({ isOpen, onClose }: NewAppModalProps) {
     const isGithubBranchError = githubBranch.trim().length === 0;
     const showMainBranchWarning = githubBranch === 'master' || githubBranch === 'main';
 
-    const handleClose = () => {
+    const resetForm = () => {
         setName('');
         setNameTouched(false);
         setGithub('');
         setGithubTouched(false);
         setGithubBranch('');
         setGithubBranchTouched(false);
+    };
+
+    const handleClose = () => {
+        if (isPending) return;
+        resetForm();
         onClose();
     };
 
-    const handleCreateApp = () => {
+    const handleCreateApp = (event?: FormEvent) => {
+        event?.preventDefault();
         setNameTouched(true);
         setGithubTouched(true);
         setGithubBranchTouched(true);
-        if (isNameError || isGithubError || isGithubBranchError) return;
+        if (isNameError || isGithubError || isGithubBranchError || isPending) return;
 
         const creatorSub = auth.payload.sub?.toString();
         if (!creatorSub) {
@@ -74,7 +81,8 @@ function NewAppModal({ isOpen, onClose }: NewAppModalProps) {
         createApp(serializeEditDraft(draft), {
             onSuccess: (createdApp) => {
                 enqueueSnackbar('App created successfully!', { variant: 'success' });
-                handleClose();
+                resetForm();
+                onClose();
                 navigate(`/apps/${createdApp._id}/settings`);
             },
             onError: (error) => {
@@ -85,31 +93,58 @@ function NewAppModal({ isOpen, onClose }: NewAppModalProps) {
     };
 
     return (
-        <Dialog open={isOpen} onClose={handleClose} maxWidth="sm" fullWidth>
-            <DialogTitle variant="h6">Create New App</DialogTitle>
+        <Dialog
+            open={isOpen}
+            onClose={handleClose}
+            maxWidth="sm"
+            fullWidth
+            slotProps={{
+                paper: {
+                    elevation: 0,
+                    sx: {
+                        borderRadius: 0.5,
+                        border: '1px solid',
+                        borderColor: 'divider',
+                    },
+                },
+            }}
+        >
+            <form onSubmit={handleCreateApp}>
+                <DialogTitle sx={{ px: 3, pt: 3, pb: 1 }}>
+                    <Typography variant="h6" fontWeight="bold">
+                        Create app
+                    </Typography>
+                    <Typography
+                        variant="body2"
+                        color="text.secondary"
+                        sx={{ mt: 0.75, lineHeight: 1.55, fontWeight: 400 }}
+                    >
+                        Register a processing app from a GitHub repository. Apps accept specific datatypes as input and
+                        produce resulting datatypes.
+                    </Typography>
+                </DialogTitle>
 
-            <DialogContent>
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3, padding: '6px 0' }}>
-                    <Box>
-                        <Typography gutterBottom>App Name *</Typography>
+                <DialogContent sx={{ px: 3, pt: 2, pb: 2 }}>
+                    <Stack spacing={2.5} sx={{ mt: 1 }}>
                         <TextField
+                            label="Name"
                             value={name}
                             onChange={(event) => {
                                 setNameTouched(true);
                                 setName(event.target.value);
                             }}
                             error={isNameError && nameTouched}
-                            helperText={isNameError && nameTouched ? 'App name is required' : ''}
+                            helperText={isNameError && nameTouched ? 'A name is required' : undefined}
                             fullWidth
-                            placeholder="My new app"
+                            required
+                            autoFocus
+                            placeholder="e.g. Freesurfer recon-all"
                             disabled={isPending}
                         />
-                    </Box>
 
-                    <Box>
-                        <Typography gutterBottom>Source Code *</Typography>
-                        <Stack spacing={2}>
+                        <Box>
                             <TextField
+                                label="GitHub repository"
                                 value={github}
                                 onChange={(event) => {
                                     setGithubTouched(true);
@@ -121,72 +156,92 @@ function NewAppModal({ isOpen, onClose }: NewAppModalProps) {
                                 helperText={
                                     isGithubError && githubTouched
                                         ? trimmedGithub.length === 0
-                                            ? 'GitHub repo is required'
-                                            : "Enter repo in 'orgname/reponame' format"
-                                        : ''
+                                            ? 'A GitHub repository is required'
+                                            : "Use the 'orgname/reponame' format"
+                                        : 'Source code used to run this app.'
                                 }
                                 fullWidth
-                                placeholder="github-org/app-name"
+                                required
+                                placeholder="orgname/reponame"
                                 disabled={isPending}
                                 slotProps={{
                                     input: {
                                         startAdornment: (
                                             <InputAdornment position="start">
-                                                <Typography color="grey.400" sx={{ userSelect: 'none' }}>
-                                                    https://github.com/
+                                                <Typography
+                                                    variant="body2"
+                                                    color="text.secondary"
+                                                    sx={{ userSelect: 'none' }}
+                                                >
+                                                    github.com/
                                                 </Typography>
                                             </InputAdornment>
                                         ),
                                     },
                                 }}
                             />
-                            <SelectGithubBranch
-                                appRepo={github}
-                                selectedGithubBranch={githubBranch}
-                                onSelectGithubBranch={(branch) => {
-                                    setGithubBranchTouched(true);
-                                    setGithubBranch(branch);
-                                }}
-                            />
-                            {isGithubBranchError && githubBranchTouched && (
-                                <Typography variant="caption" color="error">
-                                    Please select a GitHub branch
+                            <Box sx={{ mt: 1.5 }}>
+                                <Typography variant="body2" color="text.secondary" sx={{ mb: 0.75 }}>
+                                    Branch or tag
                                 </Typography>
-                            )}
-                            {showMainBranchWarning && (
-                                <Alert severity="warning">
-                                    You should avoid releasing an App with master/main branch. Please read{' '}
-                                    <Link
-                                        href="https://brainlife.io/docs/apps/versioning/"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                    >
-                                        Versioning Tips
-                                    </Link>
-                                </Alert>
-                            )}
-                        </Stack>
-                    </Box>
-                </Box>
-            </DialogContent>
+                                <SelectGithubBranch
+                                    hideLabel
+                                    appRepo={github}
+                                    selectedGithubBranch={githubBranch}
+                                    onSelectGithubBranch={(branch) => {
+                                        setGithubBranchTouched(true);
+                                        setGithubBranch(branch);
+                                    }}
+                                />
+                                {isGithubBranchError && githubBranchTouched && (
+                                    <Typography variant="caption" color="error" sx={{ mt: 0.5, display: 'block' }}>
+                                        Select a GitHub branch or tag
+                                    </Typography>
+                                )}
+                                {showMainBranchWarning && (
+                                    <Alert severity="warning" sx={{ mt: 1.5 }}>
+                                        Avoid releasing an app from master or main. See{' '}
+                                        <Link
+                                            href="https://brainlife.io/docs/apps/versioning/"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                        >
+                                            versioning tips
+                                        </Link>
+                                        .
+                                    </Alert>
+                                )}
+                            </Box>
+                        </Box>
+                    </Stack>
+                </DialogContent>
 
-            <DialogActions sx={{ padding: '1rem 1.5rem', display: 'flex', justifyContent: 'space-between' }}>
-                <Button onClick={handleClose} disabled={isPending} color="error" size="small" disableElevation>
-                    Cancel
-                </Button>
-                <Button
-                    disabled={isNameError || isGithubError || isGithubBranchError}
-                    onClick={handleCreateApp}
-                    loading={isPending}
-                    sx={{ width: 'initial' }}
-                    size="small"
-                    disableElevation
-                    variant="contained"
-                    color="primary"
+                <Divider />
+
+                <DialogActions
+                    sx={{
+                        px: 3,
+                        py: 1.5,
+                        gap: 1,
+                        bgcolor: 'grey.50',
+                    }}
                 >
-                    Create App
-                </Button>
-            </DialogActions>
+                    <Button onClick={handleClose} disabled={isPending} color="inherit" size="small">
+                        Cancel
+                    </Button>
+                    <Button
+                        type="submit"
+                        disabled={isNameError || isGithubError || isGithubBranchError}
+                        loading={isPending}
+                        size="small"
+                        disableElevation
+                        variant="contained"
+                        color="primary"
+                    >
+                        Create app
+                    </Button>
+                </DialogActions>
+            </form>
         </Dialog>
     );
 }

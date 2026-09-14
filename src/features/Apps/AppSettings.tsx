@@ -3,6 +3,8 @@ import Breadcrumbs from '@/components/Breadcrumbs';
 import EditFormContainer from '@/components/EditForm/EditFormContainer';
 import { editFormPagePaddingSx } from '@/components/EditForm/editFormPage.styles';
 import useEditFormSection from '@/components/EditForm/useEditFormSection';
+import { useAuth } from '@/contexts/AuthContext';
+import { getAppsListPath } from '@/features/Apps/AppsPage.helpers';
 import useAppEdit from '@/features/Apps/hooks/useAppEdit';
 import { appQueries } from '@/hooks/appQueries';
 import { Box, Button, Typography } from '@mui/material';
@@ -19,9 +21,12 @@ const VALID_SECTIONS: AppSettingsNavSection[] = ['details', 'configurations', 'i
 
 function AppSettings() {
     const { appId } = useParams<{ appId: string }>();
+    const { auth } = useAuth();
+    const userId = auth.payload.sub?.toString();
     const { data: app, isLoading, isError } = useQuery(appQueries.detail(appId));
     const editForm = useAppEdit(app ?? undefined);
     const { activeSection, handleSectionChange } = useEditFormSection(VALID_SECTIONS, 'details');
+    const appsListPath = getAppsListPath(app ?? undefined, userId);
 
     if (isError) {
         return (
@@ -29,7 +34,7 @@ function AppSettings() {
                 <Typography color="error" variant="body2">
                     There was an error loading this app.
                 </Typography>
-                <Button component={RouterLink} to="/apps" size="small" sx={{ mt: 1 }}>
+                <Button component={RouterLink} to={appsListPath} size="small" sx={{ mt: 1 }}>
                     Back to Apps
                 </Button>
             </Box>
@@ -49,10 +54,11 @@ function AppSettings() {
             <Box margin={AppRoutesStyles.margin} sx={editFormPagePaddingSx}>
                 <Breadcrumbs
                     breadcrumbs={[
-                        { name: 'Apps', path: '/apps' },
+                        { name: 'Apps', path: appsListPath },
                         { name: app.name, path: `/apps/${app._id}` },
                         { name: 'Settings' },
                     ]}
+                    accent="apps"
                     sx={{ mb: 2 }}
                 />
                 <Typography color="error" variant="body2">
@@ -66,10 +72,11 @@ function AppSettings() {
         <Box margin={AppRoutesStyles.margin} sx={editFormPagePaddingSx}>
             <Breadcrumbs
                 breadcrumbs={[
-                    { name: 'Apps', path: '/apps' },
+                    { name: 'Apps', path: appsListPath },
                     { name: app.name, path: `/apps/${app._id}` },
                     { name: 'Edit' },
                 ]}
+                accent="apps"
                 sx={{ mb: 2 }}
             />
 

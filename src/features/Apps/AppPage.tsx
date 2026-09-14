@@ -1,6 +1,8 @@
 import AppRoutesStyles from '@/AppRoutes.styles';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import Markdown from '@/components/Markdown/Markdown';
+import { useAuth } from '@/contexts/AuthContext';
+import { getAppsListPath } from '@/features/Apps/AppsPage.helpers';
 import { appQueries } from '@/hooks/appQueries';
 import { Alert, Box, Button, Divider, Grid, Link, Skeleton, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
@@ -18,8 +20,11 @@ const appPagePaddingSx = { pt: 2, px: { xs: 1, md: 2, lg: 5, xl: 8 }, pb: 6 };
 
 function AppPage() {
     const { appId } = useParams<{ appId: string }>();
+    const { auth } = useAuth();
+    const userId = auth.payload.sub?.toString();
     const { data: app, isLoading, isError } = useQuery(appQueries.detail(appId));
     const { data: readme, isLoading: isReadmeLoading } = useQuery(appQueries.readme(app ?? undefined));
+    const appsListPath = getAppsListPath(app ?? undefined, userId);
 
     if (isError) {
         return (
@@ -27,7 +32,7 @@ function AppPage() {
                 <Typography color="error" variant="body2">
                     There was an error loading this app. Please try again.
                 </Typography>
-                <Button component={RouterLink} to="/apps" size="small" sx={{ mt: 1 }}>
+                <Button component={RouterLink} to={appsListPath} size="small" sx={{ mt: 1 }}>
                     Back to Apps
                 </Button>
             </Box>
@@ -59,7 +64,7 @@ function AppPage() {
                     This app could not be found, or you may not have access to it. Private apps are only visible to
                     members of the associated project.
                 </Alert>
-                <Button component={RouterLink} to="/apps" size="small" sx={{ mt: 1 }}>
+                <Button component={RouterLink} to={appsListPath} size="small" sx={{ mt: 1 }}>
                     Back to Apps
                 </Button>
             </Box>
@@ -79,7 +84,7 @@ function AppPage() {
                     mb: 3,
                 }}
             >
-                <Breadcrumbs breadcrumbs={[{ name: 'Apps', path: '/apps' }, { name: app.name }]} accent="apps" />
+                <Breadcrumbs breadcrumbs={[{ name: 'Apps', path: appsListPath }, { name: app.name }]} accent="apps" />
                 {app._canedit && (
                     <Button
                         component={RouterLink}

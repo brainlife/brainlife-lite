@@ -1,8 +1,11 @@
+import AvatarProfileProjectUser from '@/components/AvatarProfile/AvatarProfileProjectUser';
 import Datatype from '@/components/Datatype';
 import { IDataType } from '@/models/App.model';
 import { Box, Paper, Stack, Typography } from '@mui/material';
 
 function DatatypeListItem({ datatype }: { datatype: IDataType }) {
+    const maintainerIds = [...new Set(datatype.admins ?? [])].filter(Boolean);
+
     return (
         <Paper
             elevation={0}
@@ -45,6 +48,19 @@ function DatatypeListItem({ datatype }: { datatype: IDataType }) {
                         >
                             {datatype.desc}
                         </Typography>
+                    )}
+
+                    {maintainerIds.length > 0 && (
+                        <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 0.75 }}>
+                            {maintainerIds.map((userId) => (
+                                <AvatarProfileProjectUser
+                                    key={userId}
+                                    userId={userId}
+                                    variant="dense"
+                                    displayName="fullname"
+                                />
+                            ))}
+                        </Box>
                     )}
                 </Stack>
             </Box>

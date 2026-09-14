@@ -36,7 +36,7 @@ export interface ISidenavNavLink {
     buttonProps?: ButtonOwnProps;
     action?: {
         path: string;
-        ariaLabel: string;
+        ariaLabel?: string;
     };
 }
 
@@ -86,7 +86,10 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
                 icon: <LayoutGrid size={NAV_ICON_SIZE} />,
                 matchPath: '/apps',
                 matchScope: 'mine',
-                disabled: true,
+                action: {
+                    path: '/apps?scope=mine&new=true',
+                    ariaLabel: 'New app',
+                },
             },
             {
                 name: 'My Datatypes',

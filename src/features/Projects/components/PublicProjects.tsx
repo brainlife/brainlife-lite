@@ -1,9 +1,8 @@
 import AppRoutesStyles from '@/AppRoutes.styles';
-import Breadcrumbs from '@/components/Breadcrumbs';
 import InputDebounced from '@/components/InputDebounced';
+import PaginationBar from '@/components/PaginationBar';
 import { Alert, Box, InputAdornment, Stack, Typography } from '@mui/material';
 import { Search } from 'lucide-react';
-import PaginationBar from '@/components/PaginationBar';
 import useSearchPublicProjects from '../hooks/useSearchPublicProjects';
 import ProjectSection from './ProjectSection';
 import ProjectsLoadingSkeleton from './ProjectsLoadingSkeleton';
@@ -47,7 +46,6 @@ function PublicProjects() {
     if (hasNoProjects) {
         return (
             <Box margin={AppRoutesStyles.margin} sx={{ pt: 2 }}>
-                <Breadcrumbs breadcrumbs={[{ name: 'Projects' }]} sx={{ mb: 2 }} />
                 <Typography display="inline" color="warning">
                     Did not find any public projects
                 </Typography>
@@ -58,7 +56,6 @@ function PublicProjects() {
     return (
         <Box margin={AppRoutesStyles.margin} sx={{ pt: 2, pb: 6 }}>
             <Stack sx={{ mb: 4 }}>
-                <Breadcrumbs breadcrumbs={[{ name: 'Projects' }]} sx={{ mb: 1 }} />
                 <Typography variant="h5" color="section.projects" fontWeight={700}>
                     Public Projects
                 </Typography>
