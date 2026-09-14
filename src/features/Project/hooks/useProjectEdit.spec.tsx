@@ -97,6 +97,27 @@ describe('useProjectEdit', () => {
                 expect(getApi(hook).draft.name).toBe('Replacement Project');
             });
         });
+
+        it('re-initializes draft when project version changes', async () => {
+            const hook = await renderReadyForm(buildProject({ __v: 1 }));
+
+            act(() => {
+                getApi(hook).updateField('name', 'Edited locally');
+            });
+            expect(getApi(hook).draft.name).toBe('Edited locally');
+            expect(getApi(hook).isDirty).toBe(true);
+
+            const updatedProject = buildProject({ __v: 2, name: 'Saved Project' });
+            act(() => {
+                hook.rerender({ currentProject: updatedProject });
+            });
+
+            await waitFor(() => {
+                expect(getApi(hook).draft.__v).toBe(2);
+                expect(getApi(hook).draft.name).toBe('Saved Project');
+                expect(getApi(hook).isDirty).toBe(false);
+            });
+        });
     });
 
     describe('field updates', () => {
