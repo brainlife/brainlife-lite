@@ -1,11 +1,10 @@
 import AppRoutesStyles from '@/AppRoutes.styles';
-import Breadcrumbs from '@/components/Breadcrumbs';
 import { bossDBQueries } from '@/hooks/bossDBQueries';
 import {
     Alert,
-    LinearProgress,
     Box,
     FormControl,
+    LinearProgress,
     MenuItem,
     Pagination,
     Paper,
@@ -15,7 +14,7 @@ import {
     Typography,
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { useState, useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import BossDBPageListItem from './components/BossDBPageListItem';
 
 function BossDBLoadingSkeleton() {
@@ -79,7 +78,9 @@ function BossDBPage() {
 
     return (
         <Box margin={AppRoutesStyles.margin} sx={{ pt: 2, pb: 8 }}>
-            <Breadcrumbs breadcrumbs={[{ name: 'BossDB' }]} accent="datatypes" />
+            <Typography variant="h5" color="primary.main" fontWeight={700}>
+                BossDB Archive
+            </Typography>
             <Box sx={{ mt: 3 }}>
                 <TextField
                     fullWidth
@@ -99,44 +100,46 @@ function BossDBPage() {
                         There was an error loading BossDB collections. Please try again.
                     </Alert>
                 )}
-                {isFetching && <LinearProgress aria-label="Loading BossDB collections" sx={{ mb: 2 }} />}
-                {/* Results Summary and Controls */}
-                <Box
-                    sx={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        flexWrap: 'wrap',
-                        mb: 2,
-                    }}
-                >
-                    <Typography variant="body2" color="text.secondary">
-                        {totalItems > 0 && (
-                            <>
-                                Showing {Math.min((currentPage - 1) * itemsPerPage + 1, totalItems)}-
-                                {Math.min(currentPage * itemsPerPage, totalItems)} of {totalItems} collections
-                                {searchTerm && ` matching "${searchTerm}"`}
-                            </>
-                        )}
-                    </Typography>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                {isFetching ? (
+                    <LinearProgress aria-label="Loading BossDB collections" sx={{ mt: 1, mb: 3 }} />
+                ) : (
+                    <Box
+                        sx={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            flexWrap: 'wrap',
+                            mb: 2,
+                        }}
+                    >
                         <Typography variant="body2" color="text.secondary">
-                            Items per page:
+                            {totalItems > 0 && (
+                                <>
+                                    Showing {Math.min((currentPage - 1) * itemsPerPage + 1, totalItems)}-
+                                    {Math.min(currentPage * itemsPerPage, totalItems)} of {totalItems} collections
+                                    {searchTerm && ` matching "${searchTerm}"`}
+                                </>
+                            )}
                         </Typography>
-                        <FormControl size="small">
-                            <Select
-                                value={itemsPerPage}
-                                onChange={(e) => handleItemsPerPageChange(Number(e.target.value))}
-                                sx={{ height: 32, fontSize: '0.875rem' }}
-                            >
-                                <MenuItem value={10}>10</MenuItem>
-                                <MenuItem value={20}>20</MenuItem>
-                                <MenuItem value={50}>50</MenuItem>
-                                <MenuItem value={100}>100</MenuItem>
-                            </Select>
-                        </FormControl>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                            <Typography variant="body2" color="text.secondary">
+                                Items per page:
+                            </Typography>
+                            <FormControl size="small">
+                                <Select
+                                    value={itemsPerPage}
+                                    onChange={(e) => handleItemsPerPageChange(Number(e.target.value))}
+                                    sx={{ height: 32, fontSize: '0.875rem' }}
+                                >
+                                    <MenuItem value={10}>10</MenuItem>
+                                    <MenuItem value={20}>20</MenuItem>
+                                    <MenuItem value={50}>50</MenuItem>
+                                    <MenuItem value={100}>100</MenuItem>
+                                </Select>
+                            </FormControl>
+                        </Box>
                     </Box>
-                </Box>
+                )}
 
                 {/* No Results Message */}
                 {!isLoading && !isError && filteredCollections.length === 0 && (

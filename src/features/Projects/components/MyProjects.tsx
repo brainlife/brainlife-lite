@@ -55,6 +55,7 @@ function MyProjects() {
                         alignItems: 'center',
                         justifyContent: 'space-between',
                         gap: 2,
+                        mb: 1,
                     }}
                 >
                     <Typography variant="h5" color="section.projects" fontWeight={700}>
@@ -70,7 +71,7 @@ function MyProjects() {
                         New Project
                     </Button>
                 </Box>
-                <Typography variant="body1" color="section.projects" sx={{ lineHeight: 1.7 }}>
+                <Typography variant="body1" color="section.projects">
                     Search and filter projects you administer, contribute to, or follow as a guest.
                 </Typography>
             </Stack>

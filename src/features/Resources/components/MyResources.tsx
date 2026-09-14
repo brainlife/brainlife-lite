@@ -103,7 +103,7 @@ function MyResources() {
                     </Button>
                 </Box>
                 <Stack spacing={1}>
-                    <Typography variant="body1" color="section.resources" sx={{ lineHeight: 1.7 }}>
+                    <Typography variant="body1" color="section.resources">
                         Private computing resources you own, administer, or have been granted access to. These are
                         available to your projects and are not shared with all Brainlife members.
                     </Typography>
