@@ -3,8 +3,8 @@ import { Box, Flex, Grid, Image, Text, Link } from '@chakra-ui/react';
 import { Play, ArrowRight, UserPlus, Upload, Cpu, Eye, Share2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 
-const MotionLink = motion(Link);
-const MotionFlex = motion(Flex);
+const MotionLink = motion.create(Link);
+const MotionFlex = motion.create(Flex);
 
 const learnParentVariants = {
     hidden: {},
@@ -88,9 +88,9 @@ const VideoCard = ({ title, duration, label, thumbnail, href, description }: Vid
                     transition="all 0.3s cubic-bezier(0.16, 1, 0.3, 1)"
                     _groupHover={{
                         transform: 'scale(1.1)',
-                        bg: '#38bdf8',
-                        color: 'white',
-                        boxShadow: '0 0 20px rgba(56, 189, 248, 0.5)',
+                        bg: '#5cc5d8',
+                        color: '#090d16',
+                        boxShadow: '0 0 20px rgba(92, 197, 216, 0.5)',
                     }}
                 >
                     <Play size={14} fill="currentColor" style={{ marginLeft: '1.5px' }} />
@@ -100,7 +100,7 @@ const VideoCard = ({ title, duration, label, thumbnail, href, description }: Vid
 
         {/* Metadata Row */}
         <Flex gap="6px" align="center" mb="8px">
-            <Text fontSize="11px" fontWeight="700" color="#38bdf8" textTransform="uppercase" letterSpacing="0.04em">
+            <Text fontSize="11px" fontWeight="700" color="#5cc5d8" textTransform="uppercase" letterSpacing="0.04em">
                 {label}
             </Text>
             <Text fontSize="11px" color="rgba(255, 255, 255, 0.3)">
@@ -120,7 +120,7 @@ const VideoCard = ({ title, duration, label, thumbnail, href, description }: Vid
             mb="6px"
             fontFamily="'Work Sans', sans-serif"
             transition="color 0.2s ease"
-            _groupHover={{ color: '#38bdf8' }}
+            _groupHover={{ color: '#5cc5d8' }}
         >
             {title}
         </Text>
@@ -327,8 +327,8 @@ export default function LearnSection() {
                             gap="6px"
                             fontSize="13px"
                             fontWeight="700"
-                            color="#38bdf8"
-                            _hover={{ color: '#60a5fa', textDecoration: 'none' }}
+                            color="#5cc5d8"
+                            _hover={{ color: '#7fe0f0', textDecoration: 'none' }}
                         >
                             Explore resources
                             <ArrowRight size={14} />
@@ -402,17 +402,17 @@ export default function LearnSection() {
                                                             w="54px"
                                                             h="54px"
                                                             borderRadius="full"
-                                                            border="2px dashed rgba(56, 189, 248, 0.4)"
+                                                            border="2px dashed rgba(92, 197, 216, 0.4)"
                                                             display="flex"
                                                             alignItems="center"
                                                             justifyContent="center"
                                                             mb="12px"
-                                                            color="#38bdf8"
-                                                            bg="rgba(56, 189, 248, 0.05)"
+                                                            color="#5cc5d8"
+                                                            bg="rgba(92, 197, 216, 0.08)"
                                                             _hover={{
                                                                 borderStyle: 'solid',
-                                                                borderColor: '#38bdf8',
-                                                                boxShadow: '0 0 15px rgba(56, 189, 248, 0.3)',
+                                                                borderColor: '#5cc5d8',
+                                                                boxShadow: '0 0 15px rgba(92, 197, 216, 0.3)',
                                                                 transform: 'scale(1.05)',
                                                             }}
                                                             transition="all 0.3s ease"
@@ -497,8 +497,8 @@ export default function LearnSection() {
                                     gap="6px"
                                     fontSize="13px"
                                     fontWeight="700"
-                                    color="#38bdf8"
-                                    _hover={{ color: '#60a5fa', textDecoration: 'none' }}
+                                    color="#5cc5d8"
+                                    _hover={{ color: '#7fe0f0', textDecoration: 'none' }}
                                     mt="12px"
                                     w="fit-content"
                                 >

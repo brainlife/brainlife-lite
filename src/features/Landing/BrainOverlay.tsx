@@ -12,7 +12,7 @@ const floatData = keyframes`
   100% { transform: translate(0, 0); opacity: 0.4; }
 `;
 
-const MotionBox = motion(Box);
+const MotionBox = motion.create(Box);
 
 interface BrainOverlayProps {
     yOffset?: MotionValue<number>;

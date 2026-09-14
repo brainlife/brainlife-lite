@@ -8,7 +8,7 @@ import connectomicsImg from '@/assets/landing/connectomics.png';
 import psOctImg from '@/assets/landing/ps-oct.png';
 import axonalArchImg from '@/assets/landing/axonal-architecture.png';
 
-const MotionBox = motion(Box);
+const MotionBox = motion.create(Box);
 
 const sectionRevealVariants = {
     hidden: { opacity: 0, y: 30 },
@@ -78,7 +78,7 @@ const SupportingStudyCard = ({ title, journal, year, description, tags, image, l
 
             {/* Journal Info */}
             <Flex gap="6px" align="center" mb="8px">
-                <Text fontSize="11px" fontWeight="700" color="#38bdf8" textTransform="uppercase" letterSpacing="0.04em">
+                <Text fontSize="11px" fontWeight="700" color="#5cc5d8" textTransform="uppercase" letterSpacing="0.04em">
                     {journal}
                 </Text>
                 <Text fontSize="11px" color="rgba(255, 255, 255, 0.3)">
@@ -150,7 +150,9 @@ const SupportingStudyCard = ({ title, journal, year, description, tags, image, l
                     Cite
                 </Link>
                 <Link
-                    {...(link.startsWith('/') ? { as: RouterLink, to: link } : { href: link, target: '_blank', rel: 'noopener noreferrer' })}
+                    {...(link.startsWith('/')
+                        ? { as: RouterLink, to: link }
+                        : { href: link, target: '_blank', rel: 'noopener noreferrer' })}
                     display="inline-flex"
                     alignItems="center"
                     gap="4px"
@@ -178,37 +180,44 @@ export default function ResearchSection() {
             tags: ['dMRI', 'Tractography', 'Macaque'],
             image: connectomicsImg,
             link: '/publications/10.25663%2Fbrainlife.pub.64',
-            citation: 'Warrington, S., Selim, M. K., Tendler, B. C., Moeller, S., Farooq, H., Wu, W., Pisharady, P. K., Adriany, G., Auerbach, E. J., Bratch, A., Manea, A. M. G., Grafft, T., Jungst, S., Harel, N., Waks, M., Pestilli, F., Yacoub, E., Lenglet, C., Ugurbil, K., Heilbronner, S. R., Miller, K. L., Jbabdi, S., & Sotiropoulos, S. N. (2026). Center for Mesoscale Connectomics. https://doi.org/10.25663/brainlife.pub.64'
+            citation:
+                'Warrington, S., Selim, M. K., Tendler, B. C., Moeller, S., Farooq, H., Wu, W., Pisharady, P. K., Adriany, G., Auerbach, E. J., Bratch, A., Manea, A. M. G., Grafft, T., Jungst, S., Harel, N., Waks, M., Pestilli, F., Yacoub, E., Lenglet, C., Ugurbil, K., Heilbronner, S. R., Miller, K. L., Jbabdi, S., & Sotiropoulos, S. N. (2026). Center for Mesoscale Connectomics. https://doi.org/10.25663/brainlife.pub.64',
         },
         {
             title: 'Evaluations of White Matter Tractography Algorithms',
             journal: 'Nature Communications',
             year: '2022',
-            description: 'Comprehensive benchmark of tractography algorithms across diverse human neuroimaging protocols.',
+            description:
+                'Comprehensive benchmark of tractography algorithms across diverse human neuroimaging protocols.',
             tags: ['Tractography', 'Benchmark', 'Human'],
             image: tractography,
             link: '/publications/10.25663%2Fbrainlife.pub.8',
-            citation: 'Pestilli, F. et al. (2022). Evaluations of white matter tractography algorithms. Nature Communications. https://doi.org/10.25663/brainlife.pub.8'
+            citation:
+                'Pestilli, F. et al. (2022). Evaluations of white matter tractography algorithms. Nature Communications. https://doi.org/10.25663/brainlife.pub.8',
         },
         {
             title: 'Polarization-Sensitive OCT Mapping (PS-OCT)',
             journal: 'Frontiers in Neuroanatomy',
             year: '2023',
-            description: 'Label-free, high-resolution polarization-sensitive optical coherence tomography for mapping myeloarchitecture.',
+            description:
+                'Label-free, high-resolution polarization-sensitive optical coherence tomography for mapping myeloarchitecture.',
             tags: ['PS-OCT', 'Label-Free', 'Brainstem'],
             image: psOctImg,
             link: '/publications/10.25663%2Fbrainlife.pub.64',
-            citation: 'Warrington, S., Selim, M. K., et al. (2026). Center for Mesoscale Connectomics (PS-OCT). https://doi.org/10.25663/brainlife.pub.64'
+            citation:
+                'Warrington, S., Selim, M. K., et al. (2026). Center for Mesoscale Connectomics (PS-OCT). https://doi.org/10.25663/brainlife.pub.64',
         },
         {
             title: 'Axonal Projections & Microscopy (Axonal)',
             journal: 'Cerebral Cortex',
             year: '2023',
-            description: 'Dense/sparse axonal tracing and light sheet microscopy mapping projections of individual axons.',
+            description:
+                'Dense/sparse axonal tracing and light sheet microscopy mapping projections of individual axons.',
             tags: ['Microscopy', 'Axonal Tracing', 'Histology'],
             image: axonalArchImg,
             link: '/publications/10.25663%2Fbrainlife.pub.64',
-            citation: 'Warrington, S., Selim, M. K., et al. (2026). Center for Mesoscale Connectomics (Axonal). https://doi.org/10.25663/brainlife.pub.64'
+            citation:
+                'Warrington, S., Selim, M. K., et al. (2026). Center for Mesoscale Connectomics (Axonal). https://doi.org/10.25663/brainlife.pub.64',
         },
     ];
 
@@ -295,8 +304,8 @@ export default function ResearchSection() {
                             gap="6px"
                             fontSize="13px"
                             fontWeight="700"
-                            color="#38bdf8"
-                            _hover={{ color: '#60a5fa', textDecoration: 'none' }}
+                            color="#5cc5d8"
+                            _hover={{ color: '#7fe0f0', textDecoration: 'none' }}
                         >
                             View all publications
                             <ArrowRight size={14} />
@@ -346,7 +355,8 @@ export default function ResearchSection() {
                                 _hover={{
                                     borderColor: 'rgba(255, 255, 255, 0.15)',
                                     bg: 'rgba(15, 23, 42, 0.55)',
-                                    boxShadow: '0 30px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2)',
+                                    boxShadow:
+                                        '0 30px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2)',
                                 }}
                             >
                                 <Grid
@@ -380,9 +390,9 @@ export default function ResearchSection() {
                                             px="10px"
                                             py="4px"
                                             borderRadius="full"
-                                            bg="rgba(56, 189, 248, 0.1)"
-                                            border="1px solid rgba(56, 189, 248, 0.2)"
-                                            color="#38bdf8"
+                                            bg="rgba(92, 197, 216, 0.12)"
+                                            border="1px solid rgba(92, 197, 216, 0.3)"
+                                            color="#5cc5d8"
                                             fontSize="10px"
                                             fontWeight="800"
                                             letterSpacing="0.08em"
@@ -406,7 +416,7 @@ export default function ResearchSection() {
                                         </Text>
 
                                         <Flex gap="6px" align="center" mb="12px">
-                                            <Text fontSize="12px" fontWeight="700" color="#c084fc">
+                                            <Text fontSize="12px" fontWeight="700" color="#5cc5d8">
                                                 bioRxiv
                                             </Text>
                                             <Text fontSize="12px" color="rgba(255, 255, 255, 0.3)">
@@ -424,7 +434,8 @@ export default function ResearchSection() {
                                             mb="20px"
                                             fontFamily="'Work Sans', sans-serif"
                                         >
-                                            Revealing the regional diversity and three-dimensional organization of individual axons within human white matter.
+                                            Revealing the regional diversity and three-dimensional organization of
+                                            individual axons within human white matter.
                                         </Text>
 
                                         <Flex gap="8px" wrap="wrap" mb="24px">
@@ -453,11 +464,11 @@ export default function ResearchSection() {
                                                 py="10px"
                                                 h="auto"
                                                 borderRadius="8px"
-                                                bg="white"
-                                                color="#0b0e17"
+                                                bg="#5cc5d8"
+                                                color="#090d16"
                                                 fontSize="13px"
                                                 fontWeight={700}
-                                                _hover={{ bg: '#f1f5f9' }}
+                                                _hover={{ bg: '#7fe0f0', textDecoration: 'none' }}
                                                 leftIcon={<FileText size={14} />}
                                             >
                                                 Read Publication

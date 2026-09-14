@@ -4,8 +4,8 @@ import { Link as RouterLink } from 'react-router-dom';
 import { FileJson, GitCompare, Sparkles, Eye, FolderSearch, LayoutGrid, ArrowRight, LucideIcon } from 'lucide-react';
 import { motion } from 'framer-motion';
 
-const MotionLink = motion(Link);
-const MotionGrid = motion(Grid);
+const MotionLink = motion.create(Link);
+const MotionGrid = motion.create(Grid);
 
 const toolsParentVariants = {
     hidden: {},
@@ -42,9 +42,9 @@ const ToolCard = ({ title, description, icon: IconComponent, href = '#', isPrima
             {...(isInternal ? { as: RouterLink, to: href } : { href })}
             target={shouldOpenNewTab ? '_blank' : undefined}
             rel={shouldOpenNewTab ? 'noopener noreferrer' : undefined}
-            bg={isPrimary ? 'rgba(56, 189, 248, 0.06)' : 'rgba(15, 23, 42, 0.3)'}
+            bg={isPrimary ? 'rgba(92, 197, 216, 0.08)' : 'rgba(15, 23, 42, 0.3)'}
             border="1px solid"
-            borderColor={isPrimary ? 'rgba(56, 189, 248, 0.25)' : 'rgba(255, 255, 255, 0.05)'}
+            borderColor={isPrimary ? 'rgba(92, 197, 216, 0.3)' : 'rgba(255, 255, 255, 0.05)'}
             backdropFilter="blur(16px)"
             borderRadius="12px"
             p="20px"
@@ -56,11 +56,11 @@ const ToolCard = ({ title, description, icon: IconComponent, href = '#', isPrima
             cursor="pointer"
             _hover={{
                 textDecoration: 'none',
-                bg: isPrimary ? 'rgba(56, 189, 248, 0.1)' : 'rgba(15, 23, 42, 0.5)',
-                borderColor: isPrimary ? 'rgba(56, 189, 248, 0.45)' : 'rgba(255, 255, 255, 0.18)',
+                bg: isPrimary ? 'rgba(92, 197, 216, 0.14)' : 'rgba(15, 23, 42, 0.5)',
+                borderColor: isPrimary ? '#5cc5d8' : 'rgba(255, 255, 255, 0.18)',
                 transform: 'translateY(-3px)',
                 boxShadow: isPrimary 
-                    ? '0 12px 30px rgba(56, 189, 248, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.15)'
+                    ? '0 12px 30px rgba(92, 197, 216, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.15)'
                     : '0 12px 30px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.12)',
             }}
         >
@@ -71,9 +71,9 @@ const ToolCard = ({ title, description, icon: IconComponent, href = '#', isPrima
                 w="36px"
                 h="36px"
                 borderRadius="8px"
-                bg={isPrimary ? 'rgba(56, 189, 248, 0.1)' : 'rgba(255, 255, 255, 0.04)'}
+                bg={isPrimary ? 'rgba(92, 197, 216, 0.12)' : 'rgba(255, 255, 255, 0.04)'}
                 mb="12px"
-                color={isPrimary ? '#38bdf8' : 'white'}
+                color={isPrimary ? '#5cc5d8' : 'white'}
             >
                 <IconComponent size={20} />
             </Flex>
@@ -203,8 +203,8 @@ export default function ToolsSection() {
                             gap="6px"
                             fontSize="13px"
                             fontWeight="700"
-                            color="#38bdf8"
-                            _hover={{ color: '#60a5fa', textDecoration: 'none' }}
+                            color="#5cc5d8"
+                            _hover={{ color: '#7fe0f0', textDecoration: 'none' }}
                         >
                             Explore all tools
                             <ArrowRight size={14} />

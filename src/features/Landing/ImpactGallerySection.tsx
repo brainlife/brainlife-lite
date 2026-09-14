@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Box, Container, Flex, Heading, Text, Badge, SimpleGrid } from '@chakra-ui/react';
-import { Sparkles, ArrowRight, Award, Trophy, Globe, Zap, CheckCircle2, ChevronRight } from 'lucide-react';
+import { Box, Container, Flex, Heading, Text, SimpleGrid } from '@chakra-ui/react';
+import { Sparkles, CheckCircle2, ChevronRight } from 'lucide-react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 

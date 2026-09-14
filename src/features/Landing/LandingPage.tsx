@@ -1,25 +1,18 @@
 import { redirectToBrainlifeLogin } from '@/contexts/AuthContext.helpers';
-import axialScan from '@/assets/landing/axial.jpeg';
-import coronalScan from '@/assets/landing/coronal.jpg';
-import tractography from '@/assets/landing/tractography.jpeg';
-import microscopy from '@/assets/landing/microscopy.png';
-import psOct from '@/assets/landing/ps-oct.png';
+import { Link as RouterLink } from 'react-router-dom';
 import logo from '@/assets/logo.svg';
-import BrainOverlay from './BrainOverlay';
-import PipelineDiagram from './PipelineDiagram';
-import ProductShowcaseSection from './ProductShowcaseSection';
+import NewProjectModal from '@/components/NewProjectModal';
+import HeroVisualStage from './HeroVisualStage';
 import HorizontalPipelineSection from './HorizontalPipelineSection';
 import ExpandingReelSection from './ExpandingReelSection';
-import ScrollTractographySection from './ScrollTractographySection';
-import PreloaderCurtain from './PreloaderCurtain';
 import ProudProductsSection from './ProudProductsSection';
 import EcosystemSection from './EcosystemSection';
-import ModalitiesSection from './ModalitiesSection';
 import SkaiSection from './SkaiSection';
-import ResearchSection from './ResearchSection';
+// import ResearchSection from './ResearchSection';
 import LearnSection from './LearnSection';
-import ToolsSection from './ToolsSection';
-import { Globe, History, Users, ChevronDown } from 'lucide-react';
+// import MobileAppSection from './MobileAppSection';
+// import ToolsSection from './ToolsSection';
+import { Radio, Layers, ShieldCheck, Plus, LogIn } from 'lucide-react';
 import { Box, Button, Container, Flex, Stack, Text, Heading, Image, Link } from '@chakra-ui/react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { useEffect, useState, useRef } from 'react';
@@ -29,18 +22,103 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const MotionBox = motion(Box);
+const MotionBox = motion.create(Box);
 
-const mriTiles = [
-    { label: 'MRI', src: axialScan },
-    { label: 'DWI', src: tractography },
-    { label: 'fMRI', src: coronalScan },
-    { label: 'Microscopy', src: microscopy },
-    { label: 'PS-OCT', src: psOct },
-];
+const NSFLogo = () => (
+    <Flex
+        alignItems="center"
+        gap="8px"
+        filter="grayscale(100%)"
+        opacity={0.35}
+        _hover={{ opacity: 0.9 }}
+        transition="all 0.25s ease"
+    >
+        <svg viewBox="0 0 24 24" width="22px" height="22px" fill="none" stroke="currentColor" strokeWidth="1.6">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" />
+            <polygon points="12,4 19,16 5,16" stroke="currentColor" fill="none" strokeWidth="1.2" />
+        </svg>
+        <Box textAlign="left" lineHeight="1.1">
+            <Text
+                fontSize="12px"
+                fontWeight="800"
+                letterSpacing="0.05em"
+                color="white"
+                fontFamily="'Inter', sans-serif"
+            >
+                NSF
+            </Text>
+            <Text fontSize="8px" color="#94a3b8" fontWeight="500" fontFamily="'Inter', sans-serif">
+                National Science
+                <br />
+                Foundation
+            </Text>
+        </Box>
+    </Flex>
+);
+
+const UTAustinLogo = () => (
+    <Flex
+        alignItems="center"
+        gap="8px"
+        filter="grayscale(100%)"
+        opacity={0.35}
+        _hover={{ opacity: 0.9 }}
+        transition="all 0.25s ease"
+    >
+        <Box textAlign="left" lineHeight="1">
+            <Text fontSize="12px" fontWeight="800" letterSpacing="0.02em" color="white" fontFamily="Georgia, serif">
+                UT Austin
+            </Text>
+            <Text
+                fontSize="7.5px"
+                fontWeight="600"
+                letterSpacing="0.08em"
+                color="#94a3b8"
+                textTransform="uppercase"
+                fontFamily="'Inter', sans-serif"
+            >
+                Texas Neuroscience
+            </Text>
+        </Box>
+    </Flex>
+);
+
+const IndianaUnivLogo = () => (
+    <Flex
+        alignItems="center"
+        gap="8px"
+        filter="grayscale(100%)"
+        opacity={0.35}
+        _hover={{ opacity: 0.9 }}
+        transition="all 0.25s ease"
+    >
+        <Box textAlign="left" lineHeight="1">
+            <Text fontSize="12px" fontWeight="800" letterSpacing="0.02em" color="white" fontFamily="Georgia, serif">
+                Indiana University
+            </Text>
+            <Text
+                fontSize="7.5px"
+                fontWeight="600"
+                letterSpacing="0.08em"
+                color="#94a3b8"
+                textTransform="uppercase"
+                fontFamily="'Inter', sans-serif"
+            >
+                Bloomington
+            </Text>
+        </Box>
+    </Flex>
+);
 
 const NIHLogo = () => (
-    <Flex alignItems="center" gap="8px" filter="grayscale(100%)" opacity={0.3} _hover={{ opacity: 0.85 }} transition="all 0.25s ease">
+    <Flex
+        alignItems="center"
+        gap="8px"
+        filter="grayscale(100%)"
+        opacity={0.35}
+        _hover={{ opacity: 0.9 }}
+        transition="all 0.25s ease"
+    >
         <svg viewBox="0 0 40 24" width="34px" height="20px" fill="none" stroke="currentColor" strokeWidth="1.5">
             <path d="M 4 12 L 20 2 L 36 12 L 20 22 Z" stroke="currentColor" strokeWidth="1.8" />
             <path d="M 14 12 H 26 M 20 6 V 18" stroke="currentColor" strokeWidth="1" opacity={0.5} />
@@ -65,7 +143,14 @@ const NIHLogo = () => (
 );
 
 const StanfordLogo = () => (
-    <Flex alignItems="center" gap="8px" filter="grayscale(100%)" opacity={0.3} _hover={{ opacity: 0.85 }} transition="all 0.25s ease">
+    <Flex
+        alignItems="center"
+        gap="8px"
+        filter="grayscale(100%)"
+        opacity={0.35}
+        _hover={{ opacity: 0.9 }}
+        transition="all 0.25s ease"
+    >
         <svg viewBox="0 0 24 28" width="20px" height="24px" fill="currentColor">
             <path
                 d="M 12 2 C 18 2 22 4 22 10 C 22 18 16 23 12 26 C 8 23 2 18 2 10 C 2 4 6 2 12 2 Z"
@@ -94,7 +179,14 @@ const StanfordLogo = () => (
 );
 
 const MITLogo = () => (
-    <Flex alignItems="center" gap="8px" filter="grayscale(100%)" opacity={0.3} _hover={{ opacity: 0.85 }} transition="all 0.25s ease">
+    <Flex
+        alignItems="center"
+        gap="8px"
+        filter="grayscale(100%)"
+        opacity={0.35}
+        _hover={{ opacity: 0.9 }}
+        transition="all 0.25s ease"
+    >
         <svg viewBox="0 0 32 24" width="28px" height="21px" fill="currentColor">
             <rect x="0" y="4" width="4" height="20" />
             <rect x="7" y="4" width="4" height="12" />
@@ -123,7 +215,14 @@ const MITLogo = () => (
 );
 
 const JohnsHopkinsLogo = () => (
-    <Flex alignItems="center" gap="8px" filter="grayscale(100%)" opacity={0.3} _hover={{ opacity: 0.85 }} transition="all 0.25s ease">
+    <Flex
+        alignItems="center"
+        gap="8px"
+        filter="grayscale(100%)"
+        opacity={0.35}
+        _hover={{ opacity: 0.9 }}
+        transition="all 0.25s ease"
+    >
         <svg viewBox="0 0 24 26" width="20px" height="22px" fill="none" stroke="currentColor" strokeWidth="1.5">
             <path
                 d="M 12 2 C 17 2 21 4 21 11 C 21 18 16 22 12 24 C 8 22 3 18 3 11 C 3 4 7 2 12 2 Z"
@@ -156,7 +255,14 @@ const JohnsHopkinsLogo = () => (
 );
 
 const MoffittLogo = () => (
-    <Flex alignItems="center" gap="8px" filter="grayscale(100%)" opacity={0.3} _hover={{ opacity: 0.85 }} transition="all 0.25s ease">
+    <Flex
+        alignItems="center"
+        gap="8px"
+        filter="grayscale(100%)"
+        opacity={0.35}
+        _hover={{ opacity: 0.9 }}
+        transition="all 0.25s ease"
+    >
         <Box textAlign="left" lineHeight="1">
             <Text
                 fontSize="12px"
@@ -185,7 +291,14 @@ const MoffittLogo = () => (
 );
 
 const UCSFLogo = () => (
-    <Flex alignItems="center" gap="8px" filter="grayscale(100%)" opacity={0.3} _hover={{ opacity: 0.85 }} transition="all 0.25s ease">
+    <Flex
+        alignItems="center"
+        gap="8px"
+        filter="grayscale(100%)"
+        opacity={0.35}
+        _hover={{ opacity: 0.9 }}
+        transition="all 0.25s ease"
+    >
         <Box textAlign="left" lineHeight="1">
             <Text
                 fontSize="13px"
@@ -211,6 +324,11 @@ export default function LandingPage() {
     const { scrollY } = useScroll();
     const containerRef = useRef<HTMLDivElement>(null);
     const [isScrolled, setIsScrolled] = useState(false);
+    const [isNewProjectModalOpen, setIsNewProjectModalOpen] = useState(false);
+
+    const handleNewProject = () => {
+        setIsNewProjectModalOpen(true);
+    };
 
     // Initialize Lenis Inertia Smooth Scroll
     useEffect(() => {
@@ -251,9 +369,6 @@ export default function LandingPage() {
         containerRef.current.style.setProperty('--mouse-y', `${y}px`);
     };
 
-    // Brain moves upward at ~15% of scroll speed
-    const brainY = useTransform(scrollY, [0, 2000], [0, -300]);
-
     // Light washes and radial glows move upward at ~10% of scroll speed
     const glowY = useTransform(scrollY, [0, 2000], [0, -200]);
 
@@ -267,9 +382,6 @@ export default function LandingPage() {
             color="white"
             background="linear-gradient(to bottom, #1d2433 0%, #1d2433 20%, #131a26 40%, #121827 60%, #0b0e17 80%, #070a0f 100%)"
         >
-            {/* Opening Preloader Curtain (Lizard Global style) */}
-            <PreloaderCurtain />
-
             {/* Global mouse-following spotlight glow */}
             <Box
                 position="absolute"
@@ -307,286 +419,357 @@ export default function LandingPage() {
                 right={0}
                 zIndex={100}
                 transition="all 0.3s cubic-bezier(0.16, 1, 0.3, 1)"
-                bg={isScrolled ? 'rgba(15, 23, 42, 0.88)' : 'transparent'}
+                bg={isScrolled ? 'rgba(8, 14, 28, 0.88)' : 'transparent'}
                 backdropFilter={isScrolled ? 'blur(20px)' : 'none'}
-                borderBottom={isScrolled ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid transparent'}
-                boxShadow={isScrolled ? '0 10px 30px rgba(0,0,0,0.35)' : 'none'}
+                borderBottom={isScrolled ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid transparent'}
+                boxShadow={isScrolled ? '0 10px 30px rgba(0,0,0,0.4)' : 'none'}
             >
-                <Container maxW="1400px" position="relative" zIndex={10}>
+                <Container
+                    maxW="clamp(100%, 92vw, 1600px)"
+                    mx="auto"
+                    w="100%"
+                    px={{ base: '20px', md: '5vw', lg: '6vw' }}
+                >
                     <Flex
                         alignItems="center"
                         justifyContent="space-between"
-                        gap="24px"
                         py={isScrolled ? '12px' : '20px'}
-                        px={{ base: '16px', md: '24px' }}
                         transition="padding 0.3s ease"
                     >
-                        <Flex alignItems="center" gap="10px">
-                            <Image src={logo} alt="Brainlife" w="32px" h="32px" objectFit="contain" />
-                            <Text fontWeight={800} letterSpacing="-0.03em" fontSize="20px">
-                                Brainlife
-                            </Text>
+                        <Flex alignItems="center" gap={{ base: '24px', md: '44px' }}>
+                            <Flex
+                                alignItems="center"
+                                gap="10px"
+                                cursor="pointer"
+                                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                            >
+                                <Image src={logo} alt="Brainlife" w="32px" h="32px" objectFit="contain" />
+                                <Text fontWeight={800} letterSpacing="-0.03em" fontSize="20px" color="white">
+                                    Brainlife
+                                </Text>
+                            </Flex>
+
+                            <Flex display={{ base: 'none', md: 'flex' }} alignItems="center" gap="32px">
+                                <Box position="relative" py="4px" cursor="pointer">
+                                    <Text fontSize="14px" fontWeight={600} color="#5cc5d8">
+                                        Platform
+                                    </Text>
+                                    <Box
+                                        position="absolute"
+                                        bottom="-2px"
+                                        left="50%"
+                                        transform="translateX(-50%)"
+                                        w="100%"
+                                        h="2px"
+                                        bg="#5cc5d8"
+                                        borderRadius="full"
+                                        boxShadow="0 0 8px #5cc5d8"
+                                    />
+                                </Box>
+                                <Link
+                                    href="#datasets"
+                                    fontSize="14px"
+                                    fontWeight={500}
+                                    color="rgba(255, 255, 255, 0.7)"
+                                    _hover={{ color: 'white', textDecoration: 'none' }}
+                                    transition="color 0.2s"
+                                >
+                                    Datasets
+                                </Link>
+                                <Link
+                                    href="#apps"
+                                    fontSize="14px"
+                                    fontWeight={500}
+                                    color="rgba(255, 255, 255, 0.7)"
+                                    _hover={{ color: 'white', textDecoration: 'none' }}
+                                    transition="color 0.2s"
+                                >
+                                    Apps
+                                </Link>
+                                <Link
+                                    href="https://brainlife.io/docs/"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    fontSize="14px"
+                                    fontWeight={500}
+                                    color="rgba(255, 255, 255, 0.7)"
+                                    _hover={{ color: 'white', textDecoration: 'none' }}
+                                    transition="color 0.2s"
+                                >
+                                    Docs
+                                </Link>
+                            </Flex>
                         </Flex>
 
-                        <Button
-                            onClick={redirectToBrainlifeLogin}
-                            bg="white"
-                            color="#1e293b"
-                            px="20px"
-                            py="8px"
-                            borderRadius="6px"
-                            fontWeight={700}
-                            fontSize="13px"
-                            border="1px solid rgba(15, 23, 42, 0.08)"
-                            _hover={{
-                                bg: '#f1f5f9',
-                                boxShadow: '0 4px 12px rgba(255, 255, 255, 0.1)',
-                            }}
-                        >
-                            Sign in
-                        </Button>
+                        <Flex alignItems="center" gap={{ base: '16px', md: '28px' }}>
+                            <Flex
+                                display={{ base: 'none', md: 'flex' }}
+                                alignItems="center"
+                                gap={{ base: '16px', lg: '24px', xl: '28px' }}
+                            >
+                                <Link
+                                    as={RouterLink}
+                                    to="/research"
+                                    fontSize="14px"
+                                    fontWeight={500}
+                                    color="rgba(255, 255, 255, 0.7)"
+                                    _hover={{ color: 'white', textDecoration: 'none' }}
+                                    transition="color 0.2s"
+                                >
+                                    Research
+                                </Link>
+                                <Link
+                                    as={RouterLink}
+                                    to="/public-datasets"
+                                    fontSize="14px"
+                                    fontWeight={500}
+                                    color="rgba(255, 255, 255, 0.7)"
+                                    _hover={{ color: 'white', textDecoration: 'none' }}
+                                    transition="color 0.2s"
+                                >
+                                    Public Datasets
+                                </Link>
+                                <Link
+                                    as={RouterLink}
+                                    to="/datatypes?scope=public"
+                                    fontSize="14px"
+                                    fontWeight={500}
+                                    color="rgba(255, 255, 255, 0.7)"
+                                    _hover={{ color: 'white', textDecoration: 'none' }}
+                                    transition="color 0.2s"
+                                >
+                                    Datatypes
+                                </Link>
+                                <Link
+                                    as={RouterLink}
+                                    to="/projects?scope=public"
+                                    fontSize="14px"
+                                    fontWeight={500}
+                                    color="rgba(255, 255, 255, 0.7)"
+                                    _hover={{ color: 'white', textDecoration: 'none' }}
+                                    transition="color 0.2s"
+                                >
+                                    Public Projects
+                                </Link>
+                            </Flex>
+
+                            <Button
+                                onClick={redirectToBrainlifeLogin}
+                                bg="#3a6f7c"
+                                color="white"
+                                px="22px"
+                                py="8px"
+                                h="38px"
+                                borderRadius="8px"
+                                fontWeight={600}
+                                fontSize="14px"
+                                transition="all 0.2s ease"
+                                _hover={{
+                                    bg: '#2d5762',
+                                    boxShadow: '0 0 20px rgba(92, 197, 216, 0.4)',
+                                    transform: 'translateY(-1px)',
+                                }}
+                            >
+                                Sign in
+                            </Button>
+                        </Flex>
                     </Flex>
                 </Container>
             </Box>
 
             {/* HERO */}
             <Container
-                maxW="1400px"
+                maxW="clamp(100%, 92vw, 1600px)"
+                mx="auto"
+                w="100%"
                 position="relative"
                 zIndex={2}
-                pt={{ base: '48px', lg: '96px' }}
+                pt={{ base: '90px', md: '110px', lg: '130px' }}
                 pb={{ base: '40px', md: '60px', lg: '80px' }}
-                minH={{ lg: '700px' }}
+                px={{ base: '20px', md: '5vw', lg: '6vw' }}
             >
                 <Flex
                     direction={{ base: 'column', lg: 'row' }}
-                    gap={{ base: '48px', lg: '32px' }}
+                    gap={{ base: '48px', lg: '24px', xl: '40px' }}
                     alignItems="center"
-                    px={{ base: '16px', md: '24px' }}
-                    mt={{ lg: '-4rem' }}
+                    justifyContent="space-between"
                 >
                     {/* Left Column */}
-                    <Box flex="1 1 45%" minWidth={0} mt={{ md: '-32px', lg: '0px' }}>
+                    <Box flex={{ base: '1', lg: '0 0 45%', xl: '0 0 42%' }} minWidth={0} zIndex={5}>
+                        {/* Overline & Android App Pill */}
+                        <Flex align="center" gap="12px" mb="16px" wrap="wrap">
+                            <Text
+                                fontSize={{ base: '11px', md: '12px' }}
+                                fontWeight={700}
+                                letterSpacing="0.14em"
+                                color="#5cc5d8"
+                                textTransform="uppercase"
+                                fontFamily="'Work Sans', sans-serif"
+                            >
+                                Open Neuroinformatics &amp; HPC Platform
+                            </Text>
+
+                            <Link
+                                href="#mobile-app"
+                                display="inline-flex"
+                                alignItems="center"
+                                gap="6px"
+                                bg="rgba(92, 197, 216, 0.1)"
+                                border="1px solid rgba(92, 197, 216, 0.3)"
+                                borderRadius="full"
+                                px="10px"
+                                py="2px"
+                                fontSize="11px"
+                                fontWeight={600}
+                                color="#5cc5d8"
+                                transition="all 0.2s ease"
+                                _hover={{
+                                    bg: 'rgba(92, 197, 216, 0.22)',
+                                    borderColor: '#5cc5d8',
+                                    transform: 'translateY(-1px)',
+                                    textDecoration: 'none',
+                                }}
+                            >
+                                <span>📱 Android App</span>
+                                <span style={{ opacity: 0.7 }}>&rarr;</span>
+                            </Link>
+                        </Flex>
+
+                        {/* Main Headline */}
                         <Heading
                             as="h1"
-                            fontSize={{ base: '32px', sm: '48px', md: '56px', lg: '60px' }}
-                            lineHeight={1.05}
+                            fontSize={{ base: '38px', sm: '48px', md: '56px', lg: '62px', xl: '68px' }}
+                            lineHeight={1.06}
                             fontWeight={800}
-                            letterSpacing="-0.04em"
+                            letterSpacing="-0.035em"
                             color="white"
                             fontFamily="'Work Sans', sans-serif"
-                            mb="24px"
-                            maxW="360px"
+                            mb="20px"
                         >
-                            Science you can trust
+                            Cloud Computing &amp;
+                            <br />
+                            Publishing for
+                            <br />
+                            <Text as="span" bgGradient="linear(to-r, #5cc5d8, #7ee0ef, #5cc5d8)" bgClip="text">
+                                Neuroimaging Data
+                            </Text>
                         </Heading>
 
+                        {/* Subtitle */}
                         <Text
-                            fontSize={{ base: '16px', md: '20px' }}
-                            lineHeight={1.5}
-                            color="rgba(248, 250, 252, 0.7)"
+                            fontSize={{ base: '15px', md: '17px', lg: '18px' }}
+                            lineHeight={1.55}
+                            color="rgba(248, 250, 252, 0.78)"
                             fontWeight={400}
                             fontFamily="'Work Sans', sans-serif"
-                            maxW="480px"
-                            mb="40px"
+                            maxW="500px"
+                            mb="36px"
                         >
-                            Datasets, models and AI workflows fully traceable
+                            An open-source ecosystem to process, analyze, and publish reproducible multi-modal MRI, MEG,
+                            and EEG data on high-performance computing clusters.
                         </Text>
 
-                        <Stack direction="row" spacing="24px" align="center" mb="40px" flexWrap="wrap">
+                        {/* Action Buttons */}
+                        <Stack direction="row" spacing="16px" align="center" mb="48px" flexWrap="wrap">
                             <Button
-                                onClick={redirectToBrainlifeLogin}
-                                px="20px"
-                                py="8px"
-                                h="38px"
-                                borderRadius="6px"
-                                bg="white"
-                                color="#1e293b"
-                                fontSize="13px"
+                                onClick={handleNewProject}
+                                px="24px"
+                                py="10px"
+                                h="44px"
+                                borderRadius="8px"
+                                bg="#3a6f7c"
+                                color="white"
+                                fontSize="14px"
                                 fontWeight={600}
                                 transition="all 0.2s ease"
                                 fontFamily="'Work Sans', sans-serif"
+                                leftIcon={<Plus size={16} />}
                                 _hover={{
-                                    bg: '#f1f5f9',
-                                    boxShadow: '0 2px 8px rgba(255, 255, 255, 0.15)',
+                                    bg: '#2d5762',
+                                    boxShadow: '0 0 25px rgba(92, 197, 216, 0.4)',
+                                    transform: 'translateY(-1px)',
                                 }}
                             >
-                                Explore Platform
+                                New Project
                             </Button>
 
-                            <Link
-                                href="https://brainlife.io/docs/"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                display="inline-flex"
-                                alignItems="center"
-                                gap="4px"
+                            <Button
+                                onClick={redirectToBrainlifeLogin}
+                                px="24px"
+                                py="10px"
+                                h="44px"
+                                borderRadius="8px"
+                                bg="rgba(255, 255, 255, 0.08)"
+                                color="white"
+                                border="1px solid rgba(255, 255, 255, 0.18)"
+                                backdropFilter="blur(10px)"
                                 fontSize="14px"
-                                fontWeight="600"
-                                color="rgba(255, 255, 255, 0.72)"
-                                _hover={{ color: 'white', textDecoration: 'none' }}
-                                transition="color 0.2s ease"
+                                fontWeight={600}
+                                transition="all 0.2s ease"
+                                fontFamily="'Work Sans', sans-serif"
+                                leftIcon={<LogIn size={16} />}
+                                _hover={{
+                                    bg: 'rgba(255, 255, 255, 0.16)',
+                                    borderColor: 'rgba(255, 255, 255, 0.35)',
+                                    transform: 'translateY(-1px)',
+                                }}
                             >
-                                Documentation
-                                <ChevronDown size={14} style={{ transform: 'rotate(-90deg)' }} />
-                            </Link>
+                                Login
+                            </Button>
                         </Stack>
 
-                        <Box pt="0">
-                            <Flex gap={{ base: '20px', md: '36px' }} wrap="wrap">
-                                <Flex align="flex-start" gap="8px">
-                                    <Globe
-                                        size={16}
-                                        color="rgba(255, 255, 255, 0.42)"
-                                        style={{ marginTop: '2px', flexShrink: 0 }}
-                                    />
-                                    <Text
-                                        fontSize="11px"
-                                        color="rgba(255, 255, 255, 0.52)"
-                                        lineHeight="1.35"
-                                        fontFamily="'Work Sans', sans-serif"
-                                    >
-                                        Open-source
-                                        <br />
-                                        and transparent
-                                    </Text>
-                                </Flex>
-                                <Flex align="flex-start" gap="8px">
-                                    <History
-                                        size={16}
-                                        color="rgba(255, 255, 255, 0.42)"
-                                        style={{ marginTop: '2px', flexShrink: 0 }}
-                                    />
-                                    <Text
-                                        fontSize="11px"
-                                        color="rgba(255, 255, 255, 0.52)"
-                                        lineHeight="1.35"
-                                        fontFamily="'Work Sans', sans-serif"
-                                    >
-                                        Reproducible
-                                        <br />
-                                        and versioned
-                                    </Text>
-                                </Flex>
-                                <Flex align="flex-start" gap="8px">
-                                    <Users
-                                        size={16}
-                                        color="rgba(255, 255, 255, 0.42)"
-                                        style={{ marginTop: '2px', flexShrink: 0 }}
-                                    />
-                                    <Text
-                                        fontSize="11px"
-                                        color="rgba(255, 255, 255, 0.52)"
-                                        lineHeight="1.35"
-                                        fontFamily="'Work Sans', sans-serif"
-                                    >
-                                        Built for research.
-                                        <br />
-                                        Shared with the world.
-                                    </Text>
-                                </Flex>
+                        <NewProjectModal
+                            isOpen={isNewProjectModalOpen}
+                            onClose={() => setIsNewProjectModalOpen(false)}
+                        />
+
+                        {/* 3 Feature Badges */}
+                        <Flex gap={{ base: '20px', sm: '28px', md: '36px' }} wrap="wrap">
+                            <Flex align="flex-start" gap="10px">
+                                <Radio size={18} color="#5cc5d8" style={{ marginTop: '2px', flexShrink: 0 }} />
+                                <Text
+                                    fontSize="12px"
+                                    color="rgba(255, 255, 255, 0.7)"
+                                    lineHeight="1.35"
+                                    fontFamily="'Work Sans', sans-serif"
+                                >
+                                    Open &amp; Transparent
+                                    <br />
+                                    BIDS standard datasets
+                                </Text>
                             </Flex>
-                        </Box>
+                            <Flex align="flex-start" gap="10px">
+                                <Layers size={18} color="#5cc5d8" style={{ marginTop: '2px', flexShrink: 0 }} />
+                                <Text
+                                    fontSize="12px"
+                                    color="rgba(255, 255, 255, 0.7)"
+                                    lineHeight="1.35"
+                                    fontFamily="'Work Sans', sans-serif"
+                                >
+                                    100% Reproducible
+                                    <br />
+                                    Containerized Slurm HPC
+                                </Text>
+                            </Flex>
+                            <Flex align="flex-start" gap="10px">
+                                <ShieldCheck size={18} color="#5cc5d8" style={{ marginTop: '2px', flexShrink: 0 }} />
+                                <Text
+                                    fontSize="12px"
+                                    color="rgba(255, 255, 255, 0.7)"
+                                    lineHeight="1.35"
+                                    fontFamily="'Work Sans', sans-serif"
+                                >
+                                    Collaborative Science
+                                    <br />
+                                    Published with DOIs
+                                </Text>
+                            </Flex>
+                        </Flex>
                     </Box>
 
-                    {/* Right Column */}
-                    <Box
-                        flex="1 1 55%"
-                        minWidth={0}
-                        position="relative"
-                        minH={{ base: 'auto', md: '820px' }}
-                        display="flex"
-                        flexDirection="column"
-                        w="100%"
-                    >
-                        <Box position="relative" flex={1} minH="778px" overflow="visible">
-                            <Flex
-                                direction="column"
-                                alignItems="center"
-                                position={{ base: 'relative', md: 'absolute' }}
-                                left={{ md: '-207px' }}
-                                top={{ md: '24px' }}
-                                zIndex={5}
-                                w={{ base: '100%', md: '620px' }}
-                                gap="24px"
-                            >
-                                {/* MRI tiles */}
-                                <Flex direction="column" alignItems="center" gap="8px" w="100%">
-                                    <Text
-                                        fontSize="10px"
-                                        fontWeight="700"
-                                        letterSpacing="0.1em"
-                                        color="rgba(255, 255, 255, 0.42)"
-                                        textTransform="uppercase"
-                                        fontFamily="'Work Sans', sans-serif"
-                                    >
-                                        Input Data
-                                    </Text>
-                                    <Flex
-                                        gap="12px"
-                                        justifyContent="center"
-                                        flexWrap="wrap"
-                                        px={{ base: '16px', md: '0px' }}
-                                    >
-                                        {mriTiles.map((tile) => (
-                                            <Box
-                                                key={tile.label}
-                                                w={{ base: '88px', md: '111px' }}
-                                                h={{ base: '110px', md: '139px' }}
-                                                borderRadius="8px"
-                                                bg="#0f172a"
-                                                backgroundImage={`url(${tile.src})`}
-                                                backgroundSize="cover"
-                                                backgroundRepeat="no-repeat"
-                                                backgroundPosition="center"
-                                                display="flex"
-                                                flexDirection="column"
-                                                justifyContent="flex-end"
-                                                alignItems="center"
-                                                pb="9.6px"
-                                                border="1px solid rgba(255,255,255,0.08)"
-                                                boxShadow="0 20px 40px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.12)"
-                                                position="relative"
-                                                overflow="hidden"
-                                                transition="transform 0.2s ease, border-color 0.2s ease"
-                                                _hover={{
-                                                    transform: 'translateY(-2px)',
-                                                    borderColor: 'rgba(255,255,255,0.25)',
-                                                }}
-                                            >
-                                                <Box
-                                                    position="absolute"
-                                                    inset={0}
-                                                    background="linear-gradient(to bottom, transparent 60%, rgba(15, 23, 42, 0.9) 100%)"
-                                                />
-                                                <Text
-                                                    fontSize="10px"
-                                                    color="white"
-                                                    fontWeight={700}
-                                                    letterSpacing="0.05em"
-                                                    zIndex={2}
-                                                >
-                                                    {tile.label}
-                                                </Text>
-                                            </Box>
-                                        ))}
-                                    </Flex>
-                                </Flex>
-
-                                <Box
-                                    w="100%"
-                                    px={{ base: '16px', md: '0px' }}
-                                    transform="scale(0.9)"
-                                    transformOrigin="top center"
-                                >
-                                    <PipelineDiagram />
-                                </Box>
-                            </Flex>
-
-                            <Box display={{ base: 'none', md: 'block' }}>
-                                <BrainOverlay yOffset={brainY} />
-                            </Box>
-                        </Box>
+                    {/* Right Column - Visual Stage */}
+                    <Box flex={{ base: '1', lg: '0 0 55%', xl: '0 0 58%' }} minWidth={0} position="relative" w="100%">
+                        <HeroVisualStage />
                     </Box>
                 </Flex>
             </Container>
@@ -608,21 +791,25 @@ export default function LandingPage() {
 
             {/* other sections */}
             <EcosystemSection />
-            <ModalitiesSection />
+            {/* <ModalitiesSection /> */}
             <SkaiSection />
-            <ResearchSection />
+            {/* <ResearchSection /> */}
             <LearnSection />
-            <ToolsSection />
+            {/* <ToolsSection /> */}
+
+            {/* mobile app download section */}
+            {/* <MobileAppSection /> */}
 
             {/* institutional trust */}
             <Box
-                py={{ base: '40px', md: '60px', lg: '80px' }}
+                py={{ base: 'clamp(2.5rem, 5vh, 4rem)', md: 'clamp(4rem, 8vh, 6rem)' }}
+                px={{ base: 'clamp(1rem, 4vw, 3rem)', md: '5vw' }}
                 bg="transparent"
                 borderTop="1px solid rgba(255, 255, 255, 0.05)"
                 position="relative"
                 zIndex={2}
             >
-                <Container maxW="1200px" mx="auto" px="24px">
+                <Box maxW="clamp(100%, 90vw, 1600px)" mx="auto" w="100%">
                     <Flex direction="column" gap="24px" textAlign="center">
                         <Text
                             fontSize="11px"
@@ -635,13 +822,16 @@ export default function LandingPage() {
                             Trusted by leading research institutions worldwide
                         </Text>
 
-                        <Flex wrap="wrap" justify="center" align="center" gap={{ base: '32px', md: '48px' }} py="12px">
+                        <Flex wrap="wrap" justify="center" align="center" gap={{ base: '28px', md: '44px' }} py="12px">
                             <NIHLogo />
+                            <NSFLogo />
+                            <UTAustinLogo />
+                            <IndianaUnivLogo />
                             <StanfordLogo />
                             <MITLogo />
                             <JohnsHopkinsLogo />
-                            <MoffittLogo />
                             <UCSFLogo />
+                            <MoffittLogo />
                             <Text
                                 fontSize="11px"
                                 fontWeight="700"
@@ -652,7 +842,7 @@ export default function LandingPage() {
                             </Text>
                         </Flex>
                     </Flex>
-                </Container>
+                </Box>
             </Box>
         </Box>
     );

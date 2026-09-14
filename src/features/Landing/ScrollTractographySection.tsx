@@ -1,13 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Box, Flex, Text, Badge, Button, Image } from '@chakra-ui/react';
-import { Sparkles, RotateCw, Layers, Menu, Bell, Zap, CheckCircle2, Wifi, Battery, Eye, Brain } from 'lucide-react';
+import { Sparkles, RotateCw, Layers, Menu, Bell, Zap, CheckCircle2, Wifi, Battery, Brain } from 'lucide-react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import NiiVueViewer from '@/features/ProjectDataS3/components/NiiVueViewer';
 
 import tractographyImg from '@/assets/landing/tractography.jpeg';
-import psOctImg from '@/assets/landing/ps-oct.png';
-import microscopyImg from '@/assets/landing/microscopy.png';
 import brainImg from '@/assets/landing/brain2.png';
 
 gsap.registerPlugin(ScrollTrigger);

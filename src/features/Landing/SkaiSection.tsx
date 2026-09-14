@@ -6,8 +6,8 @@ import { Sparkles, MessageSquare, Cpu, Eye, ArrowRight, Send, Bot, CheckCircle, 
 import { motion, AnimatePresence } from 'framer-motion';
 import tractography from '@/assets/landing/tractography.jpeg';
 
-const MotionBox = motion(Box);
-const MotionFlex = motion(Flex);
+const MotionBox = motion.create(Box);
+const MotionFlex = motion.create(Flex);
 
 const sectionRevealVariants = {
     hidden: { opacity: 0, y: 30 },
@@ -183,9 +183,9 @@ export default function SkaiSection() {
                             px="10px"
                             py="4px"
                             borderRadius="full"
-                            bg="rgba(14, 165, 233, 0.08)"
-                            border="1px solid rgba(14, 165, 233, 0.25)"
-                            color="#38bdf8"
+                            bg="rgba(92, 197, 216, 0.12)"
+                            border="1px solid rgba(92, 197, 216, 0.3)"
+                            color="#5cc5d8"
                             fontSize="10px"
                             fontWeight="800"
                             letterSpacing="0.08em"
@@ -217,7 +217,7 @@ export default function SkaiSection() {
                             mb="28px"
                             fontFamily="'Work Sans', sans-serif"
                         >
-                            Converse, analyze, and build brain models with a specialized assistant. SKAI helps you run pipelines, validate schemas, and visualize high-dimensional data in real time.
+                            Converse, analyze, and build brain models with a specialized assistant. SKAI helps you query open datasets, configure BIDS pipelines, validate inputs, and dispatch computing jobs on distributed HPC clusters.
                         </Text>
 
                         {/* Feature List */}
@@ -229,8 +229,8 @@ export default function SkaiSection() {
                                     w="36px"
                                     h="36px"
                                     borderRadius="8px"
-                                    bg="rgba(14, 165, 233, 0.1)"
-                                    color="#38bdf8"
+                                    bg="rgba(92, 197, 216, 0.12)"
+                                    color="#5cc5d8"
                                     flexShrink={0}
                                     mt="2px"
                                 >
@@ -253,8 +253,8 @@ export default function SkaiSection() {
                                     w="36px"
                                     h="36px"
                                     borderRadius="8px"
-                                    bg="rgba(14, 165, 233, 0.1)"
-                                    color="#38bdf8"
+                                    bg="rgba(92, 197, 216, 0.12)"
+                                    color="#5cc5d8"
                                     flexShrink={0}
                                     mt="2px"
                                 >
@@ -277,8 +277,8 @@ export default function SkaiSection() {
                                     w="36px"
                                     h="36px"
                                     borderRadius="8px"
-                                    bg="rgba(14, 165, 233, 0.1)"
-                                    color="#38bdf8"
+                                    bg="rgba(92, 197, 216, 0.12)"
+                                    color="#5cc5d8"
                                     flexShrink={0}
                                     mt="2px"
                                 >
@@ -305,11 +305,11 @@ export default function SkaiSection() {
                             py="10px"
                             h="auto"
                             borderRadius="8px"
-                            bg="white"
-                            color="#0b0e17"
+                            bg="#5cc5d8"
+                            color="#090d16"
                             fontSize="13px"
                             fontWeight={700}
-                            _hover={{ bg: '#f1f5f9', transform: 'translateY(-1px)', textDecoration: 'none' }}
+                            _hover={{ bg: '#7fe0f0', transform: 'translateY(-1px)', textDecoration: 'none' }}
                             transition="all 0.2s"
                             rightIcon={<ArrowRight size={14} />}
                             w="fit-content"
@@ -349,7 +349,7 @@ export default function SkaiSection() {
 
                             {/* Center title */}
                             <Flex alignItems="center" gap="6px">
-                                <Bot size={13} color="#38bdf8" />
+                                <Bot size={13} color="#5cc5d8" />
                                 <Text fontSize="11px" fontWeight="700" color="rgba(255, 255, 255, 0.8)" fontFamily="'Work Sans', sans-serif">
                                     SKAI Workspace
                                 </Text>
@@ -385,9 +385,9 @@ export default function SkaiSection() {
                                                     w="fit-content"
                                                 >
                                                     <Box
-                                                        bg={msg.sender === 'user' ? 'rgba(56, 189, 248, 0.12)' : 'rgba(255, 255, 255, 0.04)'}
+                                                        bg={msg.sender === 'user' ? 'rgba(92, 197, 216, 0.15)' : 'rgba(255, 255, 255, 0.04)'}
                                                         border="1px solid"
-                                                        borderColor={msg.sender === 'user' ? 'rgba(56, 189, 248, 0.2)' : 'rgba(255, 255, 255, 0.06)'}
+                                                        borderColor={msg.sender === 'user' ? 'rgba(92, 197, 216, 0.3)' : 'rgba(255, 255, 255, 0.06)'}
                                                         borderRadius="10px"
                                                         px="10px"
                                                         py="8px"
@@ -417,9 +417,9 @@ export default function SkaiSection() {
                                                 py="10px"
                                             >
                                                 <Flex gap="4px" align="center" h="10px">
-                                                    <Box w="4px" h="4px" borderRadius="full" bg="#38bdf8" animation="typing 1s infinite alternate" style={{ animationDelay: '0s' }} />
-                                                    <Box w="4px" h="4px" borderRadius="full" bg="#38bdf8" animation="typing 1s infinite alternate" style={{ animationDelay: '0.2s' }} />
-                                                    <Box w="4px" h="4px" borderRadius="full" bg="#38bdf8" animation="typing 1s infinite alternate" style={{ animationDelay: '0.4s' }} />
+                                                    <Box w="4px" h="4px" borderRadius="full" bg="#5cc5d8" animation="typing 1s infinite alternate" style={{ animationDelay: '0s' }} />
+                                                    <Box w="4px" h="4px" borderRadius="full" bg="#5cc5d8" animation="typing 1s infinite alternate" style={{ animationDelay: '0.2s' }} />
+                                                    <Box w="4px" h="4px" borderRadius="full" bg="#5cc5d8" animation="typing 1s infinite alternate" style={{ animationDelay: '0.4s' }} />
                                                 </Flex>
                                             </MotionBox>
                                         )}
@@ -457,11 +457,11 @@ export default function SkaiSection() {
                                                 w="42px"
                                                 h="42px"
                                                 borderRadius="full"
-                                                bg="rgba(56, 189, 248, 0.05)"
-                                                border="1px dashed rgba(56, 189, 248, 0.4)"
+                                                bg="rgba(92, 197, 216, 0.08)"
+                                                border="1px dashed rgba(92, 197, 216, 0.4)"
                                                 alignItems="center"
                                                 justifyContent="center"
-                                                color="#38bdf8"
+                                                color="#5cc5d8"
                                                 animation="spinSlow 6s linear infinite"
                                             >
                                                 <RefreshCw size={20} />
@@ -476,7 +476,7 @@ export default function SkaiSection() {
                                                     top={0}
                                                     h="100%"
                                                     w="60px"
-                                                    bg="#38bdf8"
+                                                    bg="#5cc5d8"
                                                     borderRadius="full"
                                                     animation="progressIndeterminate 1.5s infinite ease-in-out"
                                                 />
@@ -501,7 +501,7 @@ export default function SkaiSection() {
                                                     <Text fontSize="10px" fontWeight="700" color="white" fontFamily="'Work Sans', sans-serif">
                                                         MRtrix3 Pipeline Status
                                                     </Text>
-                                                    <Text fontSize="9px" fontWeight="800" color="#38bdf8" fontFamily="'Work Sans', sans-serif">
+                                                    <Text fontSize="9px" fontWeight="800" color="#5cc5d8" fontFamily="'Work Sans', sans-serif">
                                                         72% Complete
                                                     </Text>
                                                 </Flex>
@@ -511,9 +511,9 @@ export default function SkaiSection() {
                                                     <Box
                                                         h="100%"
                                                         w="72%"
-                                                        bg="linear-gradient(90deg, #38bdf8, #818cf8)"
+                                                        bg="linear-gradient(90deg, #0070f3, #5cc5d8)"
                                                         borderRadius="full"
-                                                        boxShadow="0 0 10px rgba(56, 189, 248, 0.5)"
+                                                        boxShadow="0 0 10px rgba(92, 197, 216, 0.5)"
                                                     />
                                                 </Box>
 
@@ -526,10 +526,10 @@ export default function SkaiSection() {
                                                         </Text>
                                                     </Flex>
                                                     <Flex align="center" gap="6px" opacity={1}>
-                                                        <Flex w="10px" h="10px" borderRadius="full" border="1px solid #38bdf8" align="center" justify="center" animation="pulse 1s infinite">
-                                                            <Box w="4px" h="4px" borderRadius="full" bg="#38bdf8" />
+                                                        <Flex w="10px" h="10px" borderRadius="full" border="1px solid #5cc5d8" align="center" justify="center" animation="pulse 1s infinite">
+                                                            <Box w="4px" h="4px" borderRadius="full" bg="#5cc5d8" />
                                                         </Flex>
-                                                        <Text fontSize="8px" color="#38bdf8" fontWeight="700" fontFamily="'Work Sans', sans-serif">
+                                                        <Text fontSize="8px" color="#5cc5d8" fontWeight="700" fontFamily="'Work Sans', sans-serif">
                                                             Generating FOD pathways...
                                                         </Text>
                                                     </Flex>
@@ -595,7 +595,7 @@ export default function SkaiSection() {
                                                     </Flex>
                                                     <Flex direction="column">
                                                         <Text fontSize="6px" color="rgba(255,255,255,0.4)" fontFamily="'Work Sans', sans-serif">COLORMAP</Text>
-                                                        <Text fontSize="8px" color="#38bdf8" fontWeight="700" fontFamily="monospace">FA (Direction)</Text>
+                                                        <Text fontSize="8px" color="#5cc5d8" fontWeight="700" fontFamily="monospace">FA (Direction)</Text>
                                                     </Flex>
                                                 </Flex>
                                                 <Flex align="center">

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Box, Flex, Text, Button, Image, Badge } from '@chakra-ui/react';
-import { Play, X, Sparkles, SkipForward, Layers, CheckCircle2 } from 'lucide-react';
+import { Play, Sparkles, SkipForward, X } from 'lucide-react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -98,7 +98,7 @@ export default function ExpandingReelSection() {
     // Auto-play when switching tracks if player is already active
     useEffect(() => {
         if (isPlaying && videoRef.current) {
-            videoRef.current.play().catch(() => { });
+            videoRef.current.play().catch(() => {});
         }
     }, [currentTrackIndex, isPlaying]);
 
@@ -120,7 +120,14 @@ export default function ExpandingReelSection() {
             bg="transparent"
             borderTop="1px solid rgba(255, 255, 255, 0.05)"
         >
-            <Box maxW="1280px" w="100%" px={{ base: '16px', md: '24px' }} display="flex" flexDirection="column" alignItems="center">
+            <Box
+                maxW="1280px"
+                w="100%"
+                px={{ base: '16px', md: '24px' }}
+                display="flex"
+                flexDirection="column"
+                alignItems="center"
+            >
                 <Box
                     display="inline-flex"
                     alignItems="center"
@@ -208,15 +215,14 @@ export default function ExpandingReelSection() {
                                 h="100%"
                                 objectFit="cover"
                             />
-                            <Box position="absolute" inset={0} bg="linear-gradient(to top, rgba(15,23,42,0.9) 0%, rgba(15,23,42,0.3) 100%)" />
-
-                            {/* Center PLAY REEL Button */}
-                            <Flex
+                            <Box
                                 position="absolute"
                                 inset={0}
-                                align="center"
-                                justify="center"
-                            >
+                                bg="linear-gradient(to top, rgba(15,23,42,0.9) 0%, rgba(15,23,42,0.3) 100%)"
+                            />
+
+                            {/* Center PLAY REEL Button */}
+                            <Flex position="absolute" inset={0} align="center" justify="center">
                                 <Button
                                     onClick={() => setIsPlaying(true)}
                                     bg="rgba(15, 23, 42, 0.88)"
@@ -247,22 +253,52 @@ export default function ExpandingReelSection() {
                                     >
                                         <Play size={16} color="#0f172a" fill="#0f172a" style={{ marginLeft: '2px' }} />
                                     </Flex>
-                                    <Text fontWeight={800} letterSpacing="0.08em" fontSize="13px" fontFamily="'Work Sans', sans-serif">
+                                    <Text
+                                        fontWeight={800}
+                                        letterSpacing="0.08em"
+                                        fontSize="13px"
+                                        fontFamily="'Work Sans', sans-serif"
+                                    >
                                         PLAY CONTINUOUS REEL ({currentTrackIndex + 1}/3)
                                     </Text>
                                 </Button>
                             </Flex>
 
                             {/* Track Metadata Card */}
-                            <Box position="absolute" bottom="20px" left="24px" right="24px" display="flex" justifyContent="space-between" alignItems="flex-end">
+                            <Box
+                                position="absolute"
+                                bottom="20px"
+                                left="24px"
+                                right="24px"
+                                display="flex"
+                                justifyContent="space-between"
+                                alignItems="flex-end"
+                            >
                                 <Box>
-                                    <Badge bg="rgba(92, 197, 216, 0.25)" color="#5cc5d8" px="8px" py="3px" borderRadius="4px" fontSize="11px" mb="6px">
+                                    <Badge
+                                        bg="rgba(92, 197, 216, 0.25)"
+                                        color="#5cc5d8"
+                                        px="8px"
+                                        py="3px"
+                                        borderRadius="4px"
+                                        fontSize="11px"
+                                        mb="6px"
+                                    >
                                         {activeTrack.category}
                                     </Badge>
-                                    <Text fontSize="16px" fontWeight={800} color="white" fontFamily="'Work Sans', sans-serif">
+                                    <Text
+                                        fontSize="16px"
+                                        fontWeight={800}
+                                        color="white"
+                                        fontFamily="'Work Sans', sans-serif"
+                                    >
                                         {activeTrack.title}
                                     </Text>
-                                    <Text fontSize="12px" color="rgba(255,255,255,0.65)" fontFamily="'Work Sans', sans-serif">
+                                    <Text
+                                        fontSize="12px"
+                                        color="rgba(255,255,255,0.65)"
+                                        fontFamily="'Work Sans', sans-serif"
+                                    >
                                         {activeTrack.subtitle}
                                     </Text>
                                 </Box>

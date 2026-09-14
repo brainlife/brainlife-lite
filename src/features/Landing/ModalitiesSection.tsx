@@ -9,9 +9,9 @@ import connectomicsImg from '@/assets/landing/connectomics.png';
 import microscopyImg from '@/assets/landing/microscopy.png';
 import psOctImg from '@/assets/landing/ps-oct.png';
 
-const MotionBox = motion(Box);
-const MotionFlex = motion(Flex);
-const MotionGrid = motion(Grid);
+const MotionBox = motion.create(Box);
+const MotionFlex = motion.create(Flex);
+const MotionGrid = motion.create(Grid);
 
 const sectionParentVariants = {
     hidden: {},
@@ -258,8 +258,7 @@ export default function ModalitiesSection() {
                                 borderRadius="12px"
                                 p="12px"
                                 sx={{
-                                    transition:
-                                        'all 0.35s cubic-bezier(0.16, 1, 0.3, 1)',
+                                    transition: 'all 0.35s cubic-bezier(0.16, 1, 0.3, 1)',
                                 }}
                                 cursor="pointer"
                                 position="relative"

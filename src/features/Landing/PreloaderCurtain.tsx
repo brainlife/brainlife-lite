@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Box, Flex, Text, Image } from '@chakra-ui/react';
+import { Box, Text, Image } from '@chakra-ui/react';
 import { motion, AnimatePresence } from 'framer-motion';
 import logo from '@/assets/logo.svg';
 
-const MotionBox = motion(Box);
+const MotionBox = motion.create(Box);
 
 export default function PreloaderCurtain({ onComplete }: { onComplete?: () => void }) {
     const [count, setCount] = useState(0);

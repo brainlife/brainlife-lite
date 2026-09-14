@@ -1,13 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
-import { Box, Flex, Text, Badge, Heading, Image, Button, SimpleGrid } from '@chakra-ui/react';
+import { Box, Flex, Text, Badge, Heading, Image, SimpleGrid } from '@chakra-ui/react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { FolderPlus, UploadCloud, Cpu, Eye, Sparkles, Bell, CheckCircle2, ArrowRight, Layers, Activity, Smartphone, Trophy, ChevronRight } from 'lucide-react';
+import {
+    FolderPlus,
+    UploadCloud,
+    Cpu,
+    Eye,
+    Sparkles,
+    Bell,
+    CheckCircle2,
+    Activity,
+    Trophy,
+    ChevronRight,
+} from 'lucide-react';
 import createImg from '@/assets/landing/create.png';
 import importDataImg from '@/assets/landing/import_data.png';
-import importData2Img from '@/assets/landing/import_data2.png';
 import processImg from '@/assets/landing/process.png';
-import phoneAnatomyImg from '@/assets/landing/image.png';
+import phoneAnatomyImg from '@/assets/landing/phone_anatomy_clean.png';
+import iosHomepageImg from '@/assets/landing/brainlife_ios_homepage.png';
+import phoneDetailImg from '@/assets/landing/brainlife_detail3.png';
 import desktopAnatomyImg from '@/assets/landing/anatomy_showcase_clean@2x.png';
 
 import tractographyImg from '@/assets/landing/tractography.jpeg';
@@ -16,7 +28,7 @@ import psOctImg from '@/assets/landing/ps-oct.png';
 import axialImg from '@/assets/landing/axial.jpeg';
 import coronalImg from '@/assets/landing/coronal.jpg';
 import sagittalImg from '@/assets/landing/sagittal.jpeg';
-import connectomicsImg from '@/assets/landing/connectomics.png';
+import connectomicsImg from '@/assets/landing/tract2.png';
 import axonalImg from '@/assets/landing/axonal-architecture.png';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -117,8 +129,8 @@ const pipelineSteps = [
         title: 'Import Dataset',
         subtitle: 'Upload & ingest multi-modal NIfTI, DICOM, and BIDS brain imaging datasets',
         icon: UploadCloud,
-        accentColor: '#60a5fa',
-        bgGradient: 'radial-gradient(circle at center, rgba(96, 165, 250, 0.15) 0%, transparent 70%)',
+        accentColor: '#5cc5d8',
+        bgGradient: 'radial-gradient(circle at center, rgba(92, 197, 216, 0.15) 0%, transparent 70%)',
         badges: ['BIDS Standard', 'NIfTI / DICOM', 'Zero-Copy Cloud'],
         image: importDataImg,
         urlPath: 'brainlife.io/dataset/import',
@@ -129,8 +141,8 @@ const pipelineSteps = [
         title: 'Stage to Process',
         subtitle: 'Dispatch scalable Slurm HPC job containers on NVIDIA A100 GPU clusters',
         icon: Cpu,
-        accentColor: '#a78bfa',
-        bgGradient: 'radial-gradient(circle at center, rgba(167, 139, 250, 0.15) 0%, transparent 70%)',
+        accentColor: '#5cc5d8',
+        bgGradient: 'radial-gradient(circle at center, rgba(92, 197, 216, 0.15) 0%, transparent 70%)',
         badges: ['Slurm HPC', 'Singularity Container', '500+ Apps'],
         image: processImg,
         urlPath: 'brainlife.io/process/hpc-dispatch',
@@ -141,8 +153,8 @@ const pipelineSteps = [
         title: 'Mobile Notification',
         subtitle: 'Receive real-time mobile push notifications when long-running HPC pipelines finish',
         icon: Bell,
-        accentColor: '#f59e0b',
-        bgGradient: 'radial-gradient(circle at center, rgba(245, 158, 11, 0.15) 0%, transparent 70%)',
+        accentColor: '#5cc5d8',
+        bgGradient: 'radial-gradient(circle at center, rgba(92, 197, 216, 0.15) 0%, transparent 70%)',
         badges: ['Mobile Push Alert', 'HPC Telemetry', 'Real-Time Sync'],
     },
     {
@@ -151,8 +163,8 @@ const pipelineSteps = [
         title: 'Mobile 3D Connectomics',
         subtitle: 'GPU-powered volumetric rendering & 500k streamline tractography visualization',
         icon: Eye,
-        accentColor: '#34d399',
-        bgGradient: 'radial-gradient(circle at center, rgba(52, 211, 153, 0.15) 0%, transparent 70%)',
+        accentColor: '#5cc5d8',
+        bgGradient: 'radial-gradient(circle at center, rgba(92, 197, 216, 0.15) 0%, transparent 70%)',
         badges: ['NiiVue WebGL', '500k Streamlines', 'Real-Time GPU'],
     },
     {
@@ -161,8 +173,8 @@ const pipelineSteps = [
         title: 'Desktop 3D Connectomics',
         subtitle: 'Interactive multi-slice anatomical visualization & streamline tractography studio',
         icon: Activity,
-        accentColor: '#38bdf8',
-        bgGradient: 'radial-gradient(circle at center, rgba(56, 189, 248, 0.15) 0%, transparent 70%)',
+        accentColor: '#5cc5d8',
+        bgGradient: 'radial-gradient(circle at center, rgba(92, 197, 216, 0.15) 0%, transparent 70%)',
         badges: ['Desktop WebGL', 'Volumetric Anatomy', 'Streamline Fiber Tracts'],
         image: desktopAnatomyImg,
         urlPath: 'brainlife.io/viewer/desktop-connectomics',
@@ -173,8 +185,8 @@ const pipelineSteps = [
         title: 'Track Record & Global Reach',
         subtitle: '100% reproducible research platform powering 120+ leading universities worldwide',
         icon: Trophy,
-        accentColor: '#34d399',
-        bgGradient: 'radial-gradient(circle at center, rgba(52, 211, 153, 0.15) 0%, transparent 70%)',
+        accentColor: '#5cc5d8',
+        bgGradient: 'radial-gradient(circle at center, rgba(92, 197, 216, 0.15) 0%, transparent 70%)',
         badges: ['500+ HPC Apps', '120+ Universities', '100% Reproducible'],
         isImpactStage: true,
     },
@@ -183,88 +195,73 @@ const pipelineSteps = [
 // Content rendered inside the 3D Smartphone Display (For Steps 4, 5, & 6)
 function PhoneScreenStageContent({ stageIndex }: { stageIndex: number }) {
     if (stageIndex === 3) {
-        // Step 04: Mobile Notification Screen
+        // Step 04: Mobile App Screen (1st Image: Brainlife Mobile iOS Homepage)
         return (
-            <Box w="100%" h="100%" bg="#080c18" p="16px" display="flex" flexDirection="column" justify="space-between" color="white" userSelect="none">
-                {/* Status Bar */}
-                <Box pt="20px">
-                    <Flex justify="space-between" align="center" px="4px" mb="16px">
-                        <Text fontSize="11px" fontWeight="800" color="white">9:41</Text>
-                        <Flex align="center" gap="6px">
-                            <Smartphone size={12} color="rgba(255,255,255,0.7)" />
-                            <Box w="14px" h="8px" borderRadius="2px" border="1px solid white" />
-                        </Flex>
-                    </Flex>
-
-                    {/* Notification Card */}
-                    <Box
-                        bg="rgba(15, 23, 42, 0.95)"
-                        borderRadius="18px"
-                        p="14px"
-                        border="1px solid rgba(245, 158, 11, 0.4)"
-                        boxShadow="0 15px 35px rgba(0,0,0,0.8), 0 0 20px rgba(245, 158, 11, 0.2)"
-                        backdropFilter="blur(20px)"
-                        mb="12px"
-                    >
-                        <Flex justify="space-between" align="center" mb="10px">
-                            <Flex align="center" gap="8px">
-                                <Flex w="24px" h="24px" borderRadius="8px" bg="linear-gradient(135deg, #f59e0b, #d97706)" align="center" justify="center">
-                                    <Bell size={14} color="white" />
-                                </Flex>
-                                <Text fontSize="11px" fontWeight="800" color="white" letterSpacing="0.05em">
-                                    BRAINLIFE HPC
-                                </Text>
-                            </Flex>
-                            <Text fontSize="9px" color="rgba(255,255,255,0.5)">Just now</Text>
-                        </Flex>
-
-                        <Text fontSize="13px" fontWeight="800" color="#f59e0b" mb="4px">
-                            ⚡ Job Execution Complete
-                        </Text>
-                        <Text fontSize="10px" color="rgba(255,255,255,0.8)" lineHeight="1.4" mb="12px">
-                            MRtrix3 ACT Tractography finished on Node #14. 500k streamlines generated (100% FAIR verified).
-                        </Text>
-
-                        <Flex
-                            bg="rgba(245, 158, 11, 0.15)"
-                            border="1px solid rgba(245, 158, 11, 0.3)"
-                            borderRadius="10px"
-                            p="8px 10px"
-                            align="center"
-                            justify="space-between"
-                        >
-                            <Text fontSize="10px" fontWeight="800" color="#f59e0b">Tap to view 3D Connectome</Text>
-                            <ArrowRight size={12} color="#f59e0b" />
-                        </Flex>
-                    </Box>
-
-                    {/* Secondary Telemetry Badge */}
-                    <Box bg="rgba(15, 23, 42, 0.7)" borderRadius="14px" p="10px" border="1px solid rgba(255,255,255,0.08)">
-                        <Flex justify="space-between" align="center" mb="4px">
-                            <Text fontSize="10px" color="rgba(255,255,255,0.6)">NVIDIA A100 GPU Cluster</Text>
-                            <Badge bg="rgba(52, 211, 153, 0.2)" color="#34d399" fontSize="8px">COMPLETED</Badge>
-                        </Flex>
-                        <Text fontSize="9px" color="rgba(255,255,255,0.4)">Execution Hash: SHA-256 #64f92a10</Text>
-                    </Box>
-                </Box>
-
-                {/* Bottom Home Indicator Bar */}
-                <Box pb="6px">
-                    <Box w="90px" h="4px" borderRadius="full" bg="rgba(255,255,255,0.4)" mx="auto" />
-                </Box>
+            <Box
+                w="100%"
+                h="100%"
+                bg="#080c14"
+                display="flex"
+                alignItems="center"
+                justifyContent="center"
+                position="relative"
+                overflow="hidden"
+            >
+                <Image
+                    src={iosHomepageImg}
+                    alt="Brainlife Mobile iOS Homepage"
+                    w="100%"
+                    h="100%"
+                    objectFit="contain"
+                    objectPosition="center"
+                />
             </Box>
         );
     }
 
-    // Steps 05 & 06: VISUALIZE Screen (Anatomy phone screenshot)
-    return (
-        <Box w="100%" h="100%" bg="#000" position="relative" overflow="hidden">
-            <Image
-                src={phoneAnatomyImg}
-                alt="3D Brain Streamline Anatomy Visualization"
+    if (stageIndex === 4) {
+        // Step 05: Mobile 3D Connectomics (2nd Image: 3D Brain Streamline Anatomy)
+        return (
+            <Box
                 w="100%"
                 h="100%"
-                objectFit="cover"
+                bg="#000"
+                display="flex"
+                alignItems="center"
+                justifyContent="center"
+                position="relative"
+                overflow="hidden"
+            >
+                <Image
+                    src={phoneAnatomyImg}
+                    alt="3D Brain Streamline Anatomy Visualization"
+                    w="100%"
+                    h="100%"
+                    objectFit="contain"
+                    objectPosition="center"
+                />
+            </Box>
+        );
+    }
+
+    // Step 06: Mobile ➔ Desktop Sync (3rd Image: Brainlife 3D Detail View)
+    return (
+        <Box
+            w="100%"
+            h="100%"
+            bg="#080c14"
+            display="flex"
+            alignItems="center"
+            justifyContent="center"
+            position="relative"
+            overflow="hidden"
+        >
+            <Image
+                src={phoneDetailImg}
+                alt="Brainlife 3D Detail View"
+                w="100%"
+                h="100%"
+                objectFit="contain"
                 objectPosition="center"
             />
             {stageIndex === 5 && (
@@ -273,14 +270,20 @@ function PhoneScreenStageContent({ stageIndex }: { stageIndex: number }) {
                     bottom="16px"
                     left="12px"
                     right="12px"
-                    bg="rgba(15, 23, 42, 0.88)"
+                    bg="rgba(15, 23, 42, 0.9)"
                     backdropFilter="blur(10px)"
                     p="8px 12px"
                     borderRadius="12px"
                     border="1px solid rgba(56, 189, 248, 0.4)"
                     boxShadow="0 10px 20px rgba(0,0,0,0.6)"
                 >
-                    <Text fontSize="9px" fontWeight="800" color="#38bdf8" textTransform="uppercase" letterSpacing="0.08em">
+                    <Text
+                        fontSize="9px"
+                        fontWeight="800"
+                        color="#38bdf8"
+                        textTransform="uppercase"
+                        letterSpacing="0.08em"
+                    >
                         Mobile ➔ Desktop Sync Active
                     </Text>
                     <Text fontSize="8px" color="rgba(255,255,255,0.7)">
@@ -337,35 +340,35 @@ export default function HorizontalPipelineSection() {
                 });
 
                 // 1. Horizontal Track Translation (percentage-based for 100% precision across screens)
-                tl.to(wrapper, {
-                    xPercent: -((stepCount - 1) / stepCount) * 100,
-                    ease: 'none',
-                    duration: 1,
-                }, 0);
+                tl.to(
+                    wrapper,
+                    {
+                        xPercent: -((stepCount - 1) / stepCount) * 100,
+                        ease: 'none',
+                        duration: 1,
+                    },
+                    0
+                );
 
                 // 2. Lizard Global Style: Content Shrinks into 3D Phone between Stage 3 (Process) & Stage 4 (Notify)
                 if (phoneContainer) {
                     // Phone scales in & fades in as content shrinks into it (from progress 0.28 to 0.44)
-                    tl.fromTo(phoneContainer,
+                    tl.fromTo(
+                        phoneContainer,
                         { scale: 0.35, opacity: 0, rotateY: -15 },
                         { scale: 1, opacity: 1, rotateY: 0, ease: 'power2.out', duration: 0.16 },
                         0.28
                     );
                     // Phone transitions to left side for Stage 6 Desktop Viz (from progress 0.72 to 0.82)
-                    tl.to(phoneContainer,
-                        { xPercent: -110, scale: 0.76, ease: 'power2.inOut', duration: 0.12 },
-                        0.72
-                    );
+                    tl.to(phoneContainer, { xPercent: -110, scale: 0.76, ease: 'power2.inOut', duration: 0.12 }, 0.72);
                     // Phone fades out before Stage 7 Impact (from progress 0.85 to 0.92)
-                    tl.to(phoneContainer,
-                        { opacity: 0, scale: 0.5, ease: 'power2.in', duration: 0.08 },
-                        0.85
-                    );
+                    tl.to(phoneContainer, { opacity: 0, scale: 0.5, ease: 'power2.in', duration: 0.08 }, 0.85);
                 }
 
                 // 3. Full 360-Degree Smartphone Spin across Stages 4 & 5 (from progress 0.44 to 0.72)
                 if (phone) {
-                    tl.fromTo(phone,
+                    tl.fromTo(
+                        phone,
                         { rotateY: 0, rotateX: 6 },
                         { rotateY: 360, rotateX: -6, ease: 'none', duration: 0.28 },
                         0.44
@@ -377,23 +380,23 @@ export default function HorizontalPipelineSection() {
                 desktopWindows.forEach((win, index) => {
                     if (index === 2) {
                         // Stage 3 (Process) window shrinks into phone screen bounds
-                        tl.to(win, {
-                            scale: 0.35,
-                            opacity: 0,
-                            borderRadius: '40px',
-                            ease: 'power2.in',
-                            duration: 0.14,
-                        }, 0.28);
+                        tl.to(
+                            win,
+                            {
+                                scale: 0.35,
+                                opacity: 0,
+                                borderRadius: '40px',
+                                ease: 'power2.in',
+                                duration: 0.14,
+                            },
+                            0.28
+                        );
                     }
                 });
 
                 // 5. Vertical Parallax Image Reel Translation during Stage 07
                 if (strip) {
-                    tl.fromTo(strip,
-                        { yPercent: 10 },
-                        { yPercent: -50, ease: 'none', duration: 0.35 },
-                        0.7
-                    );
+                    tl.fromTo(strip, { yPercent: 10 }, { yPercent: -50, ease: 'none', duration: 0.35 }, 0.7);
                 }
 
                 ScrollTrigger.refresh();
@@ -441,7 +444,16 @@ export default function HorizontalPipelineSection() {
             />
 
             {/* Top Bar Header & Active Stage Badge */}
-            <Box position="absolute" top={{ base: '24px', md: '36px' }} left="0" right="0" maxW="1440px" mx="auto" px={{ base: '20px', md: '40px' }} zIndex={20}>
+            <Box
+                position="absolute"
+                top={{ base: '24px', md: '36px' }}
+                left="0"
+                right="0"
+                maxW="1440px"
+                mx="auto"
+                px={{ base: '20px', md: '40px' }}
+                zIndex={20}
+            >
                 <Flex justify="space-between" align="center" wrap="wrap" gap="16px">
                     <Box>
                         <Box
@@ -464,7 +476,12 @@ export default function HorizontalPipelineSection() {
                             <Sparkles size={13} />
                             Pinned Horizontal Workflow Track
                         </Box>
-                        <Heading fontSize={{ base: '22px', md: '30px' }} fontWeight={900} color="white" letterSpacing="-0.03em">
+                        <Heading
+                            fontSize={{ base: '22px', md: '30px' }}
+                            fontWeight={900}
+                            color="white"
+                            letterSpacing="-0.03em"
+                        >
                             End-to-End Neuroscience Pipeline
                         </Heading>
                     </Box>
@@ -504,8 +521,8 @@ export default function HorizontalPipelineSection() {
                 <Box
                     ref={phoneRef}
                     position="relative"
-                    w={{ base: '260px', sm: '300px', md: '350px' }}
-                    h={{ base: '440px', sm: '490px', md: '540px' }}
+                    w={{ base: '240px', sm: '270px', md: '295px' }}
+                    h={{ base: '480px', sm: '540px', md: '590px' }}
                     willChange="transform"
                     style={{ transformStyle: 'preserve-3d' }}
                 >
@@ -513,7 +530,7 @@ export default function HorizontalPipelineSection() {
                     <Box
                         position="absolute"
                         inset={0}
-                        borderRadius="40px"
+                        borderRadius="42px"
                         bg="#080c14"
                         border="3.5px solid rgba(255, 255, 255, 0.3)"
                         boxShadow="0 30px 80px rgba(0, 0, 0, 0.9), 0 0 30px rgba(92, 197, 216, 0.25), inset 0 0 2px rgba(255, 255, 255, 0.4)"
@@ -523,25 +540,27 @@ export default function HorizontalPipelineSection() {
                             backfaceVisibility: 'hidden',
                         }}
                     >
-                        {/* Dynamic Island Notch */}
-                        <Flex
-                            position="absolute"
-                            top="12px"
-                            left="50%"
-                            transform="translateX(-50%)"
-                            w="100px"
-                            h="20px"
-                            bg="#000"
-                            borderRadius="full"
-                            zIndex={35}
-                            align="center"
-                            justify="space-between"
-                            px="10px"
-                            border="1px solid rgba(255,255,255,0.1)"
-                        >
-                            <Box w="6px" h="6px" borderRadius="full" bg="#1e293b" border="1px solid #334155" />
-                            <Box w="30px" h="3px" borderRadius="full" bg="#1e293b" />
-                        </Flex>
+                        {/* Dynamic Island Notch (shown only on 3D visualizer stage) */}
+                        {activeStageIndex === 4 && (
+                            <Flex
+                                position="absolute"
+                                top="12px"
+                                left="50%"
+                                transform="translateX(-50%)"
+                                w="100px"
+                                h="20px"
+                                bg="#000"
+                                borderRadius="full"
+                                zIndex={35}
+                                align="center"
+                                justify="space-between"
+                                px="10px"
+                                border="1px solid rgba(255,255,255,0.1)"
+                            >
+                                <Box w="6px" h="6px" borderRadius="full" bg="#1e293b" border="1px solid #334155" />
+                                <Box w="30px" h="3px" borderRadius="full" bg="#1e293b" />
+                            </Flex>
+                        )}
 
                         {/* Stage Content Render */}
                         <PhoneScreenStageContent stageIndex={activeStageIndex} />
@@ -563,22 +582,59 @@ export default function HorizontalPipelineSection() {
                             backfaceVisibility: 'hidden',
                         }}
                     >
-                        <Box w="90px" h="90px" borderRadius="22px" bg="rgba(15, 23, 42, 0.9)" border="1px solid rgba(255,255,255,0.15)" p="10px" display="grid" gridTemplateColumns="1fr 1fr" gap="6px" alignContent="center" justifyItems="center">
+                        <Box
+                            w="90px"
+                            h="90px"
+                            borderRadius="22px"
+                            bg="rgba(15, 23, 42, 0.9)"
+                            border="1px solid rgba(255,255,255,0.15)"
+                            p="10px"
+                            display="grid"
+                            gridTemplateColumns="1fr 1fr"
+                            gap="6px"
+                            alignContent="center"
+                            justifyItems="center"
+                        >
                             <Box w="28px" h="28px" borderRadius="full" bg="#090d16" border="2px solid #334155" />
                             <Box w="28px" h="28px" borderRadius="full" bg="#090d16" border="2px solid #334155" />
                             <Box w="28px" h="28px" borderRadius="full" bg="#090d16" border="2px solid #334155" />
                             <Box w="10px" h="10px" borderRadius="full" bg="white" />
                         </Box>
 
-                        <Text fontSize="11px" fontWeight="800" color="white" textAlign="center" letterSpacing="0.2em" opacity={0.6}>
+                        <Text
+                            fontSize="11px"
+                            fontWeight="800"
+                            color="white"
+                            textAlign="center"
+                            letterSpacing="0.2em"
+                            opacity={0.6}
+                        >
                             BRAINLIFE PIPELINE
                         </Text>
                         <Box h="10px" />
                     </Box>
 
                     {/* Side Chassis Panels */}
-                    <Box position="absolute" top="20px" bottom="20px" left="-18px" w="36px" bg="#1e293b" borderLeft="1px solid rgba(255,255,255,0.2)" style={{ transform: 'rotateY(-90deg)' }} />
-                    <Box position="absolute" top="20px" bottom="20px" right="-18px" w="36px" bg="#1e293b" borderRight="1px solid rgba(255,255,255,0.2)" style={{ transform: 'rotateY(90deg)' }} />
+                    <Box
+                        position="absolute"
+                        top="20px"
+                        bottom="20px"
+                        left="-18px"
+                        w="36px"
+                        bg="#1e293b"
+                        borderLeft="1px solid rgba(255,255,255,0.2)"
+                        style={{ transform: 'rotateY(-90deg)' }}
+                    />
+                    <Box
+                        position="absolute"
+                        top="20px"
+                        bottom="20px"
+                        right="-18px"
+                        w="36px"
+                        bg="#1e293b"
+                        borderRight="1px solid rgba(255,255,255,0.2)"
+                        style={{ transform: 'rotateY(90deg)' }}
+                    />
                 </Box>
             </Box>
 
@@ -660,7 +716,12 @@ export default function HorizontalPipelineSection() {
                                         pointerEvents="auto"
                                     >
                                         {/* Left Column: Headline & Interactive Category List */}
-                                        <Box flex={1} maxW={{ base: '100%', lg: '58%' }} zIndex={15} pointerEvents="auto">
+                                        <Box
+                                            flex={1}
+                                            maxW={{ base: '100%', lg: '58%' }}
+                                            zIndex={15}
+                                            pointerEvents="auto"
+                                        >
                                             <Heading
                                                 as="h2"
                                                 fontSize={{ base: '26px', sm: '38px', md: '48px' }}
@@ -680,7 +741,8 @@ export default function HorizontalPipelineSection() {
                                                 lineHeight="1.5"
                                                 fontFamily="'Work Sans', sans-serif"
                                             >
-                                                Consistent excellence across every dataset, HPC pipeline, and publication. We let our track record speak for itself.
+                                                Consistent excellence across every dataset, HPC pipeline, and
+                                                publication. We let our track record speak for itself.
                                             </Text>
 
                                             {/* Accordion Categories */}
@@ -689,25 +751,69 @@ export default function HorizontalPipelineSection() {
                                                     const isExpanded = activeCategory === cat.id;
 
                                                     return (
-                                                        <Box key={cat.id} borderBottom="1px solid rgba(255, 255, 255, 0.15)" pb="12px" pt="6px">
-                                                            <Flex justify="space-between" align="center" cursor="pointer" onClick={() => setActiveCategory(isExpanded ? '' : cat.id)}>
+                                                        <Box
+                                                            key={cat.id}
+                                                            borderBottom="1px solid rgba(255, 255, 255, 0.15)"
+                                                            pb="12px"
+                                                            pt="6px"
+                                                        >
+                                                            <Flex
+                                                                justify="space-between"
+                                                                align="center"
+                                                                cursor="pointer"
+                                                                onClick={() =>
+                                                                    setActiveCategory(isExpanded ? '' : cat.id)
+                                                                }
+                                                            >
                                                                 <Flex align="center" gap="10px">
-                                                                    <ChevronRight size={20} color={isExpanded ? '#34d399' : 'rgba(255, 255, 255, 0.4)'} />
-                                                                    <Text fontSize={{ base: '16px', md: '24px' }} fontWeight={900} color={isExpanded ? 'white' : 'rgba(255, 255, 255, 0.6)'} textTransform="uppercase">
+                                                                    <ChevronRight
+                                                                        size={20}
+                                                                        color={
+                                                                            isExpanded
+                                                                                ? '#5cc5d8'
+                                                                                : 'rgba(255, 255, 255, 0.4)'
+                                                                        }
+                                                                    />
+                                                                    <Text
+                                                                        fontSize={{ base: '16px', md: '24px' }}
+                                                                        fontWeight={900}
+                                                                        color={
+                                                                            isExpanded
+                                                                                ? 'white'
+                                                                                : 'rgba(255, 255, 255, 0.6)'
+                                                                        }
+                                                                        textTransform="uppercase"
+                                                                    >
                                                                         {cat.title}
                                                                     </Text>
                                                                 </Flex>
-                                                                <Text fontSize={{ base: '14px', md: '20px' }} fontWeight={800} color="#34d399">
+                                                                <Text
+                                                                    fontSize={{ base: '14px', md: '20px' }}
+                                                                    fontWeight={800}
+                                                                    color="#5cc5d8"
+                                                                >
                                                                     {cat.highlight}
                                                                 </Text>
                                                             </Flex>
                                                             {isExpanded && (
                                                                 <Box pt="10px" pl="30px">
-                                                                    <SimpleGrid columns={{ base: 1, sm: 2 }} spacing="8px">
+                                                                    <SimpleGrid
+                                                                        columns={{ base: 1, sm: 2 }}
+                                                                        spacing="8px"
+                                                                    >
                                                                         {cat.stats.map((st, i) => (
                                                                             <Flex key={i} align="center" gap="8px">
-                                                                                <CheckCircle2 size={14} color="#34d399" style={{ flexShrink: 0 }} />
-                                                                                <Text fontSize="12px" color="rgba(255, 255, 255, 0.85)">{st}</Text>
+                                                                                <CheckCircle2
+                                                                                    size={14}
+                                                                                    color="#5cc5d8"
+                                                                                    style={{ flexShrink: 0 }}
+                                                                                />
+                                                                                <Text
+                                                                                    fontSize="12px"
+                                                                                    color="rgba(255, 255, 255, 0.85)"
+                                                                                >
+                                                                                    {st}
+                                                                                </Text>
                                                                             </Flex>
                                                                         ))}
                                                                     </SimpleGrid>
@@ -730,27 +836,55 @@ export default function HorizontalPipelineSection() {
                                             zIndex={10}
                                             style={{ transform: 'rotate(-7deg)' }}
                                         >
-                                            <Box ref={stripRef} display="flex" flexDirection="column" gap="24px" willChange="transform">
-                                                {galleryImages.concat(galleryImages).concat(galleryImages).map((img, i) => (
-                                                    <Box
-                                                        key={`${img.label}-${i}`}
-                                                        w="100%"
-                                                        h={{ base: '200px', md: '260px', lg: '290px' }}
-                                                        borderRadius="24px"
-                                                        overflow="hidden"
-                                                        border="1px solid rgba(255,255,255,0.18)"
-                                                        boxShadow="0 30px 60px rgba(0,0,0,0.85), inset 0 1px 0 rgba(255,255,255,0.15)"
-                                                        position="relative"
-                                                        bg="#090e18"
-                                                        flexShrink={0}
-                                                    >
-                                                        <Image src={img.src} alt={img.label} w="100%" h="100%" objectFit="cover" />
-                                                        <Box position="absolute" inset={0} bg="linear-gradient(to top, rgba(9,14,24,0.85) 0%, transparent 55%)" />
-                                                        <Text position="absolute" bottom="16px" left="18px" fontSize="11px" fontWeight="800" color="white" textTransform="uppercase" letterSpacing="0.05em">
-                                                            {img.label}
-                                                        </Text>
-                                                    </Box>
-                                                ))}
+                                            <Box
+                                                ref={stripRef}
+                                                display="flex"
+                                                flexDirection="column"
+                                                gap="24px"
+                                                willChange="transform"
+                                            >
+                                                {galleryImages
+                                                    .concat(galleryImages)
+                                                    .concat(galleryImages)
+                                                    .map((img, i) => (
+                                                        <Box
+                                                            key={`${img.label}-${i}`}
+                                                            w="100%"
+                                                            h={{ base: '200px', md: '260px', lg: '290px' }}
+                                                            borderRadius="24px"
+                                                            overflow="hidden"
+                                                            border="1px solid rgba(255,255,255,0.18)"
+                                                            boxShadow="0 30px 60px rgba(0,0,0,0.85), inset 0 1px 0 rgba(255,255,255,0.15)"
+                                                            position="relative"
+                                                            bg="#090e18"
+                                                            flexShrink={0}
+                                                        >
+                                                            <Image
+                                                                src={img.src}
+                                                                alt={img.label}
+                                                                w="100%"
+                                                                h="100%"
+                                                                objectFit="cover"
+                                                            />
+                                                            <Box
+                                                                position="absolute"
+                                                                inset={0}
+                                                                bg="linear-gradient(to top, rgba(9,14,24,0.85) 0%, transparent 55%)"
+                                                            />
+                                                            <Text
+                                                                position="absolute"
+                                                                bottom="16px"
+                                                                left="18px"
+                                                                fontSize="11px"
+                                                                fontWeight="800"
+                                                                color="white"
+                                                                textTransform="uppercase"
+                                                                letterSpacing="0.05em"
+                                                            >
+                                                                {img.label}
+                                                            </Text>
+                                                        </Box>
+                                                    ))}
                                             </Box>
                                         </Box>
                                     </Flex>
@@ -775,38 +909,66 @@ export default function HorizontalPipelineSection() {
                                             w={{ base: '100%', lg: '380px' }}
                                             flexShrink={0}
                                             bg="rgba(15, 23, 42, 0.88)"
-                                            border={`1.5px solid ${step.accentColor}`}
+                                            border="1.5px solid rgba(92, 197, 216, 0.35)"
                                             borderRadius="24px"
                                             p={{ base: '22px', md: '32px' }}
                                             backdropFilter="blur(20px)"
-                                            boxShadow={`0 30px 70px rgba(0,0,0,0.7), 0 0 30px ${step.accentColor}25`}
+                                            boxShadow="0 30px 70px rgba(0,0,0,0.7), 0 0 30px rgba(92, 197, 216, 0.12)"
                                         >
                                             <Flex align="center" gap="12px" mb="14px">
                                                 <Flex
                                                     w="40px"
                                                     h="40px"
                                                     borderRadius="12px"
-                                                    bg={`rgba(${step.accentColor}, 0.2)`}
+                                                    bg="rgba(92, 197, 216, 0.15)"
                                                     align="center"
                                                     justify="center"
                                                 >
-                                                    <StepIcon size={22} color={step.accentColor} />
+                                                    <StepIcon size={22} color="#5cc5d8" />
                                                 </Flex>
-                                                <Badge bg="rgba(255,255,255,0.08)" color="white" fontSize="12px" px="10px" py="4px" borderRadius="6px" fontWeight="800">
+                                                <Badge
+                                                    bg="rgba(255,255,255,0.08)"
+                                                    color="white"
+                                                    fontSize="12px"
+                                                    px="10px"
+                                                    py="4px"
+                                                    borderRadius="6px"
+                                                    fontWeight="800"
+                                                >
                                                     STAGE {step.step}
                                                 </Badge>
                                             </Flex>
 
-                                            <Heading fontSize={{ base: '20px', md: '26px' }} color="white" fontFamily="'Work Sans', sans-serif" mb="10px" lineHeight="1.2">
+                                            <Heading
+                                                fontSize={{ base: '20px', md: '26px' }}
+                                                color="white"
+                                                fontFamily="'Work Sans', sans-serif"
+                                                mb="10px"
+                                                lineHeight="1.2"
+                                            >
                                                 {step.title}
                                             </Heading>
-                                            <Text fontSize={{ base: '13px', md: '14px' }} color="rgba(255,255,255,0.75)" mb="20px" lineHeight="1.6">
+                                            <Text
+                                                fontSize={{ base: '13px', md: '14px' }}
+                                                color="rgba(255,255,255,0.75)"
+                                                mb="20px"
+                                                lineHeight="1.6"
+                                            >
                                                 {step.subtitle}
                                             </Text>
 
                                             <Flex gap="8px" wrap="wrap">
                                                 {step.badges.map((b) => (
-                                                    <Badge key={b} bg="rgba(255,255,255,0.08)" color="rgba(255,255,255,0.85)" fontSize="11px" borderRadius="6px" px="8px" py="4px" fontWeight="600">
+                                                    <Badge
+                                                        key={b}
+                                                        bg="rgba(255,255,255,0.08)"
+                                                        color="rgba(255,255,255,0.85)"
+                                                        fontSize="11px"
+                                                        borderRadius="6px"
+                                                        px="8px"
+                                                        py="4px"
+                                                        fontWeight="600"
+                                                    >
                                                         {b}
                                                     </Badge>
                                                 ))}
@@ -814,29 +976,60 @@ export default function HorizontalPipelineSection() {
                                         </Box>
 
                                         {/* Right Desktop Application Window Preview */}
-                                        <Box flex={1} w="100%" minW={0} maxW={{ base: '100%', lg: '880px' }} h="100%" display="flex" alignItems="center">
+                                        <Box
+                                            flex={1}
+                                            w="100%"
+                                            minW={0}
+                                            maxW={{ base: '100%', lg: '880px' }}
+                                            h="100%"
+                                            display="flex"
+                                            alignItems="center"
+                                        >
                                             <Box
                                                 className="desktop-app-window"
                                                 w="100%"
                                                 bg="#0a0f1d"
                                                 borderRadius="20px"
-                                                border={`1.5px solid ${step.accentColor}`}
-                                                boxShadow={`0 35px 80px rgba(0, 0, 0, 0.85), 0 0 40px ${step.accentColor}30`}
+                                                border="1.5px solid rgba(92, 197, 216, 0.35)"
+                                                boxShadow="0 35px 80px rgba(0, 0, 0, 0.85), 0 0 40px rgba(92, 197, 216, 0.15)"
                                                 overflow="hidden"
                                                 transition="all 0.3s ease"
-                                                style={{ transformOrigin: 'center center', willChange: 'transform, opacity' }}
+                                                style={{
+                                                    transformOrigin: 'center center',
+                                                    willChange: 'transform, opacity',
+                                                }}
                                             >
                                                 {/* macOS Top Bar */}
-                                                <Flex bg="#060913" px="16px" py="10px" align="center" justify="space-between" borderBottom="1px solid rgba(255,255,255,0.08)">
+                                                <Flex
+                                                    bg="#060913"
+                                                    px="16px"
+                                                    py="10px"
+                                                    align="center"
+                                                    justify="space-between"
+                                                    borderBottom="1px solid rgba(255,255,255,0.08)"
+                                                >
                                                     <Flex align="center" gap="8px">
                                                         <Box w="10px" h="10px" borderRadius="full" bg="#ef4444" />
                                                         <Box w="10px" h="10px" borderRadius="full" bg="#eab308" />
                                                         <Box w="10px" h="10px" borderRadius="full" bg="#22c55e" />
-                                                        <Text fontSize="12px" color="rgba(255,255,255,0.5)" ml="12px" fontFamily="monospace" fontWeight="600">
+                                                        <Text
+                                                            fontSize="12px"
+                                                            color="rgba(255,255,255,0.5)"
+                                                            ml="12px"
+                                                            fontFamily="monospace"
+                                                            fontWeight="600"
+                                                        >
                                                             {step.urlPath}
                                                         </Text>
                                                     </Flex>
-                                                    <Badge bg="rgba(255,255,255,0.08)" color="rgba(255,255,255,0.7)" fontSize="10px" px="8px" py="3px" borderRadius="4px">
+                                                    <Badge
+                                                        bg="rgba(255,255,255,0.08)"
+                                                        color="rgba(255,255,255,0.7)"
+                                                        fontSize="10px"
+                                                        px="8px"
+                                                        py="3px"
+                                                        borderRadius="4px"
+                                                    >
                                                         DESKTOP INTERFACE
                                                     </Badge>
                                                 </Flex>
@@ -847,8 +1040,9 @@ export default function HorizontalPipelineSection() {
                                                     alt={step.title}
                                                     w="100%"
                                                     h={{ base: '260px', sm: '360px', md: '480px', lg: '560px' }}
-                                                    objectFit="cover"
-                                                    objectPosition="top left"
+                                                    objectFit={step.step === '06' ? 'contain' : 'cover'}
+                                                    objectPosition={step.step === '06' ? 'center' : 'top left'}
+                                                    bg={step.step === '06' ? '#000' : 'transparent'}
                                                 />
                                             </Box>
                                         </Box>
@@ -858,11 +1052,11 @@ export default function HorizontalPipelineSection() {
                                     <Box
                                         maxW={{ base: '300px', sm: '360px', md: '380px' }}
                                         bg="rgba(15, 23, 42, 0.85)"
-                                        border={`1px solid ${step.accentColor}`}
+                                        border="1.5px solid rgba(92, 197, 216, 0.35)"
                                         borderRadius="24px"
                                         p={{ base: '20px', md: '26px' }}
                                         backdropFilter="blur(20px)"
-                                        boxShadow="0 25px 60px rgba(0,0,0,0.6)"
+                                        boxShadow="0 25px 60px rgba(0,0,0,0.6), 0 0 25px rgba(92, 197, 216, 0.12)"
                                         zIndex={15}
                                         pointerEvents="auto"
                                         ml={{ base: '0', md: idx === 3 ? '5%' : '55%' }}
@@ -873,13 +1067,20 @@ export default function HorizontalPipelineSection() {
                                                 w="34px"
                                                 h="34px"
                                                 borderRadius="10px"
-                                                bg={`rgba(${step.accentColor}, 0.2)`}
+                                                bg="rgba(92, 197, 216, 0.15)"
                                                 align="center"
                                                 justify="center"
                                             >
-                                                <StepIcon size={18} color={step.accentColor} />
+                                                <StepIcon size={18} color="#5cc5d8" />
                                             </Flex>
-                                            <Badge bg="rgba(255,255,255,0.06)" color="white" fontSize="11px" px="8px" py="3px" borderRadius="6px">
+                                            <Badge
+                                                bg="rgba(255,255,255,0.06)"
+                                                color="white"
+                                                fontSize="11px"
+                                                px="8px"
+                                                py="3px"
+                                                borderRadius="6px"
+                                            >
                                                 STAGE {step.step}
                                             </Badge>
                                         </Flex>
@@ -893,7 +1094,15 @@ export default function HorizontalPipelineSection() {
 
                                         <Flex gap="6px" wrap="wrap">
                                             {step.badges.map((b) => (
-                                                <Badge key={b} bg="rgba(255,255,255,0.05)" color="rgba(255,255,255,0.7)" fontSize="10px" borderRadius="4px" px="6px" py="2px">
+                                                <Badge
+                                                    key={b}
+                                                    bg="rgba(255,255,255,0.05)"
+                                                    color="rgba(255,255,255,0.7)"
+                                                    fontSize="10px"
+                                                    borderRadius="4px"
+                                                    px="6px"
+                                                    py="2px"
+                                                >
                                                     {b}
                                                 </Badge>
                                             ))}
@@ -907,7 +1116,16 @@ export default function HorizontalPipelineSection() {
             </Box>
 
             {/* Bottom Progress Bar */}
-            <Box position="absolute" bottom="20px" left="0" right="0" maxW="1440px" mx="auto" px={{ base: '20px', md: '40px' }} zIndex={20}>
+            <Box
+                position="absolute"
+                bottom="20px"
+                left="0"
+                right="0"
+                maxW="1440px"
+                mx="auto"
+                px={{ base: '20px', md: '40px' }}
+                zIndex={20}
+            >
                 <Flex justify="space-between" align="center">
                     <Flex gap="8px">
                         {pipelineSteps.map((st, i) => (
@@ -922,11 +1140,11 @@ export default function HorizontalPipelineSection() {
                         ))}
                     </Flex>
                     <Text fontSize="11px" color="rgba(255,255,255,0.5)">
-                        Scroll down to sweep pipeline stages (CREATE ➔ IMPORT ➔ PROCESS ➔ NOTIFY ➔ MOBILE VIZ ➔ DESKTOP VIZ ➔ IMPACT)
+                        Scroll down to sweep pipeline stages (CREATE ➔ IMPORT ➔ PROCESS ➔ NOTIFY ➔ MOBILE VIZ ➔ DESKTOP
+                        VIZ ➔ IMPACT)
                     </Text>
                 </Flex>
             </Box>
         </Box>
     );
 }
-
