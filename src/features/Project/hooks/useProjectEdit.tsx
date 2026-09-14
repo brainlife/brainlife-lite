@@ -34,7 +34,7 @@ function useProjectEdit(project: IProject | undefined): ProjectEditFormApi | nul
             setDraft(project);
             setIsDirty(false);
         }
-    }, [project?._id]);
+    }, [project?._id, project?.__v]);
 
     const updateField = useCallback(<K extends keyof IProject>(field: K, value: IProject[K]) => {
         setIsDirty(true);
