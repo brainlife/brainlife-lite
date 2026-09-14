@@ -22,7 +22,7 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import FilesTableS3 from './components/FilesTableS3';
 import MapS3DataToDatatypeDialog from './components/MapS3DataToDatatypeDialog';
 import S3ProjectDataViewSwitch from './components/S3ProjectDataViewSwitch';
-import { getFileExtension, getFilenameFromContentDisposition, saveBlob } from './helpers/s3.helpers';
+import { getFileExtension, getFilenameFromContentDisposition, getS3Url, saveBlob } from './helpers/s3.helpers';
 import useDownloadMultipleFiles from './hooks/useDownloadMultipleFiles';
 import useDownloadSingleFile from './hooks/useDownloadSingleFile';
 
@@ -333,6 +333,22 @@ function ProjectDataS3() {
 
     const selectedItems = s3Items.filter((item) => item.selected);
 
+    const copySelectedPaths = async () => {
+        if (selectedItems.length === 0) return;
+
+        try {
+            const urls = selectedItems.map((item) =>
+                getS3Url(project, project?.storage_config?.bucket || 'apex-connects', item.path, '')
+            );
+            await navigator.clipboard.writeText(urls.join('\n'));
+            enqueueSnackbar(selectedItems.length === 1 ? 'URL copied to clipboard' : 'URLs copied to clipboard', {
+                variant: 'success',
+            });
+        } catch {
+            enqueueSnackbar('Unable to copy URLs to clipboard', { variant: 'error' });
+        }
+    };
+
     const openMapDialog = (items: S3Item[]) => {
         setMapDialogItems(items);
         setMapDialogOpen(true);
@@ -490,6 +506,16 @@ function ProjectDataS3() {
                             : selectedItems[0].type === 'file'
                               ? `${selectedItems[0].name}`
                               : `${selectedItems[0].name} folder`}
+                    </Button>
+                    <Button
+                        disableElevation
+                        size="small"
+                        variant="contained"
+                        color="primary"
+                        onClick={copySelectedPaths}
+                        sx={{ ml: 1 }}
+                    >
+                        Copy Path
                     </Button>
                     <Button
                         disableElevation

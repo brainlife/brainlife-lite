@@ -7,6 +7,7 @@ import useGetStagedTaskByDatasetIdImperative from '@/hooks/useGetStagedTaskByDat
 import useGetTaskFilesByTaskIdImperative from '@/hooks/useGetTaskFilesByTaskIdImperative';
 import useGetTasksImperative from '@/hooks/useGetTasksImperative';
 import { IDataType, IDatatypeVisualizerOption } from '@/models/App.model';
+import neurosiftLogo from '@/assets/neurosift.png';
 import { IDataset } from '@/models/Dataset.model';
 import { ETaskStatus, ITask, ITaskOutput } from '@/models/Instance.model';
 import {
@@ -87,6 +88,7 @@ const NEUROSIFT_OPTION: IDatatypeVisualizerOption = {
     _id: 'external-neurosift',
     ui: 'neurosift',
     name: 'Neurosift',
+    avatar: neurosiftLogo,
     desc: 'Explore this NWB file without downloading it.',
 };
 const NEUROSIFT_BASE_URL = 'https://neurosift.app';
@@ -158,6 +160,10 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         } else {
             options = [];
         }
+
+        options = options.map((option) =>
+            option.ui === NEUROSIFT_OPTION.ui && !option.avatar ? { ...option, avatar: neurosiftLogo } : option
+        );
 
         const datatypeName = typeof dataset?.datatype === 'string' ? undefined : dataset?.datatype?.name;
         const isExternalNwb = dataset?.storage === 'external' && datatypeName === 'neuro/nwb';
