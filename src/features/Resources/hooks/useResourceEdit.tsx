@@ -31,7 +31,7 @@ function useResourceEdit(resource: IResource | undefined): ResourceEditApi | nul
             setDraft(resource);
             setIsDirty(false);
         }
-    }, [resource?._id]);
+    }, [resource?._id, resource?.__v]); // prevent draft from being updated on refetch, only on update
 
     const updateField = useCallback(<K extends keyof IResource>(field: K, value: IResource[K]) => {
         setIsDirty(true);
@@ -85,6 +85,11 @@ function useResourceEdit(resource: IResource | undefined): ResourceEditApi | nul
         }
         if (!draft.gids?.length) {
             enqueueSnackbar({ variant: 'error', message: 'Please select at least one project to use this resource' });
+            return;
+        }
+
+        if (!draft.admins?.length) {
+            enqueueSnackbar({ variant: 'error', message: 'Please select at least one admin to edit this resource' });
             return;
         }
 

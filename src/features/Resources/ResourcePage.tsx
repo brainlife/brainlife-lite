@@ -1,27 +1,24 @@
 import AppRoutesStyles from '@/AppRoutes.styles';
 import Breadcrumbs from '@/components/Breadcrumbs';
-import { useAuth } from '@/contexts/AuthContext';
 import { resourceQueries } from '@/hooks/resourceQueries';
 import { Alert, Box, Button, Divider, Grid, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Pencil } from 'lucide-react';
 import { Link as RouterLink, useParams } from 'react-router-dom';
-import { isPublicResource, isResourceAdmin, isResourceOwner } from './ResourcesPage.helpers';
-import ResourceSectionConfiguration from './components/ResourceSectionConfiguration';
-import ResourceSectionJobs from './components/ResourceSectionJobs';
+import { isPublicResource } from './ResourcesPage.helpers';
 import ResourcePageHeader from './components/ResourcePageHeader';
 import ResourcePageSidebar from './components/ResourcePageSidebar';
 import ResourcePageSkeleton from './components/ResourcePageSkeleton';
 import ResourcePageStatsBar from './components/ResourcePageStatsBar';
+import ResourceSectionConfiguration from './components/ResourceSectionConfiguration';
+import ResourceSectionJobs from './components/ResourceSectionJobs';
 
 const resourcePagePaddingSx = { pt: 2, px: { xs: 1, md: 2, lg: 5, xl: 8 }, pb: 6 };
 
 function ResourcePage() {
     const { resourceId } = useParams<{ resourceId: string }>();
-    const { auth } = useAuth();
     const { data: resource, isLoading, isError } = useQuery(resourceQueries.resource.byId(resourceId));
-    const userId = auth.payload.sub?.toString();
-    const canEdit = resource ? isResourceOwner(resource, userId) || isResourceAdmin(resource, userId) : false;
+    const canEdit = !!resource && resource._canedit; // this _canedit is set in the backend
     const resourcesListPath = resource
         ? `/resources?scope=${isPublicResource(resource) ? 'public' : 'mine'}`
         : '/resources?scope=public';

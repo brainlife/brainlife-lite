@@ -10,6 +10,7 @@ import { useSnackbar } from 'notistack';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ResourceProjectsEditor from './ResourceProjectsEditor';
+import ProjectUsersEditor from '@/features/Project/components/ProjectUsersEditor';
 
 const PUBLIC_RESOURCE_GROUP_ID = 1;
 
@@ -39,6 +40,10 @@ function ResourceSettingsDetails({
     };
 
     const handleAllProjectsChange = (checked: boolean) => {
+        if (!isBrainlifeAdmin) {
+            enqueueSnackbar({ variant: 'error', message: 'You are not authorized to configure this option' });
+            return;
+        }
         onUpdateField('gids', checked ? [PUBLIC_RESOURCE_GROUP_ID, ...projectGroupIds] : projectGroupIds);
     };
 
@@ -67,6 +72,21 @@ function ResourceSettingsDetails({
             title="Details"
             description="Resource type, name, and the projects that can use this resource."
         >
+            <EditFormField label="Resource Type" helperText="Cannot be changed after creation." required showDivider>
+                <RadioGroup value={draft.resource_type ?? 'ssh'}>
+                    <FormControlLabel value="ssh" control={<Radio disabled />} label="SSH (traditional HPC)" />
+                    <FormControlLabel value="aws_batch" control={<Radio disabled />} label="AWS Batch" />
+                </RadioGroup>
+            </EditFormField>
+
+            <EditFormField label="Active" helperText="Check or uncheck to enable/disable this resource." showDivider>
+                <EditFormCheckboxField
+                    label={draft.active ? 'This resource is currently active' : 'This resource is currently inactive'}
+                    checked={!!draft.active}
+                    onChange={(checked) => onUpdateField('active', checked)}
+                />
+            </EditFormField>
+
             <EditFormField label="Resource Details" required showDivider>
                 <TextField
                     fullWidth
@@ -91,19 +111,18 @@ function ResourceSettingsDetails({
                 />
             </EditFormField>
 
-            <EditFormField label="Active" helperText="Check or uncheck to enable/disable this resource." showDivider>
-                <EditFormCheckboxField
-                    label={draft.active ? 'This resource is currently active' : 'This resource is currently inactive'}
-                    checked={!!draft.active}
-                    onChange={(checked) => onUpdateField('active', checked)}
+            <EditFormField label="Edit Admins" required showDivider>
+                <ProjectUsersEditor
+                    role="admins"
+                    userIds={draft.admins || []}
+                    onAddUser={(userSub) => onUpdateField('admins', [...(draft.admins || []), userSub])}
+                    onRemoveUser={(userSub) =>
+                        onUpdateField(
+                            'admins',
+                            (draft.admins || []).filter((id) => id !== userSub)
+                        )
+                    }
                 />
-            </EditFormField>
-
-            <EditFormField label="Resource Type" helperText="Cannot be changed after creation." required showDivider>
-                <RadioGroup value={draft.resource_type ?? 'ssh'}>
-                    <FormControlLabel value="ssh" control={<Radio disabled />} label="SSH (traditional HPC)" />
-                    <FormControlLabel value="aws_batch" control={<Radio disabled />} label="AWS Batch" />
-                </RadioGroup>
             </EditFormField>
 
             <EditFormField
