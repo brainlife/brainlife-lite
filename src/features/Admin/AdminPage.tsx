@@ -3,11 +3,11 @@ import axiosInstance from '@/axios.config';
 import { getUserLabel } from '@/components/selectors/UserSelector';
 import { beginSwitchUser, exitSwitchUser, isSwitchUserActive } from './switchUser.helpers';
 import { IBrainlifeLiteProfile, queryUsers } from '@/hooks/userQueries';
-import useRefreshToken from '@/hooks/useRefreshToken';
 import { Alert, Autocomplete, Box, Button, Stack, TextField, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useSnackbar } from 'notistack';
 import { useEffect, useState } from 'react';
+import { useAuth } from '@/contexts/AuthContext';
 
 function AdminPage() {
     const { enqueueSnackbar } = useSnackbar();
@@ -15,7 +15,9 @@ function AdminPage() {
     const [isSwitchUserSession] = useState(() => isSwitchUserActive());
     const [inputValue, setInputValue] = useState('');
     const [debouncedQuery, setDebouncedQuery] = useState('');
-    const { mutate: refreshToken, isPending: isRefreshingToken } = useRefreshToken();
+    const { refreshJwt } = useAuth();
+
+    const [isRefreshingToken, setIsRefreshingToken] = useState(false);
 
     useEffect(() => {
         const timeoutId = window.setTimeout(() => {
@@ -68,14 +70,11 @@ function AdminPage() {
     };
 
     const handleRefreshToken = () => {
-        refreshToken(undefined, {
-            onSuccess: () => {
-                enqueueSnackbar('Token refreshed', { variant: 'success' });
-            },
-            onError: () => {
-                enqueueSnackbar('Failed to refresh token', { variant: 'error' });
-            },
+        setIsRefreshingToken(true);
+        void refreshJwt().finally(() => {
+            setIsRefreshingToken(false);
         });
+        enqueueSnackbar('Token refreshed', { variant: 'success' });
     };
 
     return (
