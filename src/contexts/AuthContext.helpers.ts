@@ -165,7 +165,9 @@ export async function performJwtRefresh(applyJwt: (jwt: string) => void): Promis
         await refreshSwitchUserJwt();
 
         try {
-            const res = await axiosInstance.post<{ jwt: string }>(REFRESH_URL, {});
+            const res = await axiosInstance.post<{ jwt: string }>(REFRESH_URL, {
+                headers: { Authorization: `Bearer ${localStorage.getItem('jwt')}` },
+            });
             if (res.data.jwt) {
                 applyJwt(res.data.jwt);
             }
