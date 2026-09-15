@@ -2,17 +2,7 @@ import AppRoutesStyles from '@/AppRoutes.styles';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import useGetDataladCollections from '@/hooks/useGetDataladCollections';
 import { ICollection } from '@/models/Collection.model';
-import {
-    Box,
-    FormControl,
-    MenuItem,
-    Pagination,
-    Paper,
-    Select,
-    Skeleton,
-    TextField,
-    Typography,
-} from '@mui/material';
+import { Box, FormControl, MenuItem, Pagination, Paper, Select, Skeleton, TextField, Typography } from '@mui/material';
 import { useEffect, useState, useMemo } from 'react';
 import CollectionsPageListItem from './components/CollectionsPageListItem';
 
@@ -160,7 +150,15 @@ function CollectionsPage() {
                 />
 
                 {/* Results Summary and Controls */}
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', mb: 2 }}>
+                <Box
+                    sx={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        flexWrap: 'wrap',
+                        mb: 2,
+                    }}
+                >
                     <Typography variant="body2" color="text.secondary">
                         {totalItems > 0 && (
                             <>

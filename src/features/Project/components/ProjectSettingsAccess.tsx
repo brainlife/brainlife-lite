@@ -248,24 +248,30 @@ function ProjectSettingsAccess({ editForm }: { editForm: ProjectEditFormApi }) {
                 </Box>
 
                 <Stack spacing={3} sx={{ mt: 0.5 }}>
-                    <ProjectUsersEditor
-                        role="admins"
-                        userIds={draft.admins || []}
-                        onAddUser={(userSub) => addUser('admins', userSub)}
-                        onRemoveUser={(userSub) => removeUser('admins', userSub)}
-                    />
-                    <ProjectUsersEditor
-                        role="members"
-                        userIds={draft.members || []}
-                        onAddUser={(userSub) => addUser('members', userSub)}
-                        onRemoveUser={(userSub) => removeUser('members', userSub)}
-                    />
-                    <ProjectUsersEditor
-                        role="guests"
-                        userIds={draft.guests || []}
-                        onAddUser={(userSub) => addUser('guests', userSub)}
-                        onRemoveUser={(userSub) => removeUser('guests', userSub)}
-                    />
+                    <EditFormField label="Edit Admins" required showDivider>
+                        <ProjectUsersEditor
+                            role="admins"
+                            userIds={draft.admins || []}
+                            onAddUser={(userSub) => addUser('admins', userSub)}
+                            onRemoveUser={(userSub) => removeUser('admins', userSub)}
+                        />
+                    </EditFormField>
+                    <EditFormField label="Edit Members" required showDivider>
+                        <ProjectUsersEditor
+                            role="members"
+                            userIds={draft.members || []}
+                            onAddUser={(userSub) => addUser('members', userSub)}
+                            onRemoveUser={(userSub) => removeUser('members', userSub)}
+                        />
+                    </EditFormField>
+                    <EditFormField label="Edit Guests" required showDivider>
+                        <ProjectUsersEditor
+                            role="guests"
+                            userIds={draft.guests || []}
+                            onAddUser={(userSub) => addUser('guests', userSub)}
+                            onRemoveUser={(userSub) => removeUser('guests', userSub)}
+                        />
+                    </EditFormField>
                 </Stack>
             </EditFormField>
         </EditFormSection>
