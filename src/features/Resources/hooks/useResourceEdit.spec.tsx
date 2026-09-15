@@ -25,6 +25,7 @@ function buildResource(overrides: Partial<IResource> = {}): IResource {
         avatar: '',
         active: true,
         gids: [99],
+        admins: ['admin-1'],
         config: {
             desc: 'A test resource',
             services: [{ name: 'org/app-a', score: 10 }],
@@ -330,6 +331,20 @@ describe('useResourceEdit', () => {
             expect(mockEnqueueSnackbar).toHaveBeenCalledWith({
                 variant: 'error',
                 message: 'Please select at least one project to use this resource',
+            });
+            expect(mockUpdateResource).not.toHaveBeenCalled();
+        });
+
+        it('rejects when no admins are selected', async () => {
+            const hook = await renderReadyForm(buildResource({ admins: [] }));
+
+            act(() => {
+                getApi(hook).handleSubmit();
+            });
+
+            expect(mockEnqueueSnackbar).toHaveBeenCalledWith({
+                variant: 'error',
+                message: 'Please select at least one admin to edit this resource',
             });
             expect(mockUpdateResource).not.toHaveBeenCalled();
         });
