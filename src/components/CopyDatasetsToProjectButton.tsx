@@ -17,7 +17,7 @@ import {
 import { Copy } from 'lucide-react';
 import { enqueueSnackbar } from 'notistack';
 import axios from 'axios';
-import { FormEvent, useState } from 'react';
+import { FormEvent, ReactNode, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 function CopyDatasetsToProjectButton({
@@ -29,6 +29,7 @@ function CopyDatasetsToProjectButton({
     pending = false,
     contained = false,
     onCopyToProject,
+    renderSummary,
     ...buttonProps
 }: {
     datasetIds: string[];
@@ -37,6 +38,7 @@ function CopyDatasetsToProjectButton({
     onCopyToProject?: (args: { projectToCopyTo: string; datasetIds: string[] }) => Promise<void> | void;
     pending?: boolean;
     contained?: boolean;
+    renderSummary?: (options: { onClose: () => void; pending: boolean }) => ReactNode;
 } & Omit<ButtonOwnProps, 'onClick'>) {
     const { projectId } = useParams<{ projectId: string }>();
     const navigate = useNavigate();
@@ -169,6 +171,7 @@ function CopyDatasetsToProjectButton({
                     sx={{ p: '1rem', width: 300, display: 'flex', flexDirection: 'column', gap: 1.5 }}
                 >
                     <Typography variant="body2">Choose a project to copy this data to</Typography>
+                    {renderSummary?.({ onClose: handleClose, pending: isPending })}
                     <ToggleButtonGroup
                         exclusive
                         fullWidth

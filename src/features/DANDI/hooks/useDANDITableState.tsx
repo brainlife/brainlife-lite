@@ -11,8 +11,6 @@ import {
     useReactTable,
 } from '@tanstack/react-table';
 import { useEffect, useMemo, useState } from 'react';
-import { Box, MenuItem, Select, Typography } from '@mui/material';
-import { canRegisterDandiAsset, DANDI_NIFTI_DATATYPES, suggestedDandiDatatype } from '../dandiDatatypeMapping';
 import DANDITableCell from '../components/DANDITableCell';
 import DANDITableHeader from '../components/DANDITableHeader';
 import { DANDITableSelectCell, DANDITableSelectHeader } from '../components/DANDITableSelect';
@@ -57,7 +55,7 @@ function useDANDITableState({ defaultVersion }: { defaultVersion: string }) {
     const version = filters.version || defaultVersion;
 
     const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
-    const [assetDatatypes, setAssetDatatypes] = useState<Record<string, string>>({});
+    const [cachedAssets, setCachedAssets] = useState<Record<string, IDandiAsset>>({});
     const [cachedCount, setCachedCount] = useState<number | null>(null);
     const [prevVersionKey, setPrevVersionKey] = useState(`${identifier ?? ''}\0${version}`);
     const versionKey = `${identifier ?? ''}\0${version}`;
@@ -65,7 +63,7 @@ function useDANDITableState({ defaultVersion }: { defaultVersion: string }) {
     if (versionKey !== prevVersionKey) {
         setPrevVersionKey(versionKey);
         setRowSelection({});
-        setAssetDatatypes({});
+        setCachedAssets({});
     }
 
     useEffect(() => {
@@ -92,15 +90,11 @@ function useDANDITableState({ defaultVersion }: { defaultVersion: string }) {
     const assets = data?.assets ?? [];
     useEffect(() => {
         if (isPlaceholderData || !data) return;
-        setAssetDatatypes((previous) => {
-            const next = { ...previous };
-            for (const asset of data.assets) {
-                const suggested = suggestedDandiDatatype(identifier || '', asset.path);
-                if (suggested && !(asset.asset_id in next)) next[asset.asset_id] = suggested;
-            }
-            return Object.keys(next).length === Object.keys(previous).length ? previous : next;
+        setCachedAssets((previous) => {
+            if (data.assets.every((asset) => previous[asset.asset_id] === asset)) return previous;
+            return { ...previous, ...Object.fromEntries(data.assets.map((asset) => [asset.asset_id, asset])) };
         });
-    }, [data, identifier, isPlaceholderData]);
+    }, [data, isPlaceholderData]);
     const assetCount = (!isPlaceholderData ? data?.count : null) ?? cachedCount ?? 0;
     const pageCount = assetCount === 0 ? 0 : Math.ceil(assetCount / filters.pageSize);
 
@@ -132,39 +126,9 @@ function useDANDITableState({ defaultVersion }: { defaultVersion: string }) {
             ),
             columnHelper.accessor((row) => fileTypeFromPath(row.path), {
                 id: 'Datatype',
-                size: 250,
+                size: 100,
                 header: DANDITableHeader,
-                cell: (context) => {
-                    const asset = context.row.original;
-                    if (!asset.path.toLowerCase().endsWith('.nii.gz')) return <DANDITableCell {...context} />;
-                    return (
-                        <Box onClick={(event) => event.stopPropagation()}>
-                            <Typography variant="caption" color="text.secondary">
-                                nii.gz
-                            </Typography>
-                            <Select
-                                size="small"
-                                fullWidth
-                                displayEmpty
-                                value={assetDatatypes[asset.asset_id] || ''}
-                                inputProps={{ 'aria-label': `Datatype for ${asset.path.split('/').pop()}` }}
-                                onChange={(event) => {
-                                    const value = event.target.value;
-                                    setAssetDatatypes((previous) => ({ ...previous, [asset.asset_id]: value }));
-                                    if (!value)
-                                        setRowSelection((previous) => ({ ...previous, [asset.asset_id]: false }));
-                                }}
-                            >
-                                <MenuItem value="">Choose datatype</MenuItem>
-                                {DANDI_NIFTI_DATATYPES.map((datatype) => (
-                                    <MenuItem key={datatype.id} value={datatype.id}>
-                                        {datatype.name}
-                                    </MenuItem>
-                                ))}
-                            </Select>
-                        </Box>
-                    );
-                },
+                cell: DANDITableCell,
             }),
             columnHelper.accessor((row) => row.path.split('/').pop() || row.path, {
                 id: 'Asset',
@@ -178,7 +142,7 @@ function useDANDITableState({ defaultVersion }: { defaultVersion: string }) {
                 cell: DANDITableCell,
             }),
         ],
-        [assetDatatypes]
+        []
     );
 
     const table = useReactTable({
@@ -187,8 +151,7 @@ function useDANDITableState({ defaultVersion }: { defaultVersion: string }) {
         getRowId: (row) => row.asset_id,
         getCoreRowModel: getCoreRowModel(),
         enableSorting: false,
-        enableRowSelection: (row) =>
-            !isPlaceholderData && canRegisterDandiAsset(row.original.path, assetDatatypes[row.original.asset_id]),
+        enableRowSelection: (row) => !isPlaceholderData && /\.(nwb|nii\.gz)$/i.test(row.original.path),
         enableMultiRowSelection: true,
         manualFiltering: true,
         manualPagination: true,
@@ -217,7 +180,10 @@ function useDANDITableState({ defaultVersion }: { defaultVersion: string }) {
         isFetching,
         isError,
         assetCount,
-        assetDatatypes,
+        selectedAssets: Object.entries(rowSelection)
+            .filter(([, selected]) => selected)
+            .map(([id]) => cachedAssets[id])
+            .filter((asset): asset is IDandiAsset => !!asset),
         selectedAssetIds: Object.entries(rowSelection)
             .filter(([, selected]) => selected)
             .map(([id]) => id),

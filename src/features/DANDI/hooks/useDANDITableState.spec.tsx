@@ -1,5 +1,4 @@
-import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
-import { flexRender } from '@tanstack/react-table';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import useDANDITableState from './useDANDITableState';
 
@@ -41,51 +40,24 @@ describe('DANDI selection and mapping state', () => {
         await waitFor(() => expect(result.current.table.getRow('gt').getCanSelect()).toBe(true));
         act(() => result.current.table.getRow('gt').toggleSelected(true));
         expect(result.current.selectedAssetIds).toEqual(['raw', 'gt']);
-        expect(result.current.assetDatatypes).toEqual({
-            raw: '6aa9af7fdeee1367b4399845',
-            gt: '5a281aee2c214c9ba83ce620',
-        });
+        expect(result.current.selectedAssets.map((asset) => asset.asset_id)).toEqual(['raw', 'gt']);
         state.filters.version = '0.260101.0000';
         state.placeholder = true;
         rerender();
         expect(result.current.selectedAssetIds).toEqual([]);
-        expect(result.current.assetDatatypes).toEqual({});
+        expect(result.current.selectedAssets).toEqual([]);
         expect(result.current.table.getRow('gt').getCanSelect()).toBe(false);
     });
 
-    it('leaves unmapped NIfTI and unsupported files unselectable', () => {
+    it('allows NIfTI selection before mapping and blocks unsupported files', () => {
         state.assets = [
             { asset_id: 'dwi', path: 'sub-I58_dwi.nii.gz' },
             { asset_id: 'json', path: 'dataset_description.json' },
             { asset_id: 'nwb', path: 'recording.nwb' },
         ];
         const { result } = renderHook(() => useDANDITableState({ defaultVersion: 'draft' }));
-        expect(result.current.table.getRow('dwi').getCanSelect()).toBe(false);
+        expect(result.current.table.getRow('dwi').getCanSelect()).toBe(true);
         expect(result.current.table.getRow('json').getCanSelect()).toBe(false);
         expect(result.current.table.getRow('nwb').getCanSelect()).toBe(true);
-    });
-
-    it('lets users choose a datatype and deselects the file when its mapping is cleared', async () => {
-        state.assets = [{ asset_id: 'image', path: 'sample.nii.gz' }];
-        let latest!: ReturnType<typeof useDANDITableState>;
-        function MappingCell() {
-            latest = useDANDITableState({ defaultVersion: 'draft' });
-            const cell = latest.table
-                .getRow('image')
-                .getAllCells()
-                .find((item) => item.column.id === 'Datatype')!;
-            return <>{flexRender(cell.column.columnDef.cell, cell.getContext())}</>;
-        }
-        render(<MappingCell />);
-        expect(latest.table.getRow('image').getCanSelect()).toBe(false);
-        fireEvent.mouseDown(screen.getByRole('combobox'));
-        fireEvent.click(screen.getByRole('option', { name: 'neuro/microscopy/nifti' }));
-        expect(latest.table.getRow('image').getCanSelect()).toBe(true);
-        act(() => latest.table.getRow('image').toggleSelected(true));
-        expect(latest.selectedAssetIds).toEqual(['image']);
-        fireEvent.mouseDown(screen.getByRole('combobox'));
-        fireEvent.click(screen.getByRole('option', { name: 'Choose datatype' }));
-        expect(latest.selectedAssetIds).toEqual([]);
-        expect(latest.table.getRow('image').getCanSelect()).toBe(false);
     });
 });
