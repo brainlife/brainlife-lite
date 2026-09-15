@@ -1,0 +1,131 @@
+{
+  "reviewDate": "2026-09-15",
+  "scope": "Public metadata GET requests only. Hashes identify fetched response bodies, not scientific data. Samples are not coverage estimates.",
+  "sources": [
+    {
+      "url": "https://bossdb-metadata-snapshot.s3.amazonaws.com/mongo-data.json",
+      "httpStatus": 200,
+      "responseSha256": "191f2211b40bb83ef986cdff72f1459ad08b9ef89758a2e1f866eaa4a3df029a"
+    },
+    {
+      "url": "https://api.metadata.bossdb.org/openapi.json",
+      "httpStatus": 200,
+      "responseSha256": "a26e309cb12855f36d3f209c277095af5b46829e8913b1d17f5dce734379fd1e"
+    },
+    {
+      "url": "https://api.metadata.bossdb.org/api/latest/projects",
+      "httpStatus": 200,
+      "responseSha256": "c8326d5a42fb901003861e8cecafd9b0c98e3cf38848f133884e840c2097b0a1"
+    },
+    {
+      "url": "https://api.metadata.bossdb.org/api/latest/experiments",
+      "httpStatus": 200,
+      "responseSha256": "5d63f09b02deb9a45599052fa27d5a7d7974437028a832e278e99f7c20e8a079"
+    },
+    {
+      "url": "https://api.metadata.bossdb.org/api/latest/channels",
+      "httpStatus": 200,
+      "responseSha256": "7ff73a42b1689f1ba67015aa25492716a3c148db05734ddb837139b5bc4cdb99"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/dandi/schema/master/releases/0.6.0/dandiset.json",
+      "httpStatus": 200,
+      "responseSha256": "ee52ec3404b37d4e071cdf70c32dcedc741f9f7d9dd8196754c15dd995ce4c2c"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/dandi/schema/master/releases/0.7.0/dandiset.json",
+      "httpStatus": 200,
+      "responseSha256": "52a9f61bbe6c355a5d4fe8e52c50f94dcc5ffdb66985f310c1d1f6d999420604"
+    }
+  ],
+  "sampleVersions": [
+    {
+      "provider": "dandi",
+      "id": "000003",
+      "version": "0.260218.2052",
+      "url": "https://api.dandiarchive.org/api/dandisets/000003/versions/0.260218.2052/",
+      "responseSha256": "1485997b40796f20a611efe1d7c8d1a8440d0d4d0c8e303d950dfdaadbbadd09",
+      "schemaVersion": "0.6.0",
+      "metadataSummary": {
+        "files": 101,
+        "bytes": 2559248010229
+      },
+      "assetEndpointCount": 101,
+      "sampleAssetId": "5e9e92e1-f044-4aa0-ab47-1cfcb8899348"
+    },
+    {
+      "provider": "dandi",
+      "id": "000004",
+      "version": "0.220126.1852",
+      "url": "https://api.dandiarchive.org/api/dandisets/000004/versions/0.220126.1852/",
+      "responseSha256": "e7c6272326b2db775a7ebc590b6aa94d3f227b6748acde340cbea29bf081bb7e",
+      "schemaVersion": "0.6.0",
+      "metadataSummary": {
+        "files": 87,
+        "bytes": 6197474020
+      },
+      "assetEndpointCount": 87,
+      "sampleAssetId": "38304fe9-5f37-4c0d-a741-9cf2bafab9ff"
+    },
+    {
+      "provider": "ember",
+      "id": "000207",
+      "version": "0.260311.2202",
+      "url": "https://api-dandi.emberarchive.org/api/dandisets/000207/versions/0.260311.2202/",
+      "responseSha256": "27b6692bd8b6a96e9a69e1e393f684e2e56c47bb88a7457d19f3e90b897a79d5",
+      "schemaVersion": "0.7.0",
+      "metadataSummary": {
+        "files": 2,
+        "bytes": 495680
+      },
+      "assetEndpointCount": 2,
+      "sampleAssetId": "de022104-afd7-4315-b0cb-bc8277b77e8a"
+    },
+    {
+      "provider": "ember",
+      "id": "000265",
+      "version": "draft",
+      "url": "https://api-dandi.emberarchive.org/api/dandisets/000265/versions/draft/",
+      "responseSha256": "2ac771801b6c10e6b4fac6a0a4bc3f518399689be7cdfc400410130aa8297158",
+      "schemaVersion": "0.7.0",
+      "metadataSummary": {
+        "files": 6,
+        "bytes": 33914992
+      },
+      "assetEndpointCount": 7,
+      "sampleAssetId": "1e002c85-67e8-4a61-b304-5b819bc69d5e"
+    }
+  ],
+  "bossSnapshotCoverage": {
+    "entries": 65,
+    "nonempty": {
+      "doi": 61,
+      "species": 64,
+      "brainloc": 52,
+      "locations": 61,
+      "experiments": 60,
+      "collections": 65,
+      "publications": 61
+    }
+  },
+  "bossMetadataResponses": [
+    {
+      "source": "bossProjects",
+      "reportedCount": 65,
+      "returnedRecords": 65,
+      "schemaTitle": "Project_v2_3"
+    },
+    {
+      "source": "bossExperiments",
+      "reportedCount": 618,
+      "returnedRecords": 618,
+      "schemaTitle": "Experiment_v2_2"
+    },
+    {
+      "source": "bossChannels",
+      "reportedCount": 2500,
+      "returnedRecords": 2500,
+      "schemaTitle": "Channel_v2_2"
+    }
+  ]
+}

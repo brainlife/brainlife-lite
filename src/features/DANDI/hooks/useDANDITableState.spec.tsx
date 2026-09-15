@@ -1,0 +1,91 @@
+import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
+import { flexRender } from '@tanstack/react-table';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import useDANDITableState from './useDANDITableState';
+
+const state = vi.hoisted(() => ({
+    identifier: '000724',
+    filters: { version: 'draft', pageIndex: 0, pageSize: 20, searchTerm: '', fileType: '' },
+    assets: [] as { asset_id: string; path: string }[],
+    placeholder: false,
+}));
+vi.mock('../contexts/DANDINavigationContext', () => ({
+    useDANDINavigation: () => ({ ...state, updateFilter: vi.fn() }),
+}));
+vi.mock('@tanstack/react-query', () => ({
+    useQuery: () => ({ data: { assets: state.assets, count: 40 }, isPlaceholderData: state.placeholder }),
+}));
+vi.mock('@/hooks/dandiQueries', () => ({ dandiQueries: { assets: vi.fn() } }));
+
+describe('DANDI selection and mapping state', () => {
+    beforeEach(() => {
+        state.identifier = '000724';
+        state.filters.version = 'draft';
+        state.placeholder = false;
+        state.assets = [
+            {
+                asset_id: 'raw',
+                path: 'derivatives/micr/sub-MR271/sub-MR271_stain-NEFH_seg-GM_desc-raw_SPIM.nii.gz',
+            },
+        ];
+    });
+
+    it('keeps selected mappings across pages and clears them when the version changes', async () => {
+        const { result, rerender } = renderHook(() => useDANDITableState({ defaultVersion: 'draft' }));
+        await waitFor(() => expect(result.current.table.getRow('raw').getCanSelect()).toBe(true));
+        act(() => result.current.table.getRow('raw').toggleSelected(true));
+        state.assets = [
+            { asset_id: 'gt', path: 'derivatives/micr/sub-NPBB328/sub-NPBB328_stain-NEFL_seg-WM_desc-gt_SPIM.nii.gz' },
+        ];
+        rerender();
+        await waitFor(() => expect(result.current.table.getRow('gt').getCanSelect()).toBe(true));
+        act(() => result.current.table.getRow('gt').toggleSelected(true));
+        expect(result.current.selectedAssetIds).toEqual(['raw', 'gt']);
+        expect(result.current.assetDatatypes).toEqual({
+            raw: '6aa9af7fdeee1367b4399845',
+            gt: '5a281aee2c214c9ba83ce620',
+        });
+        state.filters.version = '0.260101.0000';
+        state.placeholder = true;
+        rerender();
+        expect(result.current.selectedAssetIds).toEqual([]);
+        expect(result.current.assetDatatypes).toEqual({});
+        expect(result.current.table.getRow('gt').getCanSelect()).toBe(false);
+    });
+
+    it('leaves unmapped NIfTI and unsupported files unselectable', () => {
+        state.assets = [
+            { asset_id: 'dwi', path: 'sub-I58_dwi.nii.gz' },
+            { asset_id: 'json', path: 'dataset_description.json' },
+            { asset_id: 'nwb', path: 'recording.nwb' },
+        ];
+        const { result } = renderHook(() => useDANDITableState({ defaultVersion: 'draft' }));
+        expect(result.current.table.getRow('dwi').getCanSelect()).toBe(false);
+        expect(result.current.table.getRow('json').getCanSelect()).toBe(false);
+        expect(result.current.table.getRow('nwb').getCanSelect()).toBe(true);
+    });
+
+    it('lets users choose a datatype and deselects the file when its mapping is cleared', async () => {
+        state.assets = [{ asset_id: 'image', path: 'sample.nii.gz' }];
+        let latest!: ReturnType<typeof useDANDITableState>;
+        function MappingCell() {
+            latest = useDANDITableState({ defaultVersion: 'draft' });
+            const cell = latest.table
+                .getRow('image')
+                .getAllCells()
+                .find((item) => item.column.id === 'Datatype')!;
+            return <>{flexRender(cell.column.columnDef.cell, cell.getContext())}</>;
+        }
+        render(<MappingCell />);
+        expect(latest.table.getRow('image').getCanSelect()).toBe(false);
+        fireEvent.mouseDown(screen.getByRole('combobox'));
+        fireEvent.click(screen.getByRole('option', { name: 'neuro/microscopy/nifti' }));
+        expect(latest.table.getRow('image').getCanSelect()).toBe(true);
+        act(() => latest.table.getRow('image').toggleSelected(true));
+        expect(latest.selectedAssetIds).toEqual(['image']);
+        fireEvent.mouseDown(screen.getByRole('combobox'));
+        fireEvent.click(screen.getByRole('option', { name: 'Choose datatype' }));
+        expect(latest.selectedAssetIds).toEqual([]);
+        expect(latest.table.getRow('image').getCanSelect()).toBe(false);
+    });
+});

@@ -1,6 +1,6 @@
 import AutocompleteSelectUsersFromServer from '@/components/AutocompleteSelectUsersFromServer';
 import AvatarProfileProjectUser from '@/components/AvatarProfile/AvatarProfileProjectUser';
-import { Box, IconButton, Typography } from '@mui/material';
+import { Box, IconButton } from '@mui/material';
 import { X } from 'lucide-react';
 import { ProjectUserRole } from '../hooks/useProjectEdit';
 
@@ -23,29 +23,6 @@ function ProjectUsersEditor({
 
     return (
         <Box>
-            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
-                <Typography
-                    variant="subtitle2"
-                    sx={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        px: 1,
-                        py: 0.35,
-                        borderRadius: 999,
-                        bgcolor: '#edf4fb',
-                        color: '#194d7d',
-                        textTransform: 'capitalize',
-                        fontSize: '0.78rem',
-                        fontWeight: 700,
-                        lineHeight: 1,
-                    }}
-                >
-                    {role}
-                </Typography>
-                <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.72rem' }}>
-                    {userIds.length} selected
-                </Typography>
-            </Box>
             {userIds.length > 0 && (
                 <Box
                     sx={{
@@ -53,7 +30,7 @@ function ProjectUsersEditor({
                         flexWrap: 'wrap',
                         gap: 0.75,
                         mb: 1.5,
-                        p: 1.25,
+                        p: 1,
                         borderRadius: 1.5,
                         border: '1px solid',
                         borderColor: '#e3e8ef',
@@ -75,13 +52,10 @@ function ProjectUsersEditor({
                                 bgcolor: 'background.paper',
                                 border: '1px solid',
                                 borderColor: '#e3e8ef',
-                                boxShadow: '0 1px 1px rgba(15, 23, 42, 0.03)',
                                 overflow: 'hidden',
                             }}
                         >
-                            <Box sx={{ minWidth: 0, maxWidth: '100%' }}>
-                                <AvatarProfileProjectUser userId={userId} displayName="default" variant="dense" />
-                            </Box>
+                            <AvatarProfileProjectUser userId={userId} displayName="default" variant="dense" />
                             <IconButton
                                 size="small"
                                 sx={{ color: 'text.secondary', flexShrink: 0 }}

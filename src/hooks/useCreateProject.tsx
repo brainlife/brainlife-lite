@@ -4,11 +4,10 @@ import { IProject } from '@/models/Project.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
 import { projectQueries } from './projectQueries';
-import useRefreshToken from './useRefreshToken';
 
 function useCreateProject() {
     const queryClient = useQueryClient();
-    const { mutateAsync } = useRefreshToken();
+    const { refreshJwt } = useAuth();
     const { auth } = useAuth();
     return useMutation<IProject, AxiosError, Partial<IProject>, unknown>({
         mutationFn: async (project) => {
@@ -25,7 +24,7 @@ function useCreateProject() {
                 queryKey: [...projectQueries.list.paginated(), auth.payload.sub?.toString() ?? ''],
             });
 
-            await mutateAsync();
+            await refreshJwt();
         },
     });
 }

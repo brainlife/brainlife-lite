@@ -23,20 +23,21 @@ function ResourceProjectsEditor({
     const { auth } = useAuth();
     const { data, isLoading } = useQuery(projectQueries.list.userProjects(auth.payload.sub?.toString()));
 
-    // Only projects the user administers can enable a resource (mirrors legacy admins filter).
-    const adminProjects = useMemo(() => data?.adminOf ?? [], [data?.adminOf]);
+    const canAdministerProjects = useMemo(() => {
+        return [...(data?.adminOf ?? []), ...(data?.iOwn ?? [])];
+    }, [data]);
 
     const selectedProjects = useMemo(() => {
         const idSet = new Set(groupIds);
-        return adminProjects.filter((project) => idSet.has(project.group_id));
-    }, [adminProjects, groupIds]);
+        return canAdministerProjects.filter((project) => idSet.has(project.group_id));
+    }, [canAdministerProjects, groupIds]);
 
     return (
         <Autocomplete<IProject, true>
             multiple
             disabled={disabled}
             loading={isLoading}
-            options={adminProjects}
+            options={canAdministerProjects}
             value={selectedProjects}
             isOptionEqualToValue={(option, value) => option.group_id === value.group_id}
             getOptionKey={(option) => option._id}

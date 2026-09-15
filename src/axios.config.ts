@@ -21,7 +21,9 @@ axiosInstance.interceptors.response.use(
 axiosInstance.interceptors.request.use((config) => {
     const jwt = localStorage.getItem('jwt');
     if (!jwt) return config;
-    config.headers.Authorization = `Bearer ${jwt}`;
+    if (!config.headers.Authorization) {
+        config.headers.Authorization = `Bearer ${jwt}`;
+    }
     return config;
 });
 

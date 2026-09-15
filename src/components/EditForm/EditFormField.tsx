@@ -64,7 +64,7 @@ export function EditFormField({
                     <Typography
                         variant={dense ? 'caption' : 'body2'}
                         color="text.secondary"
-                        sx={{ lineHeight: 1.45, fontSize: dense ? '0.72rem' : '0.73rem', maxWidth: '72ch' }}
+                        sx={{ lineHeight: 1.45, fontSize: dense ? '0.72rem' : '0.73rem' }}
                     >
                         {helperText}
                     </Typography>

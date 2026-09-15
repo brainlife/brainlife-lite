@@ -15,7 +15,7 @@ function CollectionsPageCopyButtonNew({
     const { mutate, isPending } = useCreateProject();
 
     const [projectDetails, setProjectDetails] = useState({
-        name: collection?.dataset_description?.Name || '',
+        name: '',
         description: `Imported from ${collection?.path}`,
     });
 
@@ -61,13 +61,21 @@ function CollectionsPageCopyButtonNew({
                 }
             />
             <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 2, gap: 1 }}>
-                <Button onClick={onClose} variant="outlined" color="error" size="small" sx={{ width: '48%' }}>
+                <Button
+                    onClick={onClose}
+                    variant="outlined"
+                    color="error"
+                    size="small"
+                    sx={{ width: '48%' }}
+                    disableElevation
+                >
                     Cancel
                 </Button>
                 <Button
                     variant="contained"
                     color="primary"
                     size="small"
+                    disableElevation
                     sx={{ width: '48%' }}
                     disabled={isPending}
                     onClick={handleSubmit}

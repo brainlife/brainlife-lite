@@ -3,14 +3,7 @@ import UserProjectsSelector from '@/components/UserProjectsSelector';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { IDataType } from '@/models/App.model';
 import { IProject } from '@/models/Project.model';
-import {
-    Box,
-    Button,
-    Checkbox,
-    CircularProgress,
-    Popover,
-    Typography,
-} from '@mui/material';
+import { Box, Button, Checkbox, CircularProgress, Popover, Typography } from '@mui/material';
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -20,6 +13,7 @@ import useGetDataladCollectionById from '@/hooks/useGetDataladCollectionById';
 import useCopyCollectionToProject from '@/hooks/useCopyCollectionToProject';
 import CollectionsPageCopyButtonNew from './CollectionsPageCopyButtonNew';
 import { enqueueSnackbar } from 'notistack';
+import { buildDataPath } from '@/features/ProjectData/contexts/ProjectDataNavigationContext.helpers';
 
 function CollectionsPageCopyButton() {
     const { data: datatypesMap, isLoading } = useQuery(datatypeQueries.datatypeMap());
@@ -78,7 +72,7 @@ function CollectionsPageCopyButton() {
                     await queryClient.invalidateQueries({
                         queryKey: datasetQueries.project.id(projectId, undefined).queryKey,
                     });
-                    navigate(`/projects/${projectId}/workflow/data/objects`);
+                    navigate(buildDataPath(projectId));
                 },
                 onError: () => {
                     enqueueSnackbar('There was an error', { variant: 'error' });
@@ -96,6 +90,7 @@ function CollectionsPageCopyButton() {
                 variant="contained"
                 color="primary"
                 size="small"
+                disableElevation
                 endIcon={<ChevronDown size={16} />}
                 onClick={handleOpenPopover}
                 sx={{ minWidth: 120, ml: 2 }}
@@ -133,13 +128,13 @@ function CollectionsPageCopyButton() {
                             1. Select the datatypes to copy over
                         </Typography>
                         {datatypes.map(({ datatype, count }, index) => (
-                            <Box key={datatype?._id || index} sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
+                            <Box key={datatype?._id || index} sx={{ display: 'flex', alignItems: 'center' }}>
                                 <Checkbox
                                     size="small"
                                     checked={selectedDatatypes.some(({ _id }) => _id === datatype?._id)}
                                     onChange={() => handleSelectDatatype(datatype)}
                                 />
-                                <Box sx={{ flexGrow: 1, minWidth: 0, ml: 0.5 }}>
+                                <Box sx={{ flexGrow: 1, minWidth: 0 }}>
                                     <Datatype
                                         name={datatype?.name || ''}
                                         supportsGroupAnalysis={!!datatype?.groupAnalysis}
@@ -163,6 +158,7 @@ function CollectionsPageCopyButton() {
                                     <Button
                                         size="small"
                                         fullWidth
+                                        disableElevation
                                         variant={createNewProject === 'new' ? 'contained' : 'outlined'}
                                         onClick={() => setCreateNewProject('new')}
                                         sx={{ borderTopRightRadius: 0, borderBottomRightRadius: 0 }}
@@ -172,6 +168,7 @@ function CollectionsPageCopyButton() {
                                     <Button
                                         size="small"
                                         fullWidth
+                                        disableElevation
                                         variant={createNewProject === 'existing' ? 'contained' : 'outlined'}
                                         onClick={() => setCreateNewProject('existing')}
                                         sx={{ borderTopLeftRadius: 0, borderBottomLeftRadius: 0 }}
@@ -202,6 +199,7 @@ function CollectionsPageCopyButton() {
                                                 color="error"
                                                 size="small"
                                                 sx={{ width: '48%' }}
+                                                disableElevation
                                             >
                                                 Cancel
                                             </Button>
@@ -210,6 +208,7 @@ function CollectionsPageCopyButton() {
                                                 color="primary"
                                                 size="small"
                                                 sx={{ width: '48%' }}
+                                                disableElevation
                                                 disabled={isPending || !selectedProject}
                                                 onClick={() =>
                                                     handleAddCollectionToProject(
