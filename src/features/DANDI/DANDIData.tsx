@@ -35,7 +35,7 @@ function DANDIData() {
         enabled: !!identifier,
     });
 
-    const { table, isLoading, isFetching, isError, assetCount, selectedAssetIds } = useDANDITableState({
+    const { table, isLoading, isFetching, isError, assetCount, selectedAssetIds, assetDatatypes } = useDANDITableState({
         defaultVersion,
     });
 
@@ -118,6 +118,7 @@ function DANDIData() {
                 />
                 <DANDITableActions
                     selectedAssetIds={selectedAssetIds}
+                    assetDatatypes={assetDatatypes}
                     identifier={identifier || ''}
                     dandiset={dandiset}
                     version={version}

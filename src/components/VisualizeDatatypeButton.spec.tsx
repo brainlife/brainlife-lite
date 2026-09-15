@@ -231,3 +231,37 @@ describe('HTML viewer modal', () => {
         }
     );
 });
+
+describe('Zarr Vectors tool', () => {
+    it('opens the dedicated viewer with the dataset S3 store without staging', async () => {
+        render(
+            <VisualizeDatatypeButton
+                dataset={{
+                    _id: 'vectors',
+                    project: 'project',
+                    datatype: '6aa856c784691735460e3bc4',
+                    storage: 's3fs',
+                    storage_config: { bucket: 'bucket', prefix: 'archive/vectors/' },
+                }}
+                openInModal
+            >
+                Visualize
+            </VisualizeDatatypeButton>
+        );
+        fireEvent.click(screen.getByRole('button', { name: 'Visualize' }));
+        fireEvent.click(await screen.findByRole('menuitem', { name: /Neuroglancer \(Zarr Vectors\)/ }));
+        await waitFor(() => {
+            const url = document.querySelector('iframe')?.getAttribute('src');
+            expect(url).toContain('https://zarr-vectors-viewer.web.app/#!');
+            const state = JSON.parse(decodeURIComponent(url!.split('#!')[1]));
+            expect(state.layers[0].source).toBe('s3://bucket/archive/vectors/vectors.zarrvectors/|zarr-vectors:');
+        });
+        expect(mocks.findStaged).not.toHaveBeenCalled();
+    });
+    it('does not offer the vector viewer for other datatypes', async () => {
+        render(<VisualizeDatatypeButton dataset={dataset}>Visualize</VisualizeDatatypeButton>);
+        fireEvent.click(screen.getByRole('button', { name: 'Visualize' }));
+        expect(await screen.findByRole('menuitem', { name: 'File Viewer' })).toBeVisible();
+        expect(screen.queryByRole('menuitem', { name: /Neuroglancer \(Zarr Vectors\)/ })).toBeNull();
+    });
+});

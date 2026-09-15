@@ -9,11 +9,13 @@ import DANDIDownloadDialog from './DANDIDownloadDialog';
 
 function DANDITableActions({
     selectedAssetIds,
+    assetDatatypes,
     identifier,
     dandiset,
     version,
 }: {
     selectedAssetIds: string[];
+    assetDatatypes: Record<string, string>;
     identifier: string;
     dandiset?: IDandiset | undefined | null;
     version: string;
@@ -43,6 +45,7 @@ function DANDITableActions({
                             dandiset: identifier,
                             version,
                             assetIds: datasetIds,
+                            assetDatatypes,
                         });
                         const createdCount = result.created?.length ?? 0;
                         const existingCount = result.existing?.length ?? 0;

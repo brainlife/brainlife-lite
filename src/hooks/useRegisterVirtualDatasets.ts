@@ -16,6 +16,7 @@ export type VirtualDatasetRegistration =
           dandiset: string;
           version: string;
           assetIds: string[];
+          assetDatatypes?: Record<string, string>;
       }
     | {
           provider: 'bossdb';
@@ -43,7 +44,12 @@ export function buildVirtualDatasetRegistrationRequest(input: VirtualDatasetRegi
             project: input.project,
             dandiset: input.dandiset,
             version: input.version,
-            assets: input.assetIds.map((asset_id) => ({ asset_id })),
+            assets: input.assetIds.map((asset_id) => ({
+                asset_id,
+                ...(input.provider === 'dandi' && input.assetDatatypes?.[asset_id]
+                    ? { datatype: input.assetDatatypes[asset_id] }
+                    : {}),
+            })),
         },
     };
 }
@@ -65,7 +71,7 @@ export function useRegisterVirtualDatasets() {
         VirtualDatasetRegistration
     >({
         mutationFn: async (input) => (await registrationRequest(input)).data,
-        onSuccess: (_result, input) => {
+        onSettled: (_result, _error, input) => {
             queryClient.removeQueries({ queryKey: datasetQueries.project.id(input.project, undefined).queryKey });
             queryClient.invalidateQueries({
                 queryKey: [...datasetQueries.project.root(), 'paginated', input.project],

@@ -2,6 +2,26 @@ import { describe, expect, it } from 'vitest';
 import { buildVirtualDatasetRegistrationRequest } from './useRegisterVirtualDatasets';
 
 describe('buildVirtualDatasetRegistrationRequest', () => {
+    it('sends per-asset datatype choices in a mixed DANDI batch', () => {
+        const request = buildVirtualDatasetRegistrationRequest({
+            provider: 'dandi',
+            project: 'project-id',
+            dandiset: '000724',
+            version: 'draft',
+            assetIds: ['raw', 'gt', 'nwb'],
+            assetDatatypes: { raw: '6aa9af7fdeee1367b4399845', gt: '5a281aee2c214c9ba83ce620', unselected: 'ignored' },
+        });
+        expect(request.body).toEqual({
+            project: 'project-id',
+            dandiset: '000724',
+            version: 'draft',
+            assets: [
+                { asset_id: 'raw', datatype: '6aa9af7fdeee1367b4399845' },
+                { asset_id: 'gt', datatype: '5a281aee2c214c9ba83ce620' },
+                { asset_id: 'nwb' },
+            ],
+        });
+    });
     it('maps DANDI asset IDs to the deployed Warehouse contract', () => {
         expect(
             buildVirtualDatasetRegistrationRequest({

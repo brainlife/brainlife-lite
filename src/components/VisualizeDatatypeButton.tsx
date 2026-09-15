@@ -29,6 +29,7 @@ import { projectQueries } from '@/hooks/projectQueries';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { referenceDatasetView, referenceSourceProjectId } from '@/utils/referenceDataset';
 import { getId } from '@/utils/common';
+import { generateZarrVectorsViewerUrl, isZarrVectorsDatatype, ZARR_VECTORS_UI } from '@/utils/zarrVectors.utils';
 import { datasetQueries } from '@/hooks/datasetQueries';
 import { Close, OpenInFull, OpenInNew, ViewSidebar } from '@mui/icons-material';
 import DatasetViewerSidebar from './DatasetViewerSidebar';
@@ -166,6 +167,18 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         );
 
         const datatypeName = typeof dataset?.datatype === 'string' ? undefined : dataset?.datatype?.name;
+        options = options.filter((option) => option.ui !== ZARR_VECTORS_UI);
+        if (dataset && isZarrVectorsDatatype(dataset.datatype)) {
+            return [
+                ...options,
+                {
+                    _id: ZARR_VECTORS_UI,
+                    ui: ZARR_VECTORS_UI,
+                    name: 'Neuroglancer (Zarr Vectors)',
+                    desc: 'Explore this Zarr Vectors store directly from S3.',
+                },
+            ];
+        }
         const isExternalNwb = dataset?.storage === 'external' && datatypeName === 'neuro/nwb';
         if (isExternalNwb) {
             return [options.find((option) => option.ui === NEUROSIFT_OPTION.ui) || NEUROSIFT_OPTION];
@@ -744,6 +757,15 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         if (!targetDataset._id) throw new Error('No dataset id');
         const targetDatatype = typeof targetDataset.datatype === 'string' ? undefined : targetDataset.datatype;
 
+        if (option.ui === ZARR_VECTORS_UI) {
+            const sourceProjectId = referenceSourceProjectId(targetDataset);
+            const sourceProject =
+                targetDataset.storage === 'external' && sourceProjectId
+                    ? await queryClient.fetchQuery(projectQueries.detail(sourceProjectId))
+                    : undefined;
+            return { path: generateZarrVectorsViewerUrl(targetDataset, sourceProject) };
+        }
+
         if (option.ui === 'neurosift') {
             const path = resolveNeurosiftUrl(targetDataset);
             if (path) return { path };
@@ -820,7 +842,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         closeVisualizerMenu();
         setSelectedOption(option);
 
-        if (runConfigs) {
+        if (runConfigs && option.ui !== ZARR_VECTORS_UI) {
             // Task outputs render the direct iframe, even when an archived
             // dataset was also supplied by the inventory item.
             setSelectedDataset(undefined);
