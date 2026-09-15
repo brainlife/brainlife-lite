@@ -108,7 +108,7 @@ function DANDISearchPage() {
                         display: 'flex',
                         gap: 2,
                         alignItems: 'center',
-                        mb: 2,
+                        mb: 1,
                         flexWrap: { xs: 'wrap', sm: 'nowrap' },
                     }}
                 >
@@ -148,7 +148,7 @@ function DANDISearchPage() {
                         justifyContent: 'space-between',
                         alignItems: 'center',
                         flexWrap: 'wrap',
-                        mb: 2,
+                        mb: 1,
                     }}
                 >
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>

@@ -14,10 +14,9 @@ function DANDIOverview() {
     const { data: rawData, isError } = useQuery(dandiQueries.detail(identifier));
     const dandiset = rawData && 'results' in rawData ? null : rawData;
     const displayVersion = dandiset?.most_recent_published_version || dandiset?.draft_version;
-    const { data: versionDetails } = useQuery({
-        ...dandiQueries.versionDetails(identifier || '', displayVersion?.version || ''),
-        enabled: !!identifier && !!displayVersion?.version,
-    });
+    const { data: versionDetails } = useQuery(
+        dandiQueries.versionDetails(identifier || '', displayVersion?.version || '')
+    );
 
     if (isError) {
         return (

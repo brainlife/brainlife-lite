@@ -89,6 +89,7 @@ export const dandiQueries = {
 
                 return response.data;
             },
+            refetchOnMount: false,
         }),
     search: (
         query: string,

@@ -30,10 +30,7 @@ function DANDIData() {
     const defaultVersion = dandiset?.most_recent_published_version?.version || dandiset?.draft_version?.version || '';
     const version = filters.version || defaultVersion;
 
-    const { data: versionsData } = useQuery({
-        ...dandiQueries.versions(identifier || ''),
-        enabled: !!identifier,
-    });
+    const { data: versionsData } = useQuery(dandiQueries.versions(identifier || ''));
 
     const { table, isLoading, isFetching, isError, assetCount, selectedAssetIds } = useDANDITableState({
         defaultVersion,
@@ -56,7 +53,7 @@ function DANDIData() {
 
     return (
         <Box sx={{ pt: 2, pb: 4 }}>
-            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, alignItems: 'flex-end', mb: 2 }}>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, alignItems: 'flex-end' }}>
                 <FormControl size="small" sx={{ minWidth: 220 }}>
                     <InputLabel>Version</InputLabel>
                     <Select
@@ -132,7 +129,7 @@ function DANDIData() {
                 sx={{
                     opacity: isFetching && !isLoading ? 0.6 : 1,
                     transition: 'opacity 0.15s ease',
-                    maxHeight: 'calc(100vh - 280px)',
+                    // maxHeight: 'calc(100vh - 240px)',
                     overflow: 'auto',
                     border: '1px solid',
                     borderColor: 'divider',
