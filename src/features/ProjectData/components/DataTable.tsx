@@ -93,7 +93,7 @@ function DataTable({
                 sx={{
                     opacity: isFetching ? 0.6 : 1,
                     transition: 'opacity 0.15s ease',
-                    maxHeight: 'calc(100vh - 221px)',
+                    maxHeight: 'calc(100vh - 228px)',
                     overflow: 'auto',
                     ...tableContainerProps.sx,
                 }}

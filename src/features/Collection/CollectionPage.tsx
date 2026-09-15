@@ -2,17 +2,7 @@ import AppRoutesStyles from '@/AppRoutes.styles';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import useGetDataladCollectionById from '@/hooks/useGetDataladCollectionById';
 import useGetDataladCollectionVersions from '@/hooks/useGetDataladCollectionVersions';
-import {
-    Box,
-    FormControl,
-    MenuItem,
-    Select,
-    SelectChangeEvent,
-    Skeleton,
-    Tab,
-    Tabs,
-    Typography,
-} from '@mui/material';
+import { Box, FormControl, MenuItem, Select, SelectChangeEvent, Skeleton, Tab, Tabs, Typography } from '@mui/material';
 import { useMemo } from 'react';
 import { Link, matchPath, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
 import CollectionsPageCopyButton from './components/CollectionsPageCopyButton';
