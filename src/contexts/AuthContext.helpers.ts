@@ -1,3 +1,5 @@
+import axiosInstance from '@/axios.config';
+import { clearSwitchUserJwt, isSwitchUserActive, SU_JWT_STORAGE_KEY } from '@/features/Admin/switchUser.helpers';
 import { IProfile } from '@/hooks/userQueries';
 import { jwtDecode } from 'jwt-decode';
 
@@ -128,3 +130,50 @@ export const resolveInitialAuth = (redirectToLogin: () => void = redirectToBrain
     resolvedInitialAuth = initialAuth;
     return initialAuth;
 };
+
+let inFlightJwtRefresh = false;
+
+const REFRESH_URL = `${import.meta.env.VITE_AUTH_API_URL}refresh`;
+
+async function refreshSwitchUserJwt() {
+    if (!isSwitchUserActive()) return;
+
+    const suJwt = localStorage.getItem(SU_JWT_STORAGE_KEY);
+    if (!suJwt) return;
+
+    try {
+        const res = await axiosInstance.post<{ jwt: string }>(
+            REFRESH_URL,
+            {},
+            { headers: { Authorization: `Bearer ${suJwt}` } }
+        );
+        if (res.data.jwt) {
+            localStorage.setItem(SU_JWT_STORAGE_KEY, res.data.jwt);
+        }
+    } catch {
+        clearSwitchUserJwt();
+    }
+}
+
+export async function performJwtRefresh(applyJwt: (jwt: string) => void): Promise<void> {
+    if (inFlightJwtRefresh) return;
+
+    inFlightJwtRefresh = true;
+    try {
+        if (!localStorage.getItem('jwt')) return;
+
+        await refreshSwitchUserJwt();
+
+        try {
+            const res = await axiosInstance.post<{ jwt: string }>(REFRESH_URL, {});
+            if (res.data.jwt) {
+                applyJwt(res.data.jwt);
+            }
+        } catch (error) {
+            redirectToBrainlifeLogin();
+            throw error;
+        }
+    } finally {
+        inFlightJwtRefresh = false;
+    }
+}
