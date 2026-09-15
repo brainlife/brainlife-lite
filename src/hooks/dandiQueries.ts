@@ -22,6 +22,7 @@ export const dandiQueries = {
         page?: number;
         pageSize?: number;
         search?: string;
+        ordering?: string;
     }) =>
         queryOptions({
             queryKey: [...dandiQueries.dandisets(), 'list', params],
@@ -35,6 +36,7 @@ export const dandiQueries = {
                 });
 
                 if (params?.search) searchParams.set('search', params.search);
+                if (params?.ordering) searchParams.set('ordering', params.ordering);
 
                 if (params?.page) {
                     searchParams.append('page', String(params.page));

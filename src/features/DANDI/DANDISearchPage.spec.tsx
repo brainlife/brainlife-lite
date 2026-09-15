@@ -47,6 +47,7 @@ describe('DANDI archive loading', () => {
         expect(url.searchParams.get('page_size')).toBe('20');
         expect(url.searchParams.get('draft')).toBe('true');
         expect(url.searchParams.get('page')).toBe('1');
+        expect(url.searchParams.get('ordering')).toBe('id');
         unmount();
         renderPage(client);
         expect(screen.getByText('First dataset')).toBeInTheDocument();
@@ -73,6 +74,22 @@ describe('DANDI archive loading', () => {
         await screen.findByText('Search result');
         const url = new URL(String(get.mock.calls[2][0]));
         expect(url.searchParams.get('search')).toBe('brain');
+        expect(url.searchParams.get('page')).toBe('1');
+    });
+
+    it('re-fetches from page one when sort changes', async () => {
+        get.mockResolvedValueOnce(response('000001', 'First dataset'));
+        renderPage();
+        await screen.findByText('First dataset');
+        get.mockResolvedValueOnce(response('000002', 'Second dataset'));
+        fireEvent.click(screen.getByRole('button', { name: 'Go to page 2' }));
+        await screen.findByText('Second dataset');
+        get.mockResolvedValue(response('000010', 'Recently modified'));
+        fireEvent.mouseDown(screen.getByLabelText('Sort by'));
+        fireEvent.click(screen.getByRole('option', { name: 'Recently modified' }));
+        await screen.findByText('Recently modified');
+        const url = new URL(String(get.mock.calls.at(-1)?.[0]));
+        expect(url.searchParams.get('ordering')).toBe('-modified');
         expect(url.searchParams.get('page')).toBe('1');
     });
 });

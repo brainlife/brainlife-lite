@@ -1,6 +1,6 @@
 import { IDandiVersion, IDandiVersionDetails, IDandiset } from '@/models/Dandi.model';
 import { Box, Chip, Link } from '@mui/material';
-import { Calendar, Database, ExternalLink, Hash, Scale } from 'lucide-react';
+import { Calendar, Database, ExternalLink, Scale } from 'lucide-react';
 import prettyBytes from 'pretty-bytes';
 import { ReactElement } from 'react';
 
@@ -13,8 +13,8 @@ function DANDIPageStatsBar({
     displayVersion?: IDandiVersion;
     versionDetails?: IDandiVersionDetails;
 }) {
-    const chips: { key: string; label: string; icon: ReactElement; href?: string }[] = [
-        { key: 'id', label: `ID: ${dandiset.identifier}`, icon: <Hash size={14} /> },
+    const chips: { key: string; label: string; icon: ReactElement | undefined; href?: string }[] = [
+        { key: 'id', label: `Identifier: ${dandiset.identifier}`, icon: undefined },
     ];
 
     if (displayVersion) {
@@ -69,8 +69,8 @@ function DANDIPageStatsBar({
                         clickable={isLink}
                         sx={{
                             borderRadius: '14px',
-                            py: 0.5,
-                            px: 1,
+                            py: 0.2,
+                            px: 0.5,
                             height: 'auto',
                         }}
                     />

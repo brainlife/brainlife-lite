@@ -1,4 +1,3 @@
-import ExpandableText from '@/components/ExpandableText';
 import { IDandiVersion, IDandiVersionDetails, IDandiset } from '@/models/Dandi.model';
 import { Box, Chip, Typography } from '@mui/material';
 import { Star } from 'lucide-react';
@@ -59,9 +58,6 @@ function DANDIPageHeader({
                             sx={{ borderRadius: '4px' }}
                         />
                     )}
-                    {dandiset.draft_version && (
-                        <Chip size="small" label="Draft Available" color="warning" sx={{ borderRadius: '4px' }} />
-                    )}
                     {dandiset.star_count > 0 && (
                         <Chip
                             size="small"
@@ -82,12 +78,9 @@ function DANDIPageHeader({
                     )}
                 </Box>
                 <Typography variant="h5" fontWeight="bold" sx={{ color: 'section.datatypes' }}>
-                    DANDI Dataset {dandiset.identifier}
-                </Typography>
-                <ExpandableText variant="body2" color="text.secondary" sx={{ mt: 0.5 }} noOfLines={2}>
                     {displayVersion?.name || versionDetails?.name || 'No name'}
-                </ExpandableText>
-                <Box sx={{ mt: 2 }}>
+                </Typography>
+                <Box sx={{ mt: 1 }}>
                     <DANDIPageStatsBar
                         dandiset={dandiset}
                         displayVersion={displayVersion}

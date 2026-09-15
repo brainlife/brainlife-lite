@@ -12,11 +12,13 @@ function DANDITableActions({
     identifier,
     dandiset,
     version,
+    disabled,
 }: {
     selectedAssetIds: string[];
     identifier: string;
     dandiset?: IDandiset | undefined | null;
     version: string;
+    disabled: boolean;
 }) {
     const [downloadOpen, setDownloadOpen] = useState(false);
     const registerVirtualDatasets = useRegisterVirtualDatasets();
@@ -26,15 +28,16 @@ function DANDITableActions({
             <Button
                 variant="outlined"
                 size="small"
+                disabled={disabled}
                 startIcon={<Download size={16} />}
                 onClick={() => setDownloadOpen(true)}
             >
                 Download Entire Dataset
             </Button>
-            {selectedAssetIds.length > 0 && (
+            {selectedAssetIds.length > 0 && !disabled && (
                 <CopyDatasetsToProjectButton
                     datasetIds={selectedAssetIds}
-                    disabled={!identifier || !version || registerVirtualDatasets.isPending}
+                    disabled={!identifier || !version || registerVirtualDatasets.isPending || disabled}
                     pending={registerVirtualDatasets.isPending}
                     onCopyToProject={async ({ projectToCopyTo, datasetIds }) => {
                         const result = await registerVirtualDatasets.mutateAsync({

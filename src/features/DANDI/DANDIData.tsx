@@ -112,7 +112,7 @@ function DANDIData() {
                     pageCount={pageCount}
                     pageSize={pageSize}
                     pageSizeOptions={DANDI_PAGE_SIZE_OPTIONS}
-                    isFetching={isFetching}
+                    disabled={isFetching}
                     onPageChange={(index) => table.setPageIndex(index)}
                     onPageSizeChange={(size) => table.setPageSize(size)}
                 />
@@ -121,6 +121,7 @@ function DANDIData() {
                     identifier={identifier || ''}
                     dandiset={dandiset}
                     version={version}
+                    disabled={isFetching}
                 />
             </Box>
 
