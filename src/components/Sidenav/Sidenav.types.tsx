@@ -1,6 +1,3 @@
-import bossdbLogo from '@/assets/bossdb.png';
-import dandiLogo from '@/assets/dandi.png';
-import emberLogo from '@/assets/ember.png';
 import { ButtonOwnProps } from '@mui/material';
 import {
     Database,
@@ -139,41 +136,6 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
                     '/public-datasets/bossdb',
                     '/public-datasets/bossdb/:id/*',
                     '/public-datasets/bossdb/s3-browser',
-                ],
-                children: [
-                    {
-                        name: 'Dataset Library',
-                        path: '/public-datasets/library',
-                        matchPath: ['/public-datasets/library', '/public-datasets/library/:collectionId/*'],
-                    },
-                    {
-                        name: 'DANDI',
-                        path: '/public-datasets/dandi',
-                        matchPath: ['/public-datasets/dandi', '/public-datasets/dandi/:identifier/*'],
-                        icon: (
-                            <img style={{ height: NAV_ICON_SIZE, borderRadius: '50%' }} src={dandiLogo} alt="DANDI" />
-                        ),
-                    },
-                    {
-                        name: 'EMBER',
-                        path: '/public-datasets/ember',
-                        matchPath: ['/public-datasets/ember', '/public-datasets/ember/:id/*'],
-                        icon: (
-                            <img style={{ height: NAV_ICON_SIZE, borderRadius: '50%' }} src={emberLogo} alt="EMBER" />
-                        ),
-                    },
-                    {
-                        name: 'BossDB',
-                        path: '/public-datasets/bossdb',
-                        matchPath: [
-                            '/public-datasets/bossdb',
-                            '/public-datasets/bossdb/:id/*',
-                            '/public-datasets/bossdb/s3-browser',
-                        ],
-                        icon: (
-                            <img style={{ height: NAV_ICON_SIZE, borderRadius: '50%' }} src={bossdbLogo} alt="BossDB" />
-                        ),
-                    },
                 ],
             },
             {

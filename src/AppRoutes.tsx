@@ -43,7 +43,6 @@ import ProjectProcessEditor from './features/ProjectProcessEditor/ProjectProcess
 import ProjectProcessing from './features/ProjectProcessing/ProjectProcessing';
 import ProjectProcessingProcesses from './features/ProjectProcessingProcesses/ProjectProcessingProcesses';
 import ProjectProcessingSummary from './features/ProjectProcessingSummary/ProjectProcessingSummary';
-import PublicDatasets from './features/PublicDatasets/PublicDatasets';
 import ResearchPage from './features/Research/ResearchPage';
 import ResourcePage from './features/Resources/ResourcePage';
 import ResourceSettings from './features/Resources/ResourceSettings';
@@ -53,6 +52,7 @@ import AuthRouteGuard from './guards/AuthRouteGuard';
 import ProjectAgreementsGuard from './guards/ProjectAgreementsGuard';
 import ProjectRouteGuard from './guards/ProjectRouteGuard';
 import theme from './theme';
+import PublicDatasetsAggregatePage from './features/PublicDatasetsAggregate/PublicDatasetsAggregatePage';
 
 function LegacyPublicationEditRedirect() {
     const { publicationId } = useParams<{ publicationId: string }>();
@@ -93,7 +93,7 @@ function AppRoutes() {
                     </AuthRouteGuard>
                 }
             />
-            <Route path="/public-datasets" element={<PublicDatasets />} />
+            <Route path="/public-datasets" element={<PublicDatasetsAggregatePage />} />
             <Route path="/public-datasets/library" element={<CollectionsPage />} />
             <Route path="/public-datasets/library/:collectionId" element={<CollectionPage />}>
                 <Route path="info" element={<CollectionPageInfo />} />
