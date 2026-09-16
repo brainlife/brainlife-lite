@@ -39,6 +39,38 @@ afterEach(() => {
 });
 
 describe('competition review page', () => {
+    it('hides team identity in the page and viewer scene while retaining the correct download', async () => {
+        reviewConfigs[projectId].blindReview = true;
+        reviewConfigs[projectId].discoverSubmissions = true;
+        const result = {
+            path: 'Team_Secret_method_2/Subject_M/PSOCT_to_DMRI.nii.gz',
+            url: 'https://brainlife.s3.us-east-2.amazonaws.com/competition/Team_Secret_method_2/Subject_M/PSOCT_to_DMRI.nii.gz',
+        };
+        reviewConfigs[projectId].references.M.DMRI = {
+            path: 'Data/Subject_M/DMRI.nii.gz',
+            url: 'https://brainlife.s3.us-east-2.amazonaws.com/competition/Data/Subject_M/DMRI.nii.gz',
+        };
+        vi.mocked(discoverSubmissions).mockResolvedValue([
+            { id: 'Team_Secret_method_2', label: 'Team Secret / method 2', subjects: { M: { PSOCT_to_DMRI: result } } },
+        ]);
+        vi.mocked(launchReview).mockImplementation(async (options) => {
+            options.onTask('viewer');
+            throw new Error('Failed downloading Team_Secret_method_2');
+        });
+        const { container } = openPage();
+        await screen.findByLabelText('Entry');
+        expect(container.innerHTML).not.toMatch(/Secret|Team_|method 2/);
+        expect(screen.queryByText('View FSLeyes command')).not.toBeInTheDocument();
+        expect(screen.queryByRole('columnheader', { name: 'File' })).not.toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'Open review in FSLeyes' }));
+        await screen.findByText('Unable to open FSLeyes. Stop this session before retrying.');
+        expect(container.innerHTML).not.toMatch(/Secret|Team_|method 2/);
+        const options = vi.mocked(launchReview).mock.calls[0][0];
+        expect(options.title).toMatch(/^Entry [A-F0-9]{10}/);
+        expect(JSON.stringify(options.scene)).not.toMatch(/Secret|Team_|method 2/);
+        expect(options.result.url).toBe(result.url);
+    });
+
     it('loads discovered teams instead of configured submissions', async () => {
         reviewConfigs[projectId].discoverSubmissions = true;
         vi.mocked(discoverSubmissions).mockResolvedValue([

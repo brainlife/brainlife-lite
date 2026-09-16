@@ -2,6 +2,7 @@
     "6aaa0b9bd53b7ad2023b3d91": {
         "title": "APEX 2026 Registration Competition",
         "discoverSubmissions": true,
+        "blindReview": true,
         "references": {
             "M": {
                 "DMRI": {

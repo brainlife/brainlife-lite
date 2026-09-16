@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Alert, Box, Button, CircularProgress, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
@@ -15,6 +15,7 @@ import {
     Subject,
 } from './review';
 import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from '@mui/material';
+import { blindReview } from './blindReview';
 import { discoverSubmissions } from './discoverSubmissions';
 import { launchReview, stopReviewTask, waitForViewer } from './launchReview';
 
@@ -47,7 +48,13 @@ function LoadReview({ config, groupId }: { config: ReviewConfig; groupId: number
             })
             .catch((reason) => {
                 if (!controller.signal.aborted)
-                    setError(reason instanceof Error ? reason.message : 'Unable to discover submissions.');
+                    setError(
+                        config.blindReview
+                            ? 'Unable to discover entries. Please retry.'
+                            : reason instanceof Error
+                              ? reason.message
+                              : 'Unable to discover submissions.'
+                    );
             });
         return () => controller.abort();
     }, [config, attempt]);
@@ -66,7 +73,9 @@ function LoadReview({ config, groupId }: { config: ReviewConfig; groupId: number
         return (
             <Stack direction="row" spacing={2} sx={{ py: 3 }}>
                 <CircularProgress size={24} />
-                <Typography role="status">Discovering teams and methods…</Typography>
+                <Typography role="status">
+                    {config.blindReview ? 'Discovering entries…' : 'Discovering teams and methods…'}
+                </Typography>
             </Stack>
         );
     if (!loaded.submissions.length)
@@ -78,7 +87,8 @@ function LoadReview({ config, groupId }: { config: ReviewConfig; groupId: number
     return <ReviewPage config={loaded} groupId={groupId} />;
 }
 
-function ReviewPage({ config, groupId }: { config: ReviewConfig; groupId: number }) {
+function ReviewPage({ config: sourceConfig, groupId }: { config: ReviewConfig; groupId: number }) {
+    const config = useMemo(() => blindReview(sourceConfig), [sourceConfig]);
     const [submission, setSubmission] = useState(config.submissions[0]?.id || '');
     const [subject, setSubject] = useState<Subject>('M');
     const [direction, setDirection] = useState<Direction>('PSOCT_to_DMRI');
@@ -128,7 +138,14 @@ function ReviewPage({ config, groupId }: { config: ReviewConfig; groupId: number
                 setProgress('Viewer desktop is ready.');
             }
         } catch (reason) {
-            if (!current.signal.aborted) setError(reason instanceof Error ? reason.message : 'Unable to open FSLeyes.');
+            if (!current.signal.aborted)
+                setError(
+                    config.blindReview
+                        ? 'Unable to open FSLeyes. Stop this session before retrying.'
+                        : reason instanceof Error
+                          ? reason.message
+                          : 'Unable to open FSLeyes.'
+                );
         } finally {
             if (!current.signal.aborted) setBusy(false);
         }
@@ -148,7 +165,13 @@ function ReviewPage({ config, groupId }: { config: ReviewConfig; groupId: number
             }
         } catch (reason) {
             if (!current.signal.aborted)
-                setError(reason instanceof Error ? reason.message : 'Unable to connect to the viewer.');
+                setError(
+                    config.blindReview
+                        ? 'Unable to connect to the viewer. Retry the connection or stop this session.'
+                        : reason instanceof Error
+                          ? reason.message
+                          : 'Unable to connect to the viewer.'
+                );
         } finally {
             if (!current.signal.aborted) setBusy(false);
         }
@@ -166,7 +189,13 @@ function ReviewPage({ config, groupId }: { config: ReviewConfig; groupId: number
             setUrl('');
             setProgress('Session stop requested. You can choose another view.');
         } catch (reason) {
-            setError(reason instanceof Error ? reason.message : 'Unable to stop the session.');
+            setError(
+                config.blindReview
+                    ? 'Unable to stop the session. Please retry.'
+                    : reason instanceof Error
+                      ? reason.message
+                      : 'Unable to stop the session.'
+            );
         } finally {
             setStopping(false);
         }
@@ -179,15 +208,21 @@ function ReviewPage({ config, groupId }: { config: ReviewConfig; groupId: number
                 <Typography color="text.secondary" sx={{ mt: 1 }}>
                     Compare a registered result with its reference image using the assessment display settings.
                     {config.discoverSubmissions &&
-                        ' Teams and methods are discovered when this page opens. Refresh the page to see new uploads.'}
+                        ' Entries are discovered when this page opens. Refresh the page to see new uploads.'}
                 </Typography>
             </Box>
+            {config.blindReview && (
+                <Typography variant="body2">
+                    Use the entry code when recording your vote. Each entry keeps the same code across subjects, views,
+                    and page refreshes.
+                </Typography>
+            )}
             <Paper variant="outlined" sx={{ p: 3 }}>
                 <Stack spacing={2}>
                     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, 1fr)' }, gap: 2 }}>
                         <TextField
                             select
-                            label="Team / method"
+                            label={config.blindReview ? 'Entry' : 'Team / method'}
                             value={submission}
                             disabled={locked}
                             onChange={(event) => setSubmission(event.target.value)}
@@ -236,17 +271,17 @@ function ReviewPage({ config, groupId }: { config: ReviewConfig; groupId: number
                                 {scene?.reference.name}
                             </Typography>
                             <Typography variant="caption" color="text.secondary">
-                                {pair.reference.path}
+                                {config.blindReview ? '' : pair.reference.path}
                             </Typography>
                             <Typography variant="body2" sx={{ mt: 1 }}>
                                 {scene?.result.name}
                             </Typography>
                             <Typography variant="caption" color="text.secondary">
-                                {pair.result.path}
+                                {config.blindReview ? '' : pair.result.path}
                             </Typography>
                         </Box>
                     )}
-                    {scene && (
+                    {scene && !config.blindReview && (
                         <Box component="details">
                             <Box component="summary" sx={{ cursor: 'pointer' }}>
                                 View FSLeyes command
@@ -300,7 +335,13 @@ function ReviewPage({ config, groupId }: { config: ReviewConfig; groupId: number
                     <Table size="small" aria-label="Assessment images">
                         <TableHead>
                             <TableRow>
-                                {['Subject', 'Role', 'Team / method', 'Image', 'File'].map((label) => (
+                                {[
+                                    'Subject',
+                                    'Role',
+                                    config.blindReview ? 'Entry' : 'Team / method',
+                                    'Image',
+                                    ...(!config.blindReview ? ['File'] : []),
+                                ].map((label) => (
                                     <TableCell key={label}>{label}</TableCell>
                                 ))}
                             </TableRow>
@@ -312,7 +353,9 @@ function ReviewPage({ config, groupId }: { config: ReviewConfig; groupId: number
                                     <TableCell>{image.role}</TableCell>
                                     <TableCell>{image.submission}</TableCell>
                                     <TableCell>{image.image}</TableCell>
-                                    <TableCell sx={{ overflowWrap: 'anywhere' }}>{image.path}</TableCell>
+                                    {!config.blindReview && (
+                                        <TableCell sx={{ overflowWrap: 'anywhere' }}>{image.path}</TableCell>
+                                    )}
                                 </TableRow>
                             ))}
                         </TableBody>
