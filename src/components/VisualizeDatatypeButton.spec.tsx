@@ -32,7 +32,13 @@ vi.mock('@/hooks/useGetTaskFilesByTaskIdImperative', () => ({
     default: () => ({ mutateAsync: mocks.getTaskFiles }),
 }));
 vi.mock('@/hooks/useGetTasksImperative', () => ({ default: () => ({ mutateAsync: mocks.findTasks }) }));
-vi.mock('@/features/ProjectDataS3/components/NiiVueViewer', () => ({ default: () => null }));
+vi.mock('@/features/ProjectDataS3/components/NiiVueViewer', () => ({
+    default: ({ fileUrl, fileName, isMask }: { fileUrl: string; fileName: string; isMask: boolean }) => (
+        <div data-testid="direct-nifti" data-url={fileUrl} data-mask={String(isMask)}>
+            {fileName}
+        </div>
+    ),
+}));
 vi.mock('@/features/ProjectDataS3/components/TiffImageViewer', () => ({ default: () => null }));
 vi.mock('./AwsBatchOutputViewer', () => ({
     default: ({ source }: { source: { taskId: string; mode: string } }) => (
@@ -60,10 +66,69 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-async function choose(name: string) {
+async function choose(name: string | RegExp) {
     fireEvent.click(screen.getByRole('button', { name: 'Visualize' }));
     fireEvent.click(await screen.findByRole('menuitem', { name }));
 }
+
+describe('external DANDI NIfTI viewers', () => {
+    const url = 'https://dandiarchive.s3.amazonaws.com/blobs/example';
+    function externalDataset(name: string, slot: string) {
+        return {
+            _id: 'external',
+            project: 'project',
+            storage: 'external',
+            datatype: {
+                _id: 'type',
+                name,
+                uis: [
+                    { ui: 'papaya', name: 'Papaya' },
+                    { ui: 'volumeviewer', name: 'Volume Viewer' },
+                ],
+            },
+            storage_config: {
+                provider: 'dandi',
+                access: { type: 'https-range', url },
+                files: [{ id: slot, filename: `${slot}.nii.gz` }],
+            },
+        } as unknown as IDataset;
+    }
+    it.each([
+        ['neuro/mask', 'mask'],
+        ['neuro/microscopy/nifti', 'image'],
+    ])('loads %s in Niivue without staging', async (name, slot) => {
+        render(
+            <VisualizeDatatypeButton dataset={externalDataset(name, slot)} openInModal>
+                Visualize
+            </VisualizeDatatypeButton>
+        );
+        await choose(/^Niivue/);
+        const viewer = await screen.findByTestId('direct-nifti');
+        expect(viewer).toHaveAttribute('data-url', url);
+        expect(viewer).toHaveTextContent(`${slot}.nii.gz`);
+        expect(viewer).toHaveAttribute('data-mask', String(slot === 'mask'));
+        expect(mocks.findStaged).not.toHaveBeenCalled();
+        expect(mocks.findTasks).not.toHaveBeenCalled();
+    });
+    it.each(['Papaya', 'Volume Viewer'])(
+        'passes the public mask URL to %s without staging or credentials',
+        async (name) => {
+            render(
+                <VisualizeDatatypeButton dataset={externalDataset('neuro/mask', 'mask')} openInModal>
+                    Visualize
+                </VisualizeDatatypeButton>
+            );
+            await choose(name);
+            await waitFor(() => expect(document.querySelector('iframe')).not.toBeNull());
+            const src = document.querySelector('iframe')!.src;
+            const config = JSON.parse(atob(new URL(src).hash.slice(1)));
+            expect(config.files).toEqual({ mask: url });
+            expect(config.task_id).toBeUndefined();
+            expect(config.type).toBe(name === 'Papaya' ? 'papaya' : 'volumeviewer');
+            expect(mocks.findStaged).not.toHaveBeenCalled();
+        }
+    );
+});
 
 describe('HTML viewer modal', () => {
     it.each(['File Viewer', 'HTML Viewer'])(

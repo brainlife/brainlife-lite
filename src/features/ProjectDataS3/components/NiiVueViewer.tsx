@@ -12,6 +12,7 @@ interface NiiVueMeshSource {
 interface NiiVueViewerProps {
     fileUrl: string;
     fileName: string;
+    isMask?: boolean;
     meshSources?: NiiVueMeshSource[];
     meshCollectionLabel?: string;
     width?: string | number;
@@ -31,6 +32,7 @@ function formatBytes(bytes?: number) {
 const NiiVueViewer: React.FC<NiiVueViewerProps> = ({
     fileUrl,
     fileName,
+    isMask = false,
     meshSources = EMPTY_MESH_SOURCES,
     meshCollectionLabel = 'Tracts',
 }) => {
@@ -76,7 +78,7 @@ const NiiVueViewer: React.FC<NiiVueViewerProps> = ({
                 }
 
                 // Create NiiVue instance
-                const nv = new Niivue();
+                const nv = new Niivue({ isNearestInterpolation: isMask });
                 niivueRef.current = nv;
                 loadedMeshes.clear();
 
@@ -147,7 +149,7 @@ const NiiVueViewer: React.FC<NiiVueViewerProps> = ({
                 }
             }
         };
-    }, [fileUrl, fileName, meshSources]);
+    }, [fileUrl, fileName, isMask, meshSources]);
 
     const loadMesh = async (source: NiiVueMeshSource) => {
         const niivue = niivueRef.current;
