@@ -11,9 +11,11 @@ import {
     DisplayMode,
     getPair,
     reviewConfigs,
+    ReviewConfig,
     Subject,
 } from './review';
 import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from '@mui/material';
+import { discoverSubmissions } from './discoverSubmissions';
 import { launchReview, stopReviewTask, waitForViewer } from './launchReview';
 
 export default function CompetitionReview() {
@@ -28,11 +30,55 @@ export default function CompetitionReview() {
             </Alert>
         );
     if (!project) return <CircularProgress sx={{ m: 3 }} />;
-    return <ReviewPage key={projectId} projectId={projectId} groupId={project.group_id} />;
+    return <LoadReview key={projectId} config={config} groupId={project.group_id} />;
 }
 
-function ReviewPage({ projectId, groupId }: { projectId: string; groupId: number }) {
-    const config = reviewConfigs[projectId];
+function LoadReview({ config, groupId }: { config: ReviewConfig; groupId: number }) {
+    const [loaded, setLoaded] = useState<ReviewConfig>();
+    const [error, setError] = useState('');
+    const [attempt, setAttempt] = useState(0);
+    useEffect(() => {
+        if (!config.discoverSubmissions) return;
+        const controller = new AbortController();
+        setError('');
+        discoverSubmissions(controller.signal)
+            .then((submissions) => {
+                if (!controller.signal.aborted) setLoaded({ ...config, submissions });
+            })
+            .catch((reason) => {
+                if (!controller.signal.aborted)
+                    setError(reason instanceof Error ? reason.message : 'Unable to discover submissions.');
+            });
+        return () => controller.abort();
+    }, [config, attempt]);
+    if (!config.discoverSubmissions) return <ReviewPage config={config} groupId={groupId} />;
+    if (error)
+        return (
+            <Alert
+                severity="error"
+                sx={{ mt: 3 }}
+                action={<Button onClick={() => setAttempt(attempt + 1)}>Retry discovery</Button>}
+            >
+                {error}
+            </Alert>
+        );
+    if (!loaded)
+        return (
+            <Stack direction="row" spacing={2} sx={{ py: 3 }}>
+                <CircularProgress size={24} />
+                <Typography role="status">Discovering teams and methods…</Typography>
+            </Stack>
+        );
+    if (!loaded.submissions.length)
+        return (
+            <Alert severity="info" sx={{ mt: 3 }}>
+                No competition results found. Refresh this page after results are uploaded.
+            </Alert>
+        );
+    return <ReviewPage config={loaded} groupId={groupId} />;
+}
+
+function ReviewPage({ config, groupId }: { config: ReviewConfig; groupId: number }) {
     const [submission, setSubmission] = useState(config.submissions[0]?.id || '');
     const [subject, setSubject] = useState<Subject>('M');
     const [direction, setDirection] = useState<Direction>('PSOCT_to_DMRI');
@@ -132,6 +178,8 @@ function ReviewPage({ projectId, groupId }: { projectId: string; groupId: number
                 <Typography variant="h5">{config.title}</Typography>
                 <Typography color="text.secondary" sx={{ mt: 1 }}>
                     Compare a registered result with its reference image using the assessment display settings.
+                    {config.discoverSubmissions &&
+                        ' Teams and methods are discovered when this page opens. Refresh the page to see new uploads.'}
                 </Typography>
             </Box>
             <Paper variant="outlined" sx={{ p: 3 }}>

@@ -2,6 +2,8 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import CompetitionReview from './CompetitionReview';
+import { discoverSubmissions } from './discoverSubmissions';
+vi.mock('./discoverSubmissions', () => ({ discoverSubmissions: vi.fn() }));
 import { reviewConfigs } from './review';
 import { launchReview, stopReviewTask, waitForViewer } from './launchReview';
 
@@ -37,6 +39,26 @@ afterEach(() => {
 });
 
 describe('competition review page', () => {
+    it('loads discovered teams instead of configured submissions', async () => {
+        reviewConfigs[projectId].discoverSubmissions = true;
+        vi.mocked(discoverSubmissions).mockResolvedValue([
+            { id: 'Team_C_method_2', label: 'Team C / method 2', subjects: {} },
+        ]);
+        openPage();
+        expect(screen.getByText('Discovering teams and methods…')).toBeInTheDocument();
+        expect(await screen.findByText('Team C / method 2')).toBeInTheDocument();
+        expect(screen.queryByText('Team A / method 1')).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Open review in FSLeyes' })).toBeDisabled();
+    });
+    it('retries discovery after a failure without falling back to the configured team', async () => {
+        reviewConfigs[projectId].discoverSubmissions = true;
+        vi.mocked(discoverSubmissions).mockRejectedValueOnce(new Error('Bucket unavailable')).mockResolvedValueOnce([]);
+        openPage();
+        expect(await screen.findByText('Bucket unavailable')).toBeInTheDocument();
+        expect(screen.queryByText('Team A / method 1')).not.toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'Retry discovery' }));
+        expect(await screen.findByText(/No competition results found/)).toBeInTheDocument();
+    });
     it('retries the existing S3 viewer without submitting another task', async () => {
         const image = {
             path: 'Data/Subject_M/DMRI.nii.gz',

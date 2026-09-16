@@ -6,6 +6,7 @@ export type DisplayMode = 'grayscale' | 'outline';
 export type ImageSource = { datasetId?: string; url?: string; path: string };
 export type ReviewConfig = {
     title: string;
+    discoverSubmissions?: boolean;
     references: Record<Subject, { PSOCT: ImageSource; DMRI: ImageSource }>;
     submissions: {
         id: string;
