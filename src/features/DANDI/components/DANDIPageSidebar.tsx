@@ -1,8 +1,11 @@
 import PageSection from '@/components/PageSection';
-import { IDandiVersionDetails, IDandiset } from '@/models/Dandi.model';
-import { Link, Stack, Typography } from '@mui/material';
-import { Calendar, ExternalLink, User } from 'lucide-react';
-import { ReactNode } from 'react';
+import { dandiQueries } from '@/hooks/dandiQueries';
+import { IDandiVersion, IDandiVersionDetails, IDandiset } from '@/models/Dandi.model';
+import { Stack, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
+import { History, User } from 'lucide-react';
+import { ReactNode, useMemo } from 'react';
+import DANDIVersionListItem from './DANDIVersionListItem';
 
 function InfoRow({ label, children }: { label: string; children: ReactNode }) {
     return (
@@ -15,6 +18,14 @@ function InfoRow({ label, children }: { label: string; children: ReactNode }) {
     );
 }
 
+function sortDandiVersions(versions: IDandiVersion[]) {
+    return [...versions].sort((a, b) => {
+        if (a.version === 'draft') return -1;
+        if (b.version === 'draft') return 1;
+        return new Date(b.created).getTime() - new Date(a.created).getTime();
+    });
+}
+
 function DANDIPageSidebar({
     dandiset,
     versionDetails,
@@ -22,77 +33,62 @@ function DANDIPageSidebar({
     dandiset: IDandiset;
     versionDetails?: IDandiVersionDetails;
 }) {
-    const published = dandiset.most_recent_published_version;
-    const filesVersion = published?.version || 'draft';
+    const { data: versionsData, isLoading } = useQuery(dandiQueries.versions(dandiset.identifier));
+    const latestPublishedVersion = dandiset.most_recent_published_version?.version;
+    const versions = useMemo(() => {
+        if (versionsData?.results?.length) {
+            return sortDandiVersions(versionsData.results);
+        }
+
+        return sortDandiVersions(
+            [dandiset.draft_version, dandiset.most_recent_published_version].filter(
+                (version): version is IDandiVersion => Boolean(version)
+            )
+        );
+    }, [dandiset.draft_version, dandiset.most_recent_published_version, versionsData?.results]);
 
     return (
         <Stack spacing={4}>
             <PageSection title="Details" icon={<User size={20} />} accent="datatypes">
                 <Stack spacing={2}>
                     {dandiset.contact_person && <InfoRow label="Contact">{dandiset.contact_person}</InfoRow>}
-                    <InfoRow label="Created">{new Date(dandiset.created).toLocaleDateString()}</InfoRow>
-                    <InfoRow label="Modified">{new Date(dandiset.modified).toLocaleDateString()}</InfoRow>
-                    <InfoRow label="Access">
-                        {dandiset.embargo_status === 'OPEN' ? 'Open Access' : dandiset.embargo_status}
-                    </InfoRow>
+                    {versionDetails?.access.map((access, index) => (
+                        <InfoRow key={index} label="Access">
+                            {access.status} {access.embargoedUntil ? `(embargoed until ${access.embargoedUntil})` : ''}
+                        </InfoRow>
+                    ))}
                     {dandiset.is_starred && <InfoRow label="Starred">Yes</InfoRow>}
                 </Stack>
             </PageSection>
 
-            <PageSection title="Links" icon={<ExternalLink size={20} />} accent="datatypes">
-                <Stack spacing={1}>
-                    <Link
-                        href={`https://gui.dandiarchive.org/#/dandiset/${dandiset.identifier}/${filesVersion}/files?location=`}
-                        target="_blank"
-                        rel="noreferrer"
-                        variant="body2"
+            <PageSection title="Versions" icon={<History size={20} />} accent="datatypes">
+                {isLoading && versions.length === 0 ? (
+                    <Typography variant="body2" color="text.secondary">
+                        Loading versions…
+                    </Typography>
+                ) : versions.length === 0 ? (
+                    <Typography variant="body2" color="text.secondary">
+                        No versions found.
+                    </Typography>
+                ) : (
+                    <Stack
+                        spacing={1.25}
+                        sx={{
+                            maxHeight: { md: 480 },
+                            overflowY: 'auto',
+                            pr: 0.5,
+                        }}
                     >
-                        Browse files
-                    </Link>
-                    {published && (
-                        <Link
-                            href={`https://dandiarchive.org/dandiset/${dandiset.identifier}/${published.version}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            variant="body2"
-                        >
-                            View published version v{published.version}
-                        </Link>
-                    )}
-                    {dandiset.draft_version && (
-                        <Link
-                            href={`https://gui.dandiarchive.org/#/dandiset/${dandiset.identifier}/draft/files?location=`}
-                            target="_blank"
-                            rel="noreferrer"
-                            variant="body2"
-                        >
-                            View draft version
-                        </Link>
-                    )}
-                    {versionDetails?.doi && (
-                        <Link
-                            href={`https://doi.org/${versionDetails.doi}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            variant="body2"
-                        >
-                            DOI: {versionDetails.doi}
-                        </Link>
-                    )}
-                </Stack>
-            </PageSection>
-
-            <PageSection title="Dates" icon={<Calendar size={20} />} accent="datatypes">
-                <Stack spacing={2}>
-                    {published && (
-                        <InfoRow label="Published">{new Date(published.created).toLocaleDateString()}</InfoRow>
-                    )}
-                    {dandiset.draft_version && (
-                        <InfoRow label="Draft last modified">
-                            {new Date(dandiset.draft_version.modified).toLocaleDateString()}
-                        </InfoRow>
-                    )}
-                </Stack>
+                        {versions.map((version) => (
+                            <DANDIVersionListItem
+                                key={version.version}
+                                version={version}
+                                identifier={dandiset.identifier}
+                                isLatestPublished={version.version === latestPublishedVersion}
+                            />
+                        ))}
+                    </Stack>
+                )}
             </PageSection>
         </Stack>
     );

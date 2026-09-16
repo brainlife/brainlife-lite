@@ -115,7 +115,7 @@ function CollectionsPageCopyButton() {
                 }}
             >
                 <Typography variant="subtitle2" fontWeight="bold" sx={{ mb: 1 }}>
-                    Copy collection data to project
+                    Copy data to project
                 </Typography>
 
                 {isLoading ? (

@@ -1,6 +1,5 @@
-import { Box, Button, Divider, Grid, Stack, Typography } from '@mui/material';
+import { Box, Button, Divider, Grid, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { FileText, FilePenLine } from 'lucide-react';
 import { Link as RouterLink, useParams } from 'react-router-dom';
 import { dandiQueries } from '@/hooks/dandiQueries';
 import DANDIPageSidebar from './components/DANDIPageSidebar';
@@ -11,8 +10,7 @@ const overviewPaddingSx = { pt: 2, pb: 6 };
 
 function DANDIOverview() {
     const { identifier } = useParams<{ identifier: string }>();
-    const { data: rawData, isError } = useQuery(dandiQueries.detail(identifier));
-    const dandiset = rawData && 'results' in rawData ? null : rawData;
+    const { data: dandiset, isError } = useQuery(dandiQueries.detail(identifier));
     const displayVersion = dandiset?.most_recent_published_version || dandiset?.draft_version;
     const { data: versionDetails } = useQuery(
         dandiQueries.versionDetails(identifier || '', displayVersion?.version || '')
@@ -44,23 +42,7 @@ function DANDIOverview() {
 
             <Grid container spacing={{ xs: 2, lg: 8 }} alignItems="flex-start">
                 <Grid size={{ xs: 12, md: 8 }} sx={{ minWidth: 0 }}>
-                    <Stack spacing={4}>
-                        {dandiset.most_recent_published_version && (
-                            <DANDIVersionSection
-                                title={`Published Version (v${dandiset.most_recent_published_version.version})`}
-                                icon={<FileText size={20} />}
-                                version={dandiset.most_recent_published_version}
-                            />
-                        )}
-                        {dandiset.draft_version && (
-                            <DANDIVersionSection
-                                title="Draft Version"
-                                icon={<FilePenLine size={20} />}
-                                version={dandiset.draft_version}
-                                isDraft
-                            />
-                        )}
-                    </Stack>
+                    <DANDIVersionSection dandiset={dandiset} versionDetails={versionDetails} />
                 </Grid>
                 <Grid size={{ xs: 12, md: 4 }}>
                     <Box sx={{ position: { md: 'sticky' }, top: 16 }}>

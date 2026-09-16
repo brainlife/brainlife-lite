@@ -1,13 +1,12 @@
 import AppRoutesStyles from '@/AppRoutes.styles';
+import PaginationBar from '@/components/PaginationBar';
 import { dandiQueries } from '@/hooks/dandiQueries';
 import {
     Alert,
     Box,
     FormControl,
     InputLabel,
-    LinearProgress,
     MenuItem,
-    Pagination,
     Paper,
     Select,
     Skeleton,
@@ -18,7 +17,6 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import DANDIPageListItem from './components/DANDIPageListItem';
-import PaginationBar from '@/components/PaginationBar';
 
 type DandiOrdering = 'id' | '-id' | 'modified' | '-modified' | 'name' | '-name' | 'size' | '-size' | 'stars' | '-stars';
 

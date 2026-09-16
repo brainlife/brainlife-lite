@@ -17,6 +17,7 @@ import DANDITableCell from '../components/DANDITableCell';
 import DANDITableHeader from '../components/DANDITableHeader';
 import { DANDITableSelectCell, DANDITableSelectHeader } from '../components/DANDITableSelect';
 import { useDANDINavigation } from '../contexts/DANDINavigationContext';
+import { bidsIdentity, fileTypeFromPath, globFromFilters } from './useDANDITableState.helpers';
 
 export type DANDITableRow = IDandiAsset;
 export type DANDITableInstance = Table<DANDITableRow>;
@@ -24,33 +25,6 @@ export type DANDITableCellContext<TValue = unknown> = CellContext<DANDITableRow,
 export type DANDITableHeaderContext<TValue = unknown> = HeaderContext<DANDITableRow, TValue>;
 
 const columnHelper = createColumnHelper<DANDITableRow>();
-
-function fileTypeFromPath(path: string): string {
-    const filename = path.split('/').pop() || '';
-    if (filename.endsWith('.nii.gz')) return 'nii.gz';
-    if (filename.endsWith('.nii')) return 'nii';
-    if (filename.endsWith('.zarr')) return 'zarr';
-    if (filename.endsWith('.nwb')) return 'nwb';
-    const lastDot = filename.lastIndexOf('.');
-    return lastDot > 0 ? filename.substring(lastDot + 1) : 'unknown';
-}
-
-function bidsIdentity(path: string) {
-    const subject = path.match(/(?:^|\/)sub-([^/_]+)/)?.[1];
-    const fullSession = path.match(/(?:^|[_/])ses-([^_/]+)/)?.[1];
-    const session =
-        subject && fullSession?.startsWith(`${subject}-`) ? fullSession.slice(subject.length + 1) : fullSession;
-    return { subject, session };
-}
-
-function globFromFilters(searchTerm: string, fileType: string): string | undefined {
-    const search = searchTerm.trim().replace(/[*?[\]\\]/g, '');
-    const suffix = fileType ? `.${fileType}` : '';
-    if (search && suffix) return `*${search}*${suffix}`;
-    if (search) return `*${search}*`;
-    if (suffix) return `*${suffix}`;
-    return undefined;
-}
 
 function useDANDITableState({ defaultVersion }: { defaultVersion: string }) {
     const { identifier, filters, updateFilter } = useDANDINavigation();

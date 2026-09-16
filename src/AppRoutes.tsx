@@ -33,8 +33,10 @@ import DANDIOverview from './features/DANDI/DANDIOverview';
 import DANDIData from './features/DANDI/DANDIData';
 import DANDISearchPage from './features/DANDI/DANDISearchPage';
 import DatatypesPage from './features/Datatypes/DatatypesPage';
-import EMBERDetailPage from './features/EMBER/EMBERDetailPage';
-import EMBERPage from './features/EMBER/EMBERPage';
+import EmberData from './features/EMBER/EmberData';
+import EmberOverview from './features/EMBER/EmberOverview';
+import EmberPage from './features/EMBER/EmberPage';
+import EmberSearchPage from './features/EMBER/EmberSearchPage';
 import Hub from './features/Hub/Hub';
 import ProjectData from './features/ProjectData/ProjectData';
 import ProjectDataS3 from './features/ProjectDataS3/ProjectDataS3';
@@ -104,8 +106,11 @@ function AppRoutes() {
                 <Route index element={<DANDIOverview />} />
                 <Route path="data" element={<DANDIData />} />
             </Route>
-            <Route path="/public-datasets/ember" element={<EMBERPage />} />
-            <Route path="/public-datasets/ember/:id" element={<EMBERDetailPage />} />
+            <Route path="/public-datasets/ember" element={<EmberSearchPage />} />
+            <Route path="/public-datasets/ember/:identifier" element={<EmberPage />}>
+                <Route index element={<EmberOverview />} />
+                <Route path="data" element={<EmberData />} />
+            </Route>
             <Route path="/public-datasets/bossdb/s3-browser" element={<BossDBS3Browser />} />
             <Route path="/public-datasets/bossdb" element={<BossDBPage />} />
             <Route path="/public-datasets/bossdb/:id" element={<BossDBDetailPage />} />

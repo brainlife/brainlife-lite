@@ -135,7 +135,7 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
                     '/public-datasets/dandi',
                     '/public-datasets/dandi/:identifier/*',
                     '/public-datasets/ember',
-                    '/public-datasets/ember/:id/*',
+                    '/public-datasets/ember/:identifier/*',
                     '/public-datasets/bossdb',
                     '/public-datasets/bossdb/:id/*',
                     '/public-datasets/bossdb/s3-browser',
@@ -157,7 +157,7 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
                     {
                         name: 'EMBER',
                         path: '/public-datasets/ember',
-                        matchPath: ['/public-datasets/ember', '/public-datasets/ember/:id/*'],
+                        matchPath: ['/public-datasets/ember', '/public-datasets/ember/:identifier/*'],
                         icon: (
                             <img style={{ height: NAV_ICON_SIZE, borderRadius: '50%' }} src={emberLogo} alt="EMBER" />
                         ),

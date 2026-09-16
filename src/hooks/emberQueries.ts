@@ -1,10 +1,21 @@
 import axios from 'axios';
-import { IEmberResponse, IEmberDataset } from '@/models/Ember.model';
+import {
+    IDandiAsset,
+    IDandiAssetsPage,
+    IDandiAssetsPageParams,
+    IDandiAssetsResponse,
+    IDandiResponse,
+    IDandiset,
+    IDandiVersionDetails,
+    IDandiVersionListResponse,
+} from '@/models/Dandi.model';
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
+
+const EMBER_API_BASE = 'https://api-dandi.emberarchive.org';
 
 export const emberQueries = {
     all: () => ['ember'],
-    datasets: () => [...emberQueries.all(), 'datasets'],
+    dandisets: () => [...emberQueries.all(), 'dandisets'],
     list: (params?: {
         draft?: boolean;
         empty?: boolean;
@@ -13,27 +24,28 @@ export const emberQueries = {
         page?: number;
         pageSize?: number;
         search?: string;
+        ordering?: string;
     }) =>
         queryOptions({
-            queryKey: [...emberQueries.datasets(), 'list', params],
-            queryFn: async ({ signal }): Promise<IEmberResponse> => {
+            queryKey: [...emberQueries.dandisets(), 'list', params],
+            queryFn: async ({ signal }): Promise<IDandiResponse> => {
                 const searchParams = new URLSearchParams({
                     draft: String(params?.draft ?? true),
                     empty: String(params?.empty ?? false),
                     embargoed: String(params?.embargoed ?? false),
                     starred: String(params?.starred ?? false),
                     page_size: String(params?.pageSize ?? 20),
-                    ordering: '-modified',
                 });
 
                 if (params?.search) searchParams.set('search', params.search);
+                if (params?.ordering) searchParams.set('ordering', params.ordering);
 
                 if (params?.page) {
                     searchParams.append('page', String(params.page));
                 }
 
-                const response = await axios.get<IEmberResponse>(
-                    `https://api-dandi.emberarchive.org/api/dandisets/?${searchParams.toString()}`,
+                const response = await axios.get<IDandiResponse>(
+                    `${EMBER_API_BASE}/api/dandisets/?${searchParams.toString()}`,
                     { signal }
                 );
 
@@ -44,61 +56,107 @@ export const emberQueries = {
             gcTime: 30 * 60 * 1000,
             placeholderData: keepPreviousData,
         }),
-    detail: (identifier?: string) =>
+    detail: (identifier?: string, includeDraft: boolean = true) =>
         queryOptions({
-            queryKey: [...emberQueries.datasets(), 'detail', identifier],
-            queryFn: async (): Promise<IEmberDataset | IEmberResponse> => {
-                if (!identifier) {
-                    // If no identifier provided, return all datasets
-                    const searchParams = new URLSearchParams({
-                        draft: 'true',
-                        empty: 'false',
-                        embargoed: 'false',
-                        starred: 'false',
-                        ordering: '-modified',
-                        page_size: '100',
-                    });
-
-                    const response = await axios.get<IEmberResponse>(
-                        `https://api-dandi.emberarchive.org/api/dandisets/?${searchParams.toString()}`
-                    );
-
-                    return response.data;
+            queryKey: [...emberQueries.dandisets(), 'detail', identifier, includeDraft],
+            queryFn: async (): Promise<IDandiset> => {
+                const searchParams = new URLSearchParams();
+                if (includeDraft) {
+                    searchParams.append('draft', 'true');
                 }
 
-                const response = await axios.get<IEmberDataset>(
-                    `https://api-dandi.emberarchive.org/api/dandisets/${identifier}/`
-                );
+                const url = searchParams.toString()
+                    ? `${EMBER_API_BASE}/api/dandisets/${identifier}/?${searchParams.toString()}`
+                    : `${EMBER_API_BASE}/api/dandisets/${identifier}/`;
+
+                const response = await axios.get<IDandiset>(url);
 
                 return response.data;
             },
+            enabled: !!identifier,
+            refetchOnMount: false,
         }),
     search: (
         query: string,
         params?: { draft?: boolean; empty?: boolean; embargoed?: boolean; starred?: boolean; page?: number }
     ) =>
         queryOptions({
-            queryKey: [...emberQueries.datasets(), 'search', query, params],
-            queryFn: async (): Promise<IEmberResponse> => {
+            queryKey: [...emberQueries.dandisets(), 'search', query, params],
+            queryFn: async (): Promise<IDandiResponse> => {
                 const searchParams = new URLSearchParams({
                     search: query,
                     draft: String(params?.draft ?? true),
                     empty: String(params?.empty ?? false),
                     embargoed: String(params?.embargoed ?? false),
                     starred: String(params?.starred ?? false),
-                    ordering: '-modified',
-                    page_size: '100',
+                    page_size: '1000',
                 });
 
                 if (params?.page) {
                     searchParams.append('page', String(params.page));
                 }
 
-                const response = await axios.get<IEmberResponse>(
-                    `https://api-dandi.emberarchive.org/api/dandisets/?${searchParams.toString()}`
+                const response = await axios.get<IDandiResponse>(
+                    `${EMBER_API_BASE}/api/dandisets/?${searchParams.toString()}`
                 );
 
                 return response.data;
             },
+            enabled: !!query,
+        }),
+    versionDetails: (identifier: string, version: string) =>
+        queryOptions({
+            queryKey: [...emberQueries.dandisets(), 'versionDetails', identifier, version],
+            queryFn: async (): Promise<IDandiVersionDetails> => {
+                const response = await axios.get<IDandiVersionDetails>(
+                    `${EMBER_API_BASE}/api/dandisets/${identifier}/versions/${version}/`
+                );
+                return response.data;
+            },
+            enabled: !!identifier && !!version,
+        }),
+    versions: (identifier: string) =>
+        queryOptions({
+            queryKey: [...emberQueries.dandisets(), 'versions', identifier],
+            queryFn: async (): Promise<IDandiVersionListResponse> => {
+                const response = await axios.get<IDandiVersionListResponse>(
+                    `${EMBER_API_BASE}/api/dandisets/${identifier}/versions/?page_size=100`
+                );
+                return response.data;
+            },
+            enabled: !!identifier,
+        }),
+    assets: (identifier: string, version: string, params: IDandiAssetsPageParams) =>
+        queryOptions({
+            queryKey: [...emberQueries.dandisets(), 'assets', identifier, version, params],
+            queryFn: async (): Promise<IDandiAssetsPage> => {
+                const response = await axios.get<IDandiAssetsResponse>(
+                    `${EMBER_API_BASE}/api/dandisets/${identifier}/versions/${version}/assets/`,
+                    {
+                        params: {
+                            page: params.page,
+                            page_size: params.pageSize,
+                            order: 'path',
+                            ...(params.glob ? { glob: params.glob } : {}),
+                        },
+                    }
+                );
+                const page = response.data;
+                const assets: IDandiAsset[] = [];
+                for (const asset of page.results) {
+                    const assetId = asset.asset_id || asset.identifier;
+                    if (asset.path && assetId) {
+                        assets.push({
+                            asset_id: assetId,
+                            path: asset.path,
+                            size: asset.size,
+                        });
+                    }
+                }
+                return { assets, count: page.count, next: page.next };
+            },
+            enabled: !!identifier && !!version,
+            placeholderData: keepPreviousData,
+            refetchOnWindowFocus: false,
         }),
 };
