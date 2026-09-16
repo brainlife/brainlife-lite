@@ -7,18 +7,7 @@ import { Calendar, Database, FileText } from 'lucide-react';
 interface BossDBPageListItemProps extends IBossDBCollection {}
 
 function BossDBPageListItem(props: BossDBPageListItemProps) {
-    const {
-        id,
-        name,
-        public: isPublic,
-        date,
-        hero,
-        species,
-        blurb,
-        tags,
-        publications,
-        dataTypes,
-    } = props;
+    const { id, name, public: isPublic, date, hero, species, blurb, tags, publications, dataTypes } = props;
     const navigate = useNavigate();
 
     // Flatten species and tags into unified metadata items
@@ -98,7 +87,13 @@ function BossDBPageListItem(props: BossDBPageListItemProps) {
                     <Typography variant="subtitle1" fontWeight="bold" color="primary.main" noWrap>
                         {name}
                     </Typography>
-                    <Typography variant="caption" color="primary.main" fontWeight="medium" display="block" sx={{ mb: 0.5 }}>
+                    <Typography
+                        variant="caption"
+                        color="primary.main"
+                        fontWeight="medium"
+                        display="block"
+                        sx={{ mb: 0.5 }}
+                    >
                         BossDB Collection {id}
                     </Typography>
                     <Typography
@@ -148,18 +143,30 @@ function BossDBPageListItem(props: BossDBPageListItemProps) {
                         flexShrink: 0,
                     }}
                 >
-                    <Typography variant="body2" color="text.secondary" sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.5 }}>
+                    <Typography
+                        variant="body2"
+                        color="text.secondary"
+                        sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.5 }}
+                    >
                         <Calendar size={16} /> Created: {new Date(date).toLocaleDateString()}
                     </Typography>
 
                     {publications.length > 0 && (
-                        <Typography variant="body2" color="text.secondary" sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.5 }}>
+                        <Typography
+                            variant="body2"
+                            color="text.secondary"
+                            sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.5 }}
+                        >
                             <FileText size={16} /> {publications.length} publication{publications.length > 1 ? 's' : ''}
                         </Typography>
                     )}
 
                     {dataTypes.length > 0 && (
-                        <Typography variant="body2" color="text.secondary" sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 1 }}>
+                        <Typography
+                            variant="body2"
+                            color="text.secondary"
+                            sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 1 }}
+                        >
                             <Database size={16} /> {dataTypes.length} data type{dataTypes.length > 1 ? 's' : ''}
                         </Typography>
                     )}

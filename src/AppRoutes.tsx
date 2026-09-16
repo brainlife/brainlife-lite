@@ -22,7 +22,7 @@ import Assistant from './features/Assistant/Assistant';
 import SharedConversation from './features/Assistant/SharedConversation';
 import { AssistantProvider } from './features/Assistant/contexts/AssistantContext';
 import BossDBDetailPage from './features/BossDB/BossDBDetailPage';
-import BossDBPage from './features/BossDB/BossDBPage';
+import BossDBSearchPage from './features/BossDB/BossDBSearchPage';
 import BossDBS3Browser from './features/BossDB/BossDBS3Browser';
 import CollectionPage from './features/Collection/CollectionPage';
 import CollectionPageData from './features/Collection/components/CollectionPageData';
@@ -112,7 +112,7 @@ function AppRoutes() {
                 <Route path="data" element={<EmberData />} />
             </Route>
             <Route path="/public-datasets/bossdb/s3-browser" element={<BossDBS3Browser />} />
-            <Route path="/public-datasets/bossdb" element={<BossDBPage />} />
+            <Route path="/public-datasets/bossdb" element={<BossDBSearchPage />} />
             <Route path="/public-datasets/bossdb/:id" element={<BossDBDetailPage />} />
             <Route
                 path="/dashboard"
