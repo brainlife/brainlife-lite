@@ -1,4 +1,5 @@
 import AppRoutesStyles from '@/AppRoutes.styles';
+import { reviewConfigs } from '@/features/CompetitionReview/review';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import ProjectPageSkeleton from '@/features/Project/components/ProjectPageSkeleton';
 import { buildProcessesPath } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext.helpers';
@@ -18,7 +19,8 @@ function ProjectPage() {
     const { pathname } = useLocation();
 
     const navigate = useNavigate();
-    const { isAdmin, isLoading: projectPrivilegesIsLoading, isMember } = useProjectPrivileges(projectId);
+    const { isAdmin, isLoading: projectPrivilegesIsLoading, isMember, isGuest } = useProjectPrivileges(projectId);
+    const hasCompetitionReview = !!reviewConfigs[projectId || ''] && (isAdmin || isMember || isGuest);
     const canAccess = !projectIsLoading && (isAdmin || isMember);
     // preload this so that when we access the project page, we can detect if the accordion should be default open or not
     // if canAccess = false, then isLoading will be false
@@ -36,8 +38,9 @@ function ProjectPage() {
             return 2;
         if (matchPath('/projects/:projectId/analysis', pathname)) return 3;
         if (matchPath('/projects/:projectId/publications', pathname)) return 4;
+        if (hasCompetitionReview && matchPath('/projects/:projectId/competition-review', pathname)) return 5;
         return 0;
-    }, [pathname]);
+    }, [pathname, hasCompetitionReview]);
 
     const isLeanProject = usesS3Storage(data) && data?.type === 'raw';
 
@@ -98,6 +101,9 @@ function ProjectPage() {
             case 4:
                 navigate('publications');
                 return;
+            case 5:
+                navigate('competition-review');
+                return;
             default:
                 throw new Error('No tab found');
         }
@@ -153,6 +159,7 @@ function ProjectPage() {
                                 { label: '2. Data', value: 1 },
                                 { label: '3. Processing', value: 2 },
                                 { label: '4. Publications', value: 4 },
+                                ...(hasCompetitionReview ? [{ label: 'Competition review', value: 5 }] : []),
                             ].map((tab) => (
                                 <Tab
                                     key={tab.value}
@@ -186,8 +193,9 @@ function ProjectPage() {
                             { label: '3. Processing', value: 2 },
                             { label: '4. Analysis', value: 3 },
                             { label: '5. Publications', value: 4 },
+                            ...(hasCompetitionReview ? [{ label: 'Competition review', value: 5 }] : []),
                         ].map((tab) => (
-                            <Tab key={tab.value} sx={{ color: 'primary.main' }} label={tab.label} />
+                            <Tab key={tab.value} value={tab.value} sx={{ color: 'primary.main' }} label={tab.label} />
                         ))}
                     </Tabs>
                 </Box>
