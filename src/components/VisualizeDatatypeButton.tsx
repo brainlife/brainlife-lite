@@ -102,7 +102,8 @@ const TIFF_OPTION: IDatatypeVisualizerOption = {
     desc: 'Inspect this TIFF directly from project storage.',
 };
 const NEUROGLANCER_UI_IDS = new Set(['neuroglancer', 'zarrview']);
-const DIRECT_NIIVUE_UIS = new Set(['niivue', 'volumeviewer', 'papaya', 'tractview', 'surfaces']);
+// Volume web tools must retain their selected viewer instead of being rendered in Niivue.
+const DIRECT_NIIVUE_UIS = new Set(['niivue', 'tractview', 'surfaces']);
 const VOLUME_EXTENSIONS = ['.nii', '.nii.gz', '.nrrd', '.mgh', '.mgz'];
 const MESH_EXTENSIONS = ['.tck', '.trk', '.vtk', '.gii', '.mz3', '.obj', '.stl', '.ply'];
 const DATASET_COMPARE_CODE_COLORS = ['#2563eb', '#d97706', '#059669', '#dc2626', '#7c3aed', '#db2777'];
