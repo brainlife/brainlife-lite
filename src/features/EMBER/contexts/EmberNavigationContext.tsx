@@ -4,23 +4,39 @@ import {
     buildDataPath,
     buildOverviewPath,
     emberFiltersStateToSearchParams,
+    emberSearchRequestToSearchParams,
+    parseEmberViewFromPathname,
+    searchParamsToEmberFiltersState,
+    searchParamsToEmberSearchRequest,
+} from './EmberNavigationContext.helpers';
+import {
+    DEFAULT_EMBER_SEARCH_REQUEST,
     EmberSearchOptions,
+    EmberSearchRequest,
     EmberTableFiltersState,
     EmberView,
     EMPTY_EMBER_TABLE_FILTERS,
-    parseEmberViewFromPathname,
-    searchParamsToEmberFiltersState,
-} from './EmberNavigationContext.helpers';
+} from './EmberNavigationContext.defs';
 
-export type { EmberSearchOptions, EmberTableFiltersState, EmberView } from './EmberNavigationContext.helpers';
+export type {
+    EmberOrdering,
+    EmberSearchOptions,
+    EmberSearchRequest,
+    EmberTableFiltersState,
+    EmberView,
+} from './EmberNavigationContext.defs';
 
 export interface EmberNavigationContextValue {
     identifier: string | undefined;
     currentView: EmberView;
-    filters: EmberTableFiltersState;
+    dataTableFilters: EmberTableFiltersState;
+    searchRequest: EmberSearchRequest;
 
-    updateFilter: (updates: Partial<EmberTableFiltersState>, options?: { replace?: boolean }) => void;
-    clearFilters: () => void;
+    updateDataTableFilter: (updates: Partial<EmberTableFiltersState>, options?: { replace?: boolean }) => void;
+    clearDataTableFilters: () => void;
+
+    updateSearchRequest: (updates: Partial<EmberSearchRequest>, options?: { replace?: boolean }) => void;
+    clearSearchRequest: () => void;
 
     goToOverview: (options?: EmberSearchOptions) => void;
     goToData: (options?: EmberSearchOptions) => void;
@@ -35,9 +51,10 @@ export function EmberNavigationProvider({ children }: PropsWithChildren) {
     const [searchParams, setSearchParams] = useSearchParams();
 
     const currentView = useMemo(() => parseEmberViewFromPathname(pathname), [pathname]);
-    const filters = useMemo(() => searchParamsToEmberFiltersState(searchParams), [searchParams]);
+    const dataTableFilters = useMemo(() => searchParamsToEmberFiltersState(searchParams), [searchParams]);
+    const searchRequest = useMemo(() => searchParamsToEmberSearchRequest(searchParams), [searchParams]);
 
-    const updateFilter = useCallback(
+    const updateDataTableFilter = useCallback(
         (updates: Partial<EmberTableFiltersState>, options?: { replace?: boolean }) => {
             setSearchParams(
                 (prev) => {
@@ -58,7 +75,7 @@ export function EmberNavigationProvider({ children }: PropsWithChildren) {
         [setSearchParams]
     );
 
-    const clearFilters = useCallback(() => {
+    const clearDataTableFilters = useCallback(() => {
         setSearchParams(
             (prev) =>
                 emberFiltersStateToSearchParams(prev, {
@@ -72,28 +89,51 @@ export function EmberNavigationProvider({ children }: PropsWithChildren) {
         );
     }, [setSearchParams]);
 
+    const updateSearchRequest = useCallback(
+        (updates: Partial<EmberSearchRequest>, options?: { replace?: boolean }) => {
+            setSearchParams(
+                (prev) =>
+                    emberSearchRequestToSearchParams(prev, {
+                        ...searchParamsToEmberSearchRequest(prev),
+                        ...updates,
+                    }),
+                { replace: options?.replace ?? false }
+            );
+        },
+        [setSearchParams]
+    );
+
+    const clearSearchRequest = useCallback(() => {
+        setSearchParams((prev) => emberSearchRequestToSearchParams(prev, DEFAULT_EMBER_SEARCH_REQUEST), {
+            replace: true,
+        });
+    }, [setSearchParams]);
+
     const goToOverview = useCallback(
         (options?: EmberSearchOptions) => {
             if (!identifier) return;
-            navigate(buildOverviewPath(identifier, options?.filters ?? filters));
+            navigate(buildOverviewPath(identifier, options?.dataTableFilters ?? dataTableFilters));
         },
-        [filters, identifier, navigate]
+        [dataTableFilters, identifier, navigate]
     );
 
     const goToData = useCallback(
         (options?: EmberSearchOptions) => {
             if (!identifier) return;
-            navigate(buildDataPath(identifier, options?.filters ?? filters));
+            navigate(buildDataPath(identifier, options?.dataTableFilters ?? dataTableFilters));
         },
-        [filters, identifier, navigate]
+        [dataTableFilters, identifier, navigate]
     );
 
     const value: EmberNavigationContextValue = {
         identifier,
         currentView,
-        filters,
-        updateFilter,
-        clearFilters,
+        dataTableFilters,
+        searchRequest,
+        updateDataTableFilter,
+        clearDataTableFilters,
+        updateSearchRequest,
+        clearSearchRequest,
         goToOverview,
         goToData,
     };

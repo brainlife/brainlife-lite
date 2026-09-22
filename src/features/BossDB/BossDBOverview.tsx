@@ -1,26 +1,35 @@
 import PageSection from '@/components/PageSection';
 import Markdown from '@/components/Markdown/Markdown';
-import { IBossDBCollection } from '@/models/BossDB.model';
+import { bossDBQueries } from '@/hooks/bossDBQueries';
 import { Box, Button, Divider, Grid, Link, Stack, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import { BookOpen, FileText } from 'lucide-react';
 import { Link as RouterLink } from 'react-router-dom';
 import BossDBPageHeader from './components/BossDBPageHeader';
 import BossDBPageSidebar from './components/BossDBPageSidebar';
+import { useBossDBNavigation } from './contexts/BossDBNavigationContext';
 
 const overviewPaddingSx = { pt: 2, pb: 6 };
 
-function BossDBOverview({ collection }: { collection: IBossDBCollection }) {
-    if (!collection) {
+function BossDBOverview() {
+    const { identifier } = useBossDBNavigation();
+    const { data: collection, isError } = useQuery(bossDBQueries.detail(identifier));
+
+    if (isError) {
         return (
             <Box sx={overviewPaddingSx}>
                 <Typography color="error" variant="body2">
-                    Collection details not found.
+                    There was an error loading this collection. Please try again.
                 </Typography>
                 <Button component={RouterLink} to="/public-datasets/bossdb" size="small" sx={{ mt: 1 }}>
                     Back to BossDB
                 </Button>
             </Box>
         );
+    }
+
+    if (!collection) {
+        return null;
     }
 
     return (

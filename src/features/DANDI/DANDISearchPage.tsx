@@ -11,27 +11,13 @@ import {
     Select,
     Skeleton,
     TablePagination,
-    TextField,
     Typography,
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
 import DANDIPageListItem from './components/DANDIPageListItem';
-
-type DandiOrdering = 'id' | '-id' | 'modified' | '-modified' | 'name' | '-name' | 'size' | '-size' | 'stars' | '-stars';
-
-const DANDI_SORT_OPTIONS: { value: DandiOrdering; label: string }[] = [
-    { value: '-modified', label: 'Modified (newest)' },
-    { value: 'modified', label: 'Modified (oldest)' },
-    { value: 'id', label: 'ID (ascending)' },
-    { value: '-id', label: 'ID (descending)' },
-    { value: 'name', label: 'Name (A - Z)' },
-    { value: '-name', label: 'Name (Z - A)' },
-    { value: '-size', label: 'Size (largest)' },
-    { value: 'size', label: 'Size (smallest)' },
-    { value: '-stars', label: 'Most starred' },
-    { value: 'stars', label: 'Least starred' },
-];
+import { DANDINavigationProvider, DANDIOrdering, useDANDINavigation } from './contexts/DANDINavigationContext';
+import { DANDI_SEARCH_PAGE_SIZE_OPTIONS, DANDI_SORT_OPTIONS } from './contexts/DANDINavigationContext.defs';
+import InputDebounced from '@/components/InputDebounced';
 
 function DANDILoadingSkeleton() {
     return (
@@ -52,47 +38,38 @@ function DANDILoadingSkeleton() {
     );
 }
 
-function DANDISearchPage() {
-    const [searchTerm, setSearchTerm] = useState('');
-    const [request, setRequest] = useState<{
-        search: string;
-        page: number;
-        pageSize: number;
-        ordering: DandiOrdering;
-    }>({ search: '', page: 1, pageSize: 10, ordering: '-modified' });
+function DANDISearchPageContent() {
+    const { searchRequest, updateSearchRequest } = useDANDINavigation();
+
+    const handleSearchChange = (value: string) => {
+        updateSearchRequest({ search: value.trim(), page: 1 }, { replace: true });
+    };
+
     const {
         data: dandiResponse,
         isLoading,
         isError,
         isFetching,
         isPlaceholderData,
-    } = useQuery(dandiQueries.list({ ...request, draft: true }));
+    } = useQuery(dandiQueries.list({ ...searchRequest, draft: true }));
 
-    const currentPage = request.page;
-    const itemsPerPage = request.pageSize;
+    const currentPage = searchRequest.page;
+    const itemsPerPage = searchRequest.pageSize;
     const totalItems = dandiResponse?.count ?? 0;
     const totalPages = Math.ceil(totalItems / itemsPerPage);
 
-    useEffect(() => {
-        const timer = window.setTimeout(() => {
-            setRequest((previous) =>
-                previous.search === searchTerm.trim() ? previous : { ...previous, search: searchTerm.trim(), page: 1 }
-            );
-        }, 300);
-        return () => window.clearTimeout(timer);
-    }, [searchTerm]);
-
     const handlePageChange = (_event: unknown, page: number) => {
-        setRequest((previous) => ({ ...previous, page }));
+        updateSearchRequest({ page });
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
     const handleItemsPerPageChange = (newItemsPerPage: number) => {
-        setRequest((previous) => ({ ...previous, pageSize: newItemsPerPage, page: 1 }));
+        updateSearchRequest({ pageSize: newItemsPerPage, page: 1 });
     };
 
-    const handleOrderingChange = (ordering: DandiOrdering) => {
-        setRequest((previous) => (previous.ordering === ordering ? previous : { ...previous, ordering, page: 1 }));
+    const handleOrderingChange = (ordering: DANDIOrdering) => {
+        if (ordering === searchRequest.ordering) return;
+        updateSearchRequest({ ordering, page: 1 });
     };
 
     return (
@@ -110,21 +87,22 @@ function DANDISearchPage() {
                         flexWrap: { xs: 'wrap', sm: 'nowrap' },
                     }}
                 >
-                    <TextField
+                    <InputDebounced
                         fullWidth
                         size="small"
                         variant="outlined"
                         placeholder="Search DANDI datasets"
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
+                        value={searchRequest.search}
+                        debounceMs={300}
+                        onDebouncedChange={handleSearchChange}
                     />
                     <FormControl size="small" sx={{ minWidth: 200, flexShrink: 0 }}>
                         <InputLabel id="dandi-sort-label">Sort by</InputLabel>
                         <Select
                             labelId="dandi-sort-label"
                             label="Sort by"
-                            value={request.ordering}
-                            onChange={(e) => handleOrderingChange(e.target.value as DandiOrdering)}
+                            value={searchRequest.ordering}
+                            onChange={(e) => handleOrderingChange(e.target.value as DANDIOrdering)}
                         >
                             {DANDI_SORT_OPTIONS.map((option) => (
                                 <MenuItem key={option.value} value={option.value}>
@@ -154,7 +132,7 @@ function DANDISearchPage() {
                             pageIndex={currentPage - 1}
                             pageCount={totalPages}
                             pageSize={itemsPerPage}
-                            pageSizeOptions={[10, 20, 50, 100]}
+                            pageSizeOptions={DANDI_SEARCH_PAGE_SIZE_OPTIONS}
                             disabled={isPlaceholderData}
                             onPageChange={(pageIndex) => handlePageChange(null, pageIndex + 1)}
                             onPageSizeChange={handleItemsPerPageChange}
@@ -166,7 +144,7 @@ function DANDISearchPage() {
                                 <>
                                     Showing {Math.min((currentPage - 1) * itemsPerPage + 1, totalItems)}-
                                     {Math.min(currentPage * itemsPerPage, totalItems)} of {totalItems} datasets
-                                    {request.search && ` matching "${request.search}"`}
+                                    {searchRequest.search && ` matching "${searchRequest.search}"`}
                                 </>
                             )}
                         </Typography>
@@ -176,7 +154,7 @@ function DANDISearchPage() {
                 {/* No Results Message */}
                 {!isLoading && !isError && !isFetching && totalItems === 0 && (
                     <Typography color="warning.main" variant="body2" sx={{ mb: 2 }}>
-                        {request.search ? 'No datasets found matching your search' : 'No DANDI datasets found'}
+                        {searchRequest.search ? 'No datasets found matching your search' : 'No DANDI datasets found'}
                     </Typography>
                 )}
 
@@ -204,7 +182,7 @@ function DANDISearchPage() {
                             onPageChange={(_event, nextPage) => handlePageChange(null, nextPage + 1)}
                             rowsPerPage={itemsPerPage}
                             onRowsPerPageChange={(event) => handleItemsPerPageChange(Number(event.target.value))}
-                            rowsPerPageOptions={[10, 20, 50, 100]}
+                            rowsPerPageOptions={DANDI_SEARCH_PAGE_SIZE_OPTIONS}
                             disabled={isFetching}
                             slotProps={{
                                 select: { disabled: isFetching },
@@ -219,6 +197,14 @@ function DANDISearchPage() {
                 )}
             </Box>
         </Box>
+    );
+}
+
+function DANDISearchPage() {
+    return (
+        <DANDINavigationProvider>
+            <DANDISearchPageContent />
+        </DANDINavigationProvider>
     );
 }
 

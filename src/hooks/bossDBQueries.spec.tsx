@@ -12,7 +12,7 @@ function List() {
 }
 function Detail({ id }: { id: string }) {
     const { data, isError } = useQuery(bossDBQueries.detail(id));
-    return <div>{isError ? 'Collection not found' : !Array.isArray(data) ? data?.name : ''}</div>;
+    return <div>{isError ? 'Collection not found' : data?.name || ''}</div>;
 }
 
 describe('BossDB catalog cache', () => {

@@ -26,6 +26,12 @@ export interface IBossDBNeuroglancer {
     URI: string;
 }
 
+export interface IBossDBChannel {
+    name: string;
+    type?: string;
+    datatype?: string;
+}
+
 export interface IBossDBCollection {
     name: string;
     id: string;

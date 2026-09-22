@@ -20,14 +20,14 @@ import DANDITableActions from './components/DANDITableActions';
 import DANDITableBody from './components/DANDITableBody';
 import DANDITableHead from './components/DANDITableHead';
 import { useDANDINavigation } from './contexts/DANDINavigationContext';
-import { DANDI_FILE_TYPE_OPTIONS, DANDI_PAGE_SIZE_OPTIONS } from './contexts/DANDINavigationContext.helpers';
+import { DANDI_FILE_TYPE_OPTIONS, DANDI_PAGE_SIZE_OPTIONS } from './contexts/DANDINavigationContext.defs';
 import useDANDITableState from './hooks/useDANDITableState';
 
 function DANDIData() {
-    const { identifier, filters, updateFilter } = useDANDINavigation();
+    const { identifier, dataTableFilters, updateDataTableFilter } = useDANDINavigation();
     const { data: dandiset } = useQuery(dandiQueries.detail(identifier));
     const defaultVersion = dandiset?.most_recent_published_version?.version || dandiset?.draft_version?.version || '';
-    const version = filters.version || defaultVersion;
+    const version = dataTableFilters.version || defaultVersion;
 
     const { data: versionsData } = useQuery(dandiQueries.versions(identifier || ''));
 
@@ -38,7 +38,7 @@ function DANDIData() {
     const pageIndex = table.getState().pagination.pageIndex;
     const pageSize = table.getState().pagination.pageSize;
     const pageCount = Math.max(1, table.getPageCount());
-    const hasFilters = Boolean(filters.searchTerm || filters.fileType);
+    const hasFilters = Boolean(dataTableFilters.searchTerm || dataTableFilters.fileType);
 
     if (isError) {
         return (
@@ -58,7 +58,7 @@ function DANDIData() {
                     <Select
                         label="Version"
                         value={version}
-                        onChange={(event) => updateFilter({ version: event.target.value })}
+                        onChange={(event) => updateDataTableFilter({ version: event.target.value })}
                     >
                         {(versionsData?.results || []).map((item) => (
                             <MenuItem key={item.version} value={item.version}>
@@ -71,8 +71,8 @@ function DANDIData() {
                     size="small"
                     label="Search"
                     placeholder="Search subjects, sessions, or filenames"
-                    value={filters.searchTerm}
-                    onDebouncedChange={(value) => updateFilter({ searchTerm: value }, { replace: true })}
+                    value={dataTableFilters.searchTerm}
+                    onDebouncedChange={(value) => updateDataTableFilter({ searchTerm: value }, { replace: true })}
                     debounceMs={300}
                     sx={{ flex: 1, minWidth: 220 }}
                 />
@@ -80,8 +80,8 @@ function DANDIData() {
                     <InputLabel>File type</InputLabel>
                     <Select
                         label="File type"
-                        value={filters.fileType}
-                        onChange={(event) => updateFilter({ fileType: event.target.value })}
+                        value={dataTableFilters.fileType}
+                        onChange={(event) => updateDataTableFilter({ fileType: event.target.value })}
                     >
                         <MenuItem value="">All types</MenuItem>
                         {DANDI_FILE_TYPE_OPTIONS.map((type) => (

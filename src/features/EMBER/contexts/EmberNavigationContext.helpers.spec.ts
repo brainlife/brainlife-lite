@@ -1,12 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import {
+    DEFAULT_EMBER_SEARCH_REQUEST,
+    EMBER_FILTER_PARAMS,
+    EMBER_SEARCH_REQUEST_PARAMS,
+    EMPTY_EMBER_TABLE_FILTERS,
+} from './EmberNavigationContext.defs';
+import {
     buildDataPath,
     buildOverviewPath,
-    EMBER_FILTER_PARAMS,
     emberFiltersStateToSearchParams,
-    EMPTY_EMBER_TABLE_FILTERS,
+    emberSearchRequestToSearchParams,
     parseEmberViewFromPathname,
     searchParamsToEmberFiltersState,
+    searchParamsToEmberSearchRequest,
 } from './EmberNavigationContext.helpers';
 
 describe('searchParamsToEmberFiltersState', () => {
@@ -28,19 +34,22 @@ describe('searchParamsToEmberFiltersState', () => {
     });
 
     it('ignores invalid page, pageSize, type, and unprefixed keys', () => {
-        const params = new URLSearchParams('page=3&pageSize=50&type=nwb&ember_page=0&ember_pageSize=15&ember_type=exe');
+        const params = new URLSearchParams(
+            'page=3&pageSize=50&type=nwb&ember_page=0&ember_pageSize=15&ember_type=exe&embersearch_search=brain&embersearch_page=2'
+        );
         expect(searchParamsToEmberFiltersState(params)).toEqual(EMPTY_EMBER_TABLE_FILTERS);
     });
 });
 
 describe('emberFiltersStateToSearchParams', () => {
     it('omits defaults and preserves unrelated params', () => {
-        const prev = new URLSearchParams('foo=bar&ember_version=old&ember_page=9');
+        const prev = new URLSearchParams('foo=bar&embersearch_search=brain&ember_version=old&ember_page=9');
         const next = emberFiltersStateToSearchParams(prev, {
             ...EMPTY_EMBER_TABLE_FILTERS,
             version: 'draft',
         });
         expect(next.get('foo')).toBe('bar');
+        expect(next.get(EMBER_SEARCH_REQUEST_PARAMS.search)).toBe('brain');
         expect(next.get(EMBER_FILTER_PARAMS.version)).toBe('draft');
         expect(next.get(EMBER_FILTER_PARAMS.search)).toBeNull();
         expect(next.get(EMBER_FILTER_PARAMS.fileType)).toBeNull();
@@ -79,6 +88,60 @@ describe('build paths', () => {
             })
         ).toBe(
             '/public-datasets/ember/000003/data?ember_version=draft&ember_search=sub-01&ember_type=nwb&ember_page=2&ember_pageSize=50'
+        );
+    });
+});
+
+describe('searchParamsToEmberSearchRequest', () => {
+    it('returns defaults when no request params are present', () => {
+        expect(searchParamsToEmberSearchRequest(new URLSearchParams())).toEqual(DEFAULT_EMBER_SEARCH_REQUEST);
+    });
+
+    it('reads search, page, page size, and ordering', () => {
+        const params = new URLSearchParams(
+            'embersearch_search=brain&embersearch_page=3&embersearch_pageSize=50&embersearch_ordering=name&ember_search=sub-01'
+        );
+        expect(searchParamsToEmberSearchRequest(params)).toEqual({
+            search: 'brain',
+            page: 3,
+            pageSize: 50,
+            ordering: 'name',
+        });
+    });
+
+    it('ignores invalid page, page size, and ordering', () => {
+        const params = new URLSearchParams('embersearch_page=0&embersearch_pageSize=15&embersearch_ordering=unknown');
+        expect(searchParamsToEmberSearchRequest(params)).toEqual(DEFAULT_EMBER_SEARCH_REQUEST);
+    });
+
+    it('ignores unprefixed params and dataset table params', () => {
+        const params = new URLSearchParams(
+            'search=brain&page=3&pageSize=50&ordering=name&ember_search=sub-01&ember_page=2'
+        );
+        expect(searchParamsToEmberSearchRequest(params)).toEqual(DEFAULT_EMBER_SEARCH_REQUEST);
+    });
+});
+
+describe('emberSearchRequestToSearchParams', () => {
+    it('omits defaults and preserves table filter params', () => {
+        const prev = new URLSearchParams('ember_search=sub-01&embersearch_search=old&embersearch_page=9');
+        const next = emberSearchRequestToSearchParams(prev, DEFAULT_EMBER_SEARCH_REQUEST);
+        expect(next.get('ember_search')).toBe('sub-01');
+        expect(next.get(EMBER_SEARCH_REQUEST_PARAMS.search)).toBeNull();
+        expect(next.get(EMBER_SEARCH_REQUEST_PARAMS.page)).toBeNull();
+        expect(next.get(EMBER_SEARCH_REQUEST_PARAMS.pageSize)).toBeNull();
+        expect(next.get(EMBER_SEARCH_REQUEST_PARAMS.ordering)).toBeNull();
+    });
+
+    it('writes non-default search, page, page size, and ordering', () => {
+        const next = emberSearchRequestToSearchParams(new URLSearchParams(), {
+            search: 'brain',
+            page: 2,
+            pageSize: 20,
+            ordering: 'name',
+        });
+        expect(next.toString()).toBe(
+            'embersearch_search=brain&embersearch_page=2&embersearch_pageSize=20&embersearch_ordering=name'
         );
     });
 });

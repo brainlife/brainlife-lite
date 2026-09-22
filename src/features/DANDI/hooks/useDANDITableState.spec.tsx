@@ -5,12 +5,12 @@ import useDANDITableState from './useDANDITableState';
 
 const state = vi.hoisted(() => ({
     identifier: '000724',
-    filters: { version: 'draft', pageIndex: 0, pageSize: 20, searchTerm: '', fileType: '' },
+    dataTableFilters: { version: 'draft', pageIndex: 0, pageSize: 20, searchTerm: '', fileType: '' },
     assets: [] as { asset_id: string; path: string }[],
     placeholder: false,
 }));
 vi.mock('../contexts/DANDINavigationContext', () => ({
-    useDANDINavigation: () => ({ ...state, updateFilter: vi.fn() }),
+    useDANDINavigation: () => ({ ...state, updateDataTableFilter: vi.fn() }),
 }));
 vi.mock('@tanstack/react-query', () => ({
     useQuery: () => ({ data: { assets: state.assets, count: 40 }, isPlaceholderData: state.placeholder }),
@@ -20,7 +20,7 @@ vi.mock('@/hooks/dandiQueries', () => ({ dandiQueries: { assets: vi.fn() } }));
 describe('DANDI selection and mapping state', () => {
     beforeEach(() => {
         state.identifier = '000724';
-        state.filters.version = 'draft';
+        state.dataTableFilters.version = 'draft';
         state.placeholder = false;
         state.assets = [
             {
@@ -45,7 +45,7 @@ describe('DANDI selection and mapping state', () => {
             raw: '6aa9af7fdeee1367b4399845',
             gt: '5a281aee2c214c9ba83ce620',
         });
-        state.filters.version = '0.260101.0000';
+        state.dataTableFilters.version = '0.260101.0000';
         state.placeholder = true;
         rerender();
         expect(result.current.selectedAssetIds).toEqual([]);

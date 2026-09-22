@@ -21,8 +21,10 @@ import AppsPage from './features/Apps/AppsPage';
 import Assistant from './features/Assistant/Assistant';
 import SharedConversation from './features/Assistant/SharedConversation';
 import { AssistantProvider } from './features/Assistant/contexts/AssistantContext';
-import BossDBDetailPage from './features/BossDB/BossDBDetailPage';
 import BossDBSearchPage from './features/BossDB/BossDBSearchPage';
+import BossDBPage from './features/BossDB/BossDBPage';
+import BossDBOverview from './features/BossDB/BossDBOverview';
+import BossDBData from './features/BossDB/BossDBData';
 import BossDBS3Browser from './features/BossDB/BossDBS3Browser';
 import CollectionPage from './features/Collection/CollectionPage';
 import CollectionPageData from './features/Collection/components/CollectionPageData';
@@ -34,8 +36,6 @@ import DANDIData from './features/DANDI/DANDIData';
 import DANDISearchPage from './features/DANDI/DANDISearchPage';
 import DatatypesPage from './features/Datatypes/DatatypesPage';
 import EmberData from './features/EMBER/EmberData';
-import EmberOverview from './features/EMBER/EmberOverview';
-import EmberPage from './features/EMBER/EmberPage';
 import EmberSearchPage from './features/EMBER/EmberSearchPage';
 import Hub from './features/Hub/Hub';
 import ProjectData from './features/ProjectData/ProjectData';
@@ -54,6 +54,8 @@ import AuthRouteGuard from './guards/AuthRouteGuard';
 import ProjectAgreementsGuard from './guards/ProjectAgreementsGuard';
 import ProjectRouteGuard from './guards/ProjectRouteGuard';
 import theme from './theme';
+import EmberPage from './features/EMBER/EMBERPage';
+import EmberOverview from './features/EMBER/EMBEROverview';
 
 function LegacyPublicationEditRedirect() {
     const { publicationId } = useParams<{ publicationId: string }>();
@@ -113,7 +115,10 @@ function AppRoutes() {
             </Route>
             <Route path="/public-datasets/bossdb/s3-browser" element={<BossDBS3Browser />} />
             <Route path="/public-datasets/bossdb" element={<BossDBSearchPage />} />
-            <Route path="/public-datasets/bossdb/:id" element={<BossDBDetailPage />} />
+            <Route path="/public-datasets/bossdb/:identifier" element={<BossDBPage />}>
+                <Route index element={<BossDBOverview />} />
+                <Route path="data" element={<BossDBData />} />
+            </Route>
             <Route
                 path="/dashboard"
                 element={

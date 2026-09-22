@@ -11,27 +11,13 @@ import {
     Select,
     Skeleton,
     TablePagination,
-    TextField,
     Typography,
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
 import EMBERPageListItem from './components/EMBERPageListItem';
-
-type EmberOrdering = 'id' | '-id' | 'modified' | '-modified' | 'name' | '-name' | 'size' | '-size' | 'stars' | '-stars';
-
-const EMBER_SORT_OPTIONS: { value: EmberOrdering; label: string }[] = [
-    { value: '-modified', label: 'Modified (newest)' },
-    { value: 'modified', label: 'Modified (oldest)' },
-    { value: 'id', label: 'ID (ascending)' },
-    { value: '-id', label: 'ID (descending)' },
-    { value: 'name', label: 'Name (A - Z)' },
-    { value: '-name', label: 'Name (Z - A)' },
-    { value: '-size', label: 'Size (largest)' },
-    { value: 'size', label: 'Size (smallest)' },
-    { value: '-stars', label: 'Most starred' },
-    { value: 'stars', label: 'Least starred' },
-];
+import { EmberNavigationProvider, EmberOrdering, useEmberNavigation } from './contexts/EmberNavigationContext';
+import { EMBER_SEARCH_PAGE_SIZE_OPTIONS, EMBER_SORT_OPTIONS } from './contexts/EmberNavigationContext.defs';
+import InputDebounced from '@/components/InputDebounced';
 
 function EmberLoadingSkeleton() {
     return (
@@ -52,47 +38,38 @@ function EmberLoadingSkeleton() {
     );
 }
 
-function EmberSearchPage() {
-    const [searchTerm, setSearchTerm] = useState('');
-    const [request, setRequest] = useState<{
-        search: string;
-        page: number;
-        pageSize: number;
-        ordering: EmberOrdering;
-    }>({ search: '', page: 1, pageSize: 10, ordering: '-modified' });
+function EmberSearchPageContent() {
+    const { searchRequest, updateSearchRequest } = useEmberNavigation();
+
+    const handleSearchChange = (value: string) => {
+        updateSearchRequest({ search: value.trim(), page: 1 }, { replace: true });
+    };
+
     const {
         data: emberResponse,
         isLoading,
         isError,
         isFetching,
         isPlaceholderData,
-    } = useQuery(emberQueries.list({ ...request, draft: true }));
+    } = useQuery(emberQueries.list({ ...searchRequest, draft: true }));
 
-    const currentPage = request.page;
-    const itemsPerPage = request.pageSize;
+    const currentPage = searchRequest.page;
+    const itemsPerPage = searchRequest.pageSize;
     const totalItems = emberResponse?.count ?? 0;
     const totalPages = Math.ceil(totalItems / itemsPerPage);
 
-    useEffect(() => {
-        const timer = window.setTimeout(() => {
-            setRequest((previous) =>
-                previous.search === searchTerm.trim() ? previous : { ...previous, search: searchTerm.trim(), page: 1 }
-            );
-        }, 300);
-        return () => window.clearTimeout(timer);
-    }, [searchTerm]);
-
     const handlePageChange = (_event: unknown, page: number) => {
-        setRequest((previous) => ({ ...previous, page }));
+        updateSearchRequest({ page });
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
     const handleItemsPerPageChange = (newItemsPerPage: number) => {
-        setRequest((previous) => ({ ...previous, pageSize: newItemsPerPage, page: 1 }));
+        updateSearchRequest({ pageSize: newItemsPerPage, page: 1 });
     };
 
     const handleOrderingChange = (ordering: EmberOrdering) => {
-        setRequest((previous) => (previous.ordering === ordering ? previous : { ...previous, ordering, page: 1 }));
+        if (ordering === searchRequest.ordering) return;
+        updateSearchRequest({ ordering, page: 1 });
     };
 
     return (
@@ -110,20 +87,21 @@ function EmberSearchPage() {
                         flexWrap: { xs: 'wrap', sm: 'nowrap' },
                     }}
                 >
-                    <TextField
+                    <InputDebounced
                         fullWidth
                         size="small"
                         variant="outlined"
                         placeholder="Search EMBER datasets"
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
+                        value={searchRequest.search}
+                        debounceMs={300}
+                        onDebouncedChange={handleSearchChange}
                     />
                     <FormControl size="small" sx={{ minWidth: 200, flexShrink: 0 }}>
                         <InputLabel id="ember-sort-label">Sort by</InputLabel>
                         <Select
                             labelId="ember-sort-label"
                             label="Sort by"
-                            value={request.ordering}
+                            value={searchRequest.ordering}
                             onChange={(e) => handleOrderingChange(e.target.value as EmberOrdering)}
                         >
                             {EMBER_SORT_OPTIONS.map((option) => (
@@ -154,7 +132,7 @@ function EmberSearchPage() {
                             pageIndex={currentPage - 1}
                             pageCount={totalPages}
                             pageSize={itemsPerPage}
-                            pageSizeOptions={[10, 20, 50, 100]}
+                            pageSizeOptions={EMBER_SEARCH_PAGE_SIZE_OPTIONS}
                             disabled={isPlaceholderData}
                             onPageChange={(pageIndex) => handlePageChange(null, pageIndex + 1)}
                             onPageSizeChange={handleItemsPerPageChange}
@@ -166,7 +144,7 @@ function EmberSearchPage() {
                                 <>
                                     Showing {Math.min((currentPage - 1) * itemsPerPage + 1, totalItems)}-
                                     {Math.min(currentPage * itemsPerPage, totalItems)} of {totalItems} datasets
-                                    {request.search && ` matching "${request.search}"`}
+                                    {searchRequest.search && ` matching "${searchRequest.search}"`}
                                 </>
                             )}
                         </Typography>
@@ -175,7 +153,7 @@ function EmberSearchPage() {
 
                 {!isLoading && !isError && !isFetching && totalItems === 0 && (
                     <Typography color="warning.main" variant="body2" sx={{ mb: 2 }}>
-                        {request.search ? 'No datasets found matching your search' : 'No EMBER datasets found'}
+                        {searchRequest.search ? 'No datasets found matching your search' : 'No EMBER datasets found'}
                     </Typography>
                 )}
 
@@ -201,7 +179,7 @@ function EmberSearchPage() {
                             onPageChange={(_event, nextPage) => handlePageChange(null, nextPage + 1)}
                             rowsPerPage={itemsPerPage}
                             onRowsPerPageChange={(event) => handleItemsPerPageChange(Number(event.target.value))}
-                            rowsPerPageOptions={[10, 20, 50, 100]}
+                            rowsPerPageOptions={EMBER_SEARCH_PAGE_SIZE_OPTIONS}
                             disabled={isFetching}
                             slotProps={{
                                 select: { disabled: isFetching },
@@ -216,6 +194,14 @@ function EmberSearchPage() {
                 )}
             </Box>
         </Box>
+    );
+}
+
+function EmberSearchPage() {
+    return (
+        <EmberNavigationProvider>
+            <EmberSearchPageContent />
+        </EmberNavigationProvider>
     );
 }
 

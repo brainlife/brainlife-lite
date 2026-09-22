@@ -1,4 +1,4 @@
-import { IBossDBCollection, IBossDBResponse } from '@/models/BossDB.model';
+import { IBossDBChannel, IBossDBCollection, IBossDBResponse } from '@/models/BossDB.model';
 import { queryOptions } from '@tanstack/react-query';
 import axios from 'axios';
 
@@ -25,12 +25,44 @@ export const bossDBQueries = {
     detail: (collectionId?: string) =>
         queryOptions({
             ...catalogQuery(),
-            select: (catalog): IBossDBCollection | IBossDBCollection[] => {
-                if (!collectionId) return Object.values(catalog);
-                const collection = catalog[collectionId];
+            enabled: !!collectionId,
+            select: (catalog): IBossDBCollection => {
+                const collection = catalog[collectionId!];
                 if (!collection) throw new Error(`Collection ${collectionId} not found`);
                 return collection;
             },
+        }),
+    experiments: (collectionName: string) =>
+        queryOptions({
+            queryKey: [...bossDBQueries.collections(), 'experiments', collectionName],
+            queryFn: async ({ signal }): Promise<string[]> => {
+                const response = await axios.get<{ experiments: string[] }>(
+                    `https://api.bossdb.io/v1/collection/${encodeURIComponent(collectionName)}/experiment/`,
+                    { signal }
+                );
+                return response.data.experiments || [];
+            },
+            enabled: !!collectionName,
+            staleTime: 5 * 60 * 1000,
+            refetchOnWindowFocus: false,
+        }),
+    channels: (collectionName: string, experiment: string) =>
+        queryOptions({
+            queryKey: [...bossDBQueries.collections(), 'channels', collectionName, experiment],
+            queryFn: async ({ signal }): Promise<IBossDBChannel[]> => {
+                const base = `https://api.bossdb.io/v1/collection/${encodeURIComponent(collectionName)}/experiment/${encodeURIComponent(experiment)}`;
+                const response = await axios.get<{ channels: string[] }>(`${base}/channel/`, { signal });
+                return Promise.all(
+                    (response.data.channels || []).map((channel) =>
+                        axios
+                            .get<IBossDBChannel>(`${base}/channel/${encodeURIComponent(channel)}/`, { signal })
+                            .then((item) => item.data)
+                    )
+                );
+            },
+            enabled: !!collectionName && !!experiment,
+            staleTime: 5 * 60 * 1000,
+            refetchOnWindowFocus: false,
         }),
     metadata: (collection: string, key?: string) =>
         queryOptions({

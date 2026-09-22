@@ -1,38 +1,32 @@
+import bossdbLogo from '@/assets/bossdb.png';
 import { IBossDBCollection } from '@/models/BossDB.model';
 import { Avatar, Box, Chip, Paper, Typography } from '@mui/material';
+import { Calendar, Database, FileText } from 'lucide-react';
 import { memo, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Calendar, Database, FileText } from 'lucide-react';
+import { metadataLabel } from '../BossDB.helpers';
 
-interface BossDBPageListItemProps extends IBossDBCollection {}
+const MAX_VISIBLE_TAGS = 8;
 
-function BossDBPageListItem(props: BossDBPageListItemProps) {
-    const { id, name, public: isPublic, date, hero, species, blurb, tags, publications, dataTypes } = props;
+function BossDBPageListItem(collection: IBossDBCollection) {
+    const { id, name, public: isPublic, date, hero, species, tags, publications, dataTypes } = collection;
     const navigate = useNavigate();
+    const publicationCount = publications?.length ?? 0;
+    const dataTypeCount = dataTypes?.length ?? 0;
 
-    // Flatten species and tags into unified metadata items
-    const metadataItems = useMemo(() => {
-        const items: { label: string; type: 'species' | 'tag' }[] = [];
-
-        species.forEach((s) => {
-            const label = typeof s === 'string' ? s : JSON.stringify(s);
-            if (label && !items.some((i) => i.label.toLowerCase() === label.toLowerCase())) {
-                items.push({ label, type: 'species' });
+    const tagLabels = useMemo(() => {
+        const labels: string[] = [];
+        for (const value of [...(species ?? []), ...(tags ?? [])]) {
+            const label = metadataLabel(value);
+            if (label && !labels.some((existing) => existing.toLowerCase() === label.toLowerCase())) {
+                labels.push(label);
             }
-        });
-
-        tags.forEach((t) => {
-            const label = typeof t === 'string' ? t : JSON.stringify(t);
-            if (label && !items.some((i) => i.label.toLowerCase() === label.toLowerCase())) {
-                items.push({ label, type: 'tag' });
-            }
-        });
-
-        return items;
+        }
+        return labels;
     }, [species, tags]);
 
-    const displayedMetadata = metadataItems.slice(0, 1);
-    const remainingCount = metadataItems.length - displayedMetadata.length;
+    const visibleTags = tagLabels.slice(0, MAX_VISIBLE_TAGS);
+    const remainingTagCount = tagLabels.length - visibleTags.length;
 
     return (
         <Paper
@@ -41,6 +35,7 @@ function BossDBPageListItem(props: BossDBPageListItemProps) {
             sx={{
                 mb: 1,
                 borderRadius: 0,
+                overflow: 'hidden',
                 transition: 'all 0.2s ease-in-out',
                 '&:hover': {
                     bgcolor: 'action.hover',
@@ -54,18 +49,18 @@ function BossDBPageListItem(props: BossDBPageListItemProps) {
             <Box
                 sx={{
                     display: 'flex',
-                    alignItems: 'center',
+                    alignItems: 'stretch',
                     py: 1.5,
                     px: 3,
                 }}
             >
-                {/* Hero/Avatar Section */}
                 <Box
                     sx={{
                         mr: 3,
                         display: 'flex',
                         justifyContent: 'center',
                         alignItems: 'center',
+                        alignSelf: 'center',
                         width: 48,
                         height: 48,
                         borderRadius: '50%',
@@ -73,105 +68,85 @@ function BossDBPageListItem(props: BossDBPageListItemProps) {
                         flexShrink: 0,
                     }}
                 >
-                    {hero ? (
-                        <Avatar src={hero} sx={{ width: 44, height: 44 }} />
-                    ) : (
-                        <Avatar sx={{ width: 44, height: 44, bgcolor: 'primary.main', fontSize: '1rem' }}>
-                            {name?.substring(0, 2).toUpperCase() || 'BD'}
-                        </Avatar>
-                    )}
+                    <Avatar src={hero || bossdbLogo} alt={name || 'BossDB'} sx={{ width: 40, height: 40 }} />
                 </Box>
 
-                {/* Main Content Section */}
                 <Box sx={{ flexGrow: 1, minWidth: 0, mr: 2 }}>
-                    <Typography variant="subtitle1" fontWeight="bold" color="primary.main" noWrap>
+                    <Typography variant="body2" fontWeight="bold" color="primary.main" noWrap>
                         {name}
                     </Typography>
-                    <Typography
-                        variant="caption"
-                        color="primary.main"
-                        fontWeight="medium"
-                        display="block"
-                        sx={{ mb: 0.5 }}
-                    >
-                        BossDB Collection {id}
-                    </Typography>
-                    <Typography
-                        variant="body2"
-                        color="text.secondary"
-                        sx={{
-                            display: '-webkit-box',
-                            WebkitLineClamp: 2,
-                            WebkitBoxOrient: 'vertical',
-                            overflow: 'hidden',
-                            mb: 1,
-                        }}
-                    >
-                        {blurb}
-                    </Typography>
-
-                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                    <Typography variant="body2">Identifier: {id}</Typography>
+                    <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', mt: 0.5, gap: 1 }}>
                         <Chip
                             size="small"
                             label={isPublic ? 'Public' : 'Private'}
                             color={isPublic ? 'success' : 'warning'}
                             variant="outlined"
                         />
-                        {displayedMetadata.map((item, index) => (
-                            <Chip
-                                key={index}
-                                size="small"
-                                label={item.label}
-                                color={item.type === 'species' ? 'primary' : 'secondary'}
-                                variant="outlined"
-                            />
-                        ))}
-                        {remainingCount > 0 && (
-                            <Chip size="small" label={`+${remainingCount} more`} variant="outlined" />
+                        {dataTypeCount > 0 && (
+                            <Typography
+                                variant="body2"
+                                color="text.secondary"
+                                sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}
+                            >
+                                <Database size={14} /> {`${dataTypeCount} data type${dataTypeCount === 1 ? '' : 's'}`}
+                            </Typography>
                         )}
                     </Box>
                 </Box>
 
-                {/* Meta Information Section */}
                 <Box
                     sx={{
                         display: 'flex',
                         flexDirection: 'column',
-                        minWidth: 200,
-                        width: 200,
-                        ml: 2,
                         flexShrink: 0,
+                        ml: 2,
+                        gap: 0.5,
                     }}
                 >
-                    <Typography
-                        variant="body2"
-                        color="text.secondary"
-                        sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.5 }}
-                    >
-                        <Calendar size={16} /> Created: {new Date(date).toLocaleDateString()}
-                    </Typography>
-
-                    {publications.length > 0 && (
+                    {date && (
                         <Typography
                             variant="body2"
                             color="text.secondary"
-                            sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.5 }}
+                            noWrap
+                            sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}
                         >
-                            <FileText size={16} /> {publications.length} publication{publications.length > 1 ? 's' : ''}
+                            <Calendar size={12} /> Created: {new Date(date).toLocaleDateString()}
                         </Typography>
                     )}
-
-                    {dataTypes.length > 0 && (
+                    {publicationCount > 0 && (
                         <Typography
                             variant="body2"
                             color="text.secondary"
-                            sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 1 }}
+                            noWrap
+                            sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}
                         >
-                            <Database size={16} /> {dataTypes.length} data type{dataTypes.length > 1 ? 's' : ''}
+                            <FileText size={12} /> {`${publicationCount} publication${publicationCount === 1 ? '' : 's'}`}
                         </Typography>
                     )}
                 </Box>
             </Box>
+
+            {visibleTags.length > 0 && (
+                <Box
+                    sx={{
+                        borderTop: '1px solid',
+                        borderColor: 'divider',
+                        px: 3,
+                        py: 1,
+                        bgcolor: 'grey.50',
+                    }}
+                >
+                    <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 0.5 }}>
+                        {visibleTags.map((label) => (
+                            <Chip key={label} size="small" label={label} variant="outlined" sx={{ borderRadius: '4px' }} />
+                        ))}
+                        {remainingTagCount > 0 && (
+                            <Chip size="small" label={`+${remainingTagCount} more`} variant="outlined" />
+                        )}
+                    </Box>
+                </Box>
+            )}
         </Paper>
     );
 }

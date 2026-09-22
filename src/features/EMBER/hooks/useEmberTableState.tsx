@@ -12,7 +12,11 @@ import {
 } from '@tanstack/react-table';
 import { useEffect, useMemo, useState } from 'react';
 import { Box, MenuItem, Select, Typography } from '@mui/material';
-import { canRegisterDandiAsset, DANDI_NIFTI_DATATYPES, suggestedDandiDatatype } from '@/features/DANDI/dandiDatatypeMapping';
+import {
+    canRegisterDandiAsset,
+    DANDI_NIFTI_DATATYPES,
+    suggestedDandiDatatype,
+} from '@/features/DANDI/dandiDatatypeMapping';
 import EmberTableCell from '../components/EmberTableCell';
 import EmberTableHeader from '../components/EmberTableHeader';
 import { EmberTableSelectCell, EmberTableSelectHeader } from '../components/EmberTableSelect';
@@ -27,8 +31,8 @@ export type EmberTableHeaderContext<TValue = unknown> = HeaderContext<EmberTable
 const columnHelper = createColumnHelper<EmberTableRow>();
 
 function useEmberTableState({ defaultVersion }: { defaultVersion: string }) {
-    const { identifier, filters, updateFilter } = useEmberNavigation();
-    const version = filters.version || defaultVersion;
+    const { identifier, dataTableFilters, updateDataTableFilter } = useEmberNavigation();
+    const version = dataTableFilters.version || defaultVersion;
 
     const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
     const [assetDatatypes, setAssetDatatypes] = useState<Record<string, string>>({});
@@ -43,16 +47,19 @@ function useEmberTableState({ defaultVersion }: { defaultVersion: string }) {
     }
 
     useEffect(() => {
-        if (!filters.version && defaultVersion) {
-            updateFilter({ version: defaultVersion, pageIndex: filters.pageIndex }, { replace: true });
+        if (!dataTableFilters.version && defaultVersion) {
+            updateDataTableFilter(
+                { version: defaultVersion, pageIndex: dataTableFilters.pageIndex },
+                { replace: true }
+            );
         }
-    }, [defaultVersion, filters.pageIndex, filters.version, updateFilter]);
+    }, [defaultVersion, dataTableFilters.pageIndex, dataTableFilters.version, updateDataTableFilter]);
 
-    const glob = globFromFilters(filters.searchTerm, filters.fileType);
+    const glob = globFromFilters(dataTableFilters.searchTerm, dataTableFilters.fileType);
     const { data, isLoading, isFetching, isError, isPlaceholderData } = useQuery(
         emberQueries.assets(identifier || '', version, {
-            page: filters.pageIndex + 1,
-            pageSize: filters.pageSize,
+            page: dataTableFilters.pageIndex + 1,
+            pageSize: dataTableFilters.pageSize,
             glob,
         })
     );
@@ -76,13 +83,13 @@ function useEmberTableState({ defaultVersion }: { defaultVersion: string }) {
         });
     }, [data, identifier, isPlaceholderData]);
     const assetCount = (!isPlaceholderData ? data?.count : null) ?? cachedCount ?? 0;
-    const pageCount = assetCount === 0 ? 0 : Math.ceil(assetCount / filters.pageSize);
+    const pageCount = assetCount === 0 ? 0 : Math.ceil(assetCount / dataTableFilters.pageSize);
 
     useEffect(() => {
-        if (pageCount > 0 && filters.pageIndex > pageCount - 1) {
-            updateFilter({ pageIndex: pageCount - 1 }, { replace: true });
+        if (pageCount > 0 && dataTableFilters.pageIndex > pageCount - 1) {
+            updateDataTableFilter({ pageIndex: pageCount - 1 }, { replace: true });
         }
-    }, [filters.pageIndex, pageCount, updateFilter]);
+    }, [dataTableFilters.pageIndex, pageCount, updateDataTableFilter]);
 
     const columns = useMemo(
         () => [
@@ -169,9 +176,9 @@ function useEmberTableState({ defaultVersion }: { defaultVersion: string }) {
         pageCount,
         rowCount: assetCount,
         onPaginationChange: (updater) => {
-            const current = { pageIndex: filters.pageIndex, pageSize: filters.pageSize };
+            const current = { pageIndex: dataTableFilters.pageIndex, pageSize: dataTableFilters.pageSize };
             const next = typeof updater === 'function' ? updater(current) : updater;
-            updateFilter(
+            updateDataTableFilter(
                 next.pageSize !== current.pageSize
                     ? { pageSize: next.pageSize, pageIndex: 0 }
                     : { pageIndex: next.pageIndex },
@@ -180,7 +187,7 @@ function useEmberTableState({ defaultVersion }: { defaultVersion: string }) {
         },
         onRowSelectionChange: setRowSelection,
         state: {
-            pagination: { pageIndex: filters.pageIndex, pageSize: filters.pageSize },
+            pagination: { pageIndex: dataTableFilters.pageIndex, pageSize: dataTableFilters.pageSize },
             rowSelection,
         },
     });

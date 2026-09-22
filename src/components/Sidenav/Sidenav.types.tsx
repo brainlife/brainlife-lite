@@ -137,7 +137,7 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
                     '/public-datasets/ember',
                     '/public-datasets/ember/:identifier/*',
                     '/public-datasets/bossdb',
-                    '/public-datasets/bossdb/:id/*',
+                    '/public-datasets/bossdb/:identifier/*',
                     '/public-datasets/bossdb/s3-browser',
                 ],
                 children: [
@@ -167,7 +167,7 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
                         path: '/public-datasets/bossdb',
                         matchPath: [
                             '/public-datasets/bossdb',
-                            '/public-datasets/bossdb/:id/*',
+                            '/public-datasets/bossdb/:identifier/*',
                             '/public-datasets/bossdb/s3-browser',
                         ],
                         icon: (

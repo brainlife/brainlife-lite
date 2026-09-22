@@ -27,8 +27,8 @@ export type DANDITableHeaderContext<TValue = unknown> = HeaderContext<DANDITable
 const columnHelper = createColumnHelper<DANDITableRow>();
 
 function useDANDITableState({ defaultVersion }: { defaultVersion: string }) {
-    const { identifier, filters, updateFilter } = useDANDINavigation();
-    const version = filters.version || defaultVersion;
+    const { identifier, dataTableFilters, updateDataTableFilter } = useDANDINavigation();
+    const version = dataTableFilters.version || defaultVersion;
 
     const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
     const [assetDatatypes, setAssetDatatypes] = useState<Record<string, string>>({});
@@ -43,16 +43,19 @@ function useDANDITableState({ defaultVersion }: { defaultVersion: string }) {
     }
 
     useEffect(() => {
-        if (!filters.version && defaultVersion) {
-            updateFilter({ version: defaultVersion, pageIndex: filters.pageIndex }, { replace: true });
+        if (!dataTableFilters.version && defaultVersion) {
+            updateDataTableFilter(
+                { version: defaultVersion, pageIndex: dataTableFilters.pageIndex },
+                { replace: true }
+            );
         }
-    }, [defaultVersion, filters.pageIndex, filters.version, updateFilter]);
+    }, [defaultVersion, dataTableFilters.pageIndex, dataTableFilters.version, updateDataTableFilter]);
 
-    const glob = globFromFilters(filters.searchTerm, filters.fileType);
+    const glob = globFromFilters(dataTableFilters.searchTerm, dataTableFilters.fileType);
     const { data, isLoading, isFetching, isError, isPlaceholderData } = useQuery(
         dandiQueries.assets(identifier || '', version, {
-            page: filters.pageIndex + 1,
-            pageSize: filters.pageSize,
+            page: dataTableFilters.pageIndex + 1,
+            pageSize: dataTableFilters.pageSize,
             glob,
         })
     );
@@ -76,13 +79,13 @@ function useDANDITableState({ defaultVersion }: { defaultVersion: string }) {
         });
     }, [data, identifier, isPlaceholderData]);
     const assetCount = (!isPlaceholderData ? data?.count : null) ?? cachedCount ?? 0;
-    const pageCount = assetCount === 0 ? 0 : Math.ceil(assetCount / filters.pageSize);
+    const pageCount = assetCount === 0 ? 0 : Math.ceil(assetCount / dataTableFilters.pageSize);
 
     useEffect(() => {
-        if (pageCount > 0 && filters.pageIndex > pageCount - 1) {
-            updateFilter({ pageIndex: pageCount - 1 }, { replace: true });
+        if (pageCount > 0 && dataTableFilters.pageIndex > pageCount - 1) {
+            updateDataTableFilter({ pageIndex: pageCount - 1 }, { replace: true });
         }
-    }, [filters.pageIndex, pageCount, updateFilter]);
+    }, [dataTableFilters.pageIndex, pageCount, updateDataTableFilter]);
 
     const columns = useMemo(
         () => [
@@ -169,9 +172,9 @@ function useDANDITableState({ defaultVersion }: { defaultVersion: string }) {
         pageCount,
         rowCount: assetCount,
         onPaginationChange: (updater) => {
-            const current = { pageIndex: filters.pageIndex, pageSize: filters.pageSize };
+            const current = { pageIndex: dataTableFilters.pageIndex, pageSize: dataTableFilters.pageSize };
             const next = typeof updater === 'function' ? updater(current) : updater;
-            updateFilter(
+            updateDataTableFilter(
                 next.pageSize !== current.pageSize
                     ? { pageSize: next.pageSize, pageIndex: 0 }
                     : { pageIndex: next.pageIndex },
@@ -180,7 +183,7 @@ function useDANDITableState({ defaultVersion }: { defaultVersion: string }) {
         },
         onRowSelectionChange: setRowSelection,
         state: {
-            pagination: { pageIndex: filters.pageIndex, pageSize: filters.pageSize },
+            pagination: { pageIndex: dataTableFilters.pageIndex, pageSize: dataTableFilters.pageSize },
             rowSelection,
         },
     });
