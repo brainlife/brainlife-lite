@@ -1,6 +1,16 @@
 import InputDebounced from '@/components/InputDebounced';
 import PaginationBar from '@/components/PaginationBar';
-import { Box, Table, TableBody, TableCell, TableContainer, TablePagination, TableRow, Typography } from '@mui/material';
+import {
+    Box,
+    Paper,
+    Table,
+    TableBody,
+    TableCell,
+    TableContainer,
+    TablePagination,
+    TableRow,
+    Typography,
+} from '@mui/material';
 import BossDBTableActions from './components/BossDBTableActions';
 import BossDBTableBody from './components/BossDBTableBody';
 import BossDBTableHead from './components/BossDBTableHead';
@@ -70,8 +80,12 @@ function BossDBData() {
 
             <Box>
                 <TableContainer
+                    component={Paper}
+                    elevation={0}
                     className="sleek-scrollbar"
                     sx={{
+                        maxHeight: 'calc(100vh - 284px)',
+                        overflow: 'auto',
                         opacity: isFetching && !isLoading ? 0.6 : 1,
                         transition: 'opacity 0.15s ease',
                     }}

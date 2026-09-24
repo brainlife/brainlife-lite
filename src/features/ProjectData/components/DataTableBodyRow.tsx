@@ -4,7 +4,7 @@ import { memo, type MouseEvent } from 'react';
 import { SUBJECT_SESSION_COLUMN_ID, type DataTableRow, type DataTableRowInstance } from '../hooks/useDataTableState';
 import type { ShiftClickSelectHandler } from '../hooks/useShiftClickSelection';
 
-const STICKY_TOP_OFFSET = 31;
+const STICKY_TOP_OFFSET = 30;
 
 type DataTableBodyRowProps = {
     row: DataTableRowInstance;
@@ -79,8 +79,8 @@ function DataTableBodyRow({
                                 ...(isSubjectSession && {
                                     position: 'sticky',
                                     top: STICKY_TOP_OFFSET,
+                                    minHeight: '24px',
                                     bgcolor: 'background.paper',
-                                    py: 0.25,
                                     zIndex: 1,
                                 }),
                             }}

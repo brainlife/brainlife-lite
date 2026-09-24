@@ -23,7 +23,7 @@ export function BossDBTableSelectHeader({ table }: BossDBTableHeaderContext) {
     return (
         <Checkbox
             size="small"
-            sx={{ padding: '0px !important', alignSelf: 'center' }}
+            sx={{ padding: '2px' }}
             checked={allPageSelected}
             indeterminate={somePageSelected && !allPageSelected}
             disabled={selectableOnPage.length === 0}
@@ -53,8 +53,7 @@ export function BossDBTableSelectCell({ row, table }: BossDBTableCellContext) {
                 disabled={!row.getCanSelect()}
                 sx={{
                     display: row.getCanSelect() ? 'inherit' : 'none',
-                    padding: '0px !important',
-                    alignSelf: 'center',
+                    padding: '2px',
                 }}
                 onClick={(event) => {
                     event.stopPropagation();

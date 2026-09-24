@@ -11,7 +11,7 @@ function BossDBTableCell({ getValue, column, row }: BossDBTableCellContext) {
         const channel = row.original.channel;
         if (!channel) {
             return (
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" color="text.secondary" sx={{ fontSize: '12px' }}>
                     —
                 </Typography>
             );
@@ -28,14 +28,14 @@ function BossDBTableCell({ getValue, column, row }: BossDBTableCellContext) {
 
     if (column.id === SUBJECT_SESSION_COLUMN_ID) {
         return (
-            <Typography variant="body2" sx={{ fontWeight: 600, letterSpacing: '0.02em' }} noWrap>
+            <Typography variant="body2" sx={{ fontSize: '12px', fontWeight: 600, letterSpacing: '0.02em' }} noWrap>
                 {getValue<string>()}
             </Typography>
         );
     }
 
     return (
-        <Typography variant="body2" noWrap>
+        <Typography variant="body2" sx={{ fontSize: '10px' }} noWrap>
             {getValue<string | undefined>() || '—'}
         </Typography>
     );

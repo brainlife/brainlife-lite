@@ -1,9 +1,13 @@
-import { TableCell, TableHead, TableRow, Typography } from '@mui/material';
+import { Box, TableCell, TableHead, TableRow, Typography } from '@mui/material';
 import { flexRender } from '@tanstack/react-table';
 import type { BossDBTableHeaderContext, BossDBTableInstance } from '../hooks/useBossDBTableState';
 
 export function BossDBTableHeader({ column }: BossDBTableHeaderContext) {
-    return <Typography variant="body2">{column.id}</Typography>;
+    return (
+        <Box sx={{ whiteSpace: 'nowrap', display: 'flex', alignItems: 'center' }}>
+            <Typography variant="body2">{column.id}</Typography>
+        </Box>
+    );
 }
 
 function BossDBTableHead({ table }: { table: BossDBTableInstance }) {
@@ -15,11 +19,14 @@ function BossDBTableHead({ table }: { table: BossDBTableInstance }) {
                         <TableCell
                             key={header.id}
                             sx={{
+                                padding: '4px',
                                 bgcolor: 'background.paper',
-                                width: header.getSize() ?? undefined,
+                                width: header.column.id === 'select' ? header.getSize() : undefined,
                             }}
                         >
-                            {flexRender(header.column.columnDef.header, header.getContext())}
+                            <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                                {flexRender(header.column.columnDef.header, header.getContext())}
+                            </Box>
                         </TableCell>
                     ))}
                 </TableRow>

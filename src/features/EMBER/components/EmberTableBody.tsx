@@ -7,7 +7,7 @@ import { type MouseEvent } from 'react';
 import { SUBJECT_SESSION_COLUMN_ID } from '../hooks/useEmberTableState.helpers';
 import type { EmberTableInstance, EmberTableRow } from '../hooks/useEmberTableState';
 
-const STICKY_TOP_OFFSET = 31;
+const STICKY_TOP_OFFSET = 30;
 
 function EmberTableBodyRow({
     row,
@@ -25,6 +25,7 @@ function EmberTableBodyRow({
     return (
         <TableRow
             sx={{
+                cursor: 'pointer',
                 '&:hover td:not([data-group-cell])': {
                     backgroundColor: 'grey.200',
                 },
@@ -47,10 +48,11 @@ function EmberTableBodyRow({
                         data-group-cell={isSubjectSession ? true : undefined}
                         align={cell.column.id === 'Size' ? 'right' : 'left'}
                         sx={{
-                            paddingY: '4px !important',
+                            padding: '2px 8px !important',
                             borderBottom: isLastInGroup || isSubjectSession ? undefined : 'none',
                             ...(isSubjectSession && {
                                 verticalAlign: 'top',
+                                cursor: 'default',
                             }),
                         }}
                         onClick={(event) => {
@@ -64,8 +66,8 @@ function EmberTableBodyRow({
                                 ...(isSubjectSession && {
                                     position: 'sticky',
                                     top: STICKY_TOP_OFFSET,
+                                    minHeight: '24px',
                                     bgcolor: 'background.paper',
-                                    py: 0.25,
                                     zIndex: 1,
                                 }),
                             }}

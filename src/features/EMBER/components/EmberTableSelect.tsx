@@ -14,8 +14,7 @@ export function EmberTableSelectCell({ row, table }: EmberTableCellContext) {
                 disabled={!row.getCanSelect()}
                 sx={{
                     display: row.getCanSelect() ? 'inherit' : 'none',
-                    padding: '0px !important',
-                    alignSelf: 'center',
+                    padding: '2px',
                 }}
                 onClick={(event) => {
                     event.stopPropagation();

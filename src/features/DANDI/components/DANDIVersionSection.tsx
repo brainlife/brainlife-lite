@@ -18,8 +18,8 @@ function DANDIVersionSection({
     const version = dandiset.most_recent_published_version || dandiset.draft_version;
     if (!version) return null;
 
-    const relatedResources = versionDetails?.relatedResource.filter((resource) => resource.name || resource.url) ?? [];
-    const ethicsApprovals = versionDetails?.ethicsApproval.filter((item) => item.name || item.identifier) ?? [];
+    const relatedResources = versionDetails?.relatedResource?.filter((resource) => resource.name || resource.url) ?? [];
+    const ethicsApprovals = versionDetails?.ethicsApproval?.filter((item) => item.name || item.identifier) ?? [];
 
     return (
         <Stack spacing={4}>

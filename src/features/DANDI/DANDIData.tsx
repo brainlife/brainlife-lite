@@ -7,6 +7,7 @@ import {
     InputLabel,
     MenuItem,
     Select,
+    Paper,
     Table,
     TableBody,
     TableCell,
@@ -30,6 +31,8 @@ function DANDIData() {
     const version = dataTableFilters.version || defaultVersion;
 
     const { data: versionsData } = useQuery(dandiQueries.versions(identifier || ''));
+    const versions = versionsData?.results ?? [];
+    const selectedVersion = versions.some((item) => item.version === version) ? version : '';
 
     const { table, isLoading, isFetching, isError, assetCount, selectedAssetIds, assetDatatypes } = useDANDITableState({
         defaultVersion,
@@ -57,10 +60,11 @@ function DANDIData() {
                     <InputLabel>Version</InputLabel>
                     <Select
                         label="Version"
-                        value={version}
+                        value={selectedVersion}
+                        disabled={versions.length === 0}
                         onChange={(event) => updateDataTableFilter({ version: event.target.value })}
                     >
-                        {(versionsData?.results || []).map((item) => (
+                        {versions.map((item) => (
                             <MenuItem key={item.version} value={item.version}>
                                 {item.version === 'draft' ? 'Draft' : `v${item.version} (${item.status})`}
                             </MenuItem>
@@ -124,8 +128,12 @@ function DANDIData() {
 
             <Box>
                 <TableContainer
+                    component={Paper}
+                    elevation={0}
                     className="sleek-scrollbar"
                     sx={{
+                        maxHeight: 'calc(100vh - 284px)',
+                        overflow: 'auto',
                         opacity: isFetching && !isLoading ? 0.6 : 1,
                         transition: 'opacity 0.15s ease',
                     }}
@@ -135,7 +143,7 @@ function DANDIData() {
                         {isLoading ? (
                             <TableBody>
                                 <TableRow>
-                                    <TableCell colSpan={5}>
+                                    <TableCell colSpan={4}>
                                         <Typography
                                             variant="body2"
                                             color="text.secondary"

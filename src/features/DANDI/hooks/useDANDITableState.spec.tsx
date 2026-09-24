@@ -77,7 +77,6 @@ describe('DANDI selection and mapping state', () => {
             '',
             'Datatype',
             'Asset',
-            'Size',
         ]);
         expect(screen.getByText('01 / 01').closest('td')).toHaveAttribute('rowspan', '2');
         expect(screen.getByText('02').closest('td')).toHaveAttribute('rowspan', '1');
@@ -142,24 +141,32 @@ describe('DANDI selection and mapping state', () => {
     it('lets users choose a datatype and deselects the file when its mapping is cleared', async () => {
         state.assets = [{ asset_id: 'image', path: 'sample.nii.gz' }];
         let latest!: ReturnType<typeof useDANDITableState>;
-        function MappingCell() {
+        function MappingCells() {
             latest = useDANDITableState({ defaultVersion: 'draft' });
-            const cell = latest.table
-                .getRow('image')
-                .getAllCells()
-                .find((item) => item.column.id === 'Datatype')!;
-            return <>{flexRender(cell.column.columnDef.cell, cell.getContext())}</>;
+            return (
+                <>
+                    {latest.table
+                        .getRow('image')
+                        .getVisibleCells()
+                        .map((cell) => (
+                            <span key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</span>
+                        ))}
+                </>
+            );
         }
-        render(<MappingCell />);
+        render(<MappingCells />);
         expect(latest.table.getRow('image').getCanSelect()).toBe(false);
-        fireEvent.mouseDown(screen.getByRole('combobox'));
-        fireEvent.click(screen.getByRole('option', { name: 'neuro/microscopy/nifti' }));
+        expect(screen.getByText('Multiple datatypes available')).toBeInTheDocument();
+        fireEvent.click(screen.getByRole('checkbox', { name: 'Datatype options for sample.nii.gz' }));
+        fireEvent.click(screen.getByRole('menuitem', { name: 'neuro/microscopy/nifti' }));
         expect(latest.table.getRow('image').getCanSelect()).toBe(true);
-        act(() => latest.table.getRow('image').toggleSelected(true));
         expect(latest.selectedAssetIds).toEqual(['image']);
-        fireEvent.mouseDown(screen.getByRole('combobox'));
-        fireEvent.click(screen.getByRole('option', { name: 'Choose datatype' }));
+        fireEvent.click(screen.getByRole('button', { name: 'neuro/microscopy/nifti' }));
+        fireEvent.click(screen.getByRole('menuitem', { name: 'neuro/mask' }));
+        expect(latest.assetDatatypes.image).toBe('5a281aee2c214c9ba83ce620');
+        expect(latest.selectedAssetIds).toEqual(['image']);
+        fireEvent.click(screen.getByRole('checkbox', { name: 'Select sample.nii.gz' }));
         expect(latest.selectedAssetIds).toEqual([]);
-        expect(latest.table.getRow('image').getCanSelect()).toBe(false);
+        expect(screen.getByRole('button', { name: 'neuro/mask' })).toBeInTheDocument();
     });
 });

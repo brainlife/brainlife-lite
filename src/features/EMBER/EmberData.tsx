@@ -7,6 +7,7 @@ import {
     InputLabel,
     MenuItem,
     Select,
+    Paper,
     Table,
     TableBody,
     TableCell,
@@ -124,8 +125,12 @@ function EmberData() {
 
             <Box>
                 <TableContainer
+                    component={Paper}
+                    elevation={0}
                     className="sleek-scrollbar"
                     sx={{
+                        maxHeight: 'calc(100vh - 284px)',
+                        overflow: 'auto',
                         opacity: isFetching && !isLoading ? 0.6 : 1,
                         transition: 'opacity 0.15s ease',
                     }}

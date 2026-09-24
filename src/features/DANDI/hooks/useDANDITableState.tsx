@@ -13,8 +13,8 @@ import {
     useReactTable,
 } from '@tanstack/react-table';
 import { useEffect, useMemo, useState } from 'react';
-import { Box, MenuItem, Select, Typography } from '@mui/material';
-import { canRegisterDandiAsset, DANDI_NIFTI_DATATYPES, suggestedDandiDatatype } from '../dandiDatatypeMapping';
+import { canRegisterDandiAsset, suggestedDandiDatatype } from '../dandiDatatypeMapping';
+import DANDIDatatypeCell from '../components/DANDIDatatypeCell';
 import DANDITableCell from '../components/DANDITableCell';
 import DANDITableHeader from '../components/DANDITableHeader';
 import { DANDITableSelectCell } from '../components/DANDITableSelect';
@@ -108,52 +108,35 @@ function useDANDITableState({ defaultVersion }: { defaultVersion: string }) {
                 id: 'select',
                 size: 44,
                 header: () => null,
-                cell: DANDITableSelectCell,
+                cell: (context) => (
+                    <DANDITableSelectCell
+                        {...context}
+                        datatypeId={assetDatatypes[context.row.original.asset_id]}
+                        onChooseDatatype={(datatypeId) => {
+                            const assetId = context.row.original.asset_id;
+                            setAssetDatatypes((previous) => ({ ...previous, [assetId]: datatypeId }));
+                            setRowSelection((previous) => ({ ...previous, [assetId]: true }));
+                        }}
+                    />
+                ),
             }),
             columnHelper.accessor((row) => fileTypeFromPath(row.path), {
                 id: 'Datatype',
                 size: 250,
                 header: DANDITableHeader,
-                cell: (context) => {
-                    const asset = context.row.original;
-                    if (!asset.path.toLowerCase().endsWith('.nii.gz')) return <DANDITableCell {...context} />;
-                    return (
-                        <Box onClick={(event) => event.stopPropagation()}>
-                            <Typography variant="caption" color="text.secondary">
-                                nii.gz
-                            </Typography>
-                            <Select
-                                size="small"
-                                fullWidth
-                                displayEmpty
-                                value={assetDatatypes[asset.asset_id] || ''}
-                                inputProps={{ 'aria-label': `Datatype for ${asset.path.split('/').pop()}` }}
-                                onChange={(event) => {
-                                    const value = event.target.value;
-                                    setAssetDatatypes((previous) => ({ ...previous, [asset.asset_id]: value }));
-                                    if (!value)
-                                        setRowSelection((previous) => ({ ...previous, [asset.asset_id]: false }));
-                                }}
-                            >
-                                <MenuItem value="">Choose datatype</MenuItem>
-                                {DANDI_NIFTI_DATATYPES.map((datatype) => (
-                                    <MenuItem key={datatype.id} value={datatype.id}>
-                                        {datatype.name}
-                                    </MenuItem>
-                                ))}
-                            </Select>
-                        </Box>
-                    );
-                },
+                cell: (context) => (
+                    <DANDIDatatypeCell
+                        {...context}
+                        datatypeId={assetDatatypes[context.row.original.asset_id]}
+                        onDatatypeChange={(datatypeId) => {
+                            const assetId = context.row.original.asset_id;
+                            setAssetDatatypes((previous) => ({ ...previous, [assetId]: datatypeId }));
+                        }}
+                    />
+                ),
             }),
             columnHelper.accessor((row) => row.path.split('/').pop() || row.path, {
                 id: 'Asset',
-                header: DANDITableHeader,
-                cell: DANDITableCell,
-            }),
-            columnHelper.accessor('size', {
-                id: 'Size',
-                size: 120,
                 header: DANDITableHeader,
                 cell: DANDITableCell,
             }),
