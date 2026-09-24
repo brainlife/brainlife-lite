@@ -32,6 +32,12 @@ export interface IBossDBChannel {
     datatype?: string;
 }
 
+export interface IBossDBExperiment {
+    id: string;
+    name: string;
+    bossdb_uri: string;
+}
+
 export interface IBossDBCollection {
     name: string;
     id: string;
@@ -52,6 +58,7 @@ export interface IBossDBCollection {
     segmentation: string[];
     connectomes: string[];
     dataTypes: string[];
+    experiments: IBossDBExperiment[];
     status: string;
     collections: string[];
 }

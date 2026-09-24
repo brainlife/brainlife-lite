@@ -25,7 +25,6 @@ describe('searchParamsToBossDBFiltersState', () => {
             'bossdb_experiment=scan&bossdb_search=em&bossdb_page=3&bossdb_pageSize=50&foo=bar'
         );
         expect(searchParamsToBossDBFiltersState(params)).toEqual({
-            experiment: 'scan',
             searchTerm: 'em',
             pageIndex: 2,
             pageSize: 50,
@@ -41,15 +40,12 @@ describe('searchParamsToBossDBFiltersState', () => {
 });
 
 describe('bossdbFiltersStateToSearchParams', () => {
-    it('omits defaults and preserves unrelated params', () => {
+    it('omits defaults, drops a legacy experiment param, and preserves unrelated params', () => {
         const prev = new URLSearchParams('foo=bar&bossdbsearch_search=brain&bossdb_experiment=old&bossdb_page=9');
-        const next = bossdbFiltersStateToSearchParams(prev, {
-            ...EMPTY_BOSSDB_TABLE_FILTERS,
-            experiment: 'scan',
-        });
+        const next = bossdbFiltersStateToSearchParams(prev, EMPTY_BOSSDB_TABLE_FILTERS);
         expect(next.get('foo')).toBe('bar');
         expect(next.get(BOSSDB_SEARCH_REQUEST_PARAMS.search)).toBe('brain');
-        expect(next.get(BOSSDB_FILTER_PARAMS.experiment)).toBe('scan');
+        expect(next.get('bossdb_experiment')).toBeNull();
         expect(next.get(BOSSDB_FILTER_PARAMS.search)).toBeNull();
         expect(next.get(BOSSDB_FILTER_PARAMS.page)).toBeNull();
         expect(next.get(BOSSDB_FILTER_PARAMS.pageSize)).toBeNull();
@@ -57,12 +53,11 @@ describe('bossdbFiltersStateToSearchParams', () => {
 
     it('writes non-default page as 1-based and includes pageSize', () => {
         const next = bossdbFiltersStateToSearchParams(new URLSearchParams(), {
-            experiment: 'scan',
             searchTerm: 'em',
             pageIndex: 4,
             pageSize: 100,
         });
-        expect(next.toString()).toBe('bossdb_experiment=scan&bossdb_search=em&bossdb_page=5&bossdb_pageSize=100');
+        expect(next.toString()).toBe('bossdb_search=em&bossdb_page=5&bossdb_pageSize=100');
     });
 });
 
@@ -75,12 +70,11 @@ describe('build paths', () => {
     it('appends prefixed filter query params', () => {
         expect(
             buildDataPath('mouse', {
-                experiment: 'scan',
                 searchTerm: 'em',
                 pageIndex: 1,
                 pageSize: 50,
             })
-        ).toBe('/public-datasets/bossdb/mouse/data?bossdb_experiment=scan&bossdb_search=em&bossdb_page=2&bossdb_pageSize=50');
+        ).toBe('/public-datasets/bossdb/mouse/data?bossdb_search=em&bossdb_page=2&bossdb_pageSize=50');
     });
 });
 
@@ -102,7 +96,9 @@ describe('searchParamsToBossDBSearchRequest', () => {
     });
 
     it('ignores invalid page, page size, and ordering', () => {
-        const params = new URLSearchParams('bossdbsearch_page=0&bossdbsearch_pageSize=15&bossdbsearch_ordering=unknown');
+        const params = new URLSearchParams(
+            'bossdbsearch_page=0&bossdbsearch_pageSize=15&bossdbsearch_ordering=unknown'
+        );
         expect(searchParamsToBossDBSearchRequest(params)).toEqual(DEFAULT_BOSSDB_SEARCH_REQUEST);
     });
 

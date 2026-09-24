@@ -25,7 +25,6 @@ import BossDBSearchPage from './features/BossDB/BossDBSearchPage';
 import BossDBPage from './features/BossDB/BossDBPage';
 import BossDBOverview from './features/BossDB/BossDBOverview';
 import BossDBData from './features/BossDB/BossDBData';
-import BossDBS3Browser from './features/BossDB/BossDBS3Browser';
 import CollectionPage from './features/Collection/CollectionPage';
 import CollectionPageData from './features/Collection/components/CollectionPageData';
 import CollectionPageInfo from './features/Collection/components/CollectionPageInfo';
@@ -113,7 +112,6 @@ function AppRoutes() {
                 <Route index element={<EmberOverview />} />
                 <Route path="data" element={<EmberData />} />
             </Route>
-            <Route path="/public-datasets/bossdb/s3-browser" element={<BossDBS3Browser />} />
             <Route path="/public-datasets/bossdb" element={<BossDBSearchPage />} />
             <Route path="/public-datasets/bossdb/:identifier" element={<BossDBPage />}>
                 <Route index element={<BossDBOverview />} />

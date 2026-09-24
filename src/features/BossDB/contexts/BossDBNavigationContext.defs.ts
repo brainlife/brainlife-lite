@@ -1,24 +1,21 @@
 export type BossDBView = 'overview' | 'data';
 
-export const BOSSDB_PAGE_SIZE_OPTIONS = [20, 50, 100];
-export const BOSSDB_DEFAULT_PAGE_SIZE = 20;
+export const BOSSDB_PAGE_SIZE_OPTIONS = [5, 10, 20, 50];
+export const BOSSDB_DEFAULT_PAGE_SIZE = 10;
 
 export const BOSSDB_FILTER_PARAMS = {
-    experiment: 'bossdb_experiment',
     search: 'bossdb_search',
     page: 'bossdb_page',
     pageSize: 'bossdb_pageSize',
 } as const;
 
 export type BossDBTableFiltersState = {
-    experiment: string;
     searchTerm: string;
     pageIndex: number;
     pageSize: number;
 };
 
 export const EMPTY_BOSSDB_TABLE_FILTERS: BossDBTableFiltersState = {
-    experiment: '',
     searchTerm: '',
     pageIndex: 0,
     pageSize: BOSSDB_DEFAULT_PAGE_SIZE,

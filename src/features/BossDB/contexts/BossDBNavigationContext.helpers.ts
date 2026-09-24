@@ -27,7 +27,6 @@ export function searchParamsToBossDBFiltersState(searchParams: URLSearchParams):
     const pageRaw = Number(searchParams.get(BOSSDB_FILTER_PARAMS.page));
 
     return {
-        experiment: searchParams.get(BOSSDB_FILTER_PARAMS.experiment) ?? '',
         searchTerm: searchParams.get(BOSSDB_FILTER_PARAMS.search) ?? '',
         pageIndex: Number.isInteger(pageRaw) && pageRaw >= 1 ? pageRaw - 1 : 0,
         pageSize: BOSSDB_PAGE_SIZE_OPTIONS.includes(pageSizeRaw) ? pageSizeRaw : BOSSDB_DEFAULT_PAGE_SIZE,
@@ -38,6 +37,7 @@ function deleteBossDBFilterParams(params: URLSearchParams) {
     for (const key of BOSSDB_FILTER_PARAM_KEYS) {
         params.delete(key);
     }
+    params.delete('bossdb_experiment');
 }
 
 export function bossdbFiltersStateToSearchParams(
@@ -47,7 +47,6 @@ export function bossdbFiltersStateToSearchParams(
     const next = new URLSearchParams(prev);
     deleteBossDBFilterParams(next);
 
-    if (filters.experiment) next.set(BOSSDB_FILTER_PARAMS.experiment, filters.experiment);
     if (filters.searchTerm) next.set(BOSSDB_FILTER_PARAMS.search, filters.searchTerm);
     if (filters.pageIndex > 0) next.set(BOSSDB_FILTER_PARAMS.page, String(filters.pageIndex + 1));
     if (filters.pageSize !== BOSSDB_DEFAULT_PAGE_SIZE) {
@@ -87,9 +86,7 @@ export function searchParamsToBossDBSearchRequest(searchParams: URLSearchParams)
     return {
         search: searchParams.get(BOSSDB_SEARCH_REQUEST_PARAMS.search) ?? '',
         page: Number.isInteger(pageRaw) && pageRaw >= 1 ? pageRaw : DEFAULT_BOSSDB_SEARCH_REQUEST.page,
-        pageSize: BOSSDB_SEARCH_PAGE_SIZE_OPTIONS.includes(pageSizeRaw)
-            ? pageSizeRaw
-            : BOSSDB_SEARCH_DEFAULT_PAGE_SIZE,
+        pageSize: BOSSDB_SEARCH_PAGE_SIZE_OPTIONS.includes(pageSizeRaw) ? pageSizeRaw : BOSSDB_SEARCH_DEFAULT_PAGE_SIZE,
         ordering: foundOrdering?.value ?? BOSSDB_SEARCH_DEFAULT_ORDERING,
     };
 }
@@ -100,7 +97,10 @@ function deleteBossDBSearchRequestParams(params: URLSearchParams) {
     }
 }
 
-export function bossdbSearchRequestToSearchParams(prev: URLSearchParams, request: BossDBSearchRequest): URLSearchParams {
+export function bossdbSearchRequestToSearchParams(
+    prev: URLSearchParams,
+    request: BossDBSearchRequest
+): URLSearchParams {
     const next = new URLSearchParams(prev);
     deleteBossDBSearchRequestParams(next);
 

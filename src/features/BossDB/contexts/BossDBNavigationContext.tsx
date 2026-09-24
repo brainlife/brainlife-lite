@@ -62,8 +62,7 @@ export function BossDBNavigationProvider({ children }: PropsWithChildren) {
                     const next = { ...current, ...updates };
                     const shouldResetPage =
                         updates.pageIndex === undefined &&
-                        ((updates.experiment !== undefined && updates.experiment !== current.experiment) ||
-                            (updates.searchTerm !== undefined && updates.searchTerm !== current.searchTerm) ||
+                        ((updates.searchTerm !== undefined && updates.searchTerm !== current.searchTerm) ||
                             (updates.pageSize !== undefined && updates.pageSize !== current.pageSize));
                     if (shouldResetPage) next.pageIndex = 0;
                     return bossdbFiltersStateToSearchParams(prev, next);

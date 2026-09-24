@@ -160,7 +160,9 @@ function BossDBSearchPageContent() {
 
                 {!isLoading && !isError && !isFetching && totalItems === 0 && (
                     <Typography color="warning.main" variant="body2" sx={{ mb: 2 }}>
-                        {searchRequest.search ? 'No collections found matching your search' : 'No BossDB collections found'}
+                        {searchRequest.search
+                            ? 'No collections found matching your search'
+                            : 'No BossDB collections found'}
                     </Typography>
                 )}
 

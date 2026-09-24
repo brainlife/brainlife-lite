@@ -1,6 +1,6 @@
 export type DANDIView = 'overview' | 'data';
 
-export const DANDI_PAGE_SIZE_OPTIONS = [20, 50, 100];
+export const DANDI_PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
 export const DANDI_DEFAULT_PAGE_SIZE = 20;
 export const DANDI_FILE_TYPE_OPTIONS = ['nwb', 'nii.gz', 'nii', 'zarr', 'json', 'tsv'];
 

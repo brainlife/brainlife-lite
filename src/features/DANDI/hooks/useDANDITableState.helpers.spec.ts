@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bidsIdentity, fileTypeFromPath, globFromFilters } from './useDANDITableState.helpers';
+import { bidsIdentity, fileTypeFromPath, globFromFilters, subjectSessionLabel } from './useDANDITableState.helpers';
 
 describe('fileTypeFromPath', () => {
     it('prefers known neuroimaging extensions over a generic last-dot split', () => {
@@ -38,6 +38,14 @@ describe('bidsIdentity', () => {
             subject: 'MR271',
             session: '01',
         });
+    });
+});
+
+describe('subjectSessionLabel', () => {
+    it('joins subject and session the same way the table groups them', () => {
+        expect(subjectSessionLabel('sub-01/ses-02/ecephys/sub-01_ses-02_ecephys.nwb')).toBe('01 / 02');
+        expect(subjectSessionLabel('derivatives/micr/sub-MR271/sub-MR271_stain-NEFH_SPIM.nii.gz')).toBe('MR271');
+        expect(subjectSessionLabel('dataset_description.json')).toBe('');
     });
 });
 

@@ -8,6 +8,8 @@ import {
     Table,
     createColumnHelper,
     getCoreRowModel,
+    getExpandedRowModel,
+    getGroupedRowModel,
     useReactTable,
 } from '@tanstack/react-table';
 import { useEffect, useMemo, useState } from 'react';
@@ -15,9 +17,14 @@ import { Box, MenuItem, Select, Typography } from '@mui/material';
 import { canRegisterDandiAsset, DANDI_NIFTI_DATATYPES, suggestedDandiDatatype } from '../dandiDatatypeMapping';
 import DANDITableCell from '../components/DANDITableCell';
 import DANDITableHeader from '../components/DANDITableHeader';
-import { DANDITableSelectCell, DANDITableSelectHeader } from '../components/DANDITableSelect';
+import { DANDITableSelectCell } from '../components/DANDITableSelect';
 import { useDANDINavigation } from '../contexts/DANDINavigationContext';
-import { bidsIdentity, fileTypeFromPath, globFromFilters } from './useDANDITableState.helpers';
+import {
+    SUBJECT_SESSION_COLUMN_ID,
+    fileTypeFromPath,
+    globFromFilters,
+    subjectSessionLabel,
+} from './useDANDITableState.helpers';
 
 export type DANDITableRow = IDandiAsset;
 export type DANDITableInstance = Table<DANDITableRow>;
@@ -25,6 +32,8 @@ export type DANDITableCellContext<TValue = unknown> = CellContext<DANDITableRow,
 export type DANDITableHeaderContext<TValue = unknown> = HeaderContext<DANDITableRow, TValue>;
 
 const columnHelper = createColumnHelper<DANDITableRow>();
+const groupingState = [SUBJECT_SESSION_COLUMN_ID];
+const defaultColumn = { enableGrouping: false };
 
 function useDANDITableState({ defaultVersion }: { defaultVersion: string }) {
     const { identifier, dataTableFilters, updateDataTableFilter } = useDANDINavigation();
@@ -89,24 +98,18 @@ function useDANDITableState({ defaultVersion }: { defaultVersion: string }) {
 
     const columns = useMemo(
         () => [
+            columnHelper.accessor((row) => subjectSessionLabel(row.path), {
+                id: SUBJECT_SESSION_COLUMN_ID,
+                header: DANDITableHeader,
+                cell: DANDITableCell,
+                enableGrouping: true,
+            }),
             columnHelper.display({
                 id: 'select',
                 size: 44,
-                header: DANDITableSelectHeader,
+                header: () => null,
                 cell: DANDITableSelectCell,
             }),
-            columnHelper.accessor(
-                (row) => {
-                    const { subject, session } = bidsIdentity(row.path);
-                    const sessionString = session ? ` / ${session}` : '';
-                    return `${subject || ''}${sessionString}`;
-                },
-                {
-                    id: 'Subject / Session',
-                    header: DANDITableHeader,
-                    cell: DANDITableCell,
-                }
-            ),
             columnHelper.accessor((row) => fileTypeFromPath(row.path), {
                 id: 'Datatype',
                 size: 250,
@@ -163,14 +166,22 @@ function useDANDITableState({ defaultVersion }: { defaultVersion: string }) {
         columns,
         getRowId: (row) => row.asset_id,
         getCoreRowModel: getCoreRowModel(),
+        getGroupedRowModel: getGroupedRowModel(),
+        getExpandedRowModel: getExpandedRowModel(),
+        groupedColumnMode: false,
         enableSorting: false,
         enableRowSelection: (row) =>
-            !isPlaceholderData && canRegisterDandiAsset(row.original.path, assetDatatypes[row.original.asset_id]),
+            !row.getIsGrouped() &&
+            !isPlaceholderData &&
+            canRegisterDandiAsset(row.original.path, assetDatatypes[row.original.asset_id]),
         enableMultiRowSelection: true,
+        enableSubRowSelection: false,
         manualFiltering: true,
         manualPagination: true,
+        autoResetExpanded: false,
         pageCount,
         rowCount: assetCount,
+        defaultColumn,
         onPaginationChange: (updater) => {
             const current = { pageIndex: dataTableFilters.pageIndex, pageSize: dataTableFilters.pageSize };
             const next = typeof updater === 'function' ? updater(current) : updater;
@@ -185,6 +196,8 @@ function useDANDITableState({ defaultVersion }: { defaultVersion: string }) {
         state: {
             pagination: { pageIndex: dataTableFilters.pageIndex, pageSize: dataTableFilters.pageSize },
             rowSelection,
+            grouping: groupingState,
+            expanded: true,
         },
     });
 

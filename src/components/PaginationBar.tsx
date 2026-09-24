@@ -8,6 +8,7 @@ function PaginationBar({
     disabled = false,
     onPageChange,
     onPageSizeChange,
+    labelText = 'Rows per page',
 }: {
     pageIndex: number;
     pageCount: number;
@@ -16,6 +17,7 @@ function PaginationBar({
     disabled?: boolean;
     onPageChange: (pageIndex: number) => void;
     onPageSizeChange: (pageSize: number) => void;
+    labelText?: string;
 }) {
     return (
         <Box
@@ -39,7 +41,7 @@ function PaginationBar({
             />
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                 <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'nowrap', fontSize: '0.75rem' }}>
-                    Rows per page
+                    {labelText}
                 </Typography>
                 <Select
                     size="small"

@@ -8,6 +8,8 @@ import {
     Table,
     createColumnHelper,
     getCoreRowModel,
+    getExpandedRowModel,
+    getGroupedRowModel,
     useReactTable,
 } from '@tanstack/react-table';
 import { useEffect, useMemo, useState } from 'react';
@@ -19,9 +21,14 @@ import {
 } from '@/features/DANDI/dandiDatatypeMapping';
 import EmberTableCell from '../components/EmberTableCell';
 import EmberTableHeader from '../components/EmberTableHeader';
-import { EmberTableSelectCell, EmberTableSelectHeader } from '../components/EmberTableSelect';
+import { EmberTableSelectCell } from '../components/EmberTableSelect';
 import { useEmberNavigation } from '../contexts/EmberNavigationContext';
-import { bidsIdentity, fileTypeFromPath, globFromFilters } from './useEmberTableState.helpers';
+import {
+    SUBJECT_SESSION_COLUMN_ID,
+    fileTypeFromPath,
+    globFromFilters,
+    subjectSessionLabel,
+} from './useEmberTableState.helpers';
 
 export type EmberTableRow = IDandiAsset;
 export type EmberTableInstance = Table<EmberTableRow>;
@@ -29,6 +36,8 @@ export type EmberTableCellContext<TValue = unknown> = CellContext<EmberTableRow,
 export type EmberTableHeaderContext<TValue = unknown> = HeaderContext<EmberTableRow, TValue>;
 
 const columnHelper = createColumnHelper<EmberTableRow>();
+const groupingState = [SUBJECT_SESSION_COLUMN_ID];
+const defaultColumn = { enableGrouping: false };
 
 function useEmberTableState({ defaultVersion }: { defaultVersion: string }) {
     const { identifier, dataTableFilters, updateDataTableFilter } = useEmberNavigation();
@@ -93,24 +102,18 @@ function useEmberTableState({ defaultVersion }: { defaultVersion: string }) {
 
     const columns = useMemo(
         () => [
+            columnHelper.accessor((row) => subjectSessionLabel(row.path), {
+                id: SUBJECT_SESSION_COLUMN_ID,
+                header: EmberTableHeader,
+                cell: EmberTableCell,
+                enableGrouping: true,
+            }),
             columnHelper.display({
                 id: 'select',
                 size: 44,
-                header: EmberTableSelectHeader,
+                header: () => null,
                 cell: EmberTableSelectCell,
             }),
-            columnHelper.accessor(
-                (row) => {
-                    const { subject, session } = bidsIdentity(row.path);
-                    const sessionString = session ? ` / ${session}` : '';
-                    return `${subject || ''}${sessionString}`;
-                },
-                {
-                    id: 'Subject / Session',
-                    header: EmberTableHeader,
-                    cell: EmberTableCell,
-                }
-            ),
             columnHelper.accessor((row) => fileTypeFromPath(row.path), {
                 id: 'Datatype',
                 size: 250,
@@ -167,14 +170,22 @@ function useEmberTableState({ defaultVersion }: { defaultVersion: string }) {
         columns,
         getRowId: (row) => row.asset_id,
         getCoreRowModel: getCoreRowModel(),
+        getGroupedRowModel: getGroupedRowModel(),
+        getExpandedRowModel: getExpandedRowModel(),
+        groupedColumnMode: false,
         enableSorting: false,
         enableRowSelection: (row) =>
-            !isPlaceholderData && canRegisterDandiAsset(row.original.path, assetDatatypes[row.original.asset_id]),
+            !row.getIsGrouped() &&
+            !isPlaceholderData &&
+            canRegisterDandiAsset(row.original.path, assetDatatypes[row.original.asset_id]),
         enableMultiRowSelection: true,
+        enableSubRowSelection: false,
         manualFiltering: true,
         manualPagination: true,
+        autoResetExpanded: false,
         pageCount,
         rowCount: assetCount,
+        defaultColumn,
         onPaginationChange: (updater) => {
             const current = { pageIndex: dataTableFilters.pageIndex, pageSize: dataTableFilters.pageSize };
             const next = typeof updater === 'function' ? updater(current) : updater;
@@ -189,6 +200,8 @@ function useEmberTableState({ defaultVersion }: { defaultVersion: string }) {
         state: {
             pagination: { pageIndex: dataTableFilters.pageIndex, pageSize: dataTableFilters.pageSize },
             rowSelection,
+            grouping: groupingState,
+            expanded: true,
         },
     });
 

@@ -1,3 +1,5 @@
+export const SUBJECT_SESSION_COLUMN_ID = 'Subject / Session';
+
 export function fileTypeFromPath(path: string): string {
     const filename = path.split('/').pop() || '';
     if (filename.endsWith('.nii.gz')) return 'nii.gz';
@@ -14,6 +16,11 @@ export function bidsIdentity(path: string) {
     const session =
         subject && fullSession?.startsWith(`${subject}-`) ? fullSession.slice(subject.length + 1) : fullSession;
     return { subject, session };
+}
+
+export function subjectSessionLabel(path: string): string {
+    const { subject, session } = bidsIdentity(path);
+    return `${subject || ''}${session ? ` / ${session}` : ''}`;
 }
 
 export function globFromFilters(searchTerm: string, fileType: string): string | undefined {

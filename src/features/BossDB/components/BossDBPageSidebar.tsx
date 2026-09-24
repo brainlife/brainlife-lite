@@ -29,34 +29,31 @@ function BossDBPageSidebar({ collection }: { collection: IBossDBCollection }) {
                 </Stack>
             </PageSection>
 
-            <PageSection title="Links" icon={<ExternalLink size={20} />} accent="datatypes">
-                <Stack spacing={1}>
-                    {collection.links?.map((link, idx) => (
-                        <Link
-                            key={idx}
-                            href={link.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            variant="body2"
-                        >
-                            {link.name}
-                        </Link>
-                    ))}
-                    {collection.doi && (
-                        <Link
-                            href={collection.doi.startsWith('http') ? collection.doi : `https://doi.org/${collection.doi}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            variant="body2"
-                        >
-                            DOI: {collection.doi}
-                        </Link>
-                    )}
-                    <Link href="/public-datasets/bossdb/s3-browser" variant="body2">
-                        Browse S3 Dataset
-                    </Link>
-                </Stack>
-            </PageSection>
+            {(collection.links?.length > 0 || collection.doi) && (
+                <PageSection title="Links" icon={<ExternalLink size={20} />} accent="datatypes">
+                    <Stack spacing={1}>
+                        {collection.links?.map((link, idx) => (
+                            <Link key={idx} href={link.url} target="_blank" rel="noreferrer" variant="body2">
+                                {link.name}
+                            </Link>
+                        ))}
+                        {collection.doi && (
+                            <Link
+                                href={
+                                    collection.doi.startsWith('http')
+                                        ? collection.doi
+                                        : `https://doi.org/${collection.doi}`
+                                }
+                                target="_blank"
+                                rel="noreferrer"
+                                variant="body2"
+                            >
+                                DOI: {collection.doi}
+                            </Link>
+                        )}
+                    </Stack>
+                </PageSection>
+            )}
 
             {(collection.tags?.length > 0 || collection.dataTypes?.length > 0) && (
                 <PageSection title="Tags & Types" icon={<Tag size={20} />} accent="datatypes">

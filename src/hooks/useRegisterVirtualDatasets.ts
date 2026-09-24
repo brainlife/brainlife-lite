@@ -22,8 +22,7 @@ export type VirtualDatasetRegistration =
           provider: 'bossdb';
           project: string;
           collection: string;
-          experiment: string;
-          channelIds: string[];
+          channels: { experiment: string; channel: string }[];
       };
 
 export function buildVirtualDatasetRegistrationRequest(input: VirtualDatasetRegistration) {
@@ -33,7 +32,7 @@ export function buildVirtualDatasetRegistrationRequest(input: VirtualDatasetRegi
             body: {
                 project: input.project,
                 collection: input.collection,
-                channels: input.channelIds.map((channel) => ({ experiment: input.experiment, channel })),
+                channels: input.channels,
             },
         };
     }

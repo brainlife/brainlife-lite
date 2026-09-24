@@ -9,10 +9,10 @@ import { metadataLabel } from '../BossDB.helpers';
 const MAX_VISIBLE_TAGS = 8;
 
 function BossDBPageListItem(collection: IBossDBCollection) {
-    const { id, name, public: isPublic, date, hero, species, tags, publications, dataTypes } = collection;
+    const { id, name, public: isPublic, date, hero, species, tags, publications, experiments } = collection;
     const navigate = useNavigate();
     const publicationCount = publications?.length ?? 0;
-    const dataTypeCount = dataTypes?.length ?? 0;
+    const experimentCount = experiments?.length ?? 0;
 
     const tagLabels = useMemo(() => {
         const labels: string[] = [];
@@ -83,13 +83,14 @@ function BossDBPageListItem(collection: IBossDBCollection) {
                             color={isPublic ? 'success' : 'warning'}
                             variant="outlined"
                         />
-                        {dataTypeCount > 0 && (
+                        {experimentCount > 0 && (
                             <Typography
                                 variant="body2"
                                 color="text.secondary"
                                 sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}
                             >
-                                <Database size={14} /> {`${dataTypeCount} data type${dataTypeCount === 1 ? '' : 's'}`}
+                                <Database size={14} />{' '}
+                                {`${experimentCount} experiment${experimentCount === 1 ? '' : 's'}`}
                             </Typography>
                         )}
                     </Box>
@@ -121,7 +122,8 @@ function BossDBPageListItem(collection: IBossDBCollection) {
                             noWrap
                             sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}
                         >
-                            <FileText size={12} /> {`${publicationCount} publication${publicationCount === 1 ? '' : 's'}`}
+                            <FileText size={12} />{' '}
+                            {`${publicationCount} publication${publicationCount === 1 ? '' : 's'}`}
                         </Typography>
                     )}
                 </Box>
@@ -139,7 +141,13 @@ function BossDBPageListItem(collection: IBossDBCollection) {
                 >
                     <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 0.5 }}>
                         {visibleTags.map((label) => (
-                            <Chip key={label} size="small" label={label} variant="outlined" sx={{ borderRadius: '4px' }} />
+                            <Chip
+                                key={label}
+                                size="small"
+                                label={label}
+                                variant="outlined"
+                                sx={{ borderRadius: '4px' }}
+                            />
                         ))}
                         {remainingTagCount > 0 && (
                             <Chip size="small" label={`+${remainingTagCount} more`} variant="outlined" />

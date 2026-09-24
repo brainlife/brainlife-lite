@@ -1,12 +1,19 @@
 import DatatypeNext from '@/components/DatatypeNext';
 import { Typography } from '@mui/material';
 import prettyBytes from 'pretty-bytes';
+import { SUBJECT_SESSION_COLUMN_ID } from '../hooks/useEmberTableState.helpers';
 import type { EmberTableCellContext } from '../hooks/useEmberTableState';
 
 function EmberTableCell({ getValue, column, row }: EmberTableCellContext) {
     if (column.id === 'Datatype') {
-        const type = getValue<string>();
-        return <DatatypeNext name={type} />;
+        if (!row.original.path.toLowerCase().endsWith('.nwb')) {
+            return (
+                <Typography variant="body2" color="warning.dark">
+                    unknown
+                </Typography>
+            );
+        }
+        return <DatatypeNext name={getValue<string>()} />;
     }
 
     if (column.id === 'Size') {
@@ -14,6 +21,14 @@ function EmberTableCell({ getValue, column, row }: EmberTableCellContext) {
         return (
             <Typography variant="body2" color="text.secondary">
                 {size != null ? prettyBytes(size) : '—'}
+            </Typography>
+        );
+    }
+
+    if (column.id === SUBJECT_SESSION_COLUMN_ID) {
+        return (
+            <Typography variant="body2" sx={{ fontWeight: 600, letterSpacing: '0.02em' }} noWrap>
+                {getValue<string>() || '—'}
             </Typography>
         );
     }

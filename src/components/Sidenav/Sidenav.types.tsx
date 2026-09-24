@@ -138,7 +138,6 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
                     '/public-datasets/ember/:identifier/*',
                     '/public-datasets/bossdb',
                     '/public-datasets/bossdb/:identifier/*',
-                    '/public-datasets/bossdb/s3-browser',
                 ],
                 children: [
                     {
@@ -165,11 +164,7 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
                     {
                         name: 'BossDB',
                         path: '/public-datasets/bossdb',
-                        matchPath: [
-                            '/public-datasets/bossdb',
-                            '/public-datasets/bossdb/:identifier/*',
-                            '/public-datasets/bossdb/s3-browser',
-                        ],
+                        matchPath: ['/public-datasets/bossdb', '/public-datasets/bossdb/:identifier/*'],
                         icon: (
                             <img style={{ height: NAV_ICON_SIZE, borderRadius: '50%' }} src={bossdbLogo} alt="BossDB" />
                         ),

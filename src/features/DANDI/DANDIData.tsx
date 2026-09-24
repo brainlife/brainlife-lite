@@ -167,7 +167,7 @@ function DANDIData() {
                     onPageChange={(_event, nextPage) => table.setPageIndex(nextPage)}
                     rowsPerPage={pageSize}
                     onRowsPerPageChange={(event) => table.setPageSize(Number(event.target.value))}
-                    rowsPerPageOptions={[10, 20, 50, 100, 500]}
+                    rowsPerPageOptions={DANDI_PAGE_SIZE_OPTIONS}
                     disabled={isFetching}
                     slotProps={{
                         select: { disabled: isFetching },

@@ -1,6 +1,9 @@
+import { Table } from '@mui/material';
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import { flexRender } from '@tanstack/react-table';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import DANDITableBody from '../components/DANDITableBody';
+import DANDITableHead from '../components/DANDITableHead';
 import useDANDITableState from './useDANDITableState';
 
 const state = vi.hoisted(() => ({
@@ -51,6 +54,77 @@ describe('DANDI selection and mapping state', () => {
         expect(result.current.selectedAssetIds).toEqual([]);
         expect(result.current.assetDatatypes).toEqual({});
         expect(result.current.table.getRow('gt').getCanSelect()).toBe(false);
+    });
+
+    it('spans one subject/session cell across its assets and places selection second', () => {
+        state.assets = [
+            { asset_id: 't1', path: 'sub-01/ses-01/sub-01_ses-01_desc-a.json' },
+            { asset_id: 't2', path: 'sub-01/ses-01/sub-01_ses-01_desc-b.json' },
+            { asset_id: 'other', path: 'sub-02/sub-02_T1w.json' },
+        ];
+        function TableView() {
+            const { table } = useDANDITableState({ defaultVersion: 'draft' });
+            return (
+                <Table>
+                    <DANDITableHead table={table} />
+                    <DANDITableBody table={table} />
+                </Table>
+            );
+        }
+        render(<TableView />);
+        expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
+            'Subject / Session',
+            '',
+            'Datatype',
+            'Asset',
+            'Size',
+        ]);
+        expect(screen.getByText('01 / 01').closest('td')).toHaveAttribute('rowspan', '2');
+        expect(screen.getByText('02').closest('td')).toHaveAttribute('rowspan', '1');
+        expect(screen.getAllByText('01 / 01')).toHaveLength(1);
+    });
+
+    it('selects one asset from the second column without selecting the rest of its group', () => {
+        vi.stubGlobal(
+            'ResizeObserver',
+            class {
+                observe() {}
+                unobserve() {}
+                disconnect() {}
+            }
+        );
+        state.assets = [
+            { asset_id: 'a', path: 'sub-01/ses-01/sub-01_ses-01_a.nwb' },
+            { asset_id: 'b', path: 'sub-01/ses-01/sub-01_ses-01_b.nwb' },
+        ];
+        let latest!: ReturnType<typeof useDANDITableState>;
+        function TableView() {
+            latest = useDANDITableState({ defaultVersion: 'draft' });
+            return (
+                <Table>
+                    <DANDITableHead table={latest.table} />
+                    <DANDITableBody table={latest.table} />
+                </Table>
+            );
+        }
+        render(<TableView />);
+        expect(screen.getAllByRole('columnheader')[1].querySelector('input[type="checkbox"]')).toBeNull();
+        fireEvent.click(screen.getByRole('checkbox', { name: 'Select sub-01_ses-01_a.nwb' }));
+        expect(latest.selectedAssetIds).toEqual(['a']);
+    });
+
+    it('shows unknown for unsupported datatypes', () => {
+        state.assets = [{ asset_id: 'json', path: 'dataset_description.json' }];
+        function DatatypeCell() {
+            const latest = useDANDITableState({ defaultVersion: 'draft' });
+            const cell = latest.table
+                .getRow('json')
+                .getAllCells()
+                .find((item) => item.column.id === 'Datatype')!;
+            return <>{flexRender(cell.column.columnDef.cell, cell.getContext())}</>;
+        }
+        render(<DatatypeCell />);
+        expect(screen.getByText('unknown')).toBeInTheDocument();
     });
 
     it('leaves unmapped NIfTI and unsupported files unselectable', () => {
