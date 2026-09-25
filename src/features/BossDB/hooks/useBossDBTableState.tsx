@@ -1,5 +1,5 @@
 import { bossDBQueries } from '@/hooks/bossDBQueries';
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import {
     CellContext,
     HeaderContext,
@@ -17,6 +17,7 @@ import {
     bossDBDatatypeTag,
     bossDBRowId,
     paginateItems,
+    parseBossDBRowId,
     ROW_ID_SEPARATOR,
     SUBJECT_SESSION_COLUMN_ID,
 } from '../BossDB.helpers';
@@ -28,16 +29,15 @@ import BossDBTableCell from '../components/BossDBTableCell';
 export type BossDBTableInstance = Table<BossDBTableRow>;
 export type BossDBTableCellContext<TValue = unknown> = CellContext<BossDBTableRow, TValue>;
 export type BossDBTableHeaderContext<TValue = unknown> = HeaderContext<BossDBTableRow, TValue>;
-export type BossDBSelectedChannel = { experiment: string; channel: string };
+export type BossDBSelectedChannel = { collection: string; experiment: string; channel: string };
 
-const CHANNEL_FETCH_CONCURRENCY = 8;
 const groupingState = [SUBJECT_SESSION_COLUMN_ID];
 const emptyRows: BossDBTableRow[] = [];
 const defaultColumn = { enableGrouping: false };
 const columnHelper = createColumnHelper<BossDBTableRow>();
 
 const columns = [
-    columnHelper.accessor((row) => row.experiment, {
+    columnHelper.accessor((row) => `${row.collection}${ROW_ID_SEPARATOR}${row.experiment}`, {
         id: SUBJECT_SESSION_COLUMN_ID,
         header: BossDBTableHeader,
         cell: BossDBTableCell,
@@ -60,77 +60,70 @@ const columns = [
         header: BossDBTableHeader,
         cell: BossDBTableCell,
     }),
-    columnHelper.accessor((row) => row.channel?.datatype ?? '', {
-        id: 'Type',
-        header: BossDBTableHeader,
-        cell: BossDBTableCell,
-    }),
 ];
 
-async function mapWithConcurrency<T, R>(
-    items: T[],
-    concurrency: number,
-    mapper: (item: T) => Promise<R>
-): Promise<R[]> {
-    const results = new Array<R>(items.length);
-    let nextIndex = 0;
-
-    async function worker() {
-        while (nextIndex < items.length) {
-            const index = nextIndex;
-            nextIndex += 1;
-            results[index] = await mapper(items[index]);
-        }
-    }
-
-    await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, () => worker()));
-    return results;
-}
-
 function useBossDBTableState() {
-    const queryClient = useQueryClient();
     const { identifier, dataTableFilters, updateDataTableFilter } = useBossDBNavigation();
     const {
-        data: collection,
-        isLoading: loadingCollection,
-        isError: isCollectionError,
+        data: project,
+        isLoading: loadingProject,
+        isError: isProjectError,
     } = useQuery(bossDBQueries.detail(identifier));
-    const collectionName = useMemo(() => {
-        if (!collection) return '';
-        const locationRoot = (collection.locations ?? [])
-            .map((location) => location.uri?.replace(/^\/+/, '').split('/').filter(Boolean)[0])
-            .find(Boolean);
-        const collectionRoot = (collection.collections ?? [])
-            .map((value) => value.match(/^bossdb:\/\/([^/]+)/i)?.[1])
-            .find(Boolean);
-        return locationRoot || collectionRoot || String(collection.id);
-    }, [collection]);
+    const collections = project?.collections ?? [];
+    /**
+     * Note that identifier is not a collection ID, it's a project ID.
+     * The Identifier can be the same as collection id (xu2024 for example, boss://xu2024) however that is not always the case.
+     * For example, with flywire, the Identifier is flywire2020, but the collection is boss://flywire.
+     *
+     * Also, some projects may have multiple collections, though confusingly a single bossDBURI.
+     * 1. We get the project from the identifier
+     * 2. We get the collections from the project based on their collection URIs
+     * 3. We get the experiments from the collections
+     * 4. We get the channels from the experiments
+     */
+    const selectedCollection = collections.includes(dataTableFilters.collection)
+        ? dataTableFilters.collection
+        : collections[0] ?? '';
+    const rawCollectionName = selectedCollection.replace(/^bossdb:\/\//i, '');
 
     const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
-    const [selectionCollection, setSelectionCollection] = useState(collectionName);
-    if (collectionName !== selectionCollection) {
-        setSelectionCollection(collectionName);
+
+    useEffect(() => {
         setRowSelection({});
-    }
+    }, [dataTableFilters.collection]);
+
+    useEffect(() => {
+        if (collections.length < 2 || !selectedCollection || dataTableFilters.collection === selectedCollection) return;
+        updateDataTableFilter(
+            { collection: selectedCollection, pageIndex: dataTableFilters.pageIndex },
+            { replace: true }
+        );
+    }, [
+        collections.length,
+        dataTableFilters.collection,
+        dataTableFilters.pageIndex,
+        selectedCollection,
+        updateDataTableFilter,
+    ]);
 
     const {
         data: experiments = [],
         isLoading: loadingExperiments,
         isFetching: fetchingExperiments,
         isError: isExperimentsError,
-    } = useQuery(bossDBQueries.experiments(collectionName));
+    } = useQuery(bossDBQueries.experiments(selectedCollection));
 
     const filteredExperiments = useMemo(() => {
         const term = dataTableFilters.searchTerm.trim().toLowerCase();
         if (!term) return experiments;
-        return experiments.filter((name) => name.toLowerCase().includes(term));
+        return experiments.filter((experiment) => (experiment.attributes.Name ?? '').toLowerCase().includes(term));
     }, [experiments, dataTableFilters.searchTerm]);
     const experimentCount = filteredExperiments.length;
     const pageCount = experimentCount === 0 ? 0 : Math.ceil(experimentCount / dataTableFilters.pageSize);
-    const safePageIndex = pageCount === 0 ? 0 : Math.min(dataTableFilters.pageIndex, pageCount - 1);
+    const pageIndex = pageCount === 0 ? 0 : Math.min(dataTableFilters.pageIndex, pageCount - 1);
     const pageExperiments = useMemo(
-        () => paginateItems(filteredExperiments, safePageIndex, dataTableFilters.pageSize),
-        [filteredExperiments, safePageIndex, dataTableFilters.pageSize]
+        () => paginateItems(filteredExperiments, pageIndex, dataTableFilters.pageSize),
+        [filteredExperiments, pageIndex, dataTableFilters.pageSize]
     );
 
     useEffect(() => {
@@ -140,43 +133,44 @@ function useBossDBTableState() {
     }, [dataTableFilters.pageIndex, pageCount, updateDataTableFilter]);
 
     const {
-        data: channelRows,
+        data: experimentChannels,
         isLoading: loadingChannels,
         isFetching: fetchingChannels,
         isError: isChannelsError,
-    } = useQuery({
-        queryKey: [...bossDBQueries.collections(), 'page-channels', collectionName, pageExperiments],
-        enabled: Boolean(collectionName) && pageExperiments.length > 0,
-        placeholderData: keepPreviousData,
-        staleTime: 5 * 60 * 1000,
-        refetchOnWindowFocus: false,
-        queryFn: async () => {
-            const channelsByExperiment = await mapWithConcurrency(
-                pageExperiments,
-                CHANNEL_FETCH_CONCURRENCY,
-                (experiment) => queryClient.fetchQuery(bossDBQueries.channels(collectionName, experiment))
+    } = useQuery(bossDBQueries.experimentChannels(pageExperiments));
+    const rows = useMemo(() => {
+        if (pageExperiments.length === 0 || !experimentChannels) return emptyRows;
+        const nextRows: BossDBTableRow[] = [];
+        experimentChannels.forEach(({ experiment, channels }) => {
+            const experimentName = experiment.attributes.Name ?? '';
+            if (channels.length === 0) {
+                nextRows.push({
+                    collection: rawCollectionName,
+                    experiment: experimentName,
+                    channel: null,
+                });
+                return;
+            }
+            channels.forEach((channel) =>
+                nextRows.push({
+                    collection: rawCollectionName,
+                    experiment: experimentName,
+                    channel: {
+                        name: channel.attributes.Name ?? '',
+                        type: channel.attributes.ChannelType,
+                    },
+                })
             );
-            const nextRows: BossDBTableRow[] = [];
-            pageExperiments.forEach((experiment, index) => {
-                const channels = channelsByExperiment[index] ?? [];
-                if (channels.length === 0) {
-                    nextRows.push({ experiment, channel: null });
-                    return;
-                }
-                channels.forEach((channel) => nextRows.push({ experiment, channel }));
-            });
-            return nextRows;
-        },
-    });
-    const rows = pageExperiments.length > 0 ? channelRows ?? emptyRows : emptyRows;
+        });
+        return nextRows;
+    }, [rawCollectionName, experimentChannels, pageExperiments.length]);
 
     const selectedChannels = useMemo(
         () =>
             Object.entries(rowSelection).flatMap(([id, selected]) => {
                 if (!selected) return [];
-                const separator = id.indexOf(ROW_ID_SEPARATOR);
-                if (separator <= 0 || separator === id.length - 1) return [];
-                return [{ experiment: id.slice(0, separator), channel: id.slice(separator + 1) }];
+                const parsed = parseBossDBRowId(id);
+                return parsed ? [parsed] : [];
             }),
         [rowSelection]
     );
@@ -184,7 +178,10 @@ function useBossDBTableState() {
     const table = useReactTable({
         data: rows,
         columns,
-        getRowId: (row) => (row.channel ? bossDBRowId(row.experiment, row.channel.name) : row.experiment),
+        getRowId: (row) =>
+            row.channel
+                ? bossDBRowId(row.collection, row.experiment, row.channel.name)
+                : `${row.collection}${ROW_ID_SEPARATOR}${row.experiment}`,
         getCoreRowModel: getCoreRowModel(),
         getGroupedRowModel: getGroupedRowModel(),
         getExpandedRowModel: getExpandedRowModel(),
@@ -211,7 +208,7 @@ function useBossDBTableState() {
         },
         onRowSelectionChange: setRowSelection,
         state: {
-            pagination: { pageIndex: safePageIndex, pageSize: dataTableFilters.pageSize },
+            pagination: { pageIndex: pageIndex, pageSize: dataTableFilters.pageSize },
             rowSelection,
             grouping: groupingState,
             expanded: true,
@@ -221,13 +218,13 @@ function useBossDBTableState() {
     const waitingForChannels = pageExperiments.length > 0 && loadingChannels;
     return {
         table,
-        collectionName,
+        collections,
         experimentCount,
         hasFilters: Boolean(dataTableFilters.searchTerm),
         selectedChannels,
-        isLoading: loadingCollection || loadingExperiments || waitingForChannels,
+        isLoading: loadingProject || loadingExperiments || waitingForChannels,
         isFetching: fetchingExperiments || fetchingChannels,
-        isError: isCollectionError || isExperimentsError || isChannelsError,
+        isError: isProjectError || isExperimentsError || isChannelsError,
     };
 }
 

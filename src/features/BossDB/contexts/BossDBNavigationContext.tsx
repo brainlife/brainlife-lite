@@ -62,7 +62,8 @@ export function BossDBNavigationProvider({ children }: PropsWithChildren) {
                     const next = { ...current, ...updates };
                     const shouldResetPage =
                         updates.pageIndex === undefined &&
-                        ((updates.searchTerm !== undefined && updates.searchTerm !== current.searchTerm) ||
+                        ((updates.collection !== undefined && updates.collection !== current.collection) ||
+                            (updates.searchTerm !== undefined && updates.searchTerm !== current.searchTerm) ||
                             (updates.pageSize !== undefined && updates.pageSize !== current.pageSize));
                     if (shouldResetPage) next.pageIndex = 0;
                     return bossdbFiltersStateToSearchParams(prev, next);
@@ -78,6 +79,7 @@ export function BossDBNavigationProvider({ children }: PropsWithChildren) {
             (prev) =>
                 bossdbFiltersStateToSearchParams(prev, {
                     ...searchParamsToBossDBFiltersState(prev),
+                    collection: '',
                     searchTerm: '',
                     pageIndex: 0,
                     pageSize: EMPTY_BOSSDB_TABLE_FILTERS.pageSize,

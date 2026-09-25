@@ -27,6 +27,7 @@ export function searchParamsToBossDBFiltersState(searchParams: URLSearchParams):
     const pageRaw = Number(searchParams.get(BOSSDB_FILTER_PARAMS.page));
 
     return {
+        collection: searchParams.get(BOSSDB_FILTER_PARAMS.collection) ?? '',
         searchTerm: searchParams.get(BOSSDB_FILTER_PARAMS.search) ?? '',
         pageIndex: Number.isInteger(pageRaw) && pageRaw >= 1 ? pageRaw - 1 : 0,
         pageSize: BOSSDB_PAGE_SIZE_OPTIONS.includes(pageSizeRaw) ? pageSizeRaw : BOSSDB_DEFAULT_PAGE_SIZE,
@@ -47,6 +48,7 @@ export function bossdbFiltersStateToSearchParams(
     const next = new URLSearchParams(prev);
     deleteBossDBFilterParams(next);
 
+    if (filters.collection) next.set(BOSSDB_FILTER_PARAMS.collection, filters.collection);
     if (filters.searchTerm) next.set(BOSSDB_FILTER_PARAMS.search, filters.searchTerm);
     if (filters.pageIndex > 0) next.set(BOSSDB_FILTER_PARAMS.page, String(filters.pageIndex + 1));
     if (filters.pageSize !== BOSSDB_DEFAULT_PAGE_SIZE) {

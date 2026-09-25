@@ -120,6 +120,7 @@ function EmberData() {
                     dandiset={dandiset}
                     version={version}
                     disabled={isFetching}
+                    onClearSelection={() => table.resetRowSelection()}
                 />
             </Box>
 
@@ -140,7 +141,7 @@ function EmberData() {
                         {isLoading ? (
                             <TableBody>
                                 <TableRow>
-                                    <TableCell colSpan={5}>
+                                    <TableCell colSpan={4}>
                                         <Typography
                                             variant="body2"
                                             color="text.secondary"

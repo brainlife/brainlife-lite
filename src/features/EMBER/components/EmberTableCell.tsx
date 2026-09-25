@@ -1,14 +1,17 @@
 import DatatypeNext from '@/components/DatatypeNext';
-import { Tooltip, Typography } from '@mui/material';
-import prettyBytes from 'pretty-bytes';
-import { SUBJECT_SESSION_COLUMN_ID } from '../hooks/useEmberTableState.helpers';
+import { Box, Tooltip, Typography } from '@mui/material';
+import { SUBJECT_SESSION_COLUMN_ID, directoryFromPath } from '../hooks/useEmberTableState.helpers';
 import type { EmberTableCellContext } from '../hooks/useEmberTableState';
 
 function EmberTableCell({ getValue, column, row }: EmberTableCellContext) {
     if (column.id === 'Datatype') {
         if (!row.original.path.toLowerCase().endsWith('.nwb')) {
             return (
-                <Typography variant="body2" color="warning.dark" sx={{ fontSize: '12px' }}>
+                <Typography
+                    variant="body2"
+                    color="warning.dark"
+                    sx={{ fontSize: '12px', minHeight: '24px', display: 'flex', alignItems: 'center' }}
+                >
                     unknown
                 </Typography>
             );
@@ -16,26 +19,33 @@ function EmberTableCell({ getValue, column, row }: EmberTableCellContext) {
         return <DatatypeNext name={getValue<string>()} />;
     }
 
-    if (column.id === 'Size') {
-        const size = getValue<number | undefined>();
-        return (
-            <Typography variant="body2" color="text.secondary" sx={{ fontSize: '12px', whiteSpace: 'nowrap' }}>
-                {size != null ? prettyBytes(size) : '—'}
-            </Typography>
-        );
-    }
-
     if (column.id === SUBJECT_SESSION_COLUMN_ID) {
         return (
-            <Typography variant="body2" sx={{ fontSize: '12px', fontWeight: 600, letterSpacing: '0.02em' }} noWrap>
-                {getValue<string>() || '—'}
-            </Typography>
+            <Box>
+                <Typography variant="body2" sx={{ fontSize: '12px', fontWeight: 600, letterSpacing: '0.02em' }} noWrap>
+                    {getValue<string>() || '—'}
+                </Typography>
+                <Typography variant="body2" sx={{ fontSize: '10px', wordBreak: 'break-all' }}>
+                    {directoryFromPath(row.original.path)}
+                </Typography>
+            </Box>
         );
     }
 
     if (column.id === 'Asset') {
         return (
-            <Tooltip title={getValue<string>()} placement="right">
+            <Tooltip
+                title={getValue<string>()}
+                placement="right"
+                slotProps={{
+                    popper: {
+                        // Keep the tooltip on the viewport so it cannot stretch the page and show a scrollbar.
+                        popperOptions: {
+                            strategy: 'fixed',
+                        },
+                    },
+                }}
+            >
                 <Typography variant="body2" sx={{ fontSize: '10px' }} className="line-clamp-1">
                     {getValue<string>()}
                 </Typography>

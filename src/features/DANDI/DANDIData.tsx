@@ -123,6 +123,7 @@ function DANDIData() {
                     dandiset={dandiset}
                     version={version}
                     disabled={isFetching}
+                    onClearSelection={() => table.resetRowSelection()}
                 />
             </Box>
 

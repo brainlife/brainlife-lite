@@ -1,31 +1,36 @@
-import DatatypeNext from '@/components/DatatypeNext';
-import { Tooltip, Typography } from '@mui/material';
-import { SUBJECT_SESSION_COLUMN_ID } from '../hooks/useDANDITableState.helpers';
+import { Box, Tooltip, Typography } from '@mui/material';
 import type { DANDITableCellContext } from '../hooks/useDANDITableState';
+import { SUBJECT_SESSION_COLUMN_ID, directoryFromPath } from '../hooks/useDANDITableState.helpers';
 
-function DANDITableCell({ getValue, column, row }: DANDITableCellContext) {
-    if (column.id === 'Datatype') {
-        if (!row.original.path.toLowerCase().endsWith('.nwb')) {
-            return (
-                <Typography variant="body2" color="warning.dark" sx={{ fontSize: '12px' }}>
-                    unknown
-                </Typography>
-            );
-        }
-        return <DatatypeNext name={getValue<string>()} />;
-    }
-
+function DANDITableCell({ row, getValue, column }: DANDITableCellContext) {
     if (column.id === SUBJECT_SESSION_COLUMN_ID) {
+        const path = row.original.path;
         return (
-            <Typography variant="body2" sx={{ fontSize: '12px', fontWeight: 600, letterSpacing: '0.02em' }} noWrap>
-                {getValue<string>() || '—'}
-            </Typography>
+            <Box>
+                <Typography variant="body2" sx={{ fontSize: '12px', fontWeight: 600, letterSpacing: '0.02em' }}>
+                    {getValue<string>() || '—'}
+                </Typography>
+                <Typography variant="body2" sx={{ fontSize: '10px', wordBreak: 'break-all' }}>
+                    {directoryFromPath(path)}
+                </Typography>
+            </Box>
         );
     }
 
     if (column.id === 'Asset') {
         return (
-            <Tooltip title={getValue<string>()} placement="right">
+            <Tooltip
+                title={getValue<string>()}
+                placement="right"
+                slotProps={{
+                    popper: {
+                        // Keep the tooltip on the viewport so it cannot stretch the page and show a scrollbar.
+                        popperOptions: {
+                            strategy: 'fixed',
+                        },
+                    },
+                }}
+            >
                 <Typography variant="body2" sx={{ fontSize: '10px' }} className="line-clamp-1">
                     {getValue<string>()}
                 </Typography>

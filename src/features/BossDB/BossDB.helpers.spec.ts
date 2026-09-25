@@ -1,9 +1,10 @@
-import { IBossDBCollection, IBossDBPublication } from '@/models/BossDB.model';
+import { IBossDBProject, IBossDBPublication } from '@/models/BossDB.model';
 import { describe, expect, it } from 'vitest';
 import {
     bossDBDatatypeTag,
     bossDBRowId,
     filterAndSortCollections,
+    parseBossDBRowId,
     metadataLabel,
     paginateItems,
     ROW_ID_SEPARATOR,
@@ -14,7 +15,7 @@ function publication(): IBossDBPublication {
     return { authors: [], citationName: '', name: 'Paper', url: '', DOI: '' };
 }
 
-function collection(overrides: Partial<IBossDBCollection>): IBossDBCollection {
+function collection(overrides: Partial<IBossDBProject>): IBossDBProject {
     return {
         name: 'Collection',
         id: 'id',
@@ -166,17 +167,24 @@ describe('BossDB table constants', () => {
     it('uses the subject/session column id and a null separator for row ids', () => {
         expect(SUBJECT_SESSION_COLUMN_ID).toBe('Subject / Session');
         expect(ROW_ID_SEPARATOR).toBe('\0');
-        expect(bossDBRowId('scan', 'em')).toBe('scan\0em');
-        expect(bossDBRowId('', 'channel')).toBe('\0channel');
+        expect(bossDBRowId('flywire', 'scan', 'em')).toBe('flywire\0scan\0em');
+        expect(parseBossDBRowId('flywire\0scan\0em')).toEqual({
+            collection: 'flywire',
+            experiment: 'scan',
+            channel: 'em',
+        });
+        expect(parseBossDBRowId('scan\0em')).toBeNull();
     });
 });
 
 describe('bossDBDatatypeTag', () => {
-    it('keeps annotation and treats every other channel type as image', () => {
+    it('keeps annotation and segmentation, and treats every other channel type as image', () => {
         expect(bossDBDatatypeTag('annotation')).toBe('annotation');
         expect(bossDBDatatypeTag('Annotation')).toBe('annotation');
         expect(bossDBDatatypeTag('ANNOTATION')).toBe('annotation');
+        expect(bossDBDatatypeTag('Segmentation')).toBe('annotation');
         expect(bossDBDatatypeTag('image')).toBe('image');
+        expect(bossDBDatatypeTag('Image')).toBe('image');
         expect(bossDBDatatypeTag('channel')).toBe('image');
         expect(bossDBDatatypeTag('')).toBe('image');
         expect(bossDBDatatypeTag(undefined)).toBe('image');

@@ -1,4 +1,4 @@
-import { IBossDBChannel, IBossDBCollection } from '@/models/BossDB.model';
+import { IBossDBChannel, IBossDBProject } from '@/models/BossDB.model';
 import { BossDBOrdering } from './contexts/BossDBNavigationContext.defs';
 
 export function metadataLabel(value: unknown): string {
@@ -8,10 +8,10 @@ export function metadataLabel(value: unknown): string {
 }
 
 export function filterAndSortCollections(
-    collections: IBossDBCollection[],
+    collections: IBossDBProject[],
     search: string,
     ordering: BossDBOrdering
-): IBossDBCollection[] {
+): IBossDBProject[] {
     const query = search.trim().toLowerCase();
     const matches = query
         ? collections.filter((collection) =>
@@ -58,6 +58,7 @@ export function paginateItems<T>(items: T[], pageIndex: number, pageSize: number
 export const SUBJECT_SESSION_COLUMN_ID = 'Subject / Session';
 
 export type BossDBTableRow = {
+    collection: string;
     experiment: string;
     channel: IBossDBChannel | null;
 };
@@ -65,9 +66,16 @@ export type BossDBTableRow = {
 export const ROW_ID_SEPARATOR = '\0';
 
 export function bossDBDatatypeTag(type: string | undefined): 'image' | 'annotation' {
-    return type?.toLowerCase() === 'annotation' ? 'annotation' : 'image';
+    const value = type?.toLowerCase();
+    return value === 'annotation' || value === 'segmentation' ? 'annotation' : 'image';
 }
 
-export function bossDBRowId(experiment: string, channel: string): string {
-    return `${experiment}${ROW_ID_SEPARATOR}${channel}`;
+export function bossDBRowId(collection: string, experiment: string, channel: string): string {
+    return [collection, experiment, channel].join(ROW_ID_SEPARATOR);
+}
+
+export function parseBossDBRowId(id: string): { collection: string; experiment: string; channel: string } | null {
+    const [collection, experiment, channel] = id.split(ROW_ID_SEPARATOR);
+    if (!collection || !experiment || !channel) return null;
+    return { collection, experiment, channel };
 }

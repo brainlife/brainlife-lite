@@ -1,5 +1,5 @@
 import bossdbLogo from '@/assets/bossdb.png';
-import { IBossDBCollection } from '@/models/BossDB.model';
+import { IBossDBProject } from '@/models/BossDB.model';
 import { Avatar, Box, Chip, Paper, Typography } from '@mui/material';
 import { Calendar, Database, FileText } from 'lucide-react';
 import { memo, useMemo } from 'react';
@@ -8,7 +8,7 @@ import { metadataLabel } from '../BossDB.helpers';
 
 const MAX_VISIBLE_TAGS = 8;
 
-function BossDBPageListItem(collection: IBossDBCollection) {
+function BossDBPageListItem(collection: IBossDBProject) {
     const { id, name, public: isPublic, date, hero, species, tags, publications, experiments } = collection;
     const navigate = useNavigate();
     const publicationCount = publications?.length ?? 0;

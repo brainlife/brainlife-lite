@@ -43,10 +43,11 @@ describe('EMBER subject/session grouping', () => {
             '',
             'Datatype',
             'Asset',
-            'Size',
         ]);
         expect(screen.getByText('01 / 01').closest('td')).toHaveAttribute('rowspan', '2');
+        expect(screen.getByText('/sub-01/ses-01')).toBeInTheDocument();
         expect(screen.getByText('02').closest('td')).toHaveAttribute('rowspan', '1');
+        expect(screen.getByText('/sub-02')).toBeInTheDocument();
         expect(screen.getAllByText('01 / 01')).toHaveLength(1);
     });
 });

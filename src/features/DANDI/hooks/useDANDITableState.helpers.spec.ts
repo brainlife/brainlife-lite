@@ -1,5 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { bidsIdentity, fileTypeFromPath, globFromFilters, subjectSessionLabel } from './useDANDITableState.helpers';
+import {
+    bidsIdentity,
+    directoryFromPath,
+    fileTypeFromPath,
+    globFromFilters,
+    subjectSessionLabel,
+} from './useDANDITableState.helpers';
+
+describe('directoryFromPath', () => {
+    it('prefixes a slash and drops the filename', () => {
+        expect(directoryFromPath('sub-01/ses-01/sub-01_ses-01_ecephys.nwb')).toBe('/sub-01/ses-01');
+        expect(directoryFromPath('derivatives/micr/sub-MR271/sub-MR271_stain-NEFH_SPIM.nii.gz')).toBe(
+            '/derivatives/micr/sub-MR271'
+        );
+    });
+
+    it('keeps an existing leading slash and uses / for a root file', () => {
+        expect(directoryFromPath('/sub-01/file.nwb')).toBe('/sub-01');
+        expect(directoryFromPath('dataset_description.json')).toBe('/');
+    });
+});
 
 describe('fileTypeFromPath', () => {
     it('prefers known neuroimaging extensions over a generic last-dot split', () => {

@@ -7,7 +7,7 @@ import { type MouseEvent } from 'react';
 import { SUBJECT_SESSION_COLUMN_ID } from '../hooks/useDANDITableState.helpers';
 import type { DANDITableInstance, DANDITableRow } from '../hooks/useDANDITableState';
 
-const STICKY_TOP_OFFSET = 30;
+const STICKY_TOP_OFFSET = 31;
 
 function DANDITableBodyRow({
     row,

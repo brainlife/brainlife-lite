@@ -8,7 +8,7 @@ import { type MouseEvent } from 'react';
 import { SUBJECT_SESSION_COLUMN_ID, type BossDBTableRow } from '../BossDB.helpers';
 import type { BossDBTableInstance } from '../hooks/useBossDBTableState';
 
-const STICKY_TOP_OFFSET = 30;
+const STICKY_TOP_OFFSET = 31;
 
 function BossDBTableBodyRow({
     row,

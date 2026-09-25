@@ -25,6 +25,7 @@ describe('searchParamsToBossDBFiltersState', () => {
             'bossdb_experiment=scan&bossdb_search=em&bossdb_page=3&bossdb_pageSize=50&foo=bar'
         );
         expect(searchParamsToBossDBFiltersState(params)).toEqual({
+            collection: '',
             searchTerm: 'em',
             pageIndex: 2,
             pageSize: 50,
@@ -53,11 +54,14 @@ describe('bossdbFiltersStateToSearchParams', () => {
 
     it('writes non-default page as 1-based and includes pageSize', () => {
         const next = bossdbFiltersStateToSearchParams(new URLSearchParams(), {
+            collection: 'bossdb://flywire',
             searchTerm: 'em',
             pageIndex: 4,
             pageSize: 100,
         });
-        expect(next.toString()).toBe('bossdb_search=em&bossdb_page=5&bossdb_pageSize=100');
+        expect(next.toString()).toBe(
+            'bossdb_collection=bossdb%3A%2F%2Fflywire&bossdb_search=em&bossdb_page=5&bossdb_pageSize=100'
+        );
     });
 });
 
@@ -70,6 +74,7 @@ describe('build paths', () => {
     it('appends prefixed filter query params', () => {
         expect(
             buildDataPath('mouse', {
+                collection: '',
                 searchTerm: 'em',
                 pageIndex: 1,
                 pageSize: 50,

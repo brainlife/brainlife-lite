@@ -2,7 +2,11 @@ import InputDebounced from '@/components/InputDebounced';
 import PaginationBar from '@/components/PaginationBar';
 import {
     Box,
+    FormControl,
+    InputLabel,
+    MenuItem,
     Paper,
+    Select,
     Table,
     TableBody,
     TableCell,
@@ -20,8 +24,11 @@ import useBossDBTableState from './hooks/useBossDBTableState';
 
 function BossDBData() {
     const { dataTableFilters, updateDataTableFilter } = useBossDBNavigation();
-    const { table, isLoading, isFetching, isError, experimentCount, selectedChannels, collectionName, hasFilters } =
+    const { table, collections, isLoading, isFetching, isError, experimentCount, selectedChannels, hasFilters } =
         useBossDBTableState();
+    const selectedCollection = collections.includes(dataTableFilters.collection)
+        ? dataTableFilters.collection
+        : collections[0] ?? '';
 
     const pageIndex = table.getState().pagination.pageIndex;
     const pageSize = table.getState().pagination.pageSize;
@@ -40,6 +47,23 @@ function BossDBData() {
     return (
         <Box sx={{ pt: 2, pb: 4 }}>
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, alignItems: 'flex-end' }}>
+                {collections.length > 1 && (
+                    <FormControl size="small" sx={{ minWidth: 220 }}>
+                        <InputLabel id="bossdb-collection-label">Collection</InputLabel>
+                        <Select
+                            labelId="bossdb-collection-label"
+                            label="Collection"
+                            value={selectedCollection}
+                            onChange={(event) => updateDataTableFilter({ collection: event.target.value })}
+                        >
+                            {collections.map((collectionId) => (
+                                <MenuItem key={collectionId} value={collectionId}>
+                                    {collectionId.replace(/^bossdb:\/\//i, '')}
+                                </MenuItem>
+                            ))}
+                        </Select>
+                    </FormControl>
+                )}
                 <InputDebounced
                     size="small"
                     label="Subject / Session"
@@ -73,8 +97,8 @@ function BossDBData() {
                 />
                 <BossDBTableActions
                     selectedChannels={selectedChannels}
-                    collectionName={collectionName}
                     disabled={isFetching}
+                    onClearSelection={() => table.resetRowSelection()}
                 />
             </Box>
 

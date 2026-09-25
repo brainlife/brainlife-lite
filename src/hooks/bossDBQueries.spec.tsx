@@ -4,7 +4,7 @@ import axios from 'axios';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { bossDBQueries } from './bossDBQueries';
 
-vi.mock('axios', () => ({ default: { get: vi.fn() } }));
+vi.mock('axios', () => ({ default: { get: vi.fn(), post: vi.fn() } }));
 
 function List() {
     const { data } = useQuery(bossDBQueries.list());
@@ -49,5 +49,125 @@ describe('BossDB catalog cache', () => {
         await screen.findByText('Collection not found');
         expect(screen.getByText('First collection, Second collection')).toBeInTheDocument();
         expect(axios.get).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('BossDB metadata queries', () => {
+    beforeEach(() => {
+        vi.mocked(axios.post).mockReset();
+    });
+
+    it('loads project metadata for license and contributors', async () => {
+        vi.mocked(axios.post).mockResolvedValue({
+            data: {
+                count: 1,
+                data: [
+                    {
+                        type: 'projects',
+                        id: 'flywire2020',
+                        attributes: {
+                            ID: 'flywire2020',
+                            License: { Rights: 'CC-BY 4.0', Rights_URI: '' },
+                            Contributors: [{ Name: 'Sven Dorkenwald' }],
+                        },
+                    },
+                ],
+            },
+        });
+
+        const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+        const project = await client.fetchQuery(bossDBQueries.projectMetadata('flywire2020'));
+
+        expect(axios.post).toHaveBeenCalledWith(
+            'https://api.metadata.bossdb.org/api/latest/projects/query',
+            { ID: 'flywire2020' },
+            expect.any(Object)
+        );
+        expect(project?.attributes.License?.Rights).toBe('CC-BY 4.0');
+        expect(project?.attributes.Contributors?.[0]?.Name).toBe('Sven Dorkenwald');
+    });
+
+    it('loads experiments for one collection', async () => {
+        vi.mocked(axios.post).mockResolvedValue({
+            data: {
+                count: 1,
+                data: [
+                    {
+                        type: 'experiments',
+                        id: 'bossdb://flywire',
+                        attributes: { ID: 'bossdb://flywire/exp', Name: 'exp', Collection: 'bossdb://flywire' },
+                    },
+                ],
+            },
+        });
+
+        const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+        const experiments = await client.fetchQuery(bossDBQueries.experiments('bossdb://flywire'));
+
+        expect(axios.post).toHaveBeenCalledTimes(1);
+        expect(axios.post).toHaveBeenCalledWith(
+            'https://api.metadata.bossdb.org/api/latest/experiments/query',
+            { Collection: 'bossdb://flywire' },
+            expect.any(Object)
+        );
+        expect(experiments.map((experiment) => experiment.attributes.Collection)).toEqual(['bossdb://flywire']);
+    });
+
+    it('loads channels for a list of experiments without exceeding eight requests at once', async () => {
+        let inFlight = 0;
+        let maxInFlight = 0;
+        const pending: Array<() => void> = [];
+        vi.mocked(axios.post).mockImplementation((async (_url: string, body: { Experiment?: string } | undefined) => {
+            inFlight += 1;
+            maxInFlight = Math.max(maxInFlight, inFlight);
+            await new Promise<void>((resolve) => {
+                pending.push(() => {
+                    inFlight -= 1;
+                    resolve();
+                });
+            });
+            const experimentId = body?.Experiment;
+            return {
+                data: {
+                    count: 1,
+                    data: [
+                        {
+                            type: 'channels',
+                            id: `${experimentId}/em`,
+                            attributes: {
+                                ID: `${experimentId}/em`,
+                                Name: 'em',
+                                Experiment: experimentId,
+                                ChannelType: 'Image',
+                            },
+                        },
+                    ],
+                },
+            };
+        }) as typeof axios.post);
+
+        const experiments = Array.from({ length: 12 }, (_, index) => ({
+            type: 'experiments',
+            id: `exp-${index}`,
+            attributes: { ID: `exp-${index}`, Name: `exp-${index}` },
+        }));
+        const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+        const resultPromise = client.fetchQuery(bossDBQueries.experimentChannels(experiments));
+
+        await vi.waitFor(() => expect(pending).toHaveLength(8));
+        expect(maxInFlight).toBe(8);
+        expect(axios.post).toHaveBeenCalledTimes(8);
+
+        for (let released = 0; released < experiments.length; released += 1) {
+            await vi.waitFor(() => expect(pending.length).toBeGreaterThan(0));
+            pending.shift()?.();
+        }
+
+        const result = await resultPromise;
+        expect(maxInFlight).toBe(8);
+        expect(axios.post).toHaveBeenCalledTimes(experiments.length);
+        expect(
+            result.map(({ experiment, channels }) => [experiment.attributes.ID, channels[0]?.attributes.Name])
+        ).toEqual(experiments.map((experiment) => [experiment.attributes.ID, 'em']));
     });
 });

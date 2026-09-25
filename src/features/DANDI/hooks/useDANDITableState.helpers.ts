@@ -1,5 +1,11 @@
 export const SUBJECT_SESSION_COLUMN_ID = 'Subject / Session';
 
+export function directoryFromPath(path: string): string {
+    const rooted = path.startsWith('/') ? path : `/${path}`;
+    const parent = rooted.slice(0, rooted.lastIndexOf('/'));
+    return parent || '/';
+}
+
 export function fileTypeFromPath(path: string): string {
     const filename = path.split('/').pop() || '';
     if (filename.endsWith('.nii.gz')) return 'nii.gz';

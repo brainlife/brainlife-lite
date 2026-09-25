@@ -155,12 +155,6 @@ function useEmberTableState({ defaultVersion }: { defaultVersion: string }) {
                 header: EmberTableHeader,
                 cell: EmberTableCell,
             }),
-            columnHelper.accessor('size', {
-                id: 'Size',
-                size: 120,
-                header: EmberTableHeader,
-                cell: EmberTableCell,
-            }),
         ],
         [assetDatatypes]
     );

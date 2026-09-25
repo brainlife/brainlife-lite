@@ -7,7 +7,7 @@ import { type MouseEvent } from 'react';
 import { SUBJECT_SESSION_COLUMN_ID } from '../hooks/useEmberTableState.helpers';
 import type { EmberTableInstance, EmberTableRow } from '../hooks/useEmberTableState';
 
-const STICKY_TOP_OFFSET = 30;
+const STICKY_TOP_OFFSET = 31;
 
 function EmberTableBodyRow({
     row,
@@ -46,7 +46,6 @@ function EmberTableBodyRow({
                         key={cell.id}
                         rowSpan={isSubjectSession ? groupSize : undefined}
                         data-group-cell={isSubjectSession ? true : undefined}
-                        align={cell.column.id === 'Size' ? 'right' : 'left'}
                         sx={{
                             padding: '2px 8px !important',
                             borderBottom: isLastInGroup || isSubjectSession ? undefined : 'none',
