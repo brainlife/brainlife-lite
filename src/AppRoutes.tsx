@@ -25,10 +25,10 @@ import BossDBSearchPage from './features/BossDB/BossDBSearchPage';
 import BossDBPage from './features/BossDB/BossDBPage';
 import BossDBOverview from './features/BossDB/BossDBOverview';
 import BossDBData from './features/BossDB/BossDBData';
+import CollectionData from './features/Collection/CollectionData';
+import CollectionOverview from './features/Collection/CollectionOverview';
 import CollectionPage from './features/Collection/CollectionPage';
-import CollectionPageData from './features/Collection/components/CollectionPageData';
-import CollectionPageInfo from './features/Collection/components/CollectionPageInfo';
-import CollectionsPage from './features/Collections/CollectionsPage';
+import CollectionsSearchPage from './features/Collections/CollectionsSearchPage';
 import DANDIPage from './features/DANDI/DANDIPage';
 import DANDIOverview from './features/DANDI/DANDIOverview';
 import DANDIData from './features/DANDI/DANDIData';
@@ -96,11 +96,11 @@ function AppRoutes() {
                 }
             />
             <Route path="/public-datasets" element={<PublicDatasets />} />
-            <Route path="/public-datasets/library" element={<CollectionsPage />} />
+            <Route path="/public-datasets/library" element={<CollectionsSearchPage />} />
             <Route path="/public-datasets/library/:collectionId" element={<CollectionPage />}>
-                <Route path="info" element={<CollectionPageInfo />} />
-                <Route path="data" element={<CollectionPageData />} />
-                <Route index element={<Navigate replace to="info" />} />
+                <Route index element={<CollectionOverview />} />
+                <Route path="data" element={<CollectionData />} />
+                <Route path="info" element={<Navigate replace to=".." />} />
             </Route>
             <Route path="/public-datasets/dandi" element={<DANDISearchPage />} />
             <Route path="/public-datasets/dandi/:identifier" element={<DANDIPage />}>

@@ -1,132 +1,147 @@
+import { useCollectionNavigation } from '@/features/Collections/contexts/CollectionNavigationContext';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
 import useGetDatasetsForCollection from '@/hooks/useGetDatasetsForCollection';
 import { ICollectionDataset } from '@/models/Dataset.model';
 import { useQuery } from '@tanstack/react-query';
 import {
-    ColumnFiltersState,
+    CellContext,
+    HeaderContext,
+    Table,
     createColumnHelper,
     getCoreRowModel,
     getExpandedRowModel,
-    getFacetedRowModel,
-    getFacetedUniqueValues,
-    getFilteredRowModel,
     getGroupedRowModel,
-    getPaginationRowModel,
-    getSortedRowModel,
-    GroupingState,
-    PaginationState,
-    SortingState,
     useReactTable,
 } from '@tanstack/react-table';
-import { useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useEffect, useMemo } from 'react';
+import { paginateItems } from '@/features/Collections/Collections.helpers';
+import {
+    SUBJECT_SESSION_COLUMN_ID,
+    filterCollectionDatasets,
+    groupDatasetsBySubjectSession,
+    subjectSessionLabel,
+} from '../Collection.helpers';
+import CollectionDataTableDatatypeCell from '../components/CollectionDataTableDatatypeCell';
+import CollectionsDataTableAnnotationsCell from '../components/CollectionsDataTableAnnotationsCell';
 import CollectionsDataTableCell from '../components/CollectionsDataTableCell';
 import CollectionsDataTableHeader from '../components/CollectionsDataTableHeader';
-import DataTableDatypeCell from '@/features/ProjectData/components/DataTableDatatypeCell';
-import CollectionsDataTableAnnotationsCell from '../components/CollectionsDataTableAnnotationsCell';
+
+export type CollectionTableInstance = Table<ICollectionDataset>;
+export type CollectionTableCellContext<TValue = unknown> = CellContext<ICollectionDataset, TValue>;
+export type CollectionTableHeaderContext<TValue = unknown> = HeaderContext<ICollectionDataset, TValue>;
 
 const columnHelper = createColumnHelper<ICollectionDataset>();
+const groupingState = [SUBJECT_SESSION_COLUMN_ID];
+const defaultColumn = { enableGrouping: false };
+const emptyRows: ICollectionDataset[] = [];
 
 function useCollectionDataTableState() {
-    const { collectionId } = useParams<{ collectionId: string }>();
-    const { data: collectioDatasets, isLoading: getDatasetsIsLoading } = useGetDatasetsForCollection(collectionId);
-    const { isLoading: getDatatypesMapIsLoading } = useQuery(datatypeQueries.datatypeMap());
+    const { collectionId, dataTableFilters, updateDataTableFilter } = useCollectionNavigation();
+    const {
+        data: collectionDatasets,
+        isLoading: datasetsLoading,
+        isFetching,
+        isError,
+    } = useGetDatasetsForCollection(collectionId);
+    const { data: datatypesMap, isLoading: datatypesLoading } = useQuery(datatypeQueries.datatypeMap());
 
-    const datasets = useMemo(() => {
-        if (!collectioDatasets) return [];
-        return [...collectioDatasets];
-    }, [collectioDatasets]);
+    const datasets = collectionDatasets ?? emptyRows;
+    const filteredDatasets = useMemo(
+        () => filterCollectionDatasets(datasets, dataTableFilters.searchTerm, dataTableFilters.datatype),
+        [dataTableFilters.datatype, dataTableFilters.searchTerm, datasets]
+    );
+    const groups = useMemo(() => groupDatasetsBySubjectSession(filteredDatasets), [filteredDatasets]);
+    const groupCount = groups.length;
+    const pageCount = groupCount === 0 ? 0 : Math.ceil(groupCount / dataTableFilters.pageSize);
+    const pageIndex = pageCount === 0 ? 0 : Math.min(dataTableFilters.pageIndex, pageCount - 1);
+    const pageGroups = useMemo(
+        () => paginateItems(groups, pageIndex, dataTableFilters.pageSize),
+        [dataTableFilters.pageSize, groups, pageIndex]
+    );
+    const rows = useMemo(() => pageGroups.flat(), [pageGroups]);
 
-    const [pagination, setPagination] = useState<PaginationState>({
-        pageIndex: 0,
-        pageSize: 20,
-    });
-    const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
-    const [grouping, setGrouping] = useState<GroupingState>([]);
-    const [sorting, setSorting] = useState<SortingState>([]);
+    useEffect(() => {
+        if (pageCount > 0 && dataTableFilters.pageIndex > pageCount - 1) {
+            updateDataTableFilter({ pageIndex: pageCount - 1 }, { replace: true });
+        }
+    }, [dataTableFilters.pageIndex, pageCount, updateDataTableFilter]);
 
-    const columns = useMemo(() => {
-        const columns = [];
+    const datatypeOptions = useMemo(() => {
+        const ids = new Set<string>();
+        for (const item of datasets) {
+            if (item.dataset?.datatype) ids.add(item.dataset.datatype);
+        }
+        return Array.from(ids)
+            .map((id) => ({
+                id,
+                label: datatypesMap?.get(id)?.datatype.name || id,
+            }))
+            .sort((left, right) => left.label.localeCompare(right.label));
+    }, [datasets, datatypesMap]);
 
-        columns.push(
-            columnHelper.accessor(
-                ({ dataset }) => {
-                    const meta = dataset?.meta;
-                    const sessionString = meta?.session ? ` / ${meta?.session}` : '';
-                    return `${meta?.subject || ''}${sessionString}`;
-                },
-                {
-                    id: 'Subject / Session',
-                    size: 15,
-                    minSize: 15,
-                    maxSize: 15,
-                    cell: CollectionsDataTableCell,
-                    header: CollectionsDataTableHeader,
-                    enableSorting: true,
-                    sortingFn: 'text',
-                }
-            ),
-            columnHelper.accessor('dataset.datatype', {
-                id: 'Datatype',
-                size: 20,
-                minSize: 20,
-                maxSize: 20,
-                enableSorting: false,
-                cell: DataTableDatypeCell,
+    const columns = useMemo(
+        () => [
+            columnHelper.accessor((row) => subjectSessionLabel(row), {
+                id: SUBJECT_SESSION_COLUMN_ID,
                 header: CollectionsDataTableHeader,
-                filterFn: (row, _columnId, filterValue) => {
-                    return row.original.dataset?.datatype === filterValue;
-                },
+                cell: CollectionsDataTableCell,
+                enableGrouping: true,
             }),
-            columnHelper.accessor('dataset.tags', {
-                id: 'Annotations',
-                size: 15,
-                minSize: 15,
-                maxSize: 15,
-                enableGrouping: false,
-                enableSorting: false,
-                filterFn: 'arrIncludes',
-                cell: CollectionsDataTableAnnotationsCell,
+            columnHelper.accessor((row) => row.dataset?.datatype ?? '', {
+                id: 'Datatype',
+                size: 250,
                 header: CollectionsDataTableHeader,
-            })
-        );
-
-        return columns;
-    }, []);
-
-    const data = useMemo(() => datasets, [datasets]);
+                cell: CollectionDataTableDatatypeCell,
+            }),
+            columnHelper.accessor((row) => row.dataset?.tags ?? [], {
+                id: 'Annotations',
+                header: CollectionsDataTableHeader,
+                cell: CollectionsDataTableAnnotationsCell,
+            }),
+        ],
+        []
+    );
 
     const table = useReactTable({
-        data: data,
-        columns: columns,
-        onSortingChange: setSorting,
-        onGroupingChange: setGrouping,
-        onPaginationChange: setPagination,
+        data: rows,
+        columns,
+        getRowId: (row, index) => row._id || `${subjectSessionLabel(row)}-${index}`,
         getCoreRowModel: getCoreRowModel(),
-        getSortedRowModel: getSortedRowModel(),
-        getPaginationRowModel: getPaginationRowModel(),
-        getFilteredRowModel: getFilteredRowModel(),
         getGroupedRowModel: getGroupedRowModel(),
         getExpandedRowModel: getExpandedRowModel(),
-        onColumnFiltersChange: setColumnFilters,
-        getFacetedUniqueValues: getFacetedUniqueValues(),
-        getFacetedRowModel: getFacetedRowModel(),
         groupedColumnMode: false,
-        enableSubRowSelection: true,
-        state: {
-            pagination: pagination,
-            columnFilters: columnFilters,
-            grouping: grouping,
-            sorting: sorting,
+        enableSorting: false,
+        manualFiltering: true,
+        manualPagination: true,
+        autoResetExpanded: false,
+        pageCount,
+        rowCount: groupCount,
+        defaultColumn,
+        onPaginationChange: (updater) => {
+            const current = { pageIndex: dataTableFilters.pageIndex, pageSize: dataTableFilters.pageSize };
+            const next = typeof updater === 'function' ? updater(current) : updater;
+            updateDataTableFilter(
+                next.pageSize !== current.pageSize
+                    ? { pageSize: next.pageSize, pageIndex: 0 }
+                    : { pageIndex: next.pageIndex },
+                { replace: true }
+            );
         },
-        initialState: {
+        state: {
+            pagination: { pageIndex, pageSize: dataTableFilters.pageSize },
+            grouping: groupingState,
             expanded: true,
         },
     });
 
     return {
         table,
-        isLoading: getDatasetsIsLoading || getDatatypesMapIsLoading,
+        isLoading: datasetsLoading || datatypesLoading,
+        isFetching,
+        isError,
+        groupCount,
+        datatypeOptions,
+        hasFilters: Boolean(dataTableFilters.searchTerm || dataTableFilters.datatype),
     };
 }
 

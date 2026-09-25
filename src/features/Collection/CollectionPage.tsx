@@ -1,123 +1,80 @@
 import AppRoutesStyles from '@/AppRoutes.styles';
 import Breadcrumbs from '@/components/Breadcrumbs';
+import {
+    CollectionNavigationProvider,
+    useCollectionNavigation,
+} from '@/features/Collections/contexts/CollectionNavigationContext';
 import useGetDataladCollectionById from '@/hooks/useGetDataladCollectionById';
-import useGetDataladCollectionVersions from '@/hooks/useGetDataladCollectionVersions';
-import { Box, FormControl, MenuItem, Select, SelectChangeEvent, Skeleton, Tab, Tabs, Typography } from '@mui/material';
-import { useMemo } from 'react';
-import { Link, matchPath, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
-import CollectionsPageCopyButton from './components/CollectionsPageCopyButton';
+import { Alert, Box, Skeleton, Tab, Tabs, Typography } from '@mui/material';
+import { SyntheticEvent } from 'react';
+import { Outlet } from 'react-router-dom';
 
-function CollectionPage() {
-    const { collectionId } = useParams<{ collectionId: string }>();
-    const { data: currentVersion, isLoading: getCollectionIsLoading } = useGetDataladCollectionById(collectionId);
-    const { data: collectionVersions } = useGetDataladCollectionVersions(currentVersion?.path);
-    const { pathname } = useLocation();
-    const navigate = useNavigate();
+function CollectionPageContent() {
+    const { collectionId, currentView, goToLibrary, goToOverview, goToData } = useCollectionNavigation();
+    const { data: collection, isLoading, isError } = useGetDataladCollectionById(collectionId);
+    const selectedTab = currentView === 'data' ? 1 : 0;
 
-    const displayVersions = useMemo(() => {
-        if (!collectionVersions || !currentVersion) return [];
-        const latestVersion = collectionVersions[collectionVersions.length - 1];
-        if (!latestVersion?.version) {
-            return [
-                {
-                    _id: currentVersion?._id,
-                    version: 'Default',
-                },
-            ];
+    const handleSelectTab = (_event: SyntheticEvent, value: number) => {
+        if (value === 1) {
+            goToData();
+            return;
         }
-        return [...collectionVersions];
-    }, [collectionVersions, currentVersion]);
-
-    const authors = (currentVersion?.dataset_description?.Authors || []).reduce((acc, curr, index) => {
-        if (index === 0) return curr;
-        return `${acc}, ${curr}`;
-    }, '');
-
-    const handleChangeVersion = (event: SelectChangeEvent<string>) => {
-        if (pathname.includes('info')) {
-            navigate(`/public-datasets/library/${event.target.value}/info`);
-        } else {
-            navigate(`/public-datasets/library/${event.target.value}/data`);
-        }
+        goToOverview();
     };
 
-    const currentIndex = useMemo(() => {
-        if (matchPath('/public-datasets/library/:collectionId', pathname)) return 0;
-        if (matchPath('/public-datasets/library/:collectionId/info', pathname)) return 0;
-        if (matchPath('/public-datasets/library/:collectionId/data', pathname)) return 1;
-        return 0;
-    }, [pathname]);
-
-    if (getCollectionIsLoading) {
+    if (isError) {
         return (
             <Box margin={AppRoutesStyles.margin} sx={{ pt: 2 }}>
-                <Skeleton height={80} width="100%" />
+                <Typography color="error" variant="body2">
+                    There was an error loading this collection. Please go back and try again.
+                </Typography>
+            </Box>
+        );
+    }
+
+    if (isLoading) {
+        return (
+            <Box margin={AppRoutesStyles.margin} sx={{ pt: 2 }}>
+                <Skeleton height={24} width={240} sx={{ mb: 2 }} />
+                <Skeleton height={36} width={180} sx={{ mb: 3 }} />
+                <Skeleton variant="rectangular" height={160} sx={{ borderRadius: 1 }} />
+            </Box>
+        );
+    }
+
+    if (!collection) {
+        return (
+            <Box margin={AppRoutesStyles.margin} sx={{ pt: 2 }}>
+                <Alert severity="info">This collection could not be found.</Alert>
             </Box>
         );
     }
 
     return (
-        <Box margin={AppRoutesStyles.margin} sx={{ pt: 2, pb: 8 }}>
+        <Box margin={AppRoutesStyles.margin} sx={{ pt: 2 }}>
             <Breadcrumbs
                 breadcrumbs={[
-                    { name: 'Library', path: '/public-datasets/library' },
-                    { name: currentVersion?.dataset_description?.Name || '' },
+                    { name: 'Dataset Library', onClick: goToLibrary },
+                    { name: collection.dataset_description?.Name || collection.path || 'Collection' },
                 ]}
                 accent="datatypes"
             />
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2, mt: 1 }}>
-                <Box sx={{ minWidth: 0, flex: 1 }}>
-                    <Typography variant="h5" fontWeight="bold" color="primary.main">
-                        {currentVersion?.dataset_description?.Name || ''}
-                    </Typography>
-                    {authors && (
-                        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-                            {authors}
-                        </Typography>
-                    )}
-                </Box>
-                <Box sx={{ ml: 3, display: 'flex', alignItems: 'center', gap: 2 }}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <Typography variant="body2" color="text.secondary">
-                            Version:
-                        </Typography>
-                        <FormControl size="small">
-                            <Select
-                                value={currentVersion?._id || ''}
-                                onChange={handleChangeVersion}
-                                sx={{ minWidth: 155, height: 36 }}
-                            >
-                                {(displayVersions || []).map(({ _id, version }) => (
-                                    <MenuItem key={_id} value={_id}>
-                                        {version}
-                                    </MenuItem>
-                                ))}
-                            </Select>
-                        </FormControl>
-                    </Box>
-                    <CollectionsPageCopyButton />
-                </Box>
-            </Box>
-
-            <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 3 }}>
-                <Tabs value={currentIndex}>
-                    <Tab
-                        component={Link}
-                        to={`/public-datasets/library/${collectionId}/info`}
-                        label="General"
-                        sx={{ minWidth: 120, fontWeight: 'bold' }}
-                    />
-                    <Tab
-                        component={Link}
-                        to={`/public-datasets/library/${collectionId}/data`}
-                        label="Data"
-                        sx={{ minWidth: 120, fontWeight: 'bold' }}
-                    />
+            <Box sx={{ borderBottom: '1px solid #ccc', display: 'flex' }}>
+                <Tabs value={selectedTab} onChange={handleSelectTab}>
+                    <Tab sx={{ color: 'primary.main' }} label="1. Overview" />
+                    <Tab sx={{ color: 'primary.main' }} label="2. Data" />
                 </Tabs>
             </Box>
-
             <Outlet />
         </Box>
+    );
+}
+
+function CollectionPage() {
+    return (
+        <CollectionNavigationProvider>
+            <CollectionPageContent />
+        </CollectionNavigationProvider>
     );
 }
 

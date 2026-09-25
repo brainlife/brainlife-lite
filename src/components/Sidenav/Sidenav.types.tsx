@@ -7,6 +7,7 @@ import {
     FlaskConical,
     Folder,
     FolderOpen,
+    Globe,
     HardDrive,
     LayoutDashboard,
     LayoutGrid,
@@ -144,6 +145,7 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
                         name: 'Dataset Library',
                         path: '/public-datasets/library',
                         matchPath: ['/public-datasets/library', '/public-datasets/library/:collectionId/*'],
+                        icon: <Globe size={NAV_ICON_SIZE} color="var(--mui-palette-secondary-main)" />,
                     },
                     {
                         name: 'DANDI',

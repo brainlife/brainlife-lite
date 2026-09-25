@@ -1,43 +1,43 @@
+import CopyToProjectForm from '@/components/CopyToProjectForm';
 import Datatype from '@/components/Datatype';
-import UserProjectsSelector from '@/components/UserProjectsSelector';
+import { useCollectionNavigation } from '@/features/Collections/contexts/CollectionNavigationContext';
+import { buildDataPath } from '@/features/ProjectData/contexts/ProjectDataNavigationContext.helpers';
+import { datasetQueries } from '@/hooks/datasetQueries';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
+import useCopyCollectionToProject from '@/hooks/useCopyCollectionToProject';
+import useCreateProject from '@/hooks/useCreateProject';
+import useGetDataladCollectionById from '@/hooks/useGetDataladCollectionById';
 import { IDataType } from '@/models/App.model';
 import { IProject } from '@/models/Project.model';
 import { Box, Button, Checkbox, CircularProgress, Popover, Typography } from '@mui/material';
-import { ChevronDown } from 'lucide-react';
-import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { datasetQueries } from '@/hooks/datasetQueries';
-import useGetDataladCollectionById from '@/hooks/useGetDataladCollectionById';
-import useCopyCollectionToProject from '@/hooks/useCopyCollectionToProject';
-import CollectionsPageCopyButtonNew from './CollectionsPageCopyButtonNew';
+import { ChevronDown } from 'lucide-react';
 import { enqueueSnackbar } from 'notistack';
-import { buildDataPath } from '@/features/ProjectData/contexts/ProjectDataNavigationContext.helpers';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 function CollectionsPageCopyButton() {
     const { data: datatypesMap, isLoading } = useQuery(datatypeQueries.datatypeMap());
-    const { collectionId } = useParams<{ collectionId: string }>();
+    const { collectionId } = useCollectionNavigation();
     const { data: currentVersion } = useGetDataladCollectionById(collectionId);
     const [selectedDatatypes, setSelectedDatatypes] = useState<IDataType[]>([]);
-    const [createNewProject, setCreateNewProject] = useState<'new' | 'existing'>('new');
-    const [selectedProject, setSelectedProject] = useState<IProject>();
-    const { mutate, isPending } = useCopyCollectionToProject();
+    const { mutateAsync: copyCollection, isPending: copyIsPending } = useCopyCollectionToProject();
+    const { mutateAsync: createProject, isPending: createIsPending } = useCreateProject();
     const navigate = useNavigate();
     const queryClient = useQueryClient();
 
     const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
     const isOpen = Boolean(anchorEl);
+    const isPending = copyIsPending || createIsPending;
 
     const handleOpenPopover = (event: React.MouseEvent<HTMLButtonElement>) => {
         setAnchorEl(event.currentTarget);
     };
 
     const handleClosePopover = () => {
+        if (isPending) return;
         setAnchorEl(null);
         setSelectedDatatypes([]);
-        setCreateNewProject('new');
-        setSelectedProject(undefined);
     };
 
     const datatypes = Object.entries(currentVersion?.stats?.datatypes || {}).map(([key, value]) => {
@@ -58,30 +58,37 @@ function CollectionsPageCopyButton() {
         });
     };
 
-    const handleAddCollectionToProject = (projectId: string | undefined, onClose: () => void) => {
-        if (!collectionId || !projectId) return;
-        mutate(
-            {
-                projectId: projectId,
-                collectionId: collectionId,
-                datatypeIds: selectedDatatypes.map(({ _id }) => _id as string),
-            },
-            {
-                onSuccess: async () => {
-                    enqueueSnackbar('Dataset(s) copied', { variant: 'success' });
-                    await queryClient.invalidateQueries({
-                        queryKey: datasetQueries.project.id(projectId, undefined).queryKey,
-                    });
-                    navigate(buildDataPath(projectId));
-                },
-                onError: () => {
-                    enqueueSnackbar('There was an error', { variant: 'error' });
-                },
-                onSettled: () => {
-                    onClose();
-                },
-            }
-        );
+    const copySelectedDatatypes = async (projectId: string) => {
+        if (!collectionId) return;
+        await copyCollection({
+            projectId,
+            collectionId,
+            datatypeIds: selectedDatatypes.map(({ _id }) => _id as string),
+        });
+        enqueueSnackbar('Dataset(s) copied', { variant: 'success' });
+        await queryClient.invalidateQueries({
+            queryKey: datasetQueries.project.id(projectId, undefined).queryKey,
+        });
+        setAnchorEl(null);
+        setSelectedDatatypes([]);
+        navigate(buildDataPath(projectId));
+    };
+
+    const handleCopyToNewProject = async ({ name, desc }: { name: string; desc: string }) => {
+        try {
+            const project = await createProject({ name, desc });
+            await copySelectedDatatypes(project._id);
+        } catch {
+            enqueueSnackbar('There was an error', { variant: 'error' });
+        }
+    };
+
+    const handleCopyToExistingProject = async (project: IProject) => {
+        try {
+            await copySelectedDatatypes(project._id);
+        } catch {
+            enqueueSnackbar('There was an error', { variant: 'error' });
+        }
     };
 
     return (
@@ -93,9 +100,9 @@ function CollectionsPageCopyButton() {
                 disableElevation
                 endIcon={<ChevronDown size={16} />}
                 onClick={handleOpenPopover}
-                sx={{ minWidth: 120, ml: 2 }}
+                sx={{ minWidth: 120, flexShrink: 0 }}
             >
-                Copy
+                Copy to project
             </Button>
 
             <Popover
@@ -151,77 +158,19 @@ function CollectionsPageCopyButton() {
 
                         {selectedDatatypes.length > 0 && (
                             <Box sx={{ mt: 2 }}>
-                                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
-                                    2. Copy data to a new project, or select an existing one
-                                </Typography>
-                                <Box sx={{ display: 'flex', mb: 1.5 }}>
-                                    <Button
-                                        size="small"
-                                        fullWidth
-                                        disableElevation
-                                        variant={createNewProject === 'new' ? 'contained' : 'outlined'}
-                                        onClick={() => setCreateNewProject('new')}
-                                        sx={{ borderTopRightRadius: 0, borderBottomRightRadius: 0 }}
-                                    >
-                                        New project
-                                    </Button>
-                                    <Button
-                                        size="small"
-                                        fullWidth
-                                        disableElevation
-                                        variant={createNewProject === 'existing' ? 'contained' : 'outlined'}
-                                        onClick={() => setCreateNewProject('existing')}
-                                        sx={{ borderTopLeftRadius: 0, borderBottomLeftRadius: 0 }}
-                                    >
-                                        Existing project
-                                    </Button>
-                                </Box>
-
-                                {createNewProject === 'new' ? (
-                                    <CollectionsPageCopyButtonNew
-                                        onClose={handleClosePopover}
-                                        onCreateNewProject={(projectId) =>
-                                            handleAddCollectionToProject(projectId, handleClosePopover)
-                                        }
-                                        collection={currentVersion}
-                                    />
-                                ) : (
-                                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-                                        <UserProjectsSelector
-                                            omitProjectFromOptions={undefined}
-                                            selectedProject={selectedProject}
-                                            onSelectProject={setSelectedProject}
-                                        />
-                                        <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1, mt: 1 }}>
-                                            <Button
-                                                onClick={handleClosePopover}
-                                                variant="outlined"
-                                                color="error"
-                                                size="small"
-                                                sx={{ width: '48%' }}
-                                                disableElevation
-                                            >
-                                                Cancel
-                                            </Button>
-                                            <Button
-                                                variant="contained"
-                                                color="primary"
-                                                size="small"
-                                                sx={{ width: '48%' }}
-                                                disableElevation
-                                                disabled={isPending || !selectedProject}
-                                                onClick={() =>
-                                                    handleAddCollectionToProject(
-                                                        selectedProject?._id,
-                                                        handleClosePopover
-                                                    )
-                                                }
-                                            >
-                                                {isPending ? 'Submitting...' : 'Submit'}
-                                            </Button>
-                                        </Box>
-                                    </Box>
-                                )}
+                                <CopyToProjectForm
+                                    pending={isPending}
+                                    defaultMode="new"
+                                    defaultDescription={`Imported from ${currentVersion?.path}`}
+                                    title={
+                                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                                            2. Copy data to a new project, or select an existing one
+                                        </Typography>
+                                    }
+                                    onCancel={handleClosePopover}
+                                    onCopyToNewProject={handleCopyToNewProject}
+                                    onCopyToExistingProject={handleCopyToExistingProject}
+                                />
                             </Box>
                         )}
                     </Box>

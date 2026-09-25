@@ -15,7 +15,7 @@ function useGetDataladCollections() {
                             removed: false,
                             path: { $not: { $regex: '^OpenNeuroDatasets/' } },
                         }),
-                        select: 'path name dataset_description stats version',
+                        select: 'path name dataset_description stats version create_date',
                         sort: '-create_date',
                         limit: 0,
                     },

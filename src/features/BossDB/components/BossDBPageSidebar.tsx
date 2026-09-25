@@ -21,12 +21,15 @@ function InfoRow({ label, children }: { label: string; children: ReactNode }) {
 function BossDBPageSidebar({ collection }: { collection: IBossDBProject }) {
     const collectionIds = collection.collections ?? [];
     const tags = collection.tags ?? [];
+    const { data: projectMetadata } = useQuery(bossDBQueries.projectMetadata(collection.id));
     const { data: collectionResources } = useQuery(bossDBQueries.collectionDetails(collectionIds));
+    const creator = projectMetadata?.attributes.Creator;
 
     return (
         <Stack spacing={4}>
             <PageSection title="Details" icon={<User size={20} />} accent="datatypes">
                 <Stack spacing={2}>
+                    {creator?.Name && <InfoRow label="Contact">{creator.Name}</InfoRow>}
                     <InfoRow label="Access">{collection.public ? 'Public' : 'Private'}</InfoRow>
                     {collection.brainloc && <InfoRow label="Region">{collection.brainloc}</InfoRow>}
                     {collection.status && <InfoRow label="Status">{collection.status}</InfoRow>}
