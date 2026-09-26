@@ -34,7 +34,7 @@ function DANDIData() {
     const versions = versionsData?.results ?? [];
     const selectedVersion = versions.some((item) => item.version === version) ? version : '';
 
-    const { table, isLoading, isFetching, isError, assetCount, selectedAssetIds, assetDatatypes } = useDANDITableState({
+    const { table, isLoading, isFetching, isError, assetCount, selectedAssets } = useDANDITableState({
         defaultVersion,
     });
 
@@ -117,8 +117,7 @@ function DANDIData() {
                     onPageSizeChange={(size) => table.setPageSize(size)}
                 />
                 <DANDITableActions
-                    selectedAssetIds={selectedAssetIds}
-                    assetDatatypes={assetDatatypes}
+                    selectedAssets={selectedAssets}
                     identifier={identifier || ''}
                     dandiset={dandiset}
                     version={version}

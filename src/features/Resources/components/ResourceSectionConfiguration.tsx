@@ -1,4 +1,5 @@
 import PageSection from '@/components/PageSection';
+import ResourceCapacityRows from './ResourceCapacityRows';
 import { IResource } from '@/models/Resource.model';
 import { Box, Stack, Table, TableBody, TableCell, TableRow, Typography } from '@mui/material';
 import { Settings2 } from 'lucide-react';
@@ -39,10 +40,7 @@ function ResourceSectionConfiguration({ resource }: { resource: IResource }) {
                                 <TableCell sx={{ fontWeight: 600 }}>Job definition</TableCell>
                                 <TableCell>{resource.aws_config.job_definition_name ?? '—'}</TableCell>
                             </TableRow>
-                            <TableRow>
-                                <TableCell sx={{ fontWeight: 600 }}>Default vCPUs</TableCell>
-                                <TableCell>{resource.aws_config.default_vcpus ?? '—'}</TableCell>
-                            </TableRow>
+                            <ResourceCapacityRows resource={resource} />
                             <TableRow>
                                 <TableCell sx={{ fontWeight: 600 }}>Default memory</TableCell>
                                 <TableCell>

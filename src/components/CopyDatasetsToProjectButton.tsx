@@ -12,20 +12,12 @@ import { useNavigate, useParams } from 'react-router-dom';
 function CopyDatasetsToProjectButton({
     datasetIds,
     iconButton = false,
-    tooltipTitle,
     children,
     disabled,
-    pending = false,
-    contained = false,
-    onCopyToProject,
     ...buttonProps
 }: {
     datasetIds: string[];
     iconButton?: boolean;
-    tooltipTitle?: string;
-    onCopyToProject?: (args: { projectToCopyTo: string; datasetIds: string[] }) => Promise<void> | void;
-    pending?: boolean;
-    contained?: boolean;
 } & Omit<ButtonOwnProps, 'onClick'>) {
     const { projectId } = useParams<{ projectId: string }>();
     const navigate = useNavigate();
@@ -33,12 +25,11 @@ function CopyDatasetsToProjectButton({
     const { mutateAsync: createProject, isPending: createProjectIsPending } = useCreateProject();
     const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
 
-    const resolvedTooltipTitle = tooltipTitle ?? (iconButton ? 'Copy to another project' : 'Copy data to project');
-    const hasDatasets = datasetIds.length > 0;
-    const isDisabled = disabled || !hasDatasets;
-    const isPending = copyDatasetsIsPending || createProjectIsPending || pending;
+    const tooltipTitle = iconButton ? 'Copy to another project' : 'Copy data to project';
+    const isDisabled = disabled || datasetIds.length === 0;
+    const isPending = copyDatasetsIsPending || createProjectIsPending;
     const popoverHorizontal = iconButton ? 'right' : 'left';
-    const pendingLabel = createProjectIsPending ? 'Creating...' : copyDatasetsIsPending ? 'Copying...' : 'Adding...';
+    const pendingLabel = createProjectIsPending ? 'Creating...' : 'Copying...';
 
     const handleClose = () => {
         if (isPending) return;
@@ -55,18 +46,14 @@ function CopyDatasetsToProjectButton({
     };
 
     const completeCopy = async (projectToCopyTo: string, createdProject: boolean) => {
-        if (onCopyToProject) {
-            await onCopyToProject({ projectToCopyTo, datasetIds });
-        } else {
-            await copyDatasetsToProject({ datasetIds, projectToCopyTo });
-            let successMessage = 'Dataset(s) copied';
-            if (createdProject) {
-                successMessage = 'Project created and data copied';
-            } else if (datasetIds.length === 1) {
-                successMessage = 'Dataset copied';
-            }
-            enqueueSnackbar(successMessage, { variant: 'success' });
+        await copyDatasetsToProject({ datasetIds, projectToCopyTo });
+        let successMessage = 'Dataset(s) copied';
+        if (createdProject) {
+            successMessage = 'Project created and data copied';
+        } else if (datasetIds.length === 1) {
+            successMessage = 'Dataset copied';
         }
+        enqueueSnackbar(successMessage, { variant: 'success' });
         setAnchorEl(null);
         if (createdProject) {
             navigate(`/projects/${projectToCopyTo}/data`);
@@ -91,20 +78,16 @@ function CopyDatasetsToProjectButton({
         }
     };
 
-    const handleClick = (event: React.MouseEvent<HTMLElement>) => {
-        setAnchorEl(event.currentTarget);
-    };
-
     return (
         <>
-            <Tooltip title={resolvedTooltipTitle}>
+            <Tooltip title={tooltipTitle}>
                 {iconButton ? (
                     <span>
                         <IconButton
                             size="medium"
-                            aria-label={resolvedTooltipTitle}
+                            aria-label={tooltipTitle}
                             disabled={isDisabled}
-                            onClick={handleClick}
+                            onClick={(event) => setAnchorEl(event.currentTarget)}
                             sx={buttonProps.sx}
                         >
                             <Copy size={20} />
@@ -118,7 +101,7 @@ function CopyDatasetsToProjectButton({
                         variant="contained"
                         startIcon={<Copy size={14} />}
                         disabled={isDisabled}
-                        onClick={handleClick}
+                        onClick={(event) => setAnchorEl(event.currentTarget)}
                         {...buttonProps}
                     >
                         {children}
@@ -129,7 +112,6 @@ function CopyDatasetsToProjectButton({
                 open={Boolean(anchorEl)}
                 anchorEl={anchorEl}
                 onClose={handleClose}
-                disablePortal={contained}
                 anchorOrigin={{ vertical: 'bottom', horizontal: popoverHorizontal }}
                 transformOrigin={{ vertical: 'top', horizontal: popoverHorizontal }}
             >

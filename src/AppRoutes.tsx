@@ -1,4 +1,5 @@
 import ErrorPageNotAllowed from '@/features/Error/ErrorPageNotAllowed';
+import CompetitionReview from '@/features/CompetitionReview/CompetitionReview';
 import ErrorPageNotFound from '@/features/Error/ErrorPageNotFound';
 import ProjectProcessingPipeline from '@/features/ProjectProcessingPipeline/ProjectProcessingPipeline';
 import ProjectsPage from '@/features/Projects/ProjectsPage';
@@ -174,6 +175,23 @@ function AppRoutes() {
                     </ProjectRouteGuard>
                 }
                 children={[
+                    <Route
+                        key="competition-review"
+                        path="competition-review"
+                        element={
+                            <AuthRouteGuard>
+                                <ProjectRouteGuard
+                                    publicProjectAccess={['admin', 'member', 'guest']}
+                                    listedProjectAccess={['admin', 'member', 'guest']}
+                                    privateProjectAccess={['admin', 'member', 'guest']}
+                                >
+                                    <ProjectAgreementsGuard>
+                                        <CompetitionReview />
+                                    </ProjectAgreementsGuard>
+                                </ProjectRouteGuard>
+                            </AuthRouteGuard>
+                        }
+                    />,
                     <Route
                         key="overview"
                         index

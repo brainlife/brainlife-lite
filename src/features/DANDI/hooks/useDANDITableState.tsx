@@ -13,12 +13,12 @@ import {
     useReactTable,
 } from '@tanstack/react-table';
 import { useEffect, useMemo, useState } from 'react';
-import { canRegisterDandiAsset, suggestedDandiDatatype } from '../dandiDatatypeMapping';
 import DANDIDatatypeCell from '../components/DANDIDatatypeCell';
 import DANDITableCell from '../components/DANDITableCell';
 import DANDITableHeader from '../components/DANDITableHeader';
 import { DANDITableSelectCell } from '../components/DANDITableSelect';
 import { useDANDINavigation } from '../contexts/DANDINavigationContext';
+import { canRegisterDandiAsset } from '../dandiDatatypeMapping';
 import {
     SUBJECT_SESSION_COLUMN_ID,
     fileTypeFromPath,
@@ -40,7 +40,7 @@ function useDANDITableState({ defaultVersion }: { defaultVersion: string }) {
     const version = dataTableFilters.version || defaultVersion;
 
     const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
-    const [assetDatatypes, setAssetDatatypes] = useState<Record<string, string>>({});
+    const [cachedAssets, setCachedAssets] = useState<Record<string, IDandiAsset>>({});
     const [cachedCount, setCachedCount] = useState<number | null>(null);
     const [prevVersionKey, setPrevVersionKey] = useState(`${identifier ?? ''}\0${version}`);
     const versionKey = `${identifier ?? ''}\0${version}`;
@@ -48,7 +48,7 @@ function useDANDITableState({ defaultVersion }: { defaultVersion: string }) {
     if (versionKey !== prevVersionKey) {
         setPrevVersionKey(versionKey);
         setRowSelection({});
-        setAssetDatatypes({});
+        setCachedAssets({});
     }
 
     useEffect(() => {
@@ -78,15 +78,11 @@ function useDANDITableState({ defaultVersion }: { defaultVersion: string }) {
     const assets = data?.assets ?? [];
     useEffect(() => {
         if (isPlaceholderData || !data) return;
-        setAssetDatatypes((previous) => {
-            const next = { ...previous };
-            for (const asset of data.assets) {
-                const suggested = suggestedDandiDatatype(identifier || '', asset.path);
-                if (suggested && !(asset.asset_id in next)) next[asset.asset_id] = suggested;
-            }
-            return Object.keys(next).length === Object.keys(previous).length ? previous : next;
+        setCachedAssets((previous) => {
+            if (data.assets.every((asset) => previous[asset.asset_id] === asset)) return previous;
+            return { ...previous, ...Object.fromEntries(data.assets.map((asset) => [asset.asset_id, asset])) };
         });
-    }, [data, identifier, isPlaceholderData]);
+    }, [data, isPlaceholderData]);
     const assetCount = (!isPlaceholderData ? data?.count : null) ?? cachedCount ?? 0;
     const pageCount = assetCount === 0 ? 0 : Math.ceil(assetCount / dataTableFilters.pageSize);
 
@@ -108,32 +104,13 @@ function useDANDITableState({ defaultVersion }: { defaultVersion: string }) {
                 id: 'select',
                 size: 44,
                 header: () => null,
-                cell: (context) => (
-                    <DANDITableSelectCell
-                        {...context}
-                        datatypeId={assetDatatypes[context.row.original.asset_id]}
-                        onChooseDatatype={(datatypeId) => {
-                            const assetId = context.row.original.asset_id;
-                            setAssetDatatypes((previous) => ({ ...previous, [assetId]: datatypeId }));
-                            setRowSelection((previous) => ({ ...previous, [assetId]: true }));
-                        }}
-                    />
-                ),
+                cell: DANDITableSelectCell,
             }),
             columnHelper.accessor((row) => fileTypeFromPath(row.path), {
                 id: 'Datatype',
                 size: 250,
                 header: DANDITableHeader,
-                cell: (context) => (
-                    <DANDIDatatypeCell
-                        {...context}
-                        datatypeId={assetDatatypes[context.row.original.asset_id]}
-                        onDatatypeChange={(datatypeId) => {
-                            const assetId = context.row.original.asset_id;
-                            setAssetDatatypes((previous) => ({ ...previous, [assetId]: datatypeId }));
-                        }}
-                    />
-                ),
+                cell: DANDIDatatypeCell,
             }),
             columnHelper.accessor((row) => row.path.split('/').pop() || row.path, {
                 id: 'Asset',
@@ -141,7 +118,7 @@ function useDANDITableState({ defaultVersion }: { defaultVersion: string }) {
                 cell: DANDITableCell,
             }),
         ],
-        [assetDatatypes]
+        []
     );
 
     const table = useReactTable({
@@ -154,9 +131,7 @@ function useDANDITableState({ defaultVersion }: { defaultVersion: string }) {
         groupedColumnMode: false,
         enableSorting: false,
         enableRowSelection: (row) =>
-            !row.getIsGrouped() &&
-            !isPlaceholderData &&
-            canRegisterDandiAsset(row.original.path, assetDatatypes[row.original.asset_id]),
+            !row.getIsGrouped() && !isPlaceholderData && canRegisterDandiAsset(row.original.path),
         enableMultiRowSelection: true,
         enableSubRowSelection: false,
         manualFiltering: true,
@@ -190,10 +165,10 @@ function useDANDITableState({ defaultVersion }: { defaultVersion: string }) {
         isFetching,
         isError,
         assetCount,
-        assetDatatypes,
-        selectedAssetIds: Object.entries(rowSelection)
+        selectedAssets: Object.entries(rowSelection)
             .filter(([, selected]) => selected)
-            .map(([id]) => id),
+            .map(([id]) => cachedAssets[id])
+            .filter((asset): asset is IDandiAsset => !!asset),
     };
 }
 

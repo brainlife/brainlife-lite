@@ -30,6 +30,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { referenceDatasetView, referenceSourceProjectId } from '@/utils/referenceDataset';
 import { getId } from '@/utils/common';
 import { generateZarrVectorsViewerUrl, isZarrVectorsDatatype, ZARR_VECTORS_UI } from '@/utils/zarrVectors.utils';
+import { externalNiftiSource, externalNiftiViewerUrl, externalNiftiNeuroglancerUrl } from '@/utils/externalNifti.utils';
 import { datasetQueries } from '@/hooks/datasetQueries';
 import { Close, OpenInFull, OpenInNew, ViewSidebar } from '@mui/icons-material';
 import DatasetViewerSidebar from './DatasetViewerSidebar';
@@ -65,6 +66,7 @@ type DatasetViewerSource = { subdir?: string; task?: ITask; files?: ViewerFiles 
 type DirectNiiVueSource = {
     fileUrl: string;
     fileName: string;
+    isMask?: boolean;
     meshSources?: { url: string; name: string; size?: number }[];
     meshCollectionLabel?: string;
 };
@@ -100,7 +102,8 @@ const TIFF_OPTION: IDatatypeVisualizerOption = {
     desc: 'Inspect this TIFF directly from project storage.',
 };
 const NEUROGLANCER_UI_IDS = new Set(['neuroglancer', 'zarrview']);
-const DIRECT_NIIVUE_UIS = new Set(['niivue', 'volumeviewer', 'papaya', 'tractview', 'surfaces']);
+// Volume web tools must retain their selected viewer instead of being rendered in Niivue.
+const DIRECT_NIIVUE_UIS = new Set(['niivue', 'tractview', 'surfaces']);
 const VOLUME_EXTENSIONS = ['.nii', '.nii.gz', '.nrrd', '.mgh', '.mgz'];
 const MESH_EXTENSIONS = ['.tck', '.trk', '.vtk', '.gii', '.mz3', '.obj', '.stl', '.ply'];
 const DATASET_COMPARE_CODE_COLORS = ['#2563eb', '#d97706', '#059669', '#dc2626', '#7c3aed', '#db2777'];
@@ -190,6 +193,16 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         const isExternalTiff =
             dataset?.storage === 'external' && ['tif', 'tiff', 'neuro/tif', 'neuro/tiff'].includes(datatypeName || '');
         if (isExternalTiff) return [TIFF_OPTION];
+        if (
+            dataset?.storage === 'external' &&
+            ['neuro/mask', 'neuro/microscopy/nifti'].includes(datatypeName || '') &&
+            !options.some((option) => option.ui === 'niivue')
+        ) {
+            return [
+                ...options,
+                { _id: 'external-niivue', ui: 'niivue', name: 'Niivue', desc: 'View this NIfTI volume directly.' },
+            ];
+        }
         return options;
     }, [dataset, outputDatatype?.uis, runConfigs]);
 
@@ -756,6 +769,17 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
     const resolveViewerForDataset = async (targetDataset: IDataset, option: IDatatypeVisualizerOption) => {
         if (!targetDataset._id) throw new Error('No dataset id');
         const targetDatatype = typeof targetDataset.datatype === 'string' ? undefined : targetDataset.datatype;
+        if (
+            !option.docker &&
+            ['niivue', 'papaya', 'volumeviewer', 'zarrview', 'neuroglancer'].includes(option.ui || '')
+        ) {
+            const source = externalNiftiSource(targetDataset);
+            if (source) {
+                if (option.ui === 'niivue') return { directNiiVue: source };
+                if (NEUROGLANCER_UI_IDS.has(option.ui!)) return { path: externalNiftiNeuroglancerUrl(source) };
+                return { path: externalNiftiViewerUrl(targetDataset, option.ui!, source) };
+            }
+        }
 
         if (option.ui === ZARR_VECTORS_UI) {
             const sourceProjectId = referenceSourceProjectId(targetDataset);
@@ -1405,6 +1429,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                                                             <NiiVueViewer
                                                                 fileUrl={frame.directNiiVue.fileUrl}
                                                                 fileName={frame.directNiiVue.fileName}
+                                                                isMask={frame.directNiiVue.isMask}
                                                                 meshSources={frame.directNiiVue.meshSources}
                                                                 meshCollectionLabel={
                                                                     frame.directNiiVue.meshCollectionLabel

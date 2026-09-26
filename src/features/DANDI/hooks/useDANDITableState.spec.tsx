@@ -33,7 +33,7 @@ describe('DANDI selection and mapping state', () => {
         ];
     });
 
-    it('keeps selected mappings across pages and clears them when the version changes', async () => {
+    it('keeps selected assets across pages and clears them when the version changes', async () => {
         const { result, rerender } = renderHook(() => useDANDITableState({ defaultVersion: 'draft' }));
         await waitFor(() => expect(result.current.table.getRow('raw').getCanSelect()).toBe(true));
         act(() => result.current.table.getRow('raw').toggleSelected(true));
@@ -43,16 +43,11 @@ describe('DANDI selection and mapping state', () => {
         rerender();
         await waitFor(() => expect(result.current.table.getRow('gt').getCanSelect()).toBe(true));
         act(() => result.current.table.getRow('gt').toggleSelected(true));
-        expect(result.current.selectedAssetIds).toEqual(['raw', 'gt']);
-        expect(result.current.assetDatatypes).toEqual({
-            raw: '6aa9af7fdeee1367b4399845',
-            gt: '5a281aee2c214c9ba83ce620',
-        });
+        expect(result.current.selectedAssets.map((asset) => asset.asset_id)).toEqual(['raw', 'gt']);
         state.dataTableFilters.version = '0.260101.0000';
         state.placeholder = true;
         rerender();
-        expect(result.current.selectedAssetIds).toEqual([]);
-        expect(result.current.assetDatatypes).toEqual({});
+        expect(result.current.selectedAssets).toEqual([]);
         expect(result.current.table.getRow('gt').getCanSelect()).toBe(false);
     });
 
@@ -109,7 +104,7 @@ describe('DANDI selection and mapping state', () => {
         render(<TableView />);
         expect(screen.getAllByRole('columnheader')[1].querySelector('input[type="checkbox"]')).toBeNull();
         fireEvent.click(screen.getByRole('checkbox', { name: 'Select sub-01_ses-01_a.nwb' }));
-        expect(latest.selectedAssetIds).toEqual(['a']);
+        expect(latest.selectedAssets.map((asset) => asset.asset_id)).toEqual(['a']);
     });
 
     it('shows unknown for unsupported datatypes', () => {
@@ -126,47 +121,34 @@ describe('DANDI selection and mapping state', () => {
         expect(screen.getByText('unknown')).toBeInTheDocument();
     });
 
-    it('leaves unmapped NIfTI and unsupported files unselectable', () => {
+    it('shows the recognized datatype for a mapped NIfTI asset', () => {
+        state.assets = [
+            {
+                asset_id: 'raw',
+                path: 'derivatives/micr/sub-MR271/sub-MR271_stain-NEFH_seg-GM_desc-raw_SPIM.nii.gz',
+            },
+        ];
+        function DatatypeCell() {
+            const latest = useDANDITableState({ defaultVersion: 'draft' });
+            const cell = latest.table
+                .getRow('raw')
+                .getAllCells()
+                .find((item) => item.column.id === 'Datatype')!;
+            return <>{flexRender(cell.column.columnDef.cell, cell.getContext())}</>;
+        }
+        render(<DatatypeCell />);
+        expect(screen.getByText('microscopy/nifti')).toBeInTheDocument();
+    });
+
+    it('allows NIfTI selection before mapping and blocks unsupported files', () => {
         state.assets = [
             { asset_id: 'dwi', path: 'sub-I58_dwi.nii.gz' },
             { asset_id: 'json', path: 'dataset_description.json' },
             { asset_id: 'nwb', path: 'recording.nwb' },
         ];
         const { result } = renderHook(() => useDANDITableState({ defaultVersion: 'draft' }));
-        expect(result.current.table.getRow('dwi').getCanSelect()).toBe(false);
+        expect(result.current.table.getRow('dwi').getCanSelect()).toBe(true);
         expect(result.current.table.getRow('json').getCanSelect()).toBe(false);
         expect(result.current.table.getRow('nwb').getCanSelect()).toBe(true);
-    });
-
-    it('lets users choose a datatype and deselects the file when its mapping is cleared', async () => {
-        state.assets = [{ asset_id: 'image', path: 'sample.nii.gz' }];
-        let latest!: ReturnType<typeof useDANDITableState>;
-        function MappingCells() {
-            latest = useDANDITableState({ defaultVersion: 'draft' });
-            return (
-                <>
-                    {latest.table
-                        .getRow('image')
-                        .getVisibleCells()
-                        .map((cell) => (
-                            <span key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</span>
-                        ))}
-                </>
-            );
-        }
-        render(<MappingCells />);
-        expect(latest.table.getRow('image').getCanSelect()).toBe(false);
-        expect(screen.getByText('Multiple datatypes available')).toBeInTheDocument();
-        fireEvent.click(screen.getByRole('checkbox', { name: 'Datatype options for sample.nii.gz' }));
-        fireEvent.click(screen.getByRole('menuitem', { name: 'neuro/microscopy/nifti' }));
-        expect(latest.table.getRow('image').getCanSelect()).toBe(true);
-        expect(latest.selectedAssetIds).toEqual(['image']);
-        fireEvent.click(screen.getByRole('button', { name: 'neuro/microscopy/nifti' }));
-        fireEvent.click(screen.getByRole('menuitem', { name: 'neuro/mask' }));
-        expect(latest.assetDatatypes.image).toBe('5a281aee2c214c9ba83ce620');
-        expect(latest.selectedAssetIds).toEqual(['image']);
-        fireEvent.click(screen.getByRole('checkbox', { name: 'Select sample.nii.gz' }));
-        expect(latest.selectedAssetIds).toEqual([]);
-        expect(screen.getByRole('button', { name: 'neuro/mask' })).toBeInTheDocument();
     });
 });

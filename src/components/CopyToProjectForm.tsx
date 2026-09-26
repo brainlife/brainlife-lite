@@ -1,6 +1,16 @@
 import UserProjectsSelector from '@/components/UserProjectsSelector';
 import { IProject } from '@/models/Project.model';
-import { Box, Button, SxProps, TextField, Theme, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
+import {
+    Box,
+    Button,
+    Divider,
+    SxProps,
+    TextField,
+    Theme,
+    ToggleButton,
+    ToggleButtonGroup,
+    Typography,
+} from '@mui/material';
 import { FormEvent, ReactNode, useState } from 'react';
 
 function CopyToProjectForm({
@@ -24,8 +34,8 @@ function CopyToProjectForm({
     defaultDescription?: string;
     title?: ReactNode;
     onCancel: () => void;
-    onCopyToNewProject: (project: { name: string; desc: string }) => Promise<void> | void;
-    onCopyToExistingProject: (project: IProject) => Promise<void> | void;
+    onCopyToNewProject: (project: { name: string; desc: string }) => void;
+    onCopyToExistingProject: (project: IProject) => void;
     sx?: SxProps<Theme>;
 }) {
     const [selectedProject, setSelectedProject] = useState<IProject>();
@@ -36,8 +46,7 @@ function CopyToProjectForm({
     const canSubmitNew = newProjectName.trim().length > 0 && newProjectDesc.trim().length > 0;
     const canSubmit = !pending && (mode === 'new' ? canSubmitNew : Boolean(selectedProject));
 
-    const handleSubmit = async (event: FormEvent) => {
-        event.preventDefault();
+    const submit = async () => {
         if (!canSubmit) return;
 
         if (mode === 'new') {
@@ -51,6 +60,11 @@ function CopyToProjectForm({
         if (selectedProject) {
             await onCopyToExistingProject(selectedProject);
         }
+    };
+
+    const handleSubmit = async (event: FormEvent) => {
+        event.preventDefault();
+        await submit();
     };
 
     return (
@@ -121,6 +135,9 @@ function CopyToProjectForm({
                     selectedProject={selectedProject}
                 />
             )}
+
+            <Divider />
+
             <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>
                 <Button
                     type="button"

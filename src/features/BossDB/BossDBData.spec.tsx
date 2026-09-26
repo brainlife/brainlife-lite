@@ -7,8 +7,8 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import BossDBData from './BossDBData';
 import { BossDBNavigationProvider } from './contexts/BossDBNavigationContext';
 
-vi.mock('@/components/CopyDatasetsToProjectButton', () => ({
-    default: ({ children }: { children: string }) => <button type="button">{children}</button>,
+vi.mock('./components/BossDBCopyToProjectButton', () => ({
+    default: () => <button type="button">Copy to project</button>,
 }));
 
 const { get, post } = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));

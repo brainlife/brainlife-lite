@@ -135,8 +135,6 @@ function useEmberTableState({ defaultVersion }: { defaultVersion: string }) {
                                 onChange={(event) => {
                                     const value = event.target.value;
                                     setAssetDatatypes((previous) => ({ ...previous, [asset.asset_id]: value }));
-                                    if (!value)
-                                        setRowSelection((previous) => ({ ...previous, [asset.asset_id]: false }));
                                 }}
                             >
                                 <MenuItem value="">Choose datatype</MenuItem>
@@ -169,9 +167,7 @@ function useEmberTableState({ defaultVersion }: { defaultVersion: string }) {
         groupedColumnMode: false,
         enableSorting: false,
         enableRowSelection: (row) =>
-            !row.getIsGrouped() &&
-            !isPlaceholderData &&
-            canRegisterDandiAsset(row.original.path, assetDatatypes[row.original.asset_id]),
+            !row.getIsGrouped() && !isPlaceholderData && canRegisterDandiAsset(row.original.path),
         enableMultiRowSelection: true,
         enableSubRowSelection: false,
         manualFiltering: true,

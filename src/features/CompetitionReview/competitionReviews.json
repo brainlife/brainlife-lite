@@ -1,0 +1,57 @@
+{
+    "6aaa0b9bd53b7ad2023b3d91": {
+        "title": "APEX 2026 Registration Competition",
+        "discoverSubmissions": true,
+        "blindReview": true,
+        "references": {
+            "M": {
+                "DMRI": {
+                    "path": "Data/Subject_M/DMRI.nii.gz",
+                    "url": "https://brainlife.s3.us-east-2.amazonaws.com/competition/Data/Subject_M/DMRI.nii.gz"
+                },
+                "PSOCT": {
+                    "path": "Data/Subject_M/PSOCT.nii.gz",
+                    "url": "https://brainlife.s3.us-east-2.amazonaws.com/competition/Data/Subject_M/PSOCT.nii.gz"
+                }
+            },
+            "V": {
+                "DMRI": {
+                    "path": "Data/Subject_V/DMRI.nii.gz",
+                    "url": "https://brainlife.s3.us-east-2.amazonaws.com/competition/Data/Subject_V/DMRI.nii.gz"
+                },
+                "PSOCT": {
+                    "path": "Data/Subject_V/PSOCT.nii.gz",
+                    "url": "https://brainlife.s3.us-east-2.amazonaws.com/competition/Data/Subject_V/PSOCT.nii.gz"
+                }
+            }
+        },
+        "submissions": [
+            {
+                "id": "Team_A_method_1",
+                "label": "Team A / method 1",
+                "subjects": {
+                    "M": {
+                        "PSOCT_to_DMRI": {
+                            "path": "Team_A_method_1/Subject_M/PSOCT_to_DMRI.nii.gz",
+                            "url": "https://brainlife.s3.us-east-2.amazonaws.com/competition/Team_A_method_1/Subject_M/PSOCT_to_DMRI.nii.gz"
+                        },
+                        "DMRI_to_PSOCT": {
+                            "path": "Team_A_method_1/Subject_M/DMRI_to_PSOCT.nii.gz",
+                            "url": "https://brainlife.s3.us-east-2.amazonaws.com/competition/Team_A_method_1/Subject_M/DMRI_to_PSOCT.nii.gz"
+                        }
+                    },
+                    "V": {
+                        "PSOCT_to_DMRI": {
+                            "path": "Team_A_method_1/Subject_V/PSOCT_to_DMRI.nii.gz",
+                            "url": "https://brainlife.s3.us-east-2.amazonaws.com/competition/Team_A_method_1/Subject_V/PSOCT_to_DMRI.nii.gz"
+                        },
+                        "DMRI_to_PSOCT": {
+                            "path": "Team_A_method_1/Subject_V/DMRI_to_PSOCT.nii.gz",
+                            "url": "https://brainlife.s3.us-east-2.amazonaws.com/competition/Team_A_method_1/Subject_V/DMRI_to_PSOCT.nii.gz"
+                        }
+                    }
+                }
+            }
+        ]
+    }
+}
