@@ -1,0 +1,89 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import api from '@/axios.config';
+import { launchCombo } from './launch';
+import { MrViewScene } from './scene';
+vi.mock('@/axios.config', () => ({ default: { post: vi.fn(), get: vi.fn(), put: vi.fn() } }));
+afterEach(() => {
+    vi.resetAllMocks();
+});
+const scene: MrViewScene = {
+    version: 1,
+    layers: [
+        { datasetId: 'base', path: 't1.nii.gz', label: 'T1w', role: 'base', size: 10 },
+        { datasetId: 'tensor', path: 'fa.nii.gz', label: 'FA', role: 'overlay', size: 20 },
+        { datasetId: 'tract', path: 'track.tck', label: 'Left arcuate', role: 'tract', size: 30 },
+    ],
+};
+const options = () => ({
+    projectId: 'project',
+    scene,
+    signal: new AbortController().signal,
+    onProgress: vi.fn(),
+    onTask: vi.fn(),
+});
+function ready(groupId: number | null = 10) {
+    vi.mocked(api.post)
+        .mockResolvedValueOnce({
+            data: { groupId, totalBytes: 60, session: { id: 'session-id', token: 'temporary-token', expiresAt: 123 } },
+        })
+        .mockResolvedValueOnce({ data: { _id: 'instance' } })
+        .mockResolvedValueOnce({ data: { task: { _id: 'viewer' } } });
+    vi.mocked(api.get)
+        .mockResolvedValueOnce({ data: { status: 'running' } })
+        .mockResolvedValueOnce({ data: 'https://worker.example/vnc' });
+}
+describe('project-scoped MrView handoff', () => {
+    it('authorizes exact selected paths before starting compute and passes only the scoped session credential', async () => {
+        ready();
+        expect((await launchCombo(options())).taskId).toBe('viewer');
+        expect(api.post).toHaveBeenNthCalledWith(
+            1,
+            expect.stringContaining('dataset/mrview/manifest'),
+            {
+                projectId: 'project',
+                showTensorOnStart: true,
+                layers: scene.layers.map(({ datasetId, path, role }) => ({ datasetId, path, role })),
+            },
+            expect.anything()
+        );
+        expect(api.post).toHaveBeenNthCalledWith(
+            3,
+            expect.stringMatching(/task$/),
+            expect.objectContaining({
+                config: expect.objectContaining({
+                    type: 'mrview-combo',
+                    input_self: true,
+                    project_id: 'project',
+                    mrview_session_id: 'session-id',
+                    mrview_token: 'temporary-token',
+                }),
+                deps_config: [],
+            })
+        );
+        expect(vi.mocked(api.post).mock.calls.some(([url]) => url.includes('dataset/stage'))).toBe(false);
+    });
+    it('public projects use the current user execution group, not the public project group', async () => {
+        ready(null);
+        await launchCombo(options());
+        expect(vi.mocked(api.post).mock.calls[1][1]).not.toHaveProperty('group_id');
+    });
+    it('does not create any compute after project or file authorization fails', async () => {
+        vi.mocked(api.post).mockRejectedValueOnce(new Error('Different project'));
+        await expect(launchCombo(options())).rejects.toThrow('Different project');
+        expect(api.post).toHaveBeenCalledTimes(1);
+    });
+    it('retains task ID when cancelled while task creation is in flight', async () => {
+        ready();
+        const controller = new AbortController();
+        const opts = { ...options(), signal: controller.signal, onTask: vi.fn(() => controller.abort()) };
+        await expect(launchCombo(opts)).rejects.toThrow();
+        expect(opts.onTask).toHaveBeenCalledWith('viewer');
+    });
+});
+it('sends the requested initial visibility separately from files to load', async () => {
+    ready();
+    const opts = options();
+    opts.scene = { ...opts.scene, showTensorOnStart: false };
+    await launchCombo(opts);
+    expect(vi.mocked(api.post).mock.calls[0][1]).toMatchObject({ showTensorOnStart: false });
+});

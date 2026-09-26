@@ -1,0 +1,94 @@
+import { describe, expect, it } from 'vitest';
+import { EDatasetStatus, IDataset } from '@/models/Dataset.model';
+import { layerFiles, selectionError, validateScene, sceneSize, formatBytes, isCompatibleSelection } from './scene';
+
+const dataset = (type: string, subject = '01'): IDataset => ({
+    _id: type,
+    datatype: { name: type },
+    meta: { subject },
+    status: EDatasetStatus.ARCHIVED,
+    storage: 's3fs',
+    tags: ['left arcuate'],
+});
+describe('combined MrView selection', () => {
+    it('rejects multiple or missing subjects; allows multiple sessions of the same subject', () => {
+        expect(selectionError([dataset('anat/t1w'), dataset('track/tck', '02')])).toMatch(/one subject/);
+        expect(selectionError([dataset('anat/t1w', '')])).toMatch(/subject annotation/);
+        expect(
+            selectionError([
+                dataset('anat/t1w'),
+                { ...dataset('track/tck'), meta: { subject: '01', session: 'followup' } },
+            ])
+        ).toBe('');
+    });
+    it('rejects unsupported, unavailable, and reference-only inputs', () => {
+        expect(selectionError([dataset('neuro/nwb')])).toMatch(/only/);
+        expect(selectionError([{ ...dataset('anat/t1w'), removed: true }])).toMatch(/stored/);
+        expect(selectionError([{ ...dataset('anat/t1w'), storage: 'external' }])).toMatch(/Import/);
+    });
+    it('offers actual scalar files without presenting tensor coefficients or eigenvectors as scalars', () => {
+        const maps = layerFiles(dataset('neuro/tensor'), [
+            'fa.nii.gz',
+            'ad.nii.gz',
+            'md.nii.gz',
+            'rd.nii.gz',
+            'tensor.nii.gz',
+            'v1.nii.gz',
+            'notes.txt',
+        ]);
+        expect(maps.map((file) => file.path)).toEqual(['fa.nii.gz', 'ad.nii.gz', 'md.nii.gz', 'rd.nii.gz']);
+        expect(maps.every((file) => file.role === 'overlay')).toBe(true);
+    });
+    it('keeps original file paths and labels multiple identically named tracts', () => {
+        const a = layerFiles(dataset('track/tck'), ['track.tck'])[0];
+        const b = layerFiles({ ...dataset('track/tck'), _id: 'other', tags: ['right arcuate'] }, ['track.tck'])[0];
+        expect(a.path).toBe(b.path);
+        expect(a.label).not.toBe(b.label);
+        expect(a.datasetId).not.toBe(b.datasetId);
+    });
+    it('requires exactly one base and at least one layer, and rejects duplicate or unsafe paths', () => {
+        const base = layerFiles(dataset('anat/t1w'), ['t1.nii.gz'])[0];
+        const tract = layerFiles(dataset('track/tck'), ['track.tck'])[0];
+        expect(() => validateScene({ version: 1, layers: [base, tract] })).not.toThrow();
+        expect(() => validateScene({ version: 1, layers: [base] })).toThrow(/one T1w/);
+        expect(() => validateScene({ version: 1, layers: [base, base, tract] })).toThrow();
+        expect(() => validateScene({ version: 1, layers: [base, tract, tract] })).toThrow(/once/);
+        expect(() => validateScene({ version: 1, layers: [base, { ...tract, path: '../track.tck' }] })).toThrow(/path/);
+    });
+});
+
+it('counts selected bytes once and keeps unknown sizes distinct from zero', () => {
+    const files = layerFiles(dataset('neuro/tensor'), [{ name: 'fa.nii.gz', size: 1024 }, { name: 'rd.nii.gz' }]);
+    expect(sceneSize(files)).toEqual({ bytes: 1024, unknown: 1 });
+    expect(sceneSize(files.slice(0, 1))).toEqual({ bytes: 1024, unknown: 0 });
+    expect(formatBytes(1024 ** 3)).toBe('1.0 GiB');
+});
+
+it('offers the combined viewer only for one T1w plus compatible layers from the same subject', () => {
+    const t1 = dataset('anat/t1w');
+    const tensor = dataset('neuro/tensor');
+    const tract = dataset('track/tck');
+    for (const selection of [
+        [t1, tensor],
+        [t1, tract],
+        [t1, tensor, tract],
+        [t1, dataset('tensor')],
+        [t1, tract, { ...tract, _id: 'second-tract' }],
+    ]) {
+        expect(isCompatibleSelection(selection)).toBe(true);
+    }
+    for (const selection of [
+        [],
+        [t1],
+        [tract],
+        [tensor, tract],
+        [t1, dataset('anat/t2w')],
+        [t1, tract, dataset('neuro/nwb')],
+        [t1, { ...t1, _id: 'second-t1' }, tract],
+        [t1, dataset('track/tck', '02')],
+        [t1, dataset('track/tck', '')],
+        [t1, { datatype: 'unresolved-id' }],
+    ]) {
+        expect(isCompatibleSelection(selection)).toBe(false);
+    }
+});
