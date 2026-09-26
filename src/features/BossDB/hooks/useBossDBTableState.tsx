@@ -136,6 +136,7 @@ function useBossDBTableState() {
         data: experimentChannels,
         isLoading: loadingChannels,
         isFetching: fetchingChannels,
+        isPlaceholderData,
         isError: isChannelsError,
     } = useQuery(bossDBQueries.experimentChannels(pageExperiments));
     const rows = useMemo(() => {
@@ -189,7 +190,7 @@ function useBossDBTableState() {
         enableSorting: false,
         enableMultiRowSelection: true,
         enableSubRowSelection: false,
-        enableRowSelection: (row) => !row.getIsGrouped() && row.original.channel != null,
+        enableRowSelection: (row) => !isPlaceholderData && !row.getIsGrouped() && row.original.channel != null,
         manualFiltering: true,
         manualPagination: true,
         autoResetExpanded: false,

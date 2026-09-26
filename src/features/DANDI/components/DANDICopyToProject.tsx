@@ -136,7 +136,7 @@ function DANDICopyToProject({
     const handleCancel = () => {
         if (isPending) return;
 
-        if (step === 1 && mappingNeeded) {
+        if (step === 1 && mappingNeeded.current) {
             setStep(0);
         } else {
             closeDialog();

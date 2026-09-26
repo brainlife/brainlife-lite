@@ -52,7 +52,7 @@ function DANDIPageSidebar({
             <PageSection title="Details" icon={<User size={20} />} accent="datatypes">
                 <Stack spacing={2}>
                     {dandiset.contact_person && <InfoRow label="Contact">{dandiset.contact_person}</InfoRow>}
-                    {versionDetails?.access.map((access, index) => (
+                    {versionDetails?.access?.map((access, index) => (
                         <InfoRow key={index} label="Access">
                             {access.status} {access.embargoedUntil ? `(embargoed until ${access.embargoedUntil})` : ''}
                         </InfoRow>

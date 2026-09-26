@@ -145,6 +145,33 @@ describe('BossDB data table', () => {
         });
     });
 
+    it('hides channel selection while the next page is still loading', async () => {
+        let releaseNextPage = () => {};
+        let nextPageGate = Promise.resolve();
+        const respond = post.getMockImplementation();
+        post.mockImplementation(async (url: string, body: { Collection?: string; Experiment?: string }) => {
+            if (String(url).endsWith('/channels/query')) await nextPageGate;
+            return respond?.(url, body);
+        });
+
+        renderData();
+        expect(await screen.findByRole('checkbox', { name: 'Select em in scan' })).toBeEnabled();
+
+        nextPageGate = new Promise((resolve) => {
+            releaseNextPage = resolve;
+        });
+        fireEvent.click(screen.getByRole('button', { name: 'Go to page 2' }));
+
+        await waitFor(() => {
+            expect(screen.queryByRole('checkbox', { name: 'Select em in scan' })).not.toBeInTheDocument();
+        });
+        expect(screen.getByText('scan')).toBeInTheDocument();
+
+        releaseNextPage();
+        expect(await screen.findByRole('checkbox', { name: 'Select em in exp-8' })).toBeEnabled();
+        expect(screen.queryByText('scan')).not.toBeInTheDocument();
+    });
+
     it('offers a collection selector when a project has more than one collection', async () => {
         renderData(['bossdb://witvliet2020', 'bossdb://mulcahy2022']);
 
