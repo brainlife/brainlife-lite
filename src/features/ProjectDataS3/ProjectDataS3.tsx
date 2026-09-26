@@ -249,7 +249,9 @@ function ProjectDataS3() {
             const cd = response.headers?.['content-disposition'] || response.headers?.['Content-Disposition'];
             const filename = getFilenameFromContentDisposition(cd) || file.name;
 
-            const blob = new Blob([response.data], { type: contentType || 'application/octet-stream' });
+            const blob = new Blob([response.data], {
+                type: typeof contentType === 'string' && contentType ? contentType : 'application/octet-stream',
+            });
             saveBlob(blob, filename);
         } catch (error) {
             console.error('Error downloading file:', error);
@@ -297,7 +299,9 @@ function ProjectDataS3() {
             const cd = response.headers?.['content-disposition'] ?? response.headers?.['Content-Disposition'];
             const filename = getFilenameFromContentDisposition(cd) ?? `selected_items_${Date.now()}.tar`;
 
-            const blob = new Blob([response.data], { type: contentType || 'application/x-tar' });
+            const blob = new Blob([response.data], {
+                type: typeof contentType === 'string' && contentType ? contentType : 'application/x-tar',
+            });
             saveBlob(blob, filename);
         } catch (error) {
             console.error('Error downloading multiple items:', error);

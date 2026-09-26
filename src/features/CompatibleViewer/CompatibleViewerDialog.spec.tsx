@@ -1,0 +1,206 @@
+import { act } from 'react';
+import { createRoot, Root } from 'react-dom/client';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { afterEach, expect, it, vi } from 'vitest';
+import api from '@/axios.config';
+import { EDatasetStatus, IDataset } from '@/models/Dataset.model';
+import CompatibleViewerDialog from './CompatibleViewerDialog';
+import { launchCombo } from './launch';
+import { stopReviewTask } from '@/features/CompetitionReview/launchReview';
+
+vi.mock('@/axios.config', () => ({ default: { get: vi.fn() } }));
+vi.mock('@/hooks/projectQueries', () => ({
+    projectQueries: {
+        detail: () => ({
+            queryKey: ['project-test'],
+            queryFn: async () => ({ group_id: 10 }),
+        }),
+    },
+}));
+vi.mock('./launch', () => ({ launchCombo: vi.fn() }));
+vi.mock('@/features/CompetitionReview/launchReview', () => ({ stopReviewTask: vi.fn() }));
+let root: Root;
+let host: HTMLDivElement;
+let client: QueryClient;
+(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+afterEach(async () => {
+    if (root) await act(async () => root.unmount());
+    host?.remove();
+    client?.clear();
+    vi.resetAllMocks();
+});
+function dataset(id: string, name: string, subject = '01'): IDataset {
+    return {
+        _id: id,
+        datatype: { name },
+        meta: { subject },
+        status: EDatasetStatus.ARCHIVED,
+        storage: 's3fs',
+        tags: [id],
+    };
+}
+const base = dataset('anatomy', 'neuro/anat/t1w');
+const tensor = dataset('tensor-one', 'neuro/tensor');
+const tract = dataset('left-arcuate', 'neuro/track/tck');
+const extra = dataset('tensor-two', 'neuro/tensor');
+async function until(check: () => boolean) {
+    for (let attempt = 0; attempt < 80; attempt++) {
+        if (check()) return;
+        await act(async () => {
+            await new Promise((resolve) => setTimeout(resolve, 10));
+        });
+    }
+    throw new Error('UI did not reach expected state');
+}
+function button(text: string) {
+    return [...document.querySelectorAll('button')].find((node) => node.textContent?.includes(text))!;
+}
+async function clickFile(datasetId: string, filename: string) {
+    const groupLabel = [...document.querySelectorAll('label')].find((label) => label.textContent?.includes(datasetId))!;
+    const group = groupLabel.parentElement!;
+    const file = [...group.querySelectorAll('label')]
+        .find((label) => label.textContent?.startsWith(filename))!
+        .querySelector('input')!;
+    await act(async () => file.click());
+}
+async function render(initialDatasets = [base, tensor, tract]) {
+    vi.mocked(api.get).mockImplementation(async (url) => {
+        if (url.endsWith('mrview-preflight.json'))
+            return {
+                data: {
+                    state: 'ready',
+                    totalBytes: 1024,
+                    mountedBytes: 512,
+                    cachedBytes: 256,
+                    downloadBytes: 256,
+                    availableMemoryBytes: 1024 ** 3,
+                    diskAvailableBytes: 10 * 1024 ** 3,
+                    warnings: ['This selection may be slow to display. Try opening fewer files at once.'],
+                },
+            };
+        if (url.endsWith('/mrview-files'))
+            return {
+                data: {
+                    files: (url.includes('anatomy')
+                        ? ['t1.nii.gz']
+                        : url.includes('tensor')
+                          ? ['fa.nii.gz', 'rd.nii.gz']
+                          : ['track.tck']
+                    ).map((name) => ({ name, size: 1024 ** 3 })),
+                },
+            };
+        return {
+            data: {
+                datasets: [base, tensor, tract, extra, dataset('foreign-subject', 'neuro/track/tck', '02')],
+                count: 5,
+            },
+        };
+    });
+    host = document.createElement('div');
+    document.body.append(host);
+    root = createRoot(host);
+    client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+    await act(async () =>
+        root.render(
+            <QueryClientProvider client={client}>
+                <CompatibleViewerDialog projectId="project" initialDatasets={initialDatasets} onClose={vi.fn()} />
+            </QueryClientProvider>
+        )
+    );
+    await until(() => !!button('Open in MrView') && !document.body.textContent?.includes('Finding datasets'));
+}
+it('offers only this subject, adds a second tensor, selects maps, and launches one scene', async () => {
+    await render();
+    expect(document.body.textContent).toContain('Subject 01');
+    expect(document.body.textContent).toContain('3.0 GiB selected');
+    expect(document.body.textContent).toContain('Large selection: 3.0 GiB');
+    expect(
+        [...document.querySelectorAll('label')].find((label) => label.textContent?.startsWith('track.tck'))?.textContent
+    ).toContain('1.0 GiB');
+    expect(document.body.textContent).not.toContain('foreign-subject');
+    expect(
+        vi
+            .mocked(api.get)
+            .mock.calls.some(
+                ([, config]) =>
+                    JSON.parse((config?.params as { find?: string } | undefined)?.find || '{}')['meta.subject'] === '01'
+            )
+    ).toBe(true);
+    const extraCheckbox = [...document.querySelectorAll('label')]
+        .find((label) => label.textContent?.includes('tensor-two'))!
+        .querySelector('input')!;
+    await act(async () => extraCheckbox.click());
+    await until(() => !document.body.textContent?.includes('Finding datasets'));
+    await clickFile('tensor-two', 'rd.nii.gz');
+    await clickFile('tensor-one', 'fa.nii.gz');
+    vi.mocked(launchCombo).mockImplementation(async (options) => {
+        options.onTask('viewer');
+        return { taskId: 'viewer', url: 'https://worker.example/vnc' };
+    });
+    await act(async () => button('Open in MrView').click());
+    expect(launchCombo).toHaveBeenCalledTimes(1);
+    const layers = vi.mocked(launchCombo).mock.calls[0][0].scene.layers;
+    expect(layers.map((layer) => `${layer.datasetId}/${layer.path}`)).toEqual([
+        'anatomy/t1.nii.gz',
+        'left-arcuate/track.tck',
+        'tensor-two/fa.nii.gz',
+        'tensor-two/rd.nii.gz',
+    ]);
+    await until(() => !!document.body.textContent?.includes('Session details'));
+    expect(document.body.textContent).toContain(
+        'This selection may be slow to display. Try opening fewer files at once.'
+    );
+    expect(button('Session details').getAttribute('aria-expanded')).toBe('false');
+    expect(document.body.textContent).not.toContain('available memory');
+    await act(async () => button('Session details').click());
+    expect(button('Session details').getAttribute('aria-expanded')).toBe('true');
+    expect(document.body.textContent).toContain('available memory');
+    expect(document.body.textContent).toContain('already downloaded');
+    expect(document.querySelector('iframe')?.title).toBe('Combined MrView desktop');
+    await act(async () => button('Stop session').click());
+    expect(stopReviewTask).toHaveBeenCalledWith('viewer');
+    expect(document.querySelector('iframe')).toBeNull();
+});
+it('blocks a mixed-subject selection even when the modal is called directly', async () => {
+    await render([base, dataset('other-tract', 'neuro/track/tck', '02')]);
+    expect(button('Open in MrView').disabled).toBe(true);
+    expect(document.body.textContent).toContain('exactly one subject');
+});
+
+it('blocks incompatible inputs instead of silently dropping them', async () => {
+    await render([base, tract, dataset('unsupported', 'anat/t2w')]);
+    expect(button('Open in MrView').disabled).toBe(true);
+    expect(document.body.textContent).toContain('Choose anat/t1w, tensor, and track/tck datasets only.');
+});
+it('starts T1w and tracks without requiring tensors, and adds optional maps hidden by default', async () => {
+    await render([base, tract]);
+    const tensorCheckbox = [...document.querySelectorAll('label')]
+        .find((label) => label.textContent?.includes('tensor-one'))!
+        .querySelector('input')!;
+    expect(tensorCheckbox.checked).toBe(false);
+    expect(button('Open in MrView').disabled).toBe(false);
+    await act(async () => tensorCheckbox.click());
+    await until(() => !document.body.textContent?.includes('Finding datasets'));
+    const visibility = [...document.querySelectorAll('label')]
+        .find((label) => label.textContent?.includes('Load tensor map overlay on launch'))!
+        .querySelector('input')!;
+    expect(visibility.checked).toBe(false);
+    vi.mocked(launchCombo).mockResolvedValue({ taskId: 'viewer', url: 'https://worker.example/vnc' });
+    await act(async () => button('Open in MrView').click());
+    const scene = vi.mocked(launchCombo).mock.calls[0][0].scene;
+    expect(scene.showTensorOnStart).toBe(false);
+    expect(scene.layers.map((layer) => layer.role)).toEqual(['base', 'tract', 'overlay']);
+});
+it('lets users turn initial tensor visibility off without excluding selected maps', async () => {
+    await render();
+    const visibility = [...document.querySelectorAll('label')]
+        .find((label) => label.textContent?.includes('Load tensor map overlay on launch'))!
+        .querySelector('input')!;
+    expect(visibility.checked).toBe(true);
+    await act(async () => visibility.click());
+    vi.mocked(launchCombo).mockResolvedValue({ taskId: 'viewer', url: 'https://worker.example/vnc' });
+    await act(async () => button('Open in MrView').click());
+    const scene = vi.mocked(launchCombo).mock.calls[0][0].scene;
+    expect(scene.showTensorOnStart).toBe(false);
+    expect(scene.layers.some((layer) => layer.role === 'overlay')).toBe(true);
+});
