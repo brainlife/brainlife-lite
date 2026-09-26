@@ -1,4 +1,4 @@
-import { act } from 'react';
+import { act } from 'react-dom/test-utils';
 import { createRoot, Root } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -157,6 +157,8 @@ it('offers only this subject, adds a second tensor, selects maps, and launches o
     expect(document.body.textContent).toContain('available memory');
     expect(document.body.textContent).toContain('already downloaded');
     expect(document.querySelector('iframe')?.title).toBe('Combined MrView desktop');
+    expect(document.querySelector('[role="dialog"]')?.classList.contains('MuiDialog-paperFullScreen')).toBe(true);
+    expect(document.querySelector('a[target="_blank"]')?.getAttribute('href')).toBe('https://worker.example/vnc');
     await act(async () => button('Stop session').click());
     expect(stopReviewTask).toHaveBeenCalledWith('viewer');
     expect(document.querySelector('iframe')).toBeNull();

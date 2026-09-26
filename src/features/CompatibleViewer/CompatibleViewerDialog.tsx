@@ -196,7 +196,7 @@ export default function CompatibleViewerDialog({
                 onTask: setTaskId,
             });
             setUrl(result.url);
-            setProgress('MrView is ready.');
+            setProgress('');
         } catch (reason) {
             if (!current.signal.aborted) setError(reason instanceof Error ? reason.message : 'Unable to open MrView.');
         } finally {
@@ -225,22 +225,60 @@ export default function CompatibleViewerDialog({
     const toggleFile = (key: string, value: boolean) => setFileChoices((previous) => ({ ...previous, [key]: value }));
 
     return (
-        <Dialog open onClose={close} fullWidth maxWidth={url ? 'xl' : 'md'} aria-labelledby="combo-title">
-            <DialogTitle id="combo-title">
+        <Dialog
+            open
+            onClose={close}
+            fullWidth
+            fullScreen={!!url}
+            maxWidth="lg"
+            aria-labelledby="combo-title"
+            PaperProps={{ sx: url ? undefined : { maxWidth: 1120, borderRadius: 3 } }}
+        >
+            <DialogTitle id="combo-title" sx={url ? { py: 1, px: 2 } : { px: { xs: 2, sm: 3 }, pt: 3, pb: 2 }}>
                 <Stack direction="row" spacing={1} alignItems="center">
-                    <Layers size={22} />
-                    <span>Visualize together</span>
-                    <Chip size="small" label="MrView" />
+                    <Box
+                        sx={{ display: 'flex', p: 1, borderRadius: 2, bgcolor: 'action.hover', color: 'primary.main' }}
+                    >
+                        <Layers size={22} />
+                    </Box>
+                    <span>{url ? 'MrView workspace' : 'Set up MrView'}</span>
+                    {url && <Chip size="small" label="MrView" />}
+                    {url && (
+                        <Button href={url} target="_blank" rel="noopener noreferrer" sx={{ ml: 'auto !important' }}>
+                            Open in new tab
+                        </Button>
+                    )}
                 </Stack>
-            </DialogTitle>
-            <DialogContent dividers>
                 {!url && (
-                    <Stack spacing={2.5}>
-                        <Typography color="text.secondary">
-                            Build one view with a T1w base, tensor maps, and tractography.
-                        </Typography>
+                    <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+                        Choose the anatomy, maps, and tracks for one subject’s workspace.
+                    </Typography>
+                )}
+            </DialogTitle>
+            <DialogContent
+                dividers
+                sx={
+                    url
+                        ? { p: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden', minHeight: 0 }
+                        : { p: { xs: 2, sm: 3 }, bgcolor: 'action.hover' }
+                }
+            >
+                {!url && (
+                    <Box
+                        sx={{
+                            display: 'grid',
+                            gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' },
+                            gap: 2,
+                            alignItems: 'start',
+                            '& > *': { gridColumn: '1 / -1' },
+                            '& > section': { gridColumn: { xs: '1 / -1', md: 'span 1' } },
+                        }}
+                    >
                         <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
-                            <Chip label={`Subject ${group || 'missing'}`} />
+                            <Chip
+                                label={`Subject ${group || 'missing'}`}
+                                sx={{ bgcolor: 'background.paper', fontWeight: 600 }}
+                            />
                             <Chip
                                 label={`${formatBytes(size.bytes)} selected${size.unknown ? ` + ${size.unknown} unknown sizes` : ''}`}
                                 variant="outlined"
@@ -257,10 +295,21 @@ export default function CompatibleViewerDialog({
                                 Some file sizes are unavailable. Exact sizes will be verified before preparing files.
                             </Alert>
                         )}
-                        <Box>
-                            <Typography variant="subtitle1" fontWeight={600}>
-                                1. Base image
-                            </Typography>
+                        <Box
+                            sx={{
+                                p: 2.5,
+                                bgcolor: 'background.paper',
+                                border: '1px solid',
+                                borderColor: 'divider',
+                                borderRadius: 2,
+                            }}
+                        >
+                            <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 0.5 }}>
+                                <Typography variant="subtitle1" fontWeight={700}>
+                                    Base image
+                                </Typography>
+                                <Chip size="small" label="Required" variant="outlined" />
+                            </Stack>
                             <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
                                 Choose one anatomical T1w image.
                             </Typography>
@@ -278,7 +327,7 @@ export default function CompatibleViewerDialog({
                                     .filter((dataset) => roleFor(dataset) === 'base')
                                     .map((dataset) => (
                                         <MenuItem key={dataset._id} value={dataset._id}>
-                                            {datasetLabel(dataset)} · {dataset._id?.slice(-8)}
+                                            {datasetLabel(dataset)} · Dataset ID: {dataset._id}
                                         </MenuItem>
                                     ))}
                             </TextField>
@@ -326,17 +375,42 @@ export default function CompatibleViewerDialog({
                                 </TextField>
                             )}
                         </Box>
-                        {(['overlay', 'tract'] as const).map((role, index) => (
-                            <Box key={role}>
-                                <Typography variant="subtitle1" fontWeight={600}>
-                                    {index + 2}. {role === 'overlay' ? 'Tensor maps' : 'Tractography'}
-                                </Typography>
+                        {(['overlay', 'tract'] as const).map((role) => (
+                            <Box
+                                key={role}
+                                component="section"
+                                aria-labelledby={`combo-${role}-heading`}
+                                sx={{
+                                    minWidth: 0,
+                                    bgcolor: 'background.paper',
+                                    border: '1px solid',
+                                    borderColor: 'divider',
+                                    borderRadius: 2,
+                                    p: 2.5,
+                                }}
+                            >
+                                <Stack
+                                    direction="row"
+                                    alignItems="center"
+                                    justifyContent="space-between"
+                                    spacing={1}
+                                    sx={{ mb: 0.5 }}
+                                >
+                                    <Typography id={`combo-${role}-heading`} variant="subtitle1" fontWeight={700}>
+                                        {role === 'overlay' ? 'Tensor maps' : 'Tractography'}
+                                    </Typography>
+                                    <Chip
+                                        size="small"
+                                        variant="outlined"
+                                        label={`${scene.layers.filter((layer) => layer.role === role).length} selected`}
+                                    />
+                                </Stack>
                                 <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
                                     {role === 'overlay'
-                                        ? 'Optional: add tensor datasets and choose maps to make available in MrView. FA is selected when you add a dataset.'
-                                        : 'Add one or more tract datasets. Annotations and a unique ID distinguish each file in MrView.'}
+                                        ? 'Optional overlays. Select a dataset, then choose its maps.'
+                                        : 'Select the bundles you want to explore alongside the anatomy.'}
                                 </Typography>
-                                <Stack spacing={1}>
+                                <Stack spacing={1} sx={{ maxHeight: { md: 420 }, overflowY: 'auto', pr: 0.5, mt: 2 }}>
                                     {current
                                         .filter((dataset) => roleFor(dataset) === role)
                                         .map((dataset) => (
@@ -344,7 +418,13 @@ export default function CompatibleViewerDialog({
                                                 key={dataset._id}
                                                 sx={{
                                                     border: '1px solid',
-                                                    borderColor: 'divider',
+                                                    borderColor: chosen.includes(dataset._id!)
+                                                        ? 'primary.main'
+                                                        : 'divider',
+                                                    bgcolor: chosen.includes(dataset._id!)
+                                                        ? 'action.hover'
+                                                        : 'background.paper',
+                                                    transition: 'border-color 150ms ease',
                                                     borderRadius: 2,
                                                     px: 1.5,
                                                     py: 0.5,
@@ -370,12 +450,16 @@ export default function CompatibleViewerDialog({
                                                             <Typography variant="body2" fontWeight={500}>
                                                                 {datasetLabel(dataset)}
                                                             </Typography>
-                                                            <Typography variant="caption" color="text.secondary">
+                                                            <Typography
+                                                                variant="caption"
+                                                                color="text.secondary"
+                                                                sx={{ display: 'block', overflowWrap: 'anywhere' }}
+                                                            >
                                                                 {datatypeName(dataset)} ·{' '}
                                                                 {dataset.meta?.session
                                                                     ? `Session ${dataset.meta.session} · `
                                                                     : ''}
-                                                                {dataset._id?.slice(-8)}
+                                                                Dataset ID: {dataset._id}
                                                             </Typography>
                                                         </Box>
                                                     }
@@ -457,7 +541,8 @@ export default function CompatibleViewerDialog({
                                     )}
                                 </Stack>
                                 {role === 'overlay' && scene.layers.some((layer) => layer.role === 'overlay') && (
-                                    <Box sx={{ mt: 1 }}>
+                                    <Box sx={{ mt: 2, pt: 1.5, borderTop: '1px solid', borderColor: 'divider' }}>
+                                        <Typography variant="subtitle2">Tensor overlay on launch</Typography>
                                         <FormControlLabel
                                             control={
                                                 <Checkbox
@@ -469,8 +554,8 @@ export default function CompatibleViewerDialog({
                                             label="Load tensor map overlay on launch"
                                         />
                                         <Typography variant="body2" color="text.secondary">
-                                            Other selected maps start hidden. Turn this off to start without a tensor
-                                            overlay. All selected maps can be toggled on in MrView.
+                                            Show the first selected map when MrView opens. Other maps stay hidden until
+                                            you turn them on.
                                         </Typography>
                                     </Box>
                                 )}
@@ -501,12 +586,8 @@ export default function CompatibleViewerDialog({
                             Images and tracts must already share the same spatial coordinates. Matching subjects does
                             not verify registration, especially across sessions.
                         </Alert>
-                        <Typography variant="body2" color="text.secondary">
-                            Toggle loaded maps and tracts in MrView’s Overlay and Tractography panels. Temporary display
-                            names leave your original files unchanged.
-                        </Typography>
                         {!!problem && <Alert severity="warning">{problem}</Alert>}
-                    </Stack>
+                    </Box>
                 )}
                 {error && (
                     <Alert severity="error" sx={{ mt: 2 }}>
@@ -519,7 +600,7 @@ export default function CompatibleViewerDialog({
                     </Typography>
                 )}
                 {worker.data && (
-                    <Box sx={{ my: 2 }}>
+                    <Box sx={url ? { flexShrink: 0, maxHeight: '25vh', overflow: 'auto' } : { my: 2 }}>
                         <Accordion disableGutters elevation={0} slotProps={{ transition: { unmountOnExit: true } }}>
                             <AccordionSummary
                                 expandIcon={<ChevronDown size={18} />}
@@ -547,28 +628,18 @@ export default function CompatibleViewerDialog({
                         ))}
                     </Box>
                 )}
-                {worker.isError && (
-                    <Alert severity="info">
-                        Session details are temporarily unavailable. Preparation will continue.
-                    </Alert>
-                )}
                 {url && (
-                    <>
-                        <Button href={url} target="_blank" rel="noopener noreferrer">
-                            Open desktop in a new tab
-                        </Button>
-                        <Box
-                            component="iframe"
-                            title="Combined MrView desktop"
-                            src={url}
-                            allow="fullscreen"
-                            allowFullScreen
-                            sx={{ width: '100%', height: '65vh', border: 0 }}
-                        />
-                    </>
+                    <Box
+                        component="iframe"
+                        title="Combined MrView desktop"
+                        src={url}
+                        allow="fullscreen"
+                        allowFullScreen
+                        sx={{ width: '100%', flex: '1 1 0', minHeight: 0, border: 0, display: 'block' }}
+                    />
                 )}
             </DialogContent>
-            <DialogActions sx={{ p: 2, flexWrap: 'wrap', gap: 1 }}>
+            <DialogActions sx={{ px: { xs: 2, sm: 3 }, py: url ? 0.5 : 2, flexWrap: 'wrap', gap: 1 }}>
                 <Typography variant="caption" color="text.secondary" sx={{ mr: 'auto' }}>
                     {url
                         ? 'Toggle layers inside MrView.'
