@@ -39,9 +39,9 @@ function dataset(id: string, name: string, subject = '01'): IDataset {
         tags: [id],
     };
 }
-const base = dataset('anatomy', 'anat/t1w');
+const base = dataset('anatomy', 'neuro/anat/t1w');
 const tensor = dataset('tensor-one', 'neuro/tensor');
-const tract = dataset('left-arcuate', 'track/tck');
+const tract = dataset('left-arcuate', 'neuro/track/tck');
 const extra = dataset('tensor-two', 'neuro/tensor');
 async function until(check: () => boolean) {
     for (let attempt = 0; attempt < 80; attempt++) {
@@ -90,7 +90,10 @@ async function render(initialDatasets = [base, tensor, tract]) {
                 },
             };
         return {
-            data: { datasets: [base, tensor, tract, extra, dataset('foreign-subject', 'track/tck', '02')], count: 5 },
+            data: {
+                datasets: [base, tensor, tract, extra, dataset('foreign-subject', 'neuro/track/tck', '02')],
+                count: 5,
+            },
         };
     });
     host = document.createElement('div');
@@ -159,7 +162,7 @@ it('offers only this subject, adds a second tensor, selects maps, and launches o
     expect(document.querySelector('iframe')).toBeNull();
 });
 it('blocks a mixed-subject selection even when the modal is called directly', async () => {
-    await render([base, dataset('other-tract', 'track/tck', '02')]);
+    await render([base, dataset('other-tract', 'neuro/track/tck', '02')]);
     expect(button('Open in MrView').disabled).toBe(true);
     expect(document.body.textContent).toContain('exactly one subject');
 });

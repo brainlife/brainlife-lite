@@ -3,16 +3,16 @@ import { IDataset } from '@/models/Dataset.model';
 export type LayerRole = 'base' | 'overlay' | 'tract';
 export type SceneLayer = { datasetId: string; path: string; label: string; role: LayerRole; size?: number };
 export type MrViewScene = { version: 1; layers: SceneLayer[]; showTensorOnStart?: boolean };
-export const COMBO_TYPES = ['anat/t1w', 'tensor', 'neuro/tensor', 'track/tck'];
+export const COMBO_TYPES = ['anat/t1w', 'neuro/anat/t1w', 'tensor', 'neuro/tensor', 'track/tck', 'neuro/track/tck'];
 
 export function datatypeName(dataset: IDataset) {
     return typeof dataset.datatype === 'object' ? dataset.datatype.name || '' : dataset.datatype || '';
 }
 export function roleFor(dataset: IDataset): LayerRole | undefined {
     const name = datatypeName(dataset);
-    if (name === 'anat/t1w') return 'base';
+    if (name === 'anat/t1w' || name === 'neuro/anat/t1w') return 'base';
     if (name === 'tensor' || name === 'neuro/tensor') return 'overlay';
-    if (name === 'track/tck') return 'tract';
+    if (name === 'track/tck' || name === 'neuro/track/tck') return 'tract';
 }
 export function subjectKey(dataset: IDataset) {
     return dataset.meta?.subject || '';

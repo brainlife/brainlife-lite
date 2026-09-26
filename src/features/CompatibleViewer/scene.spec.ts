@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { EDatasetStatus, IDataset } from '@/models/Dataset.model';
-import { layerFiles, selectionError, validateScene, sceneSize, formatBytes, isCompatibleSelection } from './scene';
+import {
+    layerFiles,
+    selectionError,
+    validateScene,
+    sceneSize,
+    formatBytes,
+    isCompatibleSelection,
+    COMBO_TYPES,
+} from './scene';
 
 const dataset = (type: string, subject = '01'): IDataset => ({
     _id: type,
@@ -91,4 +99,16 @@ it('offers the combined viewer only for one T1w plus compatible layers from the 
     ]) {
         expect(isCompatibleSelection(selection)).toBe(false);
     }
+});
+
+it('recognizes full Brainlife datatype names for toolbar selection and modal discovery', () => {
+    const types = ['neuro/anat/t1w', 'neuro/tensor', 'neuro/track/tck'];
+    const selection = types.map((type) => dataset(type));
+    expect(isCompatibleSelection(selection)).toBe(true);
+    expect(selectionError(selection)).toBe('');
+    expect(types.every((type) => COMBO_TYPES.includes(type))).toBe(true);
+    expect(layerFiles(selection[0], ['t1.nii.gz'])[0].role).toBe('base');
+    expect(layerFiles(selection[2], ['track.tck'])[0].role).toBe('tract');
+    expect(isCompatibleSelection([selection[0], dataset('neuro/anat/t2w')])).toBe(false);
+    expect(isCompatibleSelection([selection[0], dataset('neuro/track/tck', '02')])).toBe(false);
 });
