@@ -6,6 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import ConfirmationDialog from '@/components/ConfirmationDialog';
 import CopyDatasetsToProjectButton from '@/components/CopyDatasetsToProjectButton';
 import useDeleteDatasets from '@/hooks/useDeleteDatasets';
+import useProjectPrivileges from '@/hooks/useProjectPrivileges';
 import { Box, Button, Tooltip } from '@mui/material';
 import { Layers, List, Trash, X } from 'lucide-react';
 import { enqueueSnackbar } from 'notistack';
@@ -23,6 +24,7 @@ function DataTableHeaderActions({
 }) {
     const { mutate, isPending } = useDeleteDatasets();
     const { projectId } = useParams<{ projectId: string }>();
+    const { canEdit } = useProjectPrivileges(projectId);
     const [confirmationModalIsOpen, setConfirmationModalIsOpen] = useState(false);
     const [addToProcessIsOpen, setAddToProcessIsOpen] = useState(false);
 
@@ -87,18 +89,22 @@ function DataTableHeaderActions({
             )}
             {hasSelectedItems && (
                 <>
-                    <ConfirmationDialog
-                        isLoading={isPending}
-                        isOpen={confirmationModalIsOpen}
-                        onClose={onCloseConfirmationModal}
-                        title="Are you sure you want to delete the selected datasets?"
-                        modalContent=""
-                    />
-                    <DataTableActionAddToProcessDialog
-                        open={addToProcessIsOpen}
-                        datasetIds={selectedDatasetIds}
-                        onClose={() => setAddToProcessIsOpen(false)}
-                    />
+                    {canEdit && (
+                        <>
+                            <ConfirmationDialog
+                                isLoading={isPending}
+                                isOpen={confirmationModalIsOpen}
+                                onClose={onCloseConfirmationModal}
+                                title="Are you sure you want to delete the selected datasets?"
+                                modalContent=""
+                            />
+                            <DataTableActionAddToProcessDialog
+                                open={addToProcessIsOpen}
+                                datasetIds={selectedDatasetIds}
+                                onClose={() => setAddToProcessIsOpen(false)}
+                            />
+                        </>
+                    )}
                     <Box
                         sx={{
                             display: 'flex',
@@ -149,32 +155,36 @@ function DataTableHeaderActions({
                                 </Button>
                             </Tooltip>
                         )}
-                        <Tooltip title="Stage selected datasets to a process">
-                            <Button
-                                onClick={() => setAddToProcessIsOpen(true)}
-                                size="small"
-                                variant="contained"
-                                disableElevation
-                                startIcon={<List size={14} />}
-                            >
-                                Stage to process ({selectedItems.length})
-                            </Button>
-                        </Tooltip>
+                        {canEdit && (
+                            <Tooltip title="Stage selected datasets to a process">
+                                <Button
+                                    onClick={() => setAddToProcessIsOpen(true)}
+                                    size="small"
+                                    variant="contained"
+                                    disableElevation
+                                    startIcon={<List size={14} />}
+                                >
+                                    Stage to process ({selectedItems.length})
+                                </Button>
+                            </Tooltip>
+                        )}
                         <CopyDatasetsToProjectButton datasetIds={selectedDatasetIds}>
                             Copy ({selectedItems.length})
                         </CopyDatasetsToProjectButton>
-                        <Tooltip title="Delete selected datasets">
-                            <Button
-                                onClick={() => setConfirmationModalIsOpen(true)}
-                                color="error"
-                                size="small"
-                                variant="contained"
-                                disableElevation
-                                startIcon={<Trash size={14} />}
-                            >
-                                Delete ({selectedItems.length})
-                            </Button>
-                        </Tooltip>
+                        {canEdit && (
+                            <Tooltip title="Delete selected datasets">
+                                <Button
+                                    onClick={() => setConfirmationModalIsOpen(true)}
+                                    color="error"
+                                    size="small"
+                                    variant="contained"
+                                    disableElevation
+                                    startIcon={<Trash size={14} />}
+                                >
+                                    Delete ({selectedItems.length})
+                                </Button>
+                            </Tooltip>
+                        )}
                     </Box>
                 </>
             )}
