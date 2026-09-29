@@ -6,7 +6,8 @@ import { Settings2 } from 'lucide-react';
 
 function ResourceSectionConfiguration({ resource }: { resource: IResource }) {
     const isAwsBatch = resource.resource_type === 'aws_batch';
-    const envEntries = resource.envs ? Object.entries(resource.envs) : [];
+    const visibleEnvs = resource._canedit === true ? resource.envs : undefined;
+    const envEntries = visibleEnvs ? Object.entries(visibleEnvs) : [];
     const hasConfig =
         (isAwsBatch && resource.aws_config) ||
         resource.config?.io_hostname ||
@@ -113,7 +114,7 @@ function ResourceSectionConfiguration({ resource }: { resource: IResource }) {
                                 fontSize: '0.8rem',
                             }}
                         >
-                            {JSON.stringify(resource.envs, null, 4)}
+                            {JSON.stringify(visibleEnvs, null, 4)}
                         </Typography>
                     </Box>
                 )}
