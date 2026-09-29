@@ -66,7 +66,13 @@ function DANDIPageListItem(dandiset: IDandiset) {
                     <Typography variant="subtitle1" fontWeight="bold" color="primary.main" noWrap>
                         {displayName}
                     </Typography>
-                    <Typography variant="caption" color="primary.main" fontWeight="medium" display="block" sx={{ mb: 0.5 }}>
+                    <Typography
+                        variant="caption"
+                        color="primary.main"
+                        fontWeight="medium"
+                        display="block"
+                        sx={{ mb: 0.5 }}
+                    >
                         DANDI Dataset {identifier}
                     </Typography>
                     <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
@@ -93,11 +99,19 @@ function DANDIPageListItem(dandiset: IDandiset) {
                         flexShrink: 0,
                     }}
                 >
-                    <Typography variant="body2" color="text.secondary" sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.5 }}>
+                    <Typography
+                        variant="body2"
+                        color="text.secondary"
+                        sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.5 }}
+                    >
                         <Database size={16} /> {displayVersion?.asset_count || 0} assets{prettyFileSize}
                     </Typography>
                     {created && (
-                        <Typography variant="body2" color="text.secondary" sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                        <Typography
+                            variant="body2"
+                            color="text.secondary"
+                            sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}
+                        >
                             <Calendar size={16} /> Created: {new Date(created).toLocaleDateString()}
                         </Typography>
                     )}
