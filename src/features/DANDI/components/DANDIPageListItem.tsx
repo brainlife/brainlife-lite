@@ -112,8 +112,7 @@ function DANDIPageListItem(dandiset: IDandiset) {
                                 maxWidth: '160px',
                             }}
                         >
-                            <Calendar size={12} /> Modified: {new Date(modified).toLocaleDateString()} erin
-                            aoeirgneoineoir ae
+                            <Calendar size={12} /> Modified: {new Date(modified).toLocaleDateString()}
                         </Typography>
                     )}
                     {created && (
