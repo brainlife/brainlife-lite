@@ -7,6 +7,7 @@ import {
     FlaskConical,
     Folder,
     FolderOpen,
+    Globe,
     HardDrive,
     LayoutDashboard,
     LayoutGrid,
@@ -135,16 +136,16 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
                     '/public-datasets/dandi',
                     '/public-datasets/dandi/:identifier/*',
                     '/public-datasets/ember',
-                    '/public-datasets/ember/:id/*',
+                    '/public-datasets/ember/:identifier/*',
                     '/public-datasets/bossdb',
-                    '/public-datasets/bossdb/:id/*',
-                    '/public-datasets/bossdb/s3-browser',
+                    '/public-datasets/bossdb/:identifier/*',
                 ],
                 children: [
                     {
                         name: 'Dataset Library',
                         path: '/public-datasets/library',
                         matchPath: ['/public-datasets/library', '/public-datasets/library/:collectionId/*'],
+                        icon: <Globe size={NAV_ICON_SIZE} color="var(--mui-palette-secondary-main)" />,
                     },
                     {
                         name: 'DANDI',
@@ -157,7 +158,7 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
                     {
                         name: 'EMBER',
                         path: '/public-datasets/ember',
-                        matchPath: ['/public-datasets/ember', '/public-datasets/ember/:id/*'],
+                        matchPath: ['/public-datasets/ember', '/public-datasets/ember/:identifier/*'],
                         icon: (
                             <img style={{ height: NAV_ICON_SIZE, borderRadius: '50%' }} src={emberLogo} alt="EMBER" />
                         ),
@@ -165,11 +166,7 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
                     {
                         name: 'BossDB',
                         path: '/public-datasets/bossdb',
-                        matchPath: [
-                            '/public-datasets/bossdb',
-                            '/public-datasets/bossdb/:id/*',
-                            '/public-datasets/bossdb/s3-browser',
-                        ],
+                        matchPath: ['/public-datasets/bossdb', '/public-datasets/bossdb/:identifier/*'],
                         icon: (
                             <img style={{ height: NAV_ICON_SIZE, borderRadius: '50%' }} src={bossdbLogo} alt="BossDB" />
                         ),

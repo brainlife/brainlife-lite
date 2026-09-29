@@ -37,11 +37,11 @@ function DatatypesListView({
 
     return (
         <Box margin={AppRoutesStyles.margin} sx={{ pt: 2, pb: 6 }}>
-            <Stack sx={{ mb: 4 }}>
-                <Typography variant="h5" color="primary.main" fontWeight={700}>
+            <Stack sx={{ mb: 2 }}>
+                <Typography variant="h5" color="primary.main" fontWeight={700} sx={{ mb: 1 }}>
                     {title}
                 </Typography>
-                <Typography variant="body1" color="text.secondary" sx={{ lineHeight: 1.7 }}>
+                <Typography variant="body1" color="text.secondary">
                     {description}
                 </Typography>
             </Stack>

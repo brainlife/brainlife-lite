@@ -1,8 +1,11 @@
 import PageSection from '@/components/PageSection';
-import { IEmberDataset } from '@/models/Ember.model';
-import { Link, Stack, Typography } from '@mui/material';
-import { Calendar, ExternalLink, User } from 'lucide-react';
-import { ReactNode } from 'react';
+import { emberQueries } from '@/hooks/emberQueries';
+import { IDandiVersion, IDandiVersionDetails, IDandiset } from '@/models/Dandi.model';
+import { Stack, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
+import { History, User } from 'lucide-react';
+import { ReactNode, useMemo } from 'react';
+import EmberVersionListItem from './EmberVersionListItem';
 
 function InfoRow({ label, children }: { label: string; children: ReactNode }) {
     return (
@@ -15,76 +18,77 @@ function InfoRow({ label, children }: { label: string; children: ReactNode }) {
     );
 }
 
-function EMBERPageSidebar({ dataset }: { dataset: IEmberDataset }) {
-    const published = dataset.most_recent_published_version;
-    const filesVersion = published?.version || 'draft';
+function sortEmberVersions(versions: IDandiVersion[]) {
+    return [...versions].sort((a, b) => {
+        if (a.version === 'draft') return -1;
+        if (b.version === 'draft') return 1;
+        return new Date(b.created).getTime() - new Date(a.created).getTime();
+    });
+}
+
+function EMBERPageSidebar({
+    dandiset,
+    versionDetails,
+}: {
+    dandiset: IDandiset;
+    versionDetails?: IDandiVersionDetails;
+}) {
+    const { data: versionsData, isLoading } = useQuery(emberQueries.versions(dandiset.identifier));
+    const latestPublishedVersion = dandiset.most_recent_published_version?.version;
+    const versions = useMemo(() => {
+        if (versionsData?.results?.length) {
+            return sortEmberVersions(versionsData.results);
+        }
+
+        return sortEmberVersions(
+            [dandiset.draft_version, dandiset.most_recent_published_version].filter(
+                (version): version is IDandiVersion => Boolean(version)
+            )
+        );
+    }, [dandiset.draft_version, dandiset.most_recent_published_version, versionsData?.results]);
 
     return (
         <Stack spacing={4}>
             <PageSection title="Details" icon={<User size={20} />} accent="datatypes">
                 <Stack spacing={2}>
-                    {dataset.contact_person && <InfoRow label="Contact">{dataset.contact_person}</InfoRow>}
-                    <InfoRow label="Created">{new Date(dataset.created).toLocaleDateString()}</InfoRow>
-                    <InfoRow label="Modified">{new Date(dataset.modified).toLocaleDateString()}</InfoRow>
-                    <InfoRow label="Access">
-                        {dataset.embargo_status === 'OPEN' ? 'Open Access' : dataset.embargo_status}
-                    </InfoRow>
-                    {dataset.is_starred && <InfoRow label="Starred">Yes</InfoRow>}
-                </Stack>
-            </PageSection>
-
-            <PageSection title="Links" icon={<ExternalLink size={20} />} accent="datatypes">
-                <Stack spacing={1}>
-                    <Link
-                        href={`https://dandi.emberarchive.org/dandiset/${dataset.identifier}/${filesVersion}/files?location=`}
-                        target="_blank"
-                        rel="noreferrer"
-                        variant="body2"
-                    >
-                        Browse files
-                    </Link>
-                    {published && (
-                        <Link
-                            href={`https://dandi.emberarchive.org/dandiset/${dataset.identifier}/${published.version}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            variant="body2"
-                        >
-                            View published version v{published.version}
-                        </Link>
-                    )}
-                    {dataset.draft_version && (
-                        <Link
-                            href={`https://dandi.emberarchive.org/dandiset/${dataset.identifier}/draft/files?location=`}
-                            target="_blank"
-                            rel="noreferrer"
-                            variant="body2"
-                        >
-                            View draft version
-                        </Link>
-                    )}
-                    <Link
-                        href={`https://api-dandi.emberarchive.org/api/dandisets/${dataset.identifier}/`}
-                        target="_blank"
-                        rel="noreferrer"
-                        variant="body2"
-                    >
-                        API Details
-                    </Link>
-                </Stack>
-            </PageSection>
-
-            <PageSection title="Dates" icon={<Calendar size={20} />} accent="datatypes">
-                <Stack spacing={2}>
-                    {published && (
-                        <InfoRow label="Published">{new Date(published.created).toLocaleDateString()}</InfoRow>
-                    )}
-                    {dataset.draft_version && (
-                        <InfoRow label="Draft last modified">
-                            {new Date(dataset.draft_version.modified).toLocaleDateString()}
+                    {dandiset.contact_person && <InfoRow label="Contact">{dandiset.contact_person}</InfoRow>}
+                    {versionDetails?.access?.map((access, index) => (
+                        <InfoRow key={index} label="Access">
+                            {access.status} {access.embargoedUntil ? `(embargoed until ${access.embargoedUntil})` : ''}
                         </InfoRow>
-                    )}
+                    ))}
+                    {dandiset.is_starred && <InfoRow label="Starred">Yes</InfoRow>}
                 </Stack>
+            </PageSection>
+
+            <PageSection title="Versions" icon={<History size={20} />} accent="datatypes">
+                {isLoading && versions.length === 0 ? (
+                    <Typography variant="body2" color="text.secondary">
+                        Loading versions…
+                    </Typography>
+                ) : versions.length === 0 ? (
+                    <Typography variant="body2" color="text.secondary">
+                        No versions found.
+                    </Typography>
+                ) : (
+                    <Stack
+                        spacing={1.25}
+                        sx={{
+                            maxHeight: { md: 480 },
+                            overflowY: 'auto',
+                            pr: 0.5,
+                        }}
+                    >
+                        {versions.map((version) => (
+                            <EmberVersionListItem
+                                key={version.version}
+                                version={version}
+                                identifier={dandiset.identifier}
+                                isLatestPublished={version.version === latestPublishedVersion}
+                            />
+                        ))}
+                    </Stack>
+                )}
             </PageSection>
         </Stack>
     );

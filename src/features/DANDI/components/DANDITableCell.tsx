@@ -1,33 +1,45 @@
-import DatatypeNext from '@/components/DatatypeNext';
-import { Typography } from '@mui/material';
-import prettyBytes from 'pretty-bytes';
+import { Box, Tooltip, Typography } from '@mui/material';
 import type { DANDITableCellContext } from '../hooks/useDANDITableState';
+import { SUBJECT_SESSION_COLUMN_ID, directoryFromPath } from '../hooks/useDANDITableState.helpers';
 
-function DANDITableCell({ getValue, column, row }: DANDITableCellContext) {
-    if (column.id === 'Datatype') {
-        const type = getValue<string>();
-        return <DatatypeNext name={type} />;
-    }
-
-    if (column.id === 'Size') {
-        const size = getValue<number | undefined>();
+function DANDITableCell({ row, getValue, column }: DANDITableCellContext) {
+    if (column.id === SUBJECT_SESSION_COLUMN_ID) {
+        const path = row.original.path;
         return (
-            <Typography variant="body2" color="text.secondary">
-                {size != null ? prettyBytes(size) : '—'}
-            </Typography>
+            <Box>
+                <Typography variant="body2" sx={{ fontSize: '12px', fontWeight: 600, letterSpacing: '0.02em' }}>
+                    {getValue<string>() || '—'}
+                </Typography>
+                <Typography variant="body2" sx={{ fontSize: '10px', wordBreak: 'break-all' }}>
+                    {directoryFromPath(path)}
+                </Typography>
+            </Box>
         );
     }
 
     if (column.id === 'Asset') {
         return (
-            <Typography variant="body2" title={row.original.path} noWrap>
-                {getValue<string>()}
-            </Typography>
+            <Tooltip
+                title={getValue<string>()}
+                placement="right"
+                slotProps={{
+                    popper: {
+                        // Keep the tooltip on the viewport so it cannot stretch the page and show a scrollbar.
+                        popperOptions: {
+                            strategy: 'fixed',
+                        },
+                    },
+                }}
+            >
+                <Typography variant="body2" sx={{ fontSize: '10px' }} className="line-clamp-1">
+                    {getValue<string>()}
+                </Typography>
+            </Tooltip>
         );
     }
 
     return (
-        <Typography variant="body2" noWrap>
+        <Typography variant="body2" sx={{ fontSize: '10px' }} noWrap>
             {getValue<string | undefined>() || '—'}
         </Typography>
     );

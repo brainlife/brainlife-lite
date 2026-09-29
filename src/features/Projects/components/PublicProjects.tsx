@@ -120,7 +120,7 @@ function PublicProjects() {
                         pageCount={pageCount}
                         pageSize={pageSize}
                         pageSizeOptions={pageSizeOptions}
-                        isFetching={isFetching}
+                        disabled={isFetching}
                         onPageChange={setPage}
                         onPageSizeChange={setPageSize}
                     />
@@ -150,7 +150,7 @@ function PublicProjects() {
                                 pageCount={pageCount}
                                 pageSize={pageSize}
                                 pageSizeOptions={pageSizeOptions}
-                                isFetching={isFetching}
+                                disabled={isFetching}
                                 onPageChange={setPage}
                                 onPageSizeChange={setPageSize}
                             />

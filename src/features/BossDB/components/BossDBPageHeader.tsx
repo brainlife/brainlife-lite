@@ -1,11 +1,9 @@
 import ExpandableText from '@/components/ExpandableText';
-import { IBossDBCollection } from '@/models/BossDB.model';
-import { Avatar, Box, Chip, Typography } from '@mui/material';
+import { IBossDBProject } from '@/models/BossDB.model';
+import { Avatar, Box, Typography } from '@mui/material';
 import BossDBPageStatsBar from './BossDBPageStatsBar';
 
-function BossDBPageHeader({ collection }: { collection: IBossDBCollection }) {
-    const isPublic = collection.public;
-
+function BossDBPageHeader({ collection }: { collection: IBossDBProject }) {
     return (
         <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2 }}>
             <Box
@@ -44,44 +42,13 @@ function BossDBPageHeader({ collection }: { collection: IBossDBCollection }) {
                 )}
             </Box>
             <Box sx={{ minWidth: 0, flex: 1 }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1, mb: 1 }}>
-                    <Chip
-                        size="small"
-                        label={isPublic ? 'Public' : 'Private'}
-                        color={isPublic ? 'success' : 'warning'}
-                        variant={isPublic ? 'outlined' : 'filled'}
-                        sx={{ borderRadius: '4px' }}
-                    />
-                    {collection.status && (
-                        <Chip
-                            size="small"
-                            label={`Status: ${collection.status}`}
-                            color={collection.status.toLowerCase() === 'complete' ? 'info' : 'default'}
-                            variant="outlined"
-                            sx={{ borderRadius: '4px' }}
-                        />
-                    )}
-                    {collection.species?.map((sp, idx) => (
-                        <Chip
-                            key={idx}
-                            size="small"
-                            label={typeof sp === 'string' ? sp : JSON.stringify(sp)}
-                            color="primary"
-                            variant="outlined"
-                            sx={{ borderRadius: '4px' }}
-                        />
-                    ))}
-                </Box>
                 <Typography variant="h5" fontWeight="bold" sx={{ color: 'section.datatypes' }}>
                     {collection.name}
                 </Typography>
-                <Typography variant="subtitle2" color="primary.main" fontWeight="semibold" sx={{ mt: 0.25 }}>
-                    BossDB Collection {collection.id}
-                </Typography>
-                <ExpandableText variant="body2" color="text.secondary" sx={{ mt: 0.5 }} noOfLines={2}>
+                <ExpandableText variant="body2" color="text.secondary" noOfLines={2}>
                     {collection.blurb || 'No description provided.'}
                 </ExpandableText>
-                <Box sx={{ mt: 2 }}>
+                <Box sx={{ mt: 1 }}>
                     <BossDBPageStatsBar collection={collection} />
                 </Box>
             </Box>

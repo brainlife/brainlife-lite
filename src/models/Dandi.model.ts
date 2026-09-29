@@ -7,20 +7,92 @@ export interface IDandiVersion {
     created: string;
     modified: string;
     manifestLocation?: string[];
+    active_uploads?: number;
+    release_notes?: string;
+}
+
+export interface IDandiNamedType {
+    name: string;
+    schemaKey: string;
+    identifier?: string;
+}
+
+export interface IDandiAccessRequirements {
+    status: string;
+    schemaKey: string;
+    embargoedUntil?: string;
+    contactPoint?: {
+        email?: string;
+        schemaKey?: string;
+    };
+}
+
+export interface IDandiAffiliation {
+    name: string;
+    schemaKey: string;
+    identifier?: string;
+}
+
+export interface IDandiContributor {
+    name: string;
+    schemaKey: string;
+    roleName?: string[];
+    email?: string;
+    awardNumber?: string;
+    identifier?: string;
+    url?: string;
+    includeInCitation?: boolean;
+    affiliation?: IDandiAffiliation[];
+}
+
+export interface IDandiRelatedResource {
+    name?: string;
+    url?: string;
+    relation?: string;
+    identifier?: string;
+    resourceType?: string;
+    schemaKey?: string;
+}
+
+export interface IDandiAssetsSummary {
+    schemaKey: string;
+    numberOfBytes: number;
+    numberOfFiles: number;
+    numberOfSamples?: number;
+    numberOfSubjects?: number;
+    numberOfCells?: number;
+    dataStandard?: IDandiNamedType[];
+    species?: IDandiNamedType[];
+    approach?: IDandiNamedType[];
+    variableMeasured?: string[];
+    measurementTechnique?: IDandiNamedType[];
 }
 
 export interface IDandiVersionDetails {
     id: string;
-    doi: string;
-    url: string;
-    name: string;
-    version: string;
-    citation: string;
-    about?: Record<string, unknown>[];
-    access?: Record<string, unknown>[];
+    url?: string;
+    name?: string;
+    about?: IDandiNamedType[];
+    access?: IDandiAccessRequirements[];
     license?: string[];
-    keywords?: string[];
+    version?: string;
+    '@context'?: string;
+    citation?: string;
+    schemaKey?: string;
+    identifier?: string;
+    repository?: string;
+    contributor?: IDandiContributor[];
+    dateCreated?: string;
+    description?: string;
+    assetsSummary?: IDandiAssetsSummary;
+    schemaVersion?: string;
+    ethicsApproval?: IDandiRelatedResource[];
+    wasGeneratedBy?: IDandiRelatedResource[];
+    relatedResource?: IDandiRelatedResource[];
     manifestLocation?: string[];
+    doi?: string;
+    keywords?: string[];
+    datePublished?: string;
 }
 
 export interface IDandiset {

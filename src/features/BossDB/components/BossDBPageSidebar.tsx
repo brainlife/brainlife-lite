@@ -1,8 +1,11 @@
 import PageSection from '@/components/PageSection';
-import { IBossDBCollection } from '@/models/BossDB.model';
-import { Box, Chip, Link, Stack, Typography } from '@mui/material';
-import { ExternalLink, Tag, User } from 'lucide-react';
+import { bossDBQueries } from '@/hooks/bossDBQueries';
+import { IBossDBProject } from '@/models/BossDB.model';
+import { Box, Chip, Stack, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
+import { Folders, User } from 'lucide-react';
 import { ReactNode } from 'react';
+import BossDBCollectionListItem from './BossDBCollectionListItem';
 
 function InfoRow({ label, children }: { label: string; children: ReactNode }) {
     return (
@@ -15,61 +18,75 @@ function InfoRow({ label, children }: { label: string; children: ReactNode }) {
     );
 }
 
-function BossDBPageSidebar({ collection }: { collection: IBossDBCollection }) {
+function BossDBPageSidebar({ collection }: { collection: IBossDBProject }) {
+    const collectionIds = collection.collections ?? [];
+    const tags = collection.tags ?? [];
+    const { data: projectMetadata } = useQuery(bossDBQueries.projectMetadata(collection.id));
+    const { data: collectionResources } = useQuery(bossDBQueries.collectionDetails(collectionIds));
+    const creator = projectMetadata?.attributes.Creator;
+
     return (
         <Stack spacing={4}>
             <PageSection title="Details" icon={<User size={20} />} accent="datatypes">
                 <Stack spacing={2}>
-                    <InfoRow label="Created">
-                        {collection.date ? new Date(collection.date).toLocaleDateString() : 'N/A'}
-                    </InfoRow>
+                    {creator?.Name && <InfoRow label="Contact">{creator.Name}</InfoRow>}
                     <InfoRow label="Access">{collection.public ? 'Public' : 'Private'}</InfoRow>
-                    {collection.brainloc && <InfoRow label="Brain Location">{collection.brainloc}</InfoRow>}
+                    {collection.brainloc && <InfoRow label="Region">{collection.brainloc}</InfoRow>}
                     {collection.status && <InfoRow label="Status">{collection.status}</InfoRow>}
-                </Stack>
-            </PageSection>
-
-            <PageSection title="Links" icon={<ExternalLink size={20} />} accent="datatypes">
-                <Stack spacing={1}>
-                    {collection.links?.map((link, idx) => (
-                        <Link
-                            key={idx}
-                            href={link.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            variant="body2"
-                        >
-                            {link.name}
-                        </Link>
-                    ))}
-                    {collection.doi && (
-                        <Link
-                            href={collection.doi.startsWith('http') ? collection.doi : `https://doi.org/${collection.doi}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            variant="body2"
-                        >
-                            DOI: {collection.doi}
-                        </Link>
+                    {tags.length > 0 && (
+                        <Box>
+                            <Typography variant="caption" color="text.secondary">
+                                Tags
+                            </Typography>
+                            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mt: 0.5 }}>
+                                {tags.map((tag) => (
+                                    <Chip
+                                        key={tag}
+                                        size="small"
+                                        label={tag}
+                                        variant="outlined"
+                                        sx={{
+                                            borderRadius: '4px',
+                                            height: 'auto',
+                                            '& .MuiChip-label': { whiteSpace: 'normal' },
+                                        }}
+                                    />
+                                ))}
+                            </Box>
+                        </Box>
                     )}
-                    <Link href="/public-datasets/bossdb/s3-browser" variant="body2">
-                        Browse S3 Dataset
-                    </Link>
                 </Stack>
             </PageSection>
 
-            {(collection.tags?.length > 0 || collection.dataTypes?.length > 0) && (
-                <PageSection title="Tags & Types" icon={<Tag size={20} />} accent="datatypes">
-                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
-                        {collection.dataTypes?.map((dt, idx) => (
-                            <Chip key={`dt-${idx}`} label={dt} size="small" color="success" variant="outlined" />
-                        ))}
-                        {collection.tags?.map((t, idx) => (
-                            <Chip key={`tag-${idx}`} label={t} size="small" variant="outlined" />
-                        ))}
-                    </Box>
-                </PageSection>
-            )}
+            <PageSection title="Collections" icon={<Folders size={20} />} accent="datatypes">
+                {collectionIds.length === 0 ? (
+                    <Typography variant="body2" color="text.secondary">
+                        No collections found.
+                    </Typography>
+                ) : (
+                    <Stack
+                        spacing={1.25}
+                        sx={{
+                            maxHeight: { md: 480 },
+                            overflowY: 'auto',
+                            pr: 0.5,
+                        }}
+                    >
+                        {collectionIds.map((collectionId) => {
+                            const details = collectionResources?.find(
+                                (resource) => resource?.attributes.ID === collectionId
+                            );
+                            return (
+                                <BossDBCollectionListItem
+                                    key={collectionId}
+                                    collectionId={collectionId}
+                                    name={details?.attributes.Name}
+                                />
+                            );
+                        })}
+                    </Stack>
+                )}
+            </PageSection>
         </Stack>
     );
 }

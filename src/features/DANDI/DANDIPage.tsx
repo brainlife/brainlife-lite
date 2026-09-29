@@ -9,8 +9,7 @@ import { DANDINavigationProvider, useDANDINavigation } from './contexts/DANDINav
 
 function DANDIPageContent() {
     const { identifier, currentView, goToOverview, goToData } = useDANDINavigation();
-    const { data: rawData, isLoading, isError } = useQuery(dandiQueries.detail(identifier));
-    const dandiset = rawData && 'results' in rawData ? null : rawData;
+    const { data: dandiset, isLoading, isError } = useQuery(dandiQueries.detail(identifier));
     const displayName = dandiset?.most_recent_published_version?.name || dandiset?.draft_version?.name;
     const selectedTab = currentView === 'data' ? 1 : 0;
 

@@ -8,13 +8,23 @@ import {
     Table,
     createColumnHelper,
     getCoreRowModel,
+    getExpandedRowModel,
+    getGroupedRowModel,
     useReactTable,
 } from '@tanstack/react-table';
 import { useEffect, useMemo, useState } from 'react';
+import DANDIDatatypeCell from '../components/DANDIDatatypeCell';
 import DANDITableCell from '../components/DANDITableCell';
 import DANDITableHeader from '../components/DANDITableHeader';
-import { DANDITableSelectCell, DANDITableSelectHeader } from '../components/DANDITableSelect';
+import { DANDITableSelectCell } from '../components/DANDITableSelect';
 import { useDANDINavigation } from '../contexts/DANDINavigationContext';
+import { canRegisterDandiAsset } from '../dandiDatatypeMapping';
+import {
+    SUBJECT_SESSION_COLUMN_ID,
+    fileTypeFromPath,
+    globFromFilters,
+    subjectSessionLabel,
+} from './useDANDITableState.helpers';
 
 export type DANDITableRow = IDandiAsset;
 export type DANDITableInstance = Table<DANDITableRow>;
@@ -22,37 +32,12 @@ export type DANDITableCellContext<TValue = unknown> = CellContext<DANDITableRow,
 export type DANDITableHeaderContext<TValue = unknown> = HeaderContext<DANDITableRow, TValue>;
 
 const columnHelper = createColumnHelper<DANDITableRow>();
-
-function fileTypeFromPath(path: string): string {
-    const filename = path.split('/').pop() || '';
-    if (filename.endsWith('.nii.gz')) return 'nii.gz';
-    if (filename.endsWith('.nii')) return 'nii';
-    if (filename.endsWith('.zarr')) return 'zarr';
-    if (filename.endsWith('.nwb')) return 'nwb';
-    const lastDot = filename.lastIndexOf('.');
-    return lastDot > 0 ? filename.substring(lastDot + 1) : 'unknown';
-}
-
-function bidsIdentity(path: string) {
-    const subject = path.match(/(?:^|\/)sub-([^/_]+)/)?.[1];
-    const fullSession = path.match(/(?:^|[_/])ses-([^_/]+)/)?.[1];
-    const session =
-        subject && fullSession?.startsWith(`${subject}-`) ? fullSession.slice(subject.length + 1) : fullSession;
-    return { subject, session };
-}
-
-function globFromFilters(searchTerm: string, fileType: string): string | undefined {
-    const search = searchTerm.trim().replace(/[*?[\]\\]/g, '');
-    const suffix = fileType ? `.${fileType}` : '';
-    if (search && suffix) return `*${search}*${suffix}`;
-    if (search) return `*${search}*`;
-    if (suffix) return `*${suffix}`;
-    return undefined;
-}
+const groupingState = [SUBJECT_SESSION_COLUMN_ID];
+const defaultColumn = { enableGrouping: false };
 
 function useDANDITableState({ defaultVersion }: { defaultVersion: string }) {
-    const { identifier, filters, updateFilter } = useDANDINavigation();
-    const version = filters.version || defaultVersion;
+    const { identifier, dataTableFilters, updateDataTableFilter } = useDANDINavigation();
+    const version = dataTableFilters.version || defaultVersion;
 
     const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
     const [cachedAssets, setCachedAssets] = useState<Record<string, IDandiAsset>>({});
@@ -67,16 +52,19 @@ function useDANDITableState({ defaultVersion }: { defaultVersion: string }) {
     }
 
     useEffect(() => {
-        if (!filters.version && defaultVersion) {
-            updateFilter({ version: defaultVersion, pageIndex: filters.pageIndex }, { replace: true });
+        if (!dataTableFilters.version && defaultVersion) {
+            updateDataTableFilter(
+                { version: defaultVersion, pageIndex: dataTableFilters.pageIndex },
+                { replace: true }
+            );
         }
-    }, [defaultVersion, filters.pageIndex, filters.version, updateFilter]);
+    }, [defaultVersion, dataTableFilters.pageIndex, dataTableFilters.version, updateDataTableFilter]);
 
-    const glob = globFromFilters(filters.searchTerm, filters.fileType);
+    const glob = globFromFilters(dataTableFilters.searchTerm, dataTableFilters.fileType);
     const { data, isLoading, isFetching, isError, isPlaceholderData } = useQuery(
         dandiQueries.assets(identifier || '', version, {
-            page: filters.pageIndex + 1,
-            pageSize: filters.pageSize,
+            page: dataTableFilters.pageIndex + 1,
+            pageSize: dataTableFilters.pageSize,
             glob,
         })
     );
@@ -96,48 +84,36 @@ function useDANDITableState({ defaultVersion }: { defaultVersion: string }) {
         });
     }, [data, isPlaceholderData]);
     const assetCount = (!isPlaceholderData ? data?.count : null) ?? cachedCount ?? 0;
-    const pageCount = assetCount === 0 ? 0 : Math.ceil(assetCount / filters.pageSize);
+    const pageCount = assetCount === 0 ? 0 : Math.ceil(assetCount / dataTableFilters.pageSize);
 
     useEffect(() => {
-        if (pageCount > 0 && filters.pageIndex > pageCount - 1) {
-            updateFilter({ pageIndex: pageCount - 1 }, { replace: true });
+        if (pageCount > 0 && dataTableFilters.pageIndex > pageCount - 1) {
+            updateDataTableFilter({ pageIndex: pageCount - 1 }, { replace: true });
         }
-    }, [filters.pageIndex, pageCount, updateFilter]);
+    }, [dataTableFilters.pageIndex, pageCount, updateDataTableFilter]);
 
     const columns = useMemo(
         () => [
+            columnHelper.accessor((row) => subjectSessionLabel(row.path), {
+                id: SUBJECT_SESSION_COLUMN_ID,
+                header: DANDITableHeader,
+                cell: DANDITableCell,
+                enableGrouping: true,
+            }),
             columnHelper.display({
                 id: 'select',
                 size: 44,
-                header: DANDITableSelectHeader,
+                header: () => null,
                 cell: DANDITableSelectCell,
             }),
-            columnHelper.accessor(
-                (row) => {
-                    const { subject, session } = bidsIdentity(row.path);
-                    const sessionString = session ? ` / ${session}` : '';
-                    return `${subject || ''}${sessionString}`;
-                },
-                {
-                    id: 'Subject / Session',
-                    header: DANDITableHeader,
-                    cell: DANDITableCell,
-                }
-            ),
             columnHelper.accessor((row) => fileTypeFromPath(row.path), {
                 id: 'Datatype',
-                size: 100,
+                size: 250,
                 header: DANDITableHeader,
-                cell: DANDITableCell,
+                cell: DANDIDatatypeCell,
             }),
             columnHelper.accessor((row) => row.path.split('/').pop() || row.path, {
                 id: 'Asset',
-                header: DANDITableHeader,
-                cell: DANDITableCell,
-            }),
-            columnHelper.accessor('size', {
-                id: 'Size',
-                size: 120,
                 header: DANDITableHeader,
                 cell: DANDITableCell,
             }),
@@ -150,17 +126,24 @@ function useDANDITableState({ defaultVersion }: { defaultVersion: string }) {
         columns,
         getRowId: (row) => row.asset_id,
         getCoreRowModel: getCoreRowModel(),
+        getGroupedRowModel: getGroupedRowModel(),
+        getExpandedRowModel: getExpandedRowModel(),
+        groupedColumnMode: false,
         enableSorting: false,
-        enableRowSelection: (row) => !isPlaceholderData && /\.(nwb|nii\.gz)$/i.test(row.original.path),
+        enableRowSelection: (row) =>
+            !row.getIsGrouped() && !isPlaceholderData && canRegisterDandiAsset(row.original.path),
         enableMultiRowSelection: true,
+        enableSubRowSelection: false,
         manualFiltering: true,
         manualPagination: true,
+        autoResetExpanded: false,
         pageCount,
         rowCount: assetCount,
+        defaultColumn,
         onPaginationChange: (updater) => {
-            const current = { pageIndex: filters.pageIndex, pageSize: filters.pageSize };
+            const current = { pageIndex: dataTableFilters.pageIndex, pageSize: dataTableFilters.pageSize };
             const next = typeof updater === 'function' ? updater(current) : updater;
-            updateFilter(
+            updateDataTableFilter(
                 next.pageSize !== current.pageSize
                     ? { pageSize: next.pageSize, pageIndex: 0 }
                     : { pageIndex: next.pageIndex },
@@ -169,8 +152,10 @@ function useDANDITableState({ defaultVersion }: { defaultVersion: string }) {
         },
         onRowSelectionChange: setRowSelection,
         state: {
-            pagination: { pageIndex: filters.pageIndex, pageSize: filters.pageSize },
+            pagination: { pageIndex: dataTableFilters.pageIndex, pageSize: dataTableFilters.pageSize },
             rowSelection,
+            grouping: groupingState,
+            expanded: true,
         },
     });
 
@@ -184,9 +169,6 @@ function useDANDITableState({ defaultVersion }: { defaultVersion: string }) {
             .filter(([, selected]) => selected)
             .map(([id]) => cachedAssets[id])
             .filter((asset): asset is IDandiAsset => !!asset),
-        selectedAssetIds: Object.entries(rowSelection)
-            .filter(([, selected]) => selected)
-            .map(([id]) => id),
     };
 }
 

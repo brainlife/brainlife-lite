@@ -1,4 +1,4 @@
-import { act } from 'react-dom/test-utils';
+import { act } from '@testing-library/react';
 import { createRoot, Root } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -77,7 +77,7 @@ async function render(initialDatasets = [base, tensor, tract]) {
                     diskAvailableBytes: 10 * 1024 ** 3,
                     warnings: ['This selection may be slow to display. Try opening fewer files at once.'],
                 },
-            };
+            } as never;
         if (url.endsWith('/mrview-files'))
             return {
                 data: {
@@ -88,13 +88,13 @@ async function render(initialDatasets = [base, tensor, tract]) {
                           : ['track.tck']
                     ).map((name) => ({ name, size: 1024 ** 3 })),
                 },
-            };
+            } as never;
         return {
             data: {
                 datasets: [base, tensor, tract, extra, dataset('foreign-subject', 'neuro/track/tck', '02')],
                 count: 5,
             },
-        };
+        } as never;
     });
     host = document.createElement('div');
     document.body.append(host);

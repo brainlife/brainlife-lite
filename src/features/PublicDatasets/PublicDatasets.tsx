@@ -108,11 +108,11 @@ function PublicDatasetLogo({ logo }: { logo: PublicDatasetSource['logo'] }) {
 function PublicDatasets() {
     return (
         <Box margin={AppRoutesStyles.margin} sx={{ pt: 2, pb: 6 }}>
-            <Stack spacing={1} sx={{ mb: 5, maxWidth: 720 }}>
+            <Stack spacing={1} sx={{ mb: 5 }}>
                 <Typography variant="h5" color="primary.main" fontWeight={700}>
                     Public Datasets
                 </Typography>
-                <Typography variant="body1" color="text.secondary" sx={{ lineHeight: 1.7 }}>
+                <Typography variant="body1" color="text.secondary">
                     Discover and browse publicly available neuroscience datasets from partner archives and the Brainlife
                     library.
                 </Typography>

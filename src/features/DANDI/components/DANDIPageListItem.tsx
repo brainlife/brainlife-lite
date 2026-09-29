@@ -7,7 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import dandiLogo from '@/assets/dandi.png';
 
 function DANDIPageListItem(dandiset: IDandiset) {
-    const { identifier, contact_person, most_recent_published_version, draft_version, created } = dandiset;
+    const { identifier, contact_person, most_recent_published_version, draft_version, modified, created } = dandiset;
     const navigate = useNavigate();
     const displayVersion = most_recent_published_version || draft_version;
     const displayName = displayVersion?.name || `Dataset ${identifier}`;
@@ -39,7 +39,7 @@ function DANDIPageListItem(dandiset: IDandiset) {
             <Box
                 sx={{
                     display: 'flex',
-                    alignItems: 'center',
+                    alignItems: 'stretch',
                     py: 1.5,
                     px: 3,
                 }}
@@ -51,6 +51,7 @@ function DANDIPageListItem(dandiset: IDandiset) {
                         display: 'flex',
                         justifyContent: 'center',
                         alignItems: 'center',
+                        alignSelf: 'center',
                         width: 48,
                         height: 48,
                         borderRadius: '50%',
@@ -63,28 +64,29 @@ function DANDIPageListItem(dandiset: IDandiset) {
 
                 {/* Main Content Section */}
                 <Box sx={{ flexGrow: 1, minWidth: 0, mr: 2 }}>
-                    <Typography variant="subtitle1" fontWeight="bold" color="primary.main" noWrap>
+                    <Typography variant="body2" fontWeight="bold" color="primary.main" noWrap>
                         {displayName}
                     </Typography>
-                    <Typography
-                        variant="caption"
-                        color="primary.main"
-                        fontWeight="medium"
-                        display="block"
-                        sx={{ mb: 0.5 }}
-                    >
-                        DANDI Dataset {identifier}
+                    <Typography variant="body2" color="text.secondary">
+                        {contact_person}
                     </Typography>
-                    <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                        Contact: {contact_person}
-                    </Typography>
-                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-                        <Chip
-                            size="small"
-                            label={isPublished ? 'Published' : 'Draft'}
-                            color={isPublished ? 'success' : 'warning'}
-                            variant="outlined"
-                        />
+                    <Typography variant="body2">Identifier: {identifier}</Typography>
+                    <Box sx={{ display: 'flex', flexWrap: 'wrap', mt: 0.5 }}>
+                        <Box sx={{ minWidth: 90 }}>
+                            <Chip
+                                size="small"
+                                label={isPublished ? 'Published' : 'Draft'}
+                                color={isPublished ? 'success' : 'warning'}
+                                variant="outlined"
+                            />
+                        </Box>
+                        <Typography
+                            variant="body2"
+                            color="text.secondary"
+                            sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}
+                        >
+                            <Database size={14} /> {displayVersion?.asset_count || 0} assets{prettyFileSize}
+                        </Typography>
                     </Box>
                 </Box>
 
@@ -93,26 +95,34 @@ function DANDIPageListItem(dandiset: IDandiset) {
                     sx={{
                         display: 'flex',
                         flexDirection: 'column',
-                        minWidth: 200,
-                        width: 200,
-                        ml: 2,
                         flexShrink: 0,
+                        ml: 2,
+                        gap: 0.5,
                     }}
                 >
-                    <Typography
-                        variant="body2"
-                        color="text.secondary"
-                        sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.5 }}
-                    >
-                        <Database size={16} /> {displayVersion?.asset_count || 0} assets{prettyFileSize}
-                    </Typography>
+                    {modified && (
+                        <Typography
+                            variant="body2"
+                            color="text.secondary"
+                            sx={{
+                                gap: 0.5,
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: 'nowrap',
+                                maxWidth: '160px',
+                            }}
+                        >
+                            <Calendar size={12} /> Modified: {new Date(modified).toLocaleDateString()}
+                        </Typography>
+                    )}
                     {created && (
                         <Typography
                             variant="body2"
                             color="text.secondary"
+                            noWrap
                             sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}
                         >
-                            <Calendar size={16} /> Created: {new Date(created).toLocaleDateString()}
+                            <Calendar size={12} /> Created: {new Date(created).toLocaleDateString()}
                         </Typography>
                     )}
                 </Box>

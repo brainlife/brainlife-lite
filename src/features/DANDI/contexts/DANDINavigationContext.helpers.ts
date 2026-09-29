@@ -1,42 +1,22 @@
 import { matchPath } from 'react-router-dom';
-
-export type DANDIView = 'overview' | 'data';
-
-export const DANDI_PAGE_SIZE_OPTIONS = [20, 50, 100] as const;
-export const DANDI_DEFAULT_PAGE_SIZE = 20;
-export const DANDI_FILE_TYPE_OPTIONS = ['nwb', 'nii.gz', 'nii', 'zarr', 'json', 'tsv'] as const;
-
-export const DANDI_FILTER_PARAMS = {
-    version: 'dandi_version',
-    search: 'dandi_search',
-    fileType: 'dandi_type',
-    page: 'dandi_page',
-    pageSize: 'dandi_pageSize',
-} as const;
+import {
+    DANDI_DEFAULT_PAGE_SIZE,
+    DANDI_FILE_TYPE_OPTIONS,
+    DANDI_FILTER_PARAMS,
+    DANDI_PAGE_SIZE_OPTIONS,
+    DANDI_SEARCH_DEFAULT_ORDERING,
+    DANDI_SEARCH_DEFAULT_PAGE_SIZE,
+    DANDI_SEARCH_PAGE_SIZE_OPTIONS,
+    DANDI_SEARCH_REQUEST_PARAMS,
+    DANDI_SORT_OPTIONS,
+    DANDISearchRequest,
+    DANDITableFiltersState,
+    DANDIView,
+    DEFAULT_DANDI_SEARCH_REQUEST,
+    EMPTY_DANDI_TABLE_FILTERS,
+} from './DANDINavigationContext.defs';
 
 const DANDI_FILTER_PARAM_KEYS = Object.values(DANDI_FILTER_PARAMS);
-const PAGE_SIZE_VALUES: readonly number[] = DANDI_PAGE_SIZE_OPTIONS;
-const FILE_TYPE_VALUES: readonly string[] = DANDI_FILE_TYPE_OPTIONS;
-
-export type DANDITableFiltersState = {
-    version: string;
-    searchTerm: string;
-    fileType: string;
-    pageIndex: number;
-    pageSize: number;
-};
-
-export const EMPTY_DANDI_TABLE_FILTERS: DANDITableFiltersState = {
-    version: '',
-    searchTerm: '',
-    fileType: '',
-    pageIndex: 0,
-    pageSize: DANDI_DEFAULT_PAGE_SIZE,
-};
-
-export type DANDISearchOptions = {
-    filters?: DANDITableFiltersState;
-};
 
 export function parseDANDIViewFromPathname(pathname: string): DANDIView {
     if (matchPath('/public-datasets/dandi/:identifier/data', pathname)) return 'data';
@@ -51,9 +31,9 @@ export function searchParamsToDANDIFiltersState(searchParams: URLSearchParams): 
     return {
         version: searchParams.get(DANDI_FILTER_PARAMS.version) ?? '',
         searchTerm: searchParams.get(DANDI_FILTER_PARAMS.search) ?? '',
-        fileType: FILE_TYPE_VALUES.includes(fileType) ? fileType : '',
+        fileType: DANDI_FILE_TYPE_OPTIONS.includes(fileType) ? fileType : '',
         pageIndex: Number.isInteger(pageRaw) && pageRaw >= 1 ? pageRaw - 1 : 0,
-        pageSize: PAGE_SIZE_VALUES.includes(pageSizeRaw) ? pageSizeRaw : DANDI_DEFAULT_PAGE_SIZE,
+        pageSize: DANDI_PAGE_SIZE_OPTIONS.includes(pageSizeRaw) ? pageSizeRaw : DANDI_DEFAULT_PAGE_SIZE,
     };
 }
 
@@ -95,4 +75,42 @@ export function buildOverviewPath(
 
 export function buildDataPath(identifier: string, filters: DANDITableFiltersState = EMPTY_DANDI_TABLE_FILTERS): string {
     return `/public-datasets/dandi/${identifier}/data${buildDANDISearch(filters)}`;
+}
+
+const DANDI_SEARCH_REQUEST_PARAM_KEYS = Object.values(DANDI_SEARCH_REQUEST_PARAMS);
+
+export function searchParamsToDANDISearchRequest(searchParams: URLSearchParams): DANDISearchRequest {
+    const pageSizeRaw = Number(searchParams.get(DANDI_SEARCH_REQUEST_PARAMS.pageSize));
+    const pageRaw = Number(searchParams.get(DANDI_SEARCH_REQUEST_PARAMS.page));
+    const ordering = searchParams.get(DANDI_SEARCH_REQUEST_PARAMS.ordering) ?? '';
+    const foundOrdering = DANDI_SORT_OPTIONS.find((option) => option.value === ordering);
+
+    return {
+        search: searchParams.get(DANDI_SEARCH_REQUEST_PARAMS.search) ?? '',
+        page: Number.isInteger(pageRaw) && pageRaw >= 1 ? pageRaw : DEFAULT_DANDI_SEARCH_REQUEST.page,
+        pageSize: DANDI_SEARCH_PAGE_SIZE_OPTIONS.includes(pageSizeRaw) ? pageSizeRaw : DANDI_SEARCH_DEFAULT_PAGE_SIZE,
+        ordering: foundOrdering?.value ?? DANDI_SEARCH_DEFAULT_ORDERING,
+    };
+}
+
+function deleteDANDISearchRequestParams(params: URLSearchParams) {
+    for (const key of DANDI_SEARCH_REQUEST_PARAM_KEYS) {
+        params.delete(key);
+    }
+}
+
+export function dandiSearchRequestToSearchParams(prev: URLSearchParams, request: DANDISearchRequest): URLSearchParams {
+    const next = new URLSearchParams(prev);
+    deleteDANDISearchRequestParams(next);
+
+    if (request.search) next.set(DANDI_SEARCH_REQUEST_PARAMS.search, request.search);
+    if (request.page > 1) next.set(DANDI_SEARCH_REQUEST_PARAMS.page, String(request.page));
+    if (request.pageSize !== DANDI_SEARCH_DEFAULT_PAGE_SIZE) {
+        next.set(DANDI_SEARCH_REQUEST_PARAMS.pageSize, String(request.pageSize));
+    }
+    if (request.ordering !== DANDI_SEARCH_DEFAULT_ORDERING) {
+        next.set(DANDI_SEARCH_REQUEST_PARAMS.ordering, request.ordering);
+    }
+
+    return next;
 }
