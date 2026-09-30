@@ -20,6 +20,8 @@ export const ITKSNAP_TYPES = [
     'neuro/parc',
     'parcellation',
     'neuro/parcellation',
+    'parcellation/volume',
+    'neuro/parcellation/volume',
 ];
 
 export function datatypeName(dataset: IDataset) {
@@ -31,7 +33,18 @@ export function roleFor(dataset: IDataset, viewer: ComboViewer = 'mrview'): Laye
     if (name === 'tensor' || name === 'neuro/tensor') return 'overlay';
     if (viewer === 'itksnap') {
         if (['anat/t2w', 'neuro/anat/t2w'].includes(name)) return 'overlay';
-        if (['mask', 'neuro/mask', 'parc', 'neuro/parc', 'parcellation', 'neuro/parcellation'].includes(name))
+        if (
+            [
+                'mask',
+                'neuro/mask',
+                'parc',
+                'neuro/parc',
+                'parcellation',
+                'neuro/parcellation',
+                'parcellation/volume',
+                'neuro/parcellation/volume',
+            ].includes(name)
+        )
             return 'segmentation';
         return undefined;
     }

@@ -136,3 +136,17 @@ it('offers ITK-SNAP for same-subject anatomy, scalar maps, masks and parcellatio
     ).toThrow(/NIfTI/);
     expect(layerFiles(dataset('anat/t2w'), ['t2.nii.gz'], 'itksnap')[0].role).toBe('overlay');
 });
+
+it.each(['parcellation/volume', 'neuro/parcellation/volume'])(
+    'offers volumetric parcellation %s as an ITK-SNAP segmentation',
+    (name) => {
+        const inputs = [dataset('anat/t1w'), dataset(name)];
+        expect(isCompatibleSelection(inputs, 'itksnap')).toBe(true);
+        expect(isCompatibleSelection(inputs, 'mrview')).toBe(false);
+        const files = layerFiles(inputs[1], ['parc.nii.gz', 'label.json', 'surface.gii'], 'itksnap');
+        expect(files).toHaveLength(1);
+        expect(files[0]).toMatchObject({ path: 'parc.nii.gz', role: 'segmentation' });
+        expect(isCompatibleSelection([inputs[0], dataset(name, '02')], 'itksnap')).toBe(false);
+        expect(isCompatibleSelection([inputs[0], dataset('parcellation/surface')], 'itksnap')).toBe(false);
+    }
+);
