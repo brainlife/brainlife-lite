@@ -5,6 +5,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import api from '@/axios.config';
 import { EDatasetStatus, IDataset } from '@/models/Dataset.model';
 import CompatibleViewerDialog from './CompatibleViewerDialog';
+import { ComboViewer, viewerName } from './scene';
 import { launchCombo } from './launch';
 import { stopReviewTask } from '@/features/CompetitionReview/launchReview';
 
@@ -63,7 +64,7 @@ async function clickFile(datasetId: string, filename: string) {
         .querySelector('input')!;
     await act(async () => file.click());
 }
-async function render(initialDatasets = [base, tensor, tract]) {
+async function render(initialDatasets = [base, tensor, tract], viewer: ComboViewer = 'mrview') {
     vi.mocked(api.get).mockImplementation(async (url) => {
         if (url.endsWith('mrview-preflight.json'))
             return {
@@ -85,7 +86,11 @@ async function render(initialDatasets = [base, tensor, tract]) {
                         ? ['t1.nii.gz']
                         : url.includes('tensor')
                           ? ['fa.nii.gz', 'rd.nii.gz']
-                          : ['track.tck']
+                          : url.includes('mask')
+                            ? ['mask.nii.gz']
+                            : url.includes('parc')
+                              ? ['parc.nii.gz']
+                              : ['track.tck']
                     ).map((name) => ({ name, size: 1024 ** 3 })),
                 },
             } as never;
@@ -103,11 +108,18 @@ async function render(initialDatasets = [base, tensor, tract]) {
     await act(async () =>
         root.render(
             <QueryClientProvider client={client}>
-                <CompatibleViewerDialog projectId="project" initialDatasets={initialDatasets} onClose={vi.fn()} />
+                <CompatibleViewerDialog
+                    viewer={viewer}
+                    projectId="project"
+                    initialDatasets={initialDatasets}
+                    onClose={vi.fn()}
+                />
             </QueryClientProvider>
         )
     );
-    await until(() => !!button('Open in MrView') && !document.body.textContent?.includes('Finding datasets'));
+    await until(
+        () => !!button(`Open in ${viewerName(viewer)}`) && !document.body.textContent?.includes('Finding datasets')
+    );
 }
 it('offers only this subject, adds a second tensor, selects maps, and launches one scene', async () => {
     await render();
@@ -205,4 +217,36 @@ it('lets users turn initial tensor visibility off without excluding selected map
     const scene = vi.mocked(launchCombo).mock.calls[0][0].scene;
     expect(scene.showTensorOnStart).toBe(false);
     expect(scene.layers.some((layer) => layer.role === 'overlay')).toBe(true);
+});
+
+it('ITK-SNAP selects masks and parcellations with the base and scalar maps, then stops its desktop', async () => {
+    await render([base, tensor, dataset('mask', 'neuro/mask'), dataset('parc', 'neuro/parc')], 'itksnap');
+    expect(document.body.textContent).toContain('Set up ITK-SNAP');
+    expect(document.body.textContent).toContain('Additional images');
+    expect(document.body.textContent).toContain('Masks and parcellations');
+    expect(document.body.textContent).not.toContain('Tractography');
+    expect(document.body.textContent).not.toContain('Load tensor map overlay on launch');
+    expect(button('Open in ITK-SNAP').disabled).toBe(false);
+    vi.mocked(launchCombo).mockImplementation(async (options) => {
+        options.onTask('itk-task');
+        return { taskId: 'itk-task', url: 'https://worker.example/itksnap' };
+    });
+    await act(async () => button('Open in ITK-SNAP').click());
+    const request = vi.mocked(launchCombo).mock.calls[0][0];
+    expect(request.viewer).toBe('itksnap');
+    expect(request.scene.layers.map(({ path, role }) => [path, role])).toEqual([
+        ['t1.nii.gz', 'base'],
+        ['fa.nii.gz', 'overlay'],
+        ['mask.nii.gz', 'segmentation'],
+        ['parc.nii.gz', 'segmentation'],
+    ]);
+    expect(document.querySelector('iframe')?.title).toBe('Combined ITK-SNAP desktop');
+    await act(async () => button('Stop session').click());
+    expect(stopReviewTask).toHaveBeenCalledWith('itk-task');
+    expect(document.querySelector('iframe')).toBeNull();
+});
+it('ITK-SNAP blocks tract inputs instead of silently omitting them', async () => {
+    await render([base, tract], 'itksnap');
+    expect(button('Open in ITK-SNAP').disabled).toBe(true);
+    expect(document.body.textContent).toContain('Choose T1w, T2w, tensor, mask, or parcellation datasets only.');
 });

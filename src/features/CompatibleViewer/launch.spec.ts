@@ -40,6 +40,7 @@ describe('project-scoped MrView handoff', () => {
             1,
             expect.stringContaining('dataset/mrview/manifest'),
             {
+                viewer: 'mrview',
                 projectId: 'project',
                 showTensorOnStart: true,
                 layers: scene.layers.map(({ datasetId, path, role }) => ({ datasetId, path, role })),
@@ -86,4 +87,25 @@ it('sends the requested initial visibility separately from files to load', async
     opts.scene = { ...opts.scene, showTensorOnStart: false };
     await launchCombo(opts);
     expect(vi.mocked(api.post).mock.calls[0][1]).toMatchObject({ showTensorOnStart: false });
+});
+
+it('authorizes ITK-SNAP and launches its task with the existing protected credential handoff', async () => {
+    ready();
+    await launchCombo({
+        ...options(),
+        viewer: 'itksnap',
+        scene: {
+            version: 1,
+            layers: [
+                scene.layers[0],
+                scene.layers[1],
+                { datasetId: 'mask', path: 'mask.nii.gz', label: 'Mask', role: 'segmentation' },
+            ],
+        },
+    });
+    expect(vi.mocked(api.post).mock.calls[0][1]).toMatchObject({ viewer: 'itksnap' });
+    expect(vi.mocked(api.post).mock.calls[2][1]).toMatchObject({
+        name: 'brainlife.itksnap-combo',
+        config: { type: 'itksnap-combo', mrview_session_id: 'session-id', mrview_token: 'temporary-token' },
+    });
 });

@@ -29,6 +29,9 @@ import { stopReviewTask } from '@/features/CompetitionReview/launchReview';
 import { launchCombo } from './launch';
 import {
     COMBO_TYPES,
+    ITKSNAP_TYPES,
+    ComboViewer,
+    viewerName,
     datasetLabel,
     datatypeName,
     layerFiles,
@@ -47,17 +50,21 @@ export default function CompatibleViewerDialog({
     projectId,
     initialDatasets,
     onClose,
+    viewer = 'mrview',
 }: {
+    viewer?: ComboViewer;
     projectId: string;
     initialDatasets: IDataset[];
     onClose: () => void;
 }) {
+    const name = viewerName(viewer);
+    const isItk = viewer === 'itksnap';
     const { data: project } = useQuery(projectQueries.detail(projectId));
     const group = subjectKey(initialDatasets[0] || {});
     const [chosen, setChosen] = useState(initialDatasets.map((dataset) => dataset._id!));
-    const [base, setBase] = useState(initialDatasets.find((dataset) => roleFor(dataset) === 'base')?._id || '');
+    const [base, setBase] = useState(initialDatasets.find((dataset) => roleFor(dataset, viewer) === 'base')?._id || '');
     const [showTensorOnStart, setShowTensorOnStart] = useState(
-        initialDatasets.some((dataset) => roleFor(dataset) === 'overlay')
+        initialDatasets.some((dataset) => roleFor(dataset, viewer) === 'overlay')
     );
     const [fileChoices, setFileChoices] = useState<Record<string, boolean>>({});
     const [busy, setBusy] = useState(false);
@@ -71,7 +78,7 @@ export default function CompatibleViewerDialog({
     useEffect(() => () => controller.current?.abort(), []);
 
     const related = useQuery({
-        queryKey: ['mrview-combo-datasets', projectId, group],
+        queryKey: ['combo-datasets', viewer, projectId, group],
         queryFn: async ({ signal }) => {
             const subject = group;
             const datasets: IDataset[] = [];
@@ -95,7 +102,7 @@ export default function CompatibleViewerDialog({
                 datasets.push(...data.datasets);
                 count = data.count;
             }
-            return datasets.filter((dataset) => COMBO_TYPES.includes(datatypeName(dataset)));
+            return datasets.filter((dataset) => (isItk ? ITKSNAP_TYPES : COMBO_TYPES).includes(datatypeName(dataset)));
         },
         enabled: !!group,
     });
@@ -108,25 +115,26 @@ export default function CompatibleViewerDialog({
     const current = datasets.filter((dataset) => subjectKey(dataset) === group);
     const selected = current.filter(
         (dataset) =>
-            roleFor(dataset) && (roleFor(dataset) === 'base' ? dataset._id === base : chosen.includes(dataset._id!))
+            roleFor(dataset, viewer) &&
+            (roleFor(dataset, viewer) === 'base' ? dataset._id === base : chosen.includes(dataset._id!))
     );
     const selectedKey = selected
         .map((dataset) => dataset._id)
         .sort()
         .join(',');
     const files = useQuery({
-        queryKey: ['mrview-combo-files', projectId, selectedKey],
+        queryKey: ['combo-files', viewer, projectId, selectedKey],
         queryFn: async ({ signal }) =>
             (
                 await Promise.all(
                     selected.map(async (dataset) => {
                         if (!['s3fs', 's3fs-embargo', 'copy'].includes(dataset.storage || ''))
-                            return layerFiles(dataset);
+                            return layerFiles(dataset, undefined, viewer);
                         const { data } = await api.get<{ files: { name: string; size?: number }[] }>(
                             `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/${encodeURIComponent(dataset._id!)}/mrview-files`,
                             { signal, params: { projectId } }
                         );
-                        return layerFiles(dataset, data.files);
+                        return layerFiles(dataset, data.files, viewer);
                     })
                 )
             ).flat(),
@@ -137,7 +145,13 @@ export default function CompatibleViewerDialog({
         fileChoices[layerKey(layer)] ??
         (layer.role === 'base'
             ? availableFiles.find((item) => item.role === 'base') === layer
-            : layer.role === 'tract' || /(^|[/_.-])fa[_.-]/i.test(layer.path));
+            : layer.role === 'segmentation' ||
+              (isItk &&
+                  !['tensor', 'neuro/tensor'].includes(
+                      datatypeName(selected.find((dataset) => dataset._id === layer.datasetId)!)
+                  )) ||
+              layer.role === 'tract' ||
+              /(^|[/_.-])fa[_.-]/i.test(layer.path));
     const scene: MrViewScene = { version: 1, layers: availableFiles.filter(enabled), showTensorOnStart };
     const size = sceneSize(scene.layers);
     const worker = useQuery<WorkerPreflight | null>({
@@ -168,15 +182,17 @@ export default function CompatibleViewerDialog({
     let problem =
         new Set(initialDatasets.map(subjectKey)).size !== 1
             ? 'Choose datasets from exactly one subject.'
-            : initialDatasets.some((dataset) => !roleFor(dataset))
-              ? 'Choose anat/t1w, tensor, and track/tck datasets only.'
-              : selectionError(selected);
+            : initialDatasets.some((dataset) => !roleFor(dataset, viewer))
+              ? isItk
+                  ? 'Choose T1w, T2w, tensor, mask, or parcellation datasets only.'
+                  : 'Choose anat/t1w, tensor, and track/tck datasets only.'
+              : selectionError(selected, viewer);
     if (!problem && !files.isPending) {
         if (selected.some((dataset) => !availableFiles.some((file) => file.datasetId === dataset._id)))
             problem = 'A selected dataset has no supported files. Deselect it or check its datatype file definitions.';
         else
             try {
-                validateScene(scene);
+                validateScene(scene, viewer);
             } catch (reason) {
                 problem = (reason as Error).message;
             }
@@ -190,6 +206,7 @@ export default function CompatibleViewerDialog({
         try {
             const result = await launchCombo({
                 projectId,
+                viewer,
                 scene,
                 signal: current.signal,
                 onProgress: setProgress,
@@ -198,7 +215,7 @@ export default function CompatibleViewerDialog({
             setUrl(result.url);
             setProgress('');
         } catch (reason) {
-            if (!current.signal.aborted) setError(reason instanceof Error ? reason.message : 'Unable to open MrView.');
+            if (!current.signal.aborted) setError(reason instanceof Error ? reason.message : `Unable to open ${name}.`);
         } finally {
             setBusy(false);
         }
@@ -241,8 +258,8 @@ export default function CompatibleViewerDialog({
                     >
                         <Layers size={22} />
                     </Box>
-                    <span>{url ? 'MrView workspace' : 'Set up MrView'}</span>
-                    {url && <Chip size="small" label="MrView" />}
+                    <span>{url ? `${name} workspace` : `Set up ${name}`}</span>
+                    {url && <Chip size="small" label={name} />}
                     {url && (
                         <Button href={url} target="_blank" rel="noopener noreferrer" sx={{ ml: 'auto !important' }}>
                             Open in new tab
@@ -251,7 +268,9 @@ export default function CompatibleViewerDialog({
                 </Stack>
                 {!url && (
                     <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-                        Choose the anatomy, maps, and tracks for one subject’s workspace.
+                        {isItk
+                            ? 'Choose a base image, additional images, and masks or parcellations for one subject.'
+                            : 'Choose the anatomy, maps, and tracks for one subject’s workspace.'}
                     </Typography>
                 )}
             </DialogTitle>
@@ -324,7 +343,7 @@ export default function CompatibleViewerDialog({
                             >
                                 <MenuItem value="">Choose a base image</MenuItem>
                                 {current
-                                    .filter((dataset) => roleFor(dataset) === 'base')
+                                    .filter((dataset) => roleFor(dataset, viewer) === 'base')
                                     .map((dataset) => (
                                         <MenuItem key={dataset._id} value={dataset._id}>
                                             {datasetLabel(dataset)} · Dataset ID: {dataset._id}
@@ -375,7 +394,7 @@ export default function CompatibleViewerDialog({
                                 </TextField>
                             )}
                         </Box>
-                        {(['overlay', 'tract'] as const).map((role) => (
+                        {(['overlay', isItk ? 'segmentation' : 'tract'] as const).map((role) => (
                             <Box
                                 key={role}
                                 component="section"
@@ -397,7 +416,13 @@ export default function CompatibleViewerDialog({
                                     sx={{ mb: 0.5 }}
                                 >
                                     <Typography id={`combo-${role}-heading`} variant="subtitle1" fontWeight={700}>
-                                        {role === 'overlay' ? 'Tensor maps' : 'Tractography'}
+                                        {role === 'overlay'
+                                            ? isItk
+                                                ? 'Additional images'
+                                                : 'Tensor maps'
+                                            : isItk
+                                              ? 'Masks and parcellations'
+                                              : 'Tractography'}
                                     </Typography>
                                     <Chip
                                         size="small"
@@ -407,12 +432,14 @@ export default function CompatibleViewerDialog({
                                 </Stack>
                                 <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
                                     {role === 'overlay'
-                                        ? 'Optional overlays. Select a dataset, then choose its maps.'
-                                        : 'Select the bundles you want to explore alongside the anatomy.'}
+                                        ? 'Select a dataset, then choose the images to load.'
+                                        : isItk
+                                          ? 'Load masks and parcellations as segmentations.'
+                                          : 'Select the bundles you want to explore alongside the anatomy.'}
                                 </Typography>
                                 <Stack spacing={1} sx={{ maxHeight: { md: 420 }, overflowY: 'auto', pr: 0.5, mt: 2 }}>
                                     {current
-                                        .filter((dataset) => roleFor(dataset) === role)
+                                        .filter((dataset) => roleFor(dataset, viewer) === role)
                                         .map((dataset) => (
                                             <Box
                                                 key={dataset._id}
@@ -468,7 +495,7 @@ export default function CompatibleViewerDialog({
                                                     <Stack spacing={0.75} sx={{ pl: { xs: 1, sm: 4.5 }, pb: 1 }}>
                                                         {role === 'overlay' && (
                                                             <Typography variant="caption" color="text.secondary">
-                                                                Maps to load
+                                                                {isItk ? 'Images to load' : 'Maps to load'}
                                                             </Typography>
                                                         )}
                                                         {availableFiles
@@ -533,32 +560,41 @@ export default function CompatibleViewerDialog({
                                                 )}
                                             </Box>
                                         ))}
-                                    {!current.some((dataset) => roleFor(dataset) === role) && (
+                                    {!current.some((dataset) => roleFor(dataset, viewer) === role) && (
                                         <Typography variant="body2" color="text.secondary">
-                                            No {role === 'overlay' ? 'tensor' : 'tract'} datasets found for this
-                                            subject.
+                                            No{' '}
+                                            {role === 'overlay'
+                                                ? isItk
+                                                    ? 'additional image'
+                                                    : 'tensor'
+                                                : isItk
+                                                  ? 'segmentation'
+                                                  : 'tract'}{' '}
+                                            datasets found for this subject.
                                         </Typography>
                                     )}
                                 </Stack>
-                                {role === 'overlay' && scene.layers.some((layer) => layer.role === 'overlay') && (
-                                    <Box sx={{ mt: 2, pt: 1.5, borderTop: '1px solid', borderColor: 'divider' }}>
-                                        <Typography variant="subtitle2">Tensor overlay on launch</Typography>
-                                        <FormControlLabel
-                                            control={
-                                                <Checkbox
-                                                    checked={showTensorOnStart}
-                                                    disabled={locked}
-                                                    onChange={(_, checked) => setShowTensorOnStart(checked)}
-                                                />
-                                            }
-                                            label="Load tensor map overlay on launch"
-                                        />
-                                        <Typography variant="body2" color="text.secondary">
-                                            Show the first selected map when MrView opens. Other maps stay hidden until
-                                            you turn them on.
-                                        </Typography>
-                                    </Box>
-                                )}
+                                {!isItk &&
+                                    role === 'overlay' &&
+                                    scene.layers.some((layer) => layer.role === 'overlay') && (
+                                        <Box sx={{ mt: 2, pt: 1.5, borderTop: '1px solid', borderColor: 'divider' }}>
+                                            <Typography variant="subtitle2">Tensor overlay on launch</Typography>
+                                            <FormControlLabel
+                                                control={
+                                                    <Checkbox
+                                                        checked={showTensorOnStart}
+                                                        disabled={locked}
+                                                        onChange={(_, checked) => setShowTensorOnStart(checked)}
+                                                    />
+                                                }
+                                                label="Load tensor map overlay on launch"
+                                            />
+                                            <Typography variant="body2" color="text.secondary">
+                                                Show the first selected map when MrView opens. Other maps stay hidden
+                                                until you turn them on.
+                                            </Typography>
+                                        </Box>
+                                    )}
                             </Box>
                         ))}
                         {(related.isFetching || files.isFetching) && (
@@ -583,7 +619,7 @@ export default function CompatibleViewerDialog({
                             </Alert>
                         )}
                         <Alert severity="info">
-                            Images and tracts must already share the same spatial coordinates. Matching subjects does
+                            All selected files must already share the same spatial coordinates. Matching subjects does
                             not verify registration, especially across sessions.
                         </Alert>
                         {!!problem && <Alert severity="warning">{problem}</Alert>}
@@ -631,7 +667,7 @@ export default function CompatibleViewerDialog({
                 {url && (
                     <Box
                         component="iframe"
-                        title="Combined MrView desktop"
+                        title={`Combined ${name} desktop`}
                         src={url}
                         allow="fullscreen"
                         allowFullScreen
@@ -642,8 +678,8 @@ export default function CompatibleViewerDialog({
             <DialogActions sx={{ px: { xs: 2, sm: 3 }, py: url ? 0.5 : 2, flexWrap: 'wrap', gap: 1 }}>
                 <Typography variant="caption" color="text.secondary" sx={{ mr: 'auto' }}>
                     {url
-                        ? 'Toggle layers inside MrView.'
-                        : `${scene.layers.filter((layer) => layer.role !== 'base').length} maps and tracts · ${formatBytes(size.bytes)}${size.unknown ? ' + unknown sizes' : ''}`}{' '}
+                        ? `Toggle layers inside ${name}.`
+                        : `${scene.layers.filter((layer) => layer.role !== 'base').length} ${isItk ? 'images and segmentations' : 'maps and tracts'} · ${formatBytes(size.bytes)}${size.unknown ? ' + unknown sizes' : ''}`}{' '}
                     Sessions last up to one hour.
                 </Typography>
                 {taskId && (
@@ -663,7 +699,7 @@ export default function CompatibleViewerDialog({
                             locked || !!problem || !project || files.isPending || files.isFetching || files.isError
                         }
                     >
-                        {busy ? 'Starting MrView…' : 'Open in MrView'}
+                        {busy ? `Starting ${name}…` : `Open in ${name}`}
                     </Button>
                 )}
             </DialogActions>
