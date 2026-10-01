@@ -1,3 +1,4 @@
+import { useAuth } from '@/contexts/AuthContext';
 import ErrorPageNotAllowed from '@/features/Error/ErrorPageNotAllowed';
 import CompetitionReview from '@/features/CompetitionReview/CompetitionReview';
 import ErrorPageNotFound from '@/features/Error/ErrorPageNotFound';
@@ -63,10 +64,12 @@ function LegacyPublicationEditRedirect() {
 }
 
 function AppRoutes() {
+    const { auth } = useAuth();
     const [searchParams] = useSearchParams();
+    const homePath = auth.jwt ? 'dashboard' : 'research';
     return (
         <Routes>
-            <Route path="/" element={<Navigate replace to={`/dashboard?${searchParams.toString()}`} />} />
+            <Route path="/" element={<Navigate replace to={`/${homePath}?${searchParams.toString()}`} />} />
             <Route path="/apps" element={<AppsPage />} />
             <Route path="/apps/:appId" element={<AppPage />} />
             <Route path="/apps/:appId/settings" element={<AppSettings />} />

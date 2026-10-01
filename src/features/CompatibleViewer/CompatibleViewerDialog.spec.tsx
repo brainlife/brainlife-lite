@@ -5,6 +5,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import api from '@/axios.config';
 import { EDatasetStatus, IDataset } from '@/models/Dataset.model';
 import CompatibleViewerDialog from './CompatibleViewerDialog';
+import { ComboViewer, viewerName } from './scene';
 import { launchCombo } from './launch';
 import { stopReviewTask } from '@/features/CompetitionReview/launchReview';
 
@@ -63,7 +64,7 @@ async function clickFile(datasetId: string, filename: string) {
         .querySelector('input')!;
     await act(async () => file.click());
 }
-async function render(initialDatasets = [base, tensor, tract]) {
+async function render(initialDatasets = [base, tensor, tract], viewer: ComboViewer = 'mrview') {
     vi.mocked(api.get).mockImplementation(async (url) => {
         if (url.endsWith('mrview-preflight.json'))
             return {
@@ -85,14 +86,26 @@ async function render(initialDatasets = [base, tensor, tract]) {
                         ? ['t1.nii.gz']
                         : url.includes('tensor')
                           ? ['fa.nii.gz', 'rd.nii.gz']
-                          : ['track.tck']
+                          : url.includes('mask')
+                            ? ['mask.nii.gz']
+                            : url.includes('parc')
+                              ? ['parc.nii.gz']
+                              : ['track.tck']
                     ).map((name) => ({ name, size: 1024 ** 3 })),
                 },
             } as never;
         return {
             data: {
-                datasets: [base, tensor, tract, extra, dataset('foreign-subject', 'neuro/track/tck', '02')],
-                count: 5,
+                datasets: [
+                    base,
+                    tensor,
+                    tract,
+                    extra,
+                    dataset('foreign-subject', 'neuro/track/tck', '02'),
+                    dataset('mask-extra', 'neuro/mask'),
+                    dataset('parc-extra', 'parcellation/volume'),
+                ],
+                count: 7,
             },
         } as never;
     });
@@ -103,11 +116,18 @@ async function render(initialDatasets = [base, tensor, tract]) {
     await act(async () =>
         root.render(
             <QueryClientProvider client={client}>
-                <CompatibleViewerDialog projectId="project" initialDatasets={initialDatasets} onClose={vi.fn()} />
+                <CompatibleViewerDialog
+                    viewer={viewer}
+                    projectId="project"
+                    initialDatasets={initialDatasets}
+                    onClose={vi.fn()}
+                />
             </QueryClientProvider>
         )
     );
-    await until(() => !!button('Open in MrView') && !document.body.textContent?.includes('Finding datasets'));
+    await until(
+        () => !!button(`Open in ${viewerName(viewer)}`) && !document.body.textContent?.includes('Finding datasets')
+    );
 }
 it('offers only this subject, adds a second tensor, selects maps, and launches one scene', async () => {
     await render();
@@ -205,4 +225,140 @@ it('lets users turn initial tensor visibility off without excluding selected map
     const scene = vi.mocked(launchCombo).mock.calls[0][0].scene;
     expect(scene.showTensorOnStart).toBe(false);
     expect(scene.layers.some((layer) => layer.role === 'overlay')).toBe(true);
+});
+
+it('ITK-SNAP selects masks and parcellations with the base and scalar maps, then stops its desktop', async () => {
+    await render([base, tensor, dataset('mask', 'neuro/mask'), dataset('parc', 'neuro/parc')], 'itksnap');
+    expect(document.body.textContent).toContain('Set up ITK-SNAP');
+    expect(document.body.textContent).toContain('Additional images');
+    expect(document.body.textContent).toContain('Masks and parcellations');
+    expect(document.body.textContent).not.toContain('Tractography');
+    expect(document.body.textContent).not.toContain('Load tensor map overlay on launch');
+    expect(button('Open in ITK-SNAP').disabled).toBe(false);
+    vi.mocked(launchCombo).mockImplementation(async (options) => {
+        options.onTask('itk-task');
+        return { taskId: 'itk-task', url: 'https://worker.example/itksnap' };
+    });
+    await act(async () => button('Open in ITK-SNAP').click());
+    const request = vi.mocked(launchCombo).mock.calls[0][0];
+    expect(request.viewer).toBe('itksnap');
+    expect(request.scene.layers.map(({ path, role }) => [path, role])).toEqual([
+        ['t1.nii.gz', 'base'],
+        ['fa.nii.gz', 'overlay'],
+        ['mask.nii.gz', 'segmentation'],
+        ['parc.nii.gz', 'segmentation'],
+    ]);
+    expect(document.querySelector('iframe')?.title).toBe('Combined ITK-SNAP desktop');
+    await act(async () => button('Stop session').click());
+    expect(stopReviewTask).toHaveBeenCalledWith('itk-task');
+    expect(document.querySelector('iframe')).toBeNull();
+});
+it('ITK-SNAP blocks tract inputs instead of silently omitting them', async () => {
+    await render([base, tract], 'itksnap');
+    expect(button('Open in ITK-SNAP').disabled).toBe(true);
+    expect(document.body.textContent).toContain('Choose T1w, T2w, tensor, mask, or parcellation datasets only.');
+});
+
+it('keeps ITK-SNAP selections editable and displays a grid mismatch without opening a desktop', async () => {
+    await render([base, dataset('parc', 'parcellation/volume')], 'itksnap');
+    const message =
+        'Cannot load segmentation: dimensions differ (256 × 256 × 256 versus base 182 × 218 × 182). Select the matching anatomical volume.';
+    vi.mocked(launchCombo).mockRejectedValueOnce(new Error(message));
+    await act(async () => button('Open in ITK-SNAP').click());
+    expect(document.body.textContent).toContain(message);
+    expect(document.body.textContent).toContain('Set up ITK-SNAP');
+    expect(document.querySelector('iframe')).toBeNull();
+    expect(button('Open in ITK-SNAP').disabled).toBe(false);
+    expect(button('Close').disabled).toBe(false);
+    expect(document.querySelector('input[type="checkbox"]:disabled')).toBeNull();
+});
+
+it('loads masks and parcellations independently as additional images and allows switching back', async () => {
+    await render([base, dataset('mask', 'neuro/mask'), dataset('parc', 'parcellation/volume')], 'itksnap');
+    const choices = (label = 'Additional image') =>
+        [...document.querySelectorAll('button')].filter((node) => node.textContent === label);
+    expect(choices()).toHaveLength(2);
+    expect(choices('Segmentation').every((node) => node.getAttribute('aria-pressed') === 'true')).toBe(true);
+    expect(document.body.textContent).toContain('1 base image · 0 additional images · 2 segmentations');
+    await act(async () => choices()[0].click());
+    await act(async () => choices()[1].click());
+    vi.mocked(launchCombo).mockRejectedValue(new Error('Retry test'));
+    await act(async () => button('Open in ITK-SNAP').click());
+    expect(vi.mocked(launchCombo).mock.calls[0][0].scene.layers.map(({ role }) => role)).toEqual([
+        'base',
+        'overlay',
+        'overlay',
+    ]);
+    await act(async () => choices('Segmentation')[0].click());
+    expect(document.body.textContent).toContain('1 base image · 1 additional image · 1 segmentation');
+    await act(async () => button('Open in ITK-SNAP').click());
+    expect(vi.mocked(launchCombo).mock.calls[1][0].scene.layers.map(({ role }) => role)).toEqual([
+        'base',
+        'segmentation',
+        'overlay',
+    ]);
+    expect(vi.mocked(launchCombo).mock.calls[1][0].scene.layers).toHaveLength(3);
+});
+
+it('explains a grid mismatch on its parcellation card and clears it when changing mode', async () => {
+    await render([base, dataset('parc', 'parcellation/volume')], 'itksnap');
+    vi.mocked(launchCombo).mockImplementation(async ({ scene }) => {
+        const layer = scene.layers.find((item) => item.role === 'segmentation')!;
+        throw new Error(`Cannot load segmentation “${layer.label}” with base: dimensions differ.`);
+    });
+    await act(async () => button('Open in ITK-SNAP').click());
+    const mode = [...document.querySelectorAll('button')].find((node) => node.textContent === 'Additional image')!;
+    expect(mode.parentElement?.parentElement?.textContent).toContain('This does not register or align the images.');
+    await act(async () => mode.click());
+    expect(document.body.textContent).not.toContain('Cannot load segmentation');
+    expect(document.body.textContent).toContain('View as an image layer rather than editable labels.');
+});
+
+it('keeps compatibility warnings visible when the desktop opens', async () => {
+    await render([base, dataset('mask', 'neuro/mask')], 'itksnap');
+    vi.mocked(launchCombo).mockImplementation(async (options) => {
+        options.onWarnings?.(['Possible segmentation incompatibility: dimensions differ.']);
+        options.onTask('viewer');
+        return { taskId: 'viewer', url: 'https://worker.example/itksnap' };
+    });
+    await act(async () => button('Open in ITK-SNAP').click());
+    expect(document.querySelector('iframe')).not.toBeNull();
+    expect(document.body.textContent).toContain('Possible segmentation incompatibility: dimensions differ.');
+});
+
+it('fetches masks and parcellations added inside the modal without reloading existing inventories', async () => {
+    await render([base, tensor], 'itksnap');
+    const originalGet = vi.mocked(api.get).getMockImplementation()!;
+    let release!: () => void;
+    const pending = new Promise<void>((resolve) => {
+        release = resolve;
+    });
+    vi.mocked(api.get).mockImplementation(async (...args) => {
+        if (args[0].includes('mask-extra/mrview-files')) await pending;
+        return originalGet(...args);
+    });
+    const select = async (id: string) => {
+        const label = [...document.querySelectorAll('label')].find((node) =>
+            node.textContent?.includes(`Dataset ID: ${id}`)
+        )!;
+        await act(async () => label.querySelector('input')!.click());
+    };
+    const baseCalls = () =>
+        vi.mocked(api.get).mock.calls.filter(([url]) => url.includes('anatomy/mrview-files')).length;
+    const before = baseCalls();
+    await select('mask-extra');
+    expect(button('Open in ITK-SNAP').disabled).toBe(true);
+    expect(document.body.textContent).not.toContain('No supported image files');
+    await select('parc-extra');
+    await act(async () => release());
+    await until(() => !button('Open in ITK-SNAP').disabled);
+    expect(baseCalls()).toBe(before);
+    vi.mocked(launchCombo).mockResolvedValue({ taskId: 'viewer', url: 'https://worker.example/itksnap' });
+    await act(async () => button('Open in ITK-SNAP').click());
+    expect(vi.mocked(launchCombo).mock.calls[0][0].scene.layers.map(({ datasetId }) => datasetId)).toEqual([
+        'anatomy',
+        'tensor-one',
+        'mask-extra',
+        'parc-extra',
+    ]);
 });

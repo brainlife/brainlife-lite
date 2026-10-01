@@ -112,3 +112,41 @@ it('recognizes full Brainlife datatype names for toolbar selection and modal dis
     expect(isCompatibleSelection([selection[0], dataset('neuro/anat/t2w')])).toBe(false);
     expect(isCompatibleSelection([selection[0], dataset('neuro/track/tck', '02')])).toBe(false);
 });
+
+it('offers ITK-SNAP for same-subject anatomy, scalar maps, masks and parcellations, excluding tracts', () => {
+    const inputs = [dataset('neuro/anat/t1w'), dataset('neuro/tensor'), dataset('neuro/mask'), dataset('neuro/parc')];
+    expect(isCompatibleSelection(inputs, 'itksnap')).toBe(true);
+    expect(isCompatibleSelection(inputs)).toBe(false);
+    expect(isCompatibleSelection([inputs[0], dataset('track/tck')], 'itksnap')).toBe(false);
+    expect(isCompatibleSelection([inputs[0], dataset('mask', '02')], 'itksnap')).toBe(false);
+    expect(isCompatibleSelection([inputs[0], inputs[0], inputs[2]], 'itksnap')).toBe(false);
+    expect(
+        layerFiles(inputs[1], ['fa.nii.gz', 'md.nii', 'fa.mif', 'tensor.nii.gz', 'v1.nii.gz'], 'itksnap').map(
+            (file) => file.path
+        )
+    ).toEqual(['fa.nii.gz', 'md.nii']);
+    const segmentation = layerFiles(inputs[2], ['mask.nii.gz', 'key.txt'], 'itksnap');
+    expect(segmentation).toHaveLength(1);
+    expect(segmentation[0].role).toBe('segmentation');
+    const base = layerFiles(inputs[0], ['t1.nii.gz'], 'itksnap')[0];
+    expect(() => validateScene({ version: 1, layers: [base, ...segmentation] }, 'itksnap')).not.toThrow();
+    expect(() => validateScene({ version: 1, layers: [base, ...segmentation] })).toThrow();
+    expect(() =>
+        validateScene({ version: 1, layers: [base, { ...segmentation[0], path: 'mask.mif' }] }, 'itksnap')
+    ).toThrow(/NIfTI/);
+    expect(layerFiles(dataset('anat/t2w'), ['t2.nii.gz'], 'itksnap')[0].role).toBe('overlay');
+});
+
+it.each(['parcellation/volume', 'neuro/parcellation/volume'])(
+    'offers volumetric parcellation %s as an ITK-SNAP segmentation',
+    (name) => {
+        const inputs = [dataset('anat/t1w'), dataset(name)];
+        expect(isCompatibleSelection(inputs, 'itksnap')).toBe(true);
+        expect(isCompatibleSelection(inputs, 'mrview')).toBe(false);
+        const files = layerFiles(inputs[1], ['parc.nii.gz', 'label.json', 'surface.gii'], 'itksnap');
+        expect(files).toHaveLength(1);
+        expect(files[0]).toMatchObject({ path: 'parc.nii.gz', role: 'segmentation' });
+        expect(isCompatibleSelection([inputs[0], dataset(name, '02')], 'itksnap')).toBe(false);
+        expect(isCompatibleSelection([inputs[0], dataset('parcellation/surface')], 'itksnap')).toBe(false);
+    }
+);

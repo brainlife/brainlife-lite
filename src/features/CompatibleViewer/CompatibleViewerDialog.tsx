@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQueries, useQuery } from '@tanstack/react-query';
 import {
     Accordion,
     AccordionDetails,
@@ -19,8 +19,10 @@ import {
     Stack,
     TextField,
     Typography,
+    ToggleButton,
+    ToggleButtonGroup,
 } from '@mui/material';
-import { ChevronDown, Layers } from 'lucide-react';
+import { Check, ChevronDown, Layers } from 'lucide-react';
 import api from '@/axios.config';
 import axios from 'axios';
 import { IDataset } from '@/models/Dataset.model';
@@ -29,6 +31,9 @@ import { stopReviewTask } from '@/features/CompetitionReview/launchReview';
 import { launchCombo } from './launch';
 import {
     COMBO_TYPES,
+    ITKSNAP_TYPES,
+    ComboViewer,
+    viewerName,
     datasetLabel,
     datatypeName,
     layerFiles,
@@ -47,31 +52,37 @@ export default function CompatibleViewerDialog({
     projectId,
     initialDatasets,
     onClose,
+    viewer = 'mrview',
 }: {
+    viewer?: ComboViewer;
     projectId: string;
     initialDatasets: IDataset[];
     onClose: () => void;
 }) {
+    const name = viewerName(viewer);
+    const isItk = viewer === 'itksnap';
     const { data: project } = useQuery(projectQueries.detail(projectId));
     const group = subjectKey(initialDatasets[0] || {});
     const [chosen, setChosen] = useState(initialDatasets.map((dataset) => dataset._id!));
-    const [base, setBase] = useState(initialDatasets.find((dataset) => roleFor(dataset) === 'base')?._id || '');
+    const [base, setBase] = useState(initialDatasets.find((dataset) => roleFor(dataset, viewer) === 'base')?._id || '');
     const [showTensorOnStart, setShowTensorOnStart] = useState(
-        initialDatasets.some((dataset) => roleFor(dataset) === 'overlay')
+        initialDatasets.some((dataset) => roleFor(dataset, viewer) === 'overlay')
     );
+    const [additionalImages, setAdditionalImages] = useState<Record<string, boolean>>({});
     const [fileChoices, setFileChoices] = useState<Record<string, boolean>>({});
     const [busy, setBusy] = useState(false);
     const [stopping, setStopping] = useState(false);
     const [taskId, setTaskId] = useState('');
     const [url, setUrl] = useState('');
     const [error, setError] = useState('');
+    const [compatibilityWarnings, setCompatibilityWarnings] = useState<string[]>([]);
     const [progress, setProgress] = useState('');
     const controller = useRef<AbortController>();
     const locked = busy || stopping || !!taskId;
     useEffect(() => () => controller.current?.abort(), []);
 
     const related = useQuery({
-        queryKey: ['mrview-combo-datasets', projectId, group],
+        queryKey: ['combo-datasets', viewer, projectId, group],
         queryFn: async ({ signal }) => {
             const subject = group;
             const datasets: IDataset[] = [];
@@ -95,7 +106,7 @@ export default function CompatibleViewerDialog({
                 datasets.push(...data.datasets);
                 count = data.count;
             }
-            return datasets.filter((dataset) => COMBO_TYPES.includes(datatypeName(dataset)));
+            return datasets.filter((dataset) => (isItk ? ITKSNAP_TYPES : COMBO_TYPES).includes(datatypeName(dataset)));
         },
         enabled: !!group,
     });
@@ -108,37 +119,58 @@ export default function CompatibleViewerDialog({
     const current = datasets.filter((dataset) => subjectKey(dataset) === group);
     const selected = current.filter(
         (dataset) =>
-            roleFor(dataset) && (roleFor(dataset) === 'base' ? dataset._id === base : chosen.includes(dataset._id!))
+            roleFor(dataset, viewer) &&
+            (roleFor(dataset, viewer) === 'base' ? dataset._id === base : chosen.includes(dataset._id!))
     );
-    const selectedKey = selected
-        .map((dataset) => dataset._id)
-        .sort()
-        .join(',');
-    const files = useQuery({
-        queryKey: ['mrview-combo-files', projectId, selectedKey],
-        queryFn: async ({ signal }) =>
-            (
-                await Promise.all(
-                    selected.map(async (dataset) => {
-                        if (!['s3fs', 's3fs-embargo', 'copy'].includes(dataset.storage || ''))
-                            return layerFiles(dataset);
-                        const { data } = await api.get<{ files: { name: string; size?: number }[] }>(
-                            `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/${encodeURIComponent(dataset._id!)}/mrview-files`,
-                            { signal, params: { projectId } }
-                        );
-                        return layerFiles(dataset, data.files);
-                    })
-                )
-            ).flat(),
-        enabled: selected.length > 0,
+    // Cache inventories per dataset, rather than a role-filtered snapshot of the whole selection.
+    // Newly selected datasets load independently; datatype metadata can arrive separately.
+    const inventories = useQueries({
+        queries: selected.map((dataset) => ({
+            queryKey: ['combo-file-inventory', projectId, dataset._id, dataset.storage],
+            queryFn: async ({ signal }: { signal: AbortSignal }) => {
+                if (!['s3fs', 's3fs-embargo', 'copy'].includes(dataset.storage || '')) return null;
+                const { data } = await api.get<{ files: { name: string; size?: number }[] }>(
+                    `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/${encodeURIComponent(dataset._id!)}/mrview-files`,
+                    { signal, params: { projectId } }
+                );
+                return data.files;
+            },
+            placeholderData: undefined,
+        })),
     });
-    const availableFiles = files.data || [];
+    const files = {
+        isPending: inventories.some((query) => query.isPending),
+        isFetching: inventories.some((query) => query.isFetching),
+        isError: inventories.some((query) => query.isError),
+        error: inventories.find((query) => query.isError)?.error,
+        refetch: () => Promise.all(inventories.map((query) => query.refetch())),
+    };
+    const availableFiles = selected.flatMap((dataset, index) => {
+        const query = inventories[index];
+        return query.isSuccess ? layerFiles(dataset, query.data ?? undefined, viewer) : [];
+    });
     const enabled = (layer: (typeof availableFiles)[number]) =>
         fileChoices[layerKey(layer)] ??
         (layer.role === 'base'
             ? availableFiles.find((item) => item.role === 'base') === layer
-            : layer.role === 'tract' || /(^|[/_.-])fa[_.-]/i.test(layer.path));
-    const scene: MrViewScene = { version: 1, layers: availableFiles.filter(enabled), showTensorOnStart };
+            : layer.role === 'segmentation' ||
+              (isItk &&
+                  !['tensor', 'neuro/tensor'].includes(
+                      datatypeName(selected.find((dataset) => dataset._id === layer.datasetId)!)
+                  )) ||
+              layer.role === 'tract' ||
+              /(^|[/_.-])fa[_.-]/i.test(layer.path));
+    const scene: MrViewScene = {
+        version: 1,
+        layers: availableFiles
+            .filter(enabled)
+            .map((layer) =>
+                isItk && layer.role === 'segmentation' && additionalImages[layer.datasetId]
+                    ? { ...layer, role: 'overlay' as const }
+                    : layer
+            ),
+        showTensorOnStart,
+    };
     const size = sceneSize(scene.layers);
     const worker = useQuery<WorkerPreflight | null>({
         queryKey: ['mrview-preflight', taskId],
@@ -168,15 +200,18 @@ export default function CompatibleViewerDialog({
     let problem =
         new Set(initialDatasets.map(subjectKey)).size !== 1
             ? 'Choose datasets from exactly one subject.'
-            : initialDatasets.some((dataset) => !roleFor(dataset))
-              ? 'Choose anat/t1w, tensor, and track/tck datasets only.'
-              : selectionError(selected);
-    if (!problem && !files.isPending) {
-        if (selected.some((dataset) => !availableFiles.some((file) => file.datasetId === dataset._id)))
-            problem = 'A selected dataset has no supported files. Deselect it or check its datatype file definitions.';
+            : initialDatasets.some((dataset) => !roleFor(dataset, viewer))
+              ? isItk
+                  ? 'Choose T1w, T2w, tensor, mask, or parcellation datasets only.'
+                  : 'Choose anat/t1w, tensor, and track/tck datasets only.'
+              : selectionError(selected, viewer);
+    if (!problem && !files.isPending && !files.isFetching && !files.isError) {
+        const missing = selected.filter((dataset) => !availableFiles.some((file) => file.datasetId === dataset._id));
+        if (missing.length)
+            problem = `No supported image files were found in: ${missing.map((dataset) => `${datasetLabel(dataset)} (${dataset._id})`).join(', ')}. Try refreshing the file list or deselect these datasets.`;
         else
             try {
-                validateScene(scene);
+                validateScene(scene, viewer);
             } catch (reason) {
                 problem = (reason as Error).message;
             }
@@ -185,20 +220,23 @@ export default function CompatibleViewerDialog({
         if (locked || problem || !project) return;
         setBusy(true);
         setError('');
+        setCompatibilityWarnings([]);
         const current = new AbortController();
         controller.current = current;
         try {
             const result = await launchCombo({
                 projectId,
+                viewer,
                 scene,
                 signal: current.signal,
                 onProgress: setProgress,
+                onWarnings: setCompatibilityWarnings,
                 onTask: setTaskId,
             });
             setUrl(result.url);
             setProgress('');
         } catch (reason) {
-            if (!current.signal.aborted) setError(reason instanceof Error ? reason.message : 'Unable to open MrView.');
+            if (!current.signal.aborted) setError(reason instanceof Error ? reason.message : `Unable to open ${name}.`);
         } finally {
             setBusy(false);
         }
@@ -241,8 +279,8 @@ export default function CompatibleViewerDialog({
                     >
                         <Layers size={22} />
                     </Box>
-                    <span>{url ? 'MrView workspace' : 'Set up MrView'}</span>
-                    {url && <Chip size="small" label="MrView" />}
+                    <span>{url ? `${name} workspace` : `Set up ${name}`}</span>
+                    {url && <Chip size="small" label={name} />}
                     {url && (
                         <Button href={url} target="_blank" rel="noopener noreferrer" sx={{ ml: 'auto !important' }}>
                             Open in new tab
@@ -251,7 +289,9 @@ export default function CompatibleViewerDialog({
                 </Stack>
                 {!url && (
                     <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-                        Choose the anatomy, maps, and tracks for one subject’s workspace.
+                        {isItk
+                            ? 'Choose a base image, additional images, and masks or parcellations for one subject. Segmentation geometry is checked before launch; possible mismatches show warnings and do not block the viewer.'
+                            : 'Choose the anatomy, maps, and tracks for one subject’s workspace.'}
                     </Typography>
                 )}
             </DialogTitle>
@@ -324,7 +364,7 @@ export default function CompatibleViewerDialog({
                             >
                                 <MenuItem value="">Choose a base image</MenuItem>
                                 {current
-                                    .filter((dataset) => roleFor(dataset) === 'base')
+                                    .filter((dataset) => roleFor(dataset, viewer) === 'base')
                                     .map((dataset) => (
                                         <MenuItem key={dataset._id} value={dataset._id}>
                                             {datasetLabel(dataset)} · Dataset ID: {dataset._id}
@@ -375,7 +415,7 @@ export default function CompatibleViewerDialog({
                                 </TextField>
                             )}
                         </Box>
-                        {(['overlay', 'tract'] as const).map((role) => (
+                        {(['overlay', isItk ? 'segmentation' : 'tract'] as const).map((role) => (
                             <Box
                                 key={role}
                                 component="section"
@@ -397,7 +437,13 @@ export default function CompatibleViewerDialog({
                                     sx={{ mb: 0.5 }}
                                 >
                                     <Typography id={`combo-${role}-heading`} variant="subtitle1" fontWeight={700}>
-                                        {role === 'overlay' ? 'Tensor maps' : 'Tractography'}
+                                        {role === 'overlay'
+                                            ? isItk
+                                                ? 'Additional images'
+                                                : 'Tensor maps'
+                                            : isItk
+                                              ? 'Masks and parcellations'
+                                              : 'Tractography'}
                                     </Typography>
                                     <Chip
                                         size="small"
@@ -407,12 +453,14 @@ export default function CompatibleViewerDialog({
                                 </Stack>
                                 <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
                                     {role === 'overlay'
-                                        ? 'Optional overlays. Select a dataset, then choose its maps.'
-                                        : 'Select the bundles you want to explore alongside the anatomy.'}
+                                        ? 'Select a dataset, then choose the images to load.'
+                                        : isItk
+                                          ? 'Choose how to open each mask or parcellation. Segmentation is selected by default.'
+                                          : 'Select the bundles you want to explore alongside the anatomy.'}
                                 </Typography>
                                 <Stack spacing={1} sx={{ maxHeight: { md: 420 }, overflowY: 'auto', pr: 0.5, mt: 2 }}>
                                     {current
-                                        .filter((dataset) => roleFor(dataset) === role)
+                                        .filter((dataset) => roleFor(dataset, viewer) === role)
                                         .map((dataset) => (
                                             <Box
                                                 key={dataset._id}
@@ -468,97 +516,235 @@ export default function CompatibleViewerDialog({
                                                     <Stack spacing={0.75} sx={{ pl: { xs: 1, sm: 4.5 }, pb: 1 }}>
                                                         {role === 'overlay' && (
                                                             <Typography variant="caption" color="text.secondary">
-                                                                Maps to load
+                                                                {isItk ? 'Images to load' : 'Maps to load'}
                                                             </Typography>
                                                         )}
-                                                        {availableFiles
-                                                            .filter((file) => file.datasetId === dataset._id)
-                                                            .map((file) => (
-                                                                <FormControlLabel
-                                                                    key={layerKey(file)}
-                                                                    sx={{
-                                                                        m: 0,
-                                                                        px: 1,
-                                                                        py: 0.25,
-                                                                        border: '1px solid',
-                                                                        borderColor: 'divider',
-                                                                        borderRadius: 1,
-                                                                        bgcolor: enabled(file)
-                                                                            ? 'action.selected'
-                                                                            : 'transparent',
-                                                                        '& .MuiFormControlLabel-label': {
-                                                                            flex: 1,
-                                                                            minWidth: 0,
-                                                                        },
-                                                                    }}
-                                                                    control={
-                                                                        <Checkbox
-                                                                            size="small"
-                                                                            disabled={locked}
-                                                                            checked={enabled(file)}
-                                                                            onChange={(_, checked) =>
-                                                                                toggleFile(layerKey(file), checked)
-                                                                            }
-                                                                        />
-                                                                    }
-                                                                    label={
-                                                                        <Box
-                                                                            sx={{
-                                                                                display: 'flex',
-                                                                                alignItems: 'center',
-                                                                                justifyContent: 'space-between',
-                                                                                gap: 2,
-                                                                            }}
-                                                                        >
-                                                                            <Typography
-                                                                                variant="body2"
-                                                                                sx={{ overflowWrap: 'anywhere' }}
+                                                        <Box
+                                                            sx={
+                                                                isItk && role === 'segmentation'
+                                                                    ? {
+                                                                          border: '1px solid',
+                                                                          borderColor: 'divider',
+                                                                          borderRadius: 1,
+                                                                          bgcolor: 'action.selected',
+                                                                          px: 1,
+                                                                          py: 0.25,
+                                                                      }
+                                                                    : undefined
+                                                            }
+                                                        >
+                                                            {availableFiles
+                                                                .filter((file) => file.datasetId === dataset._id)
+                                                                .map((file) => (
+                                                                    <FormControlLabel
+                                                                        key={layerKey(file)}
+                                                                        sx={{
+                                                                            m: 0,
+                                                                            px: 1,
+                                                                            py: 0.25,
+                                                                            border:
+                                                                                isItk && role === 'segmentation'
+                                                                                    ? 'none'
+                                                                                    : '1px solid',
+                                                                            borderColor: 'divider',
+                                                                            borderRadius: 1,
+                                                                            bgcolor:
+                                                                                isItk && role === 'segmentation'
+                                                                                    ? 'transparent'
+                                                                                    : enabled(file)
+                                                                                      ? 'action.selected'
+                                                                                      : 'transparent',
+                                                                            '& .MuiFormControlLabel-label': {
+                                                                                flex: 1,
+                                                                                minWidth: 0,
+                                                                            },
+                                                                        }}
+                                                                        control={
+                                                                            <Checkbox
+                                                                                size="small"
+                                                                                disabled={locked}
+                                                                                checked={enabled(file)}
+                                                                                onChange={(_, checked) =>
+                                                                                    toggleFile(layerKey(file), checked)
+                                                                                }
+                                                                            />
+                                                                        }
+                                                                        label={
+                                                                            <Box
+                                                                                sx={{
+                                                                                    display: 'flex',
+                                                                                    alignItems: 'center',
+                                                                                    justifyContent: 'space-between',
+                                                                                    gap: 2,
+                                                                                }}
                                                                             >
-                                                                                {file.path}
+                                                                                <Typography
+                                                                                    variant="body2"
+                                                                                    sx={{ overflowWrap: 'anywhere' }}
+                                                                                >
+                                                                                    {file.path}
+                                                                                </Typography>
+                                                                                <Typography
+                                                                                    variant="caption"
+                                                                                    color="text.secondary"
+                                                                                    sx={{ flexShrink: 0 }}
+                                                                                >
+                                                                                    {file.size == null
+                                                                                        ? 'Size unavailable'
+                                                                                        : formatBytes(file.size)}
+                                                                                </Typography>
+                                                                            </Box>
+                                                                        }
+                                                                    />
+                                                                ))}
+                                                            {isItk && role === 'segmentation' && (
+                                                                <Stack spacing={0.75} sx={{ px: 1, pb: 1, pt: 0.5 }}>
+                                                                    <Typography
+                                                                        variant="caption"
+                                                                        id={`load-mode-${dataset._id}`}
+                                                                    >
+                                                                        Open selected files as
+                                                                    </Typography>
+                                                                    <ToggleButtonGroup
+                                                                        exclusive
+                                                                        size="small"
+                                                                        disabled={locked}
+                                                                        aria-labelledby={`load-mode-${dataset._id}`}
+                                                                        value={
+                                                                            additionalImages[dataset._id!]
+                                                                                ? 'overlay'
+                                                                                : 'segmentation'
+                                                                        }
+                                                                        onChange={(_, value) => {
+                                                                            if (!value) return;
+                                                                            setAdditionalImages((previous) => ({
+                                                                                ...previous,
+                                                                                [dataset._id!]: value === 'overlay',
+                                                                            }));
+                                                                            setError('');
+                                                                        }}
+                                                                        sx={{
+                                                                            alignSelf: 'flex-start',
+                                                                            '& .MuiToggleButton-root': {
+                                                                                textTransform: 'none',
+                                                                                gap: 0.5,
+                                                                                bgcolor: 'background.paper',
+                                                                                '&.Mui-selected': {
+                                                                                    bgcolor: 'primary.main',
+                                                                                    color: 'primary.contrastText',
+                                                                                    borderColor: 'primary.main',
+                                                                                    fontWeight: 600,
+                                                                                    '&:hover': {
+                                                                                        bgcolor: 'primary.dark',
+                                                                                    },
+                                                                                },
+                                                                                '&.Mui-focusVisible': {
+                                                                                    outline: '2px solid',
+                                                                                    outlineColor: 'primary.main',
+                                                                                    outlineOffset: 2,
+                                                                                },
+                                                                                fontSize: '0.75rem',
+                                                                                px: 1.25,
+                                                                                py: 0.5,
+                                                                            },
+                                                                        }}
+                                                                    >
+                                                                        <ToggleButton value="segmentation">
+                                                                            <Check
+                                                                                size={14}
+                                                                                aria-hidden="true"
+                                                                                style={{
+                                                                                    visibility: additionalImages[
+                                                                                        dataset._id!
+                                                                                    ]
+                                                                                        ? 'hidden'
+                                                                                        : 'visible',
+                                                                                }}
+                                                                            />
+                                                                            Segmentation
+                                                                        </ToggleButton>
+                                                                        <ToggleButton value="overlay">
+                                                                            <Check
+                                                                                size={14}
+                                                                                aria-hidden="true"
+                                                                                style={{
+                                                                                    visibility: additionalImages[
+                                                                                        dataset._id!
+                                                                                    ]
+                                                                                        ? 'visible'
+                                                                                        : 'hidden',
+                                                                                }}
+                                                                            />
+                                                                            Additional image
+                                                                        </ToggleButton>
+                                                                    </ToggleButtonGroup>
+                                                                    <Typography
+                                                                        variant="caption"
+                                                                        color="text.secondary"
+                                                                    >
+                                                                        {additionalImages[dataset._id!]
+                                                                            ? 'View as an image layer rather than editable labels.'
+                                                                            : 'Editable labels over the base image.'}
+                                                                    </Typography>
+                                                                    {scene.layers.some(
+                                                                        (layer) =>
+                                                                            layer.datasetId === dataset._id &&
+                                                                            layer.role === 'segmentation' &&
+                                                                            error.startsWith(
+                                                                                `Cannot load segmentation “${layer.label}”`
+                                                                            )
+                                                                    ) && (
+                                                                        <Alert severity="error" sx={{ mt: 1 }}>
+                                                                            {error}
+                                                                            <Typography variant="body2" sx={{ mt: 1 }}>
+                                                                                To view this file as an image layer,
+                                                                                choose Additional image. This does not
+                                                                                register or align the images.
                                                                             </Typography>
-                                                                            <Typography
-                                                                                variant="caption"
-                                                                                color="text.secondary"
-                                                                                sx={{ flexShrink: 0 }}
-                                                                            >
-                                                                                {file.size == null
-                                                                                    ? 'Size unavailable'
-                                                                                    : formatBytes(file.size)}
-                                                                            </Typography>
-                                                                        </Box>
-                                                                    }
-                                                                />
-                                                            ))}
+                                                                        </Alert>
+                                                                    )}
+                                                                </Stack>
+                                                            )}
+                                                        </Box>
                                                     </Stack>
                                                 )}
                                             </Box>
                                         ))}
-                                    {!current.some((dataset) => roleFor(dataset) === role) && (
+                                    {!current.some((dataset) => roleFor(dataset, viewer) === role) && (
                                         <Typography variant="body2" color="text.secondary">
-                                            No {role === 'overlay' ? 'tensor' : 'tract'} datasets found for this
-                                            subject.
+                                            No{' '}
+                                            {role === 'overlay'
+                                                ? isItk
+                                                    ? 'additional image'
+                                                    : 'tensor'
+                                                : isItk
+                                                  ? 'segmentation'
+                                                  : 'tract'}{' '}
+                                            datasets found for this subject.
                                         </Typography>
                                     )}
                                 </Stack>
-                                {role === 'overlay' && scene.layers.some((layer) => layer.role === 'overlay') && (
-                                    <Box sx={{ mt: 2, pt: 1.5, borderTop: '1px solid', borderColor: 'divider' }}>
-                                        <Typography variant="subtitle2">Tensor overlay on launch</Typography>
-                                        <FormControlLabel
-                                            control={
-                                                <Checkbox
-                                                    checked={showTensorOnStart}
-                                                    disabled={locked}
-                                                    onChange={(_, checked) => setShowTensorOnStart(checked)}
-                                                />
-                                            }
-                                            label="Load tensor map overlay on launch"
-                                        />
-                                        <Typography variant="body2" color="text.secondary">
-                                            Show the first selected map when MrView opens. Other maps stay hidden until
-                                            you turn them on.
-                                        </Typography>
-                                    </Box>
-                                )}
+                                {!isItk &&
+                                    role === 'overlay' &&
+                                    scene.layers.some((layer) => layer.role === 'overlay') && (
+                                        <Box sx={{ mt: 2, pt: 1.5, borderTop: '1px solid', borderColor: 'divider' }}>
+                                            <Typography variant="subtitle2">Tensor overlay on launch</Typography>
+                                            <FormControlLabel
+                                                control={
+                                                    <Checkbox
+                                                        checked={showTensorOnStart}
+                                                        disabled={locked}
+                                                        onChange={(_, checked) => setShowTensorOnStart(checked)}
+                                                    />
+                                                }
+                                                label="Load tensor map overlay on launch"
+                                            />
+                                            <Typography variant="body2" color="text.secondary">
+                                                Show the first selected map when MrView opens. Other maps stay hidden
+                                                until you turn them on.
+                                            </Typography>
+                                        </Box>
+                                    )}
                             </Box>
                         ))}
                         {(related.isFetching || files.isFetching) && (
@@ -583,10 +769,32 @@ export default function CompatibleViewerDialog({
                             </Alert>
                         )}
                         <Alert severity="info">
-                            Images and tracts must already share the same spatial coordinates. Matching subjects does
+                            All selected files must already share the same spatial coordinates. Matching subjects does
                             not verify registration, especially across sessions.
                         </Alert>
-                        {!!problem && <Alert severity="warning">{problem}</Alert>}
+                        {!!problem && (
+                            <Alert
+                                severity="warning"
+                                action={
+                                    problem.startsWith('No supported image files') ? (
+                                        <Button disabled={files.isFetching} onClick={() => files.refetch()}>
+                                            Refresh files
+                                        </Button>
+                                    ) : undefined
+                                }
+                            >
+                                {problem}
+                            </Alert>
+                        )}
+                    </Box>
+                )}
+                {!!compatibilityWarnings.length && (
+                    <Box sx={{ flexShrink: 0, maxHeight: '20vh', overflow: 'auto', my: 1 }}>
+                        {compatibilityWarnings.map((warning) => (
+                            <Alert key={warning} severity="warning" sx={{ mb: 1 }}>
+                                {warning}
+                            </Alert>
+                        ))}
                     </Box>
                 )}
                 {error && (
@@ -631,7 +839,7 @@ export default function CompatibleViewerDialog({
                 {url && (
                     <Box
                         component="iframe"
-                        title="Combined MrView desktop"
+                        title={`Combined ${name} desktop`}
                         src={url}
                         allow="fullscreen"
                         allowFullScreen
@@ -642,8 +850,23 @@ export default function CompatibleViewerDialog({
             <DialogActions sx={{ px: { xs: 2, sm: 3 }, py: url ? 0.5 : 2, flexWrap: 'wrap', gap: 1 }}>
                 <Typography variant="caption" color="text.secondary" sx={{ mr: 'auto' }}>
                     {url
-                        ? 'Toggle layers inside MrView.'
-                        : `${scene.layers.filter((layer) => layer.role !== 'base').length} maps and tracts · ${formatBytes(size.bytes)}${size.unknown ? ' + unknown sizes' : ''}`}{' '}
+                        ? `Toggle layers inside ${name}.`
+                        : `${
+                              isItk
+                                  ? (['base', 'overlay', 'segmentation'] as const)
+                                        .map((role) => {
+                                            const count = scene.layers.filter((layer) => layer.role === role).length;
+                                            const label =
+                                                role === 'base'
+                                                    ? 'base image'
+                                                    : role === 'overlay'
+                                                      ? 'additional image'
+                                                      : 'segmentation';
+                                            return `${count} ${label}${count === 1 ? '' : 's'}`;
+                                        })
+                                        .join(' · ')
+                                  : `${scene.layers.filter((layer) => layer.role !== 'base').length} maps and tracts`
+                          } · ${formatBytes(size.bytes)}${size.unknown ? ' + unknown sizes' : ''}`}{' '}
                     Sessions last up to one hour.
                 </Typography>
                 {taskId && (
@@ -663,7 +886,7 @@ export default function CompatibleViewerDialog({
                             locked || !!problem || !project || files.isPending || files.isFetching || files.isError
                         }
                     >
-                        {busy ? 'Starting MrView…' : 'Open in MrView'}
+                        {busy ? `Starting ${name}…` : `Open in ${name}`}
                     </Button>
                 )}
             </DialogActions>

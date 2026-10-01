@@ -31,6 +31,12 @@ function ResourceSectionConfiguration({ resource }: { resource: IResource }) {
                                 <TableCell sx={{ fontWeight: 600 }}>Job queue</TableCell>
                                 <TableCell>{resource.aws_config.batch_queue ?? '—'}</TableCell>
                             </TableRow>
+                            {resource.config?.validation_batch_queue && (
+                                <TableRow>
+                                    <TableCell sx={{ fontWeight: 600 }}>Validation queue</TableCell>
+                                    <TableCell>{resource.config.validation_batch_queue}</TableCell>
+                                </TableRow>
+                            )}
                             {resource.aws_config.batch_compute_environment && (
                                 <TableRow>
                                     <TableCell sx={{ fontWeight: 600 }}>Compute environment</TableCell>

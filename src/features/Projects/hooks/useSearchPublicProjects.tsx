@@ -44,7 +44,9 @@ function useSearchPublicProjects() {
     const [pageIndex, setPageIndex] = useState(0);
     const [pageSize, setPageSizeState] = useState(DEFAULT_PAGE_SIZE);
 
-    const { data, isLoading, isFetching, isError } = useQuery(projectQueries.list.query(filters.search, userSub));
+    const { data, isLoading, isFetching, isError } = useQuery(
+        projectQueries.list.publicProjectsQuery(filters.search, userSub)
+    );
     const { data: datatypesMap, isLoading: isLoadingDatatypes } = useQuery(datatypeQueries.datatypeMap());
 
     const queriedProjects = useMemo(() => data ?? [], [data]);
