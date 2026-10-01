@@ -1,3 +1,5 @@
+import { stagedTractSource } from '@/utils/stagedTract.utils';
+import { stagedNiftiSource } from '@/utils/stagedNifti.utils';
 import AwsBatchOutputViewer, { AwsBatchOutputSource } from './AwsBatchOutputViewer';
 import useStageData from '@/hooks/useStageData';
 import axiosInstance from '@/axios.config';
@@ -223,6 +225,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         },
         []
     );
+    const [directTaskNiiVue, setDirectTaskNiiVue] = useState<DirectNiiVueSource>();
     const [directAws, setDirectAws] = useState<AwsBatchOutputSource>();
     const [viewerError, setViewerError] = useState<string | null>(null);
     const [viewerFrames, setViewerFrames] = useState<Record<string, DatasetViewerFrameState>>({});
@@ -432,6 +435,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
 
     const closeViewerModal = () => {
         viewerRequest.current += 1;
+        setDirectTaskNiiVue(undefined);
         setDirectAws(undefined);
         setViewerModal({ isOpen: false, path: '', title: '' });
         setViewerError(null);
@@ -531,7 +535,9 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         );
         const files = response.data.files || [];
         const lowerName = (name: string) => name.toLowerCase();
-        const isMeshViewer = option.ui === 'tractview' || option.ui === 'surfaces';
+        const isMeshViewer = option.ui === 'tractview' || option.ui === 'surfaces' ||
+            (option.ui === 'niivue' && typeof targetDataset.datatype !== 'string' &&
+                ['neuro/track/tck', 'neuro/tcks'].includes(targetDataset.datatype?.name || ''));
 
         if (isMeshViewer) {
             const meshes = files.filter((file) =>
@@ -698,6 +704,30 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         return res.data.task;
     };
 
+    const stagedNiiVue = async (
+        task: ITask,
+        datatype: IDataType | undefined,
+        subdir: string | undefined,
+        files: ViewerFiles,
+        option: IDatatypeVisualizerOption
+    ): Promise<DirectNiiVueSource | null> => {
+        if (option.docker || option.ui !== 'niivue' || !task._id) return null;
+        const options = {
+            taskId: task._id, datatype: datatype?.name, subdir, files,
+            apiUrl: import.meta.env.VITE_AMARETTI_API_URL,
+            token: localStorage.getItem('jwt'),
+        };
+        if (['neuro/track/tck', 'neuro/tcks'].includes(datatype?.name || '')) {
+            return stagedTractSource({ ...options, listFiles: async (path) => {
+                const response = await axiosInstance.get(`${options.apiUrl}task/ls/${task._id}`, {
+                    params: { p: path }, timeout: 20000,
+                });
+                return response.data.files || [];
+            } });
+        }
+        return stagedNiftiSource(options);
+    };
+
     const buildViewerPath = (
         task: ITask,
         datatype: IDataType | undefined,
@@ -735,13 +765,34 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         };
     };
 
-    const openViewer = (
+    const openViewer = async (
         task: ITask,
         datatype: IDataType | undefined,
         subdir: string | undefined,
         files: ViewerFiles,
         option: IDatatypeVisualizerOption
     ) => {
+        const request = viewerRequest.current;
+        setViewerModal({ isOpen: true, path: '', title: option.name ?? 'NiiVue' });
+        setViewerIsLoading(true);
+        let nifti: DirectNiiVueSource | null;
+        try {
+            nifti = await stagedNiiVue(task, datatype, subdir, files, option);
+        } catch (error) {
+            if (request !== viewerRequest.current) return;
+            setViewerIsLoading(false);
+            setViewerError(error instanceof Error ? error.message : 'Unable to load tract files');
+            return;
+        }
+        if (request !== viewerRequest.current) return;
+        setDirectTaskNiiVue(nifti || undefined);
+        if (nifti) {
+            setDirectAws(undefined);
+            setViewerIsLoading(false);
+            setViewerError(null);
+            setViewerModal({ isOpen: true, path: '', title: option.name ?? 'NiiVue' });
+            return;
+        }
         const awsSource = awsOutputSource(task, subdir, files, option);
         setDirectAws(awsSource);
         if (awsSource) {
@@ -820,11 +871,15 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
             if (awsSource) return { directAws: awsSource };
             const isAccessible = await isTaskAccessible(task._id);
             if (isAccessible) {
+                const nifti = await stagedNiiVue(task, targetDatatype, subdir, files, option);
+                if (nifti) return { directNiiVue: nifti };
                 return { path: buildViewerPath(task, targetDatatype, subdir, files, option) };
             }
         }
 
         const newStageTask = await stageData(targetDataset);
+        const nifti = await stagedNiiVue(newStageTask, targetDatatype, targetDataset._id, undefined, option);
+        if (nifti) return { directNiiVue: nifti };
         return { path: buildViewerPath(newStageTask, targetDatatype, targetDataset._id, undefined, option) };
     };
 
@@ -865,9 +920,10 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         const request = ++viewerRequest.current;
         closeVisualizerMenu();
         setSelectedOption(option);
+        setDirectTaskNiiVue(undefined);
 
         if (runConfigs && option.ui !== ZARR_VECTORS_UI) {
-            // Task outputs render the direct iframe, even when an archived
+            // Task outputs resolve from their task, even when an archived
             // dataset was also supplied by the inventory item.
             setSelectedDataset(undefined);
             setSelectedDatasetIds([]);
@@ -893,7 +949,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                     return;
                 }
             }
-            openViewer(
+            await openViewer(
                 viewerTask,
                 outputDatatype || undefined,
                 runConfigs.output.subdir,
@@ -1472,6 +1528,8 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                                             );
                                         })}
                                     </Box>
+                                ) : directTaskNiiVue ? (
+                                    <NiiVueViewer {...directTaskNiiVue} />
                                 ) : directAws ? (
                                     <AwsBatchOutputViewer
                                         key={`${directAws.taskId}:${directAws.subdir}:${directAws.mode}`}

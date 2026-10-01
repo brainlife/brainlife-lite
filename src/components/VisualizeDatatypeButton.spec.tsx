@@ -35,8 +35,8 @@ vi.mock('@/hooks/useGetTaskFilesByTaskIdImperative', () => ({
 }));
 vi.mock('@/hooks/useGetTasksImperative', () => ({ default: () => ({ mutateAsync: mocks.findTasks }) }));
 vi.mock('@/features/ProjectDataS3/components/NiiVueViewer', () => ({
-    default: ({ fileUrl, fileName, isMask }: { fileUrl: string; fileName: string; isMask: boolean }) => (
-        <div data-testid="direct-nifti" data-url={fileUrl} data-mask={String(isMask)}>
+    default: ({ fileUrl, fileName, isMask, meshSources }: { fileUrl: string; fileName: string; isMask: boolean; meshSources?: {url: string}[] }) => (
+        <div data-testid="direct-nifti" data-url={fileUrl} data-mask={String(isMask)} data-meshes={JSON.stringify(meshSources)}>
             {fileName}
         </div>
     ),
@@ -393,5 +393,50 @@ describe('Zarr Vectors tool', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Visualize' }));
         expect(await screen.findByRole('menuitem', { name: 'File Viewer' })).toBeVisible();
         expect(screen.queryByRole('menuitem', { name: /Neuroglancer \(Zarr Vectors\)/ })).toBeNull();
+    });
+});
+
+describe('staged NIfTI uses the installed NiiVue', () => {
+    afterEach(() => {
+        vi.unstubAllEnvs();
+        localStorage.removeItem('jwt');
+    });
+    it('renders a staged T1 locally instead of embedding the production viewer', async () => {
+        vi.stubEnv('VITE_AMARETTI_API_URL', 'https://amaretti.example/api/');
+        localStorage.setItem('jwt', 'test-token');
+        mocks.findStaged.mockResolvedValue({
+            _id: 'stage',
+            config: { _outputs: [{ dataset_id: 'dataset', subdir: 'dataset', files: { t1: 'aligned.nii.gz' } }] },
+        });
+        const datatype = { _id: 't1', name: 'neuro/anat/t1w', uis: [{ ui: 'niivue', name: 'Niivue' }] };
+        render(
+            <VisualizeDatatypeButton
+                dataset={{ ...dataset, storage: 'local', datatype: datatype as IDataset['datatype'] }}
+                openInModal
+            >
+                Visualize
+            </VisualizeDatatypeButton>
+        );
+        await choose('Niivue');
+        expect(await screen.findByTestId('direct-nifti')).toHaveAttribute(
+            'data-url',
+            'https://amaretti.example/api/task/download/stage/dataset/aligned.nii.gz?at=test-token'
+        );
+        expect(document.querySelector('iframe')).toBeNull();
+    });
+});
+
+
+describe('staged TCK routing', () => {
+    afterEach(() => vi.unstubAllEnvs());
+    it.each(['neuro/track/tck', 'neuro/tcks'])('opens %s in the installed viewer', async (name) => {
+        vi.stubEnv('VITE_AMARETTI_API_URL', 'https://amaretti.example/api/');
+        mocks.findStaged.mockResolvedValue({ _id: 'stage', config: { _outputs: [{ dataset_id: 'dataset', subdir: 'dataset' }] } });
+        mocks.get.mockResolvedValue({ data: { files: [{ filename: 'track.tck', attrs: { size: 12 } }] } });
+        const datatype = { _id: 'tracts', name, uis: [{ ui: 'niivue', name: 'Niivue' }] };
+        render(<VisualizeDatatypeButton dataset={{ ...dataset, storage: 'local', datatype: datatype as IDataset['datatype'] }} openInModal>Visualize</VisualizeDatatypeButton>);
+        await choose('Niivue');
+        expect(await screen.findByTestId('direct-nifti')).toHaveAttribute('data-meshes', JSON.stringify([{ name: 'track.tck', url: 'https://amaretti.example/api/task/download/stage/dataset/track.tck', size: 12 }]));
+        expect(document.querySelector('iframe')).toBeNull();
     });
 });

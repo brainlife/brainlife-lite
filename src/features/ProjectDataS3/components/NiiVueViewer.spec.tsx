@@ -3,23 +3,35 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import NiiVueViewer from './NiiVueViewer';
 
 const niivueMocks = vi.hoisted(() => ({
-    addMeshFromUrl: vi.fn(),
+    addMesh: vi.fn(),
     attachToCanvas: vi.fn(),
     loadVolumes: vi.fn(),
     removeMesh: vi.fn(),
-    resizeListener: vi.fn(),
-    setSliceType: vi.fn(),
+    resize: vi.fn(),
+    destroy: vi.fn(),
+    options: vi.fn(),
 }));
 
 vi.mock('@niivue/niivue', () => ({
-    Niivue: class {
-        addMeshFromUrl = niivueMocks.addMeshFromUrl;
+    SLICE_TYPE: { MULTIPLANAR: 3 },
+    NiiVue: class {
+        meshes: { url: string }[] = [];
+        constructor(options: unknown) {
+            niivueMocks.options(options);
+        }
+        async addMesh(options: { url: string }) {
+            await niivueMocks.addMesh(options);
+            this.meshes.push({ url: options.url });
+            return this;
+        }
+        async removeMesh(index: number) {
+            niivueMocks.removeMesh(index);
+            this.meshes.splice(index, 1);
+        }
         attachToCanvas = niivueMocks.attachToCanvas;
         loadVolumes = niivueMocks.loadVolumes;
-        removeMesh = niivueMocks.removeMesh;
-        resizeListener = niivueMocks.resizeListener;
-        setSliceType = niivueMocks.setSliceType;
-        sliceTypeMultiplanar = 3;
+        resize = niivueMocks.resize;
+        destroy = niivueMocks.destroy;
     },
 }));
 
@@ -27,7 +39,7 @@ describe('NiiVueViewer tract selection', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         niivueMocks.attachToCanvas.mockResolvedValue(undefined);
-        niivueMocks.addMeshFromUrl.mockImplementation(async ({ url }: { url: string }) => ({ id: url }));
+        niivueMocks.addMesh.mockImplementation(async ({ url }: { url: string }) => ({ id: url }));
     });
 
     it('loads only the first tract initially and lazily loads later selections', async () => {
@@ -43,21 +55,31 @@ describe('NiiVueViewer tract selection', () => {
             />
         );
 
-        await waitFor(() => expect(niivueMocks.addMeshFromUrl).toHaveBeenCalledTimes(1));
-        expect(niivueMocks.addMeshFromUrl).toHaveBeenLastCalledWith(
-            expect.objectContaining({ url: '/tracts/left.tck' })
-        );
+        await waitFor(() => expect(niivueMocks.addMesh).toHaveBeenCalledTimes(1));
+        expect(niivueMocks.addMesh).toHaveBeenLastCalledWith(expect.objectContaining({ url: '/tracts/left.tck' }));
         expect(screen.getByRole('checkbox', { name: 'left.tck' })).toBeChecked();
         expect(screen.getByRole('checkbox', { name: 'right.tck' })).not.toBeChecked();
 
         fireEvent.click(screen.getByRole('checkbox', { name: 'right.tck' }));
 
-        await waitFor(() => expect(niivueMocks.addMeshFromUrl).toHaveBeenCalledTimes(2));
-        expect(niivueMocks.addMeshFromUrl).toHaveBeenLastCalledWith(
-            expect.objectContaining({ url: '/tracts/right.tck' })
-        );
+        await waitFor(() => expect(niivueMocks.addMesh).toHaveBeenCalledTimes(2));
+        expect(niivueMocks.addMesh).toHaveBeenLastCalledWith(expect.objectContaining({ url: '/tracts/right.tck' }));
 
         fireEvent.click(screen.getByRole('checkbox', { name: 'left.tck' }));
-        expect(niivueMocks.removeMesh).toHaveBeenCalledWith({ id: '/tracts/left.tck' });
+        await waitFor(() => expect(niivueMocks.removeMesh).toHaveBeenCalledWith(0));
+        // The right mesh shifts to index zero after the left one is removed.
+        fireEvent.click(screen.getByRole('checkbox', { name: 'right.tck' }));
+        await waitFor(() => expect(niivueMocks.removeMesh).toHaveBeenCalledTimes(2));
+        expect(niivueMocks.removeMesh).toHaveBeenLastCalledWith(0);
+    });
+
+    it('preserves mask interpolation and destroys the viewer on unmount', async () => {
+        const { unmount } = render(<NiiVueViewer fileUrl="/mask.nii.gz" fileName="mask.nii.gz" isMask />);
+        await waitFor(() => expect(niivueMocks.loadVolumes).toHaveBeenCalled());
+        expect(niivueMocks.options).toHaveBeenCalledWith(
+            expect.objectContaining({ volumeIsNearestInterpolation: true })
+        );
+        unmount();
+        await waitFor(() => expect(niivueMocks.destroy).toHaveBeenCalledOnce());
     });
 });
