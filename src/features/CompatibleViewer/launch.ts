@@ -1,4 +1,5 @@
 import api from '@/axios.config';
+import { isAxiosError } from 'axios';
 import { ITask } from '@/models/Instance.model';
 import { waitForViewer } from '@/features/CompetitionReview/launchReview';
 import { ComboViewer, viewerName, MrViewScene, validateScene } from './scene';
@@ -10,28 +11,42 @@ export async function launchCombo(options: {
     signal: AbortSignal;
     onProgress: (message: string) => void;
     onTask: (id: string) => void;
+    onWarnings?: (warnings: string[]) => void;
 }) {
     const viewer = options.viewer ?? 'mrview';
     const name = viewerName(viewer);
     validateScene(options.scene, viewer);
     const { signal, onProgress, onTask } = options;
     const amaretti = import.meta.env.VITE_AMARETTI_API_URL;
-    onProgress('Checking project access and selected file sizes…');
-    const { data: authorized } = await api.post<{
-        groupId: number | null;
-        totalBytes: number;
-        session: { id: string; token: string; expiresAt: number };
-    }>(
-        `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/mrview/manifest`,
-        {
-            viewer,
-            projectId: options.projectId,
-            showTensorOnStart: options.scene.showTensorOnStart ?? true,
-            layers: options.scene.layers.map(({ datasetId, path, role }) => ({ datasetId, path, role })),
-        },
-        { signal }
+    onProgress(
+        viewer === 'itksnap'
+            ? 'Checking access, file sizes, and segmentation compatibility…'
+            : 'Checking project access and selected file sizes…'
     );
+    const { data: authorized } = await api
+        .post<{
+            groupId: number | null;
+            totalBytes: number;
+            warnings?: string[];
+            session: { id: string; token: string; expiresAt: number };
+        }>(
+            `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/mrview/manifest`,
+            {
+                viewer,
+                projectId: options.projectId,
+                showTensorOnStart: options.scene.showTensorOnStart ?? true,
+                layers: options.scene.layers.map(({ datasetId, path, role }) => ({ datasetId, path, role })),
+            },
+            { signal }
+        )
+        .catch((reason: unknown) => {
+            if (isAxiosError(reason) && typeof reason.response?.data?.message === 'string') {
+                throw new Error(reason.response.data.message);
+            }
+            throw reason;
+        });
     signal.throwIfAborted();
+    options.onWarnings?.(authorized.warnings || []);
     onProgress(`Preparing ${name} session…`);
     // Let Amaretti choose the user's own execution group for a public project.
     // Project read permission never confers membership of its compute group.

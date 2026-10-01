@@ -21,10 +21,15 @@ const options = () => ({
     onProgress: vi.fn(),
     onTask: vi.fn(),
 });
-function ready(groupId: number | null = 10) {
+function ready(groupId: number | null = 10, warnings: string[] = []) {
     vi.mocked(api.post)
         .mockResolvedValueOnce({
-            data: { groupId, totalBytes: 60, session: { id: 'session-id', token: 'temporary-token', expiresAt: 123 } },
+            data: {
+                groupId,
+                warnings,
+                totalBytes: 60,
+                session: { id: 'session-id', token: 'temporary-token', expiresAt: 123 },
+            },
         })
         .mockResolvedValueOnce({ data: { _id: 'instance' } })
         .mockResolvedValueOnce({ data: { task: { _id: 'viewer' } } });
@@ -108,4 +113,32 @@ it('authorizes ITK-SNAP and launches its task with the existing protected creden
         name: 'brainlife.itksnap-combo',
         config: { type: 'itksnap-combo', mrview_session_id: 'session-id', mrview_token: 'temporary-token' },
     });
+});
+
+it('shows the compatibility explanation without creating an instance or task', async () => {
+    const message =
+        'Cannot load segmentation: dimensions differ (256 × 256 × 256 versus base 182 × 218 × 182). Select the matching anatomical volume.';
+    vi.mocked(api.post).mockRejectedValueOnce({ isAxiosError: true, response: { status: 422, data: { message } } });
+    const opts = {
+        ...options(),
+        viewer: 'itksnap' as const,
+        scene: {
+            version: 1 as const,
+            layers: [
+                scene.layers[0],
+                { datasetId: 'parc', path: 'parc.nii.gz', label: 'Parcellation', role: 'segmentation' as const },
+            ],
+        },
+    };
+    await expect(launchCombo(opts)).rejects.toThrow(message);
+    expect(api.post).toHaveBeenCalledTimes(1);
+    expect(opts.onTask).not.toHaveBeenCalled();
+});
+
+it('reports compatibility warnings and continues launching the viewer', async () => {
+    ready(10, ['Possible segmentation incompatibility']);
+    const onWarnings = vi.fn();
+    const result = await launchCombo({ ...options(), onWarnings });
+    expect(onWarnings).toHaveBeenCalledWith(['Possible segmentation incompatibility']);
+    expect(result.taskId).toBe('viewer');
 });

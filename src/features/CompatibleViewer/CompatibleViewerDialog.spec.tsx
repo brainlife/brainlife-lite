@@ -250,3 +250,70 @@ it('ITK-SNAP blocks tract inputs instead of silently omitting them', async () =>
     expect(button('Open in ITK-SNAP').disabled).toBe(true);
     expect(document.body.textContent).toContain('Choose T1w, T2w, tensor, mask, or parcellation datasets only.');
 });
+
+it('keeps ITK-SNAP selections editable and displays a grid mismatch without opening a desktop', async () => {
+    await render([base, dataset('parc', 'parcellation/volume')], 'itksnap');
+    const message =
+        'Cannot load segmentation: dimensions differ (256 × 256 × 256 versus base 182 × 218 × 182). Select the matching anatomical volume.';
+    vi.mocked(launchCombo).mockRejectedValueOnce(new Error(message));
+    await act(async () => button('Open in ITK-SNAP').click());
+    expect(document.body.textContent).toContain(message);
+    expect(document.body.textContent).toContain('Set up ITK-SNAP');
+    expect(document.querySelector('iframe')).toBeNull();
+    expect(button('Open in ITK-SNAP').disabled).toBe(false);
+    expect(button('Close').disabled).toBe(false);
+    expect(document.querySelector('input[type="checkbox"]:disabled')).toBeNull();
+});
+
+it('loads masks and parcellations independently as additional images and allows switching back', async () => {
+    await render([base, dataset('mask', 'neuro/mask'), dataset('parc', 'parcellation/volume')], 'itksnap');
+    const choices = (label = 'Additional image') =>
+        [...document.querySelectorAll('button')].filter((node) => node.textContent === label);
+    expect(choices()).toHaveLength(2);
+    expect(choices('Segmentation').every((node) => node.getAttribute('aria-pressed') === 'true')).toBe(true);
+    expect(document.body.textContent).toContain('1 base image · 0 additional images · 2 segmentations');
+    await act(async () => choices()[0].click());
+    await act(async () => choices()[1].click());
+    vi.mocked(launchCombo).mockRejectedValue(new Error('Retry test'));
+    await act(async () => button('Open in ITK-SNAP').click());
+    expect(vi.mocked(launchCombo).mock.calls[0][0].scene.layers.map(({ role }) => role)).toEqual([
+        'base',
+        'overlay',
+        'overlay',
+    ]);
+    await act(async () => choices('Segmentation')[0].click());
+    expect(document.body.textContent).toContain('1 base image · 1 additional image · 1 segmentation');
+    await act(async () => button('Open in ITK-SNAP').click());
+    expect(vi.mocked(launchCombo).mock.calls[1][0].scene.layers.map(({ role }) => role)).toEqual([
+        'base',
+        'segmentation',
+        'overlay',
+    ]);
+    expect(vi.mocked(launchCombo).mock.calls[1][0].scene.layers).toHaveLength(3);
+});
+
+it('explains a grid mismatch on its parcellation card and clears it when changing mode', async () => {
+    await render([base, dataset('parc', 'parcellation/volume')], 'itksnap');
+    vi.mocked(launchCombo).mockImplementation(async ({ scene }) => {
+        const layer = scene.layers.find((item) => item.role === 'segmentation')!;
+        throw new Error(`Cannot load segmentation “${layer.label}” with base: dimensions differ.`);
+    });
+    await act(async () => button('Open in ITK-SNAP').click());
+    const mode = [...document.querySelectorAll('button')].find((node) => node.textContent === 'Additional image')!;
+    expect(mode.parentElement?.parentElement?.textContent).toContain('This does not register or align the images.');
+    await act(async () => mode.click());
+    expect(document.body.textContent).not.toContain('Cannot load segmentation');
+    expect(document.body.textContent).toContain('View as an image layer rather than editable labels.');
+});
+
+it('keeps compatibility warnings visible when the desktop opens', async () => {
+    await render([base, dataset('mask', 'neuro/mask')], 'itksnap');
+    vi.mocked(launchCombo).mockImplementation(async (options) => {
+        options.onWarnings?.(['Possible segmentation incompatibility: dimensions differ.']);
+        options.onTask('viewer');
+        return { taskId: 'viewer', url: 'https://worker.example/itksnap' };
+    });
+    await act(async () => button('Open in ITK-SNAP').click());
+    expect(document.querySelector('iframe')).not.toBeNull();
+    expect(document.body.textContent).toContain('Possible segmentation incompatibility: dimensions differ.');
+});

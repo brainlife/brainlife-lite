@@ -19,8 +19,10 @@ import {
     Stack,
     TextField,
     Typography,
+    ToggleButton,
+    ToggleButtonGroup,
 } from '@mui/material';
-import { ChevronDown, Layers } from 'lucide-react';
+import { Check, ChevronDown, Layers } from 'lucide-react';
 import api from '@/axios.config';
 import axios from 'axios';
 import { IDataset } from '@/models/Dataset.model';
@@ -66,12 +68,14 @@ export default function CompatibleViewerDialog({
     const [showTensorOnStart, setShowTensorOnStart] = useState(
         initialDatasets.some((dataset) => roleFor(dataset, viewer) === 'overlay')
     );
+    const [additionalImages, setAdditionalImages] = useState<Record<string, boolean>>({});
     const [fileChoices, setFileChoices] = useState<Record<string, boolean>>({});
     const [busy, setBusy] = useState(false);
     const [stopping, setStopping] = useState(false);
     const [taskId, setTaskId] = useState('');
     const [url, setUrl] = useState('');
     const [error, setError] = useState('');
+    const [compatibilityWarnings, setCompatibilityWarnings] = useState<string[]>([]);
     const [progress, setProgress] = useState('');
     const controller = useRef<AbortController>();
     const locked = busy || stopping || !!taskId;
@@ -152,7 +156,17 @@ export default function CompatibleViewerDialog({
                   )) ||
               layer.role === 'tract' ||
               /(^|[/_.-])fa[_.-]/i.test(layer.path));
-    const scene: MrViewScene = { version: 1, layers: availableFiles.filter(enabled), showTensorOnStart };
+    const scene: MrViewScene = {
+        version: 1,
+        layers: availableFiles
+            .filter(enabled)
+            .map((layer) =>
+                isItk && layer.role === 'segmentation' && additionalImages[layer.datasetId]
+                    ? { ...layer, role: 'overlay' as const }
+                    : layer
+            ),
+        showTensorOnStart,
+    };
     const size = sceneSize(scene.layers);
     const worker = useQuery<WorkerPreflight | null>({
         queryKey: ['mrview-preflight', taskId],
@@ -201,6 +215,7 @@ export default function CompatibleViewerDialog({
         if (locked || problem || !project) return;
         setBusy(true);
         setError('');
+        setCompatibilityWarnings([]);
         const current = new AbortController();
         controller.current = current;
         try {
@@ -210,6 +225,7 @@ export default function CompatibleViewerDialog({
                 scene,
                 signal: current.signal,
                 onProgress: setProgress,
+                onWarnings: setCompatibilityWarnings,
                 onTask: setTaskId,
             });
             setUrl(result.url);
@@ -269,7 +285,7 @@ export default function CompatibleViewerDialog({
                 {!url && (
                     <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
                         {isItk
-                            ? 'Choose a base image, additional images, and masks or parcellations for one subject.'
+                            ? 'Choose a base image, additional images, and masks or parcellations for one subject. Segmentation geometry is checked before launch; possible mismatches show warnings and do not block the viewer.'
                             : 'Choose the anatomy, maps, and tracks for one subject’s workspace.'}
                     </Typography>
                 )}
@@ -434,7 +450,7 @@ export default function CompatibleViewerDialog({
                                     {role === 'overlay'
                                         ? 'Select a dataset, then choose the images to load.'
                                         : isItk
-                                          ? 'Load masks and parcellations as segmentations.'
+                                          ? 'Choose how to open each mask or parcellation. Segmentation is selected by default.'
                                           : 'Select the bundles you want to explore alongside the anatomy.'}
                                 </Typography>
                                 <Stack spacing={1} sx={{ maxHeight: { md: 420 }, overflowY: 'auto', pr: 0.5, mt: 2 }}>
@@ -498,64 +514,193 @@ export default function CompatibleViewerDialog({
                                                                 {isItk ? 'Images to load' : 'Maps to load'}
                                                             </Typography>
                                                         )}
-                                                        {availableFiles
-                                                            .filter((file) => file.datasetId === dataset._id)
-                                                            .map((file) => (
-                                                                <FormControlLabel
-                                                                    key={layerKey(file)}
-                                                                    sx={{
-                                                                        m: 0,
-                                                                        px: 1,
-                                                                        py: 0.25,
-                                                                        border: '1px solid',
-                                                                        borderColor: 'divider',
-                                                                        borderRadius: 1,
-                                                                        bgcolor: enabled(file)
-                                                                            ? 'action.selected'
-                                                                            : 'transparent',
-                                                                        '& .MuiFormControlLabel-label': {
-                                                                            flex: 1,
-                                                                            minWidth: 0,
-                                                                        },
-                                                                    }}
-                                                                    control={
-                                                                        <Checkbox
-                                                                            size="small"
-                                                                            disabled={locked}
-                                                                            checked={enabled(file)}
-                                                                            onChange={(_, checked) =>
-                                                                                toggleFile(layerKey(file), checked)
-                                                                            }
-                                                                        />
-                                                                    }
-                                                                    label={
-                                                                        <Box
-                                                                            sx={{
-                                                                                display: 'flex',
-                                                                                alignItems: 'center',
-                                                                                justifyContent: 'space-between',
-                                                                                gap: 2,
-                                                                            }}
-                                                                        >
-                                                                            <Typography
-                                                                                variant="body2"
-                                                                                sx={{ overflowWrap: 'anywhere' }}
+                                                        <Box
+                                                            sx={
+                                                                isItk && role === 'segmentation'
+                                                                    ? {
+                                                                          border: '1px solid',
+                                                                          borderColor: 'divider',
+                                                                          borderRadius: 1,
+                                                                          bgcolor: 'action.selected',
+                                                                          px: 1,
+                                                                          py: 0.25,
+                                                                      }
+                                                                    : undefined
+                                                            }
+                                                        >
+                                                            {availableFiles
+                                                                .filter((file) => file.datasetId === dataset._id)
+                                                                .map((file) => (
+                                                                    <FormControlLabel
+                                                                        key={layerKey(file)}
+                                                                        sx={{
+                                                                            m: 0,
+                                                                            px: 1,
+                                                                            py: 0.25,
+                                                                            border:
+                                                                                isItk && role === 'segmentation'
+                                                                                    ? 'none'
+                                                                                    : '1px solid',
+                                                                            borderColor: 'divider',
+                                                                            borderRadius: 1,
+                                                                            bgcolor:
+                                                                                isItk && role === 'segmentation'
+                                                                                    ? 'transparent'
+                                                                                    : enabled(file)
+                                                                                      ? 'action.selected'
+                                                                                      : 'transparent',
+                                                                            '& .MuiFormControlLabel-label': {
+                                                                                flex: 1,
+                                                                                minWidth: 0,
+                                                                            },
+                                                                        }}
+                                                                        control={
+                                                                            <Checkbox
+                                                                                size="small"
+                                                                                disabled={locked}
+                                                                                checked={enabled(file)}
+                                                                                onChange={(_, checked) =>
+                                                                                    toggleFile(layerKey(file), checked)
+                                                                                }
+                                                                            />
+                                                                        }
+                                                                        label={
+                                                                            <Box
+                                                                                sx={{
+                                                                                    display: 'flex',
+                                                                                    alignItems: 'center',
+                                                                                    justifyContent: 'space-between',
+                                                                                    gap: 2,
+                                                                                }}
                                                                             >
-                                                                                {file.path}
+                                                                                <Typography
+                                                                                    variant="body2"
+                                                                                    sx={{ overflowWrap: 'anywhere' }}
+                                                                                >
+                                                                                    {file.path}
+                                                                                </Typography>
+                                                                                <Typography
+                                                                                    variant="caption"
+                                                                                    color="text.secondary"
+                                                                                    sx={{ flexShrink: 0 }}
+                                                                                >
+                                                                                    {file.size == null
+                                                                                        ? 'Size unavailable'
+                                                                                        : formatBytes(file.size)}
+                                                                                </Typography>
+                                                                            </Box>
+                                                                        }
+                                                                    />
+                                                                ))}
+                                                            {isItk && role === 'segmentation' && (
+                                                                <Stack spacing={0.75} sx={{ px: 1, pb: 1, pt: 0.5 }}>
+                                                                    <Typography
+                                                                        variant="caption"
+                                                                        id={`load-mode-${dataset._id}`}
+                                                                    >
+                                                                        Open selected files as
+                                                                    </Typography>
+                                                                    <ToggleButtonGroup
+                                                                        exclusive
+                                                                        size="small"
+                                                                        disabled={locked}
+                                                                        aria-labelledby={`load-mode-${dataset._id}`}
+                                                                        value={
+                                                                            additionalImages[dataset._id!]
+                                                                                ? 'overlay'
+                                                                                : 'segmentation'
+                                                                        }
+                                                                        onChange={(_, value) => {
+                                                                            if (!value) return;
+                                                                            setAdditionalImages((previous) => ({
+                                                                                ...previous,
+                                                                                [dataset._id!]: value === 'overlay',
+                                                                            }));
+                                                                            setError('');
+                                                                        }}
+                                                                        sx={{
+                                                                            alignSelf: 'flex-start',
+                                                                            '& .MuiToggleButton-root': {
+                                                                                textTransform: 'none',
+                                                                                gap: 0.5,
+                                                                                bgcolor: 'background.paper',
+                                                                                '&.Mui-selected': {
+                                                                                    bgcolor: 'primary.main',
+                                                                                    color: 'primary.contrastText',
+                                                                                    borderColor: 'primary.main',
+                                                                                    fontWeight: 600,
+                                                                                    '&:hover': {
+                                                                                        bgcolor: 'primary.dark',
+                                                                                    },
+                                                                                },
+                                                                                '&.Mui-focusVisible': {
+                                                                                    outline: '2px solid',
+                                                                                    outlineColor: 'primary.main',
+                                                                                    outlineOffset: 2,
+                                                                                },
+                                                                                fontSize: '0.75rem',
+                                                                                px: 1.25,
+                                                                                py: 0.5,
+                                                                            },
+                                                                        }}
+                                                                    >
+                                                                        <ToggleButton value="segmentation">
+                                                                            <Check
+                                                                                size={14}
+                                                                                aria-hidden="true"
+                                                                                style={{
+                                                                                    visibility: additionalImages[
+                                                                                        dataset._id!
+                                                                                    ]
+                                                                                        ? 'hidden'
+                                                                                        : 'visible',
+                                                                                }}
+                                                                            />
+                                                                            Segmentation
+                                                                        </ToggleButton>
+                                                                        <ToggleButton value="overlay">
+                                                                            <Check
+                                                                                size={14}
+                                                                                aria-hidden="true"
+                                                                                style={{
+                                                                                    visibility: additionalImages[
+                                                                                        dataset._id!
+                                                                                    ]
+                                                                                        ? 'visible'
+                                                                                        : 'hidden',
+                                                                                }}
+                                                                            />
+                                                                            Additional image
+                                                                        </ToggleButton>
+                                                                    </ToggleButtonGroup>
+                                                                    <Typography
+                                                                        variant="caption"
+                                                                        color="text.secondary"
+                                                                    >
+                                                                        {additionalImages[dataset._id!]
+                                                                            ? 'View as an image layer rather than editable labels.'
+                                                                            : 'Editable labels over the base image.'}
+                                                                    </Typography>
+                                                                    {scene.layers.some(
+                                                                        (layer) =>
+                                                                            layer.datasetId === dataset._id &&
+                                                                            layer.role === 'segmentation' &&
+                                                                            error.startsWith(
+                                                                                `Cannot load segmentation “${layer.label}”`
+                                                                            )
+                                                                    ) && (
+                                                                        <Alert severity="error" sx={{ mt: 1 }}>
+                                                                            {error}
+                                                                            <Typography variant="body2" sx={{ mt: 1 }}>
+                                                                                To view this file as an image layer,
+                                                                                choose Additional image. This does not
+                                                                                register or align the images.
                                                                             </Typography>
-                                                                            <Typography
-                                                                                variant="caption"
-                                                                                color="text.secondary"
-                                                                                sx={{ flexShrink: 0 }}
-                                                                            >
-                                                                                {file.size == null
-                                                                                    ? 'Size unavailable'
-                                                                                    : formatBytes(file.size)}
-                                                                            </Typography>
-                                                                        </Box>
-                                                                    }
-                                                                />
-                                                            ))}
+                                                                        </Alert>
+                                                                    )}
+                                                                </Stack>
+                                                            )}
+                                                        </Box>
                                                     </Stack>
                                                 )}
                                             </Box>
@@ -625,6 +770,15 @@ export default function CompatibleViewerDialog({
                         {!!problem && <Alert severity="warning">{problem}</Alert>}
                     </Box>
                 )}
+                {!!compatibilityWarnings.length && (
+                    <Box sx={{ flexShrink: 0, maxHeight: '20vh', overflow: 'auto', my: 1 }}>
+                        {compatibilityWarnings.map((warning) => (
+                            <Alert key={warning} severity="warning" sx={{ mb: 1 }}>
+                                {warning}
+                            </Alert>
+                        ))}
+                    </Box>
+                )}
                 {error && (
                     <Alert severity="error" sx={{ mt: 2 }}>
                         {error}
@@ -679,7 +833,22 @@ export default function CompatibleViewerDialog({
                 <Typography variant="caption" color="text.secondary" sx={{ mr: 'auto' }}>
                     {url
                         ? `Toggle layers inside ${name}.`
-                        : `${scene.layers.filter((layer) => layer.role !== 'base').length} ${isItk ? 'images and segmentations' : 'maps and tracts'} · ${formatBytes(size.bytes)}${size.unknown ? ' + unknown sizes' : ''}`}{' '}
+                        : `${
+                              isItk
+                                  ? (['base', 'overlay', 'segmentation'] as const)
+                                        .map((role) => {
+                                            const count = scene.layers.filter((layer) => layer.role === role).length;
+                                            const label =
+                                                role === 'base'
+                                                    ? 'base image'
+                                                    : role === 'overlay'
+                                                      ? 'additional image'
+                                                      : 'segmentation';
+                                            return `${count} ${label}${count === 1 ? '' : 's'}`;
+                                        })
+                                        .join(' · ')
+                                  : `${scene.layers.filter((layer) => layer.role !== 'base').length} maps and tracts`
+                          } · ${formatBytes(size.bytes)}${size.unknown ? ' + unknown sizes' : ''}`}{' '}
                     Sessions last up to one hour.
                 </Typography>
                 {taskId && (
