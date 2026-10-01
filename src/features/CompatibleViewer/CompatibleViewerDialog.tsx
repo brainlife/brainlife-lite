@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQueries, useQuery } from '@tanstack/react-query';
 import {
     Accordion,
     AccordionDetails,
@@ -122,29 +122,33 @@ export default function CompatibleViewerDialog({
             roleFor(dataset, viewer) &&
             (roleFor(dataset, viewer) === 'base' ? dataset._id === base : chosen.includes(dataset._id!))
     );
-    const selectedKey = selected
-        .map((dataset) => dataset._id)
-        .sort()
-        .join(',');
-    const files = useQuery({
-        queryKey: ['combo-files', viewer, projectId, selectedKey],
-        queryFn: async ({ signal }) =>
-            (
-                await Promise.all(
-                    selected.map(async (dataset) => {
-                        if (!['s3fs', 's3fs-embargo', 'copy'].includes(dataset.storage || ''))
-                            return layerFiles(dataset, undefined, viewer);
-                        const { data } = await api.get<{ files: { name: string; size?: number }[] }>(
-                            `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/${encodeURIComponent(dataset._id!)}/mrview-files`,
-                            { signal, params: { projectId } }
-                        );
-                        return layerFiles(dataset, data.files, viewer);
-                    })
-                )
-            ).flat(),
-        enabled: selected.length > 0,
+    // Cache inventories per dataset, rather than a role-filtered snapshot of the whole selection.
+    // Newly selected datasets load independently; datatype metadata can arrive separately.
+    const inventories = useQueries({
+        queries: selected.map((dataset) => ({
+            queryKey: ['combo-file-inventory', projectId, dataset._id, dataset.storage],
+            queryFn: async ({ signal }: { signal: AbortSignal }) => {
+                if (!['s3fs', 's3fs-embargo', 'copy'].includes(dataset.storage || '')) return null;
+                const { data } = await api.get<{ files: { name: string; size?: number }[] }>(
+                    `${import.meta.env.VITE_WAREHOUSE_API_URL}dataset/${encodeURIComponent(dataset._id!)}/mrview-files`,
+                    { signal, params: { projectId } }
+                );
+                return data.files;
+            },
+            placeholderData: undefined,
+        })),
     });
-    const availableFiles = files.data || [];
+    const files = {
+        isPending: inventories.some((query) => query.isPending),
+        isFetching: inventories.some((query) => query.isFetching),
+        isError: inventories.some((query) => query.isError),
+        error: inventories.find((query) => query.isError)?.error,
+        refetch: () => Promise.all(inventories.map((query) => query.refetch())),
+    };
+    const availableFiles = selected.flatMap((dataset, index) => {
+        const query = inventories[index];
+        return query.isSuccess ? layerFiles(dataset, query.data ?? undefined, viewer) : [];
+    });
     const enabled = (layer: (typeof availableFiles)[number]) =>
         fileChoices[layerKey(layer)] ??
         (layer.role === 'base'
@@ -201,9 +205,10 @@ export default function CompatibleViewerDialog({
                   ? 'Choose T1w, T2w, tensor, mask, or parcellation datasets only.'
                   : 'Choose anat/t1w, tensor, and track/tck datasets only.'
               : selectionError(selected, viewer);
-    if (!problem && !files.isPending) {
-        if (selected.some((dataset) => !availableFiles.some((file) => file.datasetId === dataset._id)))
-            problem = 'A selected dataset has no supported files. Deselect it or check its datatype file definitions.';
+    if (!problem && !files.isPending && !files.isFetching && !files.isError) {
+        const missing = selected.filter((dataset) => !availableFiles.some((file) => file.datasetId === dataset._id));
+        if (missing.length)
+            problem = `No supported image files were found in: ${missing.map((dataset) => `${datasetLabel(dataset)} (${dataset._id})`).join(', ')}. Try refreshing the file list or deselect these datasets.`;
         else
             try {
                 validateScene(scene, viewer);
@@ -767,7 +772,20 @@ export default function CompatibleViewerDialog({
                             All selected files must already share the same spatial coordinates. Matching subjects does
                             not verify registration, especially across sessions.
                         </Alert>
-                        {!!problem && <Alert severity="warning">{problem}</Alert>}
+                        {!!problem && (
+                            <Alert
+                                severity="warning"
+                                action={
+                                    problem.startsWith('No supported image files') ? (
+                                        <Button disabled={files.isFetching} onClick={() => files.refetch()}>
+                                            Refresh files
+                                        </Button>
+                                    ) : undefined
+                                }
+                            >
+                                {problem}
+                            </Alert>
+                        )}
                     </Box>
                 )}
                 {!!compatibilityWarnings.length && (
