@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import api from '@/axios.config';
 import { launchCombo } from './launch';
 import { MrViewScene } from './scene';
+import { buildProjectInstancesBaseFind } from '@/hooks/instanceQueries';
 vi.mock('@/axios.config', () => ({ default: { post: vi.fn(), get: vi.fn(), put: vi.fn() } }));
 afterEach(() => {
     vi.resetAllMocks();
@@ -37,6 +38,19 @@ function ready(groupId: number | null = 10, warnings: string[] = []) {
         .mockResolvedValueOnce({ data: { status: 'running' } })
         .mockResolvedValueOnce({ data: 'https://worker.example/vnc' });
 }
+it.each(['mrview', 'itksnap'] as const)('%s compute is excluded from project analysis processes', async (viewer) => {
+    ready();
+    await launchCombo({ ...options(), viewer, scene: { ...scene, layers: scene.layers.slice(0, 2) } });
+    const instance = vi.mocked(api.post).mock.calls[1][1] as {
+        group_id: number;
+        config: { brainlife: boolean; viewer: string };
+    };
+    expect(instance.group_id).toBe(10);
+    expect(instance.config.viewer).toBe(viewer);
+    expect(instance.config.brainlife).toBe(false);
+    expect(instance.config.brainlife).not.toBe(buildProjectInstancesBaseFind(10)['config.brainlife']);
+    expect(vi.mocked(api.post).mock.calls[2][1]).toMatchObject({ instance_id: 'instance' });
+});
 describe('project-scoped MrView handoff', () => {
     it('authorizes exact selected paths before starting compute and passes only the scoped session credential', async () => {
         ready();

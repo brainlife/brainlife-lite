@@ -53,7 +53,9 @@ export async function launchCombo(options: {
     const { data: instance } = await api.post<{ _id: string }>(`${amaretti}instance`, {
         name: `Combined ${name}`,
         ...(authorized.groupId == null ? {} : { group_id: authorized.groupId }),
-        config: { brainlife: true },
+        // Viewer compute is not an analysis process. Project process lists use
+        // config.brainlife=true to identify analysis instances.
+        config: { brainlife: false, viewer },
     });
     if (!instance._id) throw new Error('Unable to create viewer session.');
     signal.throwIfAborted();
