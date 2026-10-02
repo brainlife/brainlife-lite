@@ -4,7 +4,9 @@ import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 import { IQueryFilters, toAPIRequestParams } from '@/utils/common';
 import { AMARETTI_UNBOUNDED_LIMIT } from './taskQueries';
 
-const SERVICES_TO_EXCLUDE = ['ga-launchers', 'brainlife.download'];
+// Combined viewers used to be marked brainlife=true. Keep those older
+// instances out of analysis lists as well as the explicitly marked viewers.
+const SERVICES_TO_EXCLUDE = ['ga-launchers', 'brainlife.download', 'Combined MrView', 'Combined ITK-SNAP'];
 
 export type ProjectInstancesPageParams = {
     skip: number;
@@ -17,6 +19,7 @@ export function buildProjectInstancesBaseFind(groupId: number) {
     return {
         group_id: groupId,
         'config.brainlife': true,
+        'config.viewer': { $nin: ['mrview', 'itksnap'] },
         status: { $ne: 'removed' },
         'config.removing': { $exists: false },
         name: { $nin: [...SERVICES_TO_EXCLUDE, `upload.${groupId}`] },
