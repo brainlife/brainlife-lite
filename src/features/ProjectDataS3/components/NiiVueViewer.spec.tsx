@@ -14,6 +14,7 @@ const niivueMocks = vi.hoisted(() => ({
 
 vi.mock('@niivue/niivue', () => ({
     SLICE_TYPE: { MULTIPLANAR: 3 },
+    SHOW_RENDER: { ALWAYS: 1 },
     NiiVue: class {
         meshes: { url: string }[] = [];
         constructor(options: unknown) {
@@ -77,7 +78,7 @@ describe('NiiVueViewer tract selection', () => {
         const { unmount } = render(<NiiVueViewer fileUrl="/mask.nii.gz" fileName="mask.nii.gz" isMask />);
         await waitFor(() => expect(niivueMocks.loadVolumes).toHaveBeenCalled());
         expect(niivueMocks.options).toHaveBeenCalledWith(
-            expect.objectContaining({ volumeIsNearestInterpolation: true })
+            expect.objectContaining({ volumeIsNearestInterpolation: true, sliceType: 3, showRender: 1 })
         );
         unmount();
         await waitFor(() => expect(niivueMocks.destroy).toHaveBeenCalledOnce());

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Box, Button, Checkbox, CircularProgress, Typography } from '@mui/material';
-import { NiiVue, SLICE_TYPE, type NVMesh } from '@niivue/niivue';
+import { NiiVue, SHOW_RENDER, SLICE_TYPE, type NVMesh } from '@niivue/niivue';
 import { repairTckOffsets } from './niivueTracts';
 
 interface NiiVueMeshSource {
@@ -88,6 +88,7 @@ const NiiVueViewer: React.FC<NiiVueViewerProps> = ({
             backend: 'webgl2',
             volumeIsNearestInterpolation: isMask,
             sliceType: SLICE_TYPE.MULTIPLANAR,
+            showRender: SHOW_RENDER.ALWAYS,
         });
         niivueRef.current = nv;
         const loadedMeshes = new Map<string, NVMesh>();
