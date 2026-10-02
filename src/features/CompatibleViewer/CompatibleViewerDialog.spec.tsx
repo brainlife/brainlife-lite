@@ -1,4 +1,4 @@
-import { act } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import { createRoot, Root } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -84,13 +84,15 @@ async function render(initialDatasets = [base, tensor, tract], viewer: ComboView
                 data: {
                     files: (url.includes('anatomy')
                         ? ['t1.nii.gz']
-                        : url.includes('tensor')
-                          ? ['fa.nii.gz', 'rd.nii.gz']
-                          : url.includes('mask')
-                            ? ['mask.nii.gz']
-                            : url.includes('parc')
-                              ? ['parc.nii.gz']
-                              : ['track.tck']
+                        : url.includes('dwi')
+                          ? ['dwi.nii.gz', 'dwi.bvals', 'dwi.bvecs']
+                          : url.includes('tensor')
+                            ? ['fa.nii.gz', 'rd.nii.gz']
+                            : url.includes('mask')
+                              ? ['mask.nii.gz']
+                              : url.includes('parc')
+                                ? ['parc.nii.gz']
+                                : ['track.tck']
                     ).map((name) => ({ name, size: 1024 ** 3 })),
                 },
             } as never;
@@ -192,7 +194,7 @@ it('blocks a mixed-subject selection even when the modal is called directly', as
 it('blocks incompatible inputs instead of silently dropping them', async () => {
     await render([base, tract, dataset('unsupported', 'anat/t2w')]);
     expect(button('Open in MrView').disabled).toBe(true);
-    expect(document.body.textContent).toContain('Choose anat/t1w, tensor, and track/tck datasets only.');
+    expect(document.body.textContent).toContain('Choose anat/t1w, dwi, tensor, and track/tck datasets only.');
 });
 it('starts T1w and tracks without requiring tensors, and adds optional maps hidden by default', async () => {
     await render([base, tract]);
@@ -204,7 +206,7 @@ it('starts T1w and tracks without requiring tensors, and adds optional maps hidd
     await act(async () => tensorCheckbox.click());
     await until(() => !document.body.textContent?.includes('Finding datasets'));
     const visibility = [...document.querySelectorAll('label')]
-        .find((label) => label.textContent?.includes('Load tensor map overlay on launch'))!
+        .find((label) => label.textContent?.includes('Load image overlay on launch'))!
         .querySelector('input')!;
     expect(visibility.checked).toBe(false);
     vi.mocked(launchCombo).mockResolvedValue({ taskId: 'viewer', url: 'https://worker.example/vnc' });
@@ -216,7 +218,7 @@ it('starts T1w and tracks without requiring tensors, and adds optional maps hidd
 it('lets users turn initial tensor visibility off without excluding selected maps', async () => {
     await render();
     const visibility = [...document.querySelectorAll('label')]
-        .find((label) => label.textContent?.includes('Load tensor map overlay on launch'))!
+        .find((label) => label.textContent?.includes('Load image overlay on launch'))!
         .querySelector('input')!;
     expect(visibility.checked).toBe(true);
     await act(async () => visibility.click());
@@ -233,7 +235,7 @@ it('ITK-SNAP selects masks and parcellations with the base and scalar maps, then
     expect(document.body.textContent).toContain('Additional images');
     expect(document.body.textContent).toContain('Masks and parcellations');
     expect(document.body.textContent).not.toContain('Tractography');
-    expect(document.body.textContent).not.toContain('Load tensor map overlay on launch');
+    expect(document.body.textContent).not.toContain('Load image overlay on launch');
     expect(button('Open in ITK-SNAP').disabled).toBe(false);
     vi.mocked(launchCombo).mockImplementation(async (options) => {
         options.onTask('itk-task');
@@ -256,7 +258,7 @@ it('ITK-SNAP selects masks and parcellations with the base and scalar maps, then
 it('ITK-SNAP blocks tract inputs instead of silently omitting them', async () => {
     await render([base, tract], 'itksnap');
     expect(button('Open in ITK-SNAP').disabled).toBe(true);
-    expect(document.body.textContent).toContain('Choose T1w, T2w, tensor, mask, or parcellation datasets only.');
+    expect(document.body.textContent).toContain('Choose T1w, DWI, T2w, tensor, mask, or parcellation datasets only.');
 });
 
 it('keeps ITK-SNAP selections editable and displays a grid mismatch without opening a desktop', async () => {
@@ -360,5 +362,34 @@ it('fetches masks and parcellations added inside the modal without reloading exi
         'tensor-one',
         'mask-extra',
         'parc-extra',
+    ]);
+});
+
+for (const viewer of ['itksnap', 'mrview'] as const) {
+    it(`${viewer} launches DWI with a compatible layer without requiring T1`, async () => {
+        const dwi = dataset('dwi', 'neuro/dwi');
+        await render([dwi, viewer === 'itksnap' ? dataset('mask', 'neuro/mask') : tract], viewer);
+        await until(() => !button(`Open in ${viewerName(viewer)}`).disabled);
+        vi.mocked(launchCombo).mockResolvedValue({ taskId: 'dwi-task', url: 'https://worker.example/viewer' });
+        await act(async () => button(`Open in ${viewerName(viewer)}`).click());
+        const layers = vi.mocked(launchCombo).mock.calls[0][0].scene.layers;
+        expect(layers.map(({ path, role }) => [path, role])).toEqual([
+            ['dwi.nii.gz', 'base'],
+            [viewer === 'itksnap' ? 'mask.nii.gz' : 'track.tck', viewer === 'itksnap' ? 'segmentation' : 'tract'],
+        ]);
+    });
+}
+it('defaults T1/DWI to T1 and lets DWI become the base with T1 as an additional image', async () => {
+    await render([dataset('dwi', 'neuro/dwi'), base], 'itksnap');
+    await until(() => !button('Open in ITK-SNAP').disabled);
+    expect(screen.getByRole('combobox', { name: 'Base dataset' }).textContent).toContain('anatomy');
+    await act(async () => fireEvent.mouseDown(screen.getByRole('combobox', { name: 'Base dataset' })));
+    await act(async () => fireEvent.click(screen.getByRole('option', { name: 'dwi · Dataset ID: dwi' })));
+    await until(() => !button('Open in ITK-SNAP').disabled);
+    vi.mocked(launchCombo).mockResolvedValue({ taskId: 'pair-task', url: 'https://worker.example/viewer' });
+    await act(async () => button('Open in ITK-SNAP').click());
+    expect(vi.mocked(launchCombo).mock.calls[0][0].scene.layers.map(({ path, role }) => [path, role])).toEqual([
+        ['dwi.nii.gz', 'base'],
+        ['t1.nii.gz', 'overlay'],
     ]);
 });

@@ -5,9 +5,21 @@ export type SceneLayer = { datasetId: string; path: string; label: string; role:
 export type ComboViewer = 'mrview' | 'itksnap';
 export const viewerName = (viewer: ComboViewer) => (viewer === 'itksnap' ? 'ITK-SNAP' : 'MrView');
 export type MrViewScene = { version: 1; layers: SceneLayer[]; showTensorOnStart?: boolean };
-export const COMBO_TYPES = ['anat/t1w', 'neuro/anat/t1w', 'tensor', 'neuro/tensor', 'track/tck', 'neuro/track/tck'];
+export const BASE_TYPES = ['anat/t1w', 'neuro/anat/t1w', 'dwi', 'neuro/dwi'];
+export const COMBO_TYPES = [
+    'dwi',
+    'neuro/dwi',
+    'anat/t1w',
+    'neuro/anat/t1w',
+    'tensor',
+    'neuro/tensor',
+    'track/tck',
+    'neuro/track/tck',
+];
 
 export const ITKSNAP_TYPES = [
+    'dwi',
+    'neuro/dwi',
     'anat/t1w',
     'neuro/anat/t1w',
     'anat/t2w',
@@ -27,9 +39,9 @@ export const ITKSNAP_TYPES = [
 export function datatypeName(dataset: IDataset) {
     return typeof dataset.datatype === 'object' ? dataset.datatype.name || '' : dataset.datatype || '';
 }
-export function roleFor(dataset: IDataset, viewer: ComboViewer = 'mrview'): LayerRole | undefined {
+export function roleFor(dataset: IDataset, viewer: ComboViewer = 'mrview', baseId?: string): LayerRole | undefined {
     const name = datatypeName(dataset);
-    if (name === 'anat/t1w' || name === 'neuro/anat/t1w') return 'base';
+    if (BASE_TYPES.includes(name)) return baseId === undefined || dataset._id === baseId ? 'base' : 'overlay';
     if (name === 'tensor' || name === 'neuro/tensor') return 'overlay';
     if (viewer === 'itksnap') {
         if (['anat/t2w', 'neuro/anat/t2w'].includes(name)) return 'overlay';
@@ -54,9 +66,13 @@ export function subjectKey(dataset: IDataset) {
     return dataset.meta?.subject || '';
 }
 export function isCompatibleSelection(datasets: IDataset[], viewer: ComboViewer = 'mrview') {
-    const roles = datasets.map((dataset) => roleFor(dataset, viewer));
+    const bases = datasets.filter((dataset) => BASE_TYPES.includes(datatypeName(dataset)));
+    const kinds = bases.map((dataset) => datatypeName(dataset).replace(/^neuro\//, ''));
+    const roles = datasets.map((dataset) => roleFor(dataset, viewer, bases[0]?._id));
     return (
         datasets.length >= 2 &&
+        bases.length >= 1 &&
+        new Set(kinds).size === kinds.length &&
         roles.every((role) => role !== undefined) &&
         roles.filter((role) => role === 'base').length === 1 &&
         roles.some((role) => role === 'overlay' || role === 'tract' || role === 'segmentation') &&
@@ -86,9 +102,10 @@ export function relativePath(path: string) {
 export function layerFiles(
     dataset: IDataset,
     inventory?: (string | { name: string; size?: number })[],
-    viewer: ComboViewer = 'mrview'
+    viewer: ComboViewer = 'mrview',
+    baseId?: string
 ): SceneLayer[] {
-    const role = roleFor(dataset, viewer);
+    const role = roleFor(dataset, viewer, baseId);
     if (!role || !dataset._id) return [];
     const files = typeof dataset.datatype === 'object' ? dataset.datatype.files || [] : [];
     const candidates =
@@ -107,6 +124,7 @@ export function layerFiles(
             if (role === 'tract') return /\.tck$/i.test(path);
             if (!/\.(nii(\.gz)?|mif(\.gz)?)$/i.test(path)) return false;
             if (
+                BASE_TYPES.includes(datatypeName(dataset)) ||
                 role === 'base' ||
                 role === 'segmentation' ||
                 (viewer === 'itksnap' && !['tensor', 'neuro/tensor'].includes(datatypeName(dataset)))
@@ -133,12 +151,12 @@ export function layerKey(layer: SceneLayer) {
 export function selectionError(datasets: IDataset[], viewer: ComboViewer = 'mrview') {
     if (!datasets.length)
         return viewer === 'itksnap'
-            ? 'Select a T1w image and at least one additional image or segmentation.'
-            : 'Select a T1w image and at least one tensor map or tract.';
+            ? 'Select a T1w or DWI image and at least one additional image or segmentation.'
+            : 'Select a T1w or DWI image and at least one tensor map or tract.';
     if (datasets.some((dataset) => !roleFor(dataset, viewer)))
         return viewer === 'itksnap'
-            ? 'Choose T1w, T2w, tensor, mask, or parcellation datasets only.'
-            : 'Choose anat/t1w, tensor, and track/tck datasets only.';
+            ? 'Choose T1w, DWI, T2w, tensor, mask, or parcellation datasets only.'
+            : 'Choose anat/t1w, dwi, tensor, and track/tck datasets only.';
     if (datasets.some((dataset) => !dataset.meta?.subject)) return 'Each dataset needs a subject annotation.';
     if (new Set(datasets.map(subjectKey)).size !== 1) return 'Choose datasets from one subject.';
     if (datasets.some((dataset) => dataset.removed || dataset.status !== 'stored'))
@@ -163,8 +181,8 @@ export function validateScene(scene: MrViewScene, viewer: ComboViewer = 'mrview'
     )
         throw new Error(
             viewer === 'itksnap'
-                ? 'Choose one T1w base and between 1 and 999 additional image or segmentation files.'
-                : 'Choose one T1w base and between 1 and 999 overlay or tract files.'
+                ? 'Choose one T1w or DWI base and between 1 and 999 additional image or segmentation files.'
+                : 'Choose one T1w or DWI base and between 1 and 999 overlay or tract files.'
         );
     const keys = new Set<string>();
     for (const layer of scene.layers) {

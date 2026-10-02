@@ -150,3 +150,28 @@ it.each(['parcellation/volume', 'neuro/parcellation/volume'])(
         expect(isCompatibleSelection([inputs[0], dataset('parcellation/surface')], 'itksnap')).toBe(false);
     }
 );
+
+it('supports DWI bases and T1/DWI image pairs with viewer-specific layers', () => {
+    for (const name of ['dwi', 'neuro/dwi']) {
+        const dwi = dataset(name);
+        for (const viewer of ['mrview', 'itksnap'] as const) {
+            expect(isCompatibleSelection([dwi, dataset('tensor')], viewer)).toBe(true);
+            expect(isCompatibleSelection([dataset('anat/t1w'), dwi], viewer)).toBe(true);
+            expect(isCompatibleSelection([dwi, dataset('tensor', '02')], viewer)).toBe(false);
+            expect(isCompatibleSelection([dwi, { ...dwi, _id: 'second' }], viewer)).toBe(false);
+            const files = layerFiles(dwi, ['dwi.nii.gz', 'dwi.bvals', 'dwi.bvecs'], viewer, dwi._id);
+            expect(files.map(({ path, role }) => ({ path, role }))).toEqual([{ path: 'dwi.nii.gz', role: 'base' }]);
+            const t1Overlay = layerFiles(dataset('anat/t1w'), ['t1.nii.gz'], viewer, dwi._id);
+            expect(t1Overlay[0].role).toBe('overlay');
+            expect(() => validateScene({ version: 1, layers: [...files, ...t1Overlay] }, viewer)).not.toThrow();
+            expect(layerFiles(dwi, ['dwi.nii.gz'], viewer, 'anat/t1w')[0].role).toBe('overlay');
+        }
+        expect(isCompatibleSelection([dwi, dataset('track/tck')])).toBe(true);
+        expect(isCompatibleSelection([dwi, dataset('track/tck')], 'itksnap')).toBe(false);
+        for (const type of ['mask', 'parcellation/volume']) {
+            expect(isCompatibleSelection([dwi, dataset(type)], 'itksnap')).toBe(true);
+            expect(isCompatibleSelection([dwi, dataset(type)])).toBe(false);
+        }
+        expect(layerFiles(dwi, ['dwi.mif'], 'itksnap', dwi._id)).toEqual([]);
+    }
+});

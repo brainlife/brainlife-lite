@@ -64,9 +64,15 @@ export default function CompatibleViewerDialog({
     const { data: project } = useQuery(projectQueries.detail(projectId));
     const group = subjectKey(initialDatasets[0] || {});
     const [chosen, setChosen] = useState(initialDatasets.map((dataset) => dataset._id!));
-    const [base, setBase] = useState(initialDatasets.find((dataset) => roleFor(dataset, viewer) === 'base')?._id || '');
+    const [base, setBase] = useState(
+        (
+            initialDatasets.find((dataset) => ['anat/t1w', 'neuro/anat/t1w'].includes(datatypeName(dataset))) ||
+            initialDatasets.find((dataset) => roleFor(dataset, viewer) === 'base')
+        )?._id || ''
+    );
     const [showTensorOnStart, setShowTensorOnStart] = useState(
-        initialDatasets.some((dataset) => roleFor(dataset, viewer) === 'overlay')
+        initialDatasets.some((dataset) => roleFor(dataset, viewer) === 'overlay') ||
+            initialDatasets.filter((dataset) => roleFor(dataset, viewer) === 'base').length > 1
     );
     const [additionalImages, setAdditionalImages] = useState<Record<string, boolean>>({});
     const [fileChoices, setFileChoices] = useState<Record<string, boolean>>({});
@@ -117,10 +123,9 @@ export default function CompatibleViewerDialog({
         [initialDatasets, related.data]
     );
     const current = datasets.filter((dataset) => subjectKey(dataset) === group);
+    const selectedRole = (dataset: IDataset) => roleFor(dataset, viewer, base);
     const selected = current.filter(
-        (dataset) =>
-            roleFor(dataset, viewer) &&
-            (roleFor(dataset, viewer) === 'base' ? dataset._id === base : chosen.includes(dataset._id!))
+        (dataset) => roleFor(dataset, viewer) && (dataset._id === base || chosen.includes(dataset._id!))
     );
     // Cache inventories per dataset, rather than a role-filtered snapshot of the whole selection.
     // Newly selected datasets load independently; datatype metadata can arrive separately.
@@ -147,17 +152,16 @@ export default function CompatibleViewerDialog({
     };
     const availableFiles = selected.flatMap((dataset, index) => {
         const query = inventories[index];
-        return query.isSuccess ? layerFiles(dataset, query.data ?? undefined, viewer) : [];
+        return query.isSuccess ? layerFiles(dataset, query.data ?? undefined, viewer, base) : [];
     });
     const enabled = (layer: (typeof availableFiles)[number]) =>
         fileChoices[layerKey(layer)] ??
         (layer.role === 'base'
             ? availableFiles.find((item) => item.role === 'base') === layer
             : layer.role === 'segmentation' ||
-              (isItk &&
-                  !['tensor', 'neuro/tensor'].includes(
-                      datatypeName(selected.find((dataset) => dataset._id === layer.datasetId)!)
-                  )) ||
+              !['tensor', 'neuro/tensor'].includes(
+                  datatypeName(selected.find((dataset) => dataset._id === layer.datasetId)!)
+              ) ||
               layer.role === 'tract' ||
               /(^|[/_.-])fa[_.-]/i.test(layer.path));
     const scene: MrViewScene = {
@@ -202,8 +206,8 @@ export default function CompatibleViewerDialog({
             ? 'Choose datasets from exactly one subject.'
             : initialDatasets.some((dataset) => !roleFor(dataset, viewer))
               ? isItk
-                  ? 'Choose T1w, T2w, tensor, mask, or parcellation datasets only.'
-                  : 'Choose anat/t1w, tensor, and track/tck datasets only.'
+                  ? 'Choose T1w, DWI, T2w, tensor, mask, or parcellation datasets only.'
+                  : 'Choose anat/t1w, dwi, tensor, and track/tck datasets only.'
               : selectionError(selected, viewer);
     if (!problem && !files.isPending && !files.isFetching && !files.isError) {
         const missing = selected.filter((dataset) => !availableFiles.some((file) => file.datasetId === dataset._id));
@@ -351,16 +355,20 @@ export default function CompatibleViewerDialog({
                                 <Chip size="small" label="Required" variant="outlined" />
                             </Stack>
                             <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                                Choose one anatomical T1w image.
+                                Choose a T1w or DWI image. DWI opens as a full series; use the viewer’s volume controls.
+                                The first volume is not necessarily b=0.
                             </Typography>
                             <TextField
                                 select
                                 fullWidth
                                 size="small"
-                                label="T1w dataset"
+                                label="Base dataset"
                                 value={base}
                                 disabled={locked}
-                                onChange={(event) => setBase(event.target.value)}
+                                onChange={(event) => {
+                                    setBase(event.target.value);
+                                    setFileChoices({});
+                                }}
                             >
                                 <MenuItem value="">Choose a base image</MenuItem>
                                 {current
@@ -440,7 +448,7 @@ export default function CompatibleViewerDialog({
                                         {role === 'overlay'
                                             ? isItk
                                                 ? 'Additional images'
-                                                : 'Tensor maps'
+                                                : 'Additional images'
                                             : isItk
                                               ? 'Masks and parcellations'
                                               : 'Tractography'}
@@ -460,7 +468,7 @@ export default function CompatibleViewerDialog({
                                 </Typography>
                                 <Stack spacing={1} sx={{ maxHeight: { md: 420 }, overflowY: 'auto', pr: 0.5, mt: 2 }}>
                                     {current
-                                        .filter((dataset) => roleFor(dataset, viewer) === role)
+                                        .filter((dataset) => selectedRole(dataset) === role)
                                         .map((dataset) => (
                                             <Box
                                                 key={dataset._id}
@@ -710,7 +718,7 @@ export default function CompatibleViewerDialog({
                                                 )}
                                             </Box>
                                         ))}
-                                    {!current.some((dataset) => roleFor(dataset, viewer) === role) && (
+                                    {!current.some((dataset) => selectedRole(dataset) === role) && (
                                         <Typography variant="body2" color="text.secondary">
                                             No{' '}
                                             {role === 'overlay'
@@ -728,7 +736,7 @@ export default function CompatibleViewerDialog({
                                     role === 'overlay' &&
                                     scene.layers.some((layer) => layer.role === 'overlay') && (
                                         <Box sx={{ mt: 2, pt: 1.5, borderTop: '1px solid', borderColor: 'divider' }}>
-                                            <Typography variant="subtitle2">Tensor overlay on launch</Typography>
+                                            <Typography variant="subtitle2">Image overlay on launch</Typography>
                                             <FormControlLabel
                                                 control={
                                                     <Checkbox
@@ -737,11 +745,11 @@ export default function CompatibleViewerDialog({
                                                         onChange={(_, checked) => setShowTensorOnStart(checked)}
                                                     />
                                                 }
-                                                label="Load tensor map overlay on launch"
+                                                label="Load image overlay on launch"
                                             />
                                             <Typography variant="body2" color="text.secondary">
-                                                Show the first selected map when MrView opens. Other maps stay hidden
-                                                until you turn them on.
+                                                Show the first selected image when MrView opens. Other images stay
+                                                hidden until you turn them on.
                                             </Typography>
                                         </Box>
                                     )}
