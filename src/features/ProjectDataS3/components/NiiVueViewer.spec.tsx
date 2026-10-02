@@ -13,8 +13,8 @@ const niivueMocks = vi.hoisted(() => ({
 }));
 
 vi.mock('@niivue/niivue', () => ({
-    SLICE_TYPE: { MULTIPLANAR: 3 },
-    SHOW_RENDER: { ALWAYS: 1 },
+    SLICE_TYPE: { MULTIPLANAR: 3, RENDER: 4 },
+    SHOW_RENDER: { ALWAYS: 1, NEVER: 0 },
     NiiVue: class {
         meshes: { url: string }[] = [];
         constructor(options: unknown) {
@@ -58,6 +58,7 @@ describe('NiiVueViewer tract selection', () => {
 
         await waitFor(() => expect(niivueMocks.addMesh).toHaveBeenCalledTimes(1));
         expect(niivueMocks.addMesh).toHaveBeenLastCalledWith(expect.objectContaining({ url: '/tracts/left.tck' }));
+        expect(niivueMocks.addMesh.mock.calls[0][0].tractOptions.colorBy).toBe('fixed');
         expect(screen.getByRole('checkbox', { name: 'left.tck' })).toBeChecked();
         expect(screen.getByRole('checkbox', { name: 'right.tck' })).not.toBeChecked();
 
@@ -74,11 +75,28 @@ describe('NiiVueViewer tract selection', () => {
         expect(niivueMocks.removeMesh).toHaveBeenLastCalledWith(0);
     });
 
+    it('uses direction colors for a single tract even when a fixed color was supplied', async () => {
+        render(<NiiVueViewer fileUrl="" fileName="tracts" meshSources={[{url:'/single.tck', name:'single.tck', rgba255:[255,0,0,255]}]} />);
+        await waitFor(() => expect(niivueMocks.addMesh).toHaveBeenCalledTimes(1));
+        expect(niivueMocks.addMesh.mock.calls[0][0].tractOptions).not.toHaveProperty('fixedColor');
+    });
+
+    it('switches views without reloading the volume', async () => {
+        render(<NiiVueViewer fileUrl="/volume.nii" fileName="volume.nii" />);
+        await waitFor(() => expect(niivueMocks.loadVolumes).toHaveBeenCalledTimes(1));
+        const selector = screen.getByRole('combobox', {name:'View'});
+        expect(selector).toHaveValue('3d');
+        fireEvent.change(selector, {target:{value:'combined'}});
+        fireEvent.change(selector, {target:{value:'slices'}});
+        expect(selector).toHaveValue('slices');
+        expect(niivueMocks.loadVolumes).toHaveBeenCalledTimes(1);
+    });
+
     it('preserves mask interpolation and destroys the viewer on unmount', async () => {
         const { unmount } = render(<NiiVueViewer fileUrl="/mask.nii.gz" fileName="mask.nii.gz" isMask />);
         await waitFor(() => expect(niivueMocks.loadVolumes).toHaveBeenCalled());
         expect(niivueMocks.options).toHaveBeenCalledWith(
-            expect.objectContaining({ volumeIsNearestInterpolation: true, sliceType: 3, showRender: 1 })
+            expect.objectContaining({ volumeIsNearestInterpolation: true, sliceType: 4, showRender: 1 })
         );
         unmount();
         await waitFor(() => expect(niivueMocks.destroy).toHaveBeenCalledOnce());

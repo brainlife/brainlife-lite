@@ -39,6 +39,11 @@ test('NiiVue renders and survives StrictMode, file changes, and unmount', async 
     await page.goto('/niivue-test');
     await expect(page.locator('canvas')).toBeVisible();
     await expect.poll(() => page.locator('canvas').evaluate((c) => c.width)).toBeGreaterThan(0);
+    await expect(page.getByRole('combobox', { name: 'View' })).toHaveValue('3d');
+    for (const mode of ['combined', 'slices', '3d']) {
+        await page.getByRole('combobox', { name: 'View' }).selectOption(mode);
+        await expect(page.locator('canvas')).toBeVisible();
+    }
     await page.evaluate(() => window.showViewer('second.nii'));
     await expect(page.locator('canvas')).toBeVisible();
     await expect(page.locator('[role="alert"]')).toHaveCount(0);

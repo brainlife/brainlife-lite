@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Box, Button, Checkbox, CircularProgress, Typography } from '@mui/material';
 import { NiiVue, SHOW_RENDER, SLICE_TYPE, type NVMesh } from '@niivue/niivue';
 import { repairTckOffsets } from './niivueTracts';
@@ -50,9 +50,23 @@ const NiiVueViewer: React.FC<NiiVueViewerProps> = ({
     fileUrl,
     fileName,
     isMask = false,
-    meshSources = EMPTY_MESH_SOURCES,
+    meshSources: inputMeshSources = EMPTY_MESH_SOURCES,
     meshCollectionLabel = 'Tracts',
 }) => {
+    const meshSources = useMemo(() => {
+        const tracts = inputMeshSources.filter(source => /\.(tck|trk|trx)$/i.test(source.name) || meshCollectionLabel === 'Tracts');
+        return inputMeshSources.map(source => {
+            const index = tracts.indexOf(source);
+            if (index < 0) return source;
+            const hue = index * 137.508 * Math.PI / 180;
+            const color = [0, 2 * Math.PI / 3, 4 * Math.PI / 3].map(phase => Math.round(145 + 100 * Math.cos(hue + phase)));
+            return { ...source, rgba255: tracts.length > 1
+                ? source.rgba255 || [...color, 255] as [number, number, number, number]
+                : undefined };
+        });
+    }, [inputMeshSources, meshCollectionLabel]);
+    const [viewMode, setViewMode] = useState('3d');
+    const viewModeRef = useRef(viewMode);
     const canvasHostRef = useRef<HTMLDivElement>(null);
     const requestedMeshes = useRef(new Set<string>());
     const inflightMeshes = useRef(new Set<string>());
@@ -87,8 +101,8 @@ const NiiVueViewer: React.FC<NiiVueViewerProps> = ({
         const nv = new NiiVue({
             backend: 'webgl2',
             volumeIsNearestInterpolation: isMask,
-            sliceType: SLICE_TYPE.MULTIPLANAR,
-            showRender: SHOW_RENDER.ALWAYS,
+            sliceType: viewModeRef.current === '3d' ? SLICE_TYPE.RENDER : SLICE_TYPE.MULTIPLANAR,
+            showRender: viewModeRef.current === 'slices' ? SHOW_RENDER.NEVER : SHOW_RENDER.ALWAYS,
         });
         niivueRef.current = nv;
         const loadedMeshes = new Map<string, NVMesh>();
@@ -138,6 +152,16 @@ const NiiVueViewer: React.FC<NiiVueViewerProps> = ({
             void Promise.allSettled([initialized, ...pending]).then(() => nv.destroy());
         };
     }, [fileUrl, fileName, isMask, meshSources]);
+
+    const changeView = (mode: string) => {
+        setViewMode(mode);
+        viewModeRef.current = mode;
+        const nv = niivueRef.current;
+        if (!nv) return;
+        nv.showRender = mode === 'slices' ? SHOW_RENDER.NEVER : SHOW_RENDER.ALWAYS;
+        nv.sliceType = mode === '3d' ? SLICE_TYPE.RENDER : SLICE_TYPE.MULTIPLANAR;
+        nv.resize();
+    };
 
     const loadMesh = async (source: NiiVueMeshSource) => {
         const niivue = niivueRef.current;
@@ -309,6 +333,14 @@ const NiiVueViewer: React.FC<NiiVueViewerProps> = ({
             )}
 
             <Box sx={{ position: 'relative', flex: 1, minWidth: 0, minHeight: 0 }}>
+                <Box component="label" sx={{ position: 'absolute', top: 8, right: 8, zIndex: 1, background: 'white', color: '#1e293b', borderRadius: 1, p: 0.75 }}>
+                    View{' '}
+                    <select aria-label="View" value={viewMode} onChange={event => changeView(event.target.value)}>
+                        <option value="3d">3D only</option>
+                        <option value="combined">Slices + 3D</option>
+                        <option value="slices">Slices only</option>
+                    </select>
+                </Box>
                 <div
                     ref={canvasHostRef}
                     style={{
