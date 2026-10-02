@@ -35,8 +35,8 @@ vi.mock('@/hooks/useGetTaskFilesByTaskIdImperative', () => ({
 }));
 vi.mock('@/hooks/useGetTasksImperative', () => ({ default: () => ({ mutateAsync: mocks.findTasks }) }));
 vi.mock('@/features/ProjectDataS3/components/NiiVueViewer', () => ({
-    default: ({ fileUrl, fileName, isMask, meshSources }: { fileUrl: string; fileName: string; isMask: boolean; meshSources?: {url: string}[] }) => (
-        <div data-testid="direct-nifti" data-url={fileUrl} data-mask={String(isMask)} data-meshes={JSON.stringify(meshSources)}>
+    default: ({ fileUrl, fileName, isMask, isCsd, meshSources }: { fileUrl: string; fileName: string; isMask: boolean; isCsd?: boolean; meshSources?: {url: string}[] }) => (
+        <div data-testid="direct-nifti" data-url={fileUrl} data-mask={String(isMask)} data-csd={String(isCsd)} data-meshes={JSON.stringify(meshSources)}>
             {fileName}
         </div>
     ),
@@ -439,4 +439,15 @@ describe('staged TCK routing', () => {
         expect(await screen.findByTestId('direct-nifti')).toHaveAttribute('data-meshes', JSON.stringify([{ name: 'track.tck', url: 'https://amaretti.example/api/task/download/stage/dataset/track.tck', size: 12 }]));
         expect(document.querySelector('iframe')).toBeNull();
     });
+});
+
+
+it('routes S3 CSD to the overlay and chooses lmax numerically', async () => {
+    mocks.get.mockResolvedValue({data:{files:[{name:'lmax2.nii.gz'},{name:'lmax10.nii.gz'},{name:'lmax8.nii.gz'},{name:'response.txt'}]}});
+    const datatype = { _id:'csd', name:'neuro/csd', uis:[{ui:'niivue', name:'Niivue'}] };
+    render(<VisualizeDatatypeButton dataset={{...dataset,storage:'s3fs',datatype:datatype as IDataset['datatype']}} openInModal>Visualize</VisualizeDatatypeButton>);
+    await choose('Niivue');
+    const viewer = await screen.findByTestId('direct-nifti');
+    expect(viewer).toHaveAttribute('data-csd','true');
+    expect(viewer).toHaveTextContent('lmax10.nii.gz');
 });

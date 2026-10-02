@@ -69,6 +69,7 @@ type DirectNiiVueSource = {
     fileUrl: string;
     fileName: string;
     isMask?: boolean;
+    isCsd?: boolean;
     meshSources?: { url: string; name: string; size?: number }[];
     meshCollectionLabel?: string;
 };
@@ -556,13 +557,18 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
             };
         }
 
-        const volume = files.find((file) =>
+        const isCsd = typeof targetDataset.datatype !== 'string' && targetDataset.datatype?.name === 'neuro/csd';
+        const csdVolumes = files.filter(file => /(?:^|\/)lmax(2|4|6|8|10|12|14)\.nii(?:\.gz)?$/i.test(file.name))
+            .sort((a, b) => Number(b.name.match(/lmax(\d+)/i)?.[1]) - Number(a.name.match(/lmax(\d+)/i)?.[1]));
+        if (isCsd && !csdVolumes.length) throw new Error('No CSD coefficient volume found');
+        const volume = isCsd ? csdVolumes[0] : files.find((file) =>
             VOLUME_EXTENSIONS.some((extension) => lowerName(file.name).endsWith(extension))
         );
         if (!volume) return null;
         return {
             fileUrl: buildDirectVizFileUrl(targetDataset._id, volume.name),
             fileName: volume.name,
+            isCsd,
         };
     };
 
@@ -1486,6 +1492,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                                                                 fileUrl={frame.directNiiVue.fileUrl}
                                                                 fileName={frame.directNiiVue.fileName}
                                                                 isMask={frame.directNiiVue.isMask}
+                                                                isCsd={frame.directNiiVue.isCsd}
                                                                 meshSources={frame.directNiiVue.meshSources}
                                                                 meshCollectionLabel={
                                                                     frame.directNiiVue.meshCollectionLabel

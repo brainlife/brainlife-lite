@@ -1,3 +1,5 @@
+import { attachCsdOverlay } from './csd/csd-overlay';
+import { createMeshLoader } from './csd/mesh-loader';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Box, Button, Checkbox, CircularProgress, Typography } from '@mui/material';
 import { NiiVue, SHOW_RENDER, SLICE_TYPE, type NVMesh } from '@niivue/niivue';
@@ -14,6 +16,7 @@ interface NiiVueViewerProps {
     fileUrl: string;
     fileName: string;
     isMask?: boolean;
+    isCsd?: boolean;
     meshSources?: NiiVueMeshSource[];
     meshCollectionLabel?: string;
     width?: string | number;
@@ -50,6 +53,7 @@ const NiiVueViewer: React.FC<NiiVueViewerProps> = ({
     fileUrl,
     fileName,
     isMask = false,
+    isCsd = false,
     meshSources: inputMeshSources = EMPTY_MESH_SOURCES,
     meshCollectionLabel = 'Tracts',
 }) => {
@@ -67,6 +71,7 @@ const NiiVueViewer: React.FC<NiiVueViewerProps> = ({
     }, [inputMeshSources, meshCollectionLabel]);
     const [viewMode, setViewMode] = useState('3d');
     const viewModeRef = useRef(viewMode);
+    const csdControlsRef = useRef<HTMLDivElement>(null);
     const canvasHostRef = useRef<HTMLDivElement>(null);
     const requestedMeshes = useRef(new Set<string>());
     const inflightMeshes = useRef(new Set<string>());
@@ -104,6 +109,8 @@ const NiiVueViewer: React.FC<NiiVueViewerProps> = ({
             sliceType: viewModeRef.current === '3d' ? SLICE_TYPE.RENDER : SLICE_TYPE.MULTIPLANAR,
             showRender: viewModeRef.current === 'slices' ? SHOW_RENDER.NEVER : SHOW_RENDER.ALWAYS,
         });
+        const csdLoader = createMeshLoader(nv);
+        let csdOverlay: ReturnType<typeof attachCsdOverlay> | undefined;
         niivueRef.current = nv;
         const loadedMeshes = new Map<string, NVMesh>();
         loadedMeshesRef.current = loadedMeshes;
@@ -128,6 +135,9 @@ const NiiVueViewer: React.FC<NiiVueViewerProps> = ({
                     else await nv.removeMesh(nv.meshes.indexOf(mesh));
                 } else {
                     await nv.loadVolumes([{ url: fileUrl, name: fileName }]);
+                    if (!cancelled && isCsd && csdControlsRef.current) {
+                        csdOverlay = attachCsdOverlay(nv, csdLoader, nv.volumes[0], csdControlsRef.current);
+                    }
                 }
                 if (!cancelled) nv.resize();
             } catch (err) {
@@ -149,9 +159,13 @@ const NiiVueViewer: React.FC<NiiVueViewerProps> = ({
             niivueRef.current = null;
             loadedMeshes.clear();
             // Finish any attach/load before releasing its GPU resources.
-            void Promise.allSettled([initialized, ...pending]).then(() => nv.destroy());
+            void Promise.allSettled([initialized, ...pending]).then(async () => {
+                await csdOverlay?.dispose();
+                await csdLoader.settled();
+                nv.destroy();
+            });
         };
-    }, [fileUrl, fileName, isMask, meshSources]);
+    }, [fileUrl, fileName, isMask, isCsd, meshSources]);
 
     const changeView = (mode: string) => {
         setViewMode(mode);
@@ -333,7 +347,8 @@ const NiiVueViewer: React.FC<NiiVueViewerProps> = ({
             )}
 
             <Box sx={{ position: 'relative', flex: 1, minWidth: 0, minHeight: 0 }}>
-                <Box component="label" sx={{ position: 'absolute', top: 8, right: 8, zIndex: 1, background: 'white', color: '#1e293b', borderRadius: 1, p: 0.75 }}>
+                <Box sx={{ position: 'absolute', top: 8, right: 8, zIndex: 1, background: 'white', color: '#1e293b', borderRadius: 1, p: 0.75 }}>
+                    {isCsd && <div ref={csdControlsRef} />}
                     View{' '}
                     <select aria-label="View" value={viewMode} onChange={event => changeView(event.target.value)}>
                         <option value="3d">3D only</option>
