@@ -1,5 +1,6 @@
 import { DataTableFiltersState } from '@/features/ProjectData/contexts/ProjectDataNavigationContext';
 import { projectQueries } from '@/hooks/projectQueries';
+import useProjectPrivileges from '@/hooks/useProjectPrivileges';
 import { Box, Pagination, Paper, Table, TableContainer, TablePagination, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
@@ -36,6 +37,7 @@ function DataTable({
     tableContainerProps?: React.ComponentProps<typeof TableContainer>;
 }) {
     const { projectId } = useParams<{ projectId: string }>();
+    const { canEdit } = useProjectPrivileges(projectId);
     const { data: project } = useQuery(projectQueries.detail(projectId));
     const pagination = useDatasetPagination(projectId, { filters });
     const { count, pageCount, pageIndex, pageSize, setPage, setPageSize } = pagination;
@@ -55,7 +57,7 @@ function DataTable({
     }, [onSelectItems, selectedRows]);
 
     if (isLoading) {
-        return <DataTableLoadingSkeleton showAddProjectData={showHeaderActions} />;
+        return <DataTableLoadingSkeleton showAddProjectData={showHeaderActions && canEdit} />;
     }
 
     return (
@@ -83,7 +85,7 @@ function DataTable({
                         disabled={isFetching}
                     />
                 </Box>
-                {showHeaderActions && <AddProjectDataButton />}
+                {showHeaderActions && canEdit && <AddProjectDataButton />}
             </Box>
             <TableContainer
                 component={Paper}
