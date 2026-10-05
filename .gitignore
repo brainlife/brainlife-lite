@@ -25,7 +25,7 @@ dist-ssr
 *.env
 .env.production
 .env.development
-.cursor/rules/
+.cursor/
 node_modules
 /test-results/
 /playwright-report/
