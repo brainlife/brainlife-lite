@@ -70,6 +70,7 @@ type DirectNiiVueSource = {
     fileName: string;
     isMask?: boolean;
     isCsd?: boolean;
+    isOmeZarr?: boolean;
     meshSources?: { url: string; name: string; size?: number }[];
     meshCollectionLabel?: string;
 };
@@ -191,7 +192,10 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         }
         const isExternalOmeZarr = dataset?.storage === 'external' && datatypeName === 'neuro/ome-zarr';
         if (isExternalOmeZarr) {
-            return options.filter((option) => !!option.ui && NEUROGLANCER_UI_IDS.has(option.ui));
+            return [
+                ...options.filter((option) => !!option.ui && NEUROGLANCER_UI_IDS.has(option.ui)),
+                { _id: 'ome-zarr-niivue', ui: 'niivue', name: 'Niivue', desc: 'View OME-Zarr in 3D or slices.' },
+            ];
         }
         const isExternalTiff =
             dataset?.storage === 'external' && ['tif', 'tiff', 'neuro/tif', 'neuro/tiff'].includes(datatypeName || '');
@@ -572,7 +576,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         };
     };
 
-    const resolveOmeZarrNeuroglancerUrl = async (targetDataset: IDataset) => {
+    const resolveOmeZarrStoreUrl = async (targetDataset: IDataset) => {
         if (targetDataset.storage !== 'external' || targetDataset.storage_config?.provider !== 's3-project') {
             return null;
         }
@@ -595,6 +599,12 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
 
         const normalizedProjectPrefix = projectPrefix.endsWith('/') ? projectPrefix : `${projectPrefix}/`;
         const storeUrl = buildPublicS3StoreUrl(bucket, `${normalizedProjectPrefix}${store.source_path}`);
+        return storeUrl;
+    };
+
+    const resolveOmeZarrNeuroglancerUrl = async (targetDataset: IDataset) => {
+        const storeUrl = await resolveOmeZarrStoreUrl(targetDataset);
+        if (!storeUrl) return null;
         const metadata = await inspectOmeZarrDisplayMetadata(storeUrl);
         if (!metadata) return { path: generateOmeZarrNeuroglancerUrl(storeUrl) };
         const display = getDefaultOmeZarrDisplaySettings(metadata);
@@ -845,6 +855,12 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                     ? await queryClient.fetchQuery(projectQueries.detail(sourceProjectId))
                     : undefined;
             return { path: generateZarrVectorsViewerUrl(targetDataset, sourceProject) };
+        }
+
+        if (!option.docker && option.ui === 'niivue' && targetDatatype?.name === 'neuro/ome-zarr') {
+            const storeUrl = await resolveOmeZarrStoreUrl(targetDataset);
+            if (!storeUrl) throw new Error('This OME-Zarr storage source is not supported by NiiVue yet');
+            return { directNiiVue: { fileUrl: storeUrl, fileName: targetDataset.desc || 'OME-Zarr', isOmeZarr: true } };
         }
 
         if (option.ui === 'neurosift') {
@@ -1493,6 +1509,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                                                                 fileName={frame.directNiiVue.fileName}
                                                                 isMask={frame.directNiiVue.isMask}
                                                                 isCsd={frame.directNiiVue.isCsd}
+                                                                isOmeZarr={frame.directNiiVue.isOmeZarr}
                                                                 meshSources={frame.directNiiVue.meshSources}
                                                                 meshCollectionLabel={
                                                                     frame.directNiiVue.meshCollectionLabel

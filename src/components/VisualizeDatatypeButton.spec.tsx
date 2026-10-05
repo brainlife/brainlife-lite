@@ -6,6 +6,7 @@ import type { ProcessGraphDataNode } from '@/features/ProjectProcessEditor/proce
 
 const mocks = vi.hoisted(() => ({
     get: vi.fn(),
+    fetchQuery: vi.fn(),
     findStaged: vi.fn(),
     findTasks: vi.fn(),
     getTaskFiles: vi.fn().mockResolvedValue([]),
@@ -22,7 +23,7 @@ vi.mock('@/axios.config', () => ({ default: { get: mocks.get } }));
 vi.mock('@tanstack/react-query', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@tanstack/react-query')>()),
     useQuery: () => ({ data: undefined }),
-    useQueryClient: () => ({ fetchQuery: vi.fn() }),
+    useQueryClient: () => ({ fetchQuery: mocks.fetchQuery }),
 }));
 vi.mock('@/hooks/useGetDataTypeById', () => ({ default: () => ({ data: mocks.datatype, isLoading: false }) }));
 vi.mock('@/hooks/useGetStagedTaskByDatasetIdImperative', () => ({
@@ -35,8 +36,8 @@ vi.mock('@/hooks/useGetTaskFilesByTaskIdImperative', () => ({
 }));
 vi.mock('@/hooks/useGetTasksImperative', () => ({ default: () => ({ mutateAsync: mocks.findTasks }) }));
 vi.mock('@/features/ProjectDataS3/components/NiiVueViewer', () => ({
-    default: ({ fileUrl, fileName, isMask, isCsd, meshSources }: { fileUrl: string; fileName: string; isMask: boolean; isCsd?: boolean; meshSources?: {url: string}[] }) => (
-        <div data-testid="direct-nifti" data-url={fileUrl} data-mask={String(isMask)} data-csd={String(isCsd)} data-meshes={JSON.stringify(meshSources)}>
+    default: ({ fileUrl, fileName, isMask, isCsd, isOmeZarr, meshSources }: { fileUrl: string; fileName: string; isMask: boolean; isCsd?: boolean; isOmeZarr?: boolean; meshSources?: {url: string}[] }) => (
+        <div data-testid="direct-nifti" data-url={fileUrl} data-mask={String(isMask)} data-csd={String(isCsd)} data-zarr={String(isOmeZarr)} data-meshes={JSON.stringify(meshSources)}>
             {fileName}
         </div>
     ),
@@ -450,4 +451,17 @@ it('routes S3 CSD to the overlay and chooses lmax numerically', async () => {
     const viewer = await screen.findByTestId('direct-nifti');
     expect(viewer).toHaveAttribute('data-csd','true');
     expect(viewer).toHaveTextContent('lmax10.nii.gz');
+});
+
+
+it('offers NiiVue for external OME-Zarr and opens the store without staging', async () => {
+    mocks.fetchQuery.mockResolvedValue({_id:'project',storage_config:{bucket:'test-bucket',prefix:'CMC'}});
+    const datatype = { _id:'zarr', name:'neuro/ome-zarr', uis:[{ui:'neuroglancer',name:'Neuroglancer'}] };
+    render(<VisualizeDatatypeButton dataset={{...dataset, storage:'external', datatype:datatype as IDataset['datatype'], storage_config:{provider:'s3-project',locator:{project:'project',bucket:'test-bucket'},files:[{id:'zarr',kind:'prefix',source_path:'sample.ome.zarr/'}]} } as unknown as IDataset} openInModal>Visualize</VisualizeDatatypeButton>);
+    await choose(/Niivue/);
+    const viewer = await screen.findByTestId('direct-nifti');
+    expect(viewer).toHaveAttribute('data-zarr','true');
+    expect(viewer.getAttribute('data-url')).toContain('test-bucket.s3.amazonaws.com/CMC/sample.ome.zarr');
+    expect(mocks.findStaged).not.toHaveBeenCalled();
+    expect(document.querySelector('iframe')).toBeNull();
 });

@@ -2,7 +2,7 @@ import { attachCsdOverlay } from './csd/csd-overlay';
 import { createMeshLoader } from './csd/mesh-loader';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Box, Button, Checkbox, CircularProgress, Typography } from '@mui/material';
-import { NiiVue, SHOW_RENDER, SLICE_TYPE, type NVMesh } from '@niivue/niivue';
+import { loadOmeZarrVolumes, NiiVue, SHOW_RENDER, SLICE_TYPE, type NVMesh } from '@niivue/niivue';
 import { repairTckOffsets } from './niivueTracts';
 
 interface NiiVueMeshSource {
@@ -17,6 +17,7 @@ interface NiiVueViewerProps {
     fileName: string;
     isMask?: boolean;
     isCsd?: boolean;
+    isOmeZarr?: boolean;
     meshSources?: NiiVueMeshSource[];
     meshCollectionLabel?: string;
     width?: string | number;
@@ -54,6 +55,7 @@ const NiiVueViewer: React.FC<NiiVueViewerProps> = ({
     fileName,
     isMask = false,
     isCsd = false,
+    isOmeZarr = false,
     meshSources: inputMeshSources = EMPTY_MESH_SOURCES,
     meshCollectionLabel = 'Tracts',
 }) => {
@@ -134,7 +136,13 @@ const NiiVueViewer: React.FC<NiiVueViewerProps> = ({
                     if (requestedMeshes.current.has(source.url)) loadedMeshes.set(source.url, mesh);
                     else await nv.removeMesh(nv.meshes.indexOf(mesh));
                 } else {
-                    await nv.loadVolumes([{ url: fileUrl, name: fileName }]);
+                    // Load one channel at a resolution bounded to 32 MiB decoded,
+                    // rather than attempting a potentially terabyte-scale level zero.
+                    const volumes = isOmeZarr
+                        ? await loadOmeZarrVolumes(fileUrl, { channels: [0], levelBudgetBytes: 32 * 1024 * 1024 })
+                        : [{ url: fileUrl, name: fileName }];
+                    if (cancelled) return;
+                    await nv.loadVolumes(volumes);
                     if (!cancelled && isCsd && csdControlsRef.current) {
                         csdOverlay = attachCsdOverlay(nv, csdLoader, nv.volumes[0], csdControlsRef.current);
                     }
@@ -165,7 +173,7 @@ const NiiVueViewer: React.FC<NiiVueViewerProps> = ({
                 nv.destroy();
             });
         };
-    }, [fileUrl, fileName, isMask, isCsd, meshSources]);
+    }, [fileUrl, fileName, isMask, isCsd, isOmeZarr, meshSources]);
 
     const changeView = (mode: string) => {
         setViewMode(mode);
@@ -349,6 +357,7 @@ const NiiVueViewer: React.FC<NiiVueViewerProps> = ({
             <Box sx={{ position: 'relative', flex: 1, minWidth: 0, minHeight: 0 }}>
                 <Box sx={{ position: 'absolute', top: 8, right: 8, zIndex: 1, background: 'white', color: '#1e293b', borderRadius: 1, p: 0.75 }}>
                     {isCsd && <div ref={csdControlsRef} />}
+                    {isOmeZarr && <div style={{ fontSize: 12 }}>OME-Zarr · Channel 1 · Automatic resolution (32 MiB target)</div>}
                     View{' '}
                     <select aria-label="View" value={viewMode} onChange={event => changeView(event.target.value)}>
                         <option value="3d">3D only</option>

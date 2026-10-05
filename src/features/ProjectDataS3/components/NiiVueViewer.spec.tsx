@@ -4,6 +4,7 @@ import NiiVueViewer from './NiiVueViewer';
 
 const niivueMocks = vi.hoisted(() => ({
     addMesh: vi.fn(),
+    loadOmeZarrVolumes: vi.fn(),
     attachToCanvas: vi.fn(),
     loadVolumes: vi.fn(),
     removeMesh: vi.fn(),
@@ -13,6 +14,7 @@ const niivueMocks = vi.hoisted(() => ({
 }));
 
 vi.mock('@niivue/niivue', () => ({
+    loadOmeZarrVolumes: niivueMocks.loadOmeZarrVolumes,
     SLICE_TYPE: { MULTIPLANAR: 3, RENDER: 4 },
     SHOW_RENDER: { ALWAYS: 1, NEVER: 0 },
     NiiVue: class {
@@ -90,6 +92,14 @@ describe('NiiVueViewer tract selection', () => {
         fireEvent.change(selector, {target:{value:'slices'}});
         expect(selector).toHaveValue('slices');
         expect(niivueMocks.loadVolumes).toHaveBeenCalledTimes(1);
+    });
+
+    it('loads OME-Zarr with a bounded resolution and passes decoded volumes to NiiVue', async () => {
+        const volumes = [{url: '/decoded.nii', name:'Channel 1'}];
+        niivueMocks.loadOmeZarrVolumes.mockResolvedValue(volumes);
+        render(<NiiVueViewer fileUrl="https://example.org/sample.zarr" fileName="sample" isOmeZarr />);
+        await waitFor(() => expect(niivueMocks.loadVolumes).toHaveBeenCalledWith(volumes));
+        expect(niivueMocks.loadOmeZarrVolumes).toHaveBeenCalledWith('https://example.org/sample.zarr', {channels:[0],levelBudgetBytes:32 * 1024 * 1024});
     });
 
     it('preserves mask interpolation and destroys the viewer on unmount', async () => {
