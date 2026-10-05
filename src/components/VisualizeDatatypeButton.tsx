@@ -25,7 +25,7 @@ import {
     Tooltip,
     Typography,
 } from '@mui/material';
-import { Monitor, Server, SlidersHorizontal } from 'lucide-react';
+import { Image as ImageIcon, Monitor, Server, SlidersHorizontal } from 'lucide-react';
 import { forwardRef, useEffect, useMemo, useRef, useState } from 'react';
 import { projectQueries } from '@/hooks/projectQueries';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -194,7 +194,13 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         if (isExternalOmeZarr) {
             return [
                 ...options.filter((option) => !!option.ui && NEUROGLANCER_UI_IDS.has(option.ui)),
-                { _id: 'ome-zarr-niivue', ui: 'niivue', name: 'Niivue', desc: 'View OME-Zarr in 3D or slices.' },
+                {
+                    _id: 'ome-zarr-niivue',
+                    ui: 'niivue',
+                    name: 'Niivue',
+                    desc: 'View OME-Zarr in 3D or slices.',
+                    avatar: options.find(option => option.ui === 'niivue')?.avatar || 'https://avatars.githubusercontent.com/u/80818499',
+                },
             ];
         }
         const isExternalTiff =
@@ -1664,6 +1670,25 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                         >
                             {option.avatar ? (
                                 <img style={{ width: '70px', marginRight: '1rem' }} src={option.avatar} />
+                            ) : option.ui === 'tiff' ? (
+                                <Box
+                                    aria-hidden="true"
+                                    sx={{
+                                        width: 70,
+                                        mr: '1rem',
+                                        flexShrink: 0,
+                                        display: 'flex',
+                                        flexDirection: 'column',
+                                        alignItems: 'center',
+                                        gap: 0.25,
+                                        color: 'primary.main',
+                                    }}
+                                >
+                                    <ImageIcon size={32} strokeWidth={1.75} />
+                                    <Typography component="span" sx={{ fontSize: 10, fontWeight: 700, letterSpacing: 1 }}>
+                                        TIFF
+                                    </Typography>
+                                </Box>
                             ) : (
                                 <Box sx={{ width: '70px', mr: '1rem', flexShrink: 0 }} />
                             )}
