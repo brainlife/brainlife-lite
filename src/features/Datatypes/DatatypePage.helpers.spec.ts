@@ -1,0 +1,72 @@
+import { IApp } from '@/models/App.model';
+import { IDataset } from '@/models/Dataset.model';
+import { describe, expect, it } from 'vitest';
+import {
+    getDatatypeAppRole,
+    getSampleDatasetLabel,
+    getSampleDatasetPath,
+    getVisualizerLabel,
+} from './DatatypePage.helpers';
+
+function app(overrides: Partial<IApp> & Pick<IApp, '_id'>): IApp {
+    return {
+        name: 'App',
+        desc: '',
+        inputs: [],
+        outputs: [],
+        ...overrides,
+    };
+}
+
+describe('getDatatypeAppRole', () => {
+    it('returns null when the app does not use the datatype', () => {
+        expect(getDatatypeAppRole(app({ _id: 'app-1' }), 'dt-1')).toBeNull();
+    });
+
+    it('returns input, output, or both from populated or id datatypes', () => {
+        expect(
+            getDatatypeAppRole(app({ _id: 'app-1', inputs: [{ datatype: { _id: 'dt-1', name: 'T1' } }] }), 'dt-1')
+        ).toBe('input');
+        expect(getDatatypeAppRole(app({ _id: 'app-2', outputs: [{ datatype: 'dt-1' }] }), 'dt-1')).toBe('output');
+        expect(
+            getDatatypeAppRole(
+                app({
+                    _id: 'app-3',
+                    inputs: [{ datatype: 'dt-1' }],
+                    outputs: [{ datatype: { _id: 'dt-1' } }],
+                }),
+                'dt-1'
+            )
+        ).toBe('both');
+    });
+});
+
+describe('getSampleDatasetLabel', () => {
+    it('prefers the description, then subject and session, then the id', () => {
+        const dataset: IDataset = { _id: 'ds-1', desc: 'Example T1', meta: { subject: 'sub-01' } };
+        expect(getSampleDatasetLabel(dataset, 'ds-1')).toBe('Example T1');
+        expect(getSampleDatasetLabel({ _id: 'ds-1', meta: { subject: 'sub-01', session: 'ses-01' } }, 'ds-1')).toBe(
+            'sub-01 / ses-01'
+        );
+        expect(getSampleDatasetLabel({ _id: 'ds-1' }, 'missing')).toBe('ds-1');
+        expect(getSampleDatasetLabel(undefined, 'missing')).toBe('missing');
+    });
+});
+
+describe('getSampleDatasetPath', () => {
+    it('links to the project data page when the dataset has a project', () => {
+        expect(getSampleDatasetPath({ _id: 'ds-1', project: 'proj-1' })).toBe('/projects/proj-1/data/ds-1');
+        expect(
+            getSampleDatasetPath({ _id: 'ds-1', project: { _id: 'proj-2', name: 'Study' } as IDataset['project'] })
+        ).toBe('/projects/proj-2/data/ds-1');
+        expect(getSampleDatasetPath({ _id: 'ds-1' })).toBeUndefined();
+    });
+});
+
+describe('getVisualizerLabel', () => {
+    it('uses the name, then the ui key, then a raw id', () => {
+        expect(getVisualizerLabel({ _id: 'ui-1', name: 'NiiVue', ui: 'niivue' })).toBe('NiiVue');
+        expect(getVisualizerLabel({ _id: 'ui-1', ui: 'niivue' })).toBe('niivue');
+        expect(getVisualizerLabel('ui-1')).toBe('ui-1');
+    });
+});

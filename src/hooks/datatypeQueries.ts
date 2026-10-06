@@ -2,6 +2,7 @@ import axiosInstance from '@/axios.config';
 import { IDatatypesMap } from '@/features/Apps/AppSettings.types';
 import { normalizeDatatypeTagList } from '@/utils/Datatype.helpers';
 import { appQueries } from '@/hooks/appQueries';
+import { IDatatypeWithUIs } from '@/hooks/datasetQueries';
 import { IDataType } from '@/models/App.model';
 import { getId } from '@/utils/common';
 import { queryOptions } from '@tanstack/react-query';
@@ -21,10 +22,13 @@ export const datatypeQueries = {
                     params: {
                         find: {},
                         select: datatypeListSelect,
+                        sort: 'name',
                         limit,
                     },
                 });
-                return res.data.datatypes;
+                return [...res.data.datatypes].sort((a, b) =>
+                    (a.name || '').localeCompare(b.name || '', undefined, { sensitivity: 'base' })
+                );
             },
         }),
     mine: (userSub: string | undefined) => {
@@ -48,6 +52,24 @@ export const datatypeQueries = {
             enabled: !!sub,
         });
     },
+    detail: (datatypeId: string | undefined) =>
+        queryOptions({
+            queryKey: [...datatypeQueries.all(), 'detail', datatypeId],
+            queryFn: async (): Promise<IDatatypeWithUIs | null> => {
+                const res = await axiosInstance.get<{ count: number; datatypes: IDatatypeWithUIs[] }>(
+                    `${import.meta.env.VITE_WAREHOUSE_API_URL}datatype`,
+                    {
+                        params: {
+                            find: JSON.stringify({ _id: datatypeId }),
+                            populate: 'uis',
+                            limit: 1,
+                        },
+                    }
+                );
+                return res.data.datatypes?.[0] ?? null;
+            },
+            enabled: !!datatypeId,
+        }),
     datatypeMap: () =>
         queryOptions({
             queryKey: [...datatypeQueries.all(), 'map'],

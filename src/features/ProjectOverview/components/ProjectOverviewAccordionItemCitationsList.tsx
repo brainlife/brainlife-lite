@@ -62,7 +62,7 @@ function ProjectOverviewAccordionItemCitationsList({
                             secondaryAction={item.copyAction}
                             sx={{ pr: 7 }}
                         >
-                            <ListItemAvatar sx={{ minWidth: 48 }}>{item.avatar}</ListItemAvatar>
+                            <ListItemAvatar sx={{ minWidth: 48, mt: 0 }}>{item.avatar}</ListItemAvatar>
                             <ListItemText
                                 primary={
                                     item.href ? (

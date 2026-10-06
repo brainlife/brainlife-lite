@@ -63,7 +63,12 @@ function CitationsResources() {
                     <Avatar
                         variant="rounded"
                         src={resource.avatar || undefined}
-                        sx={{ width: 36, height: 36, bgcolor: 'secondary.light', color: 'section.projects' }}
+                        sx={{
+                            width: 36,
+                            height: 36,
+                            bgcolor: 'secondary.light',
+                            color: 'section.projects',
+                        }}
                     >
                         <Cloud size={16} />
                     </Avatar>

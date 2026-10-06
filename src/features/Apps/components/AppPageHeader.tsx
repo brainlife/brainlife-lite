@@ -40,6 +40,9 @@ function AppPageHeader({ app }: { app: IApp }) {
                         {app.name}
                     </Typography>
                 </Box>
+                <ExpandableText variant="body2" color="text.secondary">
+                    {app.desc_override || app.desc || 'No description'}
+                </ExpandableText>
                 {app.github && (
                     <Chip
                         size="small"
@@ -63,7 +66,7 @@ function AppPageHeader({ app }: { app: IApp }) {
                         }
                         sx={{
                             borderRadius: '4px',
-                            mb: 1,
+                            mt: 1,
                             padding: 0.5,
                             height: 'auto',
                             maxWidth: '100%',
@@ -76,9 +79,6 @@ function AppPageHeader({ app }: { app: IApp }) {
                         }}
                     />
                 )}
-                <ExpandableText variant="body2" color="text.secondary">
-                    {app.desc_override || app.desc || 'No description'}
-                </ExpandableText>
             </Box>
         </Box>
     );

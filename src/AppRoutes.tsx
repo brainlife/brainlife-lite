@@ -35,6 +35,7 @@ import DANDIPage from './features/DANDI/DANDIPage';
 import DANDIOverview from './features/DANDI/DANDIOverview';
 import DANDIData from './features/DANDI/DANDIData';
 import DANDISearchPage from './features/DANDI/DANDISearchPage';
+import DatatypePage from './features/Datatypes/DatatypePage';
 import DatatypesPage from './features/Datatypes/DatatypesPage';
 import EmberData from './features/EMBER/EmberData';
 import EmberSearchPage from './features/EMBER/EmberSearchPage';
@@ -75,6 +76,7 @@ function AppRoutes() {
             <Route path="/apps/:appId/settings" element={<AppSettings />} />
             <Route path="/research" element={<ResearchPage />} />
             <Route path="/datatypes" element={<DatatypesPage />} />
+            <Route path="/datatypes/:datatypeId" element={<DatatypePage />} />
             <Route
                 path="/resources"
                 element={
