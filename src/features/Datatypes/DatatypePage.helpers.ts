@@ -1,0 +1,33 @@
+import { IApp, IDataType } from '@/models/App.model';
+import { IDataset } from '@/models/Dataset.model';
+import { getId } from '@/utils/common';
+
+export type DatatypeAppRole = 'input' | 'output' | 'both';
+
+export function getDatatypeAppRole(app: IApp, datatypeId: string): DatatypeAppRole | null {
+    const usesInput = (app.inputs ?? []).some((input) => getId(input.datatype) === datatypeId);
+    const usesOutput = (app.outputs ?? []).some((output) => getId(output.datatype) === datatypeId);
+    if (usesInput && usesOutput) return 'both';
+    if (usesInput) return 'input';
+    if (usesOutput) return 'output';
+    return null;
+}
+
+export function getSampleDatasetLabel(dataset: IDataset | undefined, fallbackId: string): string {
+    if (!dataset) return fallbackId;
+    if (dataset.desc) return dataset.desc;
+    const subjectSession = [dataset.meta?.subject, dataset.meta?.session].filter(Boolean).join(' / ');
+    return subjectSession || dataset._id || fallbackId;
+}
+
+export function getSampleDatasetPath(dataset: IDataset | undefined): string | undefined {
+    const datasetId = dataset?._id;
+    const projectId = getId(dataset?.project);
+    if (!datasetId || !projectId) return undefined;
+    return `/projects/${projectId}/data/${datasetId}`;
+}
+
+export function getVisualizerLabel(ui: NonNullable<IDataType['uis']>[number]): string {
+    if (typeof ui === 'string') return ui;
+    return ui.name || ui.ui || ui._id;
+}

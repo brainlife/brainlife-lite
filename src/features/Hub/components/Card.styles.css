@@ -19,7 +19,7 @@
         cursor: pointer;
     }
     &::-webkit-scrollbar-thumb:active {
-        background-color: #7f8590;
+        background-color: #4b5563;
         cursor: pointer;
     }
 }
