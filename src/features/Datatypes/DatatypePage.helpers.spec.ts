@@ -2,6 +2,7 @@ import { IApp } from '@/models/App.model';
 import { IDataset } from '@/models/Dataset.model';
 import { describe, expect, it } from 'vitest';
 import {
+    canEditDatatype,
     getDatatypeAppRole,
     getSampleDatasetLabel,
     getSampleDatasetPath,
@@ -60,6 +61,15 @@ describe('getSampleDatasetPath', () => {
             getSampleDatasetPath({ _id: 'ds-1', project: { _id: 'proj-2', name: 'Study' } as IDataset['project'] })
         ).toBe('/projects/proj-2/data/ds-1');
         expect(getSampleDatasetPath({ _id: 'ds-1' })).toBeUndefined();
+    });
+});
+
+describe('canEditDatatype', () => {
+    it('allows warehouse admins and listed datatype administrators', () => {
+        expect(canEditDatatype({ admins: ['22'] }, 22, undefined)).toBe(true);
+        expect(canEditDatatype({ admins: [] }, 9, ['admin'])).toBe(true);
+        expect(canEditDatatype({ admins: ['22'] }, 9, ['user'])).toBe(false);
+        expect(canEditDatatype(undefined, 22, ['admin'])).toBe(false);
     });
 });
 

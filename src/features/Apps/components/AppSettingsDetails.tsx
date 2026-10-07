@@ -1,21 +1,9 @@
-import SelectGithubBranch from '@/components/SelectGithubBranch';
+import SelectGithubRepoBranch from '@/components/SelectGithubRepoBranch';
 import ConfirmationDialog from '@/components/ConfirmationDialog';
 import { AppEditApi } from '@/features/Apps/hooks/useAppEdit';
 import useDeleteAppById from '@/hooks/useDeleteAppById';
 import { getId } from '@/utils/common';
-import {
-    Alert,
-    Avatar,
-    Box,
-    Button,
-    Checkbox,
-    FormControlLabel,
-    InputAdornment,
-    Link,
-    Stack,
-    TextField,
-    Typography,
-} from '@mui/material';
+import { Alert, Avatar, Box, Button, Checkbox, FormControlLabel, Link, Stack, TextField } from '@mui/material';
 import { Trash2 } from 'lucide-react';
 import { useSnackbar } from 'notistack';
 import { useState } from 'react';
@@ -131,29 +119,14 @@ function AppSettingsDetails({ editForm }: { editForm: AppEditApi }) {
 
             <EditFormField label="Source Code" required showDivider>
                 <Stack spacing={2} sx={textFieldSx}>
-                    <TextField
-                        fullWidth
-                        size="medium"
-                        value={app.github || ''}
-                        onChange={(event) => updateAppField('github', event.target.value.trim())}
+                    <SelectGithubRepoBranch
+                        repo={app.github || ''}
+                        branch={app.github_branch || ''}
+                        onRepoChange={(github) => updateAppField('github', github.trim())}
+                        onBranchChange={(githubBranch) => updateAppField('github_branch', githubBranch)}
                         placeholder="github-org/app-name"
+                        branchLabel="Github Branch or Tag"
                         required
-                        slotProps={{
-                            input: {
-                                startAdornment: (
-                                    <InputAdornment position="start">
-                                        <Typography color="grey.400" sx={{ userSelect: 'none' }}>
-                                            https://github.com/
-                                        </Typography>
-                                    </InputAdornment>
-                                ),
-                            },
-                        }}
-                    />
-                    <SelectGithubBranch
-                        appRepo={app.github || ''}
-                        selectedGithubBranch={app.github_branch || ''}
-                        onSelectGithubBranch={(branch) => updateAppField('github_branch', branch)}
                     />
                     {showMainBranchWarning && (
                         <Alert severity="warning">

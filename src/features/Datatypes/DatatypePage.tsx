@@ -2,21 +2,26 @@ import AppRoutesStyles from '@/AppRoutes.styles';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import Markdown from '@/components/Markdown/Markdown';
 import PageSection from '@/components/PageSection';
+import { useAuth } from '@/contexts/AuthContext';
+import { canEditDatatype } from '@/features/Datatypes/DatatypePage.helpers';
 import DatatypeApps from '@/features/Datatypes/components/DatatypeApps';
 import DatatypeFiles from '@/features/Datatypes/components/DatatypeFiles';
+import DatatypeOfficialTags from '@/features/Datatypes/components/DatatypeOfficialTags';
 import DatatypePageHeader from '@/features/Datatypes/components/DatatypePageHeader';
 import DatatypePageSidebar from '@/features/Datatypes/components/DatatypePageSidebar';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { Alert, Box, Button, Chip, Divider, Grid, Skeleton, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { Calendar, FileText, FolderTree, LayoutGrid } from 'lucide-react';
+import { Calendar, FileText, FolderTree, LayoutGrid, Pencil, Tags } from 'lucide-react';
 import { Link as RouterLink, useParams } from 'react-router-dom';
 
 const datatypePagePaddingSx = { pt: 2, px: { xs: 1, md: 2, lg: 5, xl: 8 }, pb: 6 };
 
 function DatatypePage() {
     const { datatypeId } = useParams<{ datatypeId: string }>();
+    const { auth } = useAuth();
     const { data: datatype, isLoading, isError } = useQuery(datatypeQueries.detail(datatypeId));
+    const canEdit = canEditDatatype(datatype ?? undefined, auth.payload.sub, auth.payload.scopes?.warehouse);
 
     if (isError) {
         return (
@@ -62,11 +67,23 @@ function DatatypePage() {
 
     return (
         <Box margin={AppRoutesStyles.margin} sx={datatypePagePaddingSx}>
-            <Box sx={{ mb: 1 }}>
+            <Box sx={{ mb: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
                 <Breadcrumbs
                     breadcrumbs={[{ name: 'Datatypes', path: '/datatypes?scope=public' }, { name: datatype.name }]}
                     accent="datatypes"
                 />
+                {canEdit && datatype._id && (
+                    <Button
+                        component={RouterLink}
+                        to={`/datatypes/${datatype._id}/settings`}
+                        variant="contained"
+                        disableElevation
+                        startIcon={<Pencil size={16} />}
+                        sx={{ flexShrink: 0 }}
+                    >
+                        Edit
+                    </Button>
+                )}
             </Box>
 
             <Box sx={{ mb: 2 }}>
@@ -93,6 +110,15 @@ function DatatypePage() {
                             accent="datatypes"
                         >
                             <DatatypeFiles datatype={datatype} />
+                        </PageSection>
+
+                        <PageSection
+                            title="Official tags"
+                            description="Tags officially supported for this datatype"
+                            icon={<Tags size={20} />}
+                            accent="datatypes"
+                        >
+                            <DatatypeOfficialTags datatype={datatype} />
                         </PageSection>
 
                         <PageSection title="About" icon={<FileText size={20} />} accent="datatypes">
