@@ -92,7 +92,11 @@ function DatatypesListView({
                                 control={
                                     <Checkbox
                                         size="small"
-                                        sx={{ p: 0.25 }}
+                                        sx={{
+                                            p: 0.25,
+                                            color: 'section.datatypes',
+                                            '&.Mui-checked': { color: 'section.datatypes' },
+                                        }}
                                         checked={filterByValidation}
                                         onChange={(_, checked) => setFilterByValidation(checked)}
                                     />
@@ -108,7 +112,11 @@ function DatatypesListView({
                                 control={
                                     <Checkbox
                                         size="small"
-                                        sx={{ p: 0.25 }}
+                                        sx={{
+                                            p: 0.25,
+                                            color: 'section.datatypes',
+                                            '&.Mui-checked': { color: 'section.datatypes' },
+                                        }}
                                         checked={filterByJupyterNotebooks}
                                         onChange={(_, checked) => setFilterByJupyterNotebooks(checked)}
                                     />

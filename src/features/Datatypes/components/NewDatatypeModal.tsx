@@ -1,4 +1,6 @@
 import { useAuth } from '@/contexts/AuthContext';
+import { getFileViewerId } from '@/features/Datatypes/DatatypePage.helpers';
+import { datatypeQueries } from '@/hooks/datatypeQueries';
 import useCreateDatatype from '@/hooks/useCreateDatatype';
 import {
     Button,
@@ -11,6 +13,7 @@ import {
     TextField,
     Typography,
 } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
 import { enqueueSnackbar } from 'notistack';
 import { FormEvent, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -28,8 +31,17 @@ function NewDatatypeModal({ isOpen, onClose }: NewDatatypeModalProps) {
     const navigate = useNavigate();
     const { auth } = useAuth();
     const { mutate: createDatatype, isPending } = useCreateDatatype();
+    const {
+        data: visualizers,
+        isLoading: visualizersLoading,
+        isError: visualizersError,
+    } = useQuery({
+        ...datatypeQueries.visualizers(),
+        enabled: isOpen,
+    });
 
     const isNameError = name.trim().length === 0;
+    const fileViewerId = getFileViewerId(visualizers);
 
     const resetForm = () => {
         setName('');
@@ -46,7 +58,15 @@ function NewDatatypeModal({ isOpen, onClose }: NewDatatypeModalProps) {
     const handleCreateDatatype = (event?: FormEvent) => {
         event?.preventDefault();
         setNameTouched(true);
-        if (isNameError || isPending) return;
+        if (isNameError || isPending || visualizersLoading) return;
+
+        if (visualizersError || !fileViewerId) {
+            enqueueSnackbar({
+                variant: 'error',
+                message: 'The file viewer is not available, so this datatype cannot be created yet.',
+            });
+            return;
+        }
 
         const creatorSub = auth.payload.sub?.toString();
         if (!creatorSub) {
@@ -61,7 +81,7 @@ function NewDatatypeModal({ isOpen, onClose }: NewDatatypeModalProps) {
                 admins: [creatorSub],
                 files: [],
                 datatype_tags: [],
-                uis: [],
+                uis: [fileViewerId],
                 samples: [],
                 validator: '',
                 validator_branch: '',
@@ -155,12 +175,23 @@ function NewDatatypeModal({ isOpen, onClose }: NewDatatypeModalProps) {
                     </Button>
                     <Button
                         type="submit"
-                        disabled={isNameError}
+                        disabled={isNameError || visualizersLoading}
                         loading={isPending}
                         size="small"
                         disableElevation
                         variant="contained"
-                        color="primary"
+                        sx={{
+                            bgcolor: 'section.datatypes',
+                            '&:hover': {
+                                bgcolor: 'section.datatypes',
+                                backgroundImage: 'linear-gradient(rgba(255,255,255,0.14), rgba(255,255,255,0.14))',
+                            },
+                            '&.Mui-disabled': {
+                                bgcolor: 'grey.100',
+                                color: 'grey.400',
+                                backgroundImage: 'none',
+                            },
+                        }}
                     >
                         Create datatype
                     </Button>

@@ -1,4 +1,5 @@
 import axiosInstance from '@/axios.config';
+import { DatatypeUpdateBody } from '@/features/Datatypes/DatatypeSettings.helpers';
 import { IDataType } from '@/models/App.model';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
@@ -8,10 +9,10 @@ export type DatatypeCreateBody = {
     name: string;
     desc: string;
     admins: string[];
-    files: [];
-    datatype_tags: [];
-    uis: [];
-    samples: [];
+    files: DatatypeUpdateBody['files'];
+    datatype_tags: DatatypeUpdateBody['datatype_tags'];
+    uis: DatatypeUpdateBody['uis'];
+    samples: DatatypeUpdateBody['samples'];
     validator: string;
     validator_branch: string;
     groupAnalysis: boolean;

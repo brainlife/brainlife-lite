@@ -5,6 +5,7 @@ import {
     canCreateDatatype,
     canEditDatatype,
     getDatatypeAppRole,
+    getFileViewerId,
     getSampleDatasetLabel,
     getSampleDatasetPath,
     getVisualizerLabel,
@@ -62,6 +63,15 @@ describe('getSampleDatasetPath', () => {
             getSampleDatasetPath({ _id: 'ds-1', project: { _id: 'proj-2', name: 'Study' } as IDataset['project'] })
         ).toBe('/projects/proj-2/data/ds-1');
         expect(getSampleDatasetPath({ _id: 'ds-1' })).toBeUndefined();
+    });
+});
+
+describe('getFileViewerId', () => {
+    it('returns the file viewer id from the ui key or name', () => {
+        expect(getFileViewerId([{ _id: 'ui-raw', ui: 'raw', name: 'File Viewer' }])).toBe('ui-raw');
+        expect(getFileViewerId([{ _id: 'ui-files', name: 'File Viewer' }])).toBe('ui-files');
+        expect(getFileViewerId([{ _id: 'ui-nii', ui: 'niivue', name: 'Niivue' }])).toBeUndefined();
+        expect(getFileViewerId(undefined)).toBeUndefined();
     });
 });
 

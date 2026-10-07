@@ -32,6 +32,17 @@ export function getVisualizerLabel(ui: NonNullable<IDataType['uis']>[number]): s
     return ui.name || ui.ui || ui._id;
 }
 
+/** Warehouse UI key for the file browser (`name`: File Viewer). */
+export const FILE_VIEWER_UI_KEY = 'raw';
+
+export function getFileViewerId(
+    visualizers: { _id: string; ui?: string; name?: string }[] | undefined
+): string | undefined {
+    return visualizers?.find(
+        (visualizer) => visualizer.ui === FILE_VIEWER_UI_KEY || visualizer.name?.trim().toLowerCase() === 'file viewer'
+    )?._id;
+}
+
 export function canCreateDatatype(warehouseScopes: string[] | undefined): boolean {
     return warehouseScopes?.includes('datatype.create') ?? false;
 }

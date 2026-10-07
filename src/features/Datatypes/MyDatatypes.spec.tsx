@@ -5,8 +5,10 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import MyDatatypes from './MyDatatypes';
 
-const mockEnqueueSnackbar = vi.fn();
-const mockCreateDatatype = vi.fn();
+const { mockEnqueueSnackbar, mockCreateDatatype } = vi.hoisted(() => ({
+    mockEnqueueSnackbar: vi.fn(),
+    mockCreateDatatype: vi.fn(),
+}));
 
 const authState = {
     auth: {
@@ -30,6 +32,10 @@ vi.mock('@/hooks/datatypeQueries', () => ({
         mine: () => ({
             queryKey: ['datatypes', 'mine'],
             queryFn: async () => [],
+        }),
+        visualizers: () => ({
+            queryKey: ['datatypes', 'visualizers'],
+            queryFn: async () => [{ _id: 'file-viewer', ui: 'raw', name: 'File Viewer' }],
         }),
     },
 }));
@@ -81,7 +87,9 @@ describe('MyDatatypes', () => {
         fireEvent.click(await screen.findByRole('button', { name: 'New Datatype' }));
         fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), { target: { value: ' neuro/anat/t1w ' } });
         fireEvent.change(screen.getByRole('textbox', { name: 'Description' }), { target: { value: ' T1 weighted ' } });
-        fireEvent.click(screen.getByRole('button', { name: 'Create datatype' }));
+        const createButton = screen.getByRole('button', { name: 'Create datatype' });
+        await waitFor(() => expect(createButton).toBeEnabled());
+        fireEvent.click(createButton);
 
         expect(mockCreateDatatype).toHaveBeenCalledWith(
             {
@@ -90,7 +98,7 @@ describe('MyDatatypes', () => {
                 admins: ['1'],
                 files: [],
                 datatype_tags: [],
-                uis: [],
+                uis: ['file-viewer'],
                 samples: [],
                 validator: '',
                 validator_branch: '',
