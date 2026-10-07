@@ -32,6 +32,10 @@ export function getVisualizerLabel(ui: NonNullable<IDataType['uis']>[number]): s
     return ui.name || ui.ui || ui._id;
 }
 
+export function canCreateDatatype(warehouseScopes: string[] | undefined): boolean {
+    return warehouseScopes?.includes('datatype.create') ?? false;
+}
+
 export function canEditDatatype(
     datatype: { admins?: string[] } | undefined,
     userSub: string | number | undefined,

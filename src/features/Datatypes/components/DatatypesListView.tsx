@@ -3,6 +3,7 @@ import InputDebounced from '@/components/InputDebounced';
 import { IDataType } from '@/models/App.model';
 import { Alert, Box, Checkbox, FormControlLabel, InputAdornment, Stack, Typography } from '@mui/material';
 import { Search } from 'lucide-react';
+import { ReactNode } from 'react';
 import DatatypeListItem from './DatatypeListItem';
 import DatatypesPageSkeleton from './DatatypesPageSkeleton';
 import useDatatypesFilter from '../hooks/useDatatypesFilter';
@@ -14,6 +15,7 @@ type DatatypesListViewProps = {
     isLoading: boolean;
     isError: boolean;
     emptyListMessage: string;
+    headerAction?: ReactNode;
 };
 
 function DatatypesListView({
@@ -23,6 +25,7 @@ function DatatypesListView({
     isLoading,
     isError,
     emptyListMessage,
+    headerAction,
 }: DatatypesListViewProps) {
     const {
         nameSearch,
@@ -37,14 +40,25 @@ function DatatypesListView({
 
     return (
         <Box margin={AppRoutesStyles.margin} sx={{ pt: 2, pb: 6 }}>
-            <Stack sx={{ mb: 2 }}>
-                <Typography variant="h5" color="primary.main" fontWeight={700} sx={{ mb: 1 }}>
-                    {title}
-                </Typography>
-                <Typography variant="body1" color="text.secondary">
+            <Box sx={{ mb: 4 }}>
+                <Box
+                    sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: 2,
+                        mb: 1,
+                    }}
+                >
+                    <Typography variant="h5" color="section.datatypes" fontWeight={700}>
+                        {title}
+                    </Typography>
+                    {headerAction}
+                </Box>
+                <Typography variant="body1" color="section.datatypes" sx={{ lineHeight: 1.7 }}>
                     {description}
                 </Typography>
-            </Stack>
+            </Box>
 
             {isError && (
                 <Alert severity="error" sx={{ mb: 3 }}>

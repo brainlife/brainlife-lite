@@ -2,6 +2,7 @@ import { IApp } from '@/models/App.model';
 import { IDataset } from '@/models/Dataset.model';
 import { describe, expect, it } from 'vitest';
 import {
+    canCreateDatatype,
     canEditDatatype,
     getDatatypeAppRole,
     getSampleDatasetLabel,
@@ -61,6 +62,15 @@ describe('getSampleDatasetPath', () => {
             getSampleDatasetPath({ _id: 'ds-1', project: { _id: 'proj-2', name: 'Study' } as IDataset['project'] })
         ).toBe('/projects/proj-2/data/ds-1');
         expect(getSampleDatasetPath({ _id: 'ds-1' })).toBeUndefined();
+    });
+});
+
+describe('canCreateDatatype', () => {
+    it('allows only the datatype.create warehouse role', () => {
+        expect(canCreateDatatype(['datatype.create'])).toBe(true);
+        expect(canCreateDatatype(['admin', 'datatype.create'])).toBe(true);
+        expect(canCreateDatatype(['admin'])).toBe(false);
+        expect(canCreateDatatype(undefined)).toBe(false);
     });
 });
 

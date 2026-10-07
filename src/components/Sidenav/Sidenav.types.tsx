@@ -38,6 +38,7 @@ export interface ISidenavNavLink {
     action?: {
         path: string;
         ariaLabel?: string;
+        requiresWarehouseScope?: string;
     };
 }
 
@@ -98,6 +99,11 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
                 icon: <Shapes size={NAV_ICON_SIZE} />,
                 matchPath: '/datatypes',
                 matchScope: 'mine',
+                action: {
+                    path: '/datatypes?scope=mine&new=true',
+                    ariaLabel: 'New datatype',
+                    requiresWarehouseScope: 'datatype.create',
+                },
             },
             {
                 name: 'Admin',
