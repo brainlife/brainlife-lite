@@ -25,6 +25,7 @@ import DataTableStatusCell from '../components/DataTableStatusCell';
 import { getId } from '@/utils/common';
 import { DatasetPaginationApi } from './useDatasetPagination';
 import { appQueries } from '@/hooks/appQueries';
+import { getDatasetSourceLabel } from '@/features/ProjectData/ProjectData.helpers';
 
 /**
  * Data table row — derived from pagination so table UI follows the paginated
@@ -97,30 +98,11 @@ function useDataTableState({
                 cell: DataTableDatypeCell,
                 header: DataTableHeader,
             }),
-            columnHelper.accessor(
-                (val) => {
-                    if (val.prov?.task?.config?._app) {
-                        const appId = getId(val.prov.task.config._app);
-                        if (!appId) return val.prov?.task?.name;
-                        const app = appsMap.get(appId);
-                        if (app) return app.name;
-                        return val.prov?.task?.name;
-                    } else if (val.prov?.task?.name?.includes(`upload.`)) {
-                        return `Uploaded Data`;
-                    } else if (val.storage === 'copy') {
-                        if (val.storage_config?.storage === 'datalad') {
-                            return `Datalad ${val.storage_config?.storage_config?.path}`;
-                        }
-                        return `${val.storage_config?.project?.name}`;
-                    }
-                    return val.desc ?? '';
-                },
-                {
-                    id: 'Source',
-                    cell: DataTableCell,
-                    header: DataTableHeader,
-                }
-            ),
+            columnHelper.accessor((val) => getDatasetSourceLabel(val, appsMap), {
+                id: 'Source',
+                cell: DataTableCell,
+                header: DataTableHeader,
+            }),
             columnHelper.accessor('create_date', {
                 id: 'Created',
                 cell: DataTableCell,

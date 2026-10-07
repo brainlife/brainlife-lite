@@ -31,3 +31,15 @@ export function getVisualizerLabel(ui: NonNullable<IDataType['uis']>[number]): s
     if (typeof ui === 'string') return ui;
     return ui.name || ui.ui || ui._id;
 }
+
+export function canEditDatatype(
+    datatype: { admins?: string[] } | undefined,
+    userSub: string | number | undefined,
+    warehouseScopes: string[] | undefined
+): boolean {
+    if (!datatype) return false;
+    if (warehouseScopes?.includes('admin')) return true;
+    const sub = userSub?.toString();
+    if (!sub) return false;
+    return (datatype.admins ?? []).includes(sub);
+}

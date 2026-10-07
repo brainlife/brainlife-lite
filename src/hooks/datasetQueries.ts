@@ -48,6 +48,8 @@ export type ProjectDatasetsListFilters = {
     datatype?: string;
     source?: string;
     annotations?: string;
+    /** Partial match on subject or session. This is mutually exclusive with subject and session filters. */
+    search?: string;
 };
 
 function partialMatchFilter(value: string) {
@@ -75,14 +77,20 @@ export function buildProjectDatasetsListFind(
         project: projectId,
     };
 
-    const subject = filters.subject?.trim();
-    if (subject) {
-        find['meta.subject'] = partialMatchFilter(subject);
-    }
+    const search = filters.search?.trim();
+    if (search) {
+        const match = partialMatchFilter(search);
+        find.$and = [{ $or: [{ 'meta.subject': match }, { 'meta.session': match }] }];
+    } else {
+        const subject = filters.subject?.trim();
+        if (subject) {
+            find['meta.subject'] = partialMatchFilter(subject);
+        }
 
-    const session = filters.session?.trim();
-    if (session) {
-        find['meta.session'] = partialMatchFilter(session);
+        const session = filters.session?.trim();
+        if (session) {
+            find['meta.session'] = partialMatchFilter(session);
+        }
     }
 
     if (filters.datatype) {

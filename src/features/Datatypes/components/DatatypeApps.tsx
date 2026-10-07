@@ -1,7 +1,6 @@
-import Datatype from '@/components/Datatype';
 import DatatypeNext from '@/components/DatatypeNext';
 import InputDebounced from '@/components/InputDebounced';
-import { getDatatypeAppRole, DatatypeAppRole } from '@/features/Datatypes/DatatypePage.helpers';
+import { DatatypeAppRole, getDatatypeAppRole } from '@/features/Datatypes/DatatypePage.helpers';
 import { appQueries } from '@/hooks/appQueries';
 import { IApp, IDataType } from '@/models/App.model';
 import {

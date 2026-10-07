@@ -71,7 +71,6 @@ function ModalFormControlComponent({
                         onSelectGithubBranch={handleUpdateSelected}
                         selectedGithubBranch={value as string}
                         appRepo={selectedApp?.github || ''}
-                        hideLabel
                     />
                     {errorHelper}
                 </EditFormField>

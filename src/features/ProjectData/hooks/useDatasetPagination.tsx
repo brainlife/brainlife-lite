@@ -36,11 +36,13 @@ function useDatasetPagination(
     const [pageIndex, setPageIndex] = useState(0);
     const [pageSize, setPageSizeState] = useState(initialPageSize);
     const filtersKey = [
+        projectId,
         filters?.subject,
         filters?.session,
         filters?.datatype,
         filters?.source,
         filters?.annotations,
+        filters?.search,
     ].join('\0');
     const [prevFiltersKey, setPrevFiltersKey] = useState(filtersKey);
     const resolvedPageIndex = filtersKey !== prevFiltersKey ? 0 : pageIndex;
