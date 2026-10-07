@@ -1,38 +1,24 @@
-import DatatypeNext from '@/components/DatatypeNext';
 import InputDebounced from '@/components/InputDebounced';
 import SelectUserProject from '@/components/SelectUserProject';
+import DatatypeSettingsSamplesDialogList from '@/features/Datatypes/components/DatatypeSettingsSamplesDialogList';
 import useDatasetPagination from '@/features/ProjectData/hooks/useDatasetPagination';
-import { getDatasetSourceLabel } from '@/features/ProjectData/ProjectData.helpers';
-import { appQueries } from '@/hooks/appQueries';
-import { IDatasetLite } from '@/hooks/datasetQueries';
 import { IProject } from '@/models/Project.model';
-import { formatSubjectSession } from '@/utils/common';
 import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
 import {
     Box,
     Button,
-    Checkbox,
-    Chip,
     CircularProgress,
     Dialog,
     DialogActions,
     DialogContent,
     DialogTitle,
     InputAdornment,
-    List,
-    ListItemButton,
-    ListItemIcon,
-    ListSubheader,
-    Pagination,
     Stack,
+    TablePagination,
     Typography,
 } from '@mui/material';
-import { useQuery } from '@tanstack/react-query';
 import { Search } from 'lucide-react';
-import prettyBytes from 'pretty-bytes';
-import { useEffect, useMemo, useState } from 'react';
-
-const PAGE_SIZE = 50;
+import { useEffect, useState } from 'react';
 
 function DatatypeSettingsSamplesDialog({
     open,
@@ -63,20 +49,21 @@ function DatatypeSettingsSamplesDialog({
     const {
         datasets,
         count,
-        pageCount,
         pageIndex,
+        pageSize,
         setPage,
+        setPageSize,
         isLoading: datasetsLoading,
         isFetching: datasetsFetching,
         isError: datasetsError,
     } = useDatasetPagination(project?._id, {
         filters: { datatype: datatypeId, search },
-        initialPageSize: PAGE_SIZE,
         enabled: open,
     });
 
     const datatypeShortName = formatDatatypeToShortName(datatypeName);
     const existing = new Set(existingIds);
+    const totalDatasets = project?.stats?.datasets?.count ?? 0;
 
     const toggleDataset = (datasetId: string) => {
         setSelectedIds((current) =>
@@ -95,9 +82,9 @@ function DatatypeSettingsSamplesDialog({
     return (
         <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
             <DialogTitle>
-                Add sample {datatypeShortName} Datasets{project ? ` in ${project.name}` : ''}
+                Add {datatypeShortName} Datasets{project ? ` from ${project.name}` : ''}
             </DialogTitle>
-            <DialogContent>
+            <DialogContent sx={{ pb: 0 }}>
                 <Stack spacing={2} sx={{ pt: 1 }}>
                     <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
                         <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -169,7 +156,7 @@ function DatatypeSettingsSamplesDialog({
                                     : `This project has no ${datatypeShortName} datasets.`
                             )
                         ) : (
-                            <DatatypeSampleDatasetList
+                            <DatatypeSettingsSamplesDialogList
                                 datatypeName={datatypeName}
                                 datasets={datasets}
                                 existing={existing}
@@ -179,19 +166,30 @@ function DatatypeSettingsSamplesDialog({
                         )}
                     </Box>
 
-                    {project && count > 0 && (
+                    {project && !datasetsLoading && !datasetsError && (
                         <Stack direction="row" alignItems="center" justifyContent="space-between">
-                            <Typography variant="caption" color="text.secondary">
-                                {count.toLocaleString()} dataset{count === 1 ? '' : 's'}
+                            <TablePagination
+                                component="div"
+                                count={count}
+                                page={pageIndex}
+                                onPageChange={(_event, nextPage) => setPage(nextPage)}
+                                rowsPerPage={pageSize}
+                                onRowsPerPageChange={(event) => setPageSize(Number(event.target.value))}
+                                rowsPerPageOptions={[10, 20, 50, 100, 500]}
+                                disabled={datasetsFetching}
+                                slotProps={{
+                                    select: { disabled: datasetsFetching },
+                                }}
+                                sx={{
+                                    overflow: 'visible',
+                                    '& .MuiTablePagination-toolbar': { minHeight: 0, pl: 0 },
+                                    '& .MuiTablePagination-spacer': { display: 'none' },
+                                }}
+                            />
+                            <Typography variant="caption" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>
+                                {count.toLocaleString()} / {totalDatasets.toLocaleString()} dataset
+                                {totalDatasets === 1 ? '' : 's'}
                             </Typography>
-                            {pageCount > 1 && (
-                                <Pagination
-                                    size="small"
-                                    count={pageCount}
-                                    page={pageIndex + 1}
-                                    onChange={(_, value) => setPage(value - 1)}
-                                />
-                            )}
                         </Stack>
                     )}
                 </Stack>
@@ -211,110 +209,6 @@ function DatatypeSettingsSamplesDialog({
                 </Button>
             </DialogActions>
         </Dialog>
-    );
-}
-
-function DatatypeSampleDatasetList({
-    datatypeName,
-    datasets,
-    existing,
-    selectedIds,
-    onToggle,
-}: {
-    datatypeName: string;
-    datasets: IDatasetLite[];
-    existing: Set<string>;
-    selectedIds: string[];
-    onToggle: (datasetId: string) => void;
-}) {
-    const { data: apps } = useQuery(appQueries.list());
-    const appsMap = useMemo(() => new Map((apps ?? []).map((app) => [app._id, app])), [apps]);
-    const subjectSessionGroups = useMemo(() => {
-        const groups: { label: string; datasets: IDatasetLite[] }[] = [];
-        for (const dataset of datasets) {
-            const subject = dataset.meta?.subject || 'No subject';
-            const label = formatSubjectSession(subject, dataset.meta?.session);
-            const last = groups[groups.length - 1];
-            if (last?.label === label) last.datasets.push(dataset);
-            else groups.push({ label, datasets: [dataset] });
-        }
-        return groups;
-    }, [datasets]);
-
-    return (
-        <List dense disablePadding>
-            {subjectSessionGroups.map((group, index) => (
-                <li key={group.label}>
-                    <Box component="ul" sx={{ p: 0 }}>
-                        <ListSubheader
-                            sx={{
-                                lineHeight: '32px',
-                                fontWeight: 600,
-                                color: 'text.primary',
-                                borderBottom: '1px solid',
-                                borderTop: index === 0 ? 'none' : '1px solid',
-                                borderColor: 'divider',
-                            }}
-                        >
-                            {group.label}
-                        </ListSubheader>
-                        {group.datasets.map((dataset) => {
-                            const datasetId = dataset._id;
-                            if (!datasetId) return null;
-                            const alreadyAdded = existing.has(datasetId);
-                            return (
-                                <ListItemButton
-                                    key={datasetId}
-                                    disabled={alreadyAdded}
-                                    selected={selectedIds.includes(datasetId)}
-                                    onClick={() => onToggle(datasetId)}
-                                    dense
-                                >
-                                    <ListItemIcon sx={{ minWidth: 36 }}>
-                                        <Checkbox
-                                            size="small"
-                                            edge="start"
-                                            disableRipple
-                                            tabIndex={-1}
-                                            checked={alreadyAdded || selectedIds.includes(datasetId)}
-                                        />
-                                    </ListItemIcon>
-                                    <Box sx={{ flex: 1, minWidth: 0 }}>
-                                        <DatatypeNext
-                                            name={datatypeName}
-                                            useShortName
-                                            size="md"
-                                            datatypeTags={dataset.datatype_tags}
-                                            annotations={dataset.tags}
-                                        />
-                                        <Typography variant="caption" color="text.secondary" noWrap component="div">
-                                            {getDatasetSourceLabel(dataset, appsMap)}
-                                        </Typography>
-                                    </Box>
-                                    <Stack
-                                        direction="row"
-                                        spacing={0.5}
-                                        alignItems="center"
-                                        sx={{ ml: 1, flexShrink: 0 }}
-                                    >
-                                        {alreadyAdded && <Chip label="Added" size="small" color="success" />}
-                                        {!!dataset.size && (
-                                            <Typography
-                                                variant="caption"
-                                                color="text.secondary"
-                                                sx={{ minWidth: 56, textAlign: 'right' }}
-                                            >
-                                                {prettyBytes(dataset.size)}
-                                            </Typography>
-                                        )}
-                                    </Stack>
-                                </ListItemButton>
-                            );
-                        })}
-                    </Box>
-                </li>
-            ))}
-        </List>
     );
 }
 
