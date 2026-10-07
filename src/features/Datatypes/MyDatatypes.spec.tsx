@@ -24,6 +24,7 @@ vi.mock('@/contexts/AuthContext', () => ({
 }));
 
 vi.mock('notistack', () => ({
+    enqueueSnackbar: mockEnqueueSnackbar,
     useSnackbar: () => ({ enqueueSnackbar: mockEnqueueSnackbar }),
 }));
 
@@ -106,6 +107,47 @@ describe('MyDatatypes', () => {
             },
             expect.any(Object)
         );
+    });
+
+    it('shows a success snackbar and closes the dialog after create', async () => {
+        mockCreateDatatype.mockImplementation((_payload, options) => {
+            options.onSuccess({ _id: 'dt-1' });
+        });
+        renderMyDatatypes();
+
+        fireEvent.click(await screen.findByRole('button', { name: 'New Datatype' }));
+        fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), { target: { value: 'neuro/anat/t1w' } });
+        const createButton = screen.getByRole('button', { name: 'Create datatype' });
+        await waitFor(() => expect(createButton).toBeEnabled());
+        fireEvent.click(createButton);
+
+        expect(mockEnqueueSnackbar).toHaveBeenCalledWith('Datatype created successfully!', { variant: 'success' });
+        await waitFor(() => {
+            expect(screen.queryByRole('heading', { name: 'Create datatype' })).not.toBeInTheDocument();
+        });
+    });
+
+    it('shows an error snackbar and keeps the dialog open when create fails', async () => {
+        const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+        mockCreateDatatype.mockImplementation((_payload, options) => {
+            options.onError(new Error('nope'));
+        });
+        renderMyDatatypes();
+
+        try {
+            fireEvent.click(await screen.findByRole('button', { name: 'New Datatype' }));
+            fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), { target: { value: 'neuro/anat/t1w' } });
+            const createButton = screen.getByRole('button', { name: 'Create datatype' });
+            await waitFor(() => expect(createButton).toBeEnabled());
+            fireEvent.click(createButton);
+
+            expect(mockEnqueueSnackbar).toHaveBeenCalledWith('Failed to create datatype. Please try again.', {
+                variant: 'error',
+            });
+            expect(screen.getByRole('heading', { name: 'Create datatype' })).toBeInTheDocument();
+        } finally {
+            consoleError.mockRestore();
+        }
     });
 
     it('opens the create dialog from the sidenav new=true link', async () => {
