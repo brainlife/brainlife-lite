@@ -36,6 +36,12 @@ function SidenavMain({ sidenavExpanded }: { sidenavExpanded: boolean }) {
                 ...section,
                 items: section.items.filter(canAccessItem).map((item) => ({
                     ...item,
+                    action:
+                        item.action &&
+                        (!item.action.requiresWarehouseScope ||
+                            !!auth.payload.scopes?.warehouse?.includes(item.action.requiresWarehouseScope))
+                            ? item.action
+                            : undefined,
                     children: item.children?.filter(canAccessItem),
                 })),
             }))
