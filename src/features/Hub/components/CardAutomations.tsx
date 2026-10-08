@@ -1,19 +1,19 @@
+import PageSection from '@/components/PageSection';
 import { Box, CircularProgress, Typography } from '@mui/material';
-import { WorkflowIcon } from 'lucide-react';
+
 import useAutomationStatus from '../hooks/useAutomationStatus';
-import DashboardCard from './Card';
 import CardAutomationsListItem from './CardAutomationsListItem';
 
 function CardAutomations() {
     const { data, isLoading, isError } = useAutomationStatus();
 
     return (
-        <DashboardCard title="Automation Status" titleIcon={<WorkflowIcon size={20} />}>
+        <PageSection title="Automation Status" accent="projects">
             <Box
                 sx={{
-                    my: 2,
                     overflowY: 'auto',
-                    px: 2,
+                    flex: 1,
+                    minHeight: 0,
                 }}
                 className="sleek-scrollbar"
             >
@@ -44,7 +44,7 @@ function CardAutomations() {
                     </>
                 )}
             </Box>
-        </DashboardCard>
+        </PageSection>
     );
 }
 

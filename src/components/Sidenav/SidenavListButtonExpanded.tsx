@@ -103,7 +103,6 @@ function SidenavListButtonExpanded({
                 variant="body2"
                 sx={{
                     color: 'inherit',
-                    fontWeight: selected ? 600 : 400,
                     lineHeight: 1.3,
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',

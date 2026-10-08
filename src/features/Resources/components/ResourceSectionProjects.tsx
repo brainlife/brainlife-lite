@@ -20,7 +20,7 @@ import {
     Typography,
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronRight, Folder, FolderKanban, Globe, Search } from 'lucide-react';
+import { ChevronRight, Folder, Globe, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 
@@ -92,7 +92,7 @@ function ResourceSectionProjects({ resource }: { resource: IResource }) {
     if (!resource.gids?.length) return null;
 
     return (
-        <PageSection title="Projects" icon={<FolderKanban size={20} />} accent="resources">
+        <PageSection title="Projects" accent="resources">
             {resource.gids.includes(1) && (
                 <Alert severity="success" icon={<Globe size={18} />} sx={{ mb: 2 }}>
                     <AlertTitle sx={{ fontWeight: 'bold', mb: 0.25 }}>Public Resource</AlertTitle>

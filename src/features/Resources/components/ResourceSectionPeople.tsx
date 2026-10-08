@@ -2,11 +2,10 @@ import AvatarProfileProjectUser from '@/components/AvatarProfile/AvatarProfilePr
 import PageSection from '@/components/PageSection';
 import { IResource } from '@/models/Resource.model';
 import { Box, Stack, Typography } from '@mui/material';
-import { Users } from 'lucide-react';
 
 function ResourceSectionPeople({ resource }: { resource: IResource }) {
     return (
-        <PageSection title="People" icon={<Users size={20} />} accent="resources">
+        <PageSection title="People" accent="resources">
             <Stack spacing={2.5}>
                 <Box display="flex" flexDirection="column">
                     <Typography variant="subtitle2" color="primary" fontWeight="bold">

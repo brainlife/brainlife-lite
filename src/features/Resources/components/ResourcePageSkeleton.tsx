@@ -9,7 +9,6 @@ function PageSectionSkeleton({ action, children }: { action?: boolean; children?
                 p: { xs: 2.5, md: 3 },
                 border: '1px solid',
                 borderColor: 'divider',
-                borderTop: (theme) => `4px solid ${theme.palette.section.resources}`,
                 minWidth: 0,
             }}
         >
@@ -22,10 +21,7 @@ function PageSectionSkeleton({ action, children }: { action?: boolean; children?
                     mb: 1.5,
                 }}
             >
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
-                    <Skeleton variant="circular" width={20} height={20} />
-                    <Skeleton variant="text" width={120} height={28} />
-                </Box>
+                <Skeleton variant="text" width={120} height={28} />
                 {action && <Skeleton variant="rounded" width={56} height={30} sx={{ borderRadius: 1 }} />}
             </Box>
             {children ?? (

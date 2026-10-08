@@ -1,6 +1,6 @@
 import '@/App.css';
 import AppRoutes from '@/AppRoutes';
-import { Box, IconButton, ThemeProvider } from '@mui/material';
+import { Box, CssBaseline, GlobalStyles, IconButton, ThemeProvider } from '@mui/material';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { closeSnackbar, SnackbarProvider } from 'notistack';
 import { BrowserRouter, useLocation } from 'react-router-dom';
@@ -87,6 +87,8 @@ function App() {
             <BrowserRouter>
                 <AuthProvider>
                     <ThemeProvider theme={themeMui}>
+                        <CssBaseline />
+                        <GlobalStyles styles={(theme) => ({ html: { fontFamily: theme.typography.fontFamily } })} />
                         <AppLayout />
                     </ThemeProvider>
                 </AuthProvider>

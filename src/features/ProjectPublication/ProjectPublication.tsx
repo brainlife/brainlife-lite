@@ -9,15 +9,7 @@ import { publicationQueries } from '@/hooks/publicationQueries';
 import { resolveBannerImageUrl } from '@/utils/bannerImage';
 import awsLogo from '@/assets/aws.png';
 import brainlifeLogo from '@/assets/logo.svg';
-import {
-    Box,
-    Button,
-    Chip,
-    Paper,
-    Skeleton,
-    Stack,
-    Typography,
-} from '@mui/material';
+import { Box, Button, Chip, Paper, Skeleton, Stack, Typography } from '@mui/material';
 import Citation from '@components/Citation';
 import Markdown from '@components/Markdown/Markdown';
 import PublicationPathTree from './components/PublicationPathTree';
@@ -25,22 +17,17 @@ import ProjectPublicationRelease from '@features/ProjectPublication/components/P
 import PublicationVisualizationViewer from '@features/ProjectPublication/components/PublicationVisualizationViewer';
 import { useQuery } from '@tanstack/react-query';
 import {
-    BookOpen,
     Calendar,
     ChevronDown,
     ChevronRight,
     ChevronUp,
     Copy,
-    Database,
-    DollarSign,
     Expand,
     Edit,
     ExternalLink,
     FileImage,
-    FileText,
     Globe,
     Link as LinkIcon,
-    User,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, matchPath, useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -417,7 +404,9 @@ function ProjectPublication() {
                     <Box className="org-content-inner">
                         {!groups.length ? (
                             <Box className="content-section">
-                                <Typography color="text.secondary">No groups have been added to this publication yet.</Typography>
+                                <Typography color="text.secondary">
+                                    No groups have been added to this publication yet.
+                                </Typography>
                             </Box>
                         ) : currentGroup ? (
                             <Box className="group-content">
@@ -1230,9 +1219,11 @@ function ProjectPublication() {
 
             <Stack spacing={4} sx={{ maxWidth: '100%' }}>
                 {/* Citations Section */}
-                <PageSection title="Citations" icon={<BookOpen size={20} />} accent="datatypes">
+                <PageSection title="Citations" accent="datatypes">
                     {publication?.doi ? (
-                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 2 }}>
+                        <Box
+                            sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 2 }}
+                        >
                             <Citation doi={publication.doi} />
                             <CopyButtonCitation doi={publication.doi} />
                         </Box>
@@ -1244,7 +1235,7 @@ function ProjectPublication() {
                 </PageSection>
 
                 {/* Authors Section */}
-                <PageSection title="Authors" icon={<User size={20} />} accent="datatypes">
+                <PageSection title="Authors" accent="datatypes">
                     {(publication?.authors || []).length === 0 ? (
                         <Typography variant="body2" color="warning.main">
                             No authors specified
@@ -1252,9 +1243,16 @@ function ProjectPublication() {
                     ) : (
                         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
                             {((publication?.authors || []) as any[]).map((author, index) => {
-                                const key = typeof author === 'object' && author !== null ? (author._id || author.sub || author.id || author.name || index) : author;
+                                const key =
+                                    typeof author === 'object' && author !== null
+                                        ? author._id || author.sub || author.id || author.name || index
+                                        : author;
                                 return (
-                                    <AvatarProfileProjectUser key={String(key)} userId={author} displayName="fullname" />
+                                    <AvatarProfileProjectUser
+                                        key={String(key)}
+                                        userId={author}
+                                        displayName="fullname"
+                                    />
                                 );
                             })}
                         </Box>
@@ -1263,12 +1261,23 @@ function ProjectPublication() {
 
                 {/* Contributors Section */}
                 {(publication?.contributors || []).length > 0 && (
-                    <PageSection title="Contributors" icon={<User size={20} />} accent="datatypes">
+                    <PageSection title="Contributors" accent="datatypes">
                         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
                             {((publication?.contributors || []) as any[]).map((contributor, index) => {
-                                const key = typeof contributor === 'object' && contributor !== null ? (contributor._id || contributor.sub || contributor.id || contributor.name || index) : contributor;
+                                const key =
+                                    typeof contributor === 'object' && contributor !== null
+                                        ? contributor._id ||
+                                          contributor.sub ||
+                                          contributor.id ||
+                                          contributor.name ||
+                                          index
+                                        : contributor;
                                 return (
-                                    <AvatarProfileProjectUser key={String(key)} userId={contributor} displayName="fullname" />
+                                    <AvatarProfileProjectUser
+                                        key={String(key)}
+                                        userId={contributor}
+                                        displayName="fullname"
+                                    />
                                 );
                             })}
                         </Box>
@@ -1277,11 +1286,19 @@ function ProjectPublication() {
 
                 {/* Funding Sources Section */}
                 {(publication?.fundings || []).length > 0 && (
-                    <PageSection title="Funding Sources" icon={<DollarSign size={20} />} accent="datatypes">
+                    <PageSection title="Funding Sources" accent="datatypes">
                         <Stack spacing={1}>
                             {(publication?.fundings || []).map(({ id, _id, funder }, index) => (
-                                <Paper key={_id || index} variant="outlined" sx={{ p: 1.5, display: 'flex', alignItems: 'center', gap: 2 }}>
-                                    <Typography variant="subtitle2" fontWeight="bold" sx={{ width: 160, flexShrink: 0 }}>
+                                <Paper
+                                    key={_id || index}
+                                    variant="outlined"
+                                    sx={{ p: 1.5, display: 'flex', alignItems: 'center', gap: 2 }}
+                                >
+                                    <Typography
+                                        variant="subtitle2"
+                                        fontWeight="bold"
+                                        sx={{ width: 160, flexShrink: 0 }}
+                                    >
                                         {funder}
                                     </Typography>
                                     <Typography variant="body2" color="text.secondary">
@@ -1295,7 +1312,7 @@ function ProjectPublication() {
 
                 {/* Readme Section */}
                 {publication?.readme && (
-                    <PageSection title="ReadMe" icon={<FileText size={20} />} accent="datatypes">
+                    <PageSection title="ReadMe" accent="datatypes">
                         <Paper variant="outlined" sx={{ p: 2 }}>
                             <Markdown markdown={publication.readme} />
                         </Paper>
@@ -1303,7 +1320,7 @@ function ProjectPublication() {
                 )}
 
                 {/* Releases Section */}
-                <PageSection title="Releases" icon={<Database size={20} />} accent="datatypes">
+                <PageSection title="Releases" accent="datatypes">
                     {(publication?.releases || []).length === 0 ? (
                         <Typography variant="body2" color="warning.main">
                             No releases available
@@ -1317,7 +1334,7 @@ function ProjectPublication() {
 
                 {/* License Section */}
                 {publication?.license && (
-                    <PageSection title="License" icon={<BookOpen size={20} />} accent="datatypes">
+                    <PageSection title="License" accent="datatypes">
                         <DisplayLicenseInfo licenseId={publication.license} />
                     </PageSection>
                 )}

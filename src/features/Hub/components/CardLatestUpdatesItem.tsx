@@ -25,21 +25,24 @@ function CardLatestUpdatesItem({ update }: { update: IRecentUpdate }) {
             <Accordion
                 disableGutters
                 elevation={0}
-                sx={{ mb: 1 }}
                 expanded={isExpanded}
                 onChange={() => setIsExpanded(!isExpanded)}
+                sx={{
+                    mb: 1,
+                    bgcolor: 'grey.100',
+                    borderRadius: 1,
+                    overflow: 'hidden',
+                    '&:before': { display: 'none' },
+                }}
             >
                 <AccordionSummary
                     expandIcon={<ChevronDown size={18} />}
                     sx={{
-                        minHeight: '48px',
+                        minHeight: 48,
                         px: 2,
-                        bgcolor: 'grey.100',
-                        borderRadius: '4px',
-                        zIndex: 1,
-                        ':hover': {
-                            bgcolor: 'grey.200',
-                        },
+                        bgcolor: 'transparent',
+                        '&.Mui-expanded': { minHeight: 48 },
+                        '&:hover': { bgcolor: 'transparent' },
                     }}
                 >
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
@@ -67,49 +70,20 @@ function CardLatestUpdatesItem({ update }: { update: IRecentUpdate }) {
                         </Box>
                     </Box>
                 </AccordionSummary>
-                <AccordionDetails sx={{ pl: 4, pr: 0, py: 1 }}>
+                <AccordionDetails sx={{ px: 1.5, pt: 0, pb: 1.5 }}>
                     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-                        {/* Long part of the L shaped connector */}
-                        <Box
-                            sx={{
-                                height: 'calc(100% - 37px)',
-                                width: '2px',
-                                position: 'absolute',
-                                top: 0,
-                                border: '1px solid transparent',
-                                transform: isExpanded ? 'translateX(-400%) scaleY(1)' : 'translateX(-400%) scaleY(0)',
-                                transition: '200ms ease-in-out',
-                                borderLeftColor: 'var(--mui-palette-grey-300)',
-                            }}
-                        ></Box>
                         {update.children.map((child, idx) => (
                             <Box
                                 key={idx}
                                 sx={{
                                     display: 'flex',
-                                    position: 'relative',
                                     justifyContent: 'space-between',
                                     alignItems: 'center',
                                     px: 1.5,
-                                    py: 0.5,
-                                    border: '1px solid',
-                                    borderColor: 'grey.200',
+                                    py: 0.75,
                                     bgcolor: 'white',
-                                    borderRadius: '4px',
-                                    minHeight: '45px',
-                                    zIndex: 1,
-                                    // the before element allows us to draw the L shaped connector without
-                                    // using HTML elements
-                                    ':before': {
-                                        content: '""',
-                                        width: '16px',
-                                        borderBottom: '1px solid',
-                                        borderColor: 'var(--mui-palette-grey-300)',
-                                        transform: 'translate(-180%, 0%)',
-                                        backgroundColor: 'red',
-                                        position: 'absolute',
-                                        zIndex: 0,
-                                    },
+                                    borderRadius: 1,
+                                    minHeight: 45,
                                 }}
                             >
                                 <Typography
@@ -144,12 +118,9 @@ function CardLatestUpdatesItem({ update }: { update: IRecentUpdate }) {
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
-                p: 1.5,
-                mb: 1,
+                pl: 2,
+                pr: 3,
                 bgcolor: 'white',
-                border: '1px solid',
-                borderColor: 'grey.200',
-                borderRadius: '4px',
             }}
         >
             <Box>
@@ -161,6 +132,7 @@ function CardLatestUpdatesItem({ update }: { update: IRecentUpdate }) {
                         display: 'block',
                         '&:hover': { textDecoration: update.type === 'RULE' ? 'underline' : 'none' },
                     }}
+                    className="line-clamp-1"
                     onClick={() => handleRuleClick(update.projectId, update.ruleId)}
                 >
                     {update.name || 'Untitled'}

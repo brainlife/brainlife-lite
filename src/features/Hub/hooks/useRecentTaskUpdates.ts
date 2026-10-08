@@ -1,11 +1,10 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { instanceQueries } from '@/hooks/instanceQueries';
-import { PRIMARY_SERVICES_ONLY_QUERY_FILTER } from '@/hooks/taskQueries';
 import { projectQueries } from '@/hooks/projectQueries';
 import { ruleQueries } from '@/hooks/ruleQueries';
-import { taskQueries } from '@/hooks/taskQueries';
+import { PRIMARY_SERVICES_ONLY_QUERY_FILTER, taskQueries } from '@/hooks/taskQueries';
 import { IApp } from '@/models/App.model';
-import { EBrainlifeServiceName, ETaskStatus, ITask } from '@/models/Instance.model';
+import { ETaskStatus, ITask } from '@/models/Instance.model';
 import { IProjectPipelineGroup, IRule } from '@/models/Pipeline.model';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';

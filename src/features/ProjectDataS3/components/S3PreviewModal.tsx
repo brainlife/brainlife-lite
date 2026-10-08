@@ -457,7 +457,6 @@ function S3PreviewModal({
             margin: 0;
             padding: 40px;
             background: #f5f5f5;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -493,7 +492,6 @@ function S3PreviewModal({
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
         }
         .container {
             max-width: 100%;
@@ -535,7 +533,6 @@ function S3PreviewModal({
             margin: 0;
             padding: 40px;
             background: #f5f5f5;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             display: flex;
             justify-content: center;
             align-items: center;

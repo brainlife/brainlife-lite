@@ -1,5 +1,6 @@
-import { Alert, Box, CircularProgress, Divider, Icon, Link, Paper, Typography } from '@mui/material';
-import { Activity } from 'lucide-react';
+import PageSection from '@/components/PageSection';
+import { Alert, Box, CircularProgress, Link, Typography } from '@mui/material';
+
 import { useState } from 'react';
 import { useRecentTaskUpdates } from '../hooks/useRecentTaskUpdates';
 import './Card.styles.css';
@@ -33,37 +34,12 @@ function CardLatestUpdates() {
     const hasNoRecentUpdates = data && periods.every(({ key }) => !data[key] || data[key].length === 0);
 
     return (
-        <Paper
-            sx={{
-                boxSizing: 'border-box',
-                width: '100%',
-                height: '100%',
-                padding: '1rem',
-                borderTop: '4px solid',
-                borderTopColor: 'primary.main',
-                overflow: 'hidden',
-                display: 'flex',
-                flexDirection: 'column',
-            }}
-        >
-            <Box sx={{ display: 'flex', alignItems: 'center' }} mb={2}>
-                <Icon
-                    sx={{
-                        marginRight: '8px',
-                        bgcolor: 'secondary.light',
-                        padding: '4px',
-                        borderRadius: '4px',
-                    }}
-                >
-                    <Activity size={20} />
-                </Icon>
-                <Typography variant="h6">Latest Updates</Typography>
-            </Box>
-            <Divider />
+        <PageSection title="Latest Updates" accent="projects">
             <Box
                 sx={{
                     overflowY: 'auto',
-                    px: 2,
+                    flex: 1,
+                    minHeight: 0,
                 }}
                 className="sleek-scrollbar"
             >
@@ -95,7 +71,7 @@ function CardLatestUpdates() {
                                         variant="body2"
                                         color="text.secondary"
                                         sx={{
-                                            py: 1.5,
+                                            py: 1,
                                             mb: 1,
                                             display: 'block',
                                             textTransform: 'uppercase',
@@ -108,7 +84,7 @@ function CardLatestUpdates() {
                                         {label}
                                     </Typography>
                                     {displayedUpdates.map((update, updateIdx) => (
-                                        <Box key={updateIdx} mb={2}>
+                                        <Box key={updateIdx} mb={2} pr={1}>
                                             <CardLatestUpdatesItem update={update} />
                                         </Box>
                                     ))}
@@ -153,7 +129,7 @@ function CardLatestUpdates() {
                     </>
                 )}
             </Box>
-        </Paper>
+        </PageSection>
     );
 }
 

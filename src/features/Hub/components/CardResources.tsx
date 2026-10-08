@@ -1,11 +1,11 @@
+import PageSection from '@/components/PageSection';
 import { useAuth } from '@/contexts/AuthContext';
 import { resourceQueries } from '@/hooks/resourceQueries';
 import { IResource } from '@/models/Resource.model';
 import { Box, Button, Chip, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { ServerIcon } from 'lucide-react';
+
 import { useEffect, useMemo, useRef, useState } from 'react';
-import DashboardCard from './Card';
 import './Card.styles.css';
 import CardResource from './CardResource';
 
@@ -67,8 +67,8 @@ function CardResources() {
               : publicResources;
 
     return (
-        <DashboardCard title="Resources" titleIcon={<ServerIcon size={20} />}>
-            <Box py={1.5} display="flex" gap={1}>
+        <PageSection title="Resources" accent="projects">
+            <Box py={1.5} display="flex" gap={1} sx={{ flexShrink: 0 }}>
                 <Chip
                     component={Button}
                     onClick={() => setResourcesView('public-resources')}
@@ -99,11 +99,13 @@ function CardResources() {
             </Box>
             <Box
                 sx={{
-                    px: 1,
                     overflowY: 'auto',
                     gap: 2,
                     display: 'grid',
                     gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
+                    flex: 1,
+                    minHeight: 0,
+                    alignContent: 'start',
                 }}
                 className="sleek-scrollbar"
             >
@@ -116,7 +118,7 @@ function CardResources() {
                     <CardResource key={resource._id} resource={resource} />
                 ))}
             </Box>
-        </DashboardCard>
+        </PageSection>
     );
 }
 

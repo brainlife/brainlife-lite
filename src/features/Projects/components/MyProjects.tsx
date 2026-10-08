@@ -1,7 +1,17 @@
 import AppRoutesStyles from '@/AppRoutes.styles';
 import InputDebounced from '@/components/InputDebounced';
 import NewProjectModal from '@/components/NewProjectModal';
-import { Alert, Box, Button, InputAdornment, Pagination, Stack, TablePagination, Typography } from '@mui/material';
+import {
+    Alert,
+    Box,
+    Button,
+    InputAdornment,
+    Pagination,
+    Paper,
+    Stack,
+    TablePagination,
+    Typography,
+} from '@mui/material';
 import { Plus, Search } from 'lucide-react';
 import { useState } from 'react';
 import useSearchMyProjects from '../hooks/useSearchMyProjects';
@@ -113,34 +123,45 @@ function MyProjects() {
                     </Box>
 
                     <Box sx={{ flex: 1, minWidth: 0, maxWidth: '100%' }}>
-                        <InputDebounced
-                            fullWidth
-                            debounceMs={250}
-                            value={filters.search}
-                            onDebouncedChange={(search) => setFilters({ ...filters, search })}
-                            placeholder="Search by name or description..."
-                            sx={{ mb: 1 }}
-                            slotProps={{
-                                input: {
-                                    startAdornment: (
-                                        <InputAdornment position="start">
-                                            <Search size={18} />
-                                        </InputAdornment>
-                                    ),
-                                },
+                        <Paper
+                            elevation={0}
+                            sx={{
+                                p: 2,
+                                mb: 2,
+                                bgcolor: 'common.white',
+                                border: '1px solid',
+                                borderColor: 'divider',
                             }}
-                        />
+                        >
+                            <InputDebounced
+                                fullWidth
+                                debounceMs={250}
+                                value={filters.search}
+                                onDebouncedChange={(search) => setFilters({ ...filters, search })}
+                                placeholder="Search by name or description..."
+                                sx={{ mb: 1 }}
+                                slotProps={{
+                                    input: {
+                                        startAdornment: (
+                                            <InputAdornment position="start">
+                                                <Search size={18} />
+                                            </InputAdornment>
+                                        ),
+                                    },
+                                }}
+                            />
 
-                        <Pagination
-                            size="small"
-                            count={Math.max(pageCount, 1)}
-                            boundaryCount={1}
-                            sx={{ mt: 1, mb: 2 }}
-                            siblingCount={1}
-                            page={pageIndex + 1}
-                            onChange={(_, value) => setPage(value - 1)}
-                            disabled={isFetching}
-                        />
+                            <Pagination
+                                size="small"
+                                count={Math.max(pageCount, 1)}
+                                boundaryCount={1}
+                                sx={{ mt: 1 }}
+                                siblingCount={1}
+                                page={pageIndex + 1}
+                                onChange={(_, value) => setPage(value - 1)}
+                                disabled={isFetching}
+                            />
+                        </Paper>
 
                         {(isLoading || isFetching) && <ProjectsLoadingSkeleton />}
 

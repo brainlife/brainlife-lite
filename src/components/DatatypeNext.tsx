@@ -195,7 +195,8 @@ function DatatypeNext({
                     sx={{
                         fontSize: `${nameStyle.fontSize}px`,
                         padding: `${nameStyle.padding}px`,
-                        marginLeft: hasIcon ? '4px' : '0',
+                        paddingLeft: '0px',
+                        marginLeft: hasIcon ? '4px' : '0px',
                         marginRight: `4px`,
                         boxSizing: 'border-box',
                         color: nameColor,

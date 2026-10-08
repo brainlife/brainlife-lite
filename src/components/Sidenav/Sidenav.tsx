@@ -1,10 +1,10 @@
+import brainlifelogo from '@/assets/logo.svg';
+import '@/components/Sidenav/Sidenav.styles.css';
 import { SIDEBAR_WIDTH, SIDEBAR_WIDTH_SMALL, SIDENAV_SIDE_PADDING } from '@/components/Sidenav/Sidenav.types';
 import SidenavFooter from '@/components/Sidenav/SidenavFooter';
 import SidenavMain from '@/components/Sidenav/SidenavMain';
-import { Box, Divider, IconButton, Typography } from '@mui/material';
+import { Box, IconButton, Stack, Typography } from '@mui/material';
 import { MenuIcon } from 'lucide-react';
-import '@/components/Sidenav/Sidenav.styles.css';
-import brainlifelogo from '@/assets/logo.svg';
 
 function Sidenav({
     sidenavExpanded,
@@ -42,32 +42,32 @@ function Sidenav({
                     flexShrink: 0,
                 }}
             >
-                <img
-                    src={brainlifelogo}
-                    alt="BrainLife"
-                    style={{
-                        width: '24px',
-                        display: sidenavExpanded ? 'block' : 'none',
-                        height: '24px',
-                    }}
-                />
-                <Typography
-                    variant="subtitle2"
-                    sx={{
-                        display: sidenavExpanded ? 'block' : 'none',
-                        gap: 1,
-                        minWidth: 0,
-                        fontSize: '1.2rem',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                        color: 'primary.contrastText',
-                        fontWeight: 500,
-                        letterSpacing: '0.2em',
-                    }}
-                >
-                    BRAINLIFE
-                </Typography>
+                <Stack direction="row" alignItems="center" gap={1.5} ml={1}>
+                    <img
+                        src={brainlifelogo}
+                        alt="BrainLife"
+                        style={{
+                            width: '24px',
+                            display: sidenavExpanded ? 'block' : 'none',
+                            height: '24px',
+                        }}
+                    />
+                    <Typography
+                        variant="subtitle2"
+                        sx={{
+                            display: sidenavExpanded ? 'block' : 'none',
+                            gap: 1,
+                            minWidth: 0,
+                            fontSize: '1rem',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                            color: 'primary.contrastText',
+                        }}
+                    >
+                        Brainlife
+                    </Typography>
+                </Stack>
                 <IconButton
                     color="inherit"
                     size="small"
@@ -89,7 +89,6 @@ function Sidenav({
                     )}
                 </IconButton>
             </Box>
-            <Divider sx={{ bgcolor: 'grey.800', mb: 0.5 }} />
 
             <Box style={{ overflowY: 'auto', overflowX: 'hidden' }} className="sidenav-scrollbar">
                 <SidenavMain sidenavExpanded={sidenavExpanded} />

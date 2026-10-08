@@ -6,7 +6,7 @@ import ProjectPageSidebar from '@/features/ProjectOverview/components/ProjectPag
 import { projectQueries } from '@/hooks/projectQueries';
 import { Box, Grid, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { FileText, Newspaper, Quote } from 'lucide-react';
+
 import { useParams } from 'react-router-dom';
 import ProjectPageHeader from './components/ProjectPageHeader';
 
@@ -41,7 +41,7 @@ function ProjectOverview() {
             <Grid container spacing={{ xs: 2, lg: 8 }} alignItems="flex-start">
                 <Grid size={{ xs: 12, md: 8 }} sx={{ minWidth: 0 }}>
                     <Stack spacing={4}>
-                        <PageSection title="ReadMe" icon={<FileText size={20} />} accent="projects">
+                        <PageSection title="ReadMe" accent="projects">
                             {project.readme ? (
                                 <Markdown markdown={project.readme} />
                             ) : (
@@ -54,7 +54,6 @@ function ProjectOverview() {
                         <PageSection
                             title="Citations"
                             description="The following were used to generate the data in this project. Please use the given citations to cite the Apps/Resources used."
-                            icon={<Quote size={20} />}
                             accent="projects"
                         >
                             <ProjectOverviewAccordionItemCitations />
@@ -63,7 +62,6 @@ function ProjectOverview() {
                         <PageSection
                             title={`Related Articles (${relatedArticleCount})`}
                             description="Journals and articles related to this project based on name and description."
-                            icon={<Newspaper size={20} />}
                             accent="projects"
                         >
                             <ProjectOverviewAccordionItemRelatedArticles project={project} />

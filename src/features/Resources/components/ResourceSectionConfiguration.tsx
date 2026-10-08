@@ -2,7 +2,6 @@ import PageSection from '@/components/PageSection';
 import ResourceCapacityRows from './ResourceCapacityRows';
 import { IResource } from '@/models/Resource.model';
 import { Box, Stack, Table, TableBody, TableCell, TableRow, Typography } from '@mui/material';
-import { Settings2 } from 'lucide-react';
 
 function ResourceSectionConfiguration({ resource }: { resource: IResource }) {
     const isAwsBatch = resource.resource_type === 'aws_batch';
@@ -18,7 +17,7 @@ function ResourceSectionConfiguration({ resource }: { resource: IResource }) {
     if (!hasConfig) return null;
 
     return (
-        <PageSection title="Configuration" icon={<Settings2 size={20} />} accent="resources">
+        <PageSection title="Configuration" accent="resources">
             <Stack spacing={3}>
                 {isAwsBatch && resource.aws_config && (
                     <Table size="small">

@@ -4,9 +4,13 @@
 const AppRoutesStyles = {
     margin: {
         '@': '0 2rem',
-        '@md': '0 4rem',
-        '@lg': '0 5rem',
-        '@xl': '0 6rem',
+        '@md': '0 2rem',
+        '@lg': '0 4rem',
+        '@xl': '0 4rem',
+    },
+    padding: {
+        pt: 4,
+        pb: 6,
     },
 };
 

@@ -10,7 +10,7 @@ import { datasetQueries } from '@/hooks/datasetQueries';
 import { IDataType } from '@/models/App.model';
 import { Box, Link, Skeleton, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { Database, Eye, Users } from 'lucide-react';
+
 import { Link as RouterLink } from 'react-router-dom';
 
 function DatatypePageSidebar({ datatype }: { datatype: IDataType }) {
@@ -26,7 +26,7 @@ function DatatypePageSidebar({ datatype }: { datatype: IDataType }) {
 
     return (
         <Stack spacing={4}>
-            <PageSection title="Maintainers" icon={<Users size={20} />} accent="datatypes">
+            <PageSection title="Maintainers" accent="datatypes">
                 {maintainerIds.length === 0 ? (
                     <Typography variant="body2" color="text.secondary">
                         No maintainers listed
@@ -40,7 +40,7 @@ function DatatypePageSidebar({ datatype }: { datatype: IDataType }) {
                 )}
             </PageSection>
 
-            <PageSection title="Visualizers" icon={<Eye size={20} />} accent="datatypes">
+            <PageSection title="Visualizers" accent="datatypes">
                 {visualizers.length === 0 ? (
                     <Typography variant="body2" color="text.secondary">
                         No visualizers listed
@@ -85,7 +85,7 @@ function DatatypePageSidebar({ datatype }: { datatype: IDataType }) {
                 )}
             </PageSection>
 
-            <PageSection title="Samples" icon={<Database size={20} />} accent="datatypes">
+            <PageSection title="Samples" accent="datatypes">
                 {sampleIds.length === 0 ? (
                     <Typography variant="body2" color="text.secondary">
                         No sample datasets

@@ -1,8 +1,7 @@
 import { colors } from '@mui/material';
 import { grey } from '@mui/material/colors';
 import { createTheme } from '@mui/material/styles';
-import '@fontsource/work-sans';
-import '@fontsource/roboto';
+import { appFontFamily } from './appFont';
 
 declare module '@mui/material/styles' {
     interface TypographyVariants {
@@ -37,32 +36,15 @@ const PRIMARY_MAIN = '#2d3748';
 const Theme = createTheme({
     cssVariables: true,
     typography: {
-        fontFamily: '"Work Sans", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+        fontFamily: appFontFamily,
         monospace: 'ui-monospace, SFMono-Regular, Menlo, monospace',
-        h1: {
-            fontFamily: '"Work Sans", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-        },
-        h2: {
-            fontFamily: '"Work Sans", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-        },
-        h3: {
-            fontFamily: '"Work Sans", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-        },
-        h4: {
-            fontFamily: '"Work Sans", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-        },
-        h5: {
-            fontFamily: '"Work Sans", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-        },
-        h6: {
-            fontFamily: '"Work Sans", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-        },
-        body1: {
-            fontFamily: '"Work Sans", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-        },
-        body2: {
-            fontFamily: '"Work Sans", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-        },
+        subtitle1: { fontWeight: 300 },
+        subtitle2: { fontWeight: 300 },
+        body1: { fontWeight: 300 },
+        body2: { fontWeight: 300 },
+        button: { fontWeight: 300 },
+        caption: { fontWeight: 300 },
+        overline: { fontWeight: 300 },
     },
     palette: {
         primary: {
@@ -76,7 +58,7 @@ const Theme = createTheme({
             main: '#caa913',
         },
         background: {
-            default: '#fff',
+            default: grey[200],
         },
         text: {
             primary: '#2D3748',
@@ -91,6 +73,13 @@ const Theme = createTheme({
         },
     },
     components: {
+        MuiPaper: {
+            styleOverrides: {
+                rounded: {
+                    borderRadius: 18,
+                },
+            },
+        },
         MuiSkeleton: {
             styleOverrides: {
                 root: {

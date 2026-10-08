@@ -5,7 +5,7 @@ import { VersionField } from '@/features/DANDI/components/DANDIMetadataFields';
 import { useCollectionNavigation } from '@/features/Collections/contexts/CollectionNavigationContext';
 import useGetDataladCollectionById from '@/hooks/useGetDataladCollectionById';
 import { Box, Button, Divider, Grid, Link, Stack, Typography } from '@mui/material';
-import { AlignLeft, ExternalLink, FileText, HandCoins, Scale } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import CollectionPageHeader from './components/CollectionPageHeader';
 import CollectionPageSidebar from './components/CollectionPageSidebar';
 
@@ -58,7 +58,7 @@ function CollectionOverview() {
             <Grid container spacing={{ xs: 2, lg: 8 }} alignItems="flex-start">
                 <Grid size={{ xs: 12, md: 8 }} sx={{ minWidth: 0 }}>
                     <Stack spacing={4}>
-                        <PageSection title="Overview" icon={<FileText size={20} />} accent="datatypes">
+                        <PageSection title="Overview" accent="datatypes">
                             <Grid container spacing={2}>
                                 <Grid size={{ xs: 12, sm: 6 }}>
                                     <VersionField label="Name">
@@ -100,7 +100,7 @@ function CollectionOverview() {
                             </Grid>
                         </PageSection>
 
-                        <PageSection title="About" icon={<AlignLeft size={20} />} accent="datatypes">
+                        <PageSection title="About" accent="datatypes">
                             {collection.README ? (
                                 <Box sx={{ typography: 'body2', color: 'text.secondary' }}>
                                     <Markdown markdown={collection.README} />
@@ -112,7 +112,7 @@ function CollectionOverview() {
                             )}
                         </PageSection>
 
-                        <PageSection title="License" icon={<Scale size={20} />} accent="datatypes">
+                        <PageSection title="License" accent="datatypes">
                             {license ? (
                                 <Stack spacing={1.5}>
                                     <Stack direction="row" spacing={1.5} alignItems="center">
@@ -170,7 +170,7 @@ function CollectionOverview() {
                             )}
                         </PageSection>
 
-                        <PageSection title="Acknowledgements" icon={<HandCoins size={20} />} accent="datatypes">
+                        <PageSection title="Acknowledgements" accent="datatypes">
                             {acknowledgements.length === 0 ? (
                                 <Typography variant="body2" color="warning.main">
                                     No acknowledgements

@@ -14,7 +14,7 @@ import {
     ListItemText,
     Typography,
 } from '@mui/material';
-import { ChevronRight, Github, Search, Server } from 'lucide-react';
+import { ChevronRight, Github, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
 type ResourceService = NonNullable<NonNullable<IResource['config']>['services']>[number];
@@ -119,7 +119,7 @@ function ResourceSectionApps({ resource }: { resource: IResource }) {
 
     if (services.length === 0) {
         return (
-            <PageSection title="Apps" icon={<Server size={20} />} accent="resources">
+            <PageSection title="Apps" accent="resources">
                 <Typography variant="body2" color="text.secondary">
                     No apps are enabled on this resource.
                 </Typography>
@@ -128,7 +128,7 @@ function ResourceSectionApps({ resource }: { resource: IResource }) {
     }
 
     return (
-        <PageSection title={`Apps (${services.length})`} icon={<Server size={20} />} accent="resources">
+        <PageSection title={`Apps (${services.length})`} accent="resources">
             <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
                 Apps enabled to run on this resource.
             </Typography>

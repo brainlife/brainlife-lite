@@ -2,7 +2,6 @@ import PageSection from '@/components/PageSection';
 import { IDataType } from '@/models/App.model';
 import { normalizeDatatypeTagList } from '@/utils/Datatype.helpers';
 import { Box, Link, Stack, Typography } from '@mui/material';
-import { Upload } from 'lucide-react';
 
 const sidecarExample = `{
     "key1": "value1",
@@ -41,12 +40,7 @@ function DatatypeUploadHints({ datatype }: { datatype: IDataType }) {
     const datatypeTags = normalizeDatatypeTagList(datatype.datatype_tags);
 
     return (
-        <PageSection
-            title="Upload Instructions"
-            description="Uploading data via the CLI"
-            icon={<Upload size={20} />}
-            accent="datatypes"
-        >
+        <PageSection title="Upload Instructions" description="Uploading data via the CLI" accent="datatypes">
             <Stack spacing={1.5}>
                 <Typography variant="body2" color="text.secondary">
                     You can upload your data in this datatype using{' '}

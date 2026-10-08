@@ -5,7 +5,7 @@ import { resourceQueries } from '@/hooks/resourceQueries';
 import { ETaskStatus } from '@/models/Instance.model';
 import { Box, Divider, List, Skeleton, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { Activity } from 'lucide-react';
+
 import { useMemo } from 'react';
 
 type ResourceTask = {
@@ -98,14 +98,14 @@ function ResourceSectionJobs({ resourceId }: { resourceId: string }) {
 
     if (isLoadingTasks || isLoadingProjects) {
         return (
-            <PageSection title="Jobs" icon={<Activity size={20} />} accent="resources">
+            <PageSection title="Jobs" accent="resources">
                 <Skeleton variant="rectangular" height={200} sx={{ borderRadius: 1 }} />
             </PageSection>
         );
     }
 
     return (
-        <PageSection title="Jobs" icon={<Activity size={20} />} accent="resources">
+        <PageSection title="Jobs" accent="resources">
             <Stack spacing={3}>
                 <ResourceSectionJobsView
                     title="Running"

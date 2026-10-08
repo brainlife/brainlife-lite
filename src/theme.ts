@@ -1,13 +1,6 @@
 import { extendTheme, ThemeConfig } from '@chakra-ui/react';
 import { mode } from '@chakra-ui/theme-tools';
-import '@fontsource/work-sans/300.css';
-import '@fontsource/work-sans/400.css';
-import '@fontsource/work-sans/500.css';
-import '@fontsource/work-sans/700.css';
-import '@fontsource/roboto/300.css';
-import '@fontsource/roboto/400.css';
-import '@fontsource/roboto/500.css';
-import '@fontsource/roboto/700.css';
+import { appFontFamily } from './appFont';
 
 // baseTheme.colors.yellow.700
 
@@ -17,6 +10,10 @@ const config: ThemeConfig = {
 
 const theme = extendTheme({
     config,
+    fonts: {
+        heading: appFontFamily,
+        body: appFontFamily,
+    },
     colors: {
         primary: {
             main: '#2d3748',
@@ -94,13 +91,15 @@ const theme = extendTheme({
         global: (props: any) => ({
             body: {
                 bg: mode('light', 'dark')(props),
+                fontFamily: appFontFamily,
+                fontWeight: 300,
             },
         }),
     },
     semanticTokens: {
         fonts: {
-            heading: `'Inter', 'Work Sans', sans-serif`,
-            body: `'Inter', 'Roboto', sans-serif`,
+            heading: appFontFamily,
+            body: appFontFamily,
         },
         colors: {
             error: {

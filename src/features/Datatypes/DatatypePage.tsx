@@ -12,10 +12,8 @@ import DatatypePageSidebar from '@/features/Datatypes/components/DatatypePageSid
 import { datatypeQueries } from '@/hooks/datatypeQueries';
 import { Alert, Box, Button, Chip, Divider, Grid, Skeleton, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { Calendar, FileText, FolderTree, LayoutGrid, Pencil, Tags } from 'lucide-react';
+import { Calendar, Pencil } from 'lucide-react';
 import { Link as RouterLink, useParams } from 'react-router-dom';
-
-const datatypePagePaddingSx = { pt: 2, px: { xs: 1, md: 2, lg: 5, xl: 8 }, pb: 6 };
 
 function DatatypePage() {
     const { datatypeId } = useParams<{ datatypeId: string }>();
@@ -25,7 +23,7 @@ function DatatypePage() {
 
     if (isError) {
         return (
-            <Box margin={AppRoutesStyles.margin} sx={datatypePagePaddingSx}>
+            <Box margin={AppRoutesStyles.margin} sx={AppRoutesStyles.padding}>
                 <Typography color="error" variant="body2">
                     There was an error loading this datatype. Please try again.
                 </Typography>
@@ -38,7 +36,7 @@ function DatatypePage() {
 
     if (isLoading) {
         return (
-            <Box margin={AppRoutesStyles.margin} sx={datatypePagePaddingSx}>
+            <Box margin={AppRoutesStyles.margin} sx={AppRoutesStyles.padding}>
                 <Skeleton height={24} width={200} sx={{ mb: 1 }} />
                 <Skeleton variant="rectangular" height={72} sx={{ mb: 3, borderRadius: 1 }} />
                 <Grid container spacing={3}>
@@ -56,7 +54,7 @@ function DatatypePage() {
 
     if (!datatype) {
         return (
-            <Box margin={AppRoutesStyles.margin} sx={datatypePagePaddingSx}>
+            <Box margin={AppRoutesStyles.margin} sx={AppRoutesStyles.padding}>
                 <Alert severity="info">This datatype could not be found.</Alert>
                 <Button component={RouterLink} to="/datatypes?scope=public" size="small" sx={{ mt: 1 }}>
                     Back to Datatypes
@@ -66,7 +64,7 @@ function DatatypePage() {
     }
 
     return (
-        <Box margin={AppRoutesStyles.margin} sx={datatypePagePaddingSx}>
+        <Box margin={AppRoutesStyles.margin} sx={AppRoutesStyles.padding}>
             <Box sx={{ mb: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
                 <Breadcrumbs
                     breadcrumbs={[{ name: 'Datatypes', path: '/datatypes?scope=public' }, { name: datatype.name }]}
@@ -106,7 +104,6 @@ function DatatypePage() {
                         <PageSection
                             title="Files & directories"
                             description="The following files/directories are expected to be part of this datatype"
-                            icon={<FolderTree size={20} />}
                             accent="datatypes"
                         >
                             <DatatypeFiles datatype={datatype} />
@@ -115,13 +112,12 @@ function DatatypePage() {
                         <PageSection
                             title="Official tags"
                             description="Tags officially supported for this datatype"
-                            icon={<Tags size={20} />}
                             accent="datatypes"
                         >
                             <DatatypeOfficialTags datatype={datatype} />
                         </PageSection>
 
-                        <PageSection title="About" icon={<FileText size={20} />} accent="datatypes">
+                        <PageSection title="About" accent="datatypes">
                             {datatype.readme ? (
                                 <Markdown markdown={datatype.readme} />
                             ) : (
@@ -134,7 +130,6 @@ function DatatypePage() {
                         <PageSection
                             title="Apps"
                             description="Apps that take this datatype as input, or product this datatype as output"
-                            icon={<LayoutGrid size={20} />}
                             accent="datatypes"
                         >
                             <DatatypeApps datatypeId={datatype._id || ''} />

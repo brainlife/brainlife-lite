@@ -228,3 +228,8 @@ export interface IChatSessionSummary {
     createdAt?: string;
     updatedAt?: string;
 }
+
+export type SkaiLocationState = {
+    id: string;
+    prompt: string;
+};

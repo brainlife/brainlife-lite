@@ -14,7 +14,7 @@ import { ruleQueries } from '@/hooks/ruleQueries';
 import { ETaskStatus } from '@/models/Instance.model';
 import { Alert, Box, Chip, CircularProgress, Grid, ListItemButton, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { AlertTriangle, Bot, CheckCircle2, CircleX, History, ListIcon, Server } from 'lucide-react';
+import { AlertTriangle, Bot, ListIcon } from 'lucide-react';
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 
@@ -142,7 +142,6 @@ function ProjectProcessingSummary() {
                             <PageSection
                                 title="Needs Action"
                                 description="Blockers preventing your automations from running on subject/sessions."
-                                icon={<AlertTriangle size={20} />}
                                 accent="projects"
                             >
                                 <Alert severity="info" icon={<CircularProgress size={18} color="inherit" />}>
@@ -153,7 +152,6 @@ function ProjectProcessingSummary() {
                             <PageSection
                                 title="Needs Action"
                                 description="Blockers preventing your automations from running on subject/sessions."
-                                icon={<AlertTriangle size={20} />}
                                 accent="projects"
                             >
                                 <SummaryNeedsAction items={needsActionItems} />
@@ -163,7 +161,6 @@ function ProjectProcessingSummary() {
                         <PageSection
                             title="Failed"
                             description="Processes filtered by app and failed status."
-                            icon={<CircleX size={20} />}
                             accent="projects"
                         >
                             <Stack spacing={0.5}>
@@ -206,7 +203,6 @@ function ProjectProcessingSummary() {
                         <PageSection
                             title="Completed"
                             description="Processes filtered by app and completed status."
-                            icon={<CheckCircle2 size={20} />}
                             accent="projects"
                         >
                             <Stack spacing={0.5}>
@@ -247,7 +243,7 @@ function ProjectProcessingSummary() {
                         </PageSection>
 
                         {!hasNeedsActionItems && (
-                            <PageSection title="No action needed" icon={<CheckCircle2 size={20} />} accent="projects">
+                            <PageSection title="No action needed" accent="projects">
                                 <Typography variant="body2" color="text.secondary">
                                     {activeRules.length === 0
                                         ? 'No active automations.'
@@ -264,7 +260,6 @@ function ProjectProcessingSummary() {
                             <PageSection
                                 title="Recent Updates"
                                 description="Most recently updated automations in this project."
-                                icon={<History size={20} />}
                                 accent="projects"
                             >
                                 <SummaryRecentUpdates rules={activeRules ?? []} />
@@ -272,7 +267,6 @@ function ProjectProcessingSummary() {
                             <PageSection
                                 title="Resources in use"
                                 description="Jobs running in this project are using these resources."
-                                icon={<Server size={20} />}
                                 accent="projects"
                             >
                                 <SummaryResourcesInUse resourcesInUse={resourcesInUse} />

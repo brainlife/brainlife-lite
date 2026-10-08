@@ -2,7 +2,7 @@ import Markdown from '@/components/Markdown/Markdown';
 import PageSection from '@/components/PageSection';
 import { IProject } from '@/models/Project.model';
 import { Box, FormControl, MenuItem, Select, Typography } from '@mui/material';
-import { FileCheck } from 'lucide-react';
+
 import { useMemo, useState } from 'react';
 
 function ProjectSectionDataAgreements({ project }: { project: IProject }) {
@@ -26,7 +26,7 @@ function ProjectSectionDataAgreements({ project }: { project: IProject }) {
     const selectedAgreement = agreementOptions.find((option) => option.key === activeKey);
 
     return (
-        <PageSection title="Data Agreements" icon={<FileCheck size={20} />} accent="projects">
+        <PageSection title="Data Agreements" accent="projects">
             {agreementOptions.length === 0 ? (
                 <Typography variant="body2" color="text.secondary">
                     No data agreements

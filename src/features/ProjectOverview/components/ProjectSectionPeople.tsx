@@ -2,7 +2,6 @@ import AvatarProfileProjectUser from '@/components/AvatarProfile/AvatarProfilePr
 import PageSection from '@/components/PageSection';
 import { IProject } from '@/models/Project.model';
 import { Box, Stack, Typography } from '@mui/material';
-import { Users } from 'lucide-react';
 
 function PeopleGroup({ title, userIds, emptyLabel }: { title: string; userIds: string[]; emptyLabel: string }) {
     return (
@@ -27,7 +26,7 @@ function PeopleGroup({ title, userIds, emptyLabel }: { title: string; userIds: s
 
 function ProjectSectionPeople({ project }: { project: IProject }) {
     return (
-        <PageSection title="People" icon={<Users size={20} />} accent="projects">
+        <PageSection title="People" accent="projects">
             <Stack spacing={2.5}>
                 <PeopleGroup title="Admins" userIds={project.admins || []} emptyLabel="No admins" />
                 <PeopleGroup title="Members" userIds={project.members || []} emptyLabel="No members" />

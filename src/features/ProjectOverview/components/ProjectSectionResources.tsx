@@ -17,7 +17,7 @@ import {
     Typography,
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronRight, Cloud, Globe, Lock, Server } from 'lucide-react';
+import { ChevronRight, Cloud, Globe, Lock } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 
@@ -37,7 +37,7 @@ function ProjectSectionResources({ project }: { project: IProject }) {
     }, [data?.resources, project.group_id]);
 
     return (
-        <PageSection title="Resources" icon={<Server size={20} />} accent="projects">
+        <PageSection title="Resources" accent="projects">
             <Stack spacing={2}>
                 <Alert
                     severity={usesPublicResources ? 'success' : 'warning'}

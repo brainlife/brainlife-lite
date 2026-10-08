@@ -19,8 +19,6 @@ function DashboardCard({
                 overflow: 'hidden',
                 display: 'flex',
                 flexDirection: 'column',
-                borderTop: '4px solid',
-                borderTopColor: 'primary.main',
             }}
         >
             <Box sx={{ display: 'flex', alignItems: 'center' }} mb={2}>

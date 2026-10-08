@@ -1,4 +1,4 @@
-import { Accordion, AccordionSummary, Typography, AccordionDetails, Box, Link, Paper } from '@mui/material';
+import { Accordion, AccordionSummary, Typography, AccordionDetails, Box, Link } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
 import { ChevronDown } from 'lucide-react';
 import { buildPipelinePath } from '@/features/ProjectProcessing/contexts/ProjectProcessingNavigationContext.helpers';
@@ -45,8 +45,8 @@ function RulePieChart({ status }: { status: IAutomationRuleStatus }) {
 
     return (
         <PieChart
-            width={50}
-            height={50}
+            width={44}
+            height={44}
             hideLegend
             localeText={{
                 noData: '--',
@@ -58,10 +58,10 @@ function RulePieChart({ status }: { status: IAutomationRuleStatus }) {
                         highlight: 'item',
                         fade: 'global',
                     },
-                    innerRadius: 15,
-                    outerRadius: 25,
-                    paddingAngle: 6,
-                    cornerRadius: 2,
+                    innerRadius: 10,
+                    outerRadius: 22,
+                    paddingAngle: 2,
+                    cornerRadius: 1,
                     startAngle: -90,
                     endAngle: 270,
                     cx: '50%',
@@ -75,130 +75,159 @@ function RulePieChart({ status }: { status: IAutomationRuleStatus }) {
 function CardAutomationsListItem({ status }: { status: IAutomationRuleStatus }) {
     if (status.children) {
         return (
-            <Box>
-                <Accordion sx={{ mb: 2 }} disableGutters variant="elevation" elevation={0} defaultExpanded>
-                    <AccordionSummary expandIcon={<ChevronDown size={18} />} sx={{ bgcolor: 'grey.100' }}>
-                        <Box
-                            sx={{
-                                display: 'flex',
-                                flexDirection: 'column',
-                                width: '100%',
-                                px: 1,
-                            }}
-                        >
-                            <Box
-                                sx={{
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'space-between',
-                                    width: '100%',
-                                }}
-                            >
-                                <Typography variant="body1">
-                                    {status.name} ({status.children.length})
-                                </Typography>
-                                <Typography
-                                    variant="body2"
-                                    color="text.secondary"
-                                    sx={{ fontSize: '12px' }}
-                                    whiteSpace="nowrap"
-                                >
-                                    Updated:{' '}
-                                    {status.lastUpdated ? new Date(status.lastUpdated).toLocaleDateString() : ''}
-                                </Typography>
-                            </Box>
+            <Accordion
+                disableGutters
+                elevation={0}
+                defaultExpanded
+                sx={{
+                    mb: 1,
+                    bgcolor: 'grey.100',
+                    borderRadius: 1,
+                    overflow: 'hidden',
+                    '&:before': { display: 'none' },
+                }}
+            >
+                <AccordionSummary
+                    expandIcon={<ChevronDown size={18} />}
+                    sx={{
+                        minHeight: 48,
+                        px: 2,
+                        bgcolor: 'transparent',
+                        '&.Mui-expanded': { minHeight: 48 },
+                        '&:hover': { bgcolor: 'transparent' },
+                    }}
+                >
+                    <Box
+                        sx={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            width: '100%',
+                            gap: 1,
+                            pr: 1,
+                        }}
+                    >
+                        <Box sx={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+                            <Typography variant="body2">
+                                {status.name} ({status.children.length})
+                            </Typography>
                             <Link
                                 component={RouterLink}
                                 to={`/projects/${status.projectId}`}
                                 underline="hover"
                                 variant="body2"
-                                sx={{ fontSize: '12px', color: 'grey' }}
+                                color="text.secondary"
+                                sx={{ fontSize: '12px' }}
                             >
                                 {status.projectName}
                             </Link>
                         </Box>
-                    </AccordionSummary>
-                    <AccordionDetails>
-                        <Box
-                            sx={{
-                                display: 'grid',
-                                gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
-                                gap: 2,
-                            }}
+                        <Typography
+                            variant="caption"
+                            color="text.secondary"
+                            sx={{ flexShrink: 0, letterSpacing: 0.5, fontWeight: 600 }}
                         >
-                            {status.children.map((rule) => (
-                                <Box key={rule.ruleId} mb={2} px={1} sx={{ display: 'flex', alignItems: 'center' }}>
-                                    <Box sx={{ mr: 2 }}>
-                                        <RulePieChart status={rule} />
-                                    </Box>
-                                    <Box>
-                                        <Link
-                                            component={RouterLink}
-                                            to={buildPipelinePath(rule.projectId || '', { ruleId: rule.ruleId || '' })}
-                                            underline="hover"
-                                            variant="body2"
-                                            fontWeight="bold"
-                                        >
-                                            {rule.name}
-                                        </Link>
-                                        <Typography
-                                            variant="body2"
-                                            color="text.secondary"
-                                            sx={{ fontSize: '12px' }}
-                                            whiteSpace="nowrap"
-                                        >
-                                            Updated:{' '}
-                                            {status.lastUpdated
-                                                ? new Date(status.lastUpdated).toLocaleDateString()
-                                                : ''}
-                                        </Typography>
-                                    </Box>
+                            GROUP
+                        </Typography>
+                    </Box>
+                </AccordionSummary>
+                <AccordionDetails sx={{ px: 1.5, pt: 0, pb: 1.5 }}>
+                    <Box
+                        sx={{
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))',
+                            gap: 1,
+                        }}
+                    >
+                        {status.children.map((rule) => (
+                            <Box
+                                key={rule.ruleId}
+                                component={RouterLink}
+                                to={buildPipelinePath(rule.projectId || '', { ruleId: rule.ruleId || '' })}
+                                sx={{
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    alignItems: 'stretch',
+                                    gap: 1,
+                                    p: 1.5,
+                                    bgcolor: 'common.white',
+                                    borderRadius: 1,
+                                    textDecoration: 'none',
+                                    color: 'inherit',
+                                    transition: 'box-shadow 0.15s ease',
+                                    '&:hover': {
+                                        boxShadow: 1,
+                                    },
+                                }}
+                            >
+                                <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+                                    <RulePieChart status={rule} />
                                 </Box>
-                            ))}
-                        </Box>
-                    </AccordionDetails>
-                </Accordion>
-            </Box>
+                                <Typography
+                                    variant="caption"
+                                    sx={{
+                                        textAlign: 'left',
+                                        overflow: 'hidden',
+                                        textOverflow: 'ellipsis',
+                                        display: '-webkit-box',
+                                        WebkitLineClamp: 2,
+                                        WebkitBoxOrient: 'vertical',
+                                        lineHeight: 1.3,
+                                        wordBreak: 'break-word',
+                                    }}
+                                >
+                                    {rule.name}
+                                </Typography>
+                            </Box>
+                        ))}
+                    </Box>
+                </AccordionDetails>
+            </Accordion>
         );
     }
 
     return (
-        <Paper
+        <Box
             key={status.ruleId}
-            variant="outlined"
-            sx={{ mb: 2, px: 3, py: 1, display: 'flex', alignItems: 'center' }}
+            sx={{
+                mb: 1,
+                px: 2,
+                py: 1,
+                display: 'flex',
+                alignItems: 'center',
+                bgcolor: 'grey.100',
+                borderRadius: 1,
+            }}
         >
-            <Box sx={{ mr: 2 }}>
-                <RulePieChart status={status} />
-            </Box>
-            <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
-                    <Link
-                        component={RouterLink}
-                        to={buildPipelinePath(status.projectId || '', { ruleId: status.ruleId || '' })}
-                        underline="hover"
-                        variant="body1"
-                        fontWeight="bold"
-                        sx={{ cursor: 'pointer' }}
-                    >
-                        {status.name}
-                    </Link>
-                    <Typography variant="body2" color="text.secondary" sx={{ fontSize: '12px' }}>
-                        Updated: {status.lastUpdated ? new Date(status.lastUpdated).toLocaleDateString() : ''}
-                    </Typography>
-                </Box>
+            <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0 }}>
+                <Link
+                    component={RouterLink}
+                    to={buildPipelinePath(status.projectId || '', { ruleId: status.ruleId || '' })}
+                    underline="hover"
+                    variant="body2"
+                    sx={{ cursor: 'pointer' }}
+                    className="line-clamp-1"
+                >
+                    {status.name}
+                </Link>
                 <Link
                     component={RouterLink}
                     to={`/projects/${status.projectId}`}
-                    gutterBottom
                     underline="hover"
-                    variant="body2"
+                    color="text.secondary"
+                    variant="caption"
                     sx={{ fontSize: '12px', color: 'grey', cursor: 'pointer' }}
                 >
                     {status.projectName}
                 </Link>
+                <Typography variant="caption" color="text.secondary">
+                    Updated: {status.lastUpdated ? new Date(status.lastUpdated).toLocaleDateString() : ''}
+                </Typography>
             </Box>
-        </Paper>
+            <Box sx={{ ml: 2, flexShrink: 0 }}>
+                <RulePieChart status={status} />
+            </Box>
+        </Box>
     );
 }
 

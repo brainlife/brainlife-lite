@@ -6,7 +6,7 @@ import { getAppsListPath } from '@/features/Apps/AppsPage.helpers';
 import { appQueries } from '@/hooks/appQueries';
 import { Alert, Box, Button, Divider, Grid, Link, Skeleton, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { FileText, GitBranch, Layers, Pencil, Settings2 } from 'lucide-react';
+import { Pencil } from 'lucide-react';
 import { Link as RouterLink, useParams } from 'react-router-dom';
 import AppConfigurations from './components/AppConfigurations';
 import AppExamples from './components/AppExamples';
@@ -125,15 +125,15 @@ function AppPage() {
             <Grid container spacing={{ xs: 2, lg: 8 }} alignItems="flex-start">
                 <Grid size={{ xs: 12, md: 8 }} sx={{ minWidth: 0 }}>
                     <Stack spacing={4}>
-                        <PageSection title="Inputs & Outputs" icon={<GitBranch size={20} />} accent="apps">
+                        <PageSection title="Inputs & Outputs" accent="apps">
                             <AppIODiagram app={app} />
                         </PageSection>
 
-                        <PageSection title="Example Workflows" icon={<Layers size={20} />} accent="apps">
+                        <PageSection title="Example Workflows" accent="apps">
                             <AppExamples app={app} />
                         </PageSection>
 
-                        <PageSection title="Readme" icon={<FileText size={20} />} accent="apps">
+                        <PageSection title="Readme" accent="apps">
                             {isReadmeLoading ? (
                                 <Skeleton variant="rectangular" height={200} sx={{ borderRadius: 1 }} />
                             ) : readme ? (
@@ -153,7 +153,7 @@ function AppPage() {
                             )}
                         </PageSection>
 
-                        <PageSection title="Configuration" icon={<Settings2 size={20} />} accent="apps">
+                        <PageSection title="Configuration" accent="apps">
                             <AppConfigurations app={app} />
                         </PageSection>
                     </Stack>

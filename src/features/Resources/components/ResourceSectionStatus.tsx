@@ -3,7 +3,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import useTestResource from '@/hooks/useTestResource';
 import { IResource } from '@/models/Resource.model';
 import { Box, Button, Chip, Stack, Typography } from '@mui/material';
-import { AlertTriangle, CheckCircle2, Info, Radar } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Radar } from 'lucide-react';
 import { formatResourceLastChecked, isResourceAdmin, isResourceOwner } from '../ResourcesPage.helpers';
 
 function ResourceSectionStatus({ resource }: { resource: IResource }) {
@@ -32,7 +32,6 @@ function ResourceSectionStatus({ resource }: { resource: IResource }) {
     return (
         <PageSection
             title="Status"
-            icon={<Info size={20} />}
             accent="resources"
             action={
                 canTestResource ? (

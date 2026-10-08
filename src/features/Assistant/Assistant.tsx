@@ -10,6 +10,10 @@ import TaskStatusBar from './components/TaskStatusBar';
 import { useAssistantContext } from './contexts/AssistantContext';
 import { EMessageType, IForm, IFormResponse, IPanel, IPlanStep } from './contexts/AssistantContext.types';
 import { useSnackbar } from 'notistack';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { SkaiLocationState } from './contexts/AssistantContext.types';
+
+const consumedSkaiPromptIds = new Set<string>();
 
 type DemoStep = IPlanStep & { status: string };
 
@@ -264,6 +268,17 @@ function Assistant() {
     const [userMessage, setUserMessage] = useState('');
     const [isDark, setIsDark] = useState(false);
     const [modalOpen, setModalOpen] = useState(false);
+    const location = useLocation();
+    const navigate = useNavigate();
+
+    useEffect(() => {
+        const state = location.state as SkaiLocationState | null;
+        const prompt = state?.prompt?.trim();
+        if (!prompt || !state?.id || consumedSkaiPromptIds.has(state.id)) return;
+        consumedSkaiPromptIds.add(state.id);
+        sendMessage(EMessageType.TEXT, prompt);
+        navigate(location.pathname, { replace: true, state: null });
+    }, [location.pathname, location.state, navigate, sendMessage]);
 
     useEffect(() => {
         if (isLoading) return;
