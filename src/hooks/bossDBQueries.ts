@@ -5,8 +5,9 @@ import axios from 'axios';
 const catalogQuery = () =>
     queryOptions({
         queryKey: ['bossDB', 'collections', 'catalog'],
-        queryFn: async ({ signal }): Promise<IBossDBResponse> => {
-            const response = await axios.get<IBossDBResponse>('/api/bossdb/mongo-data.json', { signal });
+        // Shared catalog downloads finish into the cache even when a page unmounts.
+        queryFn: async (): Promise<IBossDBResponse> => {
+            const response = await axios.get<IBossDBResponse>('/api/bossdb/mongo-data.json', { timeout: 30_000 });
             return response.data;
         },
         staleTime: 5 * 60 * 1000,

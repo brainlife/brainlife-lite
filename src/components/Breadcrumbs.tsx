@@ -9,10 +9,11 @@ export interface IBreadcrumbItem {
     name: string | undefined;
     onClick?: () => void;
     path?: string;
+    state?: unknown;
 }
 
 function LinkThatAcceptsReactRouterDomLink(
-    props: LinkProps<'link', { component: typeof Link; to: string | undefined }>
+    props: LinkProps<'link', { component: typeof Link; to: string | undefined; state?: unknown }>
 ) {
     return <MuiLink {...props} />;
 }
@@ -55,6 +56,7 @@ function Breadcrumbs({
                         key={index}
                         component={Link}
                         underline="hover"
+                        state={breadcrumb.state}
                         to={breadcrumb.onClick ? undefined : breadcrumb.path}
                         onClick={(event) => {
                             if (breadcrumb.onClick) {

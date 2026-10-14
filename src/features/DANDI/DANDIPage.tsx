@@ -1,3 +1,4 @@
+import { usePublicDatasetBreadcrumb } from '@/features/PublicDatasetsAggregate/publicDatasetNavigation';
 import AppRoutesStyles from '@/AppRoutes.styles';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { dandiQueries } from '@/hooks/dandiQueries';
@@ -8,6 +9,7 @@ import { Outlet } from 'react-router-dom';
 import { DANDINavigationProvider, useDANDINavigation } from './contexts/DANDINavigationContext';
 
 function DANDIPageContent() {
+    const publicDatasetBreadcrumb = usePublicDatasetBreadcrumb();
     const { identifier, currentView, goToOverview, goToData } = useDANDINavigation();
     const { data: rawData, isLoading, isError } = useQuery(dandiQueries.detail(identifier));
     const dandiset = rawData && 'results' in rawData ? null : rawData;
@@ -54,7 +56,7 @@ function DANDIPageContent() {
         <Box margin={AppRoutesStyles.margin} sx={{ pt: 2 }}>
             <Breadcrumbs
                 breadcrumbs={[
-                    { name: 'DANDI Archive', path: '/public-datasets/dandi' },
+                    publicDatasetBreadcrumb,
                     { name: displayName || `Dataset ${dandiset.identifier}` },
                 ]}
                 accent="datatypes"

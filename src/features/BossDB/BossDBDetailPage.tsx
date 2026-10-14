@@ -1,3 +1,4 @@
+import { usePublicDatasetBreadcrumb } from '@/features/PublicDatasetsAggregate/publicDatasetNavigation';
 import AppRoutesStyles from '@/AppRoutes.styles';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import CopyDatasetsToProjectButton from '@/components/CopyDatasetsToProjectButton';
@@ -39,6 +40,7 @@ interface BossDBChannel {
 }
 
 function BossDBDetailPage() {
+    const publicDatasetBreadcrumb = usePublicDatasetBreadcrumb();
     const { id } = useParams<{ id: string }>();
     const { data: rawData, isLoading, isError } = useQuery(bossDBQueries.detail(id!));
     const [experiments, setExperiments] = useState<string[]>([]);
@@ -142,7 +144,7 @@ function BossDBDetailPage() {
         <Box margin={AppRoutesStyles.margin} sx={{ pt: 2, pb: 6 }}>
             <Breadcrumbs
                 breadcrumbs={[
-                    { name: 'BossDB', path: '/public-datasets/bossdb' },
+                    publicDatasetBreadcrumb,
                     { name: data.name || `Collection ${data.id}` },
                 ]}
                 accent="datatypes"

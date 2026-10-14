@@ -13,7 +13,14 @@ import LoadingSnackbar from './components/LoadingSnackbar.tsx';
 import { SIDEBAR_WIDTH, SIDEBAR_WIDTH_SMALL } from '@/components/Sidenav/Sidenav.types';
 import SwitchUserBadge from './features/Admin/SwitchUserBadge';
 
+import {
+    PublicCatalogCacheReadyContext,
+    startPublicCatalogCache,
+} from './features/PublicDatasetsAggregate/publicDatasetCache';
+
 const queryClient = new QueryClient();
+const publicCatalogCache = startPublicCatalogCache(queryClient);
+if (import.meta.hot) import.meta.hot.dispose(() => publicCatalogCache.stop());
 
 function AppLayout() {
     const { pathname } = useLocation();
@@ -82,15 +89,31 @@ function AppLayout() {
 }
 
 function App() {
+    const [catalogCacheReady, setCatalogCacheReady] = useState(false);
+    useEffect(() => {
+        let active = true;
+        // Slow or blocked storage must not hold up live requests.
+        const timeout = window.setTimeout(() => setCatalogCacheReady(true), 250);
+        void publicCatalogCache.restored.then(() => {
+            if (active) setCatalogCacheReady(true);
+            window.clearTimeout(timeout);
+        });
+        return () => {
+            active = false;
+            window.clearTimeout(timeout);
+        };
+    }, []);
     return (
         <QueryClientProvider client={queryClient}>
-            <BrowserRouter>
-                <AuthProvider>
-                    <ThemeProvider theme={themeMui}>
-                        <AppLayout />
-                    </ThemeProvider>
-                </AuthProvider>
-            </BrowserRouter>
+            <PublicCatalogCacheReadyContext.Provider value={catalogCacheReady}>
+                <BrowserRouter>
+                    <AuthProvider>
+                        <ThemeProvider theme={themeMui}>
+                            <AppLayout />
+                        </ThemeProvider>
+                    </AuthProvider>
+                </BrowserRouter>
+            </PublicCatalogCacheReadyContext.Provider>
         </QueryClientProvider>
     );
 }

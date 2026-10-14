@@ -1,3 +1,4 @@
+import { usePublicDatasetBreadcrumb } from '@/features/PublicDatasetsAggregate/publicDatasetNavigation';
 import AppRoutesStyles from '@/AppRoutes.styles';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import CopyDatasetsToProjectButton from '@/components/CopyDatasetsToProjectButton';
@@ -34,6 +35,7 @@ interface EmberAsset {
 }
 
 function EMBERDetailPage() {
+    const publicDatasetBreadcrumb = usePublicDatasetBreadcrumb();
     const { id: identifier } = useParams<{ id: string }>();
     const { data: rawData, isLoading, isError } = useQuery(emberQueries.detail(identifier!));
     const [assets, setAssets] = useState<EmberAsset[]>([]);
@@ -112,10 +114,7 @@ function EMBERDetailPage() {
     return (
         <Box margin={AppRoutesStyles.margin} sx={{ pt: 2, pb: 6 }}>
             <Breadcrumbs
-                breadcrumbs={[
-                    { name: 'EMBER', path: '/public-datasets/ember' },
-                    { name: displayName },
-                ]}
+                breadcrumbs={[publicDatasetBreadcrumb, { name: displayName }]}
                 accent="datatypes"
             />
             <Box sx={{ borderBottom: '1px solid', borderColor: 'divider', mb: 3 }}>

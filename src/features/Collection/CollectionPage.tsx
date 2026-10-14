@@ -1,3 +1,4 @@
+import { usePublicDatasetBreadcrumb } from '@/features/PublicDatasetsAggregate/publicDatasetNavigation';
 import AppRoutesStyles from '@/AppRoutes.styles';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import useGetDataladCollectionById from '@/hooks/useGetDataladCollectionById';
@@ -8,6 +9,7 @@ import { Link, matchPath, Outlet, useLocation, useNavigate, useParams } from 're
 import CollectionsPageCopyButton from './components/CollectionsPageCopyButton';
 
 function CollectionPage() {
+    const publicDatasetBreadcrumb = usePublicDatasetBreadcrumb();
     const { collectionId } = useParams<{ collectionId: string }>();
     const { data: currentVersion, isLoading: getCollectionIsLoading } = useGetDataladCollectionById(collectionId);
     const { data: collectionVersions } = useGetDataladCollectionVersions(currentVersion?.path);
@@ -60,7 +62,7 @@ function CollectionPage() {
         <Box margin={AppRoutesStyles.margin} sx={{ pt: 2, pb: 8 }}>
             <Breadcrumbs
                 breadcrumbs={[
-                    { name: 'Library', path: '/public-datasets/library' },
+                    publicDatasetBreadcrumb,
                     { name: currentVersion?.dataset_description?.Name || '' },
                 ]}
                 accent="datatypes"

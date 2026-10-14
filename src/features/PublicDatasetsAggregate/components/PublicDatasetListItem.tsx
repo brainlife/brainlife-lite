@@ -1,9 +1,11 @@
-import Datatype from '@/components/Datatype';
-import { Avatar, Box, Chip, Paper, Typography } from '@mui/material';
+import { Avatar, Box, Chip, Link, Paper, Stack, Tooltip, Typography } from '@mui/material';
+import { ArrowUpRight } from 'lucide-react';
 import { memo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link as RouterLink, useLocation } from 'react-router-dom';
 import { PublicDataset } from '../hooks/useGetPublicDatasets';
 import { SOURCE_ICONS } from '../sourceIcons';
+
+import { rememberDatasetSearch } from '../publicDatasetNavigation';
 
 const MAX_VISIBLE_DATATYPES = 4;
 
@@ -11,58 +13,89 @@ function formatCreated(created?: string) {
     if (!created) return undefined;
     const date = new Date(created);
     if (Number.isNaN(date.getTime())) return undefined;
-    return date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+    return `Created ${date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}`;
 }
 
 function PublicDatasetListItem({ dataset }: { dataset: PublicDataset }) {
-    const navigate = useNavigate();
+    const location = useLocation();
+    const rememberSearch = () => rememberDatasetSearch(dataset.href, location.pathname + location.search);
     const meta = [
-        `${dataset.subjects} subjects`,
-        `${dataset.sessions} sessions`,
+        dataset.subjects == null
+            ? undefined
+            : `${dataset.subjects.toLocaleString()} ${dataset.subjects === 1 ? 'subject' : 'subjects'}`,
+        dataset.sessions == null
+            ? undefined
+            : `${dataset.sessions.toLocaleString()} ${dataset.sessions === 1 ? 'session' : 'sessions'}`,
         dataset.metaPrimary,
         formatCreated(dataset.created),
-    ]
-        .filter(Boolean)
-        .join(' · ');
-    const visibleDatatypes = dataset.datatypes.slice(0, MAX_VISIBLE_DATATYPES);
-    const hiddenDatatypeCount = Math.max(0, dataset.datatypes.length - MAX_VISIBLE_DATATYPES);
+    ].filter(Boolean);
+    const hiddenDatatypes = dataset.datatypes.slice(MAX_VISIBLE_DATATYPES);
 
     return (
         <Paper
-            elevation={0}
+            component="article"
+            variant="outlined"
             sx={{
-                mb: 1,
-                border: '1px solid',
-                borderColor: 'divider',
-                borderRadius: 1,
-                overflow: 'hidden',
-                cursor: 'pointer',
-                transition: 'border-color 0.15s ease, background-color 0.15s ease',
-                '&:hover': {
+                position: 'relative',
+                borderRadius: 2,
+                p: { xs: 2, md: 2.5 },
+                transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
+                '&:hover, &:focus-within': {
                     borderColor: 'primary.light',
-                    bgcolor: 'action.hover',
+                    boxShadow: '0 3px 14px rgba(45,55,72,0.07)',
                 },
             }}
-            onClick={() => {
-                navigate(dataset.href);
-            }}
         >
-            <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2, px: 2, py: 1.5 }}>
-                <Box sx={{ mt: 0.25, flexShrink: 0 }}>
-                    <Avatar src={SOURCE_ICONS[dataset.source]} alt="" sx={{ width: 56, height: 56 }} />
-                </Box>
+            <Stack direction="row" spacing={2} alignItems="flex-start">
+                <Avatar
+                    src={SOURCE_ICONS[dataset.source]}
+                    alt=""
+                    variant="rounded"
+                    sx={{
+                        width: 44,
+                        height: 44,
+                        bgcolor: 'grey.50',
+                        '& img': { objectFit: 'contain' },
+                        display: { xs: 'none', sm: 'flex' },
+                    }}
+                />
                 <Box sx={{ flex: 1, minWidth: 0 }}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0, mb: 0.5 }}>
-                        <Typography variant="subtitle1" fontWeight={600} color="primary.main" noWrap sx={{ flex: 1 }}>
-                            {dataset.name}
-                        </Typography>
+                    <Stack direction="row" useFlexGap flexWrap="wrap" spacing={1} alignItems="center" sx={{ mb: 0.75 }}>
                         <Chip
                             size="small"
                             label={dataset.sourceLabel}
-                            color="secondary"
-                            sx={{ height: 22, fontSize: '0.7rem', flexShrink: 0 }}
+                            sx={{ height: 22, fontSize: 11, fontWeight: 600, bgcolor: 'secondary.main' }}
                         />
-                    </Box>
+                        <Typography variant="caption" color="text.secondary" sx={{ overflowWrap: 'anywhere' }}>
+                            {dataset.caption}
+                        </Typography>
+                    </Stack>
+                    <Typography
+                        component="h2"
+                        variant="subtitle1"
+                        fontWeight={600}
+                        sx={{ lineHeight: 1.45, mb: 0.75, overflowWrap: 'anywhere' }}
+                    >
+                        <Link
+                            component={RouterLink}
+                            to={dataset.href}
+                            onClick={rememberSearch}
+                            onAuxClick={rememberSearch}
+                            onContextMenu={rememberSearch}
+                            underline="hover"
+                            sx={{
+                                '&::after': { content: '""', position: 'absolute', inset: 0, borderRadius: 2 },
+                                '&:focus-visible': { outline: 'none' },
+                                '&:focus-visible::after': {
+                                    outline: '2px solid',
+                                    outlineColor: 'primary.main',
+                                    outlineOffset: 3,
+                                },
+                            }}
+                        >
+                            {dataset.name}
+                        </Link>
+                    </Typography>
                     {dataset.description && (
                         <Typography
                             variant="body2"
@@ -72,57 +105,53 @@ function PublicDatasetListItem({ dataset }: { dataset: PublicDataset }) {
                                 WebkitLineClamp: 2,
                                 WebkitBoxOrient: 'vertical',
                                 overflow: 'hidden',
-                                mb: 0.5,
+                                overflowWrap: 'anywhere',
+                                mb: 1,
                             }}
                         >
                             {dataset.description}
                         </Typography>
                     )}
-                    {meta && (
-                        <Typography variant="caption" color="text.secondary" noWrap display="block">
-                            {meta}
+                    {meta.length > 0 && (
+                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                            {meta.join(' · ')}
                         </Typography>
                     )}
-                </Box>
-            </Box>
-
-            {dataset.datatypes.length > 0 && (
-                <Box
-                    sx={{
-                        borderTop: '1px solid',
-                        borderColor: 'divider',
-                        px: 2,
-                        py: 1.5,
-                        bgcolor: 'grey.50',
-                    }}
-                >
-                    <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center' }}>
-                        <Typography
-                            variant="caption"
-                            color="text.secondary"
-                            sx={{ mr: 0.5, fontSize: '13px', textTransform: 'uppercase', minWidth: 80 }}
+                    {dataset.datatypes.length > 0 && (
+                        <Stack
+                            direction="row"
+                            useFlexGap
+                            flexWrap="wrap"
+                            spacing={0.75}
+                            alignItems="center"
+                            sx={{ mt: 1.5 }}
                         >
-                            Datatypes
-                        </Typography>
-                        {visibleDatatypes.map((datatype) => (
-                            <Datatype
-                                key={datatype}
-                                name={datatype}
-                                datatypeTags={[]}
-                                annotations={[]}
-                                displayMode="single-line-all"
-                                size="md"
-                                useShortName
-                            />
-                        ))}
-                        {hiddenDatatypeCount > 0 && (
-                            <Typography sx={{ fontSize: '13px' }} variant="caption" color="text.secondary">
-                                +{hiddenDatatypeCount} more
+                            <Typography variant="caption" color="text.secondary" sx={{ mr: 0.5 }}>
+                                Datatypes
                             </Typography>
-                        )}
-                    </Box>
+                            {dataset.datatypes.slice(0, MAX_VISIBLE_DATATYPES).map((datatype) => (
+                                <Chip
+                                    key={datatype}
+                                    size="small"
+                                    variant="outlined"
+                                    label={datatype}
+                                    sx={{ fontSize: 11, height: 23, maxWidth: '100%' }}
+                                />
+                            ))}
+                            {hiddenDatatypes.length > 0 && (
+                                <Tooltip title={hiddenDatatypes.join(', ')}>
+                                    <Typography tabIndex={0} variant="caption" sx={{ position: 'relative', zIndex: 1 }}>
+                                        +{hiddenDatatypes.length} more
+                                    </Typography>
+                                </Tooltip>
+                            )}
+                        </Stack>
+                    )}
                 </Box>
-            )}
+                <Box sx={{ color: 'text.secondary', pt: 0.5, flexShrink: 0 }}>
+                    <ArrowUpRight size={19} aria-hidden="true" />
+                </Box>
+            </Stack>
         </Paper>
     );
 }

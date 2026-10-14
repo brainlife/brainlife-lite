@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, QueryObserver, useQuery } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import axios from 'axios';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -24,6 +24,25 @@ describe('BossDB catalog cache', () => {
                 second: { id: 'second', name: 'Second collection' },
             },
         });
+    });
+    it('keeps one in-flight download across an unmount/remount', async () => {
+        const client = new QueryClient();
+        let finish!: (response: unknown) => void;
+        vi.mocked(axios.get).mockReturnValue(
+            new Promise((resolve) => {
+                finish = resolve;
+            })
+        );
+        const observer = new QueryObserver(client, bossDBQueries.list());
+        const unsubscribe = observer.subscribe(() => {});
+        unsubscribe();
+        const unsubscribeAgain = observer.subscribe(() => {});
+        expect(axios.get).toHaveBeenCalledTimes(1);
+        expect(vi.mocked(axios.get).mock.calls[0][1]?.signal).toBeUndefined();
+        finish({ data: { first: { id: 'first', name: 'First collection' } } });
+        await client.fetchQuery(bossDBQueries.list());
+        unsubscribeAgain();
+        client.clear();
     });
     it('shares one request across the list and different detail pages', async () => {
         const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });

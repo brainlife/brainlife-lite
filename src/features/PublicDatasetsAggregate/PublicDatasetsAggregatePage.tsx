@@ -1,23 +1,31 @@
 import AppRoutesStyles from '@/AppRoutes.styles';
 import {
     Alert,
+    Autocomplete,
+    Popover,
+    Tooltip,
     Box,
     Button,
+    Chip,
     FormControl,
+    IconButton,
+    InputAdornment,
     InputLabel,
+    LinearProgress,
     MenuItem,
     Pagination,
     Paper,
     Select,
     Skeleton,
-    TablePagination,
+    Stack,
     TextField,
     Typography,
 } from '@mui/material';
-import { Database, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { CircleHelp, Database, Search, SearchX, X } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import PublicDatasetListItem from './components/PublicDatasetListItem';
-import useGetPublicDatasets, { PUBLIC_DATASET_DATATYPES, PublicDatasetSource } from './hooks/useGetPublicDatasets';
+import useGetPublicDatasets, { PublicDatasetSource, SOURCE_LABELS } from './hooks/useGetPublicDatasets';
 import {
     DEFAULT_PUBLIC_DATASET_SORT,
     PUBLIC_DATASET_SORT_OPTIONS,
@@ -26,150 +34,401 @@ import {
 } from './publicDatasets.sort';
 import { SOURCE_ICONS } from './sourceIcons';
 
-const SOURCE_FILTER_OPTIONS: { value: 'all' | PublicDatasetSource; label: string }[] = [
-    { value: 'all', label: 'All sources' },
-    { value: 'dandi', label: 'DANDI' },
-    { value: 'ember', label: 'Ember' },
-    { value: 'bossdb', label: 'BossDB' },
-    { value: 'collections', label: 'OpenNeuro' },
-];
+import { useRestoreDatasetSearch } from './publicDatasetNavigation';
 
-function SourceFilterOption({ value, label }: { value: 'all' | PublicDatasetSource; label: string }) {
-    return (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
-            {value === 'all' ? (
-                <Database size={18} />
-            ) : (
-                <Box
-                    component="img"
-                    src={SOURCE_ICONS[value]}
-                    alt=""
-                    sx={{ width: 18, height: 18, borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }}
-                />
-            )}
-            {label}
-        </Box>
-    );
-}
-
-function PublicDatasetsLoadingSkeleton() {
-    return (
-        <Paper
-            variant="outlined"
-            sx={{ px: 2, py: 1.5, mb: 1, borderRadius: 1, display: 'flex', alignItems: 'flex-start', gap: 2 }}
-        >
-            <Skeleton variant="circular" width={40} height={40} />
-            <Box sx={{ flex: 1, minWidth: 0 }}>
-                <Skeleton height={22} width="50%" sx={{ mb: 0.5 }} />
-                <Skeleton height={16} width="80%" sx={{ mb: 0.5 }} />
-                <Skeleton height={14} width="40%" />
-            </Box>
-        </Paper>
-    );
-}
+const SOURCES = Object.keys(SOURCE_LABELS) as PublicDatasetSource[];
+const SOURCE_OPTIONS = ['all', ...SOURCES] as const;
+const PAGE_SIZES = [10, 20, 50, 100];
 
 function PublicDatasetsAggregatePage() {
-    const { data, isLoading, isError, isFetching, hasPartialError } = useGetPublicDatasets();
-    const [searchTerm, setSearchTerm] = useState('');
-    const [sortBy, setSortBy] = useState<PublicDatasetSort>(DEFAULT_PUBLIC_DATASET_SORT);
-    const [sourceFilter, setSourceFilter] = useState<(typeof SOURCE_FILTER_OPTIONS)[number]['value']>('all');
-    const [datatypeFilter, setDatatypeFilter] = useState('all');
-    const [currentPage, setCurrentPage] = useState(1);
-    const [itemsPerPage, setItemsPerPage] = useState(20);
+    const [params, setParams] = useSearchParams();
+    const [helpAnchor, setHelpAnchor] = useState<HTMLElement | null>(null);
+    const resultsRef = useRef<HTMLDivElement>(null);
+    const searchTerm = params.get('q') ?? '';
+    const sourceFilter = SOURCE_OPTIONS.find((source) => source === params.get('source')) ?? 'all';
+    const datatypeFilter = params.get('datatype') || 'all';
+    // Text search also includes datatype names, so its counts must account for
+    // the background datatype indexes before being presented as complete.
+    const {
+        data,
+        isLoading,
+        isError,
+        isFetching,
+        hasPartialError,
+        failedSources,
+        loadingSources,
+        failedDatatypeSources,
+        loadingDatatypeSources,
+        retryFailedSources,
+    } = useGetPublicDatasets({
+        requireDatatypes: datatypeFilter !== 'all' || Boolean(searchTerm.trim()),
+    });
+    const sortBy: PublicDatasetSort =
+        PUBLIC_DATASET_SORT_OPTIONS.find((option) => option.value === params.get('sort'))?.value ??
+        (searchTerm.trim() ? 'relevance' : DEFAULT_PUBLIC_DATASET_SORT);
+    const requestedPage = Math.max(1, Number(params.get('page')) || 1);
+    const itemsPerPage = PAGE_SIZES.find((size) => size === Number(params.get('limit'))) ?? 20;
 
-    const filteredDatasets = useMemo(() => {
-        const query = searchTerm.trim().toLowerCase();
-        const matches = data.filter((dataset) => {
-            const matchesSource = sourceFilter === 'all' || dataset.source === sourceFilter;
-            if (!matchesSource) return false;
+    const updateParams = (updates: Record<string, string | null>, resetPage = true) => {
+        setParams(
+            (previous) => {
+                const next = new URLSearchParams(previous);
+                if (resetPage) next.delete('page');
+                Object.entries(updates).forEach(([key, value]) => {
+                    if (value === null || value === '') next.delete(key);
+                    else next.set(key, value);
+                });
+                return next;
+            },
+            { replace: true }
+        );
+    };
+    const clearFilters = () => updateParams({ q: null, source: null, datatype: null });
+    const hasActiveFilters = Boolean(searchTerm) || sourceFilter !== 'all' || datatypeFilter !== 'all';
+    const datatypes = useMemo(() => Array.from(new Set(data.flatMap((dataset) => dataset.datatypes))).sort(), [data]);
+    const availableDatatypes =
+        datatypes.includes(datatypeFilter) || datatypeFilter === 'all' ? datatypes : [datatypeFilter, ...datatypes];
+    const matchingDatasets = useMemo(() => {
+        const terms = searchTerm.trim().toLowerCase().split(/\s+/).filter(Boolean);
+        return data.filter((dataset) => {
             if (datatypeFilter !== 'all' && !dataset.datatypes.includes(datatypeFilter)) return false;
-            if (!query) return true;
-
-            return [dataset.name, dataset.caption, dataset.description, dataset.sourceLabel, dataset.id].some((value) =>
-                value.toLowerCase().includes(query)
-            );
+            const text = [
+                dataset.name,
+                dataset.caption,
+                dataset.description,
+                dataset.sourceLabel,
+                dataset.id,
+                ...dataset.datatypes,
+            ]
+                .join(' ')
+                .toLowerCase();
+            return terms.every((term) => text.includes(term));
         });
-
-        return sortPublicDatasets(matches, sortBy);
-    }, [data, searchTerm, sortBy, sourceFilter, datatypeFilter]);
-
-    const { paginatedDatasets, totalPages, totalItems } = useMemo(() => {
-        const startIndex = (currentPage - 1) * itemsPerPage;
-        return {
-            paginatedDatasets: filteredDatasets.slice(startIndex, startIndex + itemsPerPage),
-            totalPages: Math.ceil(filteredDatasets.length / itemsPerPage),
-            totalItems: filteredDatasets.length,
-        };
-    }, [filteredDatasets, currentPage, itemsPerPage]);
-
-    const handleSearchChange = (value: string) => {
-        setSearchTerm(value);
-        setCurrentPage(1);
-    };
-
-    const handleSortChange = (value: PublicDatasetSort) => {
-        setSortBy(value);
-        setCurrentPage(1);
-    };
-
-    const handleSourceFilterChange = (value: (typeof SOURCE_FILTER_OPTIONS)[number]['value']) => {
-        setSourceFilter(value);
-        setCurrentPage(1);
-    };
-
-    const handleDatatypeFilterChange = (value: string) => {
-        setDatatypeFilter(value);
-        setCurrentPage(1);
-    };
-
-    const hasActiveFilters = Boolean(searchTerm.trim()) || sourceFilter !== 'all' || datatypeFilter !== 'all';
-
-    const handleClearFilters = () => {
-        setSearchTerm('');
-        setSourceFilter('all');
-        setDatatypeFilter('all');
-        setCurrentPage(1);
-    };
-
-    const handlePageChange = (_event: unknown, page: number) => {
-        setCurrentPage(page);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
-
-    const handleTablePageChange = (_event: unknown, page: number) => {
-        setCurrentPage(page + 1);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
-
-    const handleItemsPerPageChange = (newItemsPerPage: number) => {
-        setItemsPerPage(newItemsPerPage);
-        setCurrentPage(1);
-    };
+    }, [data, searchTerm, datatypeFilter]);
+    const filteredDatasets = useMemo(
+        () =>
+            sortPublicDatasets(
+                matchingDatasets.filter((dataset) => sourceFilter === 'all' || dataset.source === sourceFilter),
+                sortBy,
+                searchTerm
+            ),
+        [matchingDatasets, sourceFilter, sortBy, searchTerm]
+    );
+    const totalItems = filteredDatasets.length;
+    const totalPages = Math.max(1, Math.ceil(totalItems / itemsPerPage));
+    const currentPage = Math.min(Math.floor(requestedPage), totalPages);
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const paginatedDatasets = filteredDatasets.slice(startIndex, startIndex + itemsPerPage);
+    const scopeLoading = sourceFilter === 'all' ? isLoading : loadingSources.includes(sourceFilter);
+    const scopeFailed = sourceFilter === 'all' ? isError : failedSources.includes(sourceFilter);
+    const scopePartial = sourceFilter === 'all' && hasPartialError;
+    const showSkeleton = scopeLoading && totalItems === 0;
+    useRestoreDatasetSearch(!scopeLoading);
 
     return (
-        <Box margin={AppRoutesStyles.margin} sx={{ pt: 2, pb: 8 }}>
-            <Typography variant="h5" color="primary.main" fontWeight={700}>
-                Public Datasets
-            </Typography>
-            <Box sx={{ mt: 3 }}>
-                <Box sx={{ display: 'flex', gap: 2, mb: 2, alignItems: 'center', flexWrap: 'wrap' }}>
+        <Box margin={AppRoutesStyles.margin} sx={{ pt: 4, pb: 6, minWidth: 0 }}>
+            <Stack spacing={1} sx={{ mb: 3 }}>
+                <Typography component="h1" variant="h4" fontWeight={700} sx={{ letterSpacing: '-0.035em' }}>
+                    Public datasets
+                </Typography>
+                <Typography color="text.secondary">
+                    Explore neuroscience data across DANDI, EMBER, BossDB, and the Brainlife Dataset Library.
+                </Typography>
+            </Stack>
+
+            <Paper
+                variant="outlined"
+                sx={{
+                    p: { xs: 2, md: 3 },
+                    borderRadius: 3,
+                    bgcolor: 'secondary.main',
+                    borderColor: 'transparent',
+                    mb: 3,
+                }}
+            >
+                <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} alignItems="stretch">
                     <TextField
                         fullWidth
-                        size="medium"
-                        variant="outlined"
-                        placeholder="Search public datasets"
                         value={searchTerm}
-                        onChange={(e) => handleSearchChange(e.target.value)}
-                        sx={{ flex: 1, minWidth: 220 }}
+                        onChange={(event) => updateParams({ q: event.target.value })}
+                        placeholder="Search datasets…"
+                        inputProps={{ 'aria-label': 'Search public datasets' }}
+                        InputProps={{
+                            startAdornment: (
+                                <InputAdornment position="start">
+                                    <Search size={21} />
+                                </InputAdornment>
+                            ),
+                            endAdornment: (
+                                <InputAdornment position="end">
+                                    {searchTerm && (
+                                        <IconButton
+                                            aria-label="Clear search"
+                                            onClick={() => updateParams({ q: null })}
+                                            edge="end"
+                                        >
+                                            <X size={18} />
+                                        </IconButton>
+                                    )}
+                                    <Tooltip title="Search help">
+                                        <IconButton
+                                            aria-label="Search help"
+                                            aria-haspopup="dialog"
+                                            aria-expanded={Boolean(helpAnchor)}
+                                            aria-controls={helpAnchor ? 'dataset-search-help' : undefined}
+                                            onClick={(event) => setHelpAnchor(event.currentTarget)}
+                                            edge="end"
+                                        >
+                                            <CircleHelp size={18} />
+                                        </IconButton>
+                                    </Tooltip>
+                                </InputAdornment>
+                            ),
+                        }}
+                        sx={{ '& .MuiOutlinedInput-root': { bgcolor: 'background.paper', borderRadius: 2 } }}
                     />
-                    <FormControl size="small" sx={{ minWidth: 220 }}>
-                        <InputLabel id="public-datasets-sort-label">Sort by</InputLabel>
+                    <Autocomplete
+                        options={availableDatatypes}
+                        value={datatypeFilter === 'all' ? null : datatypeFilter}
+                        onChange={(_, value) => updateParams({ datatype: value })}
+                        clearText="Clear datatype"
+                        clearOnEscape
+                        openText="Choose datatype"
+                        noOptionsText="No matching datatypes"
+                        sx={{ width: { xs: '100%', md: 260 }, flexShrink: 0 }}
+                        renderInput={(inputParams) => (
+                            <TextField
+                                {...inputParams}
+                                label="Datatype"
+                                placeholder="All datatypes"
+                                sx={{ '& .MuiOutlinedInput-root': { bgcolor: 'background.paper', borderRadius: 2 } }}
+                            />
+                        )}
+                    />
+                </Stack>
+                <Popover
+                    id="dataset-search-help"
+                    open={Boolean(helpAnchor)}
+                    anchorEl={helpAnchor}
+                    onClose={() => setHelpAnchor(null)}
+                    anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+                    transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+                >
+                    <Box role="dialog" aria-label="Search help" sx={{ p: 2.5, maxWidth: 360 }}>
+                        <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1 }}>
+                            <Typography variant="subtitle1" fontWeight={600}>
+                                Search tips
+                            </Typography>
+                            <IconButton size="small" aria-label="Close search help" onClick={() => setHelpAnchor(null)}>
+                                <X size={18} />
+                            </IconButton>
+                        </Stack>
+                        <Typography variant="body2" sx={{ mb: 1 }}>
+                            Search titles, IDs, library paths, source names, and reported datatypes. Author names are
+                            available for the Dataset Library; DANDI and EMBER include contact names. BossDB
+                            descriptions are searchable too.
+                        </Typography>
+                    </Box>
+                </Popover>
+                <Stack
+                    direction="row"
+                    useFlexGap
+                    flexWrap="wrap"
+                    spacing={1}
+                    sx={{ mt: 2 }}
+                    role="group"
+                    aria-label="Filter by source"
+                >
+                    {SOURCE_OPTIONS.map((source) => {
+                        const label = source === 'all' ? 'All sources' : SOURCE_LABELS[source];
+                        const count =
+                            source === 'all'
+                                ? matchingDatasets.length
+                                : matchingDatasets.filter((dataset) => dataset.source === source).length;
+                        const loading = source === 'all' ? isLoading : loadingSources.includes(source);
+                        const failed = source === 'all' ? isError : failedSources.includes(source);
+                        const selected = sourceFilter === source;
+                        return (
+                            <Button
+                                key={source}
+                                aria-pressed={selected}
+                                title={
+                                    hasActiveFilters
+                                        ? 'Datasets matching the search and datatype filters'
+                                        : 'Total public datasets'
+                                }
+                                onClick={() => updateParams({ source: source === 'all' ? null : source })}
+                                variant={selected ? 'contained' : 'outlined'}
+                                disableElevation
+                                startIcon={
+                                    source === 'all' ? (
+                                        <Database size={17} />
+                                    ) : (
+                                        <Box
+                                            component="img"
+                                            src={SOURCE_ICONS[source]}
+                                            alt=""
+                                            sx={{
+                                                width: 20,
+                                                height: 20,
+                                                borderRadius: '50%',
+                                                objectFit: 'contain',
+                                                bgcolor: 'white',
+                                            }}
+                                        />
+                                    )
+                                }
+                                sx={{
+                                    textTransform: 'none',
+                                    borderRadius: 2,
+                                    bgcolor: selected ? 'primary.main' : 'background.paper',
+                                    borderColor: selected ? 'primary.main' : 'divider',
+                                    px: 1.5,
+                                    py: 1,
+                                }}
+                            >
+                                {label}
+                                <Box component="span" sx={{ ml: 1, fontSize: 12, opacity: 0.8 }}>
+                                    {failed
+                                        ? 'Unavailable'
+                                        : loading
+                                          ? '…'
+                                          : `${count.toLocaleString()}${source === 'all' && hasPartialError ? ' available' : ''}`}
+                                </Box>
+                            </Button>
+                        );
+                    })}
+                </Stack>
+                {datatypeFilter !== 'all' && (
+                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 2 }}>
+                        Only datasets with a reported matching datatype are included. Some sources do not provide
+                        datatype metadata.
+                    </Typography>
+                )}
+                {hasActiveFilters && (
+                    <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" alignItems="center" sx={{ mt: 2 }}>
+                        {searchTerm && (
+                            <Chip
+                                size="small"
+                                label={`Search: ${searchTerm}`}
+                                onDelete={() => updateParams({ q: null })}
+                                sx={{ maxWidth: '100%' }}
+                            />
+                        )}
+                        {sourceFilter !== 'all' && (
+                            <Chip
+                                size="small"
+                                label={SOURCE_LABELS[sourceFilter]}
+                                onDelete={() => updateParams({ source: null })}
+                            />
+                        )}
+                        {datatypeFilter !== 'all' && (
+                            <Chip
+                                size="small"
+                                label={datatypeFilter}
+                                onDelete={() => updateParams({ datatype: null })}
+                            />
+                        )}
+                        <Button size="small" onClick={clearFilters} sx={{ textTransform: 'none' }}>
+                            Clear all filters
+                        </Button>
+                    </Stack>
+                )}
+            </Paper>
+
+            {(isError || hasPartialError) && (
+                <Alert
+                    severity={isError ? 'error' : 'warning'}
+                    sx={{ mb: 2 }}
+                    action={
+                        <Button
+                            color="inherit"
+                            size="small"
+                            disabled={isFetching}
+                            onClick={() => void retryFailedSources()}
+                        >
+                            Retry
+                        </Button>
+                    }
+                >
+                    {failedSources.map((source) => SOURCE_LABELS[source]).join(', ')} could not be loaded.
+                    {!isError && ' Available results are shown below.'}
+                </Alert>
+            )}
+            {failedDatatypeSources.some((source) => !failedSources.includes(source)) && (
+                <Alert
+                    severity="warning"
+                    sx={{ mb: 2 }}
+                    action={
+                        <Button
+                            color="inherit"
+                            size="small"
+                            disabled={isFetching}
+                            onClick={() => void retryFailedSources()}
+                        >
+                            Retry
+                        </Button>
+                    }
+                >
+                    Datatype information for{' '}
+                    {failedDatatypeSources
+                        .filter((source) => !failedSources.includes(source))
+                        .map((source) => SOURCE_LABELS[source])
+                        .join(', ')}{' '}
+                    could not be loaded. Dataset listings are available; datatype labels may be incomplete.
+                </Alert>
+            )}
+            <Box ref={resultsRef} sx={{ scrollMarginTop: 24 }}>
+                <Stack
+                    direction={{ xs: 'column', sm: 'row' }}
+                    justifyContent="space-between"
+                    alignItems={{ xs: 'stretch', sm: 'center' }}
+                    spacing={2}
+                    sx={{ mb: 2 }}
+                >
+                    <Stack spacing={0.5}>
+                        <Typography role="status" aria-live="polite" variant="body2" color="text.secondary">
+                            {showSkeleton ? (
+                                'Loading datasets…'
+                            ) : totalItems > 0 ? (
+                                <>
+                                    <Box component="span" fontWeight={600} color="text.primary">
+                                        {totalItems.toLocaleString()} {totalItems === 1 ? 'dataset' : 'datasets'}
+                                        {scopeLoading
+                                            ? ' loaded so far'
+                                            : scopeFailed
+                                              ? ' from cache'
+                                              : scopePartial
+                                                ? ' from available sources'
+                                                : ''}
+                                    </Box>{' '}
+                                    · Showing {startIndex + 1}–{Math.min(startIndex + itemsPerPage, totalItems)}
+                                </>
+                            ) : scopeFailed ? (
+                                'Dataset count unavailable'
+                            ) : scopePartial ? (
+                                '0 matches in available sources'
+                            ) : (
+                                '0 datasets'
+                            )}
+                        </Typography>
+                        {isFetching && !showSkeleton && (
+                            <Typography variant="caption" color="text.secondary">
+                                {isLoading
+                                    ? 'Loading more sources…'
+                                    : loadingDatatypeSources.length > 0
+                                      ? 'Loading datatype labels…'
+                                      : 'Updating…'}
+                            </Typography>
+                        )}
+                    </Stack>
+                    <FormControl size="small" sx={{ width: { xs: '100%', sm: 220 }, flexShrink: 0 }}>
+                        <InputLabel id="dataset-sort-label">Sort by</InputLabel>
                         <Select
-                            labelId="public-datasets-sort-label"
+                            labelId="dataset-sort-label"
                             label="Sort by"
                             value={sortBy}
-                            size="medium"
-                            onChange={(e) => handleSortChange(e.target.value as PublicDatasetSort)}
+                            onChange={(event) => updateParams({ sort: event.target.value })}
                         >
                             {PUBLIC_DATASET_SORT_OPTIONS.map((option) => (
                                 <MenuItem key={option.value} value={option.value}>
@@ -178,137 +437,89 @@ function PublicDatasetsAggregatePage() {
                             ))}
                         </Select>
                     </FormControl>
-                </Box>
-
-                {isError && (
-                    <Alert severity="error" sx={{ mb: 2 }}>
-                        There was an error loading public datasets. Please try again.
-                    </Alert>
-                )}
-                {hasPartialError && (
-                    <Alert severity="warning" sx={{ mb: 2 }}>
-                        Some dataset sources could not be loaded.
-                    </Alert>
-                )}
-
-                <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'center' }}>
-                    <FormControl size="small" sx={{ minWidth: 220 }}>
-                        <InputLabel id="public-datasets-source-filter-label">Filter by Source</InputLabel>
-                        <Select
-                            labelId="public-datasets-source-filter-label"
-                            label="Filter by Source"
-                            value={sourceFilter}
-                            renderValue={(value) => {
-                                const option = SOURCE_FILTER_OPTIONS.find((item) => item.value === value);
-                                return option ? <SourceFilterOption value={option.value} label={option.label} /> : null;
-                            }}
-                            sx={{
-                                '& .MuiSelect-select': { display: 'flex', alignItems: 'center' },
-                            }}
-                            onChange={(e) =>
-                                handleSourceFilterChange(
-                                    e.target.value as (typeof SOURCE_FILTER_OPTIONS)[number]['value']
-                                )
-                            }
-                        >
-                            {SOURCE_FILTER_OPTIONS.map((option) => (
-                                <MenuItem key={option.value} value={option.value}>
-                                    <SourceFilterOption value={option.value} label={option.label} />
-                                </MenuItem>
-                            ))}
-                        </Select>
-                    </FormControl>
-                    <FormControl size="small" sx={{ minWidth: 220 }}>
-                        <InputLabel id="public-datasets-datatype-filter-label">Filter by Datatype</InputLabel>
-                        <Select
-                            labelId="public-datasets-datatype-filter-label"
-                            label="Filter by Datatype"
-                            value={datatypeFilter}
-                            onChange={(e) => handleDatatypeFilterChange(String(e.target.value))}
-                        >
-                            <MenuItem value="all">All datatypes</MenuItem>
-                            {PUBLIC_DATASET_DATATYPES.map((datatype) => (
-                                <MenuItem key={datatype} value={datatype}>
-                                    {datatype}
-                                </MenuItem>
-                            ))}
-                        </Select>
-                    </FormControl>
-                    {hasActiveFilters && (
-                        <Button size="small" color="inherit" startIcon={<X size={16} />} onClick={handleClearFilters}>
-                            Clear filters
-                        </Button>
-                    )}
-                </Box>
-
-                <Box
-                    sx={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        flexWrap: 'wrap',
-                        my: 2,
-                    }}
-                >
-                    <Pagination
-                        count={totalPages}
-                        page={currentPage}
-                        onChange={handlePageChange}
-                        color="primary"
-                        shape="rounded"
-                    />
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <Typography variant="body2" color="text.secondary">
-                            {!isLoading && totalItems > 0 && (
-                                <>
-                                    Showing {Math.min((currentPage - 1) * itemsPerPage + 1, totalItems)}-
-                                    {Math.min(currentPage * itemsPerPage, totalItems)} of {totalItems} datasets
-                                    {searchTerm.trim() && ` matching "${searchTerm.trim()}"`}
-                                </>
-                            )}
-                        </Typography>
-                    </Box>
-                </Box>
-
-                {!isLoading && !isError && totalItems === 0 && (
-                    <Typography color="warning.main" variant="body2" sx={{ mb: 2 }}>
-                        {searchTerm.trim() ? 'No datasets found matching your search' : 'No public datasets found'}
-                    </Typography>
-                )}
-
-                {isLoading ? (
-                    <>
-                        <PublicDatasetsLoadingSkeleton />
-                        <PublicDatasetsLoadingSkeleton />
-                        <PublicDatasetsLoadingSkeleton />
-                    </>
+                </Stack>
+                {isFetching && <LinearProgress aria-label="Loading public datasets" sx={{ mb: 2, borderRadius: 1 }} />}
+                {showSkeleton ? (
+                    <Stack spacing={1.5}>
+                        {[0, 1, 2].map((index) => (
+                            <Paper key={index} variant="outlined" sx={{ p: 3, borderRadius: 2 }}>
+                                <Skeleton width="60%" height={28} />
+                                <Skeleton width="90%" />
+                                <Skeleton width="40%" />
+                            </Paper>
+                        ))}
+                    </Stack>
                 ) : (
-                    <Box aria-busy={isFetching}>
+                    <Stack spacing={1.5} aria-label="Dataset results" aria-busy={isFetching}>
                         {paginatedDatasets.map((dataset) => (
                             <PublicDatasetListItem key={dataset.key} dataset={dataset} />
                         ))}
-                    </Box>
+                    </Stack>
                 )}
-
-                {!isLoading && totalPages > 1 && (
-                    <Box>
-                        <TablePagination
-                            component="div"
-                            count={totalItems}
-                            page={currentPage - 1}
-                            onPageChange={handleTablePageChange}
-                            rowsPerPage={itemsPerPage}
-                            onRowsPerPageChange={(event) => handleItemsPerPageChange(Number(event.target.value))}
-                            rowsPerPageOptions={[10, 20, 50, 100]}
-                            sx={{
-                                overflow: 'visible',
-                                '& .MuiTablePagination-toolbar': { minHeight: 0, pl: 0, pr: 1 },
-                                '& .MuiTablePagination-spacer': { display: 'none' },
-                            }}
-                        />
-                    </Box>
+                {!scopeLoading && !scopeFailed && totalItems === 0 && (
+                    <Paper variant="outlined" sx={{ p: { xs: 3, md: 6 }, borderRadius: 2, textAlign: 'center' }}>
+                        <SearchX size={32} aria-hidden="true" />
+                        <Typography component="h2" variant="h6" sx={{ mt: 1 }}>
+                            {scopePartial ? 'No matches in available sources' : 'No datasets found'}
+                        </Typography>
+                        <Typography color="text.secondary" sx={{ mt: 1, mb: 2 }}>
+                            {hasActiveFilters
+                                ? 'Try a broader search or remove a filter to explore more datasets.'
+                                : 'No datasets are available from the loaded sources.'}
+                        </Typography>
+                        {hasActiveFilters && (
+                            <Button variant="outlined" onClick={clearFilters}>
+                                Clear all filters
+                            </Button>
+                        )}
+                    </Paper>
                 )}
             </Box>
+            {!showSkeleton && totalItems > 0 && (
+                <Stack
+                    direction="row"
+                    useFlexGap
+                    flexWrap="wrap"
+                    spacing={2}
+                    alignItems="center"
+                    justifyContent="space-between"
+                    sx={{ mt: 3 }}
+                >
+                    <FormControl size="small" sx={{ minWidth: 140 }}>
+                        <InputLabel id="dataset-page-size-label">Per page</InputLabel>
+                        <Select
+                            labelId="dataset-page-size-label"
+                            label="Per page"
+                            value={itemsPerPage}
+                            onChange={(event) => updateParams({ limit: String(event.target.value) })}
+                        >
+                            {PAGE_SIZES.map((size) => (
+                                <MenuItem key={size} value={size}>
+                                    {size} datasets
+                                </MenuItem>
+                            ))}
+                        </Select>
+                    </FormControl>
+                    {totalPages > 1 && (
+                        <Pagination
+                            count={totalPages}
+                            page={currentPage}
+                            color="primary"
+                            shape="rounded"
+                            siblingCount={0}
+                            onChange={(_, page) => {
+                                updateParams({ page: String(page) }, false);
+                                resultsRef.current?.scrollIntoView({
+                                    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                                        ? 'auto'
+                                        : 'smooth',
+                                    block: 'start',
+                                });
+                            }}
+                        />
+                    )}
+                </Stack>
+            )}
         </Box>
     );
 }
