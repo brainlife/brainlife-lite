@@ -69,6 +69,10 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
                 icon: <Folder size={NAV_ICON_SIZE} />,
                 matchPath: '/projects',
                 matchScope: 'mine',
+                action: {
+                    path: '/projects?scope=mine&new=true',
+                    ariaLabel: 'New project',
+                },
             },
             {
                 name: 'My Resources',
@@ -103,7 +107,7 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
                 name: 'Admin',
                 path: '/admin',
                 icon: <Shield size={NAV_ICON_SIZE} />,
-                matchPath: '/admin',
+                matchPath: ['/admin', '/mui'],
                 requiresAuth: true,
                 requiresAdmin: true,
             },

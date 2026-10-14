@@ -17,11 +17,11 @@ export const editFormNavItemSx = {
     textAlign: 'left',
     overflow: 'hidden',
     '&.Mui-selected': {
-        bgcolor: '#fff',
+        bgcolor: 'background.paper',
         borderColor: '#8db6df',
         color: '#15588f',
         boxShadow: 'inset 3px 0 #2378c9',
-        '&:hover': { bgcolor: '#fff' },
+        '&:hover': { bgcolor: 'background.paper' },
     },
 };
 
@@ -46,12 +46,12 @@ function EditFormNavItem({
                 ...editFormNavItemSx,
                 ...(indent && { pl: 2.5 }),
                 '&:hover': {
-                    bgcolor: '#fff',
+                    bgcolor: 'background.paper',
                     borderColor: '#c9d7e6',
                     color: '#215d96',
                 },
                 '&:focus-visible': {
-                    bgcolor: '#fff',
+                    bgcolor: 'background.paper',
                     borderColor: '#c9d7e6',
                     color: '#215d96',
                 },

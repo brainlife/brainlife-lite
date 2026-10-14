@@ -86,7 +86,13 @@ function App() {
         <QueryClientProvider client={queryClient}>
             <BrowserRouter>
                 <AuthProvider>
-                    <ThemeProvider theme={themeMui}>
+                    <ThemeProvider
+                        theme={themeMui}
+                        defaultMode="system"
+                        modeStorageKey="brainlife-color-mode"
+                        disableTransitionOnChange
+                        noSsr
+                    >
                         <CssBaseline />
                         <GlobalStyles styles={(theme) => ({ html: { fontFamily: theme.typography.fontFamily } })} />
                         <AppLayout />

@@ -111,7 +111,7 @@ function ResourceSectionConfiguration({ resource }: { resource: IResource }) {
                             sx={{
                                 m: 0,
                                 p: 1.5,
-                                bgcolor: 'grey.50',
+                                bgcolor: 'surfaceMuted',
                                 borderRadius: 1,
                                 maxHeight: 250,
                                 overflow: 'auto',

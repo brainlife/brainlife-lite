@@ -11,7 +11,7 @@ function AppsTableHead({ table }: { table: Table<IBrainlifeLiteApp> }) {
                         <TableCell
                             key={header.id}
                             sx={{
-                                bgcolor: 'white',
+                                bgcolor: 'background.paper',
                                 zIndex: 10,
                                 fontSize: 'md',
                                 borderBottom: 1,

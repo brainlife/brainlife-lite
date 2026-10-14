@@ -115,7 +115,7 @@ function ResolveAmbiguousCasesInput({
                     sx={{
                         px: 1.5,
                         py: 1.25,
-                        bgcolor: 'grey.50',
+                        bgcolor: 'surfaceMuted',
                         border: 1,
                         borderColor: 'divider',
                         borderRadius: 1,

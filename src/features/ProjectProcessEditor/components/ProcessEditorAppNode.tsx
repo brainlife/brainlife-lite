@@ -82,7 +82,7 @@ function ProcessEditorAppNode(props: NodeProps<IProcessEditorAppNodeData>) {
                         boxShadow: selected ? 4 : 0,
                         '&:hover': {
                             borderColor: 'blue.900',
-                            bgcolor: 'grey.50',
+                            bgcolor: 'surfaceMuted',
                         },
                     }}
                 >

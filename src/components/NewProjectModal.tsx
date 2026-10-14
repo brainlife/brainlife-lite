@@ -156,7 +156,7 @@ function NewProjectModal({ isOpen, onClose }: NewProjectModalProps) {
                         px: 3,
                         py: 1.5,
                         gap: 1,
-                        bgcolor: 'grey.50',
+                        bgcolor: 'surfaceMuted',
                     }}
                 >
                     <Button onClick={handleClose} disabled={isPending} color="inherit" size="small">

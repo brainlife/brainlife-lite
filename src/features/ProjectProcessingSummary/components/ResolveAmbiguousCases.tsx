@@ -121,7 +121,7 @@ function ResolveAmbiguousCases({ open, ruleId, inputId, onClose }: ResolveAmbigu
                     px: 6,
                     py: 1.5,
                     gap: 1,
-                    bgcolor: 'grey.50',
+                    bgcolor: 'surfaceMuted',
                     justifyContent: 'space-between',
                 }}
             >

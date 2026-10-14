@@ -22,7 +22,7 @@ function IOColumn({ title, children }: { title: string; children: ReactNode }) {
     return (
         <Box
             sx={{
-                bgcolor: 'grey.50',
+                bgcolor: 'surfaceMuted',
                 borderRadius: 1,
                 p: { xs: 0.5, sm: 0.5, md: 1, lg: 1, xl: 2.5 },
                 border: '1px solid',

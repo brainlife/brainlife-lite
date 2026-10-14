@@ -33,7 +33,7 @@ function NavigatorPanel({ route }: { route: string }) {
                 // query container: AppRoutesStyles' @container margins resolve against
                 // the panel width here instead of the main content area
                 containerType: 'inline-size',
-                bgcolor: '#fff',
+                bgcolor: 'background.paper',
                 color: 'text.primary',
                 // ponytail: the Assistant panel area (Assistant.tsx) overrides these palette
                 // CSS vars to dark values; reset the exact set it overrides back to the light

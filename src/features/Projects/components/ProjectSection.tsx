@@ -74,7 +74,7 @@ function ProjectSection({
                     {isFiltering ? 'No projects found.' : emptyMessage}
                 </Typography>
             )}
-            <Stack spacing={1.5} sx={{ minWidth: 0, width: '100%' }}>
+            <Stack spacing={1} sx={{ minWidth: 0, width: '100%' }}>
                 {filteredProjects.map((project) => (
                     <ProjectsPageListItem key={project._id} {...project} />
                 ))}

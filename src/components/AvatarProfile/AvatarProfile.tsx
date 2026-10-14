@@ -27,12 +27,12 @@ function resolveAvatarProfileDisplayName(
 const tooltipSlotProps = {
     arrow: {
         sx: {
-            color: 'white',
+            color: 'background.paper',
         },
     },
     tooltip: {
         sx: {
-            backgroundColor: 'white',
+            backgroundColor: 'background.paper',
             border: '1px solid #e0e0e0',
         },
     },

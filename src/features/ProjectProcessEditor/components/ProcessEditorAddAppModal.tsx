@@ -225,7 +225,7 @@ function ProcessEditorAddAppModal({
                         sx={{
                             padding: '0 6rem',
                             flex: 1,
-                            bgcolor: 'grey.50',
+                            bgcolor: 'surfaceMuted',
                             display: 'flex',
                             flexDirection: 'column',
                             overflow: 'hidden',

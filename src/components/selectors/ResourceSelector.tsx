@@ -29,12 +29,16 @@ function ResourceSelector({
     isLoading = false,
     onChange,
     label = 'Resources',
+    size = 'medium',
+    limitTags,
 }: {
     options: IResource[];
     value: IResource[];
     isLoading?: boolean;
     onChange: (resources: IResource[]) => void;
     label?: string;
+    size?: 'small' | 'medium';
+    limitTags?: number;
 }) {
     const { auth } = useAuth();
     const userId = auth.payload.sub?.toString();
@@ -54,7 +58,8 @@ function ResourceSelector({
     return (
         <Autocomplete
             multiple
-            size="medium"
+            size={size}
+            limitTags={limitTags}
             loading={isLoading}
             options={orderedOptions}
             value={value}

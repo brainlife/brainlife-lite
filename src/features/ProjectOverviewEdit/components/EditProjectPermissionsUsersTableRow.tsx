@@ -66,7 +66,7 @@ function EditProjectPermissionsUsersTableRow({
     };
 
     return (
-        <TableRow sx={{ bgcolor: 'white' }}>
+        <TableRow sx={{ bgcolor: 'background.paper' }}>
             <TableCell color="black" colSpan={7} sx={{ padding: '4px 16px' }}>
                 <Box display="flex" alignItems="center" justifyContent="space-between">
                     <Typography variant="body2">

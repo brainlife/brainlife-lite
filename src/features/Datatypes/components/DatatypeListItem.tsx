@@ -18,7 +18,7 @@ function DatatypeListItem({ datatype }: { datatype: IDataType }) {
                 textDecoration: 'none',
                 color: 'inherit',
                 '&:hover': {
-                    bgcolor: 'grey.50',
+                    bgcolor: 'surfaceMuted',
                 },
             }}
         >

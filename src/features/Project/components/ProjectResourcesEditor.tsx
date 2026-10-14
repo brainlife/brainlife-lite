@@ -152,7 +152,7 @@ function ProjectResourcesEditor({ projectGroupId }: { projectGroupId: number }) 
                                     borderRadius: 2,
                                     pr: canRemove ? 1 : 2,
                                     py: 0.5,
-                                    bgcolor: '#fff',
+                                    bgcolor: 'background.paper',
                                     boxShadow: '0 1px 2px rgba(15, 23, 42, 0.04)',
                                 }}
                                 secondaryAction={

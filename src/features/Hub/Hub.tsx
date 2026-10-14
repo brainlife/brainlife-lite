@@ -9,9 +9,6 @@ import CardSkai from './components/CardSkai';
 function Hub() {
     return (
         <Box margin={AppRoutesStyles.margin} sx={{ ...AppRoutesStyles.padding, minHeight: '100vh' }}>
-            <Typography variant="h5" color="primary.main" sx={{ mb: 2 }}>
-                Dashboard
-            </Typography>
             <Box
                 sx={{
                     display: 'grid',

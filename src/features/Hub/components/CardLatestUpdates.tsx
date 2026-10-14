@@ -77,7 +77,7 @@ function CardLatestUpdates() {
                                             textTransform: 'uppercase',
                                             position: 'sticky',
                                             top: 0,
-                                            bgcolor: 'white',
+                                            bgcolor: 'background.paper',
                                             zIndex: 9,
                                         }}
                                     >

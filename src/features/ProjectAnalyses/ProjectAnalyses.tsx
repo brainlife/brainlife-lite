@@ -148,7 +148,7 @@ function ProjectAnalyses() {
                         textAlign: 'center',
                         border: '1px dashed',
                         borderColor: 'divider',
-                        bgcolor: 'grey.50',
+                        bgcolor: 'surfaceMuted',
                     }}
                 >
                     <Box

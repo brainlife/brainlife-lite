@@ -25,7 +25,7 @@ function CodeBlock({ children }: { children: string }) {
             sx={{
                 m: 0,
                 p: 2,
-                bgcolor: 'grey.50',
+                bgcolor: 'surfaceMuted',
                 border: '1px solid',
                 borderColor: 'divider',
                 borderRadius: 1,

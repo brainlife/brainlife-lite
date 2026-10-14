@@ -81,7 +81,7 @@ function CardLatestUpdatesItem({ update }: { update: IRecentUpdate }) {
                                     alignItems: 'center',
                                     px: 1.5,
                                     py: 0.75,
-                                    bgcolor: 'white',
+                                    bgcolor: 'background.paper',
                                     borderRadius: 1,
                                     minHeight: 45,
                                 }}
@@ -120,7 +120,7 @@ function CardLatestUpdatesItem({ update }: { update: IRecentUpdate }) {
                 alignItems: 'center',
                 pl: 2,
                 pr: 3,
-                bgcolor: 'white',
+                bgcolor: 'background.paper',
             }}
         >
             <Box>

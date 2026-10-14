@@ -34,7 +34,7 @@ function AddRuleModalConfigure({
                     display: 'flex',
                     flexDirection: 'column',
                     overflow: 'hidden',
-                    bgcolor: 'grey.50',
+                    bgcolor: 'surfaceMuted',
                 }}
             >
                 <Box>

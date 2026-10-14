@@ -50,7 +50,7 @@ function ProjectSettingsResources({ editForm }: { editForm: ProjectEditFormApi }
                     border: '1px solid',
                     borderColor: '#e3e8ef',
                     borderRadius: 2,
-                    bgcolor: '#fff',
+                    bgcolor: 'background.paper',
                 }}
             >
                 <EditFormField

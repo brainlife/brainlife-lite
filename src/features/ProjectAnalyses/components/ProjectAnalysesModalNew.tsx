@@ -206,7 +206,7 @@ function ProjectAnalysesModalNew({ isOpen, onClose }: { isOpen: boolean; onClose
             </DialogContent>
 
             <Divider />
-            <DialogActions sx={{ px: 2.5, py: 1.5, gap: 1, bgcolor: 'grey.50' }}>
+            <DialogActions sx={{ px: 2.5, py: 1.5, gap: 1, bgcolor: 'surfaceMuted' }}>
                 {selectedLabel && (
                     <Typography variant="caption" color="text.secondary" sx={{ mr: 'auto', pr: 2 }} noWrap>
                         {selectedLabel}

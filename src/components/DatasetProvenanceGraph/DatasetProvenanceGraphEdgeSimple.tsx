@@ -65,7 +65,7 @@ function DatasetProvenanceGraphEdgeSimple({
                                 zIndex: 999,
                                 width: '40px',
                                 height: '40px',
-                                backgroundColor: 'white',
+                                backgroundColor: 'background.paper',
                                 borderRadius: '50%',
                                 padding: '1rem',
                                 color: selected ? 'gray' : 'lightgray',

@@ -5,9 +5,9 @@ import { useAuth } from '@/contexts/AuthContext';
 import { clearSwitchUserJwt, exitSwitchUser, isSwitchUserActive } from '@/features/Admin/switchUser.helpers';
 import { userQueries } from '@/hooks/userQueries';
 import { Avatar, Box, Skeleton, Typography } from '@mui/material';
-import { LogIn, LogOut, Plus, Undo2, X } from 'lucide-react';
+import { LogIn, LogOut, Undo2, X } from 'lucide-react';
+import ColorModeToggle from './ColorModeToggle';
 import { useState } from 'react';
-import NewProjectModal from '../NewProjectModal';
 import SidenavListButton from './SidenavListButton';
 import SidenavListItemPopupMenu from './SidenavListItemPopupMenu';
 import { useQuery } from '@tanstack/react-query';
@@ -15,7 +15,6 @@ import { useQuery } from '@tanstack/react-query';
 function SidenavFooter({ sidenavExpanded }: { sidenavExpanded: boolean }) {
     const { auth } = useAuth();
     const { data, isLoading, isError } = useQuery(userQueries.detail(auth.payload?.sub?.toString()));
-    const [isOpen, setIsOpen] = useState(false);
     const [isSwitchUserSession] = useState(() => isSwitchUserActive());
 
     const handleLogout = () => {
@@ -56,16 +55,8 @@ function SidenavFooter({ sidenavExpanded }: { sidenavExpanded: boolean }) {
     }
 
     return (
-        <Box sx={{ color: 'primary.contrastText', width: '100%' }}>
-            <NewProjectModal isOpen={isOpen} onClose={() => setIsOpen(false)} />
-            <SidenavListButton
-                sidenavExpanded={sidenavExpanded}
-                name="New project"
-                icon={<Plus size={18} />}
-                onClick={() => {
-                    setIsOpen(true);
-                }}
-            />
+        <Box sx={{ color: 'common.white', width: '100%' }}>
+            <ColorModeToggle sidenavExpanded={sidenavExpanded} />
             {auth.payload.sub ? (
                 <SidenavListItemPopupMenu
                     name={`${data?.fullname ?? ''} ${isSwitchUserSession ? ' (Impersonating)' : ''}`}

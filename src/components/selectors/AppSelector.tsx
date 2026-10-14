@@ -12,17 +12,22 @@ function AppSelector({
     isLoading = false,
     onChange,
     label = 'Apps',
+    size = 'medium',
+    limitTags,
 }: {
     options: IApp[];
     value: IApp[];
     isLoading?: boolean;
     onChange: (apps: IApp[]) => void;
     label?: string;
+    size?: 'small' | 'medium';
+    limitTags?: number;
 }) {
     return (
         <Autocomplete
             multiple
-            size="medium"
+            size={size}
+            limitTags={limitTags}
             loading={isLoading}
             options={options}
             value={value}

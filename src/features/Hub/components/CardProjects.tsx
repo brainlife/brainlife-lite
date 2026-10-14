@@ -17,7 +17,7 @@ import {
     Typography,
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
-import { BrainCog, Calendar, Search, User } from 'lucide-react';
+import { BrainCog, Calendar, Globe, LockIcon, Search, User } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -139,7 +139,7 @@ function CardProjects() {
 
     return (
         <PageSection
-            title="Projects"
+            title="Recent Projects"
             accent="projects"
             action={
                 <TextField
@@ -164,14 +164,18 @@ function CardProjects() {
                 elevation={0}
                 sx={{
                     display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))',
+                    gridTemplateColumns: {
+                        xs: 'repeat(auto-fill, minmax(160px, 1fr))',
+                        md: 'repeat(auto-fill, minmax(200px, 1fr))',
+                        lg: 'repeat(auto-fill, minmax(240px, 1fr))',
+                    },
                     gap: 1.5,
                     overflowY: 'auto',
                     flex: 1,
                     minHeight: 0,
                     alignContent: 'start',
-                    p: 2.5,
-                    bgcolor: 'grey.100',
+                    p: 2,
+                    pl: 0,
                     borderRadius: 2,
                 }}
                 className="sleek-scrollbar"
@@ -197,6 +201,8 @@ function CardProjects() {
                     const participantCount = participantIds.length;
                     const datasetCount = project.stats?.datasets?.count || 0;
                     const updatedLabel = formatProjectDate(project.update_date || project.create_date);
+                    const isPrivate = project.access === 'private';
+                    const accessLabel = isPrivate ? (project.listed ? 'Private · Listed' : 'Private') : 'Public';
 
                     return (
                         <Box
@@ -212,10 +218,10 @@ function CardProjects() {
                                 borderRadius: 1,
                                 textDecoration: 'none',
                                 color: 'inherit',
-                                bgcolor: 'common.white',
+                                bgcolor: 'surfaceMuted',
                                 transition: 'background-color 0.15s ease, box-shadow 0.15s ease',
                                 '&:hover': {
-                                    boxShadow: 1,
+                                    bgcolor: 'grey.100',
                                 },
                             }}
                         >
@@ -245,10 +251,25 @@ function CardProjects() {
                                         WebkitBoxOrient: 'vertical',
                                         lineHeight: 1.3,
                                         wordBreak: 'break-word',
+                                        flex: 1,
+                                        minWidth: 0,
                                     }}
                                 >
                                     {project.name}
                                 </Typography>
+                                <Tooltip title={accessLabel} arrow placement="top">
+                                    <Box
+                                        component="span"
+                                        sx={{
+                                            display: 'inline-flex',
+                                            color: isPrivate ? 'grey.500' : 'blue.500',
+                                            flexShrink: 0,
+                                        }}
+                                        aria-label={accessLabel}
+                                    >
+                                        {isPrivate ? <LockIcon size={14} /> : <Globe size={14} />}
+                                    </Box>
+                                </Tooltip>
                             </Box>
 
                             <ProjectTaskStatusBar instances={project.stats?.instances} />

@@ -29,7 +29,7 @@ function AppCardSkeleton() {
                     borderColor: 'divider',
                     px: { xs: 2, md: 2.5 },
                     py: 1.5,
-                    bgcolor: 'grey.50',
+                    bgcolor: 'surfaceMuted',
                     display: 'flex',
                     gap: 0.5,
                 }}

@@ -105,7 +105,7 @@ function ProjectAnalysisListItem({ _id, create_date, name, desc, status, status_
                                 mt: 1,
                                 fontFamily: 'monospace',
                                 fontSize: '0.7rem',
-                                bgcolor: 'grey.50',
+                                bgcolor: 'surfaceMuted',
                                 p: 1,
                                 borderRadius: 2,
                             }}

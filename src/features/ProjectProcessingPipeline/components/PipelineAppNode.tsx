@@ -46,13 +46,13 @@ const activeStyling: SxProps<Theme> = {
     filter: 'none',
     '&:hover': {
         borderColor: 'blue.900',
-        bgcolor: 'grey.50',
+        bgcolor: 'surfaceMuted',
     },
 };
 
 const inactiveStyling: SxProps<Theme> = {
     ...cardBaseSx,
-    bgcolor: 'grey.50',
+    bgcolor: 'surfaceMuted',
     border: '3px dashed',
     borderColor: 'grey.400',
     opacity: 0.45,

@@ -1,4 +1,3 @@
-import PageSection from '@/components/PageSection';
 import { SkaiLocationState } from '@/features/Assistant/contexts/AssistantContext.types';
 import { Box, Button, IconButton, TextField } from '@mui/material';
 import { Send } from 'lucide-react';
@@ -30,78 +29,79 @@ function CardSkai() {
     };
 
     return (
-        <PageSection title="" accent="apps">
-            <TextField
-                fullWidth
-                multiline
-                placeholder="Ask SKAI..."
-                value={message}
-                onChange={(event) => setMessage(event.target.value)}
-                onKeyDown={handleKeyDown}
-                sx={{
-                    height: '100%',
-                    minHeight: 0,
-                    display: 'flex',
+        // <PageSection title="" accent="apps">
+        <TextField
+            fullWidth
+            multiline
+            placeholder="Ask SKAI..."
+            value={message}
+            onChange={(event) => setMessage(event.target.value)}
+            onKeyDown={handleKeyDown}
+            sx={{
+                height: '100%',
+                minHeight: 0,
+                borderRadius: 3,
+                display: 'flex',
+                bgcolor: 'background.paper',
+                flexDirection: 'column',
+                '& .MuiInputBase-root': {
+                    flex: 1,
                     flexDirection: 'column',
-                    '& .MuiInputBase-root': {
-                        flex: 1,
-                        flexDirection: 'column',
-                        alignItems: 'stretch',
-                        height: '100%',
-                        borderRadius: 3,
-                        px: 1.5,
-                        py: 1.5,
-                        gap: 1,
-                    },
-                    '& .MuiInputBase-input': {
-                        flex: 1,
-                        height: '100% !important',
-                        overflow: 'auto !important',
-                        boxSizing: 'border-box',
-                        alignSelf: 'stretch',
-                        p: 0,
-                    },
-                }}
-                slotProps={{
-                    input: {
-                        endAdornment: (
-                            <Box
-                                sx={{
-                                    display: 'flex',
-                                    alignItems: 'flex-end',
-                                    gap: 1,
-                                    width: '100%',
-                                    flexShrink: 0,
-                                }}
-                            >
-                                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, flex: 1, minWidth: 0 }}>
-                                    {prompts.map((prompt) => (
-                                        <Button
-                                            key={prompt}
-                                            size="small"
-                                            variant="outlined"
-                                            onClick={() => openAgent(prompt)}
-                                            sx={{ textTransform: 'none' }}
-                                        >
-                                            {prompt}
-                                        </Button>
-                                    ))}
-                                </Box>
-                                <IconButton
-                                    aria-label="Send to SKAI"
-                                    color="primary"
-                                    disabled={!message.trim()}
-                                    onClick={() => openAgent(message)}
-                                    sx={{ flexShrink: 0 }}
-                                >
-                                    <Send size={18} />
-                                </IconButton>
+                    alignItems: 'stretch',
+                    height: '100%',
+                    borderRadius: 3,
+                    p: 2,
+                    gap: 1,
+                },
+                '& .MuiInputBase-input': {
+                    flex: 1,
+                    height: '100% !important',
+                    overflow: 'auto !important',
+                    boxSizing: 'border-box',
+                    alignSelf: 'stretch',
+                    p: 0,
+                },
+            }}
+            slotProps={{
+                input: {
+                    endAdornment: (
+                        <Box
+                            sx={{
+                                display: 'flex',
+                                alignItems: 'flex-end',
+                                gap: 1,
+                                width: '100%',
+                                flexShrink: 0,
+                            }}
+                        >
+                            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, flex: 1, minWidth: 0 }}>
+                                {prompts.map((prompt) => (
+                                    <Button
+                                        key={prompt}
+                                        size="small"
+                                        variant="outlined"
+                                        onClick={() => openAgent(prompt)}
+                                        sx={{ textTransform: 'none' }}
+                                    >
+                                        {prompt}
+                                    </Button>
+                                ))}
                             </Box>
-                        ),
-                    },
-                }}
-            />
-        </PageSection>
+                            <IconButton
+                                aria-label="Send to SKAI"
+                                color="primary"
+                                disabled={!message.trim()}
+                                onClick={() => openAgent(message)}
+                                sx={{ flexShrink: 0 }}
+                            >
+                                <Send size={18} />
+                            </IconButton>
+                        </Box>
+                    ),
+                },
+            }}
+        />
+        // </PageSection>
     );
 }
 

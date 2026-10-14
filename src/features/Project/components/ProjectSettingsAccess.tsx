@@ -109,7 +109,7 @@ function ProjectSettingsAccess({ editForm }: { editForm: ProjectEditFormApi }) {
                         borderColor: '#e3e8ef',
                         borderRadius: 2,
                         overflow: 'hidden',
-                        bgcolor: '#fff',
+                        bgcolor: 'background.paper',
                     }}
                 >
                     <TableContainer>

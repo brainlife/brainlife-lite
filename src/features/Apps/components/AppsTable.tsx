@@ -90,7 +90,7 @@ function AppsTable({
                     position: 'sticky',
                     top: 0,
                     zIndex: 1000,
-                    backgroundColor: 'white',
+                    backgroundColor: 'background.paper',
                     padding: '0.5rem 0rem',
                 }}
             >
@@ -187,7 +187,7 @@ function AppsTable({
                     justifyContent: 'space-between',
                     position: 'sticky',
                     bottom: 0,
-                    backgroundColor: 'white',
+                    backgroundColor: 'background.paper',
                 }}
             >
                 <Box display="flex" alignItems="center">

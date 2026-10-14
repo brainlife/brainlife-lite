@@ -15,17 +15,22 @@ function UserSelector({
     isLoading = false,
     onChange,
     label = 'Users',
+    size = 'medium',
+    limitTags,
 }: {
     options: IBrainlifeLiteProfile[];
     value: IBrainlifeLiteProfile[];
     isLoading?: boolean;
     onChange: (users: IBrainlifeLiteProfile[]) => void;
     label?: string;
+    size?: 'small' | 'medium';
+    limitTags?: number;
 }) {
     return (
         <Autocomplete
             multiple
-            size="medium"
+            size={size}
+            limitTags={limitTags}
             loading={isLoading}
             options={options}
             value={value}

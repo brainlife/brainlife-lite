@@ -27,7 +27,7 @@ function Sidenav({
                 boxSizing: 'border-box',
                 px: SIDENAV_SIDE_PADDING,
                 transition: '300ms ease-in-out',
-                bgcolor: 'primary.main',
+                bgcolor: 'nav',
             }}
         >
             <Box
@@ -62,7 +62,7 @@ function Sidenav({
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
                             whiteSpace: 'nowrap',
-                            color: 'primary.contrastText',
+                            color: 'common.white',
                         }}
                     >
                         Brainlife
@@ -72,7 +72,7 @@ function Sidenav({
                     color="inherit"
                     size="small"
                     onClick={() => setSidenavExpanded(!sidenavExpanded)}
-                    sx={{ color: 'primary.contrastText', flexShrink: 0 }}
+                    sx={{ color: 'common.white', flexShrink: 0 }}
                 >
                     {sidenavExpanded ? (
                         <MenuIcon size={20} />

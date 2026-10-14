@@ -78,7 +78,7 @@ function AutocompleteSelectUsersFromServer({
                     onChange={(e) => setValue(e.target.value)}
                     size={size}
                     sx={{
-                        bgcolor: 'white',
+                        bgcolor: 'background.paper',
                         borderRadius: '8px',
                     }}
                     placeholder={placeholder}

@@ -238,7 +238,7 @@ function DatasetModal({ open, onClose, datasetId }: IDatasetModal) {
     const closeActions = (
         <>
             <Divider />
-            <DialogActions sx={{ px: 2.5, py: 1.5, gap: 1, bgcolor: 'grey.50' }}>
+            <DialogActions sx={{ px: 2.5, py: 1.5, gap: 1, bgcolor: 'surfaceMuted' }}>
                 <Button size="small" color="inherit" sx={{ color: 'text.secondary' }} onClick={handleClose}>
                     Close
                 </Button>
@@ -249,7 +249,7 @@ function DatasetModal({ open, onClose, datasetId }: IDatasetModal) {
     const footer = (
         <>
             <Divider />
-            <DialogActions sx={{ px: 2.5, py: 1.5, gap: 1, bgcolor: 'grey.50', justifyContent: 'space-between' }}>
+            <DialogActions sx={{ px: 2.5, py: 1.5, gap: 1, bgcolor: 'surfaceMuted', justifyContent: 'space-between' }}>
                 <Button size="small" color="inherit" sx={{ color: 'text.secondary' }} onClick={handleClose}>
                     Close
                 </Button>

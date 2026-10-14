@@ -117,7 +117,7 @@ function ProjectAnalysisListItemModalEdit({
                 )}
             </DialogContent>
             <Divider />
-            <DialogActions sx={{ px: 2.5, py: 1.5, gap: 1, bgcolor: 'grey.50' }}>
+            <DialogActions sx={{ px: 2.5, py: 1.5, gap: 1, bgcolor: 'surfaceMuted' }}>
                 <Button
                     size="small"
                     onClick={handleClose}

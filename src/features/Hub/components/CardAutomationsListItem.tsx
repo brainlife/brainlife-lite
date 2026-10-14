@@ -81,7 +81,7 @@ function CardAutomationsListItem({ status }: { status: IAutomationRuleStatus }) 
                 defaultExpanded
                 sx={{
                     mb: 1,
-                    bgcolor: 'grey.100',
+                    bgcolor: 'surfaceMuted',
                     borderRadius: 1,
                     overflow: 'hidden',
                     '&:before': { display: 'none' },
@@ -150,7 +150,7 @@ function CardAutomationsListItem({ status }: { status: IAutomationRuleStatus }) 
                                     alignItems: 'stretch',
                                     gap: 1,
                                     p: 1.5,
-                                    bgcolor: 'common.white',
+                                    bgcolor: 'background.paper',
                                     borderRadius: 1,
                                     textDecoration: 'none',
                                     color: 'inherit',

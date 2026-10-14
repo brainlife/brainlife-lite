@@ -7,17 +7,19 @@ import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import { Alert, Box, Button, IconButton, InputAdornment, Stack, Tab, Tabs, TextField, Typography } from '@mui/material';
 import { useSnackbar } from 'notistack';
 import { useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
+import MuiPreviewPage from '@/features/MuiPreview/MuiPreviewPage';
 
 function AdminPage() {
     const { enqueueSnackbar } = useSnackbar();
     const { refreshJwt } = useAuth();
-    const [tab, setTab] = useState(0);
+    const { pathname } = useLocation();
+    const [tab, setTab] = useState(() => (pathname === '/mui' ? 2 : 0));
     const [isSwitchUserSession] = useState(() => isSwitchUserActive());
 
     const [isSwitchingUser, setIsSwitchingUser] = useState(false);
     const [isRefreshingToken, setIsRefreshingToken] = useState(false);
-
 
     const [jwtUser, setJwtUser] = useState<IBrainlifeLiteProfile | null>(null);
     const [ttl, setTtl] = useState('7d');
@@ -85,7 +87,7 @@ function AdminPage() {
 
     return (
         <Box margin={AppRoutesStyles.margin} sx={{ pt: 2, pb: 6 }}>
-            <Stack spacing={3} sx={{ maxWidth: 480 }}>
+            <Stack spacing={3} sx={{ maxWidth: tab === 2 ? undefined : 480 }}>
                 <Typography variant="h5" color="primary.main" fontWeight={700}>
                     Admin
                 </Typography>
@@ -103,9 +105,10 @@ function AdminPage() {
                     </Alert>
                 )}
 
-                <Tabs value={tab} onChange={(_, value) => setTab(value)}>
+                <Tabs value={tab} onChange={(_, value: number) => setTab(value)}>
                     <Tab label="Switch User" />
                     <Tab label="Generate JWT" />
+                    <Tab label="MUI" />
                 </Tabs>
 
                 {tab === 0 && (
@@ -134,6 +137,8 @@ function AdminPage() {
                         </Stack>
                     </Stack>
                 )}
+
+                {tab === 2 && <MuiPreviewPage />}
 
                 {tab === 1 && (
                     <Stack spacing={2}>

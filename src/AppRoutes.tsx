@@ -151,6 +151,16 @@ function AppRoutes() {
                 }
             />
             <Route
+                path="/mui"
+                element={
+                    <AuthRouteGuard>
+                        <AdminRouteGuard>
+                            <AdminPage />
+                        </AdminRouteGuard>
+                    </AuthRouteGuard>
+                }
+            />
+            <Route
                 path="/skai/:sessionId?"
                 element={
                     <AuthRouteGuard>

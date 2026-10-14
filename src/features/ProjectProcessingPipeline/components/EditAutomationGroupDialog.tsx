@@ -143,7 +143,7 @@ function EditAutomationGroupDialog({
                         px: 2.5,
                         py: 1.5,
                         gap: 1,
-                        bgcolor: 'grey.50',
+                        bgcolor: 'surfaceMuted',
                         justifyContent: 'space-between',
                     }}
                 >

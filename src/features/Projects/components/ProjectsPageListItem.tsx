@@ -1,4 +1,4 @@
-import Datatype from '@/components/Datatype';
+import { legacyBrainlifeStringToColor } from '@/components/DatatypeChakra';
 import DonutChart, { IDonutChartSegment } from '@/components/DonutChart';
 import { useAuth } from '@/contexts/AuthContext';
 import { datatypeQueries } from '@/hooks/datatypeQueries';
@@ -6,6 +6,7 @@ import { getChartColorForTaskStatus } from '@/hooks/useTaskStatusColor';
 import { IDataType } from '@/models/App.model';
 import { ETaskStatus } from '@/models/Instance.model';
 import { getId } from '@/utils/common';
+import { formatDatatypeToShortName } from '@/utils/Datatype.helpers';
 import { IProject, IProjectInstanceStat } from '@models/Project.model';
 import { Avatar, Box, Chip, Paper, Stack, Tooltip, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
@@ -15,7 +16,6 @@ import {
     Crown,
     Globe,
     Hash,
-    LayoutGrid,
     LockIcon,
     PersonStanding,
     Scale,
@@ -29,8 +29,22 @@ import prettyBytes from 'pretty-bytes';
 import { memo, ReactElement, ReactNode, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 
+/** Two rows of compact tags in each side cell. */
 const MAX_VISIBLE_DATATYPES = 4;
-const MAX_VISIBLE_APPS = 3;
+const MAX_VISIBLE_APPS = 2;
+
+const sideTagSx = {
+    height: 20,
+    maxWidth: 140,
+    borderRadius: '6px',
+    fontSize: '0.6875rem',
+    fontWeight: 400,
+    '& .MuiChip-label': {
+        px: 0.75,
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+    },
+} as const;
 
 type ProjectMembershipRole = 'owner' | 'admin' | 'member' | 'guest';
 
@@ -69,20 +83,8 @@ function formatProjectDate(dateString: string | undefined): string | undefined {
 }
 
 function ProjectsPageListItem(project: IProject) {
-    const {
-        name,
-        desc,
-        avatar,
-        stats,
-        access,
-        listed,
-        _id,
-        agreements,
-        noPublicResource,
-        create_date,
-        update_date,
-        group_id,
-    } = project;
+    const { name, desc, avatar, stats, access, listed, _id, agreements, noPublicResource, update_date, group_id } =
+        project;
 
     const { auth } = useAuth();
     const { data: datatypesMap } = useQuery(datatypeQueries.datatypeMap());
@@ -94,7 +96,6 @@ function ProjectsPageListItem(project: IProject) {
     const agreementCount = agreements?.length || 0;
     const canUsePublicResources = !noPublicResource;
     const isPrivate = access === 'private';
-    const createdLabel = formatProjectDate(create_date);
     const updatedLabel = formatProjectDate(update_date);
     const membershipRole = getProjectMembershipRole(project, auth.payload.sub?.toString());
     const membershipMeta = membershipRole ? MEMBERSHIP_ROLE_META[membershipRole] : null;
@@ -170,8 +171,8 @@ function ProjectsPageListItem(project: IProject) {
                 textDecoration: 'none',
                 overflow: 'hidden',
                 display: 'flex',
-                flexDirection: 'column',
-                minHeight: '204px',
+                alignItems: 'stretch',
+                flexDirection: { xs: 'column', md: 'row' },
                 maxWidth: '100%',
                 '&:hover': {
                     borderColor: 'section.projects',
@@ -182,24 +183,27 @@ function ProjectsPageListItem(project: IProject) {
             <Box
                 sx={{
                     display: 'flex',
-                    alignItems: { xs: 'center', lg: 'flex-start' },
-                    flexDirection: { xs: 'column', lg: 'row' },
-                    gap: { xs: 2, sm: 2.5 },
-                    p: { xs: 2, sm: 2.5 },
+                    alignItems: 'flex-start',
+                    gap: 1.5,
+                    px: 1.5,
+                    py: 1.25,
+                    flex: 1,
+                    minWidth: 0,
                 }}
             >
                 <Box
                     sx={{
                         position: 'relative',
-                        width: 100,
-                        height: 100,
+                        width: 56,
+                        height: 56,
                         flexShrink: 0,
+                        mt: 0.25,
                         '& .apexcharts-canvas': {
                             margin: '0 !important',
                         },
                     }}
                 >
-                    <DonutChart width="100px" height="100px" segments={statuses} />
+                    <DonutChart width="56px" height="56px" segments={statuses} />
                     <Avatar
                         src={avatar}
                         alt={name}
@@ -208,97 +212,29 @@ function ProjectsPageListItem(project: IProject) {
                             position: 'absolute',
                             inset: 0,
                             m: 'auto',
-                            width: 72,
-                            height: 72,
+                            width: 40,
+                            height: 40,
                             bgcolor: 'secondary.main',
                             color: 'section.projects',
                             zIndex: 0,
                             fontWeight: 600,
+                            fontSize: '0.875rem',
                         }}
                     >
                         {(name || 'P').charAt(0).toUpperCase()}
                     </Avatar>
                 </Box>
 
-                <Stack spacing={0.5} sx={{ flex: 1, minWidth: 0 }}>
-                    <Box
-                        sx={{
-                            display: 'flex',
-                            flexWrap: 'wrap',
-                            alignItems: 'flex-start',
-                            justifyContent: 'space-between',
-                            gap: 1,
-                        }}
-                    >
-                        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, color: 'text.secondary' }}>
-                            {createdLabel && (
-                                <MetaStat icon={<Calendar size={13} />} label={`Created ${createdLabel}`} dense />
-                            )}
-                            {updatedLabel && (
-                                <MetaStat icon={<Calendar size={13} />} label={`Updated ${updatedLabel}`} dense />
-                            )}
-                        </Box>
-
-                        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-                            {membershipMeta && (
-                                <Chip
-                                    icon={membershipMeta.icon}
-                                    label={membershipMeta.label}
-                                    size="small"
-                                    color="primary"
-                                    variant="filled"
-                                    sx={statusChipSx}
-                                />
-                            )}
-                            {isPrivate ? (
-                                <Chip
-                                    icon={<LockIcon size={12} />}
-                                    label={listed ? 'Private · Listed' : 'Private'}
-                                    size="small"
-                                    variant="outlined"
-                                    sx={statusChipSx}
-                                />
-                            ) : (
-                                <Chip
-                                    icon={<Globe size={12} />}
-                                    label="Public"
-                                    size="small"
-                                    color="primary"
-                                    variant="outlined"
-                                    sx={statusChipSx}
-                                />
-                            )}
-                            {agreementCount > 0 && (
-                                <Chip
-                                    icon={<Scale size={12} />}
-                                    label={
-                                        agreementCount === 1 ? '1 data agreement' : `${agreementCount} data agreements`
-                                    }
-                                    size="small"
-                                    color="warning"
-                                    variant="outlined"
-                                    sx={statusChipSx}
-                                />
-                            )}
-                            <Chip
-                                icon={<Server size={12} />}
-                                label={canUsePublicResources ? 'Public resources' : 'No public resources'}
-                                size="small"
-                                color={canUsePublicResources ? 'success' : 'default'}
-                                variant="outlined"
-                                sx={statusChipSx}
-                            />
-                        </Box>
-                    </Box>
-
+                <Stack spacing={0.35} sx={{ flex: 1, minWidth: 0 }}>
                     <Typography
-                        variant="h6"
+                        variant="subtitle1"
                         sx={{
-                            fontSize: '1.05rem',
+                            fontSize: '0.9375rem',
                             fontWeight: 600,
-                            lineHeight: 1.3,
+                            lineHeight: 1.25,
                             color: 'section.projects',
-                            wordBreak: 'break-all',
+                            wordBreak: 'break-word',
+                            minWidth: 0,
                         }}
                     >
                         {name}
@@ -309,12 +245,13 @@ function ProjectsPageListItem(project: IProject) {
                             variant="body2"
                             color="text.secondary"
                             sx={{
-                                lineHeight: 1.6,
+                                fontSize: '0.8125rem',
+                                lineHeight: 1.35,
                                 display: '-webkit-box',
-                                WebkitLineClamp: 2,
+                                WebkitLineClamp: 1,
                                 WebkitBoxOrient: 'vertical',
                                 overflow: 'hidden',
-                                wordBreak: 'break-all',
+                                wordBreak: 'break-word',
                             }}
                         >
                             {desc}
@@ -325,114 +262,167 @@ function ProjectsPageListItem(project: IProject) {
                         sx={{
                             display: 'flex',
                             flexWrap: 'wrap',
-                            gap: { xs: 1.5, md: 2.5 },
+                            alignItems: 'center',
+                            gap: 1.25,
                             color: 'text.secondary',
                         }}
                     >
-                        <MetaStat icon={<PersonStanding size={15} />} label={`${subjectCount} subjects`} />
+                        <MetaStat icon={<PersonStanding size={13} />} label={`${subjectCount} subjects`} />
                         <MetaStat
-                            icon={<BrainCog size={15} />}
+                            icon={<BrainCog size={13} />}
                             label={`${dataObjectCount} data objects${
                                 dataObjectSize ? ` · ${prettyBytes(dataObjectSize)}` : ''
                             }`}
                         />
-                        <MetaStat icon={<Workflow size={15} />} label={`${rulesCount} rules`} />
-                        {group_id != null && <MetaStat icon={<Hash size={15} />} label={`Group ${group_id}`} />}
+                        <MetaStat icon={<Workflow size={13} />} label={`${rulesCount} rules`} />
+                        {group_id != null && <MetaStat icon={<Hash size={13} />} label={`Group ${group_id}`} />}
+                        {updatedLabel && <MetaStat icon={<Calendar size={13} />} label={`Updated ${updatedLabel}`} />}
+                    </Box>
+
+                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, pt: 0.75 }}>
+                        {membershipMeta && (
+                            <Chip
+                                icon={membershipMeta.icon}
+                                label={membershipMeta.label}
+                                size="small"
+                                color="primary"
+                                variant="filled"
+                                sx={statusChipSx}
+                            />
+                        )}
+                        {isPrivate ? (
+                            <Chip
+                                icon={<LockIcon size={12} />}
+                                label={listed ? 'Private · Listed' : 'Private'}
+                                size="small"
+                                variant="outlined"
+                                sx={statusChipSx}
+                            />
+                        ) : (
+                            <Chip
+                                icon={<Globe size={12} />}
+                                label="Public"
+                                size="small"
+                                color="primary"
+                                variant="outlined"
+                                sx={statusChipSx}
+                            />
+                        )}
+                        {agreementCount > 0 && (
+                            <Chip
+                                icon={<Scale size={12} />}
+                                label={agreementCount === 1 ? '1 data agreement' : `${agreementCount} data agreements`}
+                                size="small"
+                                color="warning"
+                                variant="outlined"
+                                sx={statusChipSx}
+                            />
+                        )}
+                        <Chip
+                            icon={<Server size={12} />}
+                            label={canUsePublicResources ? 'Public resources' : 'No public resources'}
+                            size="small"
+                            color={canUsePublicResources ? 'success' : 'default'}
+                            variant="outlined"
+                            sx={statusChipSx}
+                        />
                     </Box>
                 </Stack>
             </Box>
 
-            <Box
-                sx={{
-                    borderTop: '1px solid',
-                    borderColor: 'divider',
-                    px: { xs: 2, sm: 2.5 },
-                    py: 1.5,
-                    flexGrow: 1,
-                    bgcolor: 'grey.50',
-                }}
-            >
-                <Stack spacing={0.75}>
-                    {datatypes.length > 0 && (
-                        <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center' }}>
-                            <Typography
-                                variant="caption"
-                                color="text.secondary"
-                                sx={{ mr: 0.5, fontSize: '13px', textTransform: 'uppercase', minWidth: 80 }}
-                            >
-                                Datatypes
-                            </Typography>
-                            {visibleDatatypes.map((datatype) => (
-                                <Datatype
-                                    key={datatype._id}
-                                    name={datatype.name || datatype._id || 'Datatype'}
-                                    datatypeTags={[]}
-                                    annotations={[]}
-                                    displayMode="single-line-all"
-                                    size="md"
-                                    useShortName
-                                />
-                            ))}
-                            {hiddenDatatypeCount > 0 && (
-                                <Typography sx={{ fontSize: '13px' }} variant="caption" color="text.secondary">
-                                    +{hiddenDatatypeCount} more
-                                </Typography>
-                            )}
-                        </Box>
-                    )}
+            <SideCell>
+                {visibleDatatypes.map((datatype) => {
+                    const label = formatDatatypeToShortName(datatype.name || datatype._id || 'Datatype');
+                    const color = legacyBrainlifeStringToColor(datatype.name || '');
+                    return (
+                        <Chip
+                            key={datatype._id}
+                            label={label}
+                            size="small"
+                            variant="outlined"
+                            title={datatype.name}
+                            sx={{
+                                ...sideTagSx,
+                                color,
+                                borderColor: color,
+                                bgcolor: 'background.paper',
+                            }}
+                        />
+                    );
+                })}
+                {hiddenDatatypeCount > 0 && (
+                    <Tooltip
+                        title={datatypes
+                            .slice(MAX_VISIBLE_DATATYPES)
+                            .map((datatype) => datatype.name || datatype._id)
+                            .join(', ')}
+                    >
+                        <Chip label={`+${hiddenDatatypeCount}`} size="small" variant="outlined" sx={sideTagSx} />
+                    </Tooltip>
+                )}
+            </SideCell>
 
-                    {apps.length > 0 && (
-                        <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 0.75 }}>
-                            <Typography
-                                variant="caption"
-                                color="text.secondary"
-                                sx={{ textTransform: 'uppercase', letterSpacing: 0.4, minWidth: 80 }}
-                            >
-                                Apps
-                            </Typography>
-                            {visibleApps.map((appName) => (
-                                <Chip
-                                    key={appName}
-                                    label={appName}
-                                    size="small"
-                                    variant="outlined"
-                                    icon={<LayoutGrid size={10} />}
-                                    sx={{
-                                        borderRadius: '4px',
-                                        fontSize: '0.7rem',
-                                        padding: '4px 8px',
-                                        height: 20,
-                                        maxWidth: 220,
-                                    }}
-                                />
-                            ))}
-                            {hiddenAppCount > 0 && (
-                                <Tooltip title={apps.slice(MAX_VISIBLE_APPS).join(', ')}>
-                                    <Typography variant="caption" color="text.secondary">
-                                        +{hiddenAppCount} more
-                                    </Typography>
-                                </Tooltip>
-                            )}
-                        </Box>
-                    )}
-                </Stack>
-            </Box>
+            <SideCell>
+                {visibleApps.map((appName) => (
+                    <Chip
+                        key={appName}
+                        label={appName}
+                        size="small"
+                        variant="outlined"
+                        title={appName}
+                        sx={{
+                            ...sideTagSx,
+                            color: 'text.secondary',
+                            borderColor: 'divider',
+                            bgcolor: 'background.paper',
+                        }}
+                    />
+                ))}
+                {hiddenAppCount > 0 && (
+                    <Tooltip title={apps.slice(MAX_VISIBLE_APPS).join(', ')}>
+                        <Chip label={`+${hiddenAppCount}`} size="small" variant="outlined" sx={sideTagSx} />
+                    </Tooltip>
+                )}
+            </SideCell>
         </Paper>
     );
 }
 
-function MetaStat({ icon, label, dense = false }: { icon: ReactNode; label: string; dense?: boolean }) {
+function SideCell({ children }: { children: ReactNode }) {
+    return (
+        <Box
+            sx={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignContent: 'center',
+                alignItems: 'center',
+                alignSelf: 'stretch',
+                gap: 0.5,
+                pl: { xs: 1.5, md: 2.5 },
+                pr: 1.5,
+                py: 1.25,
+                width: { xs: '100%', md: 176 },
+                flexShrink: 0,
+                overflow: 'hidden',
+            }}
+        >
+            {children}
+        </Box>
+    );
+}
+
+function MetaStat({ icon, label }: { icon: ReactNode; label: string }) {
     return (
         <Box
             sx={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: 0.75,
+                gap: 0.4,
                 color: 'text.secondary',
             }}
         >
             <Box sx={{ display: 'flex', alignItems: 'center', opacity: 0.85 }}>{icon}</Box>
-            <Typography variant={dense ? 'caption' : 'body2'} sx={{ fontSize: dense ? '0.75rem' : '0.8125rem' }}>
+            <Typography variant="caption" sx={{ fontSize: '0.75rem', lineHeight: 1.2 }}>
                 {label}
             </Typography>
         </Box>

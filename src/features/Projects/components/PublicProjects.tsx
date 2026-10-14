@@ -35,7 +35,7 @@ function PublicProjects() {
 
     if (isError) {
         return (
-            <Box margin={AppRoutesStyles.margin} sx={{ pt: 2 }}>
+            <Box margin={AppRoutesStyles.margin} sx={AppRoutesStyles.padding}>
                 <Alert severity="error">
                     There was an error loading projects. Please refresh the page or try again later.
                 </Alert>
@@ -45,7 +45,7 @@ function PublicProjects() {
 
     if (hasNoProjects) {
         return (
-            <Box margin={AppRoutesStyles.margin} sx={{ pt: 2 }}>
+            <Box margin={AppRoutesStyles.margin} sx={AppRoutesStyles.padding}>
                 <Typography display="inline" color="warning">
                     Did not find any public projects
                 </Typography>
@@ -54,12 +54,12 @@ function PublicProjects() {
     }
 
     return (
-        <Box margin={AppRoutesStyles.margin} sx={{ pt: 2, pb: 6 }}>
-            <Stack sx={{ mb: 4 }}>
-                <Typography variant="h5" color="section.projects" fontWeight={700}>
+        <Box margin={AppRoutesStyles.margin} sx={AppRoutesStyles.padding}>
+            <Stack sx={{ mb: 2 }}>
+                <Typography variant="h5" color="primary.main" sx={{ mb: 1 }}>
                     Public Projects
                 </Typography>
-                <Typography variant="body1" color="section.projects" sx={{ lineHeight: 1.7 }}>
+                <Typography variant="body1" color="text.secondary">
                     Browse public projects shared with the Brainlife community.
                 </Typography>
             </Stack>

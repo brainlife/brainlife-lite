@@ -25,7 +25,7 @@ function AppMaintainersEditor({
                         borderRadius: 1,
                         border: '1px solid',
                         borderColor: 'divider',
-                        bgcolor: 'grey.50',
+                        bgcolor: 'surfaceMuted',
                     }}
                 >
                     {adminIds.map((userId) => (

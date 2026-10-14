@@ -21,8 +21,6 @@ function PageSection({
             elevation={0}
             sx={{
                 p: { xs: 2.5, md: 3 },
-                border: '1px solid',
-                borderColor: 'divider',
                 minWidth: 0,
                 overflow: 'hidden',
                 height: '100%',
@@ -59,7 +57,7 @@ function PageSection({
             <Box
                 sx={{
                     minWidth: 0,
-                    mt: 1.5,
+                    mt: title || action ? 1.5 : 0,
                     flex: '1 1 auto',
                     minHeight: 0,
                     overflow: 'hidden',

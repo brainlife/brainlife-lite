@@ -10,17 +10,22 @@ function DatatypeSelector({
     isLoading = false,
     onChange,
     label = 'Datatypes',
+    size = 'medium',
+    limitTags,
 }: {
     options: IDataType[];
     value: IDataType[];
     isLoading?: boolean;
     onChange: (datatypes: IDataType[]) => void;
     label?: string;
+    size?: 'small' | 'medium';
+    limitTags?: number;
 }) {
     return (
         <Autocomplete
             multiple
-            size="medium"
+            size={size}
+            limitTags={limitTags}
             loading={isLoading}
             options={options}
             value={value}
