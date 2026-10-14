@@ -1,4 +1,4 @@
-import SelectGithubBranch from '@/components/SelectGithubBranch';
+import SelectGithubRepoBranch from '@/components/SelectGithubRepoBranch';
 import { useAuth } from '@/contexts/AuthContext';
 import { createNewAppEditDraft, serializeEditDraft } from '@/features/Apps/AppSettings.helpers';
 import useCreateApp from '@/hooks/useCreateApp';
@@ -11,7 +11,6 @@ import {
     DialogContent,
     DialogTitle,
     Divider,
-    InputAdornment,
     Link,
     Stack,
     TextField,
@@ -143,15 +142,24 @@ function NewAppModal({ isOpen, onClose }: NewAppModalProps) {
                         />
 
                         <Box>
-                            <TextField
-                                label="GitHub repository"
-                                value={github}
-                                onChange={(event) => {
+                            <SelectGithubRepoBranch
+                                repo={github}
+                                branch={githubBranch}
+                                onRepoChange={(value) => {
                                     setGithubTouched(true);
-                                    setGithub(event.target.value);
+                                    setGithub(value);
                                     setGithubBranch('');
                                     setGithubBranchTouched(false);
                                 }}
+                                onBranchChange={(branch) => {
+                                    setGithubBranchTouched(true);
+                                    setGithubBranch(branch);
+                                }}
+                                placeholder="orgname/reponame"
+                                prefix="github.com/"
+                                branchLabel="Branch or tag"
+                                required
+                                disabled={isPending}
                                 error={isGithubError && githubTouched}
                                 helperText={
                                     isGithubError && githubTouched
@@ -160,58 +168,25 @@ function NewAppModal({ isOpen, onClose }: NewAppModalProps) {
                                             : "Use the 'orgname/reponame' format"
                                         : 'Source code used to run this app.'
                                 }
-                                fullWidth
-                                required
-                                placeholder="orgname/reponame"
-                                disabled={isPending}
-                                slotProps={{
-                                    input: {
-                                        startAdornment: (
-                                            <InputAdornment position="start">
-                                                <Typography
-                                                    variant="body2"
-                                                    color="text.secondary"
-                                                    sx={{ userSelect: 'none' }}
-                                                >
-                                                    github.com/
-                                                </Typography>
-                                            </InputAdornment>
-                                        ),
-                                    },
-                                }}
                             />
-                            <Box sx={{ mt: 1.5 }}>
-                                <Typography variant="body2" color="text.secondary" sx={{ mb: 0.75 }}>
-                                    Branch or tag
+                            {isGithubBranchError && githubBranchTouched && (
+                                <Typography variant="caption" color="error" sx={{ mt: 0.5, display: 'block' }}>
+                                    Select a GitHub branch or tag
                                 </Typography>
-                                <SelectGithubBranch
-                                    hideLabel
-                                    appRepo={github}
-                                    selectedGithubBranch={githubBranch}
-                                    onSelectGithubBranch={(branch) => {
-                                        setGithubBranchTouched(true);
-                                        setGithubBranch(branch);
-                                    }}
-                                />
-                                {isGithubBranchError && githubBranchTouched && (
-                                    <Typography variant="caption" color="error" sx={{ mt: 0.5, display: 'block' }}>
-                                        Select a GitHub branch or tag
-                                    </Typography>
-                                )}
-                                {showMainBranchWarning && (
-                                    <Alert severity="warning" sx={{ mt: 1.5 }}>
-                                        Avoid releasing an app from master or main. See{' '}
-                                        <Link
-                                            href="https://brainlife.io/docs/apps/versioning/"
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                        >
-                                            versioning tips
-                                        </Link>
-                                        .
-                                    </Alert>
-                                )}
-                            </Box>
+                            )}
+                            {showMainBranchWarning && (
+                                <Alert severity="warning" sx={{ mt: 1.5 }}>
+                                    Avoid releasing an app from master or main. See{' '}
+                                    <Link
+                                        href="https://brainlife.io/docs/apps/versioning/"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        versioning tips
+                                    </Link>
+                                    .
+                                </Alert>
+                            )}
                         </Box>
                     </Stack>
                 </DialogContent>

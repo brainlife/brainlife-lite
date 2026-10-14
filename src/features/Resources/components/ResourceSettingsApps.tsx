@@ -79,6 +79,30 @@ function ResourceSettingsApps({
             title="Apps"
             description="Apps allowed to run on this resource. Amaretti uses this list to route jobs."
         >
+            {isAwsBatch && (
+                <EditFormField
+                    label="Maximum waiting jobs"
+                    helperText="Shared across all users. Counts queued and starting jobs, not running jobs. Leave blank for unlimited; set 0 to block new submissions. Existing AWS jobs are unaffected."
+                >
+                    <TextField
+                        fullWidth
+                        size="medium"
+                        value={draft.config?.max_queued_jobs ?? ''}
+                        placeholder="Unlimited"
+                        onChange={(event) => {
+                            const value = event.target.value;
+                            if (value === '') {
+                                onUpdateConfig({ max_queued_jobs: null });
+                            } else if (/^\d+$/.test(value) && Number.isSafeInteger(Number(value))) {
+                                onUpdateConfig({ max_queued_jobs: Number(value) });
+                            }
+                        }}
+                        slotProps={{
+                            htmlInput: { inputMode: 'numeric', 'aria-label': 'Maximum waiting jobs' },
+                        }}
+                    />
+                </EditFormField>
+            )}
             {!isAwsBatch && (
                 <EditFormField
                     label="Resource Limits"

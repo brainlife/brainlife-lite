@@ -1,6 +1,54 @@
-import { IBossDBCollection, IBossDBResponse } from '@/models/BossDB.model';
-import { queryOptions } from '@tanstack/react-query';
+import {
+    IBossDBMetadataChannelAttributes,
+    IBossDBMetadataCollectionAttributes,
+    IBossDBMetadataExperimentAttributes,
+    IBossDBMetadataList,
+    IBossDBMetadataProjectAttributes,
+    IBossDBMetadataResource,
+    IBossDBProject,
+    IBossDBResponse,
+} from '@/models/BossDB.model';
+import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 import axios from 'axios';
+
+const METADATA_API = 'https://api.metadata.bossdb.org/api/latest';
+const CHANNEL_FETCH_CONCURRENCY = 8;
+
+export type BossDBExperimentChannels = {
+    experiment: IBossDBMetadataResource<IBossDBMetadataExperimentAttributes>;
+    channels: IBossDBMetadataResource<IBossDBMetadataChannelAttributes>[];
+};
+
+async function mapWithConcurrency<T, R>(
+    items: T[],
+    concurrency: number,
+    mapper: (item: T) => Promise<R>
+): Promise<R[]> {
+    const results = new Array<R>(items.length);
+    let nextIndex = 0;
+
+    async function worker() {
+        while (nextIndex < items.length) {
+            const index = nextIndex;
+            nextIndex += 1;
+            results[index] = await mapper(items[index]);
+        }
+    }
+
+    await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, () => worker()));
+    return results;
+}
+
+async function queryMetadata<TAttributes>(
+    resource: string,
+    filter: Record<string, string>,
+    signal?: AbortSignal
+): Promise<IBossDBMetadataList<TAttributes>> {
+    const response = await axios.post<IBossDBMetadataList<TAttributes>>(`${METADATA_API}/${resource}/query`, filter, {
+        signal,
+    });
+    return response.data;
+}
 
 const catalogQuery = () =>
     queryOptions({
@@ -26,34 +74,80 @@ export const bossDBQueries = {
     detail: (collectionId?: string) =>
         queryOptions({
             ...catalogQuery(),
-            select: (catalog): IBossDBCollection | IBossDBCollection[] => {
-                if (!collectionId) return Object.values(catalog);
-                const collection = catalog[collectionId];
+            enabled: !!collectionId,
+            select: (catalog): IBossDBProject => {
+                const collection = catalog[collectionId!];
                 if (!collection) throw new Error(`Collection ${collectionId} not found`);
                 return collection;
             },
         }),
-    metadata: (collection: string, key?: string) =>
+    projectMetadata: (projectId?: string) =>
         queryOptions({
-            queryKey: [...bossDBQueries.collections(), 'metadata', collection, key],
-            queryFn: async () => {
-                const url = key
-                    ? `https://api.bossdb.io/v1/meta/${collection}/?key=${key}`
-                    : `https://api.bossdb.io/v1/collection/${collection}`;
-
-                const response = await axios.get(url);
-                return response.data;
+            queryKey: [...bossDBQueries.all(), 'project-metadata', projectId],
+            enabled: Boolean(projectId),
+            queryFn: async ({ signal }) => {
+                const page = await queryMetadata<IBossDBMetadataProjectAttributes>(
+                    'projects',
+                    { ID: projectId! },
+                    signal
+                );
+                return page.data[0] ?? null;
             },
-            enabled: !!collection,
-        }),
-    allCollectionsFromAPI: () =>
-        queryOptions({
-            queryKey: [...bossDBQueries.collections(), 'api-list'],
-            queryFn: async () => {
-                const response = await axios.get('https://api.bossdb.io/v1/collection/');
-                return response.data;
-            },
+            staleTime: 5 * 60 * 1000,
             refetchOnWindowFocus: false,
-            refetchOnMount: false,
+        }),
+    collectionDetails: (collectionIds: string[]) =>
+        queryOptions({
+            queryKey: [...bossDBQueries.collections(), 'details', collectionIds],
+            enabled: collectionIds.length > 0,
+            queryFn: ({ signal }) =>
+                mapWithConcurrency(collectionIds, CHANNEL_FETCH_CONCURRENCY, async (collectionId) => {
+                    const page = await queryMetadata<IBossDBMetadataCollectionAttributes>(
+                        'collections',
+                        { ID: collectionId },
+                        signal
+                    );
+                    return page.data[0] ?? null;
+                }),
+            staleTime: 5 * 60 * 1000,
+            refetchOnWindowFocus: false,
+        }),
+    experiments: (collectionId: string) =>
+        queryOptions({
+            queryKey: [...bossDBQueries.collections(), 'experiments', collectionId],
+            enabled: Boolean(collectionId),
+            queryFn: async ({ signal }) => {
+                const page = await queryMetadata<IBossDBMetadataExperimentAttributes>(
+                    'experiments',
+                    { Collection: collectionId },
+                    signal
+                );
+                return page.data;
+            },
+            staleTime: 5 * 60 * 1000,
+            refetchOnWindowFocus: false,
+        }),
+    experimentChannels: (experiments: IBossDBMetadataResource<IBossDBMetadataExperimentAttributes>[]) =>
+        queryOptions({
+            queryKey: [
+                ...bossDBQueries.collections(),
+                'experiment-channels',
+                experiments.map((experiment) => experiment.attributes.ID ?? ''),
+            ],
+            enabled: experiments.length > 0,
+            placeholderData: keepPreviousData,
+            staleTime: 5 * 60 * 1000,
+            refetchOnWindowFocus: false,
+            queryFn: async ({ signal }): Promise<BossDBExperimentChannels[]> =>
+                mapWithConcurrency(experiments, CHANNEL_FETCH_CONCURRENCY, async (experiment) => {
+                    const experimentId = experiment.attributes.ID ?? '';
+                    if (!experimentId) return { experiment, channels: [] };
+                    const page = await queryMetadata<IBossDBMetadataChannelAttributes>(
+                        'channels',
+                        { Experiment: experimentId },
+                        signal
+                    );
+                    return { experiment, channels: page.data };
+                }),
         }),
 };

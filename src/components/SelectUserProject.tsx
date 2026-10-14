@@ -13,6 +13,7 @@ function SelectUserProject({
     value,
     onChange,
     memberships = DEFAULT_MEMBERSHIPS,
+    access,
     omitProjectIds,
     placeholder = 'Select a project',
     size = 'medium',
@@ -20,9 +21,11 @@ function SelectUserProject({
     fullWidth = true,
 }: {
     value: string | undefined;
-    onChange: (projectId: string | undefined) => void;
+    onChange: (projectId: string | undefined, project: IProject | undefined) => void;
     /** Which membership buckets to include. Defaults to owner, admin, and member. */
     memberships?: UserProjectMembership[];
+    /** Only include projects with this access level. Omit to include all. */
+    access?: IProject['access'];
     omitProjectIds?: string[];
     placeholder?: string;
     size?: TextFieldProps['size'];
@@ -46,10 +49,11 @@ function SelectUserProject({
         const seenIds = new Set<string>();
         return projects.filter((project) => {
             if (omitIds.has(project._id) || seenIds.has(project._id)) return false;
+            if (access && project.access !== access) return false;
             seenIds.add(project._id);
             return true;
         });
-    }, [data, memberships, omitProjectIds]);
+    }, [data, memberships, access, omitProjectIds]);
 
     const selectedProject = useMemo(() => options.find((project) => project._id === value) ?? null, [options, value]);
 
@@ -64,7 +68,7 @@ function SelectUserProject({
             isOptionEqualToValue={(option, optionValue) => option._id === optionValue._id}
             getOptionKey={(option) => option._id}
             getOptionLabel={(option) => option.name}
-            onChange={(_, nextProject) => onChange(nextProject?._id)}
+            onChange={(_, nextProject) => onChange(nextProject?._id, nextProject ?? undefined)}
             renderInput={(params) => <TextField {...params} placeholder={placeholder} />}
         />
     );

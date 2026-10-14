@@ -232,9 +232,11 @@ function DatatypeNext({
                 </Box>
                 {hasAnnotations && (
                     <>
-                        <Box data-measure-chrome sx={{ display: 'inline-flex', alignItems: 'center' }}>
-                            <Divider orientation="vertical" flexItem sx={{ mx: 0.5 }} />
-                        </Box>
+                        {name && (
+                            <Box data-measure-chrome sx={{ display: 'inline-flex', alignItems: 'center' }}>
+                                <Divider orientation="vertical" flexItem sx={{ mx: 0.5 }} />
+                            </Box>
+                        )}
                         {showAnnotationsPrefix && (
                             <Typography
                                 data-measure-annotations-prefix
@@ -305,7 +307,7 @@ function DatatypeNext({
 
             {hasAnnotations && (
                 <>
-                    <Divider orientation="vertical" flexItem sx={{ mx: 0.5, my: 0.5, flexShrink: 0 }} />
+                    {name && <Divider orientation="vertical" flexItem sx={{ mx: 0.5, my: 0.5, flexShrink: 0 }} />}
                     {showAnnotationsPrefix && (
                         <Typography
                             variant="body2"

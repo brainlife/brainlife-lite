@@ -1,49 +1,28 @@
 import AppRoutesStyles from '@/AppRoutes.styles';
 import axiosInstance from '@/axios.config';
-import { getUserLabel } from '@/components/selectors/UserSelector';
 import { beginSwitchUser, exitSwitchUser, isSwitchUserActive } from './switchUser.helpers';
-import { IBrainlifeLiteProfile, queryUsers } from '@/hooks/userQueries';
-import { Alert, Autocomplete, Box, Button, Stack, TextField, Typography } from '@mui/material';
-import { useQuery } from '@tanstack/react-query';
+import { UserSearchField } from './UserSearchField';
+import { IBrainlifeLiteProfile } from '@/hooks/userQueries';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import { Alert, Box, Button, IconButton, InputAdornment, Stack, Tab, Tabs, TextField, Typography } from '@mui/material';
 import { useSnackbar } from 'notistack';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 
 function AdminPage() {
     const { enqueueSnackbar } = useSnackbar();
-    const [isSwitchingUser, setIsSwitchingUser] = useState(false);
-    const [isSwitchUserSession] = useState(() => isSwitchUserActive());
-    const [inputValue, setInputValue] = useState('');
-    const [debouncedQuery, setDebouncedQuery] = useState('');
     const { refreshJwt } = useAuth();
+    const [tab, setTab] = useState(0);
+    const [isSwitchUserSession] = useState(() => isSwitchUserActive());
 
+    const [isSwitchingUser, setIsSwitchingUser] = useState(false);
     const [isRefreshingToken, setIsRefreshingToken] = useState(false);
 
-    useEffect(() => {
-        const timeoutId = window.setTimeout(() => {
-            setDebouncedQuery(inputValue.trim());
-        }, 250);
-        return () => window.clearTimeout(timeoutId);
-    }, [inputValue]);
 
-    const { data: usersData, isFetching: isSearchingUsers } = useQuery({
-        queryKey: ['admin', 'switch-user-search', debouncedQuery],
-        queryFn: () => {
-            const findClauses: object[] = [
-                { fullname: { $regex: debouncedQuery, $options: 'i' } },
-                { email: { $regex: debouncedQuery, $options: 'i' } },
-            ];
-            // `sub` is a numeric indexed field — exact-match when the query is all digits
-            if (/^\d+$/.test(debouncedQuery)) {
-                findClauses.push({ sub: Number(debouncedQuery) });
-            }
-            return queryUsers({
-                find: JSON.stringify({ $or: findClauses }),
-                limit: 50,
-            });
-        },
-        enabled: debouncedQuery.length > 0,
-    });
+    const [jwtUser, setJwtUser] = useState<IBrainlifeLiteProfile | null>(null);
+    const [ttl, setTtl] = useState('7d');
+    const [isGenerating, setIsGenerating] = useState(false);
+    const [generatedJwt, setGeneratedJwt] = useState('');
 
     const handleSwitchUser = async (user: IBrainlifeLiteProfile | null) => {
         if (!user?.sub) return;
@@ -77,17 +56,39 @@ function AdminPage() {
         enqueueSnackbar('Token refreshed', { variant: 'success' });
     };
 
+    const handleGenerateJwt = async () => {
+        if (!jwtUser?.sub) return;
+        const trimmedTtl = ttl.trim();
+        if (!trimmedTtl) {
+            enqueueSnackbar('Enter a time-to-live', { variant: 'warning' });
+            return;
+        }
+
+        setIsGenerating(true);
+        setGeneratedJwt('');
+        try {
+            const response = await axiosInstance.get<{ jwt: string }>(
+                `${import.meta.env.VITE_AUTH_API_URL}jwt/${jwtUser.sub}?ttl=${encodeURIComponent(trimmedTtl)}`
+            );
+            setGeneratedJwt(response.data.jwt);
+        } catch {
+            enqueueSnackbar('Failed to generate JWT', { variant: 'error' });
+        } finally {
+            setIsGenerating(false);
+        }
+    };
+
+    const handleCopyJwt = async () => {
+        await navigator.clipboard.writeText(generatedJwt);
+        enqueueSnackbar('JWT copied to clipboard', { variant: 'success' });
+    };
+
     return (
         <Box margin={AppRoutesStyles.margin} sx={{ pt: 2, pb: 6 }}>
             <Stack spacing={3} sx={{ maxWidth: 480 }}>
-                <Stack>
-                    <Typography variant="h5" color="primary.main" fontWeight={700}>
-                        Admin
-                    </Typography>
-                    <Typography variant="body1" color="text.secondary" sx={{ lineHeight: 1.7 }}>
-                        Switch to another user to inspect the platform as them.
-                    </Typography>
-                </Stack>
+                <Typography variant="h5" color="primary.main" fontWeight={700}>
+                    Admin
+                </Typography>
 
                 {isSwitchUserSession && (
                     <Alert
@@ -102,63 +103,84 @@ function AdminPage() {
                     </Alert>
                 )}
 
-                <Autocomplete
-                    size="medium"
-                    loading={isSearchingUsers || isSwitchingUser}
-                    disabled={isSwitchingUser}
-                    options={debouncedQuery.length > 0 ? usersData?.profiles ?? [] : []}
-                    value={null}
-                    inputValue={inputValue}
-                    onInputChange={(_, value, reason) => {
-                        if (reason === 'reset') return;
-                        setInputValue(value);
-                    }}
-                    onChange={(_, user) => {
-                        void handleSwitchUser(user);
-                    }}
-                    getOptionLabel={getUserLabel}
-                    isOptionEqualToValue={(option, value) =>
-                        (option.sub?.toString() ?? '') === (value.sub?.toString() ?? '')
-                    }
-                    filterOptions={(options) => options}
-                    noOptionsText={debouncedQuery.length > 0 ? 'No users found' : 'Type to search users'}
-                    renderOption={(props, user) => {
-                        const { key, ...optionProps } = props;
-                        return (
-                            <Box key={key} component="li" {...optionProps} width="100%" minWidth={0}>
-                                <Stack width="100%">
-                                    <Typography variant="body2" noWrap>
-                                        {user.fullname ?? user.username}
-                                    </Typography>
-                                    {user.email && (
-                                        <Typography variant="body2" color="text.secondary" noWrap>
-                                            {user.email}
-                                        </Typography>
-                                    )}
-                                    {user.sub != null && (
-                                        <Typography variant="body2" color="text.secondary" noWrap>
-                                            User Sub: {user.sub}
-                                        </Typography>
-                                    )}
-                                </Stack>
-                            </Box>
-                        );
-                    }}
-                    renderInput={(params) => (
-                        <TextField {...params} label="Switch user" placeholder="Search by name, email, or user id..." />
-                    )}
-                />
+                <Tabs value={tab} onChange={(_, value) => setTab(value)}>
+                    <Tab label="Switch User" />
+                    <Tab label="Generate JWT" />
+                </Tabs>
 
-                <Stack direction="row" spacing={1}>
-                    <Button variant="outlined" onClick={handleRefreshToken} disabled={isRefreshingToken}>
-                        Refresh Token
-                    </Button>
-                    {isSwitchUserSession && (
-                        <Button variant="contained" color="warning" onClick={handleExitSwitchUser}>
-                            Exit Switch User
+                {tab === 0 && (
+                    <Stack spacing={2}>
+                        <Typography variant="body1" color="text.secondary" sx={{ lineHeight: 1.7 }}>
+                            Switch to another user to inspect the platform as them.
+                        </Typography>
+
+                        <UserSearchField
+                            label="Switch user"
+                            value={null}
+                            loading={isSwitchingUser}
+                            disabled={isSwitchingUser}
+                            onChange={(user) => void handleSwitchUser(user)}
+                        />
+
+                        <Stack direction="row" spacing={1}>
+                            <Button variant="outlined" onClick={handleRefreshToken} disabled={isRefreshingToken}>
+                                Refresh Token
+                            </Button>
+                            {isSwitchUserSession && (
+                                <Button variant="contained" color="warning" onClick={handleExitSwitchUser}>
+                                    Exit Switch User
+                                </Button>
+                            )}
+                        </Stack>
+                    </Stack>
+                )}
+
+                {tab === 1 && (
+                    <Stack spacing={2}>
+                        <Typography variant="body1" color="text.secondary" sx={{ lineHeight: 1.7 }}>
+                            Generate a JWT for any user with a specific time-to-live.
+                        </Typography>
+
+                        <UserSearchField label="User" value={jwtUser} disabled={isGenerating} onChange={setJwtUser} />
+
+                        <TextField
+                            label="Time to live"
+                            value={ttl}
+                            onChange={(e) => setTtl(e.target.value)}
+                            placeholder="e.g. 1d 7h 3m"
+                            helperText="Combine days (d), hours (h), minutes (m)"
+                        />
+
+                        <Button
+                            variant="contained"
+                            onClick={() => void handleGenerateJwt()}
+                            disabled={!jwtUser?.sub || isGenerating}
+                        >
+                            Generate JWT
                         </Button>
-                    )}
-                </Stack>
+
+                        {generatedJwt && (
+                            <TextField
+                                label="JWT"
+                                value={generatedJwt}
+                                multiline
+                                minRows={3}
+                                slotProps={{
+                                    input: {
+                                        readOnly: true,
+                                        endAdornment: (
+                                            <InputAdornment position="end" sx={{ alignSelf: 'flex-start', mt: 1 }}>
+                                                <IconButton onClick={() => void handleCopyJwt()} edge="end">
+                                                    <ContentCopyIcon fontSize="small" />
+                                                </IconButton>
+                                            </InputAdornment>
+                                        ),
+                                    },
+                                }}
+                            />
+                        )}
+                    </Stack>
+                )}
             </Stack>
         </Box>
     );

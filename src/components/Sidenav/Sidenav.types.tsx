@@ -34,6 +34,7 @@ export interface ISidenavNavLink {
     action?: {
         path: string;
         ariaLabel?: string;
+        requiresWarehouseScope?: string;
     };
 }
 
@@ -94,6 +95,11 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
                 icon: <Shapes size={NAV_ICON_SIZE} />,
                 matchPath: '/datatypes',
                 matchScope: 'mine',
+                action: {
+                    path: '/datatypes?scope=mine&new=true',
+                    ariaLabel: 'New datatype',
+                    requiresWarehouseScope: 'datatype.create',
+                },
             },
             {
                 name: 'Admin',
@@ -132,10 +138,9 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
                     '/public-datasets/dandi',
                     '/public-datasets/dandi/:identifier/*',
                     '/public-datasets/ember',
-                    '/public-datasets/ember/:id/*',
+                    '/public-datasets/ember/:identifier/*',
                     '/public-datasets/bossdb',
-                    '/public-datasets/bossdb/:id/*',
-                    '/public-datasets/bossdb/s3-browser',
+                    '/public-datasets/bossdb/:identifier/*',
                 ],
             },
             {

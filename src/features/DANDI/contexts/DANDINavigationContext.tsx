@@ -4,23 +4,39 @@ import {
     buildDataPath,
     buildOverviewPath,
     dandiFiltersStateToSearchParams,
-    DANDISearchOptions,
-    DANDITableFiltersState,
-    DANDIView,
-    EMPTY_DANDI_TABLE_FILTERS,
+    dandiSearchRequestToSearchParams,
     parseDANDIViewFromPathname,
     searchParamsToDANDIFiltersState,
+    searchParamsToDANDISearchRequest,
 } from './DANDINavigationContext.helpers';
+import {
+    DANDISearchOptions,
+    DANDISearchRequest,
+    DANDITableFiltersState,
+    DANDIView,
+    DEFAULT_DANDI_SEARCH_REQUEST,
+    EMPTY_DANDI_TABLE_FILTERS,
+} from './DANDINavigationContext.defs';
 
-export type { DANDISearchOptions, DANDITableFiltersState, DANDIView } from './DANDINavigationContext.helpers';
+export type {
+    DANDIOrdering,
+    DANDISearchOptions,
+    DANDISearchRequest,
+    DANDITableFiltersState,
+    DANDIView,
+} from './DANDINavigationContext.defs';
 
 export interface DANDINavigationContextValue {
     identifier: string | undefined;
     currentView: DANDIView;
-    filters: DANDITableFiltersState;
+    dataTableFilters: DANDITableFiltersState;
+    searchRequest: DANDISearchRequest;
 
-    updateFilter: (updates: Partial<DANDITableFiltersState>, options?: { replace?: boolean }) => void;
-    clearFilters: () => void;
+    updateDataTableFilter: (updates: Partial<DANDITableFiltersState>, options?: { replace?: boolean }) => void;
+    clearDataTableFilters: () => void;
+
+    updateSearchRequest: (updates: Partial<DANDISearchRequest>, options?: { replace?: boolean }) => void;
+    clearSearchRequest: () => void;
 
     goToOverview: (options?: DANDISearchOptions) => void;
     goToData: (options?: DANDISearchOptions) => void;
@@ -35,9 +51,10 @@ export function DANDINavigationProvider({ children }: PropsWithChildren) {
     const [searchParams, setSearchParams] = useSearchParams();
 
     const currentView = useMemo(() => parseDANDIViewFromPathname(pathname), [pathname]);
-    const filters = useMemo(() => searchParamsToDANDIFiltersState(searchParams), [searchParams]);
+    const dataTableFilters = useMemo(() => searchParamsToDANDIFiltersState(searchParams), [searchParams]);
+    const searchRequest = useMemo(() => searchParamsToDANDISearchRequest(searchParams), [searchParams]);
 
-    const updateFilter = useCallback(
+    const updateDataTableFilter = useCallback(
         (updates: Partial<DANDITableFiltersState>, options?: { replace?: boolean }) => {
             setSearchParams(
                 (prev) => {
@@ -58,7 +75,7 @@ export function DANDINavigationProvider({ children }: PropsWithChildren) {
         [setSearchParams]
     );
 
-    const clearFilters = useCallback(() => {
+    const clearDataTableFilters = useCallback(() => {
         setSearchParams(
             (prev) =>
                 dandiFiltersStateToSearchParams(prev, {
@@ -72,28 +89,51 @@ export function DANDINavigationProvider({ children }: PropsWithChildren) {
         );
     }, [setSearchParams]);
 
+    const updateSearchRequest = useCallback(
+        (updates: Partial<DANDISearchRequest>, options?: { replace?: boolean }) => {
+            setSearchParams(
+                (prev) =>
+                    dandiSearchRequestToSearchParams(prev, {
+                        ...searchParamsToDANDISearchRequest(prev),
+                        ...updates,
+                    }),
+                { replace: options?.replace ?? false }
+            );
+        },
+        [setSearchParams]
+    );
+
+    const clearSearchRequest = useCallback(() => {
+        setSearchParams((prev) => dandiSearchRequestToSearchParams(prev, DEFAULT_DANDI_SEARCH_REQUEST), {
+            replace: true,
+        });
+    }, [setSearchParams]);
+
     const goToOverview = useCallback(
         (options?: DANDISearchOptions) => {
             if (!identifier) return;
-            navigate(buildOverviewPath(identifier, options?.filters ?? filters));
+            navigate(buildOverviewPath(identifier, options?.dataTableFilters ?? dataTableFilters));
         },
-        [filters, identifier, navigate]
+        [dataTableFilters, identifier, navigate]
     );
 
     const goToData = useCallback(
         (options?: DANDISearchOptions) => {
             if (!identifier) return;
-            navigate(buildDataPath(identifier, options?.filters ?? filters));
+            navigate(buildDataPath(identifier, options?.dataTableFilters ?? dataTableFilters));
         },
-        [filters, identifier, navigate]
+        [dataTableFilters, identifier, navigate]
     );
 
     const value: DANDINavigationContextValue = {
         identifier,
         currentView,
-        filters,
-        updateFilter,
-        clearFilters,
+        dataTableFilters,
+        searchRequest,
+        updateDataTableFilter,
+        clearDataTableFilters,
+        updateSearchRequest,
+        clearSearchRequest,
         goToOverview,
         goToData,
     };

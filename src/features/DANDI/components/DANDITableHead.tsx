@@ -1,8 +1,6 @@
-import { TableCell, TableHead, TableRow } from '@mui/material';
+import { Box, TableCell, TableHead, TableRow } from '@mui/material';
 import { flexRender } from '@tanstack/react-table';
 import type { DANDITableInstance } from '../hooks/useDANDITableState';
-
-const SIZED_COLUMNS = new Set(['select', 'Type', 'Size']);
 
 function DANDITableHead({ table }: { table: DANDITableInstance }) {
     return (
@@ -12,14 +10,15 @@ function DANDITableHead({ table }: { table: DANDITableInstance }) {
                     {headerGroup.headers.map((header) => (
                         <TableCell
                             key={header.id}
-                            align={header.column.id === 'Size' ? 'right' : 'left'}
                             sx={{
+                                padding: '4px',
                                 bgcolor: 'background.paper',
-                                width: SIZED_COLUMNS.has(header.column.id) ? header.getSize() : undefined,
-                                p: header.column.id === 'select' ? 0.5 : undefined,
+                                width: header.column.id === 'select' ? header.getSize() : undefined,
                             }}
                         >
-                            {flexRender(header.column.columnDef.header, header.getContext())}
+                            <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                                {flexRender(header.column.columnDef.header, header.getContext())}
+                            </Box>
                         </TableCell>
                     ))}
                 </TableRow>

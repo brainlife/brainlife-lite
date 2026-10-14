@@ -6,12 +6,13 @@ import {
     FormControl,
     InputLabel,
     MenuItem,
-    Paper,
     Select,
+    Paper,
     Table,
     TableBody,
     TableCell,
     TableContainer,
+    TablePagination,
     TableRow,
     Typography,
 } from '@mui/material';
@@ -19,30 +20,28 @@ import { useQuery } from '@tanstack/react-query';
 import DANDITableActions from './components/DANDITableActions';
 import DANDITableBody from './components/DANDITableBody';
 import DANDITableHead from './components/DANDITableHead';
-import { DANDI_FILE_TYPE_OPTIONS, DANDI_PAGE_SIZE_OPTIONS } from './contexts/DANDINavigationContext.helpers';
 import { useDANDINavigation } from './contexts/DANDINavigationContext';
+import { DANDI_FILE_TYPE_OPTIONS, DANDI_PAGE_SIZE_OPTIONS } from './contexts/DANDINavigationContext.defs';
 import useDANDITableState from './hooks/useDANDITableState';
 
 function DANDIData() {
-    const { identifier, filters, updateFilter } = useDANDINavigation();
-    const { data: rawData } = useQuery(dandiQueries.detail(identifier));
-    const dandiset = rawData && 'results' in rawData ? null : rawData;
+    const { identifier, dataTableFilters, updateDataTableFilter } = useDANDINavigation();
+    const { data: dandiset } = useQuery(dandiQueries.detail(identifier));
     const defaultVersion = dandiset?.most_recent_published_version?.version || dandiset?.draft_version?.version || '';
-    const version = filters.version || defaultVersion;
+    const version = dataTableFilters.version || defaultVersion;
 
-    const { data: versionsData } = useQuery({
-        ...dandiQueries.versions(identifier || ''),
-        enabled: !!identifier,
-    });
+    const { data: versionsData } = useQuery(dandiQueries.versions(identifier || ''));
+    const versions = versionsData?.results ?? [];
+    const selectedVersion = versions.some((item) => item.version === version) ? version : '';
 
-    const { table, isLoading, isFetching, isError, assetCount, selectedAssetIds, selectedAssets } = useDANDITableState({
+    const { table, isLoading, isFetching, isError, assetCount, selectedAssets } = useDANDITableState({
         defaultVersion,
     });
 
     const pageIndex = table.getState().pagination.pageIndex;
     const pageSize = table.getState().pagination.pageSize;
     const pageCount = Math.max(1, table.getPageCount());
-    const hasFilters = Boolean(filters.searchTerm || filters.fileType);
+    const hasFilters = Boolean(dataTableFilters.searchTerm || dataTableFilters.fileType);
 
     if (isError) {
         return (
@@ -56,15 +55,16 @@ function DANDIData() {
 
     return (
         <Box sx={{ pt: 2, pb: 4 }}>
-            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, alignItems: 'flex-end', mb: 2 }}>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, alignItems: 'flex-end' }}>
                 <FormControl size="small" sx={{ minWidth: 220 }}>
                     <InputLabel>Version</InputLabel>
                     <Select
                         label="Version"
-                        value={version}
-                        onChange={(event) => updateFilter({ version: event.target.value })}
+                        value={selectedVersion}
+                        disabled={versions.length === 0}
+                        onChange={(event) => updateDataTableFilter({ version: event.target.value })}
                     >
-                        {(versionsData?.results || []).map((item) => (
+                        {versions.map((item) => (
                             <MenuItem key={item.version} value={item.version}>
                                 {item.version === 'draft' ? 'Draft' : `v${item.version} (${item.status})`}
                             </MenuItem>
@@ -75,8 +75,8 @@ function DANDIData() {
                     size="small"
                     label="Search"
                     placeholder="Search subjects, sessions, or filenames"
-                    value={filters.searchTerm}
-                    onDebouncedChange={(value) => updateFilter({ searchTerm: value }, { replace: true })}
+                    value={dataTableFilters.searchTerm}
+                    onDebouncedChange={(value) => updateDataTableFilter({ searchTerm: value }, { replace: true })}
                     debounceMs={300}
                     sx={{ flex: 1, minWidth: 220 }}
                 />
@@ -84,8 +84,8 @@ function DANDIData() {
                     <InputLabel>File type</InputLabel>
                     <Select
                         label="File type"
-                        value={filters.fileType}
-                        onChange={(event) => updateFilter({ fileType: event.target.value })}
+                        value={dataTableFilters.fileType}
+                        onChange={(event) => updateDataTableFilter({ fileType: event.target.value })}
                     >
                         <MenuItem value="">All types</MenuItem>
                         {DANDI_FILE_TYPE_OPTIONS.map((type) => (
@@ -112,60 +112,81 @@ function DANDIData() {
                     pageCount={pageCount}
                     pageSize={pageSize}
                     pageSizeOptions={DANDI_PAGE_SIZE_OPTIONS}
-                    isFetching={isFetching}
+                    disabled={isFetching}
                     onPageChange={(index) => table.setPageIndex(index)}
                     onPageSizeChange={(size) => table.setPageSize(size)}
                 />
                 <DANDITableActions
-                    selectedAssetIds={selectedAssetIds}
                     selectedAssets={selectedAssets}
                     identifier={identifier || ''}
                     dandiset={dandiset}
                     version={version}
+                    disabled={isFetching}
+                    onClearSelection={() => table.resetRowSelection()}
                 />
             </Box>
 
-            <TableContainer
-                component={Paper}
-                elevation={0}
-                className="sleek-scrollbar"
-                sx={{
-                    opacity: isFetching && !isLoading ? 0.6 : 1,
-                    transition: 'opacity 0.15s ease',
-                    maxHeight: 'calc(100vh - 280px)',
-                    overflow: 'auto',
-                    border: '1px solid',
-                    borderColor: 'divider',
-                }}
-            >
-                <Table size="small" stickyHeader>
-                    <DANDITableHead table={table} />
-                    {isLoading ? (
-                        <TableBody>
-                            <TableRow>
-                                <TableCell colSpan={5}>
-                                    <Typography
-                                        variant="body2"
-                                        color="text.secondary"
-                                        sx={{ py: 4, textAlign: 'center' }}
-                                    >
-                                        Loading assets…
-                                    </Typography>
-                                </TableCell>
-                            </TableRow>
-                        </TableBody>
-                    ) : (
-                        <DANDITableBody table={table} />
+            <Box>
+                <TableContainer
+                    component={Paper}
+                    elevation={0}
+                    className="sleek-scrollbar"
+                    sx={{
+                        maxHeight: 'calc(100vh - 284px)',
+                        overflow: 'auto',
+                        opacity: isFetching && !isLoading ? 0.6 : 1,
+                        transition: 'opacity 0.15s ease',
+                    }}
+                >
+                    <Table size="small" stickyHeader>
+                        <DANDITableHead table={table} />
+                        {isLoading ? (
+                            <TableBody>
+                                <TableRow>
+                                    <TableCell colSpan={4}>
+                                        <Typography
+                                            variant="body2"
+                                            color="text.secondary"
+                                            sx={{ py: 4, textAlign: 'center' }}
+                                        >
+                                            Loading assets…
+                                        </Typography>
+                                    </TableCell>
+                                </TableRow>
+                            </TableBody>
+                        ) : (
+                            <DANDITableBody table={table} />
+                        )}
+                    </Table>
+                    {!isLoading && assetCount === 0 && (
+                        <Box sx={{ py: 6, textAlign: 'center' }}>
+                            <Typography variant="body2" color="text.secondary">
+                                {hasFilters ? 'No assets match these filters.' : 'No assets found in this version.'}
+                            </Typography>
+                        </Box>
                     )}
-                </Table>
-                {!isLoading && assetCount === 0 && (
-                    <Box sx={{ py: 6, textAlign: 'center' }}>
-                        <Typography variant="body2" color="text.secondary">
-                            {hasFilters ? 'No assets match these filters.' : 'No assets found in this version.'}
-                        </Typography>
-                    </Box>
-                )}
-            </TableContainer>
+                </TableContainer>
+            </Box>
+            <Box>
+                <TablePagination
+                    component="div"
+                    count={assetCount}
+                    page={pageIndex}
+                    onPageChange={(_event, nextPage) => table.setPageIndex(nextPage)}
+                    rowsPerPage={pageSize}
+                    onRowsPerPageChange={(event) => table.setPageSize(Number(event.target.value))}
+                    rowsPerPageOptions={DANDI_PAGE_SIZE_OPTIONS}
+                    disabled={isFetching}
+                    slotProps={{
+                        select: { disabled: isFetching },
+                    }}
+                    sx={{
+                        overflow: 'visible',
+                        '& .MuiTablePagination-toolbar': { minHeight: 0, pl: 0, pr: 1 },
+                        '& .MuiTablePagination-spacer': { display: 'none' },
+                    }}
+                />
+            </Box>
         </Box>
     );
 }

@@ -22,6 +22,7 @@ export const dandiQueries = {
         page?: number;
         pageSize?: number;
         search?: string;
+        ordering?: string;
     }) =>
         queryOptions({
             queryKey: [...dandiQueries.dandisets(), 'list', params],
@@ -35,6 +36,7 @@ export const dandiQueries = {
                 });
 
                 if (params?.search) searchParams.set('search', params.search);
+                if (params?.ordering) searchParams.set('ordering', params.ordering);
 
                 if (params?.page) {
                     searchParams.append('page', String(params.page));
@@ -55,25 +57,7 @@ export const dandiQueries = {
     detail: (identifier?: string, includeDraft: boolean = true) =>
         queryOptions({
             queryKey: [...dandiQueries.dandisets(), 'detail', identifier, includeDraft],
-            queryFn: async (): Promise<IDandiset | IDandiResponse> => {
-                if (!identifier) {
-                    // If no identifier provided, return all dandisets including drafts
-                    const searchParams = new URLSearchParams({
-                        draft: 'true', // Include draft versions
-                        empty: 'false',
-                        embargoed: 'false',
-                        starred: 'false',
-                        page_size: '1000', // Increase page size to get more results
-                    });
-
-                    const response = await axios.get<IDandiResponse>(
-                        `https://api.dandiarchive.org/api/dandisets/?${searchParams.toString()}`
-                    );
-
-                    return response.data;
-                }
-
-                // For specific identifier, add draft parameter if requested
+            queryFn: async (): Promise<IDandiset> => {
                 const searchParams = new URLSearchParams();
                 if (includeDraft) {
                     searchParams.append('draft', 'true');
@@ -87,6 +71,8 @@ export const dandiQueries = {
 
                 return response.data;
             },
+            enabled: !!identifier,
+            refetchOnMount: false,
         }),
     search: (
         query: string,

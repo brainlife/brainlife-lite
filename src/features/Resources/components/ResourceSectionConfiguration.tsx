@@ -1,11 +1,13 @@
 import PageSection from '@/components/PageSection';
+import ResourceCapacityRows from './ResourceCapacityRows';
 import { IResource } from '@/models/Resource.model';
 import { Box, Stack, Table, TableBody, TableCell, TableRow, Typography } from '@mui/material';
 import { Settings2 } from 'lucide-react';
 
 function ResourceSectionConfiguration({ resource }: { resource: IResource }) {
     const isAwsBatch = resource.resource_type === 'aws_batch';
-    const envEntries = resource.envs ? Object.entries(resource.envs) : [];
+    const visibleEnvs = resource._canedit === true ? resource.envs : undefined;
+    const envEntries = visibleEnvs ? Object.entries(visibleEnvs) : [];
     const hasConfig =
         (isAwsBatch && resource.aws_config) ||
         resource.config?.io_hostname ||
@@ -29,6 +31,12 @@ function ResourceSectionConfiguration({ resource }: { resource: IResource }) {
                                 <TableCell sx={{ fontWeight: 600 }}>Job queue</TableCell>
                                 <TableCell>{resource.aws_config.batch_queue ?? '—'}</TableCell>
                             </TableRow>
+                            {resource.config?.validation_batch_queue && (
+                                <TableRow>
+                                    <TableCell sx={{ fontWeight: 600 }}>Validation queue</TableCell>
+                                    <TableCell>{resource.config.validation_batch_queue}</TableCell>
+                                </TableRow>
+                            )}
                             {resource.aws_config.batch_compute_environment && (
                                 <TableRow>
                                     <TableCell sx={{ fontWeight: 600 }}>Compute environment</TableCell>
@@ -39,10 +47,7 @@ function ResourceSectionConfiguration({ resource }: { resource: IResource }) {
                                 <TableCell sx={{ fontWeight: 600 }}>Job definition</TableCell>
                                 <TableCell>{resource.aws_config.job_definition_name ?? '—'}</TableCell>
                             </TableRow>
-                            <TableRow>
-                                <TableCell sx={{ fontWeight: 600 }}>Default vCPUs</TableCell>
-                                <TableCell>{resource.aws_config.default_vcpus ?? '—'}</TableCell>
-                            </TableRow>
+                            <ResourceCapacityRows resource={resource} />
                             <TableRow>
                                 <TableCell sx={{ fontWeight: 600 }}>Default memory</TableCell>
                                 <TableCell>
@@ -115,7 +120,7 @@ function ResourceSectionConfiguration({ resource }: { resource: IResource }) {
                                 fontSize: '0.8rem',
                             }}
                         >
-                            {JSON.stringify(resource.envs, null, 4)}
+                            {JSON.stringify(visibleEnvs, null, 4)}
                         </Typography>
                     </Box>
                 )}

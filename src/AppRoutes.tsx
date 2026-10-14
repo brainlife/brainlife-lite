@@ -1,3 +1,4 @@
+import { useAuth } from '@/contexts/AuthContext';
 import ErrorPageNotAllowed from '@/features/Error/ErrorPageNotAllowed';
 import CompetitionReview from '@/features/CompetitionReview/CompetitionReview';
 import ErrorPageNotFound from '@/features/Error/ErrorPageNotFound';
@@ -22,20 +23,23 @@ import AppsPage from './features/Apps/AppsPage';
 import Assistant from './features/Assistant/Assistant';
 import SharedConversation from './features/Assistant/SharedConversation';
 import { AssistantProvider } from './features/Assistant/contexts/AssistantContext';
-import BossDBDetailPage from './features/BossDB/BossDBDetailPage';
+import BossDBSearchPage from './features/BossDB/BossDBSearchPage';
 import BossDBPage from './features/BossDB/BossDBPage';
-import BossDBS3Browser from './features/BossDB/BossDBS3Browser';
+import BossDBOverview from './features/BossDB/BossDBOverview';
+import BossDBData from './features/BossDB/BossDBData';
+import CollectionData from './features/Collection/CollectionData';
+import CollectionOverview from './features/Collection/CollectionOverview';
 import CollectionPage from './features/Collection/CollectionPage';
-import CollectionPageData from './features/Collection/components/CollectionPageData';
-import CollectionPageInfo from './features/Collection/components/CollectionPageInfo';
-import CollectionsPage from './features/Collections/CollectionsPage';
+import CollectionsSearchPage from './features/Collections/CollectionsSearchPage';
 import DANDIPage from './features/DANDI/DANDIPage';
 import DANDIOverview from './features/DANDI/DANDIOverview';
 import DANDIData from './features/DANDI/DANDIData';
 import DANDISearchPage from './features/DANDI/DANDISearchPage';
+import DatatypePage from './features/Datatypes/DatatypePage';
+import DatatypeSettings from './features/Datatypes/DatatypeSettings';
 import DatatypesPage from './features/Datatypes/DatatypesPage';
-import EMBERDetailPage from './features/EMBER/EMBERDetailPage';
-import EMBERPage from './features/EMBER/EMBERPage';
+import EmberData from './features/EMBER/EmberData';
+import EmberSearchPage from './features/EMBER/EmberSearchPage';
 import Hub from './features/Hub/Hub';
 import ProjectData from './features/ProjectData/ProjectData';
 import ProjectDataS3 from './features/ProjectDataS3/ProjectDataS3';
@@ -53,6 +57,8 @@ import ProjectAgreementsGuard from './guards/ProjectAgreementsGuard';
 import ProjectRouteGuard from './guards/ProjectRouteGuard';
 import theme from './theme';
 import PublicDatasetsAggregatePage from './features/PublicDatasetsAggregate/PublicDatasetsAggregatePage';
+import EmberPage from './features/EMBER/EMBERPage';
+import EmberOverview from './features/EMBER/EMBEROverview';
 
 function LegacyPublicationEditRedirect() {
     const { publicationId } = useParams<{ publicationId: string }>();
@@ -60,15 +66,26 @@ function LegacyPublicationEditRedirect() {
 }
 
 function AppRoutes() {
+    const { auth } = useAuth();
     const [searchParams] = useSearchParams();
+    const homePath = auth.jwt ? 'dashboard' : 'research';
     return (
         <Routes>
-            <Route path="/" element={<Navigate replace to={`/dashboard?${searchParams.toString()}`} />} />
+            <Route path="/" element={<Navigate replace to={`/${homePath}?${searchParams.toString()}`} />} />
             <Route path="/apps" element={<AppsPage />} />
             <Route path="/apps/:appId" element={<AppPage />} />
             <Route path="/apps/:appId/settings" element={<AppSettings />} />
             <Route path="/research" element={<ResearchPage />} />
             <Route path="/datatypes" element={<DatatypesPage />} />
+            <Route path="/datatypes/:datatypeId" element={<DatatypePage />} />
+            <Route
+                path="/datatypes/:datatypeId/settings"
+                element={
+                    <AuthRouteGuard>
+                        <DatatypeSettings />
+                    </AuthRouteGuard>
+                }
+            />
             <Route
                 path="/resources"
                 element={
@@ -94,22 +111,27 @@ function AppRoutes() {
                 }
             />
             <Route path="/public-datasets" element={<PublicDatasetsAggregatePage />} />
-            <Route path="/public-datasets/library" element={<CollectionsPage />} />
+            <Route path="/public-datasets/library" element={<CollectionsSearchPage />} />
             <Route path="/public-datasets/library/:collectionId" element={<CollectionPage />}>
-                <Route path="info" element={<CollectionPageInfo />} />
-                <Route path="data" element={<CollectionPageData />} />
-                <Route index element={<Navigate replace to="info" />} />
+                <Route index element={<CollectionOverview />} />
+                <Route path="data" element={<CollectionData />} />
+                <Route path="info" element={<Navigate replace to=".." />} />
             </Route>
             <Route path="/public-datasets/dandi" element={<DANDISearchPage />} />
             <Route path="/public-datasets/dandi/:identifier" element={<DANDIPage />}>
                 <Route index element={<DANDIOverview />} />
                 <Route path="data" element={<DANDIData />} />
             </Route>
-            <Route path="/public-datasets/ember" element={<EMBERPage />} />
-            <Route path="/public-datasets/ember/:id" element={<EMBERDetailPage />} />
-            <Route path="/public-datasets/bossdb/s3-browser" element={<BossDBS3Browser />} />
-            <Route path="/public-datasets/bossdb" element={<BossDBPage />} />
-            <Route path="/public-datasets/bossdb/:id" element={<BossDBDetailPage />} />
+            <Route path="/public-datasets/ember" element={<EmberSearchPage />} />
+            <Route path="/public-datasets/ember/:identifier" element={<EmberPage />}>
+                <Route index element={<EmberOverview />} />
+                <Route path="data" element={<EmberData />} />
+            </Route>
+            <Route path="/public-datasets/bossdb" element={<BossDBSearchPage />} />
+            <Route path="/public-datasets/bossdb/:identifier" element={<BossDBPage />}>
+                <Route index element={<BossDBOverview />} />
+                <Route path="data" element={<BossDBData />} />
+            </Route>
             <Route
                 path="/dashboard"
                 element={

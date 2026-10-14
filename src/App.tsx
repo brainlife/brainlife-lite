@@ -53,7 +53,7 @@ function AppLayout() {
                 loading: LoadingSnackbar,
             }}
             anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
-            autoHideDuration={3000}
+            autoHideDuration={8000}
             maxSnack={5}
             action={(key) => (
                 <IconButton sx={{ color: 'white' }} onClick={() => closeSnackbar(key)}>

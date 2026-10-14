@@ -1,23 +1,35 @@
-import { Box, Chip, Paper, Typography } from '@mui/material';
+import DatatypeNext from '@/components/DatatypeNext';
+import { datatypeQueries } from '@/hooks/datatypeQueries';
+import { IDataType } from '@/models/App.model';
 import { ICollection } from '@/models/Collection.model';
-import { Database, Calendar, LibraryBig } from 'lucide-react';
+import { Box, Chip, Paper, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
+import { Calendar, Database, Globe } from 'lucide-react';
 import { memo, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useCollectionNavigation } from '../contexts/CollectionNavigationContext';
 
 function CollectionsPageListItem(collection: ICollection) {
     const { _id, dataset_description, path, stats, create_date, version } = collection;
-    const navigate = useNavigate();
+    const { openCollection } = useCollectionNavigation();
+    const { data: datatypesMap } = useQuery(datatypeQueries.datatypeMap());
 
     const displayName = dataset_description?.Name || path || `Collection ${_id}`;
-    const authors = dataset_description?.Authors?.join(', ');
+    const authors = dataset_description?.Authors?.filter(Boolean).join(', ');
 
-    const datatypesList = useMemo(() => {
-        if (!stats?.datatypes) return [];
-        return Object.keys(stats.datatypes);
-    }, [stats?.datatypes]);
-
-    const displayedDatatypes = datatypesList.slice(0, 2);
-    const remainingDatatypesCount = datatypesList.length - displayedDatatypes.length;
+    const datatypes = useMemo(() => {
+        const items: IDataType[] = [];
+        const seen = new Set<string>();
+        for (const datatypeId of Object.keys(stats?.datatypes || {})) {
+            const datatype = datatypesMap?.get(datatypeId)?.datatype;
+            const name = datatype?.name;
+            if (!datatype || !name || seen.has(name.toLowerCase())) continue;
+            seen.add(name.toLowerCase());
+            items.push(datatype);
+        }
+        return items;
+    }, [datatypesMap, stats?.datatypes]);
+    const subjectCount = stats?.subjects || 0;
+    const sessionCount = stats?.sessions || 0;
 
     return (
         <Paper
@@ -26,100 +38,129 @@ function CollectionsPageListItem(collection: ICollection) {
             sx={{
                 mb: 1,
                 borderRadius: 0,
+                overflow: 'hidden',
                 transition: 'all 0.2s ease-in-out',
                 '&:hover': {
                     bgcolor: 'action.hover',
                     cursor: 'pointer',
                 },
             }}
-            onClick={() => {
-                navigate(`/public-datasets/library/${_id}`);
-            }}
+            onClick={() => openCollection(_id)}
         >
             <Box
                 sx={{
                     display: 'flex',
-                    alignItems: 'center',
+                    alignItems: 'stretch',
                     py: 1.5,
                     px: 3,
                 }}
             >
-                {/* Icon Box */}
                 <Box
                     sx={{
                         mr: 3,
                         display: 'flex',
                         justifyContent: 'center',
                         alignItems: 'center',
+                        alignSelf: 'center',
                         width: 48,
                         height: 48,
                         borderRadius: '50%',
                         bgcolor: 'action.hover',
+                        color: 'primary.main',
                         flexShrink: 0,
                     }}
                 >
-                    <LibraryBig size={28} color="#0288d1" />
+                    <Globe size={24} />
                 </Box>
 
-                {/* Middle Column */}
                 <Box sx={{ flexGrow: 1, minWidth: 0, mr: 2 }}>
-                    <Typography variant="subtitle1" fontWeight="bold" color="primary.main" noWrap>
+                    <Typography variant="body2" fontWeight="bold" color="primary.main" noWrap>
                         {displayName}
                     </Typography>
-                    <Typography variant="caption" color="primary.main" fontWeight="medium" display="block" sx={{ mb: 0.5 }}>
-                        Collection {path || _id} {version && `(v${version})`}
-                    </Typography>
                     {authors && (
+                        <Typography variant="body2" color="text.secondary" className="line-clamp-2">
+                            {authors}
+                        </Typography>
+                    )}
+                    <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', mt: 0.5, gap: 1 }}>
+                        {version && <Chip size="small" label={`v${version}`} variant="outlined" />}
                         <Typography
                             variant="body2"
                             color="text.secondary"
-                            sx={{
-                                display: '-webkit-box',
-                                WebkitLineClamp: 2,
-                                WebkitBoxOrient: 'vertical',
-                                overflow: 'hidden',
-                                mb: 1,
-                            }}
+                            sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}
                         >
-                            Authors: {authors}
+                            <Database size={14} /> {subjectCount} subjects ({sessionCount} sessions)
                         </Typography>
-                    )}
-                    {displayedDatatypes.length > 0 && (
-                        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-                            {displayedDatatypes.map((dt) => (
-                                <Chip key={dt} label={dt} size="small" color="info" variant="outlined" />
-                            ))}
-                            {remainingDatatypesCount > 0 && (
-                                <Chip label={`+${remainingDatatypesCount} more`} size="small" variant="outlined" />
-                            )}
-                        </Box>
-                    )}
+                    </Box>
                 </Box>
 
-                {/* Right Meta Column */}
                 <Box
                     sx={{
                         display: 'flex',
                         flexDirection: 'column',
-                        minWidth: 200,
-                        width: 200,
-                        ml: 2,
                         flexShrink: 0,
+                        ml: 2,
+                        gap: 0.5,
                     }}
                 >
-                    <Typography variant="body2" color="text.secondary" sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 1 }}>
-                        <Database size={16} /> {stats?.subjects || 0} subjects ({stats?.sessions || 0} sessions)
-                    </Typography>
                     {create_date && (
-                        <Typography variant="body2" color="text.secondary" sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                            <Calendar size={16} /> Created: {new Date(create_date).toLocaleDateString()}
+                        <Typography
+                            variant="body2"
+                            color="text.secondary"
+                            noWrap
+                            sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}
+                        >
+                            <Calendar size={12} /> Created: {new Date(create_date).toLocaleDateString()}
                         </Typography>
                     )}
                 </Box>
             </Box>
+
+            {datatypes.length > 0 && (
+                <Box
+                    sx={{
+                        borderTop: '1px solid',
+                        borderColor: 'divider',
+                        px: 3,
+                        py: 1,
+                        bgcolor: 'grey.50',
+                    }}
+                >
+                    <Box
+                        sx={{
+                            display: 'flex',
+                            flexDirection: 'row',
+                            flexWrap: 'wrap',
+                            alignItems: 'center',
+                            columnGap: 2,
+                            rowGap: 0.5,
+                        }}
+                    >
+                        {datatypes.map((datatype) => (
+                            <Box
+                                key={datatype._id || datatype.name}
+                                sx={{
+                                    maxWidth: '100%',
+                                    minWidth: 0,
+                                    '& > .MuiBox-root': { width: 'max-content', maxWidth: '100%' },
+                                }}
+                            >
+                                <DatatypeNext
+                                    name={datatype.name || ''}
+                                    useShortName
+                                    supportsGroupAnalysis={!!datatype.groupAnalysis}
+                                    supportsValidation={!!datatype.validator}
+                                    datatypeTags={[]}
+                                    annotations={[]}
+                                />
+                            </Box>
+                        ))}
+                    </Box>
+                </Box>
+            )}
         </Paper>
     );
 }
 
-const MemoizedCollectionsPageListItem = memo(CollectionsPageListItem);
-export default MemoizedCollectionsPageListItem;
+const CollectionsPageListItemMemo = memo(CollectionsPageListItem);
+export default CollectionsPageListItemMemo;

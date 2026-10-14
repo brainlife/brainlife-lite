@@ -83,22 +83,22 @@ function Datatype({
             case 'xl':
                 return {
                     datatypeStyles: {
-                        fontSize: 26,
-                        height: 40,
-                        padding: 4,
-                        margin: 4,
+                        fontSize: 22,
+                        height: 34,
+                        padding: 3,
+                        margin: 3,
                     },
                     datatypeTagStyles: {
-                        fontSize: 24,
-                        height: 38,
-                        padding: 4,
-                        margin: 4,
+                        fontSize: 20,
+                        height: 30,
+                        padding: 3,
+                        margin: 3,
                     },
                     annotationTagStyles: {
-                        fontSize: 24,
-                        height: 38,
-                        padding: 4,
-                        margin: 4,
+                        fontSize: 20,
+                        height: 30,
+                        padding: 3,
+                        margin: 3,
                     },
                 };
             case 'sm':

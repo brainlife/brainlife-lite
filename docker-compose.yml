@@ -1,6 +1,7 @@
 version: '3'
 services:
     ui:
+        image: brainlife-lite_ui:latest
         container_name: brainlife_lite
         build: ./
         platform: linux/amd64

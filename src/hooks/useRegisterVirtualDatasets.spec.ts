@@ -60,15 +60,20 @@ describe('buildVirtualDatasetRegistrationRequest', () => {
                 provider: 'bossdb',
                 project: 'project-id',
                 collection: 'wildenberg2025',
-                experiment: 'hglamp_peem',
-                channelIds: ['em'],
+                channels: [
+                    { experiment: 'hglamp_peem', channel: 'em' },
+                    { experiment: 'other', channel: 'em' },
+                ],
             })
         ).toEqual({
             endpoint: 'dataset/external/bossdb',
             body: {
                 project: 'project-id',
                 collection: 'wildenberg2025',
-                channels: [{ experiment: 'hglamp_peem', channel: 'em' }],
+                channels: [
+                    { experiment: 'hglamp_peem', channel: 'em' },
+                    { experiment: 'other', channel: 'em' },
+                ],
             },
         });
     });

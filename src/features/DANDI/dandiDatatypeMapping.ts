@@ -13,9 +13,20 @@ export function suggestedDandiDatatype(dandiset: string, path: string): string |
     return DANDI_NIFTI_DATATYPES[match[2] === 'raw' ? 0 : 1].id;
 }
 
-export function canRegisterDandiAsset(path: string, datatype?: string): boolean {
-    return (
-        path.toLowerCase().endsWith('.nwb') ||
-        (path.toLowerCase().endsWith('.nii.gz') && DANDI_NIFTI_DATATYPES.some((item) => item.id === datatype))
+export function canRegisterDandiAsset(path: string): boolean {
+    return /\.(nwb|nii\.gz)$/i.test(path);
+}
+
+export function isDandiNiftiDatatype(datatype?: string): boolean {
+    return DANDI_NIFTI_DATATYPES.some((item) => item.id === datatype);
+}
+
+export function assetNeedsMapping(path: string, datatype?: string) {
+    return /\.nii\.gz$/i.test(path) && !isDandiNiftiDatatype(datatype);
+}
+
+export function mappingsAreComplete(assets: { path: string; asset_id: string }[], mappings: Record<string, string>) {
+    return assets.every(
+        (asset) => canRegisterDandiAsset(asset.path) && !assetNeedsMapping(asset.path, mappings[asset.asset_id])
     );
 }

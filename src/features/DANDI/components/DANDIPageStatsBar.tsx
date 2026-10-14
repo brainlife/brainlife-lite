@@ -1,44 +1,63 @@
-import { IDandiVersion, IDandiVersionDetails, IDandiset } from '@/models/Dandi.model';
-import { Box, Chip, Link } from '@mui/material';
-import { Calendar, Database, ExternalLink, Hash, Scale } from 'lucide-react';
-import prettyBytes from 'pretty-bytes';
+import { IDandiVersionDetails, IDandiset } from '@/models/Dandi.model';
+import { Box, Chip, ChipProps } from '@mui/material';
+import { Scale, Star } from 'lucide-react';
 import { ReactElement } from 'react';
 
 function DANDIPageStatsBar({
     dandiset,
-    displayVersion,
     versionDetails,
 }: {
     dandiset: IDandiset;
-    displayVersion?: IDandiVersion;
     versionDetails?: IDandiVersionDetails;
 }) {
-    const chips: { key: string; label: string; icon: ReactElement; href?: string }[] = [
-        { key: 'id', label: `ID: ${dandiset.identifier}`, icon: <Hash size={14} /> },
+    const isOpen = dandiset.embargo_status === 'OPEN';
+    const isPublished = Boolean(
+        dandiset.most_recent_published_version && dandiset.most_recent_published_version.status === 'Valid'
+    );
+
+    const chips: {
+        key: string;
+        label: string;
+        icon?: ReactElement;
+        color?: ChipProps['color'];
+        variant?: ChipProps['variant'];
+    }[] = [
+        { key: 'id', label: `Identifier: ${dandiset.identifier}` },
+        {
+            key: 'access',
+            label: isOpen ? 'Open Access' : dandiset.embargo_status,
+            color: isOpen ? 'success' : 'warning',
+            variant: isOpen ? 'outlined' : 'filled',
+        },
     ];
 
-    if (displayVersion) {
+    if (dandiset.most_recent_published_version) {
         chips.push({
-            key: 'assets',
-            label: `Assets: ${displayVersion.asset_count.toLocaleString()} (${prettyBytes(displayVersion.size ?? 0)})`,
-            icon: <Database size={14} />,
+            key: 'published',
+            label: `Published: v${dandiset.most_recent_published_version.version}`,
+            color: 'info',
+        });
+    } else if (!isPublished) {
+        chips.push({
+            key: 'draft',
+            label: 'Draft',
+            color: 'warning',
         });
     }
 
-    if (dandiset.created) {
+    if (dandiset.star_count > 0) {
         chips.push({
-            key: 'created',
-            label: `Created: ${new Date(dandiset.created).toLocaleDateString()}`,
-            icon: <Calendar size={14} />,
+            key: 'stars',
+            label: `${dandiset.star_count} stars`,
+            icon: <Star size={14} />,
         });
     }
 
-    if (versionDetails?.doi) {
+    if (dandiset.is_starred) {
         chips.push({
-            key: 'doi',
-            label: `DOI: ${versionDetails.doi}`,
-            icon: <ExternalLink size={14} />,
-            href: `https://doi.org/${versionDetails.doi}`,
+            key: 'starred',
+            label: 'Starred',
+            color: 'warning',
         });
     }
 
@@ -52,30 +71,22 @@ function DANDIPageStatsBar({
 
     return (
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-            {chips.map((chip) => {
-                const isLink = !!chip.href;
-                return (
-                    <Chip
-                        key={chip.key}
-                        size="small"
-                        icon={chip.icon}
-                        label={chip.label}
-                        variant={isLink ? 'filled' : 'outlined'}
-                        color={isLink ? 'info' : 'primary'}
-                        component={isLink ? Link : 'div'}
-                        href={chip.href}
-                        target={isLink ? '_blank' : undefined}
-                        rel={isLink ? 'noopener noreferrer' : undefined}
-                        clickable={isLink}
-                        sx={{
-                            borderRadius: '14px',
-                            py: 0.5,
-                            px: 1,
-                            height: 'auto',
-                        }}
-                    />
-                );
-            })}
+            {chips.map((chip) => (
+                <Chip
+                    key={chip.key}
+                    size="small"
+                    icon={chip.icon}
+                    label={chip.label}
+                    variant={chip.variant ?? 'outlined'}
+                    color={chip.color ?? 'primary'}
+                    sx={{
+                        borderRadius: '14px',
+                        py: 0.2,
+                        px: 0.5,
+                        height: 'auto',
+                    }}
+                />
+            ))}
         </Box>
     );
 }

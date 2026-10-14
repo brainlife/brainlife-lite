@@ -1,5 +1,4 @@
 import { IDandiset } from '@/models/Dandi.model';
-import { IEmberDataset } from '@/models/Ember.model';
 import { queryOptions } from '@tanstack/react-query';
 import axios, { AxiosError } from 'axios';
 
@@ -139,6 +138,6 @@ export const publicDatasetCatalogQueries = {
             ...cacheOptions,
             retry: false,
             queryKey: ['ember', 'datasets', 'complete-public-catalog'],
-            queryFn: () => fetchCatalog<IEmberDataset>('https://api-dandi.emberarchive.org/api/dandisets/'),
+            queryFn: () => fetchCatalog<IDandiset>('https://api-dandi.emberarchive.org/api/dandisets/'),
         }),
 };

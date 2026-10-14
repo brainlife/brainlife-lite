@@ -1,65 +1,67 @@
-import { IBossDBCollection } from '@/models/BossDB.model';
-import { Box, Chip, Link } from '@mui/material';
-import { Calendar, ExternalLink, Hash, Layers } from 'lucide-react';
+import { bossDBQueries } from '@/hooks/bossDBQueries';
+import { IBossDBProject } from '@/models/BossDB.model';
+import { Box, Chip, ChipProps } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
+import { Scale } from 'lucide-react';
 import { ReactElement } from 'react';
 
-function BossDBPageStatsBar({ collection }: { collection: IBossDBCollection }) {
-    const chips: { key: string; label: string; icon: ReactElement; href?: string }[] = [
-        { key: 'id', label: `ID: ${collection.id}`, icon: <Hash size={14} /> },
+function BossDBPageStatsBar({ collection }: { collection: IBossDBProject }) {
+    const isPublic = collection.public;
+    const { data: projectMetadata } = useQuery(bossDBQueries.projectMetadata(collection.id));
+    const license = projectMetadata?.attributes.License?.Rights;
+    const species = (collection.species ?? [])
+        .map((item) => (typeof item === 'string' ? item : JSON.stringify(item)))
+        .filter(Boolean)
+        .join(', ');
+    const chips: {
+        key: string;
+        label: string;
+        icon?: ReactElement;
+        color?: ChipProps['color'];
+        variant?: ChipProps['variant'];
+    }[] = [
+        { key: 'id', label: `Identifier: ${collection.id}` },
+        {
+            key: 'access',
+            label: isPublic ? 'Public' : 'Private',
+            color: isPublic ? 'success' : 'warning',
+            variant: isPublic ? 'outlined' : 'filled',
+        },
     ];
 
-    if (collection.date) {
+    if (species) {
         chips.push({
-            key: 'created',
-            label: `Created: ${new Date(collection.date).toLocaleDateString()}`,
-            icon: <Calendar size={14} />,
+            key: 'species',
+            label: `Species: ${species}`,
         });
     }
 
-    if (collection.brainloc) {
+    if (license) {
         chips.push({
-            key: 'brainloc',
-            label: `Region: ${collection.brainloc}`,
-            icon: <Layers size={14} />,
-        });
-    }
-
-    if (collection.doi) {
-        const doiHref = collection.doi.startsWith('http') ? collection.doi : `https://doi.org/${collection.doi}`;
-        chips.push({
-            key: 'doi',
-            label: `DOI: ${collection.doi}`,
-            icon: <ExternalLink size={14} />,
-            href: doiHref,
+            key: 'license',
+            label: `License: ${license}`,
+            icon: <Scale size={14} />,
         });
     }
 
     return (
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-            {chips.map((chip) => {
-                const isLink = !!chip.href;
-                return (
-                    <Chip
-                        key={chip.key}
-                        size="small"
-                        icon={chip.icon}
-                        label={chip.label}
-                        variant={isLink ? 'filled' : 'outlined'}
-                        color={isLink ? 'info' : 'primary'}
-                        component={isLink ? Link : 'div'}
-                        href={chip.href}
-                        target={isLink ? '_blank' : undefined}
-                        rel={isLink ? 'noopener noreferrer' : undefined}
-                        clickable={isLink}
-                        sx={{
-                            borderRadius: '14px',
-                            py: 0.5,
-                            px: 1,
-                            height: 'auto',
-                        }}
-                    />
-                );
-            })}
+            {chips.map((chip) => (
+                <Chip
+                    key={chip.key}
+                    size="small"
+                    icon={chip.icon}
+                    label={chip.label}
+                    variant={chip.variant ?? 'outlined'}
+                    color={chip.color ?? 'primary'}
+                    sx={{
+                        borderRadius: '14px',
+                        py: 0.2,
+                        px: 0.5,
+                        height: 'auto',
+                    }}
+                />
+            ))}
         </Box>
     );
 }

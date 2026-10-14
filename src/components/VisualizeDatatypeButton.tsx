@@ -1,3 +1,5 @@
+import { stagedTractSource } from '@/utils/stagedTract.utils';
+import { stagedNiftiSource } from '@/utils/stagedNifti.utils';
 import AwsBatchOutputViewer, { AwsBatchOutputSource } from './AwsBatchOutputViewer';
 import useStageData from '@/hooks/useStageData';
 import axiosInstance from '@/axios.config';
@@ -23,7 +25,7 @@ import {
     Tooltip,
     Typography,
 } from '@mui/material';
-import { Monitor, Server, SlidersHorizontal } from 'lucide-react';
+import { Image as ImageIcon, Monitor, Server, SlidersHorizontal } from 'lucide-react';
 import { forwardRef, useEffect, useMemo, useRef, useState } from 'react';
 import { projectQueries } from '@/hooks/projectQueries';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -67,6 +69,8 @@ type DirectNiiVueSource = {
     fileUrl: string;
     fileName: string;
     isMask?: boolean;
+    isCsd?: boolean;
+    isOmeZarr?: boolean;
     meshSources?: { url: string; name: string; size?: number }[];
     meshCollectionLabel?: string;
 };
@@ -102,7 +106,8 @@ const TIFF_OPTION: IDatatypeVisualizerOption = {
     desc: 'Inspect this TIFF directly from project storage.',
 };
 const NEUROGLANCER_UI_IDS = new Set(['neuroglancer', 'zarrview']);
-const DIRECT_NIIVUE_UIS = new Set(['niivue', 'volumeviewer', 'papaya', 'tractview', 'surfaces']);
+// Volume web tools must retain their selected viewer instead of being rendered in Niivue.
+const DIRECT_NIIVUE_UIS = new Set(['niivue', 'tractview', 'surfaces']);
 const VOLUME_EXTENSIONS = ['.nii', '.nii.gz', '.nrrd', '.mgh', '.mgz'];
 const MESH_EXTENSIONS = ['.tck', '.trk', '.vtk', '.gii', '.mz3', '.obj', '.stl', '.ply'];
 const DATASET_COMPARE_CODE_COLORS = ['#2563eb', '#d97706', '#059669', '#dc2626', '#7c3aed', '#db2777'];
@@ -187,7 +192,16 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         }
         const isExternalOmeZarr = dataset?.storage === 'external' && datatypeName === 'neuro/ome-zarr';
         if (isExternalOmeZarr) {
-            return options.filter((option) => !!option.ui && NEUROGLANCER_UI_IDS.has(option.ui));
+            return [
+                ...options.filter((option) => !!option.ui && NEUROGLANCER_UI_IDS.has(option.ui)),
+                {
+                    _id: 'ome-zarr-niivue',
+                    ui: 'niivue',
+                    name: 'Niivue',
+                    desc: 'View OME-Zarr in 3D or slices.',
+                    avatar: options.find(option => option.ui === 'niivue')?.avatar || 'https://avatars.githubusercontent.com/u/80818499',
+                },
+            ];
         }
         const isExternalTiff =
             dataset?.storage === 'external' && ['tif', 'tiff', 'neuro/tif', 'neuro/tiff'].includes(datatypeName || '');
@@ -222,6 +236,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         },
         []
     );
+    const [directTaskNiiVue, setDirectTaskNiiVue] = useState<DirectNiiVueSource>();
     const [directAws, setDirectAws] = useState<AwsBatchOutputSource>();
     const [viewerError, setViewerError] = useState<string | null>(null);
     const [viewerFrames, setViewerFrames] = useState<Record<string, DatasetViewerFrameState>>({});
@@ -431,6 +446,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
 
     const closeViewerModal = () => {
         viewerRequest.current += 1;
+        setDirectTaskNiiVue(undefined);
         setDirectAws(undefined);
         setViewerModal({ isOpen: false, path: '', title: '' });
         setViewerError(null);
@@ -530,7 +546,9 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         );
         const files = response.data.files || [];
         const lowerName = (name: string) => name.toLowerCase();
-        const isMeshViewer = option.ui === 'tractview' || option.ui === 'surfaces';
+        const isMeshViewer = option.ui === 'tractview' || option.ui === 'surfaces' ||
+            (option.ui === 'niivue' && typeof targetDataset.datatype !== 'string' &&
+                ['neuro/track/tck', 'neuro/tcks'].includes(targetDataset.datatype?.name || ''));
 
         if (isMeshViewer) {
             const meshes = files.filter((file) =>
@@ -549,17 +567,22 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
             };
         }
 
-        const volume = files.find((file) =>
+        const isCsd = typeof targetDataset.datatype !== 'string' && targetDataset.datatype?.name === 'neuro/csd';
+        const csdVolumes = files.filter(file => /(?:^|\/)lmax(2|4|6|8|10|12|14)\.nii(?:\.gz)?$/i.test(file.name))
+            .sort((a, b) => Number(b.name.match(/lmax(\d+)/i)?.[1]) - Number(a.name.match(/lmax(\d+)/i)?.[1]));
+        if (isCsd && !csdVolumes.length) throw new Error('No CSD coefficient volume found');
+        const volume = isCsd ? csdVolumes[0] : files.find((file) =>
             VOLUME_EXTENSIONS.some((extension) => lowerName(file.name).endsWith(extension))
         );
         if (!volume) return null;
         return {
             fileUrl: buildDirectVizFileUrl(targetDataset._id, volume.name),
             fileName: volume.name,
+            isCsd,
         };
     };
 
-    const resolveOmeZarrNeuroglancerUrl = async (targetDataset: IDataset) => {
+    const resolveOmeZarrStoreUrl = async (targetDataset: IDataset) => {
         if (targetDataset.storage !== 'external' || targetDataset.storage_config?.provider !== 's3-project') {
             return null;
         }
@@ -582,6 +605,12 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
 
         const normalizedProjectPrefix = projectPrefix.endsWith('/') ? projectPrefix : `${projectPrefix}/`;
         const storeUrl = buildPublicS3StoreUrl(bucket, `${normalizedProjectPrefix}${store.source_path}`);
+        return storeUrl;
+    };
+
+    const resolveOmeZarrNeuroglancerUrl = async (targetDataset: IDataset) => {
+        const storeUrl = await resolveOmeZarrStoreUrl(targetDataset);
+        if (!storeUrl) return null;
         const metadata = await inspectOmeZarrDisplayMetadata(storeUrl);
         if (!metadata) return { path: generateOmeZarrNeuroglancerUrl(storeUrl) };
         const display = getDefaultOmeZarrDisplaySettings(metadata);
@@ -697,6 +726,30 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         return res.data.task;
     };
 
+    const stagedNiiVue = async (
+        task: ITask,
+        datatype: IDataType | undefined,
+        subdir: string | undefined,
+        files: ViewerFiles,
+        option: IDatatypeVisualizerOption
+    ): Promise<DirectNiiVueSource | null> => {
+        if (option.docker || option.ui !== 'niivue' || !task._id) return null;
+        const options = {
+            taskId: task._id, datatype: datatype?.name, subdir, files,
+            apiUrl: import.meta.env.VITE_AMARETTI_API_URL,
+            token: localStorage.getItem('jwt'),
+        };
+        if (['neuro/track/tck', 'neuro/tcks'].includes(datatype?.name || '')) {
+            return stagedTractSource({ ...options, listFiles: async (path) => {
+                const response = await axiosInstance.get(`${options.apiUrl}task/ls/${task._id}`, {
+                    params: { p: path }, timeout: 20000,
+                });
+                return response.data.files || [];
+            } });
+        }
+        return stagedNiftiSource(options);
+    };
+
     const buildViewerPath = (
         task: ITask,
         datatype: IDataType | undefined,
@@ -734,13 +787,34 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         };
     };
 
-    const openViewer = (
+    const openViewer = async (
         task: ITask,
         datatype: IDataType | undefined,
         subdir: string | undefined,
         files: ViewerFiles,
         option: IDatatypeVisualizerOption
     ) => {
+        const request = viewerRequest.current;
+        setViewerModal({ isOpen: true, path: '', title: option.name ?? 'NiiVue' });
+        setViewerIsLoading(true);
+        let nifti: DirectNiiVueSource | null;
+        try {
+            nifti = await stagedNiiVue(task, datatype, subdir, files, option);
+        } catch (error) {
+            if (request !== viewerRequest.current) return;
+            setViewerIsLoading(false);
+            setViewerError(error instanceof Error ? error.message : 'Unable to load tract files');
+            return;
+        }
+        if (request !== viewerRequest.current) return;
+        setDirectTaskNiiVue(nifti || undefined);
+        if (nifti) {
+            setDirectAws(undefined);
+            setViewerIsLoading(false);
+            setViewerError(null);
+            setViewerModal({ isOpen: true, path: '', title: option.name ?? 'NiiVue' });
+            return;
+        }
         const awsSource = awsOutputSource(task, subdir, files, option);
         setDirectAws(awsSource);
         if (awsSource) {
@@ -789,6 +863,12 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
             return { path: generateZarrVectorsViewerUrl(targetDataset, sourceProject) };
         }
 
+        if (!option.docker && option.ui === 'niivue' && targetDatatype?.name === 'neuro/ome-zarr') {
+            const storeUrl = await resolveOmeZarrStoreUrl(targetDataset);
+            if (!storeUrl) throw new Error('This OME-Zarr storage source is not supported by NiiVue yet');
+            return { directNiiVue: { fileUrl: storeUrl, fileName: targetDataset.desc || 'OME-Zarr', isOmeZarr: true } };
+        }
+
         if (option.ui === 'neurosift') {
             const path = resolveNeurosiftUrl(targetDataset);
             if (path) return { path };
@@ -819,11 +899,15 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
             if (awsSource) return { directAws: awsSource };
             const isAccessible = await isTaskAccessible(task._id);
             if (isAccessible) {
+                const nifti = await stagedNiiVue(task, targetDatatype, subdir, files, option);
+                if (nifti) return { directNiiVue: nifti };
                 return { path: buildViewerPath(task, targetDatatype, subdir, files, option) };
             }
         }
 
         const newStageTask = await stageData(targetDataset);
+        const nifti = await stagedNiiVue(newStageTask, targetDatatype, targetDataset._id, undefined, option);
+        if (nifti) return { directNiiVue: nifti };
         return { path: buildViewerPath(newStageTask, targetDatatype, targetDataset._id, undefined, option) };
     };
 
@@ -864,9 +948,10 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
         const request = ++viewerRequest.current;
         closeVisualizerMenu();
         setSelectedOption(option);
+        setDirectTaskNiiVue(undefined);
 
         if (runConfigs && option.ui !== ZARR_VECTORS_UI) {
-            // Task outputs render the direct iframe, even when an archived
+            // Task outputs resolve from their task, even when an archived
             // dataset was also supplied by the inventory item.
             setSelectedDataset(undefined);
             setSelectedDatasetIds([]);
@@ -892,7 +977,7 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                     return;
                 }
             }
-            openViewer(
+            await openViewer(
                 viewerTask,
                 outputDatatype || undefined,
                 runConfigs.output.subdir,
@@ -1429,6 +1514,8 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                                                                 fileUrl={frame.directNiiVue.fileUrl}
                                                                 fileName={frame.directNiiVue.fileName}
                                                                 isMask={frame.directNiiVue.isMask}
+                                                                isCsd={frame.directNiiVue.isCsd}
+                                                                isOmeZarr={frame.directNiiVue.isOmeZarr}
                                                                 meshSources={frame.directNiiVue.meshSources}
                                                                 meshCollectionLabel={
                                                                     frame.directNiiVue.meshCollectionLabel
@@ -1471,6 +1558,8 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                                             );
                                         })}
                                     </Box>
+                                ) : directTaskNiiVue ? (
+                                    <NiiVueViewer {...directTaskNiiVue} />
                                 ) : directAws ? (
                                     <AwsBatchOutputViewer
                                         key={`${directAws.taskId}:${directAws.subdir}:${directAws.mode}`}
@@ -1581,6 +1670,25 @@ const VisualizeDatatypeButton = forwardRef(function VisualizeDatatypeButton(
                         >
                             {option.avatar ? (
                                 <img style={{ width: '70px', marginRight: '1rem' }} src={option.avatar} />
+                            ) : option.ui === 'tiff' ? (
+                                <Box
+                                    aria-hidden="true"
+                                    sx={{
+                                        width: 70,
+                                        mr: '1rem',
+                                        flexShrink: 0,
+                                        display: 'flex',
+                                        flexDirection: 'column',
+                                        alignItems: 'center',
+                                        gap: 0.25,
+                                        color: 'primary.main',
+                                    }}
+                                >
+                                    <ImageIcon size={32} strokeWidth={1.75} />
+                                    <Typography component="span" sx={{ fontSize: 10, fontWeight: 700, letterSpacing: 1 }}>
+                                        TIFF
+                                    </Typography>
+                                </Box>
                             ) : (
                                 <Box sx={{ width: '70px', mr: '1rem', flexShrink: 0 }} />
                             )}

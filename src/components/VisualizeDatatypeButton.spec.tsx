@@ -5,6 +5,8 @@ import { ETaskStatus } from '@/models/Instance.model';
 import type { ProcessGraphDataNode } from '@/features/ProjectProcessEditor/processEditor.types';
 
 const mocks = vi.hoisted(() => ({
+    get: vi.fn(),
+    fetchQuery: vi.fn(),
     findStaged: vi.fn(),
     findTasks: vi.fn(),
     getTaskFiles: vi.fn().mockResolvedValue([]),
@@ -17,10 +19,11 @@ const mocks = vi.hoisted(() => ({
         ],
     },
 }));
+vi.mock('@/axios.config', () => ({ default: { get: mocks.get } }));
 vi.mock('@tanstack/react-query', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@tanstack/react-query')>()),
     useQuery: () => ({ data: undefined }),
-    useQueryClient: () => ({ fetchQuery: vi.fn() }),
+    useQueryClient: () => ({ fetchQuery: mocks.fetchQuery }),
 }));
 vi.mock('@/hooks/useGetDataTypeById', () => ({ default: () => ({ data: mocks.datatype, isLoading: false }) }));
 vi.mock('@/hooks/useGetStagedTaskByDatasetIdImperative', () => ({
@@ -33,8 +36,8 @@ vi.mock('@/hooks/useGetTaskFilesByTaskIdImperative', () => ({
 }));
 vi.mock('@/hooks/useGetTasksImperative', () => ({ default: () => ({ mutateAsync: mocks.findTasks }) }));
 vi.mock('@/features/ProjectDataS3/components/NiiVueViewer', () => ({
-    default: ({ fileUrl, fileName, isMask }: { fileUrl: string; fileName: string; isMask: boolean }) => (
-        <div data-testid="direct-nifti" data-url={fileUrl} data-mask={String(isMask)}>
+    default: ({ fileUrl, fileName, isMask, isCsd, isOmeZarr, meshSources }: { fileUrl: string; fileName: string; isMask: boolean; isCsd?: boolean; isOmeZarr?: boolean; meshSources?: {url: string}[] }) => (
+        <div data-testid="direct-nifti" data-url={fileUrl} data-mask={String(isMask)} data-csd={String(isCsd)} data-zarr={String(isOmeZarr)} data-meshes={JSON.stringify(meshSources)}>
             {fileName}
         </div>
     ),
@@ -70,6 +73,69 @@ async function choose(name: string | RegExp) {
     fireEvent.click(screen.getByRole('button', { name: 'Visualize' }));
     fireEvent.click(await screen.findByRole('menuitem', { name }));
 }
+
+describe('S3 T1 viewer selection', () => {
+    beforeEach(() => vi.stubEnv('VITE_WAREHOUSE_API_URL', 'https://warehouse.example/api/'));
+    afterEach(() => vi.unstubAllEnvs());
+
+    const t1Datatype = {
+        _id: 't1-type',
+        name: 'neuro/t1w',
+        uis: [
+            { ui: 'niivue', name: 'Niivue' },
+            { ui: 'papaya', name: 'Papaya' },
+            { ui: 'volumeviewer', name: 'Volume Viewer' },
+        ],
+    };
+
+    it.each([
+        ['s3fs', 'Papaya', 'papaya'],
+        ['s3fs', 'Volume Viewer', 'volumeviewer'],
+        ['s3fs-embargo', 'Papaya', 'papaya'],
+        ['s3fs-embargo', 'Volume Viewer', 'volumeviewer'],
+    ])('opens %s T1 data in the selected %s web tool', async (storage, name, ui) => {
+        mocks.get.mockResolvedValue({ data: { files: [{ name: 't1.nii.gz' }] } });
+        mocks.findStaged.mockResolvedValue({
+            _id: 'stage',
+            config: { _outputs: [{ dataset_id: 'dataset', subdir: 'dataset', files: { t1: 't1.nii.gz' } }] },
+        });
+        render(
+            <VisualizeDatatypeButton dataset={{ ...dataset, storage, datatype: t1Datatype }} openInModal>
+                Visualize
+            </VisualizeDatatypeButton>
+        );
+
+        await choose(name);
+        await waitFor(() => expect(document.querySelector('iframe')).not.toBeNull());
+        const src = new URL(document.querySelector('iframe')!.src);
+        expect(src.pathname).toContain(`/view/stage/${ui}/`);
+        expect(JSON.parse(atob(src.hash.slice(1)))).toEqual({
+            task_id: 'stage',
+            type: ui,
+            datatype: 'neuro/t1w',
+            subdir: 'dataset',
+            files: { t1: 't1.nii.gz' },
+        });
+        expect(screen.queryByTestId('direct-nifti')).not.toBeInTheDocument();
+    });
+
+    it('still opens Niivue directly without staging when selected', async () => {
+        mocks.get.mockResolvedValue({ data: { files: [{ name: 't1.nii.gz' }] } });
+        render(
+            <VisualizeDatatypeButton dataset={{ ...dataset, storage: 's3fs', datatype: t1Datatype }} openInModal>
+                Visualize
+            </VisualizeDatatypeButton>
+        );
+
+        await choose('Niivue');
+        expect(await screen.findByTestId('direct-nifti')).toHaveAttribute(
+            'data-url',
+            expect.stringContaining('/dataset/dataset/viz-file/t1.nii.gz')
+        );
+        expect(document.querySelector('iframe')).toBeNull();
+        expect(mocks.findStaged).not.toHaveBeenCalled();
+    });
+});
 
 describe('external DANDI NIfTI viewers', () => {
     const url = 'https://dandiarchive.s3.amazonaws.com/blobs/example';
@@ -329,4 +395,73 @@ describe('Zarr Vectors tool', () => {
         expect(await screen.findByRole('menuitem', { name: 'File Viewer' })).toBeVisible();
         expect(screen.queryByRole('menuitem', { name: /Neuroglancer \(Zarr Vectors\)/ })).toBeNull();
     });
+});
+
+describe('staged NIfTI uses the installed NiiVue', () => {
+    afterEach(() => {
+        vi.unstubAllEnvs();
+        localStorage.removeItem('jwt');
+    });
+    it('renders a staged T1 locally instead of embedding the production viewer', async () => {
+        vi.stubEnv('VITE_AMARETTI_API_URL', 'https://amaretti.example/api/');
+        localStorage.setItem('jwt', 'test-token');
+        mocks.findStaged.mockResolvedValue({
+            _id: 'stage',
+            config: { _outputs: [{ dataset_id: 'dataset', subdir: 'dataset', files: { t1: 'aligned.nii.gz' } }] },
+        });
+        const datatype = { _id: 't1', name: 'neuro/anat/t1w', uis: [{ ui: 'niivue', name: 'Niivue' }] };
+        render(
+            <VisualizeDatatypeButton
+                dataset={{ ...dataset, storage: 'local', datatype: datatype as IDataset['datatype'] }}
+                openInModal
+            >
+                Visualize
+            </VisualizeDatatypeButton>
+        );
+        await choose('Niivue');
+        expect(await screen.findByTestId('direct-nifti')).toHaveAttribute(
+            'data-url',
+            'https://amaretti.example/api/task/download/stage/dataset/aligned.nii.gz?at=test-token'
+        );
+        expect(document.querySelector('iframe')).toBeNull();
+    });
+});
+
+
+describe('staged TCK routing', () => {
+    afterEach(() => vi.unstubAllEnvs());
+    it.each(['neuro/track/tck', 'neuro/tcks'])('opens %s in the installed viewer', async (name) => {
+        vi.stubEnv('VITE_AMARETTI_API_URL', 'https://amaretti.example/api/');
+        mocks.findStaged.mockResolvedValue({ _id: 'stage', config: { _outputs: [{ dataset_id: 'dataset', subdir: 'dataset' }] } });
+        mocks.get.mockResolvedValue({ data: { files: [{ filename: 'track.tck', attrs: { size: 12 } }] } });
+        const datatype = { _id: 'tracts', name, uis: [{ ui: 'niivue', name: 'Niivue' }] };
+        render(<VisualizeDatatypeButton dataset={{ ...dataset, storage: 'local', datatype: datatype as IDataset['datatype'] }} openInModal>Visualize</VisualizeDatatypeButton>);
+        await choose('Niivue');
+        expect(await screen.findByTestId('direct-nifti')).toHaveAttribute('data-meshes', JSON.stringify([{ name: 'track.tck', url: 'https://amaretti.example/api/task/download/stage/dataset/track.tck', size: 12 }]));
+        expect(document.querySelector('iframe')).toBeNull();
+    });
+});
+
+
+it('routes S3 CSD to the overlay and chooses lmax numerically', async () => {
+    mocks.get.mockResolvedValue({data:{files:[{name:'lmax2.nii.gz'},{name:'lmax10.nii.gz'},{name:'lmax8.nii.gz'},{name:'response.txt'}]}});
+    const datatype = { _id:'csd', name:'neuro/csd', uis:[{ui:'niivue', name:'Niivue'}] };
+    render(<VisualizeDatatypeButton dataset={{...dataset,storage:'s3fs',datatype:datatype as IDataset['datatype']}} openInModal>Visualize</VisualizeDatatypeButton>);
+    await choose('Niivue');
+    const viewer = await screen.findByTestId('direct-nifti');
+    expect(viewer).toHaveAttribute('data-csd','true');
+    expect(viewer).toHaveTextContent('lmax10.nii.gz');
+});
+
+
+it('offers NiiVue for external OME-Zarr and opens the store without staging', async () => {
+    mocks.fetchQuery.mockResolvedValue({_id:'project',storage_config:{bucket:'test-bucket',prefix:'CMC'}});
+    const datatype = { _id:'zarr', name:'neuro/ome-zarr', uis:[{ui:'neuroglancer',name:'Neuroglancer'}] };
+    render(<VisualizeDatatypeButton dataset={{...dataset, storage:'external', datatype:datatype as IDataset['datatype'], storage_config:{provider:'s3-project',locator:{project:'project',bucket:'test-bucket'},files:[{id:'zarr',kind:'prefix',source_path:'sample.ome.zarr/'}]} } as unknown as IDataset} openInModal>Visualize</VisualizeDatatypeButton>);
+    await choose(/Niivue/);
+    const viewer = await screen.findByTestId('direct-nifti');
+    expect(viewer).toHaveAttribute('data-zarr','true');
+    expect(viewer.getAttribute('data-url')).toContain('test-bucket.s3.amazonaws.com/CMC/sample.ome.zarr');
+    expect(mocks.findStaged).not.toHaveBeenCalled();
+    expect(document.querySelector('iframe')).toBeNull();
 });

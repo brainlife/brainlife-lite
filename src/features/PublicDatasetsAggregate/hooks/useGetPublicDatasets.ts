@@ -1,9 +1,8 @@
 import { bossDBQueries } from '@/hooks/bossDBQueries';
 import useGetDataladCollections from '@/hooks/useGetDataladCollections';
-import { IBossDBCollection } from '@/models/BossDB.model';
+import { IBossDBProject } from '@/models/BossDB.model';
 import { ICollection } from '@/models/Collection.model';
 import { IDandiset } from '@/models/Dandi.model';
-import { IEmberDataset } from '@/models/Ember.model';
 import { useQuery } from '@tanstack/react-query';
 import prettyBytes from 'pretty-bytes';
 import { useContext, useMemo } from 'react';
@@ -97,7 +96,7 @@ function mapDandi(dandiset: IDandiset, nwbIds: Set<string>): PublicDataset {
     };
 }
 
-function mapEmber(dataset: IEmberDataset, nwbIds: Set<string>): PublicDataset {
+function mapEmber(dataset: IDandiset, nwbIds: Set<string>): PublicDataset {
     const displayVersion = dataset.most_recent_published_version || dataset.draft_version;
     const name = displayVersion?.name?.trim() || `EMBER Dataset ${dataset.identifier}`;
     const size = displayVersion?.size;
@@ -118,7 +117,7 @@ function mapEmber(dataset: IEmberDataset, nwbIds: Set<string>): PublicDataset {
     };
 }
 
-function mapBossdb(collection: IBossDBCollection): PublicDataset {
+function mapBossdb(collection: IBossDBProject): PublicDataset {
     return {
         key: `bossdb:${collection.id}`,
         source: 'bossdb',

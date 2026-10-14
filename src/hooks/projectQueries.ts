@@ -107,34 +107,8 @@ export const projectQueries = {
     list: {
         root: () => [...projectQueries.all(), 'lists'],
         paginated: () => [...projectQueries.list.root(), 'paginated'],
-        public: (userSub: string | undefined) => {
-            const sub = userSub ?? '';
-
-            return queryOptions({
-                queryKey: [...projectQueries.list.root(), 'public', sub],
-                queryFn: async () => {
-                    const res = await axiosInstance.get<{ count: number; projects: IProject[] }>(
-                        `${import.meta.env.VITE_WAREHOUSE_API_URL}project`,
-                        {
-                            params: {
-                                find: JSON.stringify({
-                                    admins: { $nin: [sub] },
-                                    members: { $nin: [sub] },
-                                    guests: { $nin: [sub] },
-                                    user_id: { $ne: sub },
-                                    removed: false,
-                                    access: 'public',
-                                }),
-                                limit: 0,
-                            },
-                        }
-                    );
-                    return res.data.projects;
-                },
-            });
-        },
         /** Public project search via `/project/query`. Pagination/sort/side-filters are client-side. */
-        query: (search: string, userSub: string | undefined) => {
+        publicProjectsQuery: (search: string, userSub: string | undefined) => {
             const trimmedSearch = search.trim();
 
             return queryOptions({
@@ -149,7 +123,7 @@ export const projectQueries = {
                             },
                         }
                     );
-                    return res.data ?? [];
+                    return res.data ? res.data.filter((x) => x.access === 'public') : [];
                 },
                 placeholderData: keepPreviousData,
             });

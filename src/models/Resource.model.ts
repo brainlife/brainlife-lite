@@ -29,6 +29,8 @@ export interface IResource {
         auth_method?: string;
         keytab?: string;
         maxtask?: string;
+        max_queued_jobs?: number | null;
+        validation_batch_queue?: string | null;
         services?: {
             name?: string;
             score?: number;
