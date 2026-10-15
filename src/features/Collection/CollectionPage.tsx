@@ -1,3 +1,4 @@
+import { usePublicDatasetBreadcrumb } from '@/features/PublicDatasetsAggregate/publicDatasetNavigation';
 import AppRoutesStyles from '@/AppRoutes.styles';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import {
@@ -10,7 +11,8 @@ import { SyntheticEvent } from 'react';
 import { Outlet } from 'react-router-dom';
 
 function CollectionPageContent() {
-    const { collectionId, currentView, goToLibrary, goToOverview, goToData } = useCollectionNavigation();
+    const publicDatasetBreadcrumb = usePublicDatasetBreadcrumb();
+    const { collectionId, currentView, goToOverview, goToData } = useCollectionNavigation();
     const { data: collection, isLoading, isError } = useGetDataladCollectionById(collectionId);
     const selectedTab = currentView === 'data' ? 1 : 0;
 
@@ -54,7 +56,7 @@ function CollectionPageContent() {
         <Box margin={AppRoutesStyles.margin} sx={{ pt: 2 }}>
             <Breadcrumbs
                 breadcrumbs={[
-                    { name: 'Dataset Library', onClick: goToLibrary },
+                    publicDatasetBreadcrumb,
                     { name: collection.dataset_description?.Name || collection.path || 'Collection' },
                 ]}
                 accent="datatypes"

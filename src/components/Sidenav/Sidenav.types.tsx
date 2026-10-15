@@ -1,13 +1,9 @@
-import bossdbLogo from '@/assets/bossdb.png';
-import dandiLogo from '@/assets/dandi.png';
-import emberLogo from '@/assets/ember.png';
 import { ButtonOwnProps } from '@mui/material';
 import {
     Database,
     FlaskConical,
     Folder,
     FolderOpen,
-    Globe,
     HardDrive,
     LayoutDashboard,
     LayoutGrid,
@@ -145,38 +141,6 @@ export const SIDENAV_SECTIONS: ISidenavSection[] = [
                     '/public-datasets/ember/:identifier/*',
                     '/public-datasets/bossdb',
                     '/public-datasets/bossdb/:identifier/*',
-                ],
-                children: [
-                    {
-                        name: 'Dataset Library',
-                        path: '/public-datasets/library',
-                        matchPath: ['/public-datasets/library', '/public-datasets/library/:collectionId/*'],
-                        icon: <Globe size={NAV_ICON_SIZE} color="var(--mui-palette-secondary-main)" />,
-                    },
-                    {
-                        name: 'DANDI',
-                        path: '/public-datasets/dandi',
-                        matchPath: ['/public-datasets/dandi', '/public-datasets/dandi/:identifier/*'],
-                        icon: (
-                            <img style={{ height: NAV_ICON_SIZE, borderRadius: '50%' }} src={dandiLogo} alt="DANDI" />
-                        ),
-                    },
-                    {
-                        name: 'EMBER',
-                        path: '/public-datasets/ember',
-                        matchPath: ['/public-datasets/ember', '/public-datasets/ember/:identifier/*'],
-                        icon: (
-                            <img style={{ height: NAV_ICON_SIZE, borderRadius: '50%' }} src={emberLogo} alt="EMBER" />
-                        ),
-                    },
-                    {
-                        name: 'BossDB',
-                        path: '/public-datasets/bossdb',
-                        matchPath: ['/public-datasets/bossdb', '/public-datasets/bossdb/:identifier/*'],
-                        icon: (
-                            <img style={{ height: NAV_ICON_SIZE, borderRadius: '50%' }} src={bossdbLogo} alt="BossDB" />
-                        ),
-                    },
                 ],
             },
             {

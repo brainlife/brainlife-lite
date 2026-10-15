@@ -1,3 +1,4 @@
+import { usePublicDatasetBreadcrumb } from '@/features/PublicDatasetsAggregate/publicDatasetNavigation';
 import AppRoutesStyles from '@/AppRoutes.styles';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { bossDBQueries } from '@/hooks/bossDBQueries';
@@ -8,6 +9,7 @@ import { Outlet } from 'react-router-dom';
 import { BossDBNavigationProvider, useBossDBNavigation } from './contexts/BossDBNavigationContext';
 
 function BossDBPageContent() {
+    const publicDatasetBreadcrumb = usePublicDatasetBreadcrumb();
     const { identifier, currentView, goToOverview, goToData } = useBossDBNavigation();
     const { data: collection, isLoading, isError } = useQuery(bossDBQueries.detail(identifier));
     const selectedTab = currentView === 'data' ? 1 : 0;
@@ -51,10 +53,7 @@ function BossDBPageContent() {
     return (
         <Box margin={AppRoutesStyles.margin} sx={{ pt: 2 }}>
             <Breadcrumbs
-                breadcrumbs={[
-                    { name: 'BossDB Archive', path: '/public-datasets/bossdb' },
-                    { name: collection.name || `Collection ${collection.id}` },
-                ]}
+                breadcrumbs={[publicDatasetBreadcrumb, { name: collection.name || `Collection ${collection.id}` }]}
                 accent="datatypes"
             />
             <Box sx={{ borderBottom: '1px solid #ccc', display: 'flex' }}>

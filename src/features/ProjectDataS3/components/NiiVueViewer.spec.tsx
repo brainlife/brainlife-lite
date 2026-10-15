@@ -78,7 +78,13 @@ describe('NiiVueViewer tract selection', () => {
     });
 
     it('uses direction colors for a single tract even when a fixed color was supplied', async () => {
-        render(<NiiVueViewer fileUrl="" fileName="tracts" meshSources={[{url:'/single.tck', name:'single.tck', rgba255:[255,0,0,255]}]} />);
+        render(
+            <NiiVueViewer
+                fileUrl=""
+                fileName="tracts"
+                meshSources={[{ url: '/single.tck', name: 'single.tck', rgba255: [255, 0, 0, 255] }]}
+            />
+        );
         await waitFor(() => expect(niivueMocks.addMesh).toHaveBeenCalledTimes(1));
         expect(niivueMocks.addMesh.mock.calls[0][0].tractOptions).not.toHaveProperty('fixedColor');
     });
@@ -86,20 +92,23 @@ describe('NiiVueViewer tract selection', () => {
     it('switches views without reloading the volume', async () => {
         render(<NiiVueViewer fileUrl="/volume.nii" fileName="volume.nii" />);
         await waitFor(() => expect(niivueMocks.loadVolumes).toHaveBeenCalledTimes(1));
-        const selector = screen.getByRole('combobox', {name:'View'});
+        const selector = screen.getByRole('combobox', { name: 'View' });
         expect(selector).toHaveValue('3d');
-        fireEvent.change(selector, {target:{value:'combined'}});
-        fireEvent.change(selector, {target:{value:'slices'}});
+        fireEvent.change(selector, { target: { value: 'combined' } });
+        fireEvent.change(selector, { target: { value: 'slices' } });
         expect(selector).toHaveValue('slices');
         expect(niivueMocks.loadVolumes).toHaveBeenCalledTimes(1);
     });
 
     it('loads OME-Zarr with a bounded resolution and passes decoded volumes to NiiVue', async () => {
-        const volumes = [{url: '/decoded.nii', name:'Channel 1'}];
+        const volumes = [{ url: '/decoded.nii', name: 'Channel 1' }];
         niivueMocks.loadOmeZarrVolumes.mockResolvedValue(volumes);
         render(<NiiVueViewer fileUrl="https://example.org/sample.zarr" fileName="sample" isOmeZarr />);
         await waitFor(() => expect(niivueMocks.loadVolumes).toHaveBeenCalledWith(volumes));
-        expect(niivueMocks.loadOmeZarrVolumes).toHaveBeenCalledWith('https://example.org/sample.zarr', {channels:[0],levelBudgetBytes:32 * 1024 * 1024});
+        expect(niivueMocks.loadOmeZarrVolumes).toHaveBeenCalledWith('https://example.org/sample.zarr', {
+            channels: [0],
+            levelBudgetBytes: 32 * 1024 * 1024,
+        });
     });
 
     it('preserves mask interpolation and destroys the viewer on unmount', async () => {
