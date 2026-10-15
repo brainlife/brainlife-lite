@@ -28,6 +28,7 @@ function AppLayout() {
     const LOCAL_STORAGE_KEY_PREFIX = 'sidenav-expanded-state';
     const shouldResetScroll =
         /^\/apps(\/|$)/.test(pathname) ||
+        /^\/public-datasets\/(dandi|ember|bossdb|library)\/[^/]+(\/|$)/.test(pathname) ||
         /^\/datatypes(\/|$)/.test(pathname) ||
         /^\/projects(\/|$)/.test(pathname) ||
         /^\/resources(\/|$)/.test(pathname) ||

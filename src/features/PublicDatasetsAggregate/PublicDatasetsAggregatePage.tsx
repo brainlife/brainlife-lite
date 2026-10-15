@@ -99,6 +99,7 @@ function PublicDatasetsAggregatePage() {
                 dataset.sourceLabel,
                 dataset.id,
                 ...dataset.datatypes,
+                ...(dataset.tags ?? []),
             ]
                 .join(' ')
                 .toLowerCase();
@@ -128,11 +129,11 @@ function PublicDatasetsAggregatePage() {
     return (
         <Box margin={AppRoutesStyles.margin} sx={{ pt: 4, pb: 6, minWidth: 0 }}>
             <Stack spacing={1} sx={{ mb: 3 }}>
-                <Typography component="h1" variant="h4" fontWeight={700} sx={{ letterSpacing: '-0.035em' }}>
+                <Typography component="h1" variant="h5" fontWeight={700}>
                     Public datasets
                 </Typography>
-                <Typography color="text.secondary">
-                    Explore neuroscience data across DANDI, EMBER, BossDB, and the Brainlife Dataset Library.
+                <Typography variant="body1" color="text.secondary" sx={{ lineHeight: 1.7 }}>
+                    Explore neuroscience data across DANDI, EMBER, BossDB, OpenNeuro, and the Brainlife Dataset Library.
                 </Typography>
             </Stack>
 
@@ -225,8 +226,8 @@ function PublicDatasetsAggregatePage() {
                         </Stack>
                         <Typography variant="body2" sx={{ mb: 1 }}>
                             Search titles, IDs, library paths, source names, and reported datatypes. Author names are
-                            available for the Dataset Library; DANDI and EMBER include contact names. BossDB
-                            descriptions are searchable too.
+                            available for the Dataset Library and OpenNeuro; DANDI and EMBER include contact names.
+                            BossDB descriptions are searchable too.
                         </Typography>
                     </Box>
                 </Popover>

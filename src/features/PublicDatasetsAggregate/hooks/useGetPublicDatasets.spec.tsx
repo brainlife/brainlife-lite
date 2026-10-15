@@ -18,6 +18,7 @@ function seedCatalogs() {
     client.setQueryData(publicDatasetCatalogQueries.ember().queryKey, []);
     client.setQueryData(publicDatasetCatalogQueries.nwb('ember').queryKey, []);
     client.setQueryData(bossDBQueries.list().queryKey, {});
+    client.setQueryData(bossDBQueries.channelCounts().queryKey, {});
     client.setQueryData(['collections'], []);
     client.setQueryData(publicDatasetCatalogQueries.datatypeNames().queryKey, []);
     return client;
@@ -39,10 +40,13 @@ describe('public dataset source metadata', () => {
         expect(client.isFetching()).toBe(0);
         client.setQueryData(publicDatasetCatalogQueries.dandi().queryKey, []);
         client.setQueryData(publicDatasetCatalogQueries.ember().queryKey, []);
+        client.setQueryData(['openneuro', 'snapshot-sizes-v2'], { 'ds000001/1.0.0': 1000000 });
+        client.setQueryData(bossDBQueries.channelCounts().queryKey, { microscopy: 7 });
         client.setQueryData(publicDatasetCatalogQueries.nwb('dandi').queryKey, []);
         client.setQueryData(publicDatasetCatalogQueries.nwb('ember').queryKey, []);
         client.setQueryData(publicDatasetCatalogQueries.datatypeNames().queryKey, []);
         client.setQueryData(bossDBQueries.list().queryKey, {});
+        client.setQueryData(bossDBQueries.channelCounts().queryKey, {});
         client.setQueryData(['collections'], []);
         ready = true;
         rerender();
@@ -127,6 +131,8 @@ describe('public dataset source metadata', () => {
         client.setQueryData<unknown>(publicDatasetCatalogQueries.datatypeNames().queryKey, [
             { _id: '58c33bcee13a50849b25879a', name: 'neuro/anat/t1w' },
         ]);
+        client.setQueryData(['openneuro', 'snapshot-sizes-v2'], { 'ds000001/1.0.0': 1000000 });
+        client.setQueryData(bossDBQueries.channelCounts().queryKey, { microscopy: 7 });
         client.setQueryData(publicDatasetCatalogQueries.nwb('dandi').queryKey, []);
         client.setQueryData(publicDatasetCatalogQueries.nwb('ember').queryKey, []);
         const version = { name: 'Archive dataset', asset_count: 0, size: 0 };
@@ -137,14 +143,20 @@ describe('public dataset source metadata', () => {
             { identifier: '000002', draft_version: version },
         ]);
         client.setQueryData<unknown>(bossDBQueries.list().queryKey, {
-            microscopy: { id: 'microscopy', name: 'Microscopy', dataTypes: ['volumetric'] },
+            microscopy: {
+                id: 'microscopy',
+                name: 'Microscopy',
+                collections: ['bossdb://microscopy', 'bossdb://microscopy'],
+                dataTypes: ['volumetric'],
+                tags: [' mouse ', '', 'mouse', 'connectomics'],
+            },
         });
         client.setQueryData<unknown>(
             ['collections'],
             [
                 {
                     _id: 'library',
-                    path: 'OpenNeuro/ds000001',
+                    path: 'OpenNeuro/ds000001/1.0.0',
                     stats: {
                         subjects: 0,
                         sessions: 2,
@@ -165,8 +177,12 @@ describe('public dataset source metadata', () => {
             expect(dataset.metaPrimary).toBe('0 assets · 0 B');
         }
         expect(result.current.data.find((item) => item.source === 'bossdb')?.datatypes).toEqual(['volumetric']);
-        expect(result.current.data.find((item) => item.source === 'collections')).toMatchObject({
-            sourceLabel: 'Dataset Library',
+        expect(result.current.data.find((item) => item.source === 'bossdb')?.metaPrimary).toBe('7 channels');
+        expect(result.current.data.find((item) => item.source === 'bossdb')?.tags).toEqual(['mouse', 'connectomics']);
+        expect(result.current.data.find((item) => item.source === 'openneuro')).toMatchObject({
+            sourceLabel: 'OpenNeuro',
+            metaPrimary: '5 data-objects · 1 MB',
+            size: 1000000,
             subjects: 0,
             sessions: 2,
             datatypes: ['bold', 'neuro/anat/t1w'],
@@ -180,6 +196,8 @@ describe('public dataset source metadata', () => {
             identifier: String(index),
             draft_version: { name: `Dataset ${index}` },
         }));
+        client.setQueryData(bossDBQueries.channelCounts().queryKey, {});
+        client.setQueryData(['openneuro', 'snapshot-sizes-v2'], {});
         client.setQueryData(publicDatasetCatalogQueries.nwb('dandi').queryKey, ['24']);
         client.setQueryData(publicDatasetCatalogQueries.nwb('ember').queryKey, ['24']);
         client.setQueryData<unknown>(publicDatasetCatalogQueries.dandi().queryKey, archives);
@@ -198,16 +216,26 @@ describe('public dataset source metadata', () => {
         }));
         client.setQueryData<unknown>(
             ['collections'],
-            [...collections, { _id: 'newest', path: 'OpenNeuro/ds0/1.10.0', version: '1.10.0' }]
+            [
+                ...collections,
+                ...archives.map(({ identifier }) => ({
+                    _id: `library-${identifier}`,
+                    path: `datasets.datalad.org/${identifier}`,
+                })),
+                { _id: 'newest', path: 'OpenNeuro/ds0/1.10.0', version: '1.10.0' },
+            ]
         );
         const wrapper = ({ children }: { children: ReactNode }) => (
             <QueryClientProvider client={client}>{children}</QueryClientProvider>
         );
         const { result, unmount } = renderHook(() => useGetPublicDatasets(), { wrapper });
-        for (const source of ['dandi', 'ember', 'bossdb', 'collections']) {
+        for (const source of ['dandi', 'ember', 'bossdb', 'openneuro', 'collections']) {
             expect(result.current.data.filter((dataset) => dataset.source === source)).toHaveLength(25);
             expect(
-                result.current.data.find((dataset) => dataset.source === source && dataset.id === '24')
+                result.current.data.find(
+                    (dataset) =>
+                        dataset.source === source && dataset.id === (source === 'collections' ? 'library-24' : '24')
+                )
             ).toBeDefined();
         }
         expect(result.current.data.find((dataset) => dataset.key === 'collections:newest')).toBeDefined();

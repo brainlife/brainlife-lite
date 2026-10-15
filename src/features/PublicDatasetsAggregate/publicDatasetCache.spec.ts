@@ -127,3 +127,29 @@ describe('persistent public catalog cache', () => {
         client.clear();
     });
 });
+
+it('persists and restores compact BossDB channel counts', async () => {
+    const countsKey = ['bossDB', 'channel-counts'];
+    const counts = { bloss18: 3 };
+    const client = new QueryClient();
+    const disk = storage();
+    const cache = startPublicCatalogCache(client, disk);
+    await cache.restored;
+    await client.fetchQuery({ queryKey: countsKey, queryFn: async () => counts });
+    expect(disk.write).toHaveBeenCalledWith(expect.stringContaining(JSON.stringify(countsKey)), {
+        data: counts,
+        updatedAt: expect.any(Number),
+    });
+    cache.stop();
+    client.clear();
+    const restored = startPublicCatalogCache(
+        client,
+        storage(async (id) =>
+            id.endsWith(JSON.stringify(countsKey)) ? { data: counts, updatedAt: Date.now() } : undefined
+        )
+    );
+    await restored.restored;
+    expect(client.getQueryData(countsKey)).toEqual(counts);
+    restored.stop();
+    client.clear();
+});

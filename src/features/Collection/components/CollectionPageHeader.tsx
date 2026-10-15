@@ -1,9 +1,11 @@
 import { ICollection } from '@/models/Collection.model';
 import { Box, Typography } from '@mui/material';
-import { Globe } from 'lucide-react';
+import openneuroLogo from '@/assets/openneuro.png';
+import brainlifeLogo from '@/assets/logo.svg';
 import CollectionPageStatsBar from './CollectionPageStatsBar';
 
 function CollectionPageHeader({ collection }: { collection: ICollection }) {
+    const isOpenNeuro = collection.path.startsWith('OpenNeuro/');
     const authors = (collection.dataset_description?.Authors || []).filter(Boolean).join(', ');
 
     return (
@@ -26,7 +28,12 @@ function CollectionPageHeader({ collection }: { collection: ICollection }) {
                     flexShrink: 0,
                 }}
             >
-                <Globe size={60} />
+                <Box
+                    component="img"
+                    src={isOpenNeuro ? openneuroLogo : brainlifeLogo}
+                    alt={isOpenNeuro ? 'OpenNeuro' : 'Dataset Library'}
+                    sx={{ width: '100%', height: '100%', objectFit: 'contain', p: 1, bgcolor: 'white' }}
+                />
             </Box>
             <Box sx={{ minWidth: 0, flex: 1 }}>
                 <Typography variant="h5" fontWeight="bold" sx={{ color: 'section.datatypes' }}>

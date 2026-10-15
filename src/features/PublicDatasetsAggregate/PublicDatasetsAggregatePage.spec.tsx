@@ -33,6 +33,7 @@ const datasets: PublicDataset[] = [
         description: 'Microscopy',
         href: '/public-datasets/bossdb/2',
         datatypes: ['EM'],
+        tags: ['connectomics', 'mouse', 'cortex', 'segmentation', 'synapses'],
         subjects: 0,
     },
 ];
@@ -72,6 +73,57 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('public dataset discovery', () => {
+    it('searches BossDB tags and displays them separately from datatypes', () => {
+        showPage('/public-datasets?q=synapses');
+        expect(screen.getAllByRole('article')).toHaveLength(1);
+        const result = within(screen.getByRole('article'));
+        expect(result.getByText('Human cortex')).toBeInTheDocument();
+        expect(result.getByText('Datatypes')).toBeInTheDocument();
+        expect(result.getByText('EM')).toBeInTheDocument();
+        expect(result.getByText('Tags')).toBeInTheDocument();
+        expect(result.getByText('connectomics')).toBeInTheDocument();
+        expect(result.getByText('+1 more')).toBeInTheDocument();
+        fireEvent.mouseDown(screen.getByRole('combobox', { name: 'Datatype' }));
+        expect(screen.queryByRole('option', { name: 'connectomics' })).not.toBeInTheDocument();
+    });
+
+    it('separates OpenNeuro and Dataset Library counts, logos, and URL filters', () => {
+        vi.mocked(useGetPublicDatasets).mockReturnValue({
+            ...vi.mocked(useGetPublicDatasets)(),
+            data: [
+                {
+                    ...datasets[0],
+                    key: 'collections:on',
+                    source: 'openneuro',
+                    sourceLabel: 'OpenNeuro',
+                    name: 'OpenNeuro study',
+                    href: '/public-datasets/library/on',
+                },
+                {
+                    ...datasets[0],
+                    key: 'collections:other',
+                    source: 'collections',
+                    sourceLabel: 'Dataset Library',
+                    name: 'Library study',
+                    href: '/public-datasets/library/other',
+                },
+            ],
+        });
+        showPage('/public-datasets?source=openneuro');
+        const openneuro = screen.getByRole('button', { name: /OpenNeuro 1/ });
+        const library = screen.getByRole('button', { name: /Dataset Library 1/ });
+        expect(openneuro).toHaveAttribute('aria-pressed', 'true');
+        expect(openneuro.querySelector('img')).toHaveAttribute('src', expect.stringContaining('openneuro.png'));
+        expect(library.querySelector('img')).toHaveAttribute('src', expect.stringContaining('logo.svg'));
+        expect(screen.getAllByRole('article')).toHaveLength(1);
+        expect(screen.getByRole('article')).toHaveTextContent('OpenNeuro study');
+        fireEvent.click(library);
+        expect(screen.getByTestId('location')).toHaveTextContent('source=collections');
+        expect(screen.getByRole('article')).toHaveTextContent('Library study');
+        fireEvent.click(screen.getByRole('button', { name: /All sources 2/ }));
+        expect(screen.getAllByRole('article')).toHaveLength(2);
+    });
+
     it('lets users search and clear the datatype picker with the keyboard', () => {
         showPage();
         const picker = screen.getByRole('combobox', { name: 'Datatype' });

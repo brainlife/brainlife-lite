@@ -1,3 +1,4 @@
+import { openNeuroSizesQuery, openNeuroSnapshotKey } from '../openNeuroSizes.queries';
 import { bossDBQueries } from '@/hooks/bossDBQueries';
 import useGetDataladCollections from '@/hooks/useGetDataladCollections';
 import { IBossDBProject } from '@/models/BossDB.model';
@@ -10,7 +11,7 @@ import { PublicCatalogCacheReadyContext } from '../publicDatasetCache';
 
 import { publicDatasetCatalogQueries, PUBLIC_CATALOG_STALE_TIME } from '../publicDatasetCatalog.queries';
 
-export type PublicDatasetSource = 'dandi' | 'ember' | 'bossdb' | 'collections';
+export type PublicDatasetSource = 'dandi' | 'ember' | 'bossdb' | 'openneuro' | 'collections';
 
 export type PublicDataset = {
     key: string;
@@ -25,6 +26,7 @@ export type PublicDataset = {
     size?: number;
     metaPrimary?: string;
     datatypes: string[];
+    tags?: string[];
     subjects?: number;
     sessions?: number;
 };
@@ -33,6 +35,7 @@ export const SOURCE_LABELS: Record<PublicDatasetSource, string> = {
     dandi: 'DANDI',
     ember: 'EMBER',
     bossdb: 'BossDB',
+    openneuro: 'OpenNeuro',
     collections: 'Dataset Library',
 };
 
@@ -117,7 +120,12 @@ function mapEmber(dataset: IDandiset, nwbIds: Set<string>): PublicDataset {
     };
 }
 
-function mapBossdb(collection: IBossDBProject): PublicDataset {
+function mapBossdb(collection: IBossDBProject, counts?: Record<string, number>): PublicDataset {
+    const collections = [...new Set(collection.collections ?? [])].map((id) => id.replace(/^bossdb:\/\//, ''));
+    const channelCount =
+        counts && collections.length > 0 && collections.every((id) => counts[id] !== undefined)
+            ? collections.reduce((total, id) => total + counts[id], 0)
+            : undefined;
     return {
         key: `bossdb:${collection.id}`,
         source: 'bossdb',
@@ -129,32 +137,54 @@ function mapBossdb(collection: IBossDBProject): PublicDataset {
         description: collection.blurb || '',
         created: collection.date,
         metaPrimary:
-            collection.dataTypes?.length > 0
-                ? `${collection.dataTypes.length} data type${collection.dataTypes.length > 1 ? 's' : ''}`
+            channelCount !== undefined
+                ? `${channelCount.toLocaleString()} channel${channelCount === 1 ? '' : 's'}`
                 : undefined,
         datatypes: collection.dataTypes ?? [],
+        tags: [...new Set((collection.tags ?? []).map((tag) => tag.trim()).filter(Boolean))],
     };
 }
 
-function mapCollection(collection: ICollection, datatypeNames: Map<string, string>): PublicDataset {
+function mapCollection(
+    collection: ICollection,
+    datatypeNames: Map<string, string>,
+    sizes?: Record<string, number>
+): PublicDataset {
+    const snapshotKey = openNeuroSnapshotKey(collection);
+    const size = snapshotKey ? sizes?.[snapshotKey] : undefined;
     const name = collection.dataset_description?.Name?.trim() || collection.path || `Collection ${collection._id}`;
     const authors = collection.dataset_description?.Authors?.join(', ');
+    const source = collection.path.startsWith('OpenNeuro/') ? 'openneuro' : 'collections';
+    const datatypeCount = collection.stats?.datatypes
+        ? Object.values(collection.stats.datatypes).reduce((total, count) => total + count, 0)
+        : undefined;
+    const datatypes = Object.keys(collection.stats?.datatypes ?? {}).flatMap((id) => {
+        const name = datatypeNames.get(id);
+        // Older collections can store names directly; never display unresolved database IDs.
+        return name ? [name] : /^[a-f0-9]{24}$/i.test(id) ? [] : [id];
+    });
 
     return {
         key: `collections:${collection._id}`,
-        source: 'collections',
-        sourceLabel: SOURCE_LABELS.collections,
+        source,
+        sourceLabel: SOURCE_LABELS[source],
         id: collection._id,
         name,
         href: `/public-datasets/library/${collection._id}`,
         caption: `Collection ${collection.path || collection._id}`,
         description: authors ? `Authors: ${authors}` : '',
         created: collection.create_date,
-        datatypes: Object.keys(collection.stats?.datatypes ?? {}).flatMap((id) => {
-            const name = datatypeNames.get(id);
-            // Older collections can store names directly; never display unresolved database IDs.
-            return name ? [name] : /^[a-f0-9]{24}$/i.test(id) ? [] : [id];
-        }),
+        datatypes,
+        size,
+        metaPrimary:
+            [
+                source === 'openneuro' && datatypeCount !== undefined
+                    ? `${datatypeCount.toLocaleString()} data-object${datatypeCount === 1 ? '' : 's'}`
+                    : undefined,
+                size == null ? undefined : prettyBytes(size),
+            ]
+                .filter(Boolean)
+                .join(' · ') || undefined,
         subjects: collection.stats?.subjects,
         sessions: collection.stats?.sessions,
     };
@@ -167,12 +197,21 @@ function useGetPublicDatasets({ requireDatatypes = false } = {}) {
     const dandiNwbQuery = useQuery({ ...publicDatasetCatalogQueries.nwb('dandi'), enabled: cacheReady });
     const emberNwbQuery = useQuery({ ...publicDatasetCatalogQueries.nwb('ember'), enabled: cacheReady });
     const bossdbQuery = useQuery({ ...bossDBQueries.list(), enabled: cacheReady });
+    const channelCountsQuery = useQuery({ ...bossDBQueries.channelCounts(), enabled: cacheReady });
     const collectionsQuery = useGetDataladCollections({
         staleTime: PUBLIC_CATALOG_STALE_TIME,
         refetchOnWindowFocus: false,
         enabled: cacheReady,
     });
     const datatypesQuery = useQuery({ ...publicDatasetCatalogQueries.datatypeNames(), enabled: cacheReady });
+
+    const openNeuroSizes = useQuery({
+        ...openNeuroSizesQuery(uniqueifyCollections(collectionsQuery.data ?? [])),
+        enabled:
+            cacheReady &&
+            collectionsQuery.isSuccess &&
+            (collectionsQuery.data ?? []).some((collection) => !!openNeuroSnapshotKey(collection)),
+    });
 
     const data = useMemo(() => {
         const datatypeNames = new Map<string, string>();
@@ -183,9 +222,9 @@ function useGetPublicDatasets({ requireDatatypes = false } = {}) {
         const emberNwbIds = new Set(emberNwbQuery.data ?? []);
         const dandi = (dandiQuery.data ?? []).map((dataset) => mapDandi(dataset, dandiNwbIds));
         const ember = (emberQuery.data ?? []).map((dataset) => mapEmber(dataset, emberNwbIds));
-        const bossdb = (bossdbQuery.data ?? []).map(mapBossdb);
+        const bossdb = (bossdbQuery.data ?? []).map((collection) => mapBossdb(collection, channelCountsQuery.data));
         const collections = uniqueifyCollections(collectionsQuery.data ?? []).map((collection) =>
-            mapCollection(collection, datatypeNames)
+            mapCollection(collection, datatypeNames, openNeuroSizes.data)
         );
 
         return [...dandi, ...ember, ...bossdb, ...collections].sort((a, b) =>
@@ -197,13 +236,15 @@ function useGetPublicDatasets({ requireDatatypes = false } = {}) {
         dandiNwbQuery.data,
         emberNwbQuery.data,
         bossdbQuery.data,
+        channelCountsQuery.data,
         collectionsQuery.data,
+        openNeuroSizes.data,
         datatypesQuery.data,
     ]);
 
-    const sources: PublicDatasetSource[] = ['dandi', 'ember', 'bossdb', 'collections'];
-    const queries = [dandiQuery, emberQuery, bossdbQuery, collectionsQuery];
-    const datatypeQueriesBySource = [dandiNwbQuery, emberNwbQuery, undefined, datatypesQuery];
+    const sources: PublicDatasetSource[] = ['dandi', 'ember', 'bossdb', 'openneuro', 'collections'];
+    const queries = [dandiQuery, emberQuery, bossdbQuery, collectionsQuery, collectionsQuery];
+    const datatypeQueriesBySource = [dandiNwbQuery, emberNwbQuery, undefined, datatypesQuery, datatypesQuery];
     const failedDatatypeSources = sources.filter((_, index) => datatypeQueriesBySource[index]?.isError);
     const loadingDatatypeSources = sources.filter((_, index) => datatypeQueriesBySource[index]?.isPending);
     const failedSources = sources.filter(
@@ -212,7 +253,9 @@ function useGetPublicDatasets({ requireDatatypes = false } = {}) {
     const loadingSources = sources.filter(
         (source, index) => queries[index].isPending || (requireDatatypes && loadingDatatypeSources.includes(source))
     );
-    const allQueries = [...queries, dandiNwbQuery, emberNwbQuery, datatypesQuery];
+    const allQueries = [
+        ...new Set([...queries, dandiNwbQuery, emberNwbQuery, datatypesQuery, channelCountsQuery, openNeuroSizes]),
+    ];
     const retryFailedSources = () =>
         Promise.all(allQueries.filter((query) => query.isError).map((query) => query.refetch()));
     const isLoading = loadingSources.length > 0;

@@ -66,6 +66,35 @@ const catalogQuery = () =>
 export const bossDBQueries = {
     all: () => ['bossDB'],
     collections: () => [...bossDBQueries.all(), 'collections'],
+    channelCounts: () =>
+        queryOptions({
+            queryKey: ['bossDB', 'channel-counts'],
+            queryFn: async (): Promise<Record<string, number>> => {
+                const response = await axios.post<IBossDBMetadataList<IBossDBMetadataChannelAttributes>>(
+                    `${METADATA_API}/channels/query`,
+                    {},
+                    { timeout: 30_000 }
+                );
+                const page = response.data;
+                if (!Array.isArray(page.data) || page.count !== page.data.length) {
+                    throw new Error('BossDB channel index is incomplete');
+                }
+                const channels = new Map<string, Set<string>>();
+                for (const channel of page.data) {
+                    const experiment = channel.attributes.Experiment;
+                    const collection = experiment?.match(/^bossdb:\/\/([^/]+)\//)?.[1];
+                    if (!collection) continue;
+                    const ids = channels.get(collection) ?? new Set<string>();
+                    ids.add(channel.attributes.ID || channel.id);
+                    channels.set(collection, ids);
+                }
+                return Object.fromEntries([...channels].map(([collection, ids]) => [collection, ids.size]));
+            },
+            staleTime: 24 * 60 * 60 * 1000,
+            gcTime: 24 * 60 * 60 * 1000,
+            refetchOnWindowFocus: false,
+            retry: 1,
+        }),
     list: () =>
         queryOptions({
             ...catalogQuery(),

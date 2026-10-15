@@ -11,7 +11,9 @@ const PUBLIC_KEYS: QueryKey[] = [
     ['dandi', 'complete-public-catalog', 'nwb-dataset-ids'],
     ['ember', 'complete-public-catalog', 'nwb-dataset-ids'],
     ['bossDB', 'collections', 'catalog'],
+    ['bossDB', 'channel-counts'],
     ['collections'],
+    ['openneuro', 'snapshot-sizes-v2'],
     ['public-datasets', 'datatype-names'],
 ];
 const MAX_AGE = 24 * 60 * 60 * 1000;
@@ -61,6 +63,13 @@ function transact<T>(mode: IDBTransactionMode, request: (store: IDBObjectStore) 
 }
 
 function validData(key: QueryKey, data: unknown) {
+    if ((key[0] === 'bossDB' && key[1] === 'channel-counts') || key[0] === 'openneuro')
+        return (
+            !!data &&
+            typeof data === 'object' &&
+            !Array.isArray(data) &&
+            Object.values(data).every((count) => Number.isInteger(count) && count >= 0)
+        );
     if (key[0] === 'bossDB')
         return (
             !!data &&

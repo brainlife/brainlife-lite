@@ -7,7 +7,7 @@ import { SOURCE_ICONS } from '../sourceIcons';
 
 import { rememberDatasetSearch } from '../publicDatasetNavigation';
 
-const MAX_VISIBLE_DATATYPES = 4;
+const MAX_VISIBLE_TERMS = 4;
 
 function formatCreated(created?: string) {
     if (!created) return undefined;
@@ -29,7 +29,6 @@ function PublicDatasetListItem({ dataset }: { dataset: PublicDataset }) {
         dataset.metaPrimary,
         formatCreated(dataset.created),
     ].filter(Boolean);
-    const hiddenDatatypes = dataset.datatypes.slice(MAX_VISIBLE_DATATYPES);
 
     return (
         <Paper
@@ -117,36 +116,46 @@ function PublicDatasetListItem({ dataset }: { dataset: PublicDataset }) {
                             {meta.join(' · ')}
                         </Typography>
                     )}
-                    {dataset.datatypes.length > 0 && (
-                        <Stack
-                            direction="row"
-                            useFlexGap
-                            flexWrap="wrap"
-                            spacing={0.75}
-                            alignItems="center"
-                            sx={{ mt: 1.5 }}
-                        >
-                            <Typography variant="caption" color="text.secondary" sx={{ mr: 0.5 }}>
-                                Datatypes
-                            </Typography>
-                            {dataset.datatypes.slice(0, MAX_VISIBLE_DATATYPES).map((datatype) => (
-                                <Chip
-                                    key={datatype}
-                                    size="small"
-                                    variant="outlined"
-                                    label={datatype}
-                                    sx={{ fontSize: 11, height: 23, maxWidth: '100%' }}
-                                />
-                            ))}
-                            {hiddenDatatypes.length > 0 && (
-                                <Tooltip title={hiddenDatatypes.join(', ')}>
-                                    <Typography tabIndex={0} variant="caption" sx={{ position: 'relative', zIndex: 1 }}>
-                                        +{hiddenDatatypes.length} more
-                                    </Typography>
-                                </Tooltip>
-                            )}
-                        </Stack>
-                    )}
+                    {[
+                        { label: 'Datatypes', values: dataset.datatypes },
+                        { label: 'Tags', values: dataset.tags ?? [] },
+                    ]
+                        .filter(({ values }) => values.length > 0)
+                        .map(({ label, values }) => (
+                            <Stack
+                                key={label}
+                                direction="row"
+                                useFlexGap
+                                flexWrap="wrap"
+                                spacing={0.75}
+                                alignItems="center"
+                                sx={{ mt: 1.5 }}
+                            >
+                                <Typography variant="caption" color="text.secondary" sx={{ mr: 0.5 }}>
+                                    {label}
+                                </Typography>
+                                {values.slice(0, MAX_VISIBLE_TERMS).map((datatype) => (
+                                    <Chip
+                                        key={datatype}
+                                        size="small"
+                                        variant="outlined"
+                                        label={datatype}
+                                        sx={{ fontSize: 11, height: 23, maxWidth: '100%' }}
+                                    />
+                                ))}
+                                {values.length > MAX_VISIBLE_TERMS && (
+                                    <Tooltip title={values.slice(MAX_VISIBLE_TERMS).join(', ')}>
+                                        <Typography
+                                            tabIndex={0}
+                                            variant="caption"
+                                            sx={{ position: 'relative', zIndex: 1 }}
+                                        >
+                                            +{values.length - MAX_VISIBLE_TERMS} more
+                                        </Typography>
+                                    </Tooltip>
+                                )}
+                            </Stack>
+                        ))}
                 </Box>
                 <Box sx={{ color: 'text.secondary', pt: 0.5, flexShrink: 0 }}>
                     <ArrowUpRight size={19} aria-hidden="true" />

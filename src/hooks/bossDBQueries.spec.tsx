@@ -190,3 +190,34 @@ describe('BossDB metadata queries', () => {
         ).toEqual(experiments.map((experiment) => [experiment.attributes.ID, 'em']));
     });
 });
+
+describe('BossDB channel totals', () => {
+    it('counts unique channels across experiments and reuses the compact index', async () => {
+        const client = new QueryClient();
+        vi.mocked(axios.post).mockReset();
+        const channel = (id: string, experiment: string) => ({ id, attributes: { ID: id, Experiment: experiment } });
+        vi.mocked(axios.post).mockResolvedValue({
+            data: {
+                count: 4,
+                data: [
+                    channel('a', 'bossdb://bloss18/image'),
+                    channel('b', 'bossdb://bloss18/image'),
+                    channel('b', 'bossdb://bloss18/image'),
+                    channel('c', 'bossdb://bloss18/another'),
+                ],
+            },
+        });
+        expect(await client.fetchQuery(bossDBQueries.channelCounts())).toEqual({ bloss18: 3 });
+        await client.fetchQuery(bossDBQueries.channelCounts());
+        expect(axios.post).toHaveBeenCalledTimes(1);
+        client.clear();
+    });
+    it('rejects a truncated index instead of publishing partial totals', async () => {
+        const client = new QueryClient();
+        vi.mocked(axios.post).mockResolvedValue({ data: { count: 5, data: [] } });
+        await expect(client.fetchQuery({ ...bossDBQueries.channelCounts(), retry: false })).rejects.toThrow(
+            'incomplete'
+        );
+        client.clear();
+    });
+});

@@ -57,6 +57,7 @@ function relevance(dataset: PublicDataset, query: string): number {
                 (id === term ? 200 : id.includes(term) ? 60 : 0) +
                 (name.includes(term) ? 100 : 0) +
                 (dataset.datatypes.some((datatype) => datatype.toLowerCase().includes(term)) ? 30 : 0) +
+                ((dataset.tags ?? []).some((tag) => tag.toLowerCase().includes(term)) ? 20 : 0) +
                 (dataset.description.toLowerCase().includes(term) ? 10 : 0),
             0
         )
